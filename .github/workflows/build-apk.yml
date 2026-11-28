@@ -81,5 +81,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           apk="$(ls app/build/SaraHome-*-tv.apk | head -n 1)"
-          gh release create "$GITHUB_REF_NAME" "$apk" --title "سارة هوم للتلفاز $GITHUB_REF_NAME" \
-            --notes "TV edition (com.example.duohome.tv). Install over an earlier TV edition only."
+          # The release may already exist (created by hand on github.com with this tag): then just attach the APK.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$apk" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$apk" --title "سارة هوم للتلفاز $GITHUB_REF_NAME" \
+              --notes "TV edition (com.example.duohome.tv). Install over an earlier TV edition only."
+          fi
