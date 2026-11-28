@@ -1,4 +1,14 @@
 apply plugin: 'com.android.application'
+
+// TV edition signing: its own key, never the car key. From the environment / CI secrets, else from the untracked
+// keystore.properties at the project root (storeFile, storePassword, keyAlias, keyPassword). Never commit either.
+def tvKeys = new Properties()
+def tvKeysFile = rootProject.file('keystore.properties')
+if (tvKeysFile.exists()) {
+    tvKeysFile.withInputStream { tvKeys.load(it) }
+}
+def tvKey = { String env, String prop -> System.getenv(env) ?: tvKeys.getProperty(prop) }
+
 android {
     namespace = 'com.example.duohome'
     compileSdk = 37
@@ -9,13 +19,15 @@ android {
         versionCode = 98
         versionName = '4.7.0-tv'
     }
-    // TV edition: its own key, never the car key. Values come from the environment / CI secrets only.
     signingConfigs {
         tv {
-            storeFile = file(System.getenv('SARA_TV_KEYSTORE') ?: 'sara-tv.keystore')
-            storePassword = System.getenv('SARA_TV_KEYSTORE_PASS')
-            keyAlias = System.getenv('SARA_TV_KEY_ALIAS') ?: 'sara-tv'
-            keyPassword = System.getenv('SARA_TV_KEY_PASS') ?: System.getenv('SARA_TV_KEYSTORE_PASS')
+            def store = tvKey('SARA_TV_KEYSTORE', 'storeFile')
+            if (store) {
+                storeFile = rootProject.file(store)
+            }
+            storePassword = tvKey('SARA_TV_KEYSTORE_PASS', 'storePassword')
+            keyAlias = tvKey('SARA_TV_KEY_ALIAS', 'keyAlias') ?: 'sara-tv'
+            keyPassword = tvKey('SARA_TV_KEY_PASS', 'keyPassword') ?: storePassword
         }
     }
     buildTypes {

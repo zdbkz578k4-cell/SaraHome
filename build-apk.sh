@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
-# Builds SaraHome (car edition) without Gradle: aapt2 -> ecj -> d8 -> zipalign -> apksigner.
+# Builds SaraHome (TV edition) without Gradle: aapt2 -> ecj -> d8 -> zipalign -> apksigner.
 #
-# Signing: ONLY with the car edition's own key app/sara-car.keystore (made for 4.5.12-car), so each new car APK
-# installs over the previous one. The script never makes a key of its own: without this key it stops
-# (an APK signed with any other key = "App not installed").
-#   Password: $SARA_KEYSTORE_PASS, or the storePassword line in app/build.gradle.
-#   Alias:    $SARA_KEY_ALIAS, or the keyAlias line in app/build.gradle, or the only alias in the keystore.
-#   Key password: $SARA_KEY_PASS, or the keyPassword line in app/build.gradle, or the store password.
+# Identity: applicationId com.example.duohome.tv (set here with aapt2 --rename-manifest-package; the Java
+# namespace and R stay com.example.duohome), so the TV edition installs beside the car edition and never over it.
 #
-# Usage:  ./build-apk.sh             signed APK in app/build/
+# Signing: ONLY with the TV edition's own key. The car key is refused. The script never makes a key of its own.
+#   Keystore: $SARA_TV_KEYSTORE (a path), else storeFile= in ./keystore.properties (untracked, see .gitignore).
+#   Password: $SARA_TV_KEYSTORE_PASS, else storePassword= in keystore.properties.
+#   Alias:    $SARA_TV_KEY_ALIAS, else keyAlias= in keystore.properties, else the only alias in the keystore.
+#   Key pass: $SARA_TV_KEY_PASS, else keyPassword= in keystore.properties, else the store password.
+# Nothing secret is ever printed or written by this script.
+#
+# Usage:  ./build-apk.sh             signed APK: app/build/SaraHome-<version>-tv.apk
 #         ./build-apk.sh --unsigned  compile-and-package check only; the APK it leaves cannot be installed
 # (--direct, used by older notes, is accepted and changes nothing.)
 set -euo pipefail
@@ -21,15 +24,17 @@ PLATFORM_VERSION=android-37.2
 ECJ_VERSION=3.46.100
 MIN_SDK=26
 TARGET_SDK=37
-# versionCode / versionName: keep equal to BUILD_VERSION.txt and app/build.gradle (checked below).
+# versionCode / versionName / package: keep equal to BUILD_VERSION.txt and app/build.gradle (checked below).
 VERSION_CODE=98
 VERSION_NAME=4.7.0-tv
+APPLICATION_ID=com.example.duohome.tv
+JAVA_NAMESPACE=com.example.duohome
 
 BT="$SDK/build-tools/$BUILD_TOOLS_VERSION"
 PLATFORM="$SDK/platforms/$PLATFORM_VERSION"
 OUT="$ROOT/app/build/manual"
-KEYSTORE="$ROOT/app/sara-car.keystore"
 GRADLE_FILE="$ROOT/app/build.gradle"
+PROPS="$ROOT/keystore.properties"
 
 UNSIGNED=0
 for arg in "$@"; do
@@ -40,44 +45,71 @@ for arg in "$@"; do
   esac
 done
 
-# 1. The version must be the same in all three places, or the device won't see the APK as an update.
+# 1. The version and the package must be the same in all places, or the device won't see the APK as an update.
+case "$VERSION_NAME" in
+  *-tv) ;;
+  *) echo "The TV edition's versionName must end in -tv (got $VERSION_NAME)." >&2; exit 1 ;;
+esac
 file_name="$(sed -n 's/^versionName=//p' "$ROOT/BUILD_VERSION.txt")"
 file_code="$(sed -n 's/^versionCode=//p' "$ROOT/BUILD_VERSION.txt")"
+file_pkg="$(sed -n 's/^packageName=//p' "$ROOT/BUILD_VERSION.txt")"
 gradle_name="$(sed -n "s/.*versionName *=\{0,1\} *'\([^']*\)'.*/\1/p" "$GRADLE_FILE")"
 gradle_code="$(sed -n 's/.*versionCode *=\{0,1\} *\([0-9]*\).*/\1/p' "$GRADLE_FILE")"
+gradle_pkg="$(sed -n "s/.*applicationId *=\{0,1\} *'\([^']*\)'.*/\1/p" "$GRADLE_FILE")"
 if [[ "$file_name" != "$VERSION_NAME" || "$gradle_name" != "$VERSION_NAME" \
-      || "$file_code" != "$VERSION_CODE" || "$gradle_code" != "$VERSION_CODE" ]]; then
-  echo "Version mismatch: build-apk.sh $VERSION_NAME/$VERSION_CODE, BUILD_VERSION.txt $file_name/$file_code," \
-       "app/build.gradle $gradle_name/$gradle_code" >&2
+      || "$file_code" != "$VERSION_CODE" || "$gradle_code" != "$VERSION_CODE" \
+      || "$file_pkg" != "$APPLICATION_ID" || "$gradle_pkg" != "$APPLICATION_ID" ]]; then
+  echo "Version/package mismatch: build-apk.sh $VERSION_NAME/$VERSION_CODE/$APPLICATION_ID," \
+       "BUILD_VERSION.txt $file_name/$file_code/$file_pkg, app/build.gradle $gradle_name/$gradle_code/$gradle_pkg" >&2
   exit 1
 fi
 
-# 2. The car key, before any work is done.
+# 2. The TV key, before any work is done.
+prop() { [[ -f "$PROPS" ]] && sed -n "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*//p" "$PROPS" | head -n 1 | tr -d '\r' || true; }
 if [[ $UNSIGNED -eq 0 ]]; then
+  KEYSTORE="${SARA_TV_KEYSTORE:-$(prop storeFile)}"
+  if [[ -z "$KEYSTORE" ]]; then
+    echo "No TV signing key: set SARA_TV_KEYSTORE (a path) or storeFile= in keystore.properties." >&2
+    echo "Use --unsigned for a check build. Never sign the TV edition with the car key." >&2
+    exit 1
+  fi
+  [[ "$KEYSTORE" = /* ]] || KEYSTORE="$ROOT/$KEYSTORE"
   if [[ ! -f "$KEYSTORE" ]]; then
-    echo "Missing the car signing key: $KEYSTORE" >&2
-    echo "Put sara-car.keystore back there (it comes with the car source since 4.5.12-car). A new key would not install over the car's copy." >&2
+    echo "The TV keystore is missing: $KEYSTORE" >&2
     exit 1
   fi
-  KS_PASS="${SARA_KEYSTORE_PASS:-$(sed -n 's/.*storePassword *=\{0,1\} *"\([^"]*\)".*/\1/p' "$GRADLE_FILE" | head -n 1)}"
-  if [[ -z "$KS_PASS" ]]; then
-    echo "No keystore password: set SARA_KEYSTORE_PASS or a storePassword line in app/build.gradle." >&2
+  case "$(basename "$KEYSTORE" | tr '[:upper:]' '[:lower:]')" in
+    *car*) echo "Refusing to sign the TV edition with a car keystore ($(basename "$KEYSTORE"))." >&2; exit 1 ;;
+  esac
+  export SARA_KS_PASS_INTERNAL="${SARA_TV_KEYSTORE_PASS:-$(prop storePassword)}"
+  if [[ -z "$SARA_KS_PASS_INTERNAL" ]]; then
+    echo "No keystore password: set SARA_TV_KEYSTORE_PASS or storePassword= in keystore.properties." >&2
     exit 1
   fi
-  export SARA_KS_PASS_INTERNAL="$KS_PASS"
-  KEY_ALIAS="${SARA_KEY_ALIAS:-$(sed -n 's/.*keyAlias *=\{0,1\} *"\([^"]*\)".*/\1/p' "$GRADLE_FILE" | head -n 1)}"
+  KEY_ALIAS="${SARA_TV_KEY_ALIAS:-$(prop keyAlias)}"
   if [[ -z "$KEY_ALIAS" ]]; then
     mapfile -t aliases < <(keytool -list -keystore "$KEYSTORE" -storepass:env SARA_KS_PASS_INTERNAL 2>/dev/null \
       | sed -n 's/^\([^,]*\), .*\(PrivateKeyEntry\|keyEntry\).*/\1/p')
     if [[ ${#aliases[@]} -ne 1 ]]; then
-      echo "Cannot tell which key to use in the keystore (found ${#aliases[@]}): set SARA_KEY_ALIAS." >&2
+      echo "Cannot tell which key to use in the keystore (found ${#aliases[@]}): set SARA_TV_KEY_ALIAS." >&2
       exit 1
     fi
     KEY_ALIAS="${aliases[0]}"
   fi
-  export SARA_KEY_PASS_INTERNAL="${SARA_KEY_PASS:-$(sed -n 's/.*keyPassword *=\{0,1\} *"\([^"]*\)".*/\1/p' "$GRADLE_FILE" | head -n 1)}"
+  export SARA_KEY_PASS_INTERNAL="${SARA_TV_KEY_PASS:-$(prop keyPassword)}"
   if [[ -z "$SARA_KEY_PASS_INTERNAL" ]]; then
-    export SARA_KEY_PASS_INTERNAL="$KS_PASS"
+    export SARA_KEY_PASS_INTERNAL="$SARA_KS_PASS_INTERNAL"
+  fi
+  # The car edition's certificate is "CN=SaraHome Car": never sign TV builds with it, whatever the file is called.
+  owner="$(keytool -list -v -keystore "$KEYSTORE" -alias "$KEY_ALIAS" -storepass:env SARA_KS_PASS_INTERNAL 2>/dev/null \
+    | sed -n 's/^Owner: //p' | head -n 1)"
+  if [[ -z "$owner" ]]; then
+    echo "Cannot read the key \"$KEY_ALIAS\" in the TV keystore (wrong alias or password?)." >&2
+    exit 1
+  fi
+  if printf '%s' "$owner" | grep -qiE '(^|[^a-z])car([^a-z]|$)'; then
+    echo "Refusing to sign the TV edition with the car edition's key ($owner)." >&2
+    exit 1
   fi
 fi
 
@@ -117,6 +149,7 @@ mkdir -p "$OUT/classes" "$OUT/generated" "$OUT/dex"
 "$BT/aapt2" compile -o "$OUT/resources.zip" --dir "$ROOT/app/src/main/res"
 "$BT/aapt2" link -o "$OUT/unsigned.apk" \
   --manifest "$ROOT/app/src/main/AndroidManifest.xml" \
+  --rename-manifest-package "$APPLICATION_ID" --custom-package "$JAVA_NAMESPACE" \
   -I "$PLATFORM/android.jar" --java "$OUT/generated" \
   -A "$ROOT/app/src/main/assets" \
   --min-sdk-version "$MIN_SDK" --target-sdk-version "$TARGET_SDK" \
@@ -143,7 +176,12 @@ cp "$OUT/unsigned.apk" "$OUT/unsigned-with-dex.apk"
 (cd "$OUT/dex" && zip -q -j "$OUT/unsigned-with-dex.apk" ./*.dex)
 "$BT/zipalign" -f 4 "$OUT/unsigned-with-dex.apk" "$OUT/aligned.apk"
 
-# 5. Sign with the shared key and check.
+# 5. Check the identity, then sign with the TV key and check.
+built_pkg="$("$BT/aapt2" dump packagename "$OUT/aligned.apk" 2>/dev/null || true)"
+if [[ "$built_pkg" != "$APPLICATION_ID" ]]; then
+  echo "The APK's package is \"$built_pkg\", expected $APPLICATION_ID." >&2
+  exit 1
+fi
 if [[ $UNSIGNED -eq 1 ]]; then
   cp "$OUT/aligned.apk" "$ROOT/app/build/SaraHome-$VERSION_NAME-UNSIGNED.apk"
   echo "UNSIGNED check build: $ROOT/app/build/SaraHome-$VERSION_NAME-UNSIGNED.apk (cannot be installed)"
@@ -154,4 +192,4 @@ APK="$ROOT/app/build/SaraHome-$VERSION_NAME.apk"
   --ks-pass env:SARA_KS_PASS_INTERNAL --key-pass env:SARA_KEY_PASS_INTERNAL \
   --out "$APK" "$OUT/aligned.apk"
 "$BT/apksigner" verify --verbose --print-certs "$APK"
-echo "APK: $APK (version $VERSION_NAME, code $VERSION_CODE)"
+echo "APK: $APK ($APPLICATION_ID, version $VERSION_NAME, code $VERSION_CODE)"
