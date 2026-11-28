@@ -55,7 +55,7 @@ import org.json.JSONObject;
 final class TvUpdater {
     /** Kept only so that backups made by older versions drop this setting when restored. */
     static final String PREF_UPDATE_REPO = "tv_update_repo";
-    static final String REPO = "sultanmatar09-ui/SaraHome";
+    static final String REPO = "zdbkz578k4-cell/SaraHome";
     static final String PACKAGE = "com.example.duohome.tv";
     private static final String EDITION = "-tv";
 

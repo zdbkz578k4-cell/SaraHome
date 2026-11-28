@@ -31,7 +31,7 @@
 - مهمة يومية (`NETWORK_TYPE_UNMETERED`، دائمة عبر الإقلاع) تفحص وتنزّل وتتحقق ثم تُشعر؛ عند العودة للرئيسية حوار «تحديث جاهز» (مرة لكل تشغيل، «لاحقاً» يؤجّل ٢٤ س).
 - قبل التثبيت (وتُعاد عند التثبيت): SHA-256 للملف = `digest` الأصل في GitHub (إن غاب الـdigest يُرفض التحديث)، الحزمة `com.example.duohome.tv`، `versionCode` أعلى من المثبّت، وشهادات `getApkContentsSigners` مطابقة للمثبّت (بصمة SHA-256 لكل شهادة)، حجم ≤ ٩٦ م.ب.
 - التثبيت بجلسة `PackageInstaller` مع `USER_ACTION_NOT_REQUIRED` على API 31+؛ عند `STATUS_PENDING_USER_ACTION` يُفتح تأكيد النظام ويُترك إشعار احتياطي. إن لم يُسمح «بتثبيت التطبيقات غير المعروفة» يُشرح ذلك ويُفتح الإعداد.
-- **مطلوب:** مستودع إصدارات عام (`sultanmatar09-ui/SaraHome` أو مستودع إصدارات عام منفصل) — **لا رموز (tokens) في التطبيق إطلاقاً**؛ ويجب أن يرفع CI الـAPK كأصل إصدار ليولّد GitHub الـdigest.
+- **مطلوب:** مستودع إصدارات عام (`zdbkz578k4-cell/SaraHome` أو مستودع إصدارات عام منفصل) — **لا رموز (tokens) في التطبيق إطلاقاً**؛ ويجب أن يرفع CI الـAPK كأصل إصدار ليولّد GitHub الـdigest.
 
 ## أسطر الربط خارج ملكيتي (٣ أسطر)
 - `HomeActivity.onCreate` بعد `applyFullscreenWindow();`: `SaraTvFeatures.onHomeCreate(this); // [agent-tv-features] hook`
