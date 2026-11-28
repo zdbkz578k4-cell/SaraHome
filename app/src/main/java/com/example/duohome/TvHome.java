@@ -40,9 +40,10 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The car home screen (named from the TV edition it began as): brand, date and quick buttons on top; the Quran card,
- * matches and prayer/news cards; one row of apps. Touch first; steering-wheel media keys, and the arrows and OK of a
- * keyboard or the box's mouse remote, also work.
+ * The TV home screen: brand, date and quick buttons on top; the Quran card, matches and prayer/news cards; one row
+ * of apps (the rest behind «كل التطبيقات»). Remote first: every control is reached with the D-pad in a fixed order
+ * that follows the right-to-left layout (LEFT moves to what is visually on the left), OK opens, holding OK or MENU
+ * gives the options, BACK returns to the first app and never leaves the launcher; the media keys drive the Quran.
  */
 final class TvHome {
     static final String PREF_CITY_CHOSEN = "tv_city_chosen";
@@ -54,6 +55,10 @@ final class TvHome {
     static final int DEFAULT_COLUMNS = 8;
 
     private int columns() {
+        if (Edition.IS_TV) {
+            // TV: the apps row is on the home screen again; its width is the settings' «عدد أعمدة التطبيقات».
+            return Math.max(4, Math.min(6, home.prefs.getInt(TvBackdrops.PREF_TV_COLUMNS, 5)));
+        }
         return DEFAULT_COLUMNS;
     }
 
@@ -83,7 +88,12 @@ final class TvHome {
     final TextView moveBannerText;
     final FrameLayout appsTray;
     /** The height of the home in design units, without the dock row it had before 4.6.3-car (540 with it). */
-    static final float LAYOUT_HEIGHT = 392f;
+    static final float LAYOUT_HEIGHT = Edition.IS_TV ? 520f : 392f;
+    /** TV overscan-safe margins (dp): about 5% of a 960dp-wide screen across, 27dp down (Android TV guidelines). */
+    static final float TV_SAFE_X = 48f;
+    static final float TV_SAFE_Y = 27f;
+    /** The height of the three cards in design units: lower on TV to leave room for the apps row. */
+    static final float HERO_HEIGHT = Edition.IS_TV ? 296f : 326f;
     final GridLayout grid;
     final LinearLayout matchesRow;
     final TextView matchesEmpty;
@@ -258,14 +268,16 @@ final class TvHome {
         float heightDp = config.screenHeightDp > 0 ? config.screenHeightDp : 540f;
         // 4.6.3-car: no dock row (the apps are behind «التطبيقات» at the top), so the home needs 392 of the old 540 units
         // of height. On the car's wide screen the height decides the size: everything is drawn about a third larger.
-        scale = Math.max(0.7f, Math.min(3f, Math.min(widthDp / 960f, heightDp / LAYOUT_HEIGHT)));
+        float safeX = Edition.IS_TV ? TV_SAFE_X : 0f;
+        float safeY = Edition.IS_TV ? TV_SAFE_Y : 0f;
+        scale = Math.max(0.7f, Math.min(3f, Math.min((widthDp - 2 * safeX) / 960f, (heightDp - 2 * safeY) / LAYOUT_HEIGHT)));
         M = new TvBackdrops.Metrics(home, scale);
         // The windows (lists, pages, «التطبيقات») keep the size they had with the dock: the larger home is for glancing,
         // and a window drawn a third larger would no longer fit the car's low screen.
         dialogScale = Math.max(0.7f, Math.min(3f, Math.min(widthDp / 960f, heightDp / 540f)));
         float density = home.getResources().getDisplayMetrics().density;
-        padX = Math.round(widthDp * 0.024f * density);
-        padY = Math.round(heightDp * 0.016f * density);
+        padX = Edition.IS_TV ? Math.round(TV_SAFE_X * density) : Math.round(widthDp * 0.024f * density);
+        padY = Edition.IS_TV ? Math.round(TV_SAFE_Y * density) : Math.round(heightDp * 0.016f * density);
         contentWidth = Math.round(widthDp * density) - 2 * padX;
 
         view = new FrameLayout(home);
@@ -285,7 +297,7 @@ final class TvHome {
         column = new LinearLayout(home);
         column.setOrientation(LinearLayout.VERTICAL);
         column.setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE);
-        column.setPadding(padX, padY, padX, padY);
+        column.setPaddingRelative(padX, padY, padX, padY);
         column.setClipChildren(false);
         column.setClipToPadding(false);
         scroll.addView(column, new FrameLayout.LayoutParams(-1, -2));
@@ -383,8 +395,9 @@ final class TvHome {
         LinearLayout.LayoutParams trayParams = new LinearLayout.LayoutParams(-1, -2);
         trayParams.topMargin = M.px(12);
         column.addView(appsTray, trayParams);
-        // 4.6.3-car: the dock row is gone; its apps open from «التطبيقات» in the top bar, in the same order.
-        appsTray.setVisibility(View.GONE);
+        // 4.6.3-car hid the dock row (its apps behind «التطبيقات» in the top bar). On TV the row is the heart of a
+        // launcher and the D-pad's home position, so it is shown again.
+        appsTray.setVisibility(Edition.IS_TV ? View.VISIBLE : View.GONE);
 
 
         // Gentle Floating Prayer-Time Alert Banner (non-focusable, slides down for 12s)
@@ -450,7 +463,6 @@ final class TvHome {
         for (int i = 0; i < luxuryTopBtns.size(); i++) {
             View b = luxuryTopBtns.get(i);
             detach(b);
-            // Enlarged 44dp touch-friendly targets for driving
             LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(px(44), px(44));
             if (i > 0) bLp.setMarginStart(px(8));
             luxuryTopCapsule.addView(b, bLp);
@@ -460,7 +472,7 @@ final class TvHome {
         // 2. Balanced 1694x596 3-Column Car Stage: 28% Quran (right) : 44% Matches (center) : 28% Prayer/News/Weather (left)
         LinearLayout.LayoutParams hLp = (LinearLayout.LayoutParams) heroRow.getLayoutParams();
         if (hLp != null) {
-            hLp.height = M.px(326);
+            hLp.height = M.px(HERO_HEIGHT);
             hLp.topMargin = M.px(8);
             heroRow.setLayoutParams(hLp);
         }
@@ -510,7 +522,7 @@ final class TvHome {
         styleLuxuryCards();
     }
 
-    // ---------------------------------------------------------------- Keys: steering-wheel media keys, and the arrows and OK of a keyboard or the box's mouse remote
+    // ---------------------------------------------------------------- Keys: the TV remote (D-pad, OK, BACK, MENU, media keys)
 
     boolean dispatchKeyEvent(KeyEvent e) {
         int code = e.getKeyCode();
@@ -540,9 +552,14 @@ final class TvHome {
                     || code == KeyEvent.KEYCODE_BACK;
         }
 
-        // 2. Media keys (steering wheel, the car's media screen) control Quran Radio/Surah playback directly
+        // 1b. The play button's radial (hold OK / MENU on play) owns the arrows and BACK while it is open.
+        if (library.radialKey(e)) {
+            return true;
+        }
+
+        // 2. The remote's media keys control the Quran / radio directly (behind other apps the MediaSession does).
         if (action == KeyEvent.ACTION_DOWN && repeat == 0) {
-            if (code == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) {
+            if (code == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || code == KeyEvent.KEYCODE_HEADSETHOOK) {
                 quran.togglePlayPause();
                 return true;
             }
@@ -564,14 +581,28 @@ final class TvHome {
             }
         }
 
-        // 4. Menu key (keyboard): app options if on an app tile, else the quick menu
-        if (code == KeyEvent.KEYCODE_MENU && action == KeyEvent.ACTION_UP) {
-            View focused = view.findFocus();
-            int tileIdx = tiles.indexOf(focused);
-            if (tileIdx >= 0 && tileIdx < tileEntries.size()) {
-                options(tileEntries.get(tileIdx));
-            } else {
-                openQuickMenu();
+        // 3. Fast-forward / rewind: half a minute within a surah (the remote's equivalent of dragging the bar).
+        if (action == KeyEvent.ACTION_DOWN && (code == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD || code == KeyEvent.KEYCODE_MEDIA_REWIND)) {
+            quran.seekBy(code == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD ? 30000 : -30000);
+            updateRecitationBar();
+            return true;
+        }
+
+        // 4. MENU (or holding OK, which Android turns into a long click): the options of what is focused — an app's
+        // options on an app tile, a folder's on a folder; elsewhere the quick menu.
+        if (code == KeyEvent.KEYCODE_MENU) {
+            if (action == KeyEvent.ACTION_UP) {
+                View focused = view.findFocus();
+                Object tag = focused == null ? null : focused.getTag();
+                HomeActivity.AppEntry entry = tag instanceof String && ((String) tag).startsWith("app:")
+                        ? entryForKey(((String) tag).substring(4)) : null;
+                if (entry != null) {
+                    options(entry);
+                } else if (focused != null && focused.isLongClickable() && isManagedFocusable(focused)) {
+                    focused.performLongClick();
+                } else {
+                    openQuickMenu();
+                }
             }
             return true;
         }
@@ -609,7 +640,17 @@ final class TvHome {
 
     private boolean isManagedFocusable(View v) {
         return luxuryTopBtns.contains(v) || luxuryMidRail.contains(v) || v == luxuryPrayerNewsCard
-                || matchCards.contains(v) || tiles.contains(v);
+                || matchCards.contains(v) || tiles.contains(v) || cardControls.contains(v);
+    }
+
+    /** The small controls inside the cards (Quran prev/next, star, radio door, wird chip; news speaker and arrows). */
+    final List<View> cardControls = new ArrayList<>();
+
+    private HomeActivity.AppEntry entryForKey(String key) {
+        for (HomeActivity.AppEntry e : tileEntries) {
+            if (e.key.equals(key)) return e;
+        }
+        return null;
     }
 
     private boolean isRtl() {
@@ -629,9 +670,23 @@ final class TvHome {
         });
     }
 
-    /** The apps row sits at the bottom of a screen that never scrolls, so a focused tile only resets the scroll. */
+    /**
+     * The apps row sits at the bottom of the screen: a focused tile is scrolled into view (with the overscan margin
+     * under it) when a small or zoomed TV makes the home a little taller than the screen; otherwise nothing moves.
+     */
     private void scrollTileIntoView(View tile) {
-        scroll.post(() -> scroll.smoothScrollTo(0, 0));
+        scroll.post(() -> {
+            android.graphics.Rect r = new android.graphics.Rect();
+            tile.getDrawingRect(r);
+            try {
+                scroll.offsetDescendantRectToMyCoords(tile, r);
+            } catch (IllegalArgumentException notInside) {
+                return;
+            }
+            int bottom = r.bottom + padY;
+            int target = Math.max(0, bottom - scroll.getHeight());
+            scroll.smoothScrollTo(0, target);
+        });
     }
 
     private interface IntPick {
@@ -705,8 +760,8 @@ final class TvHome {
             itemView.setOnFocusChangeListener((v, focused) -> {
                 v.setBackground(focused ? focusedBg : idleBg);
                 itemView.setTextColor(focused ? 0xFFFFF0C2 : (isChecked ? 0xFFFFD27A : 0xFFF5F7FF));
-                v.setScaleX(focused ? 1.015f : 1f);
-                v.setScaleY(focused ? 1.015f : 1f);
+                v.setScaleX(focused ? 1.03f : 1f);
+                v.setScaleY(focused ? 1.03f : 1f);
                 if (focused) {
                     listScroll.post(() -> {
                         int topY = v.getTop();
@@ -1443,7 +1498,7 @@ final class TvHome {
         movingAppKey = entry.key;
         movingOrderBackup = home.prefs.getString(PREF_APP_ORDER, "");
         saveCurrentAppOrder(tileEntries);
-        moveBannerText.setText("نقل «" + entry.label + "»: المس المكان الجديد له في الصف");
+        moveBannerText.setText("نقل «" + entry.label + "»: حرّكه بالأسهم، ثم «موافق» للحفظ أو «رجوع» للإلغاء");
         moveBanner.setVisibility(View.VISIBLE);
         appsChanged();
         View target = view.findViewWithTag("app:" + movingAppKey);
@@ -1613,8 +1668,18 @@ final class TvHome {
                 return;
             }
         }
+        // The tiles are rebuilt with new ids when the apps change; their tags («app:…», «folder:…») stay.
+        if (lastFocusedTag != null) {
+            View prev = view.findViewWithTag(lastFocusedTag);
+            if (prev != null && prev.isShown() && prev.isFocusable() && prev.requestFocus()) {
+                return;
+            }
+        }
         focusFirst();
     }
+
+    /** The tag of the last focused tile, to find it again after the row was rebuilt. */
+    private Object lastFocusedTag;
 
     private int focusRetries;
 
@@ -1699,15 +1764,19 @@ final class TvHome {
         ring.setColor(Color.TRANSPARENT);
         ring.setCornerRadius(cornerRadiusPx);
         ring.setStroke(M.focusStroke(), ed() ? 0xFF070705 : (theme.light ? 0xFFB8862B : 0xFFFFD884));
+        // TV: the identity's focus ring (cobalt glow, coral line), readable on every backdrop from across the room.
+        final Drawable shownRing = Edition.IS_TV ? TvFocus.ring(target, cornerRadiusPx) : ring;
+        final float scaleTo = Edition.IS_TV ? Math.max(1.05f, Math.min(TvFocus.SCALE_MAX, grown)) : grown;
         target.setOnFocusChangeListener((v, focused) -> {
             boolean showFocus = focused && !v.isInTouchMode();
-            M.animateFocus(v, showFocus ? grown : 1f, showFocus ? 10f : 0f);
+            M.animateFocus(v, showFocus ? scaleTo : 1f, showFocus ? 10f : 0f);
             boolean isMovingTile = movingAppKey != null && ("app:" + movingAppKey).equals(v.getTag());
             if (!isMovingTile) {
-                v.setForeground(showFocus ? ring : null);
+                v.setForeground(showFocus ? shownRing : null);
             }
             if (focused) {
                 lastFocusedId = v.getId();
+                if (v.getTag() != null) lastFocusedTag = v.getTag();
                 if (isGridTile) {
                     scrollTileIntoView(v);
                 } else {
@@ -1882,7 +1951,9 @@ final class TvHome {
 
     /** Back from OnBackInvokedCallback (Android 16+), where the Back key is no longer sent as a key. */
     void handleBack() {
-        if (movingAppKey != null) {
+        if (library.radialOpen()) {
+            library.closeRadial();
+        } else if (movingAppKey != null) {
             finishMoveMode(false);
         } else {
             back();
@@ -1898,6 +1969,10 @@ final class TvHome {
     }
 
     boolean back() {
+        if (library.radialOpen()) {
+            library.closeRadial();
+            return true;
+        }
         View focused = view.findFocus();
         if (focused != null && !tiles.isEmpty() && focused != tiles.get(0)) {
             home();
@@ -2050,10 +2125,12 @@ final class TvHome {
             fRing.setColor(Color.TRANSPARENT);
             fRing.setCornerRadius(dpx(12));
             fRing.setStroke(M.focusStroke(), theme.light ? 0xFF1F1912 : 0xFFFFD27A);
+            final Drawable cardRing = Edition.IS_TV ? TvFocus.ring(card, dpx(12)) : fRing;
             card.setOnFocusChangeListener((v, focused) -> {
-                v.setForeground(focused ? fRing : null);
+                v.setForeground(focused ? cardRing : null);
                 M.animateFocus(v, focused ? 1.06f : 1f, focused ? 8f : 0f);
             });
+            TvFocus.menuIsLongPress(card);
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams(GridLayout.spec(i / 3), GridLayout.spec(i % 3));
             lp.width = dpx(176);
             lp.height = dpx(99);
@@ -2063,7 +2140,7 @@ final class TvHome {
         }
         box.addView(fg);
 
-        TextView hint = dtext("اضغط مطولاً على أي تطبيق لإخراجه من المجلد", 12f, theme.textSecondary, 400);
+        TextView hint = dtext("اضغط مطولاً على «موافق» (أو زر القائمة) فوق تطبيق لإخراجه من المجلد", 12f, theme.textSecondary, 400);
         hint.setPadding(0, dpx(12), 0, 0);
         box.addView(hint);
 
@@ -2202,8 +2279,9 @@ final class TvHome {
             fRing.setColor(Color.TRANSPARENT);
             fRing.setCornerRadius(dpx(12));
             fRing.setStroke(M.focusStroke(), theme.light ? 0xFF1F1912 : 0xFFFFD27A);
+            final Drawable cardRing = Edition.IS_TV ? TvFocus.ring(card, dpx(12)) : fRing;
             card.setOnFocusChangeListener((v, focused) -> {
-                v.setForeground(focused ? fRing : null);
+                v.setForeground(focused ? cardRing : null);
                 M.animateFocus(v, focused ? 1.06f : 1f, focused ? 8f : 0f);
             });
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams(GridLayout.spec(i / 3), GridLayout.spec(i % 3));
@@ -2384,7 +2462,7 @@ final class TvHome {
             library.openRadial(v);
             return true;
         });
-        focusGrow(luxuryQuranPlayBtn, 1.12f, px(25), false);
+        focusGrow(luxuryQuranPlayBtn, TvFocus.SCALE_MAX, px(25), false);
         discStage.addView(luxuryQuranPlayBtn, new FrameLayout.LayoutParams(px(50), px(50), Gravity.CENTER));
         LinearLayout.LayoutParams dsLp = new LinearLayout.LayoutParams(px(122), px(120));
         dsLp.setMargins(px(8), 0, px(8), 0);
@@ -2555,6 +2633,45 @@ final class TvHome {
         luxuryNewsBox.addView(ctl, new LinearLayout.LayoutParams(-1, -2));
         swipeNews(luxuryNewsBox);
         luxuryPrayerNewsCard.addView(luxuryNewsBox, new LinearLayout.LayoutParams(-1, 0, 1f));
+        wireCardControlsForRemote();
+    }
+
+    /**
+     * TV: the small controls inside the cards were touch targets in the car edition. Here each is reachable with the
+     * D-pad (see handleLuxuryDpad) and shows the TV focus ring; the news swipe has the arrows as its remote twin, and
+     * the recitation bar's drag has the remote's fast-forward / rewind keys.
+     */
+    private void wireCardControlsForRemote() {
+        cardControls.clear();
+        cardControls.addAll(luxuryQuranStepBtns);
+        luxuryQuranStar.setFocusable(true);
+        luxuryStationLogo.setFocusable(true);
+        cardControls.add(luxuryQuranStar);
+        cardControls.add(luxuryRadioDoor);
+        cardControls.add(luxuryStationLogo);
+        cardControls.add(luxuryWirdChip);
+        cardControls.add(luxuryNewsSpeaker);
+        cardControls.add(luxuryNewsPrev);
+        cardControls.add(luxuryNewsNext);
+        for (View v : luxuryQuranStepBtns) TvFocus.decorate(v, px(20), TvFocus.SCALE_MAX);
+        TvFocus.decorate(luxuryQuranStar, px(15), TvFocus.SCALE_MAX);
+        TvFocus.decorate(luxuryRadioDoor, px(17), TvFocus.SCALE_MAX);
+        TvFocus.decorate(luxuryStationLogo, px(18), TvFocus.SCALE_MAX);
+        TvFocus.decorate(luxuryWirdChip, px(999), TvFocus.SCALE);
+        TvFocus.decorate(luxuryNewsSpeaker, px(15), TvFocus.SCALE_MAX);
+        TvFocus.decorate(luxuryNewsPrev, px(13), TvFocus.SCALE_MAX);
+        TvFocus.decorate(luxuryNewsNext, px(13), TvFocus.SCALE_MAX);
+        for (View v : cardControls) {
+            if (v.getId() == View.NO_ID) v.setId(View.generateViewId());
+            View.OnFocusChangeListener shown = v.getOnFocusChangeListener();
+            v.setOnFocusChangeListener((view, focused) -> {
+                if (shown != null) shown.onFocusChange(view, focused);
+                if (focused) {
+                    lastFocusedId = view.getId();
+                    lastFocusedTag = null;
+                }
+            });
+        }
     }
 
     /** A ring like the Quran card's next and previous, smaller, with an arrow. */
@@ -2899,7 +3016,7 @@ final class TvHome {
                 quran.selectSurah(18, true);
             });
         } else {
-            luxuryWirdChip.setText("▶ ختمة السيارة: سورة " + QuranTvPlayer.SURAHS[quran.khatmaNext() - 1] + " · "
+            luxuryWirdChip.setText("▶ الختمة: سورة " + QuranTvPlayer.SURAHS[quran.khatmaNext() - 1] + " · "
                     + home.localDigits(quran.khatmaDone()) + " من ١١٤");
             luxuryWirdChip.setOnClickListener(v -> {
                 CarUi.squash(v);
@@ -3025,12 +3142,17 @@ final class TvHome {
         TextView closeBtn = dtext("إغلاق", 13f, 0xFF141008, 700);
         closeBtn.setPadding(dpx(18), dpx(7), dpx(18), dpx(7));
         closeBtn.setBackground(glassBox(theme.gold, Color.WHITE, dpx(12)));
+        closeBtn.setClickable(true);
         closeBtn.setOnClickListener(v -> { if (holder[0] != null) holder[0].dismiss(); });
+        TvFocus.decorate(closeBtn, dpx(12));
         hdr.addView(closeBtn);
         root.addView(hdr);
 
         ScrollView sc = new ScrollView(home);
         sc.setVerticalScrollBarEnabled(true);
+        sc.setClipToPadding(false);
+        sc.setPadding(0, dpx(6), 0, dpx(6));
+        final View[] firstCell = new View[1];
         GridLayout g = new GridLayout(home);
         final int perRow = 6;
         g.setColumnCount(perRow);
@@ -3068,12 +3190,16 @@ final class TvHome {
                 appOptions(e, allApps);
                 return true;
             });
+            // TV: reachable with the D-pad (the window scrolls to the focused app), MENU = long press.
+            TvFocus.decorate(cell, dpx(14));
+            TvFocus.menuIsLongPress(cell);
+            if (firstCell[0] == null) firstCell[0] = cell;
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams(GridLayout.spec(i / perRow), GridLayout.spec(i % perRow));
             lp.setMargins(gap / 2, gap / 2, gap / 2, gap / 2);
             g.addView(cell, lp);
         }
         sc.addView(g);
-        TextView tip = dtext("الأوائل هم شريطك القديم بترتيبه · ضغطة طويلة على تطبيق: اجعله الأول، أو معلوماته، أو إخفاؤه", 11f, theme.textSecondary, 500);
+        TextView tip = dtext("الأوائل هم صفّك بترتيبه · اضغط مطولاً على «موافق» أو زر القائمة: اجعله الأول، أو معلوماته، أو إخفاؤه", 11f, theme.textSecondary, 500);
         tip.setPadding(dpx(4), dpx(8), dpx(4), 0);
         root.addView(tip);
         LinearLayout.LayoutParams scLp = new LinearLayout.LayoutParams(-1, dpx(300));
@@ -3088,7 +3214,12 @@ final class TvHome {
         dialog.show();
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-            dialog.getWindow().setLayout(dpx(870), WindowManager.LayoutParams.WRAP_CONTENT);
+            int maxW = home.getResources().getDisplayMetrics().widthPixels - 2 * padX;
+            dialog.getWindow().setLayout(Math.min(dpx(870), maxW), WindowManager.LayoutParams.WRAP_CONTENT);
+        }
+        if (firstCell[0] != null) {
+            final View first = firstCell[0];
+            root.post(first::requestFocus);
         }
     }
 
@@ -3828,9 +3959,10 @@ final class TvHome {
             int fBg = ed() ? 0xFF070705 : (theme.light ? 0xFF3E3328 : 0xFFFFE08A);
             v.setBackground(glassBox(showFoc ? fBg : Color.TRANSPARENT, showFoc ? fBg : Color.TRANSPARENT, px(22)));
             iv.setImageDrawable(new Glyphs(resolvedLuxuryGlyph(glyph), luxuryTopIconColor(glyph, showFoc), M.px(22)));
-            M.animateFocus(v, focused ? 1.12f : 1f, focused ? 4f : 0f);
+            M.animateFocus(v, focused ? TvFocus.SCALE_MAX : 1f, focused ? 4f : 0f);
             if (focused) {
                 lastFocusedId = v.getId();
+                lastFocusedTag = null;
                 scroll.smoothScrollTo(0, 0);
             }
         });
@@ -3869,10 +4001,65 @@ final class TvHome {
         ).start();
     }
 
+    /** A view the D-pad may land on now: on the screen, focusable, and not faded out (the radio door/logo swap). */
+    private static boolean usable(View v) {
+        return v != null && v.isShown() && v.isFocusable() && v.isEnabled() && v.getAlpha() > 0.5f;
+    }
+
+    /** The first usable of the candidates, in order. */
+    private static View firstUsable(View... candidates) {
+        for (View v : candidates) {
+            if (usable(v)) return v;
+        }
+        return null;
+    }
+
+    private View quranPrev() {
+        return luxuryQuranStepBtns.size() > 0 ? luxuryQuranStepBtns.get(0) : null;
+    }
+
+    private View quranNext() {
+        return luxuryQuranStepBtns.size() > 1 ? luxuryQuranStepBtns.get(1) : null;
+    }
+
+    /** The radio door (Quran) or the station's logo (a radio): whichever shows in the Quran card's head. */
+    private View quranHeadStart() {
+        return firstUsable(luxuryRadioDoor, luxuryStationLogo);
+    }
+
+    private View firstMatch() {
+        return matchCards.isEmpty() ? null : matchCards.get(0);
+    }
+
+    private View lastMatch() {
+        return matchCards.isEmpty() ? null : matchCards.get(matchCards.size() - 1);
+    }
+
+    private View firstTop() {
+        return luxuryTopBtns.isEmpty() ? null : luxuryTopBtns.get(0);
+    }
+
+    private View lastTop() {
+        return luxuryTopBtns.isEmpty() ? null : luxuryTopBtns.get(luxuryTopBtns.size() - 1);
+    }
+
+    private View tileAt(int index) {
+        return tiles.isEmpty() ? null : tiles.get(Math.max(0, Math.min(tiles.size() - 1, index)));
+    }
+
     /**
-     * Aerial-TV-grade 100% deterministic 2D D-pad router.
-     * Owns UP, DOWN, LEFT, RIGHT completely (with native TV directional sounds + edge bounce),
-     * preventing Android's geometric FocusFinder or ScrollViews from ever jumping randomly.
+     * Deterministic D-pad router of the home (Android's geometric focus search jumps between the cards here).
+     * Right-to-left: "forward" is LEFT, so LEFT always lands on what is visually to the left. The layout it walks:
+     * <pre>
+     *   top bar ......................................... [apps · day/night · wifi · settings · menu]
+     *   Quran card                 | matches / sport     | prayers & news card
+     *     [door/logo]      [star]  |                     |   [speaker]
+     *     [prev] [play] [next]     |  card card card ... |   (card: OK opens prayers & news)
+     *     [wird chip]              |                     |   [prev news] [next news]
+     *     [reciters & radios]      |                     |
+     *   apps row: tile tile tile ... «كل التطبيقات»
+     * </pre>
+     * At an edge it bounces and plays the "invalid" sound instead of jumping.
      */
     private void handleLuxuryDpad(int code) {
         View cur = view.findFocus();
@@ -3881,101 +4068,104 @@ final class TvHome {
             return;
         }
         boolean rtl = isRtl();
-        boolean isForward = rtl ? (code == KeyEvent.KEYCODE_DPAD_LEFT) : (code == KeyEvent.KEYCODE_DPAD_RIGHT);
-        boolean isBackward = rtl ? (code == KeyEvent.KEYCODE_DPAD_RIGHT) : (code == KeyEvent.KEYCODE_DPAD_LEFT);
-        boolean isUp = (code == KeyEvent.KEYCODE_DPAD_UP);
-        boolean isDown = (code == KeyEvent.KEYCODE_DPAD_DOWN);
+        boolean fwd = rtl ? (code == KeyEvent.KEYCODE_DPAD_LEFT) : (code == KeyEvent.KEYCODE_DPAD_RIGHT);
+        boolean back = rtl ? (code == KeyEvent.KEYCODE_DPAD_RIGHT) : (code == KeyEvent.KEYCODE_DPAD_LEFT);
+        boolean up = (code == KeyEvent.KEYCODE_DPAD_UP);
+        boolean down = (code == KeyEvent.KEYCODE_DPAD_DOWN);
+        int cols = columns();
 
+        View prev = quranPrev();
+        View next = quranNext();
+        View headStart = quranHeadStart();
+        View wird = firstUsable(luxuryWirdChip);
+        View belowDisc = firstUsable(luxuryWirdChip, luxuryQuranSwitchBtn);
+        View centre = firstUsable(firstMatch(), luxuryPrayerNewsCard);
         View target = null;
 
-        // 1. Top Bar (WiFi, Settings, Quick Menu)
         int topIdx = luxuryTopBtns.indexOf(cur);
+        int mIdx = matchCards.indexOf(cur);
+        int tIdx = tiles.indexOf(cur);
         if (topIdx >= 0) {
-            if (isForward && topIdx + 1 < luxuryTopBtns.size()) {
-                target = luxuryTopBtns.get(topIdx + 1);
-            } else if (isBackward && topIdx - 1 >= 0) {
-                target = luxuryTopBtns.get(topIdx - 1);
-            } else if (isDown) {
-                target = !matchCards.isEmpty() ? matchCards.get(0) : luxuryQuranPlayBtn;
-            }
-        }
-        // 2. Quran Play Button (center of Rotating Rosette Disc)
-        else if (cur == luxuryQuranPlayBtn) {
-            if (isUp && !luxuryTopBtns.isEmpty()) {
-                target = luxuryTopBtns.get(0);
-            } else if (isDown && luxuryQuranSwitchBtn != null) {
-                target = luxuryQuranSwitchBtn;
-            } else if (isForward && !matchCards.isEmpty()) {
-                target = matchCards.get(0);
-            }
-        }
-        // 3. Quran Switch Button ("القراء والسور" directly below Play button)
-        else if (cur == luxuryQuranSwitchBtn) {
-            if (isUp && luxuryQuranPlayBtn != null) {
-                target = luxuryQuranPlayBtn;
-            } else if (isDown && !tiles.isEmpty()) {
-                target = tiles.get(0);
-            } else if (isForward && !matchCards.isEmpty()) {
-                target = matchCards.get(0);
-            }
-        }
-        // 4. Center Match Cards
-        else {
-            int mIdx = matchCards.indexOf(cur);
-            if (cur == luxuryPrayerNewsCard) {
-                if (isBackward) {
-                    target = !matchCards.isEmpty() ? matchCards.get(matchCards.size() - 1) : luxuryQuranPlayBtn;
-                } else if (isUp && !luxuryTopBtns.isEmpty()) {
-                    target = luxuryTopBtns.get(luxuryTopBtns.size() - 1);
-                } else if (isDown && !tiles.isEmpty()) {
-                    target = tiles.get(Math.min(tiles.size() - 1, columns() - 1));
-                }
-            } else if (mIdx >= 0) {
-                if (isBackward) {
-                    target = (mIdx == 0) ? luxuryQuranPlayBtn : matchCards.get(mIdx - 1);
-                } else if (isForward) {
-                    if (mIdx + 1 < matchCards.size()) {
-                        target = matchCards.get(mIdx + 1);
-                    } else if (luxuryPrayerNewsCard != null) {
-                        target = luxuryPrayerNewsCard;
-                    }
-                } else if (isUp && !luxuryTopBtns.isEmpty()) {
-                    target = luxuryTopBtns.get(Math.min(1, luxuryTopBtns.size() - 1));
-                } else if (isDown && !tiles.isEmpty()) {
-                    int cols = columns();
-                    target = tiles.get(Math.min(tiles.size() - 1, Math.min(cols - 1, mIdx + 1)));
-                }
-            } else {
-                // 5. Bottom Apps Dock Grid
-                int tIdx = tiles.indexOf(cur);
-                if (tIdx >= 0) {
-                    int cols = columns();
-                    int r = tIdx / cols;
-                    int col = tIdx % cols;
-                    if (isBackward && col > 0) {
-                        target = tiles.get(tIdx - 1);
-                    } else if (isForward && col < cols - 1 && tIdx + 1 < tiles.size()) {
-                        target = tiles.get(tIdx + 1);
-                    } else if (isDown && tIdx + cols < tiles.size()) {
-                        target = tiles.get(tIdx + cols);
-                    } else if (isUp) {
-                        if (r > 0) {
-                            target = tiles.get(tIdx - cols);
-                        } else if (col == 0 && luxuryQuranSwitchBtn != null) {
-                            target = luxuryQuranSwitchBtn;
-                        } else if (col >= cols - 1 && luxuryPrayerNewsCard != null) {
-                            target = luxuryPrayerNewsCard;
-                        } else if (!matchCards.isEmpty()) {
-                            target = matchCards.get(Math.min(matchCards.size() - 1, Math.max(0, col - 1)));
-                        } else {
-                            target = luxuryQuranPlayBtn;
-                        }
-                    }
+            // 1. Top bar
+            if (fwd && topIdx + 1 < luxuryTopBtns.size()) target = luxuryTopBtns.get(topIdx + 1);
+            else if (back && topIdx > 0) target = luxuryTopBtns.get(topIdx - 1);
+            else if (down) target = firstUsable(luxuryNewsSpeaker, luxuryPrayerNewsCard, firstMatch(), luxuryQuranPlayBtn);
+        } else if (cur == headStart || cur == luxuryQuranStar) {
+            // 2. The Quran card's head: the radio door / station logo, and the favourite star
+            boolean onStart = cur == headStart;
+            if (fwd) target = onStart ? firstUsable(luxuryQuranStar, centre) : centre;
+            else if (back && !onStart) target = headStart;
+            else if (up) target = firstTop();
+            else if (down) target = luxuryQuranPlayBtn;
+        } else if (cur == luxuryQuranPlayBtn) {
+            // 3. Previous · play · next
+            if (back) target = firstUsable(prev);
+            else if (fwd) target = firstUsable(next, centre);
+            else if (up) target = firstUsable(headStart, luxuryQuranStar, firstTop());
+            else if (down) target = belowDisc;
+        } else if (cur == prev || cur == next) {
+            boolean isPrev = cur == prev;
+            if (isPrev && fwd) target = luxuryQuranPlayBtn;
+            else if (!isPrev && back) target = luxuryQuranPlayBtn;
+            else if (!isPrev && fwd) target = centre;
+            else if (up) target = isPrev ? firstUsable(headStart, firstTop()) : firstUsable(luxuryQuranStar, firstTop());
+            else if (down) target = belowDisc;
+        } else if (cur == wird) {
+            if (up) target = luxuryQuranPlayBtn;
+            else if (down) target = luxuryQuranSwitchBtn;
+            else if (fwd) target = centre;
+        } else if (cur == luxuryQuranSwitchBtn) {
+            if (up) target = firstUsable(luxuryWirdChip, luxuryQuranPlayBtn);
+            else if (down) target = tileAt(0);
+            else if (fwd) target = centre;
+        } else if (mIdx >= 0) {
+            // 4. Match / sport cards
+            if (back) target = mIdx == 0 ? firstUsable(next, luxuryQuranPlayBtn) : matchCards.get(mIdx - 1);
+            else if (fwd) target = mIdx + 1 < matchCards.size() ? matchCards.get(mIdx + 1) : luxuryPrayerNewsCard;
+            else if (up) target = luxuryTopBtns.isEmpty() ? null : luxuryTopBtns.get(Math.min(1, luxuryTopBtns.size() - 1));
+            else if (down) target = tileAt(Math.min(cols - 1, mIdx + 1));
+        } else if (cur == luxuryPrayerNewsCard) {
+            // 5. The prayers & news card and its controls
+            if (back) target = firstUsable(lastMatch(), next, luxuryQuranPlayBtn);
+            else if (up) target = firstUsable(luxuryNewsSpeaker, lastTop());
+            else if (down) target = firstUsable(luxuryNewsPrev, luxuryNewsNext, tileAt(cols - 1));
+        } else if (cur == luxuryNewsSpeaker) {
+            if (up) target = lastTop();
+            else if (down) target = luxuryPrayerNewsCard;
+            else if (back) target = firstUsable(lastMatch(), luxuryQuranPlayBtn);
+        } else if (cur == luxuryNewsPrev || cur == luxuryNewsNext) {
+            boolean isPrev = cur == luxuryNewsPrev;
+            if (isPrev && fwd) target = firstUsable(luxuryNewsNext);
+            else if (!isPrev && back) target = firstUsable(luxuryNewsPrev);
+            else if (isPrev && back) target = firstUsable(lastMatch(), luxuryQuranPlayBtn);
+            else if (up) target = luxuryPrayerNewsCard;
+            else if (down) target = tileAt(cols - 1);
+        } else if (tIdx >= 0) {
+            // 6. The apps row (one row on the home; the rest is in «كل التطبيقات»)
+            int r = tIdx / cols;
+            int col = tIdx % cols;
+            if (back && col > 0) {
+                target = tiles.get(tIdx - 1);
+            } else if (fwd && col < cols - 1 && tIdx + 1 < tiles.size()) {
+                target = tiles.get(tIdx + 1);
+            } else if (down && tIdx + cols < tiles.size()) {
+                target = tiles.get(tIdx + cols);
+            } else if (up) {
+                if (r > 0) {
+                    target = tiles.get(tIdx - cols);
+                } else if (col == 0) {
+                    target = firstUsable(luxuryQuranSwitchBtn, luxuryQuranPlayBtn);
+                } else if (col >= cols - 1 || col >= tiles.size() - 1) {
+                    target = firstUsable(luxuryNewsNext, luxuryNewsPrev, luxuryPrayerNewsCard);
+                } else if (!matchCards.isEmpty()) {
+                    target = matchCards.get(Math.min(matchCards.size() - 1, Math.max(0, col - 1)));
+                } else {
+                    target = firstUsable(luxuryPrayerNewsCard, luxuryQuranPlayBtn);
                 }
             }
         }
 
-        if (target != null && target != cur) {
+        if (target != null && target != cur && usable(target)) {
             target.requestFocus();
             if (matchCards.contains(target)) {
                 scrollMatchIntoView(target);

@@ -275,8 +275,29 @@ public class HomeActivity extends Activity {
             }
         }
         if (tv != null) {
-            tv.home();
+            if (stoppedSinceShown) {
+                // Back from an app with HOME: focus returns to where it was (the tile that opened the app).
+                tv.restoreFocus();
+            } else {
+                // HOME pressed on the home itself: back to the start of the apps row.
+                tv.home();
+            }
         }
+    }
+
+    /** Whether the home went fully out of sight (an app was opened) since it was last on the screen. */
+    private boolean stoppedSinceShown;
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        stoppedSinceShown = true;
+    }
+
+    @Override
+    protected void onPostResume() {
+        super.onPostResume();
+        stoppedSinceShown = false;
     }
 
     @Override

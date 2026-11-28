@@ -294,6 +294,8 @@ final class CarUi {
     /**
      * A slider for what can't be undone (uninstalling an app, restoring settings): nothing happens unless the thumb is
      * dragged all the way. Let go before the end and it slides back.
+     * With a TV remote: hold OK on it — the thumb travels while the button is held (about a second) and confirms
+     * at the end; letting go earlier slides it back, as with a finger.
      */
     static final class SwipeConfirm extends View {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -318,6 +320,60 @@ final class CarUi {
 
         void setAccent(int accent) {
             this.accent = accent;
+            invalidate();
+        }
+
+        private ValueAnimator hold;
+
+        @Override
+        public boolean onKeyDown(int keyCode, android.view.KeyEvent event) {
+            if (keyCode != android.view.KeyEvent.KEYCODE_DPAD_CENTER && keyCode != android.view.KeyEvent.KEYCODE_ENTER
+                    && keyCode != android.view.KeyEvent.KEYCODE_NUMPAD_ENTER) {
+                return super.onKeyDown(keyCode, event);
+            }
+            if (done) return true;
+            if (event.getRepeatCount() == 0 && hold == null) {
+                hold = ValueAnimator.ofFloat(progress, 1f);
+                hold.setDuration(Math.round(1000 * (1f - progress)));
+                hold.addUpdateListener(a -> {
+                    progress = (float) a.getAnimatedValue();
+                    invalidate();
+                });
+                hold.start();
+            }
+            return true;
+        }
+
+        @Override
+        public boolean onKeyUp(int keyCode, android.view.KeyEvent event) {
+            if (keyCode != android.view.KeyEvent.KEYCODE_DPAD_CENTER && keyCode != android.view.KeyEvent.KEYCODE_ENTER
+                    && keyCode != android.view.KeyEvent.KEYCODE_NUMPAD_ENTER) {
+                return super.onKeyUp(keyCode, event);
+            }
+            if (done) return true;
+            if (hold != null) {
+                hold.cancel();
+                hold = null;
+            }
+            if (progress > 0.97f) {
+                progress = 1f;
+                done = true;
+                invalidate();
+                postDelayed(onConfirm, 180);
+            } else {
+                slideBack();
+            }
+            return true;
+        }
+
+        @Override
+        protected void onFocusChanged(boolean gainFocus, int direction, android.graphics.Rect previouslyFocusedRect) {
+            super.onFocusChanged(gainFocus, direction, previouslyFocusedRect);
+            if (!gainFocus && hold != null) {
+                hold.cancel();
+                hold = null;
+                slideBack();
+            }
             invalidate();
         }
 
@@ -374,6 +430,15 @@ final class CarUi {
             boolean fromRight = rtl(this);
             paint.setColor(0x24FFFFFF);
             canvas.drawRoundRect(0, 0, w, h, r, r, paint);
+            if (isFocused() && !isInTouchMode()) {
+                // The TV focus ring: a coral line just inside the track.
+                float sw = Math.max(2f, h * 0.05f);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(sw);
+                paint.setColor(TvFocus.CORAL);
+                canvas.drawRoundRect(sw / 2f, sw / 2f, w - sw / 2f, h - sw / 2f, r - sw / 2f, r - sw / 2f, paint);
+                paint.setStyle(Paint.Style.FILL);
+            }
             float thumbCenter = r + travel() * progress;
             float cx = fromRight ? w - thumbCenter : thumbCenter;
             paint.setColor((accent & 0x00FFFFFF) | 0x55000000);
@@ -419,7 +484,7 @@ final class CarUi {
         head.setTypeface(Fonts.of(700));
         root.addView(head);
         TextView body = new TextView(activity);
-        body.setText(message);
+        body.setText(Edition.IS_TV ? message + "\nبالريموت: اضغط مطولاً على «موافق» فوق الشريط حتى نهايته." : message);
         body.setTextSize(Fonts.size(14));
         body.setTextColor(0xFFDCE2EC);
         body.setTypeface(Fonts.of(500));
@@ -442,6 +507,7 @@ final class CarUi {
         cancel.setClickable(true);
         cancel.setFocusable(true);
         cancel.setOnClickListener(v -> dialog.dismiss());
+        TvFocus.decorate(cancel, 12 * d);
         android.widget.LinearLayout.LayoutParams clp = new android.widget.LinearLayout.LayoutParams(-2, -2);
         clp.topMargin = Math.round(10 * d);
         clp.gravity = android.view.Gravity.END;
@@ -452,6 +518,8 @@ final class CarUi {
             dialog.getWindow().setLayout(Math.round(Math.min(560 * d, activity.getResources().getDisplayMetrics().widthPixels * 0.9f)),
                     android.view.WindowManager.LayoutParams.WRAP_CONTENT);
         }
+        // The remote starts on «إلغاء»: nothing irreversible is one click away.
+        cancel.post(cancel::requestFocus);
         return dialog;
     }
 

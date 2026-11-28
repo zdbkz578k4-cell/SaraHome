@@ -165,7 +165,10 @@ final class QuranTvPlayer {
             }
         }
     };
-    /** Lets the steering-wheel buttons and the car's media screen control the Quran, also behind other apps. */
+    /**
+     * Lets the TV remote's media keys (play/pause, next, previous, fast-forward, rewind), a Bluetooth remote or
+     * headset, and the system's media controls drive the Quran and the radios, also while another app is in front.
+     */
     private MediaSession session;
     private final Runnable bufferWatchdog = () -> {
         if (state == STATE_BUFFERING) {
@@ -550,6 +553,18 @@ final class QuranTvPlayer {
         }
         lastKnownMs = target;
         place.edit().putInt("pos", target).apply();
+    }
+
+    /**
+     * The remote's fast-forward / rewind (and the session's): {@code deltaMs} within the surah, kept inside it.
+     * Nothing for a radio, which is live.
+     */
+    void seekBy(int deltaMs) {
+        if (mode != MODE_SURAH || !(state == STATE_PLAYING || state == STATE_PAUSED)) return;
+        int d = durationMs();
+        int target = positionMs() + deltaMs;
+        if (d > 0) target = Math.min(target, Math.max(0, d - 1000));
+        seekTo(Math.max(0, target));
     }
 
     /**
@@ -971,7 +986,7 @@ final class QuranTvPlayer {
         }
     }
 
-    // ---------------------------------------------------------------- Media session (steering wheel, car media screen)
+    // ---------------------------------------------------------------- Media session (TV remote media keys, system media controls)
 
     private void updateSession() {
         boolean live = state == STATE_PLAYING || state == STATE_BUFFERING || state == STATE_PAUSED || pausedForTransientLoss
@@ -1014,7 +1029,24 @@ final class QuranTvPlayer {
                     public void onSkipToPrevious() {
                         skip(false);
                     }
+
+                    @Override
+                    public void onFastForward() {
+                        seekBy(30000);
+                    }
+
+                    @Override
+                    public void onRewind() {
+                        seekBy(-30000);
+                    }
                 }, main);
+                // The TV's "now playing" card (and its media controls) open the home with the Quran card.
+                try {
+                    Intent open = new Intent(appContext, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    session.setSessionActivity(android.app.PendingIntent.getActivity(appContext, 7, open,
+                            android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT));
+                } catch (Exception ignored) {
+                }
             } catch (Exception e) {
                 session = null;
                 return;
@@ -1033,12 +1065,12 @@ final class QuranTvPlayer {
             } else {
                 playback = PlaybackState.STATE_STOPPED;
             }
-            // The place with the speed and the time it was read: the car works out the progress itself, so nothing
+            // The place with the speed and the time it was read: the system works out the progress itself, so nothing
             // is sent every second. A radio, being live, has no place.
             boolean surah = mode == MODE_SURAH && (state == STATE_PLAYING || state == STATE_PAUSED);
             long actions = PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE
                     | PlaybackState.ACTION_STOP | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS
-                    | (surah ? PlaybackState.ACTION_SEEK_TO : 0);
+                    | (surah ? PlaybackState.ACTION_SEEK_TO | PlaybackState.ACTION_FAST_FORWARD | PlaybackState.ACTION_REWIND : 0);
             session.setPlaybackState(new PlaybackState.Builder()
                     .setActions(actions)
                     .setState(playback, surah ? positionMs() : PlaybackState.PLAYBACK_POSITION_UNKNOWN,

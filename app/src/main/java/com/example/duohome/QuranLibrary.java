@@ -4,7 +4,9 @@ import android.app.AlertDialog;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -40,6 +42,8 @@ final class QuranLibrary {
     private final List<TextView> tabViews = new ArrayList<>();
     private View indicator;
     private FrameLayout radial;
+    /** The radial's four buttons, in visual order from the start side (right in RTL). */
+    private final List<View> radialButtons = new ArrayList<>();
 
     QuranLibrary(TvHome tv) {
         this.tv = tv;
@@ -86,6 +90,7 @@ final class QuranLibrary {
             t.setFocusable(true);
             t.setClickable(true);
             t.setOnClickListener(v -> selectTab(which, true));
+            TvFocus.decorate(t, px(10));
             tabViews.add(t);
             tabRow.addView(t, new LinearLayout.LayoutParams(0, -2, 1f));
         }
@@ -118,6 +123,7 @@ final class QuranLibrary {
         close.setFocusable(true);
         close.setClickable(true);
         close.setBackground(tv.glassBox(0x14FFFFFF, Color.TRANSPARENT, px(12)));
+        TvFocus.decorate(close, px(12));
         LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(-2, -2);
         cLp.topMargin = px(10);
         cLp.gravity = Gravity.END;
@@ -132,7 +138,18 @@ final class QuranLibrary {
             dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
             dialog.getWindow().setLayout(px(760), WindowManager.LayoutParams.WRAP_CONTENT);
         }
-        tabRow.post(() -> selectTab(tab, false));
+        tabRow.post(() -> {
+            selectTab(tab, false);
+            // The remote starts on the list's first row (the current item is marked ✓ in it).
+            if (list.getChildCount() > 0) {
+                for (int i = 0; i < list.getChildCount(); i++) {
+                    if (list.getChildAt(i).isFocusable()) {
+                        list.getChildAt(i).requestFocus();
+                        break;
+                    }
+                }
+            }
+        });
     }
 
     private void selectTab(int which, boolean animate) {
@@ -182,7 +199,7 @@ final class QuranLibrary {
             }
         } else if (tab == TAB_SURAHS) {
             QuranTvPlayer.Reciter reciter = quran.currentReciter();
-            TextView note = tv.dtext("بصوت " + reciter.name + " · ↓ لحفظ السورة في العلبة للطريق", 11.5f, 0xFF8F98AA, 600);
+            TextView note = tv.dtext("بصوت " + reciter.name + " · ↓ لحفظ السورة على الجهاز (يسار السورة)", 11.5f, 0xFF8F98AA, 600);
             note.setPadding(px(10), 0, px(10), px(6));
             list.addView(note);
             for (int i = 1; i <= 114; i++) {
@@ -241,14 +258,14 @@ final class QuranLibrary {
         for (int i = 1; i <= 114; i++) {
             if (!SurahDownloads.saved(home, reciter.server, i)) continue;
             final int surah = i;
-            addRow("↓ سورة " + QuranTvPlayer.SURAHS[i - 1], "محفوظة للطريق · " + reciter.name, false, v -> {
+            addRow("↓ سورة " + QuranTvPlayer.SURAHS[i - 1], "محفوظة على الجهاز · " + reciter.name, false, v -> {
                 dialog.dismiss();
                 quran.selectSurah(surah, true);
             }, null);
             shown++;
         }
         if (shown == 0) {
-            TextView hint = tv.dtext("لا مفضلة بعد. النجمة بجانب كل إذاعة وقارئ تضيفه، والسهم بجانب كل سورة يحفظها في العلبة للطريق.",
+            TextView hint = tv.dtext("لا مفضلة بعد. النجمة بجانب كل إذاعة وقارئ تضيفه، والسهم بجانب كل سورة يحفظها على الجهاز.",
                     12.5f, 0xFF8F98AA, 600);
             hint.setPadding(px(12), px(14), px(12), px(8));
             list.addView(hint);
@@ -265,12 +282,14 @@ final class QuranLibrary {
         star.setGravity(Gravity.CENTER);
         star.setPadding(px(12), 0, px(12), 0);
         star.setClickable(true);
+        star.setContentDescription("المفضلة");
         star.setOnClickListener(v -> {
             toggle.run();
             star.setText(isOn.on() ? "★" : "☆");
             CarUi.pulse(star);
             tv.favouriteChanged();
         });
+        TvFocus.decorate(star, px(14), TvFocus.SCALE_MAX);
         return star;
     }
 
@@ -286,7 +305,7 @@ final class QuranLibrary {
         ring.setState(running != null ? running : SurahDownloads.saved(home, server, surah) ? 100 : -2);
         rings.put(k, ring);
         ring.setClickable(true);
-        ring.setContentDescription("حفظ السورة للطريق");
+        ring.setContentDescription("حفظ السورة على الجهاز");
         ring.setOnClickListener(v -> {
             if (downloads.containsKey(k) || SurahDownloads.saved(home, server, surah)) return;
             downloads.put(k, 0);
@@ -307,10 +326,13 @@ final class QuranLibrary {
         ring.setOnLongClickListener(v -> {
             if (SurahDownloads.saved(home, server, surah) && SurahDownloads.delete(home, server, surah)) {
                 ring.setState(-2);
-                Toast.makeText(home, "حُذفت سورة " + QuranTvPlayer.SURAHS[surah - 1] + " من العلبة", Toast.LENGTH_SHORT).show();
+                Toast.makeText(home, "حُذفت سورة " + QuranTvPlayer.SURAHS[surah - 1] + " من الجهاز", Toast.LENGTH_SHORT).show();
             }
             return true;
         });
+        // TV: OK saves, holding OK or MENU removes a saved surah.
+        TvFocus.decorate(ring, px(13), TvFocus.SCALE_MAX);
+        TvFocus.menuIsLongPress(ring);
         FrameLayout box = new FrameLayout(home);
         box.setPadding(px(10), 0, px(10), 0);
         box.addView(ring, new FrameLayout.LayoutParams(px(26), px(26), Gravity.CENTER));
@@ -341,6 +363,20 @@ final class QuranLibrary {
         if (end != null) {
             row.addView(end, new LinearLayout.LayoutParams(-2, px(36)));
         }
+        TvFocus.decorate(row, px(14), 1.03f);
+        View endControl = end == null ? null : end.isClickable() ? end
+                : (end instanceof ViewGroup && ((ViewGroup) end).getChildCount() > 0 ? ((ViewGroup) end).getChildAt(0) : null);
+        if (endControl != null && endControl.isFocusable()) {
+            // The star / save ring sits inside the row, where the D-pad's geometric search never looks: in this
+            // right-to-left list it is reached with LEFT from the row, and RIGHT goes back.
+            row.setId(View.generateViewId());
+            endControl.setId(View.generateViewId());
+            row.setNextFocusLeftId(endControl.getId());
+            endControl.setNextFocusRightId(row.getId());
+            endControl.setNextFocusLeftId(endControl.getId());
+            endControl.setNextFocusUpId(row.getId());
+            endControl.setNextFocusDownId(row.getId());
+        }
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.bottomMargin = px(6);
         list.addView(row, lp);
@@ -351,6 +387,7 @@ final class QuranLibrary {
     /** Four buttons open on an arc above the play button: المفضلة، القارئ، السورة، الإذاعات. A tap elsewhere closes them. */
     void openRadial(View anchor) {
         closeRadial();
+        radialButtons.clear();
         final FrameLayout root = tv.view;
         radial = new FrameLayout(home);
         radial.setBackgroundColor(0x99060A14);
@@ -379,6 +416,8 @@ final class QuranLibrary {
             button.setBackground(tv.glassBox(0xF20E1424, 0xCCF0C66E, size / 2));
             button.setClickable(true);
             button.setContentDescription(labels[i]);
+            TvFocus.decorate(button, size / 2f, TvFocus.SCALE_MAX);
+            radialButtons.add(button);
             if (glyphs[i] < 0) {
                 TextView star = tv.dtext(fav ? "★" : "☆", 20f, 0xFFF0C66E, 700);
                 star.setGravity(Gravity.CENTER);
@@ -415,6 +454,40 @@ final class QuranLibrary {
             CarUi.bloom(label, cx - bx, cy - by, i * 30L);
         }
         root.addView(radial, new FrameLayout.LayoutParams(-1, -1));
+        if (!radialButtons.isEmpty()) {
+            final View first = radialButtons.get(0);
+            radial.post(first::requestFocus);
+        }
+    }
+
+    /**
+     * The remote inside the radial (called by the home before its own routing): LEFT / RIGHT walk the arc in its
+     * visual order, OK presses, BACK closes it; nothing below the veil can take the focus meanwhile.
+     */
+    boolean radialKey(KeyEvent e) {
+        if (radial == null) return false;
+        int code = e.getKeyCode();
+        if (code == KeyEvent.KEYCODE_BACK) {
+            if (e.getAction() == KeyEvent.ACTION_UP) closeRadial();
+            return true;
+        }
+        if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER) {
+            return false; // the focused button handles OK itself
+        }
+        if (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT
+                || code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN && !radialButtons.isEmpty()) {
+                int at = radialButtons.indexOf(radial.findFocus());
+                boolean rtl = CarUi.rtl(tv.view);
+                int step = 0;
+                if (code == KeyEvent.KEYCODE_DPAD_LEFT) step = rtl ? 1 : -1;
+                else if (code == KeyEvent.KEYCODE_DPAD_RIGHT) step = rtl ? -1 : 1;
+                int to = at < 0 ? 0 : Math.max(0, Math.min(radialButtons.size() - 1, at + step));
+                radialButtons.get(to).requestFocus();
+            }
+            return true;
+        }
+        return false;
     }
 
     boolean radialOpen() {
@@ -425,6 +498,8 @@ final class QuranLibrary {
         if (radial != null) {
             tv.view.removeView(radial);
             radial = null;
+            radialButtons.clear();
+            tv.restoreFocus();
         }
     }
 }
