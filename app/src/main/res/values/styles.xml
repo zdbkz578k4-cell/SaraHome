@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- DeviceDefault picks up the phone's own design (One UI on Galaxy) for dialogs and menus. -->
+    <style name="AppTheme" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+        <item name="android:colorAccent">#6567bf</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+    <!-- Settings use the phone's own look (One UI on Galaxy) with a normal background. -->
+    <style name="SettingsTheme" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+        <item name="android:colorAccent">#6567bf</item>
+    </style>
+    <!-- The same, written in Naskh (the default; settings can go back to the phone's font). -->
+    <style name="AppTheme.Naskh" parent="AppTheme">
+        <item name="android:fontFamily">@font/ui</item>
+    </style>
+    <style name="SettingsTheme.Naskh" parent="SettingsTheme">
+        <item name="android:fontFamily">@font/ui</item>
+    </style>
+</resources>

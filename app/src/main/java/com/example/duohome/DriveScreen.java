@@ -1,0 +1,886 @@
+package com.example.duohome;
+
+import android.Manifest;
+import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
+import android.media.AudioAttributes;
+import android.media.MediaPlayer;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.text.InputType;
+import android.view.Gravity;
+import android.view.View;
+import android.view.WindowManager;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+/**
+ * Driving: the drive mode (big controls only, once the car has gone above 15 km/h for ten seconds, back to the full
+ * screen after two minutes standing), «إلى أين؟» (saved destinations and the nearest mosque, station, pharmacy and
+ * café), and the travel companion's four moments on a journey (the travel supplication, the prayer ahead, a rest,
+ * the arrival). Positions come from the GPS once a second while the home screen shows, and nowhere else.
+ */
+final class DriveScreen implements LocationListener, TripTracker.Moments {
+    static final String PREF_MODE = "drive_mode";            // auto | always | off
+    static final String PREF_COMPANION = "trip_companion";
+    static final String PREF_DESTINATIONS = "destinations";
+    /** Az-Zukhruf 13 (its end) and 14, in the Uthmani text of Quran.com. */
+    static final String DUA_AYAT = "﴿سُبْحَـٰنَ ٱلَّذِى سَخَّرَ لَنَا هَـٰذَا وَمَا كُنَّا لَهُۥ مُقْرِنِينَ\nوَإِنَّآ إِلَىٰ رَبِّنَا لَمُنقَلِبُونَ﴾";
+
+    private final TvHome tv;
+    private final HomeActivity home;
+    private final QuranTvPlayer quran;
+    private final SharedPreferences prefs;
+    final TripTracker trip;
+    private boolean listening;
+    private boolean driving;
+    private long fastSince;
+    private long slowSince;
+    private Location last;
+
+    private LinearLayout panel;
+    private TextView qTitle;
+    private TextView qLabel;
+    private TextView qFavLabel;
+    private LinearLayout qFavs;
+    private View qTimes;
+    private TextView qSub;
+    private TextView qPlay;
+    private TextView qNext;
+    private TextView qElapsed;
+    private TextView qTotal;
+    private CarUi.RecitationBar qBar;
+    private TextView pName;
+    private TextView pTime;
+    private TextView pLeft;
+    private TextView pThen;
+    private FrameLayout banner;
+    private MediaPlayer duaPlayer;
+    private final Runnable hideBanner = this::closeBanner;
+
+    DriveScreen(TvHome tv) {
+        this.tv = tv;
+        this.home = tv.home;
+        this.quran = tv.quran;
+        this.prefs = home.prefs;
+        this.trip = new TripTracker(prefs, this);
+    }
+
+    private int px(float dp) {
+        return tv.px(dp);
+    }
+
+    static String mode(SharedPreferences prefs) {
+        return prefs.getString(PREF_MODE, "auto");
+    }
+
+    /** Whether the screen shows the drive panel now. */
+    boolean active() {
+        String m = mode(prefs);
+        return "always".equals(m) || ("auto".equals(m) && driving);
+    }
+
+    /**
+     * The car is moving now, by the same reading as the drive mode (over 15 km/h for ten seconds; under 5 km/h for two
+     * minutes to stop). Without a location this is false.
+     */
+    boolean moving() {
+        return driving;
+    }
+
+    private boolean permitted() {
+        return home.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                || home.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /** Starts listening to the GPS when the drive mode is automatic or the companion is on. */
+    void start() {
+        boolean wanted = "auto".equals(mode(prefs)) || prefs.getBoolean(PREF_COMPANION, true);
+        if (!wanted || listening || !permitted()) return;
+        LocationManager lm = (LocationManager) home.getSystemService(android.content.Context.LOCATION_SERVICE);
+        if (lm == null) return;
+        String provider = lm.isProviderEnabled(LocationManager.GPS_PROVIDER) ? LocationManager.GPS_PROVIDER
+                : lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER) ? LocationManager.NETWORK_PROVIDER : null;
+        if (provider == null) return;
+        try {
+            lm.requestLocationUpdates(provider, 1000L, 0f, this, Looper.getMainLooper());
+            listening = true;
+        } catch (SecurityException | IllegalArgumentException ignored) {
+        }
+    }
+
+    void stop() {
+        if (!listening) return;
+        LocationManager lm = (LocationManager) home.getSystemService(android.content.Context.LOCATION_SERVICE);
+        if (lm != null) lm.removeUpdates(this);
+        listening = false;
+    }
+
+    @Override
+    public void onLocationChanged(Location l) {
+        long now = SystemClock.elapsedRealtime();
+        float kmh;
+        if (l.hasSpeed()) {
+            kmh = l.getSpeed() * 3.6f;
+        } else if (last != null && l.getTime() > last.getTime()) {
+            kmh = last.distanceTo(l) / ((l.getTime() - last.getTime()) / 1000f) * 3.6f;
+        } else {
+            kmh = 0f;
+        }
+        boolean was = active();
+        if (kmh > 15f) {
+            slowSince = 0L;
+            if (fastSince == 0L) fastSince = now;
+            if (!driving && now - fastSince >= 10000L) driving = true;
+        } else if (kmh < 5f) {
+            fastSince = 0L;
+            if (slowSince == 0L) slowSince = now;
+            if (driving && now - slowSince >= 120000L) driving = false;
+        } else {
+            fastSince = 0L;
+            slowSince = 0L;
+        }
+        last = l;
+        trip.onFix(l.getLatitude(), l.getLongitude(), System.currentTimeMillis(), kmh > 15f, prefs.getBoolean(PREF_COMPANION, true));
+        if (was != active()) tv.driveModeChanged();
+    }
+
+    // Older Android versions call these; they were abstract before Android 11.
+    @Override public void onStatusChanged(String provider, int status, Bundle extras) { }
+    @Override public void onProviderEnabled(String provider) { }
+    @Override public void onProviderDisabled(String provider) { }
+
+    // ================================================================ the drive panel
+
+    /** Glass pane in the colours of the home's cards. */
+    private LinearLayout pane() {
+        LinearLayout p = new LinearLayout(home);
+        p.setOrientation(LinearLayout.VERTICAL);
+        p.setGravity(Gravity.CENTER_HORIZONTAL);
+        p.setPadding(px(14), px(12), px(14), px(12));
+        p.setBackground(tv.glassBox(tv.theme.light ? 0xE6FFFFFF : 0xCC0E1424, tv.theme.light ? 0x33000000 : 0x40F0C66E, px(22)));
+        return p;
+    }
+
+    /** ١٦ A big button that answers a touch with one ripple from where the finger landed. */
+    View bigButton(int glyph, String label, boolean gold, View.OnClickListener click) {
+        return bigButton(glyph, label, gold, false, click);
+    }
+
+    /** sideways: the icon beside the label (a low button) instead of above it (a tall one). */
+    View bigButton(int glyph, String label, boolean gold, boolean sideways, View.OnClickListener click) {
+        return button(glyph, label, gold, sideways, false, click);
+    }
+
+    /** The same button at the size of the home's windows (4.6.3-car). */
+    View dialogButton(int glyph, String label, boolean gold, View.OnClickListener click) {
+        return button(glyph, label, gold, false, true, click);
+    }
+
+    View dialogButton(int glyph, String label, boolean gold, boolean sideways, View.OnClickListener click) {
+        return button(glyph, label, gold, sideways, true, click);
+    }
+
+    private int bpx(boolean window, float dp) {
+        return window ? tv.dpx(dp) : px(dp);
+    }
+
+    private TextView btext(boolean window, String value, float size, int color, int weight) {
+        return window ? tv.dtext(value, size, color, weight) : tv.text(value, size, color, weight);
+    }
+
+    private View button(int glyph, String label, boolean gold, boolean sideways, boolean window, View.OnClickListener click) {
+        LinearLayout b = new LinearLayout(home);
+        b.setOrientation(sideways ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+        b.setGravity(Gravity.CENTER);
+        b.setPadding(bpx(window, 6), bpx(window, 4), bpx(window, 6), bpx(window, 4));
+        GradientDrawable face = tv.glassBox(gold ? 0xFFF0C66E : 0xE60E1424, gold ? 0xFFF0C66E : 0x66F0C66E, bpx(window, 18));
+        b.setBackground(new RippleDrawable(ColorStateList.valueOf(gold ? 0x66FFFFFF : 0x55F0C66E), face, null));
+        b.setClickable(true);
+        b.setFocusable(true);
+        b.setContentDescription(label);
+        b.setOnClickListener(click);
+        if (glyph >= 0) {
+            ImageView icon = new ImageView(home);
+            icon.setImageDrawable(new Glyphs(glyph, gold ? 0xFF1B2233 : 0xFFF0C66E, bpx(window, sideways ? 22 : 28)));
+            LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(bpx(window, sideways ? 24 : 30), bpx(window, sideways ? 24 : 30));
+            if (sideways) il.setMarginEnd(bpx(window, 8));
+            b.addView(icon, il);
+        }
+        TextView t = btext(window, label, 14f, gold ? 0xFF1B2233 : 0xFFF5F7FF, 700);
+        t.setGravity(Gravity.CENTER);
+        t.setSingleLine(true);
+        b.addView(t, new LinearLayout.LayoutParams(-2, -2));
+        return b;
+    }
+
+    private TextView roundButton(String mark, int size, boolean gold, View.OnClickListener click) {
+        TextView b = tv.text(mark, gold ? 26f : 18f, gold ? 0xFF1B2233 : 0xFFF0C66E, 700);
+        b.setGravity(Gravity.CENTER);
+        GradientDrawable face = tv.glassBox(gold ? 0xFFF0C66E : 0x1AFFFFFF, gold ? 0xFFF0C66E : 0x99F0C66E, size / 2);
+        b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x66FFFFFF), face, null));
+        b.setClickable(true);
+        b.setFocusable(true);
+        b.setOnClickListener(v -> {
+            CarUi.squash(v);
+            click.onClick(v);
+        });
+        return b;
+    }
+
+    View panel() {
+        if (panel != null) {
+            update();
+            return panel;
+        }
+        panel = new LinearLayout(home);
+        panel.setOrientation(LinearLayout.HORIZONTAL);
+
+        // The Quran: what plays, and three big controls.
+        LinearLayout q = pane();
+        qLabel = tv.text("القرآن الكريم", 12f, 0xFFF0C66E, 700);
+        q.addView(qLabel);
+        qTitle = tv.text("", 21f, tv.theme.textPrimary, 700);
+        qTitle.setSingleLine(true);
+        qTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        qTitle.setGravity(Gravity.CENTER);
+        q.addView(qTitle, new LinearLayout.LayoutParams(-1, -2));
+        qSub = tv.text("", 12.5f, tv.theme.textSecondary, 500);
+        qSub.setSingleLine(true);
+        qSub.setGravity(Gravity.CENTER);
+        q.addView(qSub, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout controls = new LinearLayout(home);
+        controls.setGravity(Gravity.CENTER);
+        TextView prev = roundButton("⏮", px(48), false, v -> quran.skip(false));
+        qPlay = roundButton("▶", px(76), true, v -> {
+            quran.togglePlayPause();
+            update();
+        });
+        TextView next = roundButton("⏭", px(48), false, v -> quran.skip(true));
+        // In the right-to-left row the first is on the right: «السابق» on the right as on the card.
+        controls.addView(prev, new LinearLayout.LayoutParams(px(48), px(48)));
+        LinearLayout.LayoutParams playLp = new LinearLayout.LayoutParams(px(76), px(76));
+        playLp.setMarginStart(px(18));
+        playLp.setMarginEnd(px(18));
+        controls.addView(qPlay, playLp);
+        controls.addView(next, new LinearLayout.LayoutParams(px(48), px(48)));
+        LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(-1, -2);
+        cLp.topMargin = px(10);
+        q.addView(controls, cLp);
+        qBar = new CarUi.RecitationBar(home);
+        qBar.setColors(0xFFF0C66E, tv.theme.light ? 0x33000000 : 0x40FFFFFF);
+        qBar.setOnSeek(f -> {
+            int d = quran.durationMs();
+            if (d > 0) quran.seekTo(Math.round(d * f));
+        });
+        LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(-1, px(20));
+        bLp.topMargin = px(10);
+        q.addView(qBar, bLp);
+        LinearLayout times = new LinearLayout(home);
+        qElapsed = tv.text("", 11f, tv.theme.textSecondary, 600);
+        qTotal = tv.text("", 11f, tv.theme.textSecondary, 600);
+        qTotal.setGravity(Gravity.END);
+        times.addView(qElapsed, new LinearLayout.LayoutParams(0, -2, 1f));
+        times.addView(qTotal, new LinearLayout.LayoutParams(0, -2, 1f));
+        q.addView(times, new LinearLayout.LayoutParams(-1, -2));
+        qNext = tv.text("", 11.5f, tv.theme.textSecondary, 600);
+        qNext.setGravity(Gravity.CENTER);
+        q.addView(qNext, new LinearLayout.LayoutParams(-1, -2));
+        qTimes = times;
+        // 4.6.2-car: with a station, the first four favourites in big buttons, one touch each.
+        qFavLabel = tv.text("المفضلة · لمسة واحدة", 11.5f, tv.theme.textSecondary, 700);
+        LinearLayout.LayoutParams flLp = new LinearLayout.LayoutParams(-1, -2);
+        flLp.topMargin = px(8);
+        q.addView(qFavLabel, flLp);
+        qFavs = new LinearLayout(home);
+        qFavs.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams fLp = new LinearLayout.LayoutParams(-1, 0, 1f);
+        fLp.topMargin = px(6);
+        q.addView(qFavs, fLp);
+        panel.addView(q, new LinearLayout.LayoutParams(0, -1, 0.38f));
+
+        // The next prayer, large, and the nearest mosque.
+        LinearLayout pr = pane();
+        pr.addView(tv.text("الصلاة القادمة", 12f, 0xFFF0C66E, 700));
+        pName = tv.text("", 30f, 0xFFF0C66E, 700);
+        pName.setGravity(Gravity.CENTER);
+        pr.addView(pName, new LinearLayout.LayoutParams(-1, -2));
+        pTime = tv.text("", 19f, tv.theme.textPrimary, 700);
+        pTime.setGravity(Gravity.CENTER);
+        pr.addView(pTime, new LinearLayout.LayoutParams(-1, -2));
+        pLeft = tv.text("", 13f, tv.theme.textPrimary, 700);
+        pLeft.setPadding(px(12), px(3), px(12), px(3));
+        pLeft.setBackground(tv.glassBox(0x26F0C66E, 0x66F0C66E, px(999)));
+        LinearLayout.LayoutParams lLp = new LinearLayout.LayoutParams(-2, -2);
+        lLp.topMargin = px(6);
+        pr.addView(pLeft, lLp);
+        pThen = tv.text("", 11.5f, tv.theme.textSecondary, 600);
+        LinearLayout.LayoutParams tLp = new LinearLayout.LayoutParams(-2, -2);
+        tLp.topMargin = px(6);
+        pr.addView(pThen, tLp);
+        View spacer = new View(home);
+        pr.addView(spacer, new LinearLayout.LayoutParams(1, 0, 1f));
+        pr.addView(bigButton(Glyphs.LOCATION, "أقرب مسجد", true, true, v -> nearby("مسجد")), new LinearLayout.LayoutParams(-1, px(54)));
+        LinearLayout.LayoutParams prLp = new LinearLayout.LayoutParams(0, -1, 0.30f);
+        prLp.setMarginStart(px(12));
+        prLp.setMarginEnd(px(12));
+        panel.addView(pr, prLp);
+
+        // Four big doors.
+        LinearLayout grid = new LinearLayout(home);
+        grid.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout row1 = new LinearLayout(home);
+        LinearLayout row2 = new LinearLayout(home);
+        row1.addView(bigButton(Glyphs.LOCATION, "وجهاتي", false, v -> openDestinations()), cell(false));
+        row1.addView(bigButton(Glyphs.NAVIGATE, "الخرائط", false, v -> openMaps()), cell(true));
+        row2.addView(bigButton(Glyphs.PHONE, "الهاتف", false, v -> openPhone()), cell(false));
+        row2.addView(bigButton(Glyphs.SPEAKER_LOUD, "الإذاعات", false, v -> RadioPage.open(tv)), cell(true));
+        grid.addView(row1, new LinearLayout.LayoutParams(-1, 0, 1f));
+        LinearLayout.LayoutParams r2 = new LinearLayout.LayoutParams(-1, 0, 1f);
+        r2.topMargin = px(10);
+        grid.addView(row2, r2);
+        panel.addView(grid, new LinearLayout.LayoutParams(0, -1, 0.32f));
+        update();
+        return panel;
+    }
+
+    private LinearLayout.LayoutParams cell(boolean second) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1f);
+        if (second) lp.setMarginStart(px(10));
+        return lp;
+    }
+
+    /** Fills the panel from the player and the prayer times; called on every change and once a minute. */
+    void update() {
+        if (panel == null) return;
+        boolean surah = quran.mode() == QuranTvPlayer.MODE_SURAH;
+        boolean fm = quran.mode() == QuranTvPlayer.MODE_FM;
+        qLabel.setText(fm ? "الإذاعات" : "القرآن الكريم");
+        qBar.setVisibility(fm ? View.GONE : View.VISIBLE);
+        qTimes.setVisibility(fm ? View.GONE : View.VISIBLE);
+        qNext.setVisibility(fm ? View.GONE : View.VISIBLE);
+        qFavLabel.setVisibility(fm ? View.VISIBLE : View.GONE);
+        qFavs.setVisibility(fm ? View.VISIBLE : View.GONE);
+        if (fm) fillFavs();
+        qTitle.setText(quran.currentTitle());
+        qSub.setText(quran.currentSubtitle());
+        boolean playing = quran.isPlayingOrBuffering();
+        qPlay.setText(playing ? "❚❚" : "▶");
+        int d = quran.durationMs();
+        int p = quran.positionMs();
+        qBar.shapeFor(surah ? quran.surahNumber() : 0);
+        qBar.setProgress(surah && d > 0 ? p / (float) d : (surah ? 0f : -1f));
+        qElapsed.setText(surah && d > 0 ? home.localDigits(clock(p)) : "");
+        qTotal.setText(surah && d > 0 ? home.localDigits(clock(d)) : (surah ? "" : "بث مباشر"));
+        qNext.setText(surah ? "التالية: سورة " + QuranTvPlayer.SURAHS[quran.surahNumber() >= 114 ? 0 : quran.surahNumber()] : "");
+        long now = System.currentTimeMillis();
+        long[] next = Prayers.next(prefs, now);
+        pName.setText(home.getString(Prayers.NAMES[(int) next[0]]));
+        pTime.setText(home.localDigits(Prayers.timeText(home, prefs, next[1])));
+        long left = Math.max(0L, next[1] - now);
+        long mins = (left + 59999L) / 60000L;
+        pLeft.setText("⏱ بعد " + (mins >= 60 ? digits(mins / 60) + " س " + digits(mins % 60) + " د"
+                : digits(mins) + " دقيقة"));
+        long[] after = Prayers.next(prefs, next[1] + 60000L);
+        pThen.setText("ثم " + home.getString(Prayers.NAMES[(int) after[0]]) + " " + home.localDigits(Prayers.timeText(home, prefs, after[1])));
+    }
+
+    private void fillFavs() {
+        qFavs.removeAllViews();
+        java.util.List<String> favs = quran.fmFavorites();
+        for (int i = 0; i < 4; i++) {
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1f);
+            if (i > 0) lp.setMarginStart(px(6));
+            if (i >= favs.size()) {
+                qFavs.addView(new View(home), lp);
+                continue;
+            }
+            final RadioStations.Station st = RadioStations.byId(favs.get(i));
+            if (st == null) continue;
+            boolean on = st.id.equals(quran.fmId());
+            LinearLayout b = new LinearLayout(home);
+            b.setOrientation(LinearLayout.VERTICAL);
+            b.setGravity(Gravity.CENTER);
+            b.setBackground(tv.glassBox(on ? 0x24F0C66E : 0x12FFFFFF, on ? 0xFFF0C66E : 0x22FFFFFF, px(16)));
+            b.setClickable(true);
+            b.setFocusable(true);
+            b.setOnClickListener(v -> {
+                CarUi.squash(v);
+                quran.selectFm(st.id, true);
+            });
+            FrameLayout logoBox = new FrameLayout(home);
+            ImageView logo = new ImageView(home);
+            logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            logo.setPadding(px(3), px(3), px(3), px(3));
+            logo.setClipToOutline(true);
+            android.graphics.drawable.GradientDrawable ring = new android.graphics.drawable.GradientDrawable();
+            ring.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            int res = RadioStations.logo(home, st.id);
+            ring.setColor(res != 0 ? 0xFFFFFFFF : RadioStations.COLORS[st.tab][1]);
+            ring.setStroke(px(1), 0x8CF0C66E);
+            logo.setBackground(ring);
+            if (res != 0) logo.setImageResource(res);
+            logoBox.addView(logo, new FrameLayout.LayoutParams(-1, -1));
+            if (res == 0) {
+                TextView mono = tv.text(st.shortName, 9f, 0xFFFFFFFF, 700);
+                mono.setGravity(Gravity.CENTER);
+                logoBox.addView(mono, new FrameLayout.LayoutParams(-1, -1));
+            }
+            b.addView(logoBox, new LinearLayout.LayoutParams(px(38), px(38)));
+            TextView n = tv.text(st.shortName, 11f, on ? 0xFFF0C66E : 0xFFF5F7FF, 700);
+            n.setSingleLine(true);
+            n.setGravity(Gravity.CENTER);
+            b.addView(n, new LinearLayout.LayoutParams(-1, -2));
+            qFavs.addView(b, lp);
+        }
+    }
+
+    private String digits(long value) {
+        return home.localDigits(String.valueOf(value));
+    }
+
+    private static String clock(int ms) {
+        int sec = Math.max(0, ms / 1000);
+        int h = sec / 3600;
+        int m = (sec % 3600) / 60;
+        int s = sec % 60;
+        return h > 0 ? String.format(Locale.US, "%d:%02d:%02d", h, m, s) : String.format(Locale.US, "%d:%02d", m, s);
+    }
+
+    // ================================================================ doors to other apps
+
+    private void start(Intent intent, String fallbackToast) {
+        try {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            home.startActivity(intent);
+        } catch (ActivityNotFoundException | SecurityException e) {
+            Toast.makeText(home, fallbackToast, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /** The nearest of a kind, searched by the maps app around the car. */
+    void nearby(String what) {
+        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(what)));
+        start(i, "لا يوجد تطبيق خرائط في العلبة");
+    }
+
+    void navigateTo(double lat, double lng, String name) {
+        Intent g = new Intent(Intent.ACTION_VIEW, Uri.parse(String.format(Locale.US, "google.navigation:q=%.6f,%.6f", lat, lng)));
+        g.setPackage("com.google.android.apps.maps");
+        if (g.resolveActivity(home.getPackageManager()) != null) {
+            start(g, "تعذر فتح الخرائط");
+            return;
+        }
+        start(new Intent(Intent.ACTION_VIEW, Uri.parse(String.format(Locale.US, "geo:%.6f,%.6f?q=%.6f,%.6f(%s)", lat, lng, lat, lng,
+                Uri.encode(name)))), "لا يوجد تطبيق خرائط في العلبة");
+    }
+
+    private void openMaps() {
+        Intent maps = home.getPackageManager().getLaunchIntentForPackage("com.google.android.apps.maps");
+        start(maps != null ? maps : new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0")), "لا يوجد تطبيق خرائط في العلبة");
+    }
+
+    private void openPhone() {
+        start(new Intent(Intent.ACTION_DIAL), "لا يوجد تطبيق هاتف في العلبة");
+    }
+
+    // ================================================================ «إلى أين؟»
+
+    static final class Destination {
+        final String name;
+        final double lat;
+        final double lng;
+
+        Destination(String name, double lat, double lng) {
+            this.name = name;
+            this.lat = lat;
+            this.lng = lng;
+        }
+    }
+
+    static List<Destination> destinations(SharedPreferences prefs) {
+        ArrayList<Destination> out = new ArrayList<>();
+        try {
+            JSONArray a = new JSONArray(prefs.getString(PREF_DESTINATIONS, "[]"));
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.getJSONObject(i);
+                out.add(new Destination(o.optString("n"), o.optDouble("lat"), o.optDouble("lng")));
+            }
+        } catch (Exception ignored) {
+        }
+        return out;
+    }
+
+    private void saveDestinations(List<Destination> list) {
+        JSONArray a = new JSONArray();
+        try {
+            for (Destination d : list) a.put(new JSONObject().put("n", d.name).put("lat", d.lat).put("lng", d.lng));
+        } catch (Exception ignored) {
+        }
+        prefs.edit().putString(PREF_DESTINATIONS, a.toString()).apply();
+    }
+
+    /** Where the car is: the GPS fix of this drive, else the last place the launcher knew. */
+    private double[] here() {
+        if (last != null) return new double[]{last.getLatitude(), last.getLongitude()};
+        return Places.here(prefs);
+    }
+
+    private AlertDialog destinations;
+
+    void openDestinations() {
+        if (destinations != null && destinations.isShowing()) destinations.dismiss();
+        LinearLayout root = new LinearLayout(home);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        root.setPadding(px(20), px(16), px(20), px(14));
+        root.setBackground(tv.glassBox(0xF5101829, 0x55FFD27A, px(22)));
+        TextView hdr = tv.text("إلى أين؟", 18f, 0xFFFFD27A, 700);
+        root.addView(hdr);
+
+        TextView mine = tv.text("وجهاتي", 12.5f, 0xFF8F98AA, 700);
+        mine.setPadding(0, px(8), 0, px(6));
+        root.addView(mine);
+        List<Destination> list = destinations(prefs);
+        double[] here = here();
+        LinearLayout cards = new LinearLayout(home);
+        cards.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout rowView = null;
+        for (int i = 0; i < list.size(); i++) {
+            if (i % 4 == 0) {
+                rowView = new LinearLayout(home);
+                LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, px(84));
+                if (i > 0) rl.topMargin = px(8);
+                cards.addView(rowView, rl);
+            }
+            final Destination d = list.get(i);
+            double km = Places.distanceKm(here[0], here[1], d.lat, d.lng);
+            LinearLayout card = new LinearLayout(home);
+            card.setOrientation(LinearLayout.VERTICAL);
+            card.setGravity(Gravity.CENTER);
+            card.setBackground(new RippleDrawable(ColorStateList.valueOf(0x55F0C66E), tv.glassBox(0x14FFFFFF, 0x33F0C66E, px(16)), null));
+            card.setClickable(true);
+            card.setFocusable(true);
+            TextView n = tv.text(d.name, 15f, 0xFFF5F7FF, 700);
+            n.setSingleLine(true);
+            n.setGravity(Gravity.CENTER);
+            card.addView(n, new LinearLayout.LayoutParams(-1, -2));
+            TextView k = tv.text(km < 1 ? "أقل من كيلو" : digits(Math.round(km)) + " كم", 11.5f, 0xFF8F98AA, 600);
+            k.setGravity(Gravity.CENTER);
+            card.addView(k, new LinearLayout.LayoutParams(-1, -2));
+            if (km > 100) {
+                // The weather there, for a far place.
+                final TextView w = tv.text("…", 11.5f, 0xFFFFD27A, 700);
+                w.setGravity(Gravity.CENTER);
+                card.addView(w, new LinearLayout.LayoutParams(-1, -2));
+                home.background(() -> {
+                    try {
+                        Weather.Now now = Weather.fetch(d.lat, d.lng);
+                        home.runOnUiThread(() -> w.setText(digits(Math.round(now.temp)) + "° هناك"));
+                    } catch (Exception e) {
+                        home.runOnUiThread(() -> w.setText(""));
+                    }
+                });
+            }
+            card.setOnClickListener(v -> {
+                destinations.dismiss();
+                navigateTo(d.lat, d.lng, d.name);
+            });
+            LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, -1, 1f);
+            if (i % 4 > 0) cl.setMarginStart(px(8));
+            rowView.addView(card, cl);
+        }
+        if (rowView != null) {
+            for (int pad = list.size() % 4; pad > 0 && pad < 4; pad++) {
+                LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, -1, 1f);
+                cl.setMarginStart(px(8));
+                rowView.addView(new View(home), cl);
+            }
+        }
+        if (list.isEmpty()) {
+            TextView none = tv.text("لا وجهات محفوظة بعد. احفظ موقعك الحالي باسم (البيت، العمل…) فتصل إليه بلمسة.", 12.5f, 0xFF8F98AA, 600);
+            none.setPadding(0, px(4), 0, px(4));
+            cards.addView(none);
+        }
+        root.addView(cards, new LinearLayout.LayoutParams(-1, -2));
+
+        TextView near = tv.text("الأقرب إليك الآن", 12.5f, 0xFF8F98AA, 700);
+        near.setPadding(0, px(12), 0, px(6));
+        root.addView(near);
+        LinearLayout nearRow = new LinearLayout(home);
+        String[][] kinds = {{"مسجد", "مسجد"}, {"محطة وقود", "محطة وقود"}, {"صيدلية", "صيدلية"}, {"مقهى", "مقهى"}};
+        for (int i = 0; i < kinds.length; i++) {
+            final String q = kinds[i][1];
+            View b = bigButton(i == 0 ? Glyphs.LOCATION : -1, kinds[i][0], false, true, v -> {
+                destinations.dismiss();
+                nearby(q);
+            });
+            LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(0, px(50), 1f);
+            if (i > 0) nl.setMarginStart(px(8));
+            nearRow.addView(b, nl);
+        }
+        root.addView(nearRow, new LinearLayout.LayoutParams(-1, -2));
+        TextView note = tv.text("تفتح الخرائط بالاتجاهات مباشرة، بلا كتابة.", 11f, 0xFF8F98AA, 500);
+        note.setPadding(0, px(8), 0, 0);
+        root.addView(note);
+
+        LinearLayout bottom = new LinearLayout(home);
+        bottom.setGravity(Gravity.CENTER_VERTICAL);
+        View save = bigButton(-1, "احفظ موقعي الحالي وجهة", true, v -> askName());
+        bottom.addView(save, new LinearLayout.LayoutParams(0, px(48), 1f));
+        View edit = bigButton(-1, "تعديل الوجهات", false, v -> editDestinations());
+        LinearLayout.LayoutParams el = new LinearLayout.LayoutParams(0, px(48), 0.7f);
+        el.setMarginStart(px(8));
+        bottom.addView(edit, el);
+        View close = bigButton(-1, "إغلاق", false, v -> destinations.dismiss());
+        LinearLayout.LayoutParams xl = new LinearLayout.LayoutParams(0, px(48), 0.45f);
+        xl.setMarginStart(px(8));
+        bottom.addView(close, xl);
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-1, -2);
+        bl.topMargin = px(12);
+        root.addView(bottom, bl);
+
+        ScrollView sv = new ScrollView(home);
+        sv.addView(root);
+        destinations = new AlertDialog.Builder(home).setView(sv).create();
+        home.tvDialog = destinations;
+        destinations.show();
+        if (destinations.getWindow() != null) {
+            destinations.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            destinations.getWindow().setLayout(px(820), WindowManager.LayoutParams.WRAP_CONTENT);
+        }
+    }
+
+    /** The name of the place saved now: a few ready names (no typing while parked is needed), or one typed. */
+    private void askName() {
+        final double[] here = here();
+        if (here == null || (here[0] == 0 && here[1] == 0)) {
+            Toast.makeText(home, "الموقع غير معروف بعد", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final String[] ready = {"البيت", "العمل", "بيت الوالد", "المسجد", "النادي", "المدرسة", "اسم آخر…"};
+        new AlertDialog.Builder(home).setTitle("اسم الوجهة").setItems(ready, (dlg, which) -> {
+            if (which < ready.length - 1) {
+                addDestination(ready[which], here);
+                return;
+            }
+            final EditText input = new EditText(home);
+            input.setInputType(InputType.TYPE_CLASS_TEXT);
+            input.setHint("مثلًا: استراحة الخرج");
+            new AlertDialog.Builder(home).setTitle("اسم الوجهة").setView(input)
+                    .setPositiveButton("حفظ", (d2, w2) -> {
+                        String n = input.getText().toString().trim();
+                        if (!n.isEmpty()) addDestination(n, here);
+                    }).setNegativeButton("إلغاء", null).show();
+        }).show();
+    }
+
+    private void addDestination(String name, double[] at) {
+        List<Destination> list = destinations(prefs);
+        list.add(new Destination(name, at[0], at[1]));
+        while (list.size() > 8) list.remove(0);
+        saveDestinations(list);
+        Toast.makeText(home, "حُفظت «" + name + "» في وجهاتي", Toast.LENGTH_SHORT).show();
+        openDestinations();
+    }
+
+    private void editDestinations() {
+        final List<Destination> list = destinations(prefs);
+        if (list.isEmpty()) return;
+        String[] names = new String[list.size()];
+        for (int i = 0; i < names.length; i++) names[i] = "حذف «" + list.get(i).name + "»";
+        new AlertDialog.Builder(home).setTitle("تعديل الوجهات").setItems(names, (d, which) -> {
+            String gone = list.remove(which).name;
+            saveDestinations(list);
+            Toast.makeText(home, "حُذفت «" + gone + "»", Toast.LENGTH_SHORT).show();
+            openDestinations();
+        }).setNegativeButton("إغلاق", null).show();
+    }
+
+    // ================================================================ the travel companion's moments
+
+    @Override
+    public void moment(int kind, long a, long b, String text) {
+        if (kind == TripTracker.DUA) {
+            showBanner("دعاء السفر", "انطلقت في سفر. قال تعالى:", DUA_AYAT, "الزخرف · الآيتان ١٣ و١٤",
+                    "▶ استمع", this::playDua, "إخفاء", null);
+        } else if (kind == TripTracker.PRAYER) {
+            long mins = Math.max(1L, (b - System.currentTimeMillis() + 59999L) / 60000L);
+            showBanner("تقترب صلاة " + home.getString(Prayers.NAMES[(int) a]), "بعد " + mins(mins)
+                    + ". أقرب مسجد على الطريق؟", null, null, "أقرب مسجد", () -> nearby("مسجد"), "لاحقًا", null);
+        } else if (kind == TripTracker.REST) {
+            showBanner("قدت " + hours(a) + " متواصلة", "استرح قليلًا؛ الراحة على الطريق سلامة.", null, null,
+                    "أقرب محطة", () -> nearby("محطة وقود"), "بعد ساعة", null);
+        } else if (kind == TripTracker.ARRIVAL) {
+            showBanner("حمدًا لله على السلامة", "وصلت بعد " + hours(a) + "، ونحو " + digits(b) + " كم.", null, null,
+                    "تم", null, null, null);
+        }
+    }
+
+    private String hours(long minutes) {
+        long h = minutes / 60;
+        long m = minutes % 60;
+        String hs = h == 1 ? "ساعة" : h == 2 ? "ساعتين" : h <= 10 ? digits(h) + " ساعات" : digits(h) + " ساعة";
+        if (h == 0) return mins(minutes);
+        return m < 5 ? hs : hs + " و" + mins(m);
+    }
+
+    /** «دقيقة»، «دقيقتين»، «٥ دقائق»، «١٥ دقيقة». */
+    private String mins(long m) {
+        if (m == 1) return "دقيقة";
+        if (m == 2) return "دقيقتين";
+        return digits(m) + (m <= 10 ? " دقائق" : " دقيقة");
+    }
+
+    /** A card at the top of the screen with one or two buttons; it leaves by itself after 45 seconds. */
+    void showBanner(String title, String body, String ayat, String source, String primary, Runnable onPrimary,
+                    String secondary, Runnable onSecondary) {
+        closeBanner();
+        banner = new FrameLayout(home);
+        LinearLayout box = new LinearLayout(home);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(px(20), px(14), px(20), px(14));
+        box.setBackground(tv.glassBox(0xF2101829, 0xAAF0C66E, px(20)));
+        box.setElevation(px(10));
+        TextView t = tv.text(title, 17f, 0xFFFFD27A, 700);
+        box.addView(t);
+        TextView bd = tv.text(body, 13.5f, 0xFFDCE2EC, 500);
+        bd.setPadding(0, px(4), 0, px(4));
+        box.addView(bd);
+        if (ayat != null) {
+            TextView q = tv.text(ayat, 17f, 0xFFF5F7FF, 600);
+            q.setGravity(Gravity.CENTER);
+            q.setLineSpacing(px(4), 1f);
+            q.setPadding(px(6), px(6), px(6), px(2));
+            box.addView(q, new LinearLayout.LayoutParams(-1, -2));
+            if (source != null) {
+                TextView s = tv.text(source, 11f, 0xFF8F98AA, 600);
+                s.setGravity(Gravity.CENTER);
+                box.addView(s, new LinearLayout.LayoutParams(-1, -2));
+            }
+        }
+        LinearLayout buttons = new LinearLayout(home);
+        buttons.setGravity(Gravity.CENTER_VERTICAL);
+        View first = bigButton(-1, primary, true, v -> {
+            closeBanner();
+            if (onPrimary != null) onPrimary.run();
+        });
+        buttons.addView(first, new LinearLayout.LayoutParams(0, px(44), 1f));
+        if (secondary != null) {
+            View second = bigButton(-1, secondary, false, v -> {
+                closeBanner();
+                if (onSecondary != null) onSecondary.run();
+            });
+            LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(0, px(44), 0.7f);
+            sl.setMarginStart(px(10));
+            buttons.addView(second, sl);
+        }
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-1, -2);
+        bl.topMargin = px(10);
+        box.addView(buttons, bl);
+        banner.addView(box, new FrameLayout.LayoutParams(px(560), -2, Gravity.CENTER_HORIZONTAL));
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        lp.topMargin = px(64);
+        tv.view.addView(banner, lp);
+        if (!CarUi.still()) {
+            box.setAlpha(0f);
+            box.setTranslationY(-px(20));
+            box.animate().alpha(1f).translationY(0f).setDuration(320).start();
+        }
+        tv.view.removeCallbacks(hideBanner);
+        tv.view.postDelayed(hideBanner, 45000L);
+    }
+
+    void closeBanner() {
+        if (banner != null) {
+            tv.view.removeView(banner);
+            banner = null;
+        }
+        tv.view.removeCallbacks(hideBanner);
+    }
+
+    /** The two ayahs of the supplication in the voice of the reciter chosen (Mishary Alafasy when that one has none). */
+    private void playDua() {
+        final boolean wasPlaying = quran.state() == QuranTvPlayer.STATE_PLAYING && quran.mode() == QuranTvPlayer.MODE_SURAH;
+        if (quran.isPlayingOrBuffering()) {
+            if (wasPlaying) quran.pause(); else quran.stop();
+        }
+        final String folder = everyAyahFolder(quran.currentReciter().server);
+        releaseDua();
+        playAyah(folder, 13, () -> playAyah(folder, 14, () -> {
+            releaseDua();
+            if (wasPlaying) quran.resume();
+        }));
+    }
+
+    private void playAyah(String folder, int ayah, Runnable done) {
+        try {
+            releaseDua();
+            duaPlayer = new MediaPlayer();
+            duaPlayer.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
+            duaPlayer.setDataSource(String.format(Locale.US, "https://everyayah.com/data/%s/043%03d.mp3", folder, ayah));
+            duaPlayer.setOnPreparedListener(MediaPlayer::start);
+            duaPlayer.setOnCompletionListener(mp -> done.run());
+            duaPlayer.setOnErrorListener((mp, w, x) -> {
+                releaseDua();
+                Toast.makeText(home, "تعذر تشغيل الآيتين", Toast.LENGTH_SHORT).show();
+                return true;
+            });
+            duaPlayer.prepareAsync();
+        } catch (Exception e) {
+            releaseDua();
+        }
+    }
+
+    private void releaseDua() {
+        if (duaPlayer != null) {
+            try { duaPlayer.release(); } catch (Exception ignored) {}
+            duaPlayer = null;
+        }
+    }
+
+    /** everyayah.com's folder of the same reciter (checked 27 Nov 2026); Alafasy for the two it lacks. */
+    static String everyAyahFolder(String server) {
+        String[][] map = {
+                {"/maher/", "MaherAlMuaiqly128kbps"}, {"/afs/", "Alafasy_128kbps"}, {"/sds/", "Abdurrahmaan_As-Sudais_192kbps"},
+                {"/shur/", "Saood_ash-Shuraym_128kbps"}, {"/yasser/", "Yasser_Ad-Dussary_128kbps"}, {"/qtm/", "Nasser_Alqatami_128kbps"},
+                {"/s_gmd/", "Ghamadi_40kbps"}, {"/basit/", "Abdul_Basit_Murattal_192kbps"}, {"/minsh/", "Minshawy_Murattal_128kbps"},
+                {"/husr/", "Husary_128kbps"}, {"/ajm/", "Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net"},
+                {"/jhn/", "Abdullaah_3awwaad_Al-Juhaynee_128kbps"},
+        };
+        for (String[] m : map) {
+            if (server.contains(m[0])) return m[1];
+        }
+        return "Alafasy_128kbps";
+    }
+
+    void destroy() {
+        stop();
+        releaseDua();
+        closeBanner();
+    }
+}

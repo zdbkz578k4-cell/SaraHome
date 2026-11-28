@@ -1,0 +1,129 @@
+package com.example.duohome;
+
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.Locale;
+
+/**
+ * Search helpers that treat Arabic spelling variants as equal, so typing
+ * "اذاعه" finds "إذاعة" and "واتس اب" finds "واتساب".
+ */
+final class ArabicText {
+    private ArabicText() {
+    }
+
+    /** Lower-cases, strips diacritics/tashkeel/tatweel and unifies common Arabic letter variants. */
+    static String normalize(CharSequence input) {
+        if (input == null || input.length() == 0) {
+            return "";
+        }
+        // NFD splits أ إ آ ؤ ئ into a base letter plus a hamza/madda mark, and é into e + accent.
+        String decomposed = Normalizer.normalize(input, Normalizer.Form.NFD);
+        StringBuilder out = new StringBuilder(decomposed.length());
+        boolean pendingSpace = false;
+        for (int i = 0; i < decomposed.length(); ) {
+            int c = decomposed.codePointAt(i);
+            i += Character.charCount(c);
+            if (isIgnored(c)) {
+                continue; // tashkeel, hamza/madda marks, accents, RLM/LRM/ZWNJ, tatweel
+            }
+            switch (c) {
+                case 'ٱ': // ٱ
+                case 'آ': // آ
+                case 'أ': // أ
+                case 'إ': // إ
+                    c = 'ا';
+                    break;
+                case 'ة': // ة
+                    c = 'ه';
+                    break;
+                case 'ى': // ى
+                case 'ئ': // ئ
+                case 'ی': // ی
+                    c = 'ي';
+                    break;
+                case 'ؤ': // ؤ
+                    c = 'و';
+                    break;
+                case 'ک': // ک
+                    c = 'ك';
+                    break;
+                default:
+                    break;
+            }
+            if (c >= '٠' && c <= '٩') {
+                c = (char) ('0' + (c - '٠'));
+            } else if (c >= '۰' && c <= '۹') {
+                c = (char) ('0' + (c - '۰'));
+            }
+            if (!Character.isLetterOrDigit(c)) {
+                pendingSpace = out.length() > 0;
+                continue;
+            }
+            if (pendingSpace) {
+                out.append(' ');
+                pendingSpace = false;
+            }
+            out.appendCodePoint(Character.toLowerCase(c));
+        }
+        return out.toString().toLowerCase(Locale.ROOT);
+    }
+
+    private static boolean isIgnored(int c) {
+        int type = Character.getType(c);
+        return type == Character.NON_SPACING_MARK || type == Character.ENCLOSING_MARK
+                || type == Character.FORMAT || c == 'ـ';
+    }
+
+    /**
+     * Where the query shows up in the label as it is written, as {start, end} in the label's own
+     * characters, or null. Each character is normalized on its own, so "أ" in the name still lines up
+     * with "ا" typed, and the marks the search ignores (tashkeel) are skipped.
+     */
+    static int[] matchRange(String label, String query) {
+        String wanted = normalize(query);
+        if (label == null || wanted.isEmpty()) {
+            return null;
+        }
+        int[] range = matchRange(label, wanted, false);
+        return range != null ? range : matchRange(label, wanted.replace(" ", ""), true);
+    }
+
+    private static int[] matchRange(String label, String wanted, boolean compact) {
+        StringBuilder flat = new StringBuilder(label.length());
+        ArrayList<Integer> origin = new ArrayList<>(label.length());
+        boolean pendingSpace = false;
+        for (int i = 0; i < label.length(); ) {
+            int start = i;
+            int c = label.codePointAt(i);
+            i += Character.charCount(c);
+            String one = normalize(label.substring(start, i));
+            if (one.isEmpty()) {
+                if (!compact && !isIgnored(c) && flat.length() > 0) {
+                    pendingSpace = true;
+                }
+                continue;
+            }
+            if (pendingSpace) {
+                origin.add(start);
+                flat.append(' ');
+                pendingSpace = false;
+            }
+            for (int k = 0; k < one.length(); k++) {
+                origin.add(start);
+                flat.append(one.charAt(k));
+            }
+        }
+        int at = flat.indexOf(wanted);
+        if (at < 0) {
+            return null;
+        }
+        int start = origin.get(at);
+        int end = label.offsetByCodePoints(origin.get(at + wanted.length() - 1), 1);
+        while (end < label.length() && isIgnored(label.codePointAt(end))) {
+            end = label.offsetByCodePoints(end, 1); // keep a letter's marks with it
+        }
+        return new int[]{start, end};
+    }
+
+}

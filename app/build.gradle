@@ -1,0 +1,24 @@
+apply plugin: 'com.android.application'
+android {
+    namespace = 'com.example.duohome'
+    compileSdk = 37
+    defaultConfig {
+        applicationId = 'com.example.duohome.tv'
+        minSdk = 26
+        targetSdk = 37
+        versionCode = 98
+        versionName = '4.7.0-tv'
+    }
+    // TV edition: its own key, never the car key. Values come from the environment / CI secrets only.
+    signingConfigs {
+        tv {
+            storeFile = file(System.getenv('SARA_TV_KEYSTORE') ?: 'sara-tv.keystore')
+            storePassword = System.getenv('SARA_TV_KEYSTORE_PASS')
+            keyAlias = System.getenv('SARA_TV_KEY_ALIAS') ?: 'sara-tv'
+            keyPassword = System.getenv('SARA_TV_KEY_PASS') ?: System.getenv('SARA_TV_KEYSTORE_PASS')
+        }
+    }
+    buildTypes {
+        release { signingConfig = signingConfigs.tv }
+    }
+}
