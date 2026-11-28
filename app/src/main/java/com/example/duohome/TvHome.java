@@ -118,14 +118,16 @@ final class TvHome {
     /** The road wird: what the card suggests when nothing plays (resume, Al-Kahf on Friday, the car khatma). */
     TextView luxuryWirdChip;
     final QuranLibrary library;
-    /** The drive mode, «إلى أين؟» and the travel companion. */
-    final DriveScreen drive;
-    /** The passengers' screen on a second display. */
-    final RearScreen rear;
+    /** The windows' buttons (news page, radio page). */
+    final TvButtons buttons;
+    /**
+     * The same object under the name the car edition's drive screen had: NewsPage still calls
+     * {@code tv.drive.dialogButton(...)}. Remove once NewsPage uses {@link #buttons}.
+     */
+    final TvButtons drive;
     private final Runnable barTick = new Runnable() {
         @Override public void run() {
             updateRecitationBar();
-            if (drive.active()) drive.update();
             if (quran.state() == QuranTvPlayer.STATE_PLAYING && quran.mode() == QuranTvPlayer.MODE_SURAH) {
                 view.postDelayed(this, 2000);
             }
@@ -188,7 +190,6 @@ final class TvHome {
     private final Runnable tick = new Runnable() {
         @Override
         public void run() {
-            home.refreshLocation(false);
             refreshInfo();
             home.refreshWeather(false);
             home.refreshMatches(false);
@@ -207,7 +208,7 @@ final class TvHome {
     private final Runnable newsTurn = new Runnable() {
         @Override
         public void run() {
-            if (!drive.moving() && (newsVoice == null || !newsVoice.speaking()) && newsItems.size() > 1) {
+            if ((newsVoice == null || !newsVoice.speaking()) && newsItems.size() > 1) {
                 newsIndex = (newsIndex + 1) % newsItems.size();
                 renderNews(true);
             }
@@ -219,8 +220,8 @@ final class TvHome {
         this.home = home;
         this.quran = new QuranTvPlayer(home, home.prefs);
         this.library = new QuranLibrary(this);
-        this.drive = new DriveScreen(this);
-        this.rear = new RearScreen(this);
+        this.buttons = new TvButtons(this);
+        this.drive = buttons;
         this.theme = TvBackdrops.byId(TvBackdrops.resolveThemeId(home.prefs, System.currentTimeMillis()));
         if (!home.prefs.getBoolean("car_tv_cleanup_v4513", false)) {
             // 4.5.13-car removed the TV-only features (HDMI cards, remote button mapper, screensaver): forget their settings.
@@ -507,18 +508,6 @@ final class TvHome {
         heroRow.addView(luxuryPrayerNewsCard, new LinearLayout.LayoutParams(0, -1, 0.28f));
 
         styleLuxuryCards();
-        if (drive.active()) {
-            // On the move: the three cards give way to the drive panel (big controls only).
-            heroRow.removeAllViews();
-            heroRow.addView(drive.panel(), new LinearLayout.LayoutParams(-1, -1));
-        }
-    }
-
-    /** The car started or stopped (or the setting changed): the stage is laid out again. */
-    void driveModeChanged() {
-        applyLayoutMode();
-        updateLuxuryQuranCard();
-        wireFocus();
     }
 
     // ---------------------------------------------------------------- Keys: steering-wheel media keys, and the arrows and OK of a keyboard or the box's mouse remote
@@ -799,7 +788,6 @@ final class TvHome {
                 "🌙 التبديل بين الوضع الليلي والنهاري",
                 "تغيير المدينة للطقس والصلاة (" + cityName + ")",
                 "تغيير خلفية الشاشة (" + theme.arabicName + ")",
-                "📍 إلى أين؟ (وجهاتي والأقرب إليك)",
                 "🕌 تجربة تنبيه وقت الصلاة",
                 "إعدادات سارة هوم",
                 "إعدادات الجهاز"
@@ -814,14 +802,12 @@ final class TvHome {
             } else if (which == 3) {
                 openBackdropPicker();
             } else if (which == 4) {
-                drive.openDestinations();
-            } else if (which == 5) {
                 long[] next = Prayers.next(home.prefs, System.currentTimeMillis());
                 int idx = (int) Math.max(0, Math.min(Prayers.NAMES.length - 1, next[0]));
                 showPrayerBanner(home.getString(Prayers.NAMES[idx]), cityName);
-            } else if (which == 6) {
+            } else if (which == 5) {
                 home.startActivity(new Intent(home, SettingsActivity.class));
-            } else if (which == 7) {
+            } else if (which == 6) {
                 launchSystemIntent(Settings.ACTION_SETTINGS, Settings.ACTION_SETTINGS);
             }
         });
@@ -829,46 +815,24 @@ final class TvHome {
 
     // ---------------------------------------------------------------- Interactive City Picker (Prayer Times + Weather)
 
+    /** TV edition: prayer times and weather come from a chosen city (a TV has no GPS of its own). */
     void openCityPicker(boolean firstPrompt) {
         PrayerTimes.City[] cities = PrayerTimes.CITIES;
-        // 4.6.3-car: the car's own place first; a city below it is for when there is no GPS.
-        String[] names = new String[cities.length + 1];
-        names[0] = "📍 موقع السيارة (GPS)" + (Places.followsCar(home.prefs) && Places.hasFix(home.prefs)
-                ? " · " + Places.fixName(home, home.prefs) : "");
+        String[] names = new String[cities.length];
         String currentId = home.prefs.getString("prayer_city", "riyadh");
-        int checked = Places.followsCar(home.prefs) ? 0 : 1;
+        int checked = -1;
         for (int i = 0; i < cities.length; i++) {
-            names[i + 1] = cities[i].name;
-            if (!Places.followsCar(home.prefs) && cities[i].id.equals(currentId)) {
-                checked = i + 1;
+            names[i] = cities[i].name;
+            if (cities[i].id.equals(currentId)) {
+                checked = i;
             }
         }
         showTvListDialog(
-                firstPrompt ? "أين أنت؟ اختر مدينتك لمواقيت الصلاة والطقس" : "مواقيت الصلاة والطقس: موقع السيارة أو مدينة",
+                firstPrompt ? "أين أنت؟ اختر مدينتك لمواقيت الصلاة والطقس" : "مدينة مواقيت الصلاة والطقس",
                 names, checked,
                 firstPrompt ? "لاحقاً" : home.getString(R.string.cancel),
                 firstPrompt ? () -> home.prefs.edit().putBoolean(PREF_CITY_CHOSEN, true).apply() : null,
-                which -> {
-                    if (which == 0) {
-                        followCar();
-                    } else {
-                        applySelectedCity(cities[which - 1]);
-                    }
-                });
-    }
-
-    /** Prayer times and weather from the car's GPS, asking Android for the location if it was never allowed. */
-    void followCar() {
-        Places.followCar(home.prefs);
-        home.prefs.edit().putBoolean(PREF_CITY_CHOSEN, true).apply();
-        if (!Places.permitted(home)) {
-            home.requestStartupPermissions();
-            Toast.makeText(home, "اسمح لسارة هوم بالموقع لتتبع المواقيتُ والطقسُ موقعَ السيارة", Toast.LENGTH_LONG).show();
-            return;
-        }
-        home.refreshLocation(true);
-        refreshInfo();
-        Toast.makeText(home, "صارت مواقيت الصلاة والطقس تتبع موقع السيارة", Toast.LENGTH_SHORT).show();
+                which -> applySelectedCity(cities[which]));
     }
 
     private void applySelectedCity(PrayerTimes.City city) {
@@ -1345,13 +1309,7 @@ final class TvHome {
         age.setPadding(0, px(3), 0, 0);
         col.addView(age, new LinearLayout.LayoutParams(-1, -2));
         card.addView(col, new FrameLayout.LayoutParams(-1, -1));
-        card.setOnClickListener(v -> {
-            if (drive.moving()) {
-                if (newsVoice != null && newsVoice.available()) speakOne(item);
-            } else {
-                NewsPage.open(this, list, index);
-            }
-        });
+        card.setOnClickListener(v -> NewsPage.open(this, list, index));
         return card;
     }
 
@@ -1419,29 +1377,21 @@ final class TvHome {
 
     // ---------------------------------------------------------------- Deduplicated Apps Grid
 
-    private static boolean isCarSystemClutter(HomeActivity.AppEntry e) {
-        String p = e.pkg == null ? "" : e.pkg.toLowerCase(Locale.ROOT);
-        String l = e.label == null ? "" : e.label.toLowerCase(Locale.ROOT);
-        if (p.contains("traceur") || l.contains("system tracing") || l.contains("تتبع النظام")) return true;
-        if (p.contains("ota") || p.contains("fota") || p.contains("updater") || p.contains("versionupdate") || p.contains("networkupgrade")
-                || l.contains("ترقية النظام") || l.contains("تحديث النظام") || l.contains("system update") || l.contains("software update")) return true;
-        if (p.equals("com.android.camera2") || p.equals("com.android.messaging") || p.equals("com.android.stk")
-                || p.equals("com.android.documentsui") || p.equals("com.android.contacts") || p.equals("com.android.calendar")
-                || p.startsWith("com.tcl.")) return true;
-        return false;
-    }
-
-    private static int carAppPriority(HomeActivity.AppEntry e) {
+    /**
+     * The first-run order of the TV's apps (until the user moves one): streaming and video first, then music, then
+     * the rest, the TV's own settings last. The car edition's filter of head-unit system apps is not used on TV:
+     * a TV launcher lists every app that has a launcher entry (the user can hide any of them).
+     */
+    private static int tvAppPriority(HomeActivity.AppEntry e) {
         String p = (e.pkg == null ? "" : e.pkg.toLowerCase(Locale.ROOT)) + " " + (e.label == null ? "" : e.label.toLowerCase(Locale.ROOT));
-        if (p.contains("maps") || p.contains("خرائط")) return 1;
-        if (p.contains("waze")) return 2;
-        if (p.contains("youtube.music") || p.contains("spotify") || p.contains("anghami") || p.contains("apple.android.music")) return 3;
-        if (p.contains("youtube")) return 4;
-        if (p.contains("thmany") || p.contains("ثمانية")) return 5;
-        if (p.contains("shahid") || p.contains("شاهد")) return 6;
-        if (p.contains("netflix") || p.contains("prime") || p.contains("amazonvideo")) return 7;
-        if (p.contains("carplay") || p.contains("androidauto") || p.contains("speedplay") || p.contains("zlink") || p.contains("autokit")) return 8;
-        if (p.contains("phone") || p.contains("dialer") || p.contains("bluetooth")) return 9;
+        if (p.contains("youtube") && !p.contains("music")) return 1;
+        if (p.contains("shahid") || p.contains("شاهد")) return 2;
+        if (p.contains("netflix")) return 3;
+        if (p.contains("thmany") || p.contains("ثمانية")) return 4;
+        if (p.contains("primevideo") || p.contains("amazonvideo") || p.contains("disney") || p.contains("osn") || p.contains("starzplay")) return 5;
+        if (p.contains("ssc") || p.contains("bein")) return 6;
+        if (p.contains("youtube.music") || p.contains("spotify") || p.contains("anghami")) return 7;
+        if (p.contains("vending") || p.contains("play store") || p.contains("متجر")) return 9;
         if (p.contains("settings") || p.contains("إعدادات")) return 20;
         return e.system ? 18 : 12;
     }
@@ -1450,7 +1400,7 @@ final class TvHome {
         String selfPkg = home.getPackageName();
         LinkedHashMap<String, HomeActivity.AppEntry> byPkg = new LinkedHashMap<>();
         for (HomeActivity.AppEntry entry : raw) {
-            if (entry == null || entry.pkg == null || selfPkg.equals(entry.pkg) || isCarSystemClutter(entry)) {
+            if (entry == null || entry.pkg == null || selfPkg.equals(entry.pkg)) {
                 continue;
             }
             HomeActivity.AppEntry existing = byPkg.get(entry.pkg);
@@ -1472,10 +1422,10 @@ final class TvHome {
                 if (ra != null && rb != null) return Integer.compare(ra, rb);
                 if (ra != null) return -1;
                 if (rb != null) return 1;
-                return Integer.compare(carAppPriority(a), carAppPriority(b));
+                return Integer.compare(tvAppPriority(a), tvAppPriority(b));
             });
         } else {
-            Collections.sort(list, (a, b) -> Integer.compare(carAppPriority(a), carAppPriority(b)));
+            Collections.sort(list, (a, b) -> Integer.compare(tvAppPriority(a), tvAppPriority(b)));
         }
         return list;
     }
@@ -1829,7 +1779,6 @@ final class TvHome {
             appsChanged();
         }
         updateLuxuryInfoCard();
-        if (drive.active()) drive.update();
         if (home.prefs.getBoolean("prayer_on", true)) {
             checkPrayerTimeAlert(now);
         }
@@ -1891,11 +1840,6 @@ final class TvHome {
         if (lastColumns != columns()) {
             appsChanged();
         }
-        if (drive.active() != (heroRow.getChildCount() == 1)) {
-            applyLayoutMode(); // the drive setting may have changed in the settings
-        }
-        drive.start();
-        rear.start();
         refreshInfo();
         refreshMatches();
         home.refreshMatches(Matches.cached(home.prefs).isEmpty());
@@ -1912,8 +1856,7 @@ final class TvHome {
             restoreFocus();
         }
         // Ask the user once on TV which city they are in for Prayer Times & Weather
-        if (!cityPromptScheduled && !home.prefs.getBoolean(PREF_CITY_CHOSEN, false)
-                && !(Places.followsCar(home.prefs) && Places.permitted(home))) {
+        if (!cityPromptScheduled && !home.prefs.getBoolean(PREF_CITY_CHOSEN, false)) {
             cityPromptScheduled = true;
             handler.postDelayed(() -> {
                 if (!home.isFinishing() && !home.isDestroyed()
@@ -1929,7 +1872,6 @@ final class TvHome {
         handler.removeCallbacks(tick);
         handler.removeCallbacks(newsTurn);
         if (newsVoice != null) newsVoice.stop();
-        drive.stop();
         library.closeRadial();
     }
 
@@ -1951,8 +1893,6 @@ final class TvHome {
     void destroy() {
         pause();
         handler.removeCallbacksAndMessages(null);
-        drive.destroy();
-        rear.stop();
         if (newsVoice != null) newsVoice.shutdown();
         quran.destroy();
     }
@@ -2865,9 +2805,7 @@ final class TvHome {
         if (luxuryWave != null) luxuryWave.setPlaying(playing);
         if (luxuryQuranStar != null) luxuryQuranStar.setText(quran.isCurrentFavorite() ? "★" : "☆");
         updateRecitationBar();
-        if (drive.active()) drive.update();
         if (radioPage != null) radioPage.refresh();
-        rear.refresh();
         view.removeCallbacks(barTick);
         if (playing && quran.mode() == QuranTvPlayer.MODE_SURAH) {
             view.postDelayed(barTick, 2000);
@@ -3305,13 +3243,9 @@ final class TvHome {
         handler.postDelayed(newsTurn, NEWS_TURN_MS);
     }
 
-    /** A touch on the headline: its page while the car stands; read aloud while driving (when there is an Arabic voice). */
+    /** OK (or a touch) on the headline: its page. */
     private void newsTapped() {
         if (newsItems.isEmpty()) return;
-        if (drive.moving()) {
-            if (newsVoice != null && newsVoice.available()) readNews(newsIndex, 1);
-            return;
-        }
         List<NewsFeed.Item> all = NewsFeed.rotation(home.prefs, NewsSources.enabled(home.prefs), 3, 12);
         int at = Math.max(0, all.indexOf(findSame(all, newsItems.get(newsIndex))));
         NewsPage.open(this, all, at);

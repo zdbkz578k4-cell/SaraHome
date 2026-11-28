@@ -62,7 +62,7 @@ public class SettingsActivity extends Activity {
         super.onCreate(bundle);
         HomeActivity.ensureVersion(this);
         prefs = getSharedPreferences("duo_home", 0);
-        boolean isTv = true; // car edition: always the dark look, readable on the car screen
+        boolean isTv = Edition.IS_TV; // TV edition: always the dark look, readable from the sofa
         night = isTv || (Build.VERSION.SDK_INT >= 29
                 && (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES);
         background = isTv ? 0xFF0D1322 : (night ? 0xFF000000 : 0xFFF2F2F5);
@@ -76,7 +76,8 @@ public class SettingsActivity extends Activity {
         scroll.setFillViewport(true);
         content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(16), 0, dp(16), dp(24));
+        // TV: overscan-safe margins (about 5% across, 27dp down), as the TV design guidelines ask.
+        content.setPaddingRelative(dp(Edition.IS_TV ? 48 : 16), dp(Edition.IS_TV ? 27 : 0), dp(Edition.IS_TV ? 48 : 16), dp(Edition.IS_TV ? 27 : 24));
         // A tablet or an open foldable: the settings in a column of a comfortable width in the middle.
         int widthDp = getResources().getConfiguration().screenWidthDp;
         FrameLayout.LayoutParams contentParams = new FrameLayout.LayoutParams(widthDp > 720 ? dp(680) : -1, -2,
@@ -139,7 +140,7 @@ public class SettingsActivity extends Activity {
     }
 
     private void buildTv() {
-        TextView title = label("إعدادات سارة هوم للسيارة", 28, 0xFFFFD27A, 700);
+        TextView title = label("إعدادات سارة هوم للتلفاز", 28, 0xFFFFD27A, 700);
         title.setGravity(Gravity.BOTTOM | Gravity.START);
         title.setPadding(dp(12), 0, dp(12), dp(14));
         content.addView(title, new LinearLayout.LayoutParams(-1, dp(86)));
@@ -173,9 +174,7 @@ public class SettingsActivity extends Activity {
 
         // 3. الصلاة والطقس والأخبار (نوافذ داكنة مخصصة للتلفاز بدون GPS)
         LinearLayout today = group("الصلاة والطقس والأخبار");
-        row(today, "الموقع للمواقيت والطقس", Places.followsCar(prefs)
-                ? "موقع السيارة (GPS)" + (Places.hasFix(prefs) ? " · " + Places.fixName(this, prefs) : " · يحدد الموقع…")
-                : "مدينة ثابتة: " + Places.city(prefs).name, null, v -> pickTvCity());
+        row(today, "المدينة للمواقيت والطقس", Places.city(prefs).name, null, v -> pickTvCity());
         toggle(today, getString(R.string.prayer_times), getString(R.string.prayer_toggle_summary),
                 prefs.getBoolean("prayer_on", true), true, (button, on) -> {
                     prefs.edit().putBoolean("prayer_on", on).apply();
@@ -209,42 +208,23 @@ public class SettingsActivity extends Activity {
                 : getString(methodName(method));
         row(today, getString(R.string.calc_method), methodText, null, v -> pickTvPrayerMethod());
 
-        // القيادة والطريق
-        LinearLayout road = group("القيادة والطريق");
-        final String[] driveModes = {"auto", "always", "off"};
-        final String[] driveNames = {"تلقائي: حين تسير السيارة", "دائمًا", "معطّل"};
-        String mode = DriveScreen.mode(prefs);
-        int modeIdx = "always".equals(mode) ? 1 : "off".equals(mode) ? 2 : 0;
-        boolean located = checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                || checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED;
-        row(road, "وضع القيادة", driveNames[modeIdx] + (located || modeIdx != 0 ? "" : " · يحتاج إذن الموقع"), null,
-                v -> showTvMenuDialog("وضع القيادة: أزرار كبيرة فقط أثناء السير", driveNames, which -> {
-                    prefs.edit().putString(DriveScreen.PREF_MODE, driveModes[which]).apply();
-                    recreate();
-                }));
-        toggle(road, "رفيق السفر", "في السفر وحده: دعاء السفر عند الخروج، وتنبيه قبل الصلاة بعشرين دقيقة، وتذكير بالراحة بعد ساعتين، وملخص الوصول",
-                prefs.getBoolean(DriveScreen.PREF_COMPANION, true), true,
-                (button, on) -> prefs.edit().putBoolean(DriveScreen.PREF_COMPANION, on).apply());
-        toggle(road, "شاشة الركاب الخلفية", "إذا وُصلت بالعلبة شاشة ثانية: الآية التي تُتلى الآن بخط كبير، واسم السورة والقارئ",
-                prefs.getBoolean(RearScreen.PREF, true), true,
-                (button, on) -> prefs.edit().putBoolean(RearScreen.PREF, on).apply());
-        row(road, "فحص الشاشة الثانية", RearScreen.describe(this), null,
-                v -> Toast.makeText(this, RearScreen.describe(this), Toast.LENGTH_LONG).show());
+        // القرآن والصوت (TV edition: the car's drive mode, travel companion and rear screen are not part of it)
+        LinearLayout sound = group("القرآن والصوت");
         long savedBytes = SurahDownloads.totalBytes(this);
-        row(road, "السور المحفوظة للطريق", savedBytes == 0 ? "لا شيء محفوظ؛ احفظ السور من مكتبة القرآن (السهم بجانب السورة)"
-                : String.format(java.util.Locale.US, "%.0f م.ب في العلبة · المس لحذفها كلها", savedBytes / 1048576.0), null,
-                savedBytes == 0 ? null : v -> CarUi.swipeDialog(this, "حذف السور المحفوظة", "تُحذف كل السور المحفوظة للطريق من العلبة.",
+        row(sound, "السور المحفوظة على الجهاز", savedBytes == 0 ? "لا شيء محفوظ؛ احفظ السور من مكتبة القرآن (السهم بجانب السورة)"
+                : String.format(java.util.Locale.US, "%.0f م.ب على الجهاز · اضغط لحذفها كلها", savedBytes / 1048576.0), null,
+                savedBytes == 0 ? null : v -> CarUi.swipeDialog(this, "حذف السور المحفوظة", "تُحذف كل السور المحفوظة من الجهاز.",
                         "اسحب للحذف", () -> {
                             SurahDownloads.deleteAll(this);
                             recreate();
                         }));
-        row(road, "فحص قدرات الصوت", "ما تتيحه العلبة للأمر الصوتي القادم: التعرف على الكلام، ودون شبكة، والميكروفون، والصوت العربي",
+        row(sound, "فحص قدرات الصوت", "ما يتيحه الجهاز للأمر الصوتي القادم: التعرف على الكلام، ودون شبكة، والميكروفون، والصوت العربي",
                 null, v -> showAudioCaps());
 
         // 4. حول التطبيق
         LinearLayout about = group(getString(R.string.about));
         row(about, getString(R.string.app_name), getString(R.string.version_label, HomeActivity.VERSION_NAME), null, null);
-        row(about, "فحص التحديثات المباشرة (GitHub Releases)", "التحقق من وجود إصدار أحدث لنسخة السيارة على " + TvUpdater.REPO,
+        row(about, "فحص التحديثات المباشرة (GitHub Releases)", "التحقق من وجود إصدار أحدث لنسخة التلفاز على " + TvUpdater.REPO,
                 null, v -> TvUpdater.checkNow(this, prefs));
 
         if (firstFocusableRow != null) {
@@ -411,22 +391,12 @@ public class SettingsActivity extends Activity {
     private void pickTvCity() {
         final PrayerTimes.City[] cities = PrayerTimes.CITIES;
         String currentId = prefs.getString("prayer_city", "riyadh");
-        boolean car = Places.followsCar(prefs);
-        String[] names = new String[cities.length + 1];
-        names[0] = (car ? "✓ " : "") + "📍 موقع السيارة (GPS)";
+        String[] names = new String[cities.length];
         for (int i = 0; i < cities.length; i++) {
-            names[i + 1] = (!car && cities[i].id.equals(currentId) ? "✓ " : "") + cities[i].name;
+            names[i] = (cities[i].id.equals(currentId) ? "✓ " : "") + cities[i].name;
         }
-        showTvMenuDialog("مواقيت الصلاة والطقس: موقع السيارة أو مدينة", names, which -> {
-            if (which == 0) {
-                Places.followCar(prefs);
-                prefs.edit().putBoolean(TvHome.PREF_CITY_CHOSEN, true).apply();
-                bumpStamp();
-                Toast.makeText(this, "صارت مواقيت الصلاة والطقس تتبع موقع السيارة", Toast.LENGTH_SHORT).show();
-                build();
-                return;
-            }
-            PrayerTimes.City c = cities[which - 1];
+        showTvMenuDialog("مدينة مواقيت الصلاة والطقس", names, which -> {
+            PrayerTimes.City c = cities[which];
             prefs.edit()
                     .putString("prayer_city", c.id)
                     .putBoolean(Places.PREF_PRAYER_GPS, false)

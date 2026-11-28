@@ -119,7 +119,7 @@ final class RadioPage {
         hint.setSingleLine(true);
         hint.setEllipsize(TextUtils.TruncateAt.END);
         foot.addView(hint, new LinearLayout.LayoutParams(0, -2, 1f));
-        View close = tv.drive.dialogButton(-1, "إغلاق", false, v -> dialog.dismiss());
+        View close = tv.buttons.dialogButton(-1, "إغلاق", false, v -> dialog.dismiss());
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(px(150), px(46));
         cl.setMarginStart(px(12));
         foot.addView(close, cl);

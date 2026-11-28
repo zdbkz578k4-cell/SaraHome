@@ -56,7 +56,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Sara Home car edition: the launcher activity that hosts the car home screen.
+ * Sara Home TV edition: the launcher activity (HOME and LEANBACK_LAUNCHER) that hosts the TV home screen.
  */
 public class HomeActivity extends Activity {
     /** The installed version, read from the system (one place to change it: the build files). */
@@ -134,12 +134,12 @@ public class HomeActivity extends Activity {
         registerBackCallback();
 
         lastStamp = prefs.getInt("config_stamp", 0);
-        // Car edition: default GPS on for live Prayer Times, Weather & Auto Night/Day theme
-        if (!prefs.getBoolean("car_gps_init_v457", false)) {
+        // TV edition: a chosen city (no GPS) for the prayer times and weather; the automatic night/day theme.
+        if (!prefs.getBoolean("tv_init_v470", false)) {
             prefs.edit()
-                    .putBoolean("car_gps_init_v457", true)
-                    .putBoolean(Places.PREF_PRAYER_GPS, true)
-                    .putBoolean(Places.PREF_WEATHER_GPS, true)
+                    .putBoolean("tv_init_v470", true)
+                    .putBoolean(Places.PREF_PRAYER_GPS, false)
+                    .putBoolean(Places.PREF_WEATHER_GPS, false)
                     .putString(TvBackdrops.PREF_DAY_NIGHT_MODE, "auto")
                     .putString(TvBackdrops.PREF_NIGHT_BG, "royal_obsidian")
                     .apply();
@@ -152,15 +152,8 @@ public class HomeActivity extends Activity {
                     .putString(TvBackdrops.PREF_TV_BG, TvBackdrops.EDITORIAL_ID)
                     .apply();
         }
-        if (!prefs.getBoolean("car_gps_v463", false)) {
-            // 4.6.3-car: a city chosen once (the first question, or «تغيير المدينة») had turned the GPS off for good;
-            // the prayer times and the weather follow the car again. A city can still be chosen, and the GPS taken back.
-            prefs.edit().putBoolean("car_gps_v463", true).putBoolean(TvHome.PREF_CITY_CHOSEN, true).apply();
-            Places.followCar(prefs);
-        }
         reloadAppsAsync();
         requestStartupPermissions();
-        refreshLocation(true);
         refreshWeather(false);
         refreshMatches(false);
         refreshNews(false);
@@ -185,13 +178,9 @@ public class HomeActivity extends Activity {
         }
     }
 
-    /** Location (prayer times, weather, night theme) and, on Android 13+, notifications (prayer and match alerts). */
+    /** On Android 13+, notifications (prayer and match alerts). The TV edition asks for no location. */
     void requestStartupPermissions() {
         ArrayList<String> wanted = new ArrayList<>();
-        if (Places.wantsLocation(prefs) && !Places.permitted(this)) {
-            wanted.add(android.Manifest.permission.ACCESS_FINE_LOCATION);
-            wanted.add(android.Manifest.permission.ACCESS_COARSE_LOCATION);
-        }
         if (Build.VERSION.SDK_INT >= 33
                 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             wanted.add(android.Manifest.permission.POST_NOTIFICATIONS);
@@ -252,36 +241,15 @@ public class HomeActivity extends Activity {
             lastStamp = stamp;
             reloadAppsAsync();
         }
-        refreshLocation(false);
         if (tv != null) {
             tv.resume();
         }
-    }
-
-    void refreshLocation(boolean force) {
-        if (!Places.wantsLocation(prefs) || !Places.permitted(this)) return;
-        if (!force && !Places.stale(prefs) && Places.hasFix(prefs)) return;
-        Places.refresh(this, prefs, () -> {
-            if (isDestroyed()) return;
-            refreshWeather(true);
-            if (tv != null) {
-                tv.refreshInfo();
-            }
-        }, () -> {
-            // Only the town's name arrived: show it, without fetching the weather a second time.
-            if (!isDestroyed() && tv != null) {
-                tv.refreshInfo();
-            }
-        });
     }
 
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode != 1001) return;
-        if (Places.permitted(this)) {
-            refreshLocation(true);
-        }
         try {
             ReminderReceiver.schedule(this);
         } catch (Exception ignored) {
@@ -381,6 +349,11 @@ public class HomeActivity extends Activity {
         LinkedHashMap<String, AppEntry> map = new LinkedHashMap<>();
         UserHandle myUser = Process.myUserHandle();
 
+        // TV apps: many declare only LEANBACK_LAUNCHER (no phone launcher entry), so both are listed, TV first.
+        Intent tvIntent = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER);
+        for (ResolveInfo ri : safeQuery(pm, tvIntent)) {
+            addResolveInfo(pm, ri, selfPkg, myUser, map);
+        }
         Intent stdIntent = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
         for (ResolveInfo ri : safeQuery(pm, stdIntent)) {
             addResolveInfo(pm, ri, selfPkg, myUser, map);
@@ -487,7 +460,8 @@ public class HomeActivity extends Activity {
             startActivity(intent);
         } catch (Exception e) {
             try {
-                Intent fallback = getPackageManager().getLaunchIntentForPackage(entry.pkg);
+                Intent fallback = getPackageManager().getLeanbackLaunchIntentForPackage(entry.pkg);
+                if (fallback == null) fallback = getPackageManager().getLaunchIntentForPackage(entry.pkg);
                 if (fallback != null) {
                     fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     startActivity(fallback);

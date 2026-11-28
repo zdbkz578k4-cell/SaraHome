@@ -1,0 +1,76 @@
+package com.example.duohome;
+
+import android.graphics.Color;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
+import android.view.KeyEvent;
+import android.view.View;
+
+/**
+ * The 10-foot focus look of the TV edition, in the project's identity: the focused view grows a little
+ * (1.05–1.08) and wears a ring — a soft cobalt glow outside, a coral line inside — so it reads from the sofa on
+ * the purple backdrop and on the light themes alike. Also the remote's equivalents of touch gestures.
+ */
+final class TvFocus {
+    static final int CORAL = 0xFFFF8A73;
+    static final int COBALT = 0xFF4F7BFF;
+    /** The usual focus scale on TV; small controls may use up to {@link #SCALE_MAX}. */
+    static final float SCALE = 1.06f;
+    static final float SCALE_MAX = 1.08f;
+
+    private TvFocus() {
+    }
+
+    /** The focus ring: a cobalt glow band outside and a coral line on the edge, both following the corner radius. */
+    static Drawable ring(View v, float radiusPx) {
+        float d = v.getResources().getDisplayMetrics().density;
+        GradientDrawable glow = new GradientDrawable();
+        glow.setColor(Color.TRANSPARENT);
+        glow.setCornerRadius(radiusPx);
+        glow.setStroke(Math.max(3, Math.round(4f * d)), (COBALT & 0x00FFFFFF) | 0x8C000000);
+        GradientDrawable line = new GradientDrawable();
+        line.setColor(0x14FFFFFF);
+        line.setCornerRadius(Math.max(0f, radiusPx - 2f * d));
+        line.setStroke(Math.max(2, Math.round(2f * d)), CORAL);
+        LayerDrawable both = new LayerDrawable(new Drawable[]{glow, line});
+        int inset = Math.round(2f * d);
+        both.setLayerInset(1, inset, inset, inset, inset);
+        return both;
+    }
+
+    /**
+     * Makes {@code v} reachable and visibly focused with the remote, keeping any focus listener it already has.
+     * Touch mode (a mouse or a touch screen) shows no ring, as Android does.
+     */
+    static void decorate(final View v, final float radiusPx, final float scale) {
+        v.setFocusable(true);
+        final float grown = Math.max(1f, Math.min(SCALE_MAX, scale));
+        final Drawable ring = ring(v, radiusPx);
+        final View.OnFocusChangeListener before = v.getOnFocusChangeListener();
+        v.setOnFocusChangeListener((view, focused) -> {
+            if (before != null) before.onFocusChange(view, focused);
+            boolean show = focused && !view.isInTouchMode();
+            view.animate().scaleX(show ? grown : 1f).scaleY(show ? grown : 1f).setDuration(140L).start();
+            view.setForeground(show ? ring : null);
+            view.setTranslationZ(show ? 6f * view.getResources().getDisplayMetrics().density : 0f);
+        });
+    }
+
+    static void decorate(View v, float radiusPx) {
+        decorate(v, radiusPx, SCALE);
+    }
+
+    /**
+     * The remote's long press: the MENU key (and holding OK, which Android already turns into a long click on a
+     * long-clickable view) opens what a long touch opens. For views inside dialogs, whose keys never reach
+     * HomeActivity.
+     */
+    static void menuIsLongPress(final View v) {
+        v.setOnKeyListener((view, code, e) -> {
+            if (code != KeyEvent.KEYCODE_MENU) return false;
+            if (e.getAction() == KeyEvent.ACTION_UP) view.performLongClick();
+            return true;
+        });
+    }
+}
