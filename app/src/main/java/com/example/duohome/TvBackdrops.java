@@ -41,8 +41,8 @@ final class TvBackdrops {
     /** Resolves active theme ID honoring Auto Day/Night (Fajr -> Maghrib = Creamy Day, Maghrib -> Fajr = Anti-Glare Night). */
     static String resolveThemeId(android.content.SharedPreferences prefs, long nowMs) {
         String mode = prefs.getString(PREF_DAY_NIGHT_MODE, "auto");
-        String dayId = prefs.getString(PREF_DAY_BG, EDITORIAL_ID);
-        String nightId = prefs.getString(PREF_NIGHT_BG, "royal_obsidian");
+        String dayId = prefs.getString(PREF_DAY_BG, IDENTITY_ID);
+        String nightId = prefs.getString(PREF_NIGHT_BG, IDENTITY_ID);
         if ("day".equals(mode)) return dayId;
         if ("night".equals(mode)) return nightId;
         if ("auto".equals(mode)) {
@@ -61,9 +61,12 @@ final class TvBackdrops {
     static final int STYLE_SARAWAT_PEAKS = 3;
     static final int STYLE_PEARL_DAYLIGHT = 4;
     static final int STYLE_ROYAL_WAVES = 5;
+    static final int STYLE_SARA_IDENTITY = 40; // glows only, drawn by the shared sky/glow pass
     /** 4.7.0-car: warm editorial minimalism. Alabaster canvas, one smoky taupe glow in the top-right corner. */
     static final int STYLE_WARM_EDITORIAL = 6;
     static final String EDITORIAL_ID = "warm_editorial";
+    /** 4.8.0-tv: the project identity — purple #120F2B→#3A1A4F with coral and cobalt glows. The TV default. */
+    static final String IDENTITY_ID = "sara_identity";
 
     static boolean isEditorial(Theme t) {
         return t != null && t.style == STYLE_WARM_EDITORIAL;
@@ -118,10 +121,24 @@ final class TvBackdrops {
             ObjectAnimator sy = ObjectAnimator.ofFloat(v, "scaleY", targetScale);
             AnimatorSet set = new AnimatorSet();
             set.playTogether(sx, sy);
-            set.setDuration(FOCUS_ANIM_MS);
-            set.setInterpolator(FOCUS_EASE);
+            // 4.8.0: focus-in follows the identity spring (SaraTvMotion), focus-out a short standard exit;
+            // "remove animations" in the system settings jumps straight to the end.
+            boolean in = targetScale > 1f;
+            if (SaraTvMotion.reduceMotion(v.getContext())) {
+                set.setDuration(0L);
+            } else if (in) {
+                set.setDuration(SaraTvMotion.SPRING_FOCUS.durationMs());
+                set.setInterpolator(SaraTvMotion.SPRING_FOCUS);
+            } else {
+                set.setDuration(FOCUS_ANIM_MS);
+                set.setInterpolator(SaraTvMotion.EASE_OUT_FOCUS);
+            }
             set.start();
             v.setElevation(px(elevationDp));
+            if (android.os.Build.VERSION.SDK_INT >= 28 && in) {
+                v.setOutlineSpotShadowColor(TvFocus.CORAL);   // the lift glows coral/cobalt instead of grey
+                v.setOutlineAmbientShadowColor(TvFocus.COBALT);
+            }
         }
     }
 
@@ -253,6 +270,18 @@ final class TvBackdrops {
                     0x24FFFFFF, 0x34FFFFFF, 0x1AFFFFFF,
                     0x48F5D07A, 0xE6F5D07A,
                     0x6E0B1328, 0x30FFFFFF, 0xFFFF5263
+            ),
+            // 4.8.0-tv: Sara identity (default on TV)
+            new Theme(
+                    IDENTITY_ID, "هوية سارة البنفسجية (أساسي)", null, STYLE_SARA_IDENTITY, false,
+                    new int[]{0xFF120F2B, 0xFF1B1238, 0xFF2A1745, 0xFF3A1A4F},
+                    0x5CFF7A6B, 0x4D4C6FFF, 0x00000000,
+                    0xAA160F30, 0xEE0D0A20,
+                    0xFFFFFFFF, 0xDCE7E2F6, 0xFFFF9C8C,
+                    0x661F1742, 0x82261B4E, 0x33FFFFFF, 0x5A120E2A,
+                    0x24FFFFFF, 0x36FFFFFF, 0x1AFFFFFF,
+                    0x4CFF7A6B, 0xE6FF9C8C,
+                    0x6E1B1439, 0x30FFFFFF, 0xFFFF5263
             )
     };
 
@@ -628,10 +657,12 @@ final class TvBackdrops {
 
             float gx = theme.style == STYLE_ALULA_CANYON ? w * 0.22f
                     : theme.style == STYLE_EMERALD_AURORA ? w * 0.68f
-                    : theme.style == STYLE_ROYAL_WAVES ? w * 0.75f : w * 0.58f;
+                    : theme.style == STYLE_ROYAL_WAVES ? w * 0.75f
+                    : theme.style == STYLE_SARA_IDENTITY ? w * 0.86f : w * 0.58f;
             float gy = theme.style == STYLE_OCEAN_SUNSET ? h * 0.56f
                     : theme.style == STYLE_ALULA_CANYON ? h * 0.24f
-                    : theme.style == STYLE_PEARL_DAYLIGHT ? h * 0.16f : h * 0.36f;
+                    : theme.style == STYLE_PEARL_DAYLIGHT ? h * 0.16f
+                    : theme.style == STYLE_SARA_IDENTITY ? h * 0.10f : h * 0.36f;
             float gr = Math.max(w, h) * 0.64f;
             if (theme.style == STYLE_WARM_EDITORIAL) {
                 // A wide, soft glow anchored in the top-right corner: espresso taupe, dusty mauve clay, then the canvas.
@@ -691,7 +722,8 @@ final class TvBackdrops {
                     drawPearlDaylight(canvas, w, h);
                     break;
                 case STYLE_WARM_EDITORIAL:
-                    break; // the canvas and its glow are the whole picture
+                case STYLE_SARA_IDENTITY:
+                    break; // the canvas and its glows are the whole picture
 
                 case STYLE_ROYAL_WAVES:
                 default:

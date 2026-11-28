@@ -51,7 +51,16 @@ final class TvFocus {
         v.setOnFocusChangeListener((view, focused) -> {
             if (before != null) before.onFocusChange(view, focused);
             boolean show = focused && !view.isInTouchMode();
-            view.animate().scaleX(show ? grown : 1f).scaleY(show ? grown : 1f).setDuration(140L).start();
+            // 4.8.0: identity spring on focus-in, short exit on focus-out, none when animations are off.
+            android.view.ViewPropertyAnimator a = view.animate().scaleX(show ? grown : 1f).scaleY(show ? grown : 1f);
+            if (SaraTvMotion.reduceMotion(view.getContext())) {
+                a.setDuration(0L);
+            } else if (show) {
+                a.setDuration(SaraTvMotion.SPRING_FOCUS.durationMs()).setInterpolator(SaraTvMotion.SPRING_FOCUS);
+            } else {
+                a.setDuration(140L).setInterpolator(SaraTvMotion.EASE_OUT_FOCUS);
+            }
+            a.start();
             view.setForeground(show ? ring : null);
             view.setTranslationZ(show ? 6f * view.getResources().getDisplayMetrics().density : 0f);
         });

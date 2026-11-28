@@ -91,6 +91,9 @@ public class SaraDream extends DreamService {
         root = new FrameLayout(this);
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         root.setBackground(SaraTvUi.backdrop(false));
+        // 4.8.0: slowly drifting coral/cobalt glows (AGSL on API 33+, gradients below; still when motion is off).
+        root.addView(new SaraTvGlass.AmbientGlowView(this, 0.6f, 24), new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         root.setKeepScreenOn(true);
 
         column = new LinearLayout(this);

@@ -142,7 +142,16 @@ public class HomeActivity extends Activity {
                     .putBoolean(Places.PREF_PRAYER_GPS, false)
                     .putBoolean(Places.PREF_WEATHER_GPS, false)
                     .putString(TvBackdrops.PREF_DAY_NIGHT_MODE, "auto")
-                    .putString(TvBackdrops.PREF_NIGHT_BG, "royal_obsidian")
+                    .putString(TvBackdrops.PREF_NIGHT_BG, TvBackdrops.IDENTITY_ID)
+                    .apply();
+        }
+        if (!prefs.getBoolean("identity_v480", false)) {
+            // 4.8.0-tv: the Sara identity (purple, coral and cobalt) is the TV's day and night theme, once.
+            // Any other theme can still be chosen in the settings.
+            prefs.edit().putBoolean("identity_v480", true).putBoolean("editorial_v470", true)
+                    .putString(TvBackdrops.PREF_DAY_BG, TvBackdrops.IDENTITY_ID)
+                    .putString(TvBackdrops.PREF_NIGHT_BG, TvBackdrops.IDENTITY_ID)
+                    .putString(TvBackdrops.PREF_TV_BG, TvBackdrops.IDENTITY_ID)
                     .apply();
         }
         if (!prefs.getBoolean("editorial_v470", false)) {
@@ -235,6 +244,7 @@ public class HomeActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        SaraTvMotion.FrameBudget.start(this); // 4.8.0: drops decorative motion on a TV that can't keep up
         resumed = true;
         applyFullscreenWindow();
         int stamp = prefs.getInt("config_stamp", 0);
@@ -261,6 +271,7 @@ public class HomeActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        SaraTvMotion.FrameBudget.stop();
         resumed = false;
         if (tv != null) {
             tv.pause();
