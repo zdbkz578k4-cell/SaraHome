@@ -32,6 +32,7 @@ public class ReminderReceiver extends BroadcastReceiver {
     static final String ACTION_KHATMA = "com.example.duohome.KHATMA";
     private static final String MATCH_CHANNEL = "matches";
     private static final String PRAYER_CHANNEL = "prayers";
+    private static final String TAG = "SaraReminders";
 
     @Override
     public void onReceive(Context context, Intent intent) {
@@ -55,6 +56,24 @@ public class ReminderReceiver extends BroadcastReceiver {
     /** Minutes before each prayer for the alert; 0 when it is off. */
     static int prayerAlertMinutes(SharedPreferences prefs) {
         return prefs.getBoolean("prayer_on", true) ? prefs.getInt("prayer_alert_min", 0) : 0;
+    }
+
+    /**
+     * tv-audit: one place for "exact if allowed". On Android 12+ the exact-alarm permission can be revoked at any
+     * moment (and on 14+ it is off by default for new installs), so a SecurityException between the check and the
+     * call falls back to an inexact alarm instead of losing the alert.
+     */
+    static void arm(AlarmManager alarms, long at, PendingIntent pending) {
+        boolean exact = Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms();
+        if (exact) {
+            try {
+                alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending);
+                return;
+            } catch (SecurityException revoked) {
+                android.util.Log.w(TAG, "exact alarm refused, using an inexact one", revoked);
+            }
+        }
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending);
     }
 
     /** Arms one alarm a few minutes before the next prayer; each alert arms the next. */
@@ -82,12 +101,7 @@ public class ReminderReceiver extends BroadcastReceiver {
             if (alertAt > now + 15000L) {
                 Intent intent = new Intent(base).putExtra("prayer", (int) next[0]).putExtra("at", next[1]);
                 PendingIntent pending = PendingIntent.getBroadcast(context, 3, intent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-                boolean exact = Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms();
-                if (exact) {
-                    alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, alertAt, pending);
-                } else {
-                    alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, alertAt, pending);
-                }
+                arm(alarms, alertAt, pending);
                 prefs.edit().putLong("prayer_alert_next", alertAt).apply();
                 return;
             }
@@ -124,12 +138,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         Intent intent = new Intent(base).putExtra("id", next.id).putExtra("home", next.home).putExtra("away", next.away)
                 .putExtra("at", next.time).putExtra("league", next.league);
         PendingIntent pending = PendingIntent.getBroadcast(context, 5, intent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        boolean exact = Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms();
-        if (exact) {
-            alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, alertAt, pending);
-        } else {
-            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, alertAt, pending);
-        }
+        arm(alarms, alertAt, pending);
         prefs.edit().putLong("match_alert_next", alertAt).putString("match_alert_id", next.id).apply();
     }
 
@@ -171,12 +180,7 @@ public class ReminderReceiver extends BroadcastReceiver {
             return;
         }
         PendingIntent pending = PendingIntent.getBroadcast(context, 7, base, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        boolean exact = Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms();
-        if (exact) {
-            alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending);
-        } else {
-            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending);
-        }
+        arm(alarms, at, pending);
         prefs.edit().putLong("match_watch_next", at).apply();
     }
 
@@ -192,7 +196,7 @@ public class ReminderReceiver extends BroadcastReceiver {
     }
 
     private static void watch(final Context context, final PendingResult result) {
-        new Thread(() -> {
+        Net.IO.execute(() -> { // tv-audit: shared pool instead of a raw thread
             try {
                 SharedPreferences prefs = context.getSharedPreferences("duo_home", 0);
                 long now = System.currentTimeMillis();
@@ -218,16 +222,17 @@ public class ReminderReceiver extends BroadcastReceiver {
                     Matches.sort(all);
                     Matches.store(prefs, all, prefs.getLong("matches_time", now));
                 }
-            } catch (Exception ignored) {
-                // offline: try again at the next look
+            } catch (Exception offline) {
+                Net.warn(TAG, "match watch (tries again at the next look)", offline);
             } finally {
                 try {
                     scheduleWatch(context, 0L);
-                } catch (Exception ignored) {
+                } catch (Exception failed) {
+                    android.util.Log.w(TAG, "scheduleWatch", failed);
                 }
                 result.finish();
             }
-        }).start();
+        });
     }
 
     /**
@@ -355,7 +360,7 @@ public class ReminderReceiver extends BroadcastReceiver {
     }
 
     private static void checkWeather(final Context context, final PendingResult result) {
-        new Thread(() -> {
+        Net.IO.execute(() -> { // tv-audit: shared pool instead of a raw thread
             try {
                 SharedPreferences prefs = context.getSharedPreferences("duo_home", 0);
                 if (Weather.alertsOn(prefs)) {
@@ -367,15 +372,17 @@ public class ReminderReceiver extends BroadcastReceiver {
                     Weather.storeAlert(prefs, alert);
                     notifyWeather(context, alert);
                 }
-            } catch (Exception ignored) {
+            } catch (Exception offline) {
+                Net.warn(TAG, "weather check", offline);
             } finally {
                 try {
                     scheduleWeather(context);
-                } catch (Exception ignored) {
+                } catch (Exception failed) {
+                    android.util.Log.w(TAG, "scheduleWeather", failed);
                 }
                 result.finish();
             }
-        }).start();
+        });
     }
 
     /** The khatma's daily reminder at the chosen time, while a khatma is going and today's portion isn't read. */
@@ -488,19 +495,18 @@ public class ReminderReceiver extends BroadcastReceiver {
         try {
             scheduleMatch(context);
             scheduleWatch(context, 0L);
-        } catch (Exception ignored) {
+        } catch (Exception failed) {
+            android.util.Log.w(TAG, "scheduleMatch/Watch", failed);
         }
         try {
             scheduleWeather(context);
-        } catch (Exception ignored) {
+        } catch (Exception failed) {
+            android.util.Log.w(TAG, "scheduleWeather", failed);
         }
         try {
             schedulePrayer(context);
-        } catch (Exception ignored) {
-        }
-        try {
-            
-        } catch (Exception ignored) {
+        } catch (Exception failed) {
+            android.util.Log.w(TAG, "schedulePrayer", failed);
         }
         SharedPreferences prefs = context.getSharedPreferences("duo_home", 0);
         AlarmManager alarms = context.getSystemService(AlarmManager.class);
