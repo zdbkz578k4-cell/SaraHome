@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 4.6.2-car: a few radio stations still broadcast without encryption; only their hosts may be heard that way. -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">rtstream.tanitweb.com</domain>
+        <domain includeSubdomains="true">broadcast.ice.infomaniak.ch</domain>
+        <domain includeSubdomains="true">radiojar.com</domain>
+    </domain-config>
+</network-security-config>

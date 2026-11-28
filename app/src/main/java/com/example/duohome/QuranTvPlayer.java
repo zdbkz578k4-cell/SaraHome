@@ -1,0 +1,1112 @@
+package com.example.duohome;
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.SharedPreferences;
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
+import android.media.MediaMetadata;
+import android.media.MediaPlayer;
+import android.media.session.MediaSession;
+import android.media.session.PlaybackState;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.TextUtils;
+
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * Quran radio and recitation player of the Sara Home car edition.
+ *
+ * Supports:
+ * - Live 24/7 Quran radio stations and fourteen reciters (114 surahs) from mp3quran.net
+ * - Favorite reciters and radio stations
+ * - A real pause that keeps the place, carrying on from the place after the network drops (a tunnel), and the
+ *   place and length told to the car's media screen
+ * - Surahs saved on the box for the road ({@link SurahDownloads}) play from the file
+ * - The car khatma: surahs in order, trip after trip, and the place where the last recitation stopped
+ * The place and the khatma are kept in a small file of their own ("quran_state"), not in the launcher's settings.
+ */
+final class QuranTvPlayer {
+    static final int MODE_RADIO = 0;
+    static final int MODE_SURAH = 1;
+    /** 4.6.2-car: one of the Arab radio stations ({@link RadioStations}); live, like the Quran radios. */
+    static final int MODE_FM = 2;
+
+    static final int STATE_IDLE = 0;
+    static final int STATE_BUFFERING = 1;
+    static final int STATE_PLAYING = 2;
+    static final int STATE_ERROR = 3;
+    /** A surah held where it was; play carries on from there. */
+    static final int STATE_PAUSED = 4;
+
+    static final class RadioStation {
+        final String name;
+        final String url;
+
+        RadioStation(String name, String url) {
+            this.name = name;
+            this.url = url;
+        }
+    }
+
+    static final class Reciter {
+        final String name;
+        final String server;
+        /** mp3quran's id of this recitation in its ayah timings (0: none), for the rear screen's ayah. */
+        final int timingRead;
+
+        Reciter(String name, String server, int timingRead) {
+            this.name = name;
+            this.server = server.endsWith("/") ? server : server + "/";
+            this.timingRead = timingRead;
+        }
+
+        String surahUrl(int surahIndex1Based) {
+            return server + String.format(Locale.US, "%03d.mp3", surahIndex1Based);
+        }
+    }
+
+    interface Listener {
+        void onQuranStateChanged();
+    }
+
+    static final String[] SURAHS = {
+            "الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال", "التوبة", "يونس",
+            "هود", "يوسف", "الرعد", "إبراهيم", "الحجر", "النحل", "الإسراء", "الكهف", "مريم", "طه",
+            "الأنبياء", "الحج", "المؤمنون", "النور", "الفرقان", "الشعراء", "النمل", "القصص", "العنكبوت", "الروم",
+            "لقمان", "السجدة", "الأحزاب", "سبأ", "فاطر", "يس", "الصافات", "ص", "الزمر", "غافر",
+            "فصلت", "الشورى", "الزخرف", "الدخان", "الجاثية", "الأحقاف", "محمد", "الفتح", "الحجرات", "ق",
+            "الذاريات", "الطور", "النجم", "القمر", "الرحمن", "الواقعة", "الحديد", "المجادلة", "الحشر", "الممتحنة",
+            "الصف", "الجمعة", "المنافقون", "التغابن", "الطلاق", "التحريم", "الملك", "القلم", "الحاقة", "المعارج",
+            "نوح", "الجن", "المزمل", "المدثر", "القيامة", "الإنسان", "المرسلات", "النبأ", "النازعات", "عبس",
+            "التكوير", "الانفطار", "المطففين", "الانشقاق", "البروج", "الطارق", "الأعلى", "الغاشية", "الفجر", "البلد",
+            "الشمس", "الليل", "الضحى", "الشرح", "التين", "العلق", "القدر", "البينة", "الزلزلة", "العاديات",
+            "القارعة", "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر",
+            "المسد", "الإخلاص", "الفلق", "الناس"
+    };
+
+    private static final String PREF_MODE = "tv_quran_mode";
+    private static final String PREF_RADIO_IDX = "tv_quran_radio_idx";
+    private static final String PREF_RADIO_URL = "tv_quran_radio_url";
+    private static final String PREF_RECITER_IDX = "tv_quran_reciter_idx";
+    private static final String PREF_RECITER_SERVER = "tv_quran_reciter_server";
+    private static final String PREF_SURAH_NUM = "tv_quran_surah_num";
+    private static final String PREF_FAV_RADIOS = "tv_quran_fav_radios";
+    private static final String PREF_FAV_RECITERS = "tv_quran_fav_reciters";
+    private static final String PREF_FM_ID = "radio_fm_id";
+    private static final String PREF_FM_FAVS = "radio_fm_favs";
+
+    private static final String FALLBACK_RADIO_URL = "https://backup.qurango.net/radio/mix";
+    /** A pause longer than this frees the player (memory, connection); the place stays for the resume. */
+    private static final long PAUSE_RELEASE_MS = 10L * 60000L;
+    private static final long SAVE_EVERY_MS = 10000L;
+    private static final long BUFFER_TIMEOUT_MS = 12000L;
+
+    private final Context appContext;
+    private final SharedPreferences prefs;
+    /** The place, the last stop and the khatma: a few hundred bytes written every ten seconds while a surah plays. */
+    final SharedPreferences place;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    private final List<RadioStation> radios = new ArrayList<>();
+    private final List<Reciter> reciters = new ArrayList<>();
+    private final Set<String> favRadioUrls = new LinkedHashSet<>();
+    private final Set<String> favReciterServers = new LinkedHashSet<>();
+    /** The favourite stations in the driver's order: the order of «السابق والتالي» and the wheel's keys. */
+    private final List<String> fmFavs = new ArrayList<>();
+    private String fmId;
+
+    private Listener listener;
+    private MediaPlayer player;
+    private final AudioManager audioManager;
+    private AudioFocusRequest focusRequest;
+    private boolean noisyRegistered;
+    private int mode;
+    private int radioIndex;
+    private int reciterIndex;
+    private int surahNumber;
+    private int state = STATE_IDLE;
+    private String activeStreamUrl;
+    /** Where to start the next stream from (ms): the place after a pause, a drop or a resume. */
+    private int pendingSeekMs;
+    /** The last place known while the player played, kept for a drop that leaves no player to ask. */
+    private int lastKnownMs;
+    private int lastKnownDurationMs;
+    private int streamRetryCount;
+    /** Held by a call or the voice assistant (a transient focus loss): carry on when the focus comes back. */
+    private boolean pausedForTransientLoss;
+    /** After the stream drops (a tunnel, no coverage): try again after these waits, then give up. */
+    private static final long[] RECONNECT_DELAYS_MS = {5000L, 15000L, 30000L, 60000L, 60000L, 120000L};
+    private int reconnectAttempts;
+    /** A reconnect is waiting on the handler (the playback service stays meanwhile). */
+    private boolean reconnectScheduled;
+    private final Runnable reconnect = this::tryReconnect;
+    private final Runnable pauseRelease = () -> {
+        if (state == STATE_PAUSED && player != null) {
+            savePlace();
+            releaseMediaPlayer();
+        }
+    };
+    private final Runnable placeSaver = new Runnable() {
+        @Override public void run() {
+            if (state == STATE_PLAYING && mode == MODE_SURAH) {
+                savePlace();
+                main.postDelayed(this, SAVE_EVERY_MS);
+            }
+        }
+    };
+    /** Lets the steering-wheel buttons and the car's media screen control the Quran, also behind other apps. */
+    private MediaSession session;
+    private final Runnable bufferWatchdog = () -> {
+        if (state == STATE_BUFFERING) {
+            handleStreamFailure();
+        }
+    };
+
+    private final AudioManager.OnAudioFocusChangeListener focusListener = focusChange -> main.post(() -> onFocusChange(focusChange));
+
+    private void onFocusChange(int focusChange) {
+        if (focusChange == AudioManager.AUDIOFOCUS_LOSS) {
+            // Another app plays now (music, video): a surah is held at its place, a radio stops.
+            if (mode == MODE_SURAH && state == STATE_PLAYING) {
+                pause();
+            } else {
+                stop();
+            }
+        } else if (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+            // A call or the voice assistant: hold on to the focus and carry on when it ends.
+            if (player == null || !isPlayingOrBuffering()) return;
+            pausedForTransientLoss = true;
+            main.removeCallbacks(bufferWatchdog);
+            if (mode == MODE_SURAH && state == STATE_PLAYING) {
+                try { player.pause(); } catch (Exception ignored) {}
+            } else {
+                // A live radio is joined again afresh rather than resumed from a stale buffer.
+                releaseMediaPlayer();
+            }
+            main.removeCallbacks(placeSaver);
+            state = (mode == MODE_SURAH && player != null) ? STATE_PAUSED : STATE_IDLE;
+            notifyChanged();
+        } else if (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
+            // A navigation prompt. Since Android 8 the system lowers music (an FM station) by itself, but never
+            // speech content (the Quran): lower that here, so the prompt is heard over it and nothing is lost.
+            if (player != null && mode != MODE_FM) {
+                try { player.setVolume(0.20f, 0.20f); } catch (Exception ignored) {}
+            }
+        } else if (focusChange == AudioManager.AUDIOFOCUS_GAIN) {
+            if (pausedForTransientLoss) {
+                pausedForTransientLoss = false;
+                if (player != null && mode == MODE_SURAH) {
+                    try {
+                        player.setVolume(1.0f, 1.0f);
+                        player.start();
+                        state = STATE_PLAYING;
+                        main.removeCallbacks(placeSaver);
+                        main.postDelayed(placeSaver, SAVE_EVERY_MS);
+                        notifyChanged();
+                        return;
+                    } catch (Exception ignored) {
+                    }
+                }
+                startStream(activeStreamUrl);
+                return;
+            }
+            if (player != null) {
+                try { player.setVolume(1.0f, 1.0f); } catch (Exception ignored) {}
+            }
+        }
+    }
+
+    private final BroadcastReceiver noisyReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (AudioManager.ACTION_AUDIO_BECOMING_NOISY.equals(intent.getAction())) {
+                if (mode == MODE_SURAH && state == STATE_PLAYING) {
+                    pause();
+                } else {
+                    stop();
+                }
+            }
+        }
+    };
+
+    QuranTvPlayer(Context context, SharedPreferences prefs) {
+        this.appContext = context.getApplicationContext();
+        this.prefs = prefs;
+        this.place = appContext.getSharedPreferences("quran_state", Context.MODE_PRIVATE);
+        this.audioManager = (AudioManager) this.appContext.getSystemService(Context.AUDIO_SERVICE);
+        seedDefaults();
+        loadFavorites();
+        mode = prefs.getInt(PREF_MODE, MODE_RADIO);
+        if (mode != MODE_SURAH && mode != MODE_FM) mode = MODE_RADIO;
+        fmId = prefs.getString(PREF_FM_ID, "riyadh");
+        if (RadioStations.byId(fmId) == null) fmId = "riyadh";
+        radioIndex = resolveRadioIndex(prefs.getString(PREF_RADIO_URL, ""), prefs.getInt(PREF_RADIO_IDX, 0));
+        reciterIndex = resolveReciterIndex(prefs.getString(PREF_RECITER_SERVER, ""), prefs.getInt(PREF_RECITER_IDX, 0));
+        surahNumber = clamp(prefs.getInt(PREF_SURAH_NUM, 1), 1, 114);
+    }
+
+    private void seedDefaults() {
+        radios.add(new RadioStation("إذاعة القرآن الكريم — تلاوات متنوعة", "https://backup.qurango.net/radio/mix"));
+        radios.add(new RadioStation("إذاعة الشيخ ماهر المعيقلي", "https://backup.qurango.net/radio/maher"));
+        radios.add(new RadioStation("إذاعة الشيخ مشاري العفاسي", "https://backup.qurango.net/radio/mishary_alafasi"));
+        radios.add(new RadioStation("إذاعة الشيخ عبدالرحمن السديس", "https://backup.qurango.net/radio/abdulrahman_alsudaes"));
+        radios.add(new RadioStation("إذاعة الشيخ سعود الشريم", "https://backup.qurango.net/radio/saud_alshuraim"));
+        radios.add(new RadioStation("إذاعة الشيخ ياسر الدوسري", "https://backup.qurango.net/radio/yasser_aldosari"));
+        radios.add(new RadioStation("إذاعة الشيخ ناصر القطامي", "https://backup.qurango.net/radio/nasser_alqatami"));
+        radios.add(new RadioStation("إذاعة الشيخ سعد الغامدي", "https://backup.qurango.net/radio/saad_alghamdi"));
+        radios.add(new RadioStation("إذاعة الشيخ عبدالباسط عبدالصمد", "https://backup.qurango.net/radio/abdulbasit_abdulsamad_mojawwad"));
+        radios.add(new RadioStation("إذاعة الشيخ محمد صديق المنشاوي", "https://backup.qurango.net/radio/mohammed_siddiq_alminshawi"));
+        radios.add(new RadioStation("إذاعة الشيخ محمود خليل الحصري", "https://backup.qurango.net/radio/mahmoud_khalil_alhussary"));
+        radios.add(new RadioStation("إذاعة التفسير المختصر", "https://backup.qurango.net/radio/tafseer"));
+
+        // The last number is mp3quran's ayah-timing id of the same file each server sends (0: it has none).
+        reciters.add(new Reciter("ماهر المعيقلي", "https://server12.mp3quran.net/maher/", 0));
+        reciters.add(new Reciter("مشاري راشد العفاسي", "https://server8.mp3quran.net/afs/", 123));
+        reciters.add(new Reciter("عبدالرحمن السديس", "https://server11.mp3quran.net/sds/", 54));
+        reciters.add(new Reciter("سعود الشريم", "https://server7.mp3quran.net/shur/", 31));
+        reciters.add(new Reciter("ياسر الدوسري", "https://server11.mp3quran.net/yasser/", 92));
+        reciters.add(new Reciter("ناصر القطامي", "https://server6.mp3quran.net/qtm/", 86));
+        reciters.add(new Reciter("سعد الغامدي", "https://server7.mp3quran.net/s_gmd/", 30));
+        reciters.add(new Reciter("عبدالباسط عبدالصمد", "https://server7.mp3quran.net/basit/", 53));
+        reciters.add(new Reciter("محمد صديق المنشاوي", "https://server10.mp3quran.net/minsh/", 112));
+        reciters.add(new Reciter("محمود خليل الحصري", "https://server13.mp3quran.net/husr/", 118));
+        reciters.add(new Reciter("بندر بليلة", "https://server6.mp3quran.net/balilah/", 0));
+        reciters.add(new Reciter("أحمد العجمي", "https://server10.mp3quran.net/ajm/", 5));
+        reciters.add(new Reciter("إدريس أبكر", "https://server6.mp3quran.net/abkr/", 12));
+        reciters.add(new Reciter("عبدالله عواد الجهني", "https://server13.mp3quran.net/jhn/", 62));
+    }
+
+    private void loadFavorites() {
+        for (String s : prefs.getString(PREF_FAV_RADIOS, "").split("\\|")) {
+            if (!s.isEmpty()) favRadioUrls.add(s);
+        }
+        for (String s : prefs.getString(PREF_FAV_RECITERS, "").split("\\|")) {
+            if (!s.isEmpty()) favReciterServers.add(s);
+        }
+        for (String s : prefs.getString(PREF_FM_FAVS, RadioStations.DEFAULT_FAVS).split("\\|")) {
+            if (!s.isEmpty() && RadioStations.byId(s) != null && !fmFavs.contains(s)) fmFavs.add(s);
+        }
+    }
+
+    private void saveFavorites() {
+        prefs.edit()
+                .putString(PREF_FAV_RADIOS, TextUtils.join("|", favRadioUrls))
+                .putString(PREF_FAV_RECITERS, TextUtils.join("|", favReciterServers))
+                .putString(PREF_FM_FAVS, TextUtils.join("|", fmFavs))
+                .apply();
+    }
+
+    boolean isCurrentFavorite() {
+        if (mode == MODE_FM) return fmFavs.contains(fmId);
+        if (mode == MODE_RADIO) {
+            return favRadioUrls.contains(radios.get(clamp(radioIndex, 0, radios.size() - 1)).url);
+        }
+        return favReciterServers.contains(reciters.get(clamp(reciterIndex, 0, reciters.size() - 1)).server);
+    }
+
+    boolean isRadioFavorite(RadioStation r) {
+        return r != null && favRadioUrls.contains(r.url);
+    }
+
+    boolean isReciterFavorite(Reciter r) {
+        return r != null && favReciterServers.contains(r.server);
+    }
+
+    void toggleRadioFavorite(RadioStation r) {
+        if (!favRadioUrls.remove(r.url)) favRadioUrls.add(r.url);
+        saveFavorites();
+        notifyChanged();
+    }
+
+    void toggleReciterFavorite(Reciter r) {
+        if (!favReciterServers.remove(r.server)) favReciterServers.add(r.server);
+        saveFavorites();
+        notifyChanged();
+    }
+
+    // ---------------------------------------------------------------- the Arab radio stations (4.6.2-car)
+
+    String fmId() { return fmId; }
+
+    RadioStations.Station fmStation() {
+        RadioStations.Station st = RadioStations.byId(fmId);
+        return st != null ? st : RadioStations.ALL[0];
+    }
+
+    List<String> fmFavorites() { return fmFavs; }
+
+    boolean isFmFavorite(String id) { return fmFavs.contains(id); }
+
+    /** Adds the station at the end of the favourites, or takes it out; returns whether it is now a favourite. */
+    boolean toggleFmFavorite(String id) {
+        boolean added;
+        if (fmFavs.remove(id)) {
+            added = false;
+        } else {
+            fmFavs.add(id);
+            added = true;
+        }
+        saveFavorites();
+        notifyChanged();
+        return added;
+    }
+
+    /** Moves a favourite one place earlier (toward the start of «السابق والتالي»). */
+    void moveFmFavoriteEarlier(String id) {
+        int i = fmFavs.indexOf(id);
+        if (i > 0) {
+            fmFavs.remove(i);
+            fmFavs.add(i - 1, id);
+            saveFavorites();
+            notifyChanged();
+        }
+    }
+
+    /** «المفضلة ٢ من ٦», or the station's note when it is not a favourite. */
+    String fmPlace() {
+        int i = fmFavs.indexOf(fmId);
+        if (i < 0) return fmStation().note;
+        return NewsFeed.digits("المفضلة " + (i + 1) + " من " + fmFavs.size());
+    }
+
+    void selectFm(String id, boolean autoPlay) {
+        if (RadioStations.byId(id) == null) return;
+        mode = MODE_FM;
+        fmId = id;
+        prefs.edit().putInt(PREF_MODE, mode).putString(PREF_FM_ID, fmId).apply();
+        if (autoPlay) {
+            playCurrent();
+        } else {
+            notifyChanged();
+        }
+    }
+
+    boolean toggleCurrentFavorite() {
+        if (mode == MODE_FM) return toggleFmFavorite(fmId);
+        boolean nowFav;
+        if (mode == MODE_RADIO) {
+            String url = radios.get(clamp(radioIndex, 0, radios.size() - 1)).url;
+            if (favRadioUrls.contains(url)) {
+                favRadioUrls.remove(url);
+                nowFav = false;
+            } else {
+                favRadioUrls.add(url);
+                nowFav = true;
+            }
+        } else {
+            String server = reciters.get(clamp(reciterIndex, 0, reciters.size() - 1)).server;
+            if (favReciterServers.contains(server)) {
+                favReciterServers.remove(server);
+                nowFav = false;
+            } else {
+                favReciterServers.add(server);
+                nowFav = true;
+            }
+        }
+        saveFavorites();
+        notifyChanged();
+        return nowFav;
+    }
+
+    // ---------------------------------------------------------------- Catalog
+
+    // Curated famous reciters & radios only — no remote catalog flood.
+
+    void setListener(Listener listener) {
+        this.listener = listener;
+    }
+
+    int mode() { return mode; }
+    int state() { return state; }
+    boolean isPlayingOrBuffering() { return state == STATE_PLAYING || state == STATE_BUFFERING; }
+    boolean isPaused() { return state == STATE_PAUSED; }
+    Reciter currentReciter() { return reciters.get(clamp(reciterIndex, 0, reciters.size() - 1)); }
+    List<RadioStation> radios() { return radios; }
+    List<Reciter> reciters() { return reciters; }
+    int radioIndex() { return radioIndex; }
+    int reciterIndex() { return reciterIndex; }
+    int surahNumber() { return surahNumber; }
+
+    String currentTitle() {
+        if (mode == MODE_FM) return fmStation().name;
+        if (mode == MODE_RADIO) {
+            return radios.get(clamp(radioIndex, 0, radios.size() - 1)).name;
+        }
+        return "سورة " + SURAHS[clamp(surahNumber - 1, 0, SURAHS.length - 1)];
+    }
+
+    String currentSubtitle() {
+        if (mode == MODE_FM) return fmPlace();
+        if (mode == MODE_RADIO) {
+            return ArabicText.display("إذاعة مباشرة 24 ساعة");
+        }
+        return "القارئ: " + reciters.get(clamp(reciterIndex, 0, reciters.size() - 1)).name;
+    }
+
+    void togglePlayPause() {
+        if (state == STATE_PLAYING && mode == MODE_SURAH) {
+            pause();
+        } else if (state == STATE_PLAYING || state == STATE_BUFFERING) {
+            stop();
+        } else if (state == STATE_PAUSED) {
+            resume();
+        } else {
+            playCurrent();
+        }
+    }
+
+    /** Holds a surah where it is (a radio, being live, stops). After ten minutes the player itself is freed. */
+    void pause() {
+        if (mode != MODE_SURAH || player == null || state != STATE_PLAYING) {
+            stop();
+            return;
+        }
+        try {
+            player.pause();
+        } catch (Exception e) {
+            stop();
+            return;
+        }
+        savePlace();
+        main.removeCallbacks(placeSaver);
+        main.removeCallbacks(reconnect);
+        registerNoisy(false);
+        abandonAudioFocus();
+        state = STATE_PAUSED;
+        main.removeCallbacks(pauseRelease);
+        main.postDelayed(pauseRelease, PAUSE_RELEASE_MS);
+        notifyChanged();
+    }
+
+    /** Carries on from where the pause held it, or from the kept place when the player was freed meanwhile. */
+    void resume() {
+        main.removeCallbacks(pauseRelease);
+        if (state != STATE_PAUSED) {
+            playCurrent();
+            return;
+        }
+        if (player != null && requestAudioFocus()) {
+            registerNoisy(true);
+            try {
+                player.start();
+                state = STATE_PLAYING;
+                main.removeCallbacks(placeSaver);
+                main.postDelayed(placeSaver, SAVE_EVERY_MS);
+                notifyChanged();
+                return;
+            } catch (Exception ignored) {
+            }
+        }
+        int at = place.getInt("pos", 0);
+        startItem(at);
+    }
+
+    /** Where the recitation is now, in milliseconds (0 when not known). */
+    int positionMs() {
+        if (player != null && (state == STATE_PLAYING || state == STATE_PAUSED)) {
+            try {
+                lastKnownMs = player.getCurrentPosition();
+            } catch (Exception ignored) {
+            }
+        }
+        return lastKnownMs;
+    }
+
+    /** The length of the surah playing, in milliseconds (0 when not known, and always for a radio). */
+    int durationMs() {
+        if (mode != MODE_SURAH) return 0;
+        if (player != null && (state == STATE_PLAYING || state == STATE_PAUSED)) {
+            try {
+                int d = player.getDuration();
+                if (d > 0) lastKnownDurationMs = d;
+            } catch (Exception ignored) {
+            }
+        }
+        return lastKnownDurationMs;
+    }
+
+    /** Moves within the surah (dragging the recitation bar, the car's media screen). */
+    void seekTo(int ms) {
+        if (mode != MODE_SURAH) return;
+        int target = Math.max(0, ms);
+        if (player != null && (state == STATE_PLAYING || state == STATE_PAUSED)) {
+            try {
+                player.seekTo(target);
+                lastKnownMs = target;
+                savePlace();
+                notifyChanged();
+                return;
+            } catch (Exception ignored) {
+            }
+        }
+        lastKnownMs = target;
+        place.edit().putInt("pos", target).apply();
+    }
+
+    /**
+     * The one "next / previous" of the card's buttons, the steering wheel and the car's media screen: the next surah
+     * of the mushaf with a surah, the next station with a radio. (The favourites only order the lists.)
+     */
+    void skip(boolean next) {
+        if (mode == MODE_FM) {
+            // Through the favourites in their order; a station outside them steps through its own group.
+            List<String> ring = new ArrayList<>(fmFavs);
+            if (!ring.contains(fmId)) {
+                ring.clear();
+                for (RadioStations.Station st : RadioStations.inTab(fmStation().tab)) ring.add(st.id);
+            }
+            if (ring.size() > 1) {
+                int i = ring.indexOf(fmId);
+                selectFm(ring.get((i + (next ? 1 : -1) + ring.size()) % ring.size()), true);
+            }
+            return;
+        }
+        if (mode == MODE_RADIO) {
+            int count = radios.size();
+            if (count > 0) selectRadio((radioIndex + (next ? 1 : -1) + count) % count, true);
+        } else {
+            int s = surahNumber + (next ? 1 : -1);
+            if (s < 1) s = 114;
+            if (s > 114) s = 1;
+            leaveKhatmaIfNotNext(s);
+            selectSurah(s, true);
+        }
+    }
+
+    // ---------------------------------------------------------------- place, last stop and khatma
+
+    private void savePlace() {
+        if (mode != MODE_SURAH) return;
+        int pos = positionMs();
+        int dur = durationMs();
+        place.edit().putInt("surah", surahNumber).putString("server", currentReciter().server)
+                .putInt("pos", pos).putInt("dur", dur).putLong("at", System.currentTimeMillis()).apply();
+    }
+
+    /** {surah, reciter index, place ms, length ms} of a surah left in its middle, or null. */
+    int[] lastStop() {
+        int surah = place.getInt("surah", 0);
+        int pos = place.getInt("pos", 0);
+        int dur = place.getInt("dur", 0);
+        if (surah < 1 || surah > 114 || pos < 30000 || (dur > 0 && pos > dur - 30000)) return null;
+        int idx = -1;
+        String server = place.getString("server", "");
+        for (int i = 0; i < reciters.size(); i++) {
+            if (reciters.get(i).server.equalsIgnoreCase(server)) idx = i;
+        }
+        if (idx < 0) return null;
+        return new int[]{surah, idx, pos, dur};
+    }
+
+    /** Carries on the surah left in its middle, from three seconds before the place so the meaning joins up. */
+    void resumeLastStop() {
+        int[] stop = lastStop();
+        if (stop == null) return;
+        mode = MODE_SURAH;
+        reciterIndex = stop[1];
+        surahNumber = stop[0];
+        prefs.edit().putInt(PREF_MODE, mode).putInt(PREF_RECITER_IDX, reciterIndex)
+                .putString(PREF_RECITER_SERVER, currentReciter().server).putInt(PREF_SURAH_NUM, surahNumber).apply();
+        startItem(Math.max(0, stop[2] - 3000));
+    }
+
+    boolean inKhatma() {
+        return place.getBoolean("khatma_on", false);
+    }
+
+    /** The next surah of the car khatma (1 to 114). */
+    int khatmaNext() {
+        return clamp(place.getInt("khatma_next", 1), 1, 114);
+    }
+
+    /** Surahs heard to their end in the current khatma, and whole khatmas finished. */
+    int khatmaDone() {
+        return place.getInt("khatma_done", 0);
+    }
+
+    int khatmaRounds() {
+        return place.getInt("khatma_rounds", 0);
+    }
+
+    /** Starts (or carries on) the car khatma at its next surah, with the reciter chosen now. */
+    void playKhatma() {
+        place.edit().putBoolean("khatma_on", true).apply();
+        mode = MODE_SURAH;
+        surahNumber = khatmaNext();
+        prefs.edit().putInt(PREF_MODE, mode).putInt(PREF_SURAH_NUM, surahNumber).apply();
+        playCurrent();
+    }
+
+    private void leaveKhatmaIfNotNext(int surah) {
+        if (inKhatma() && surah != khatmaNext()) {
+            place.edit().putBoolean("khatma_on", false).apply();
+        }
+    }
+
+    /** A surah heard to its end: the khatma moves on, and the last stop is cleared. */
+    private void onSurahHeard(int surah) {
+        SharedPreferences.Editor e = place.edit().putInt("pos", 0).putInt("dur", 0);
+        if (inKhatma() && surah == khatmaNext()) {
+            if (surah >= 114) {
+                e.putInt("khatma_next", 1).putInt("khatma_done", 0).putInt("khatma_rounds", khatmaRounds() + 1);
+            } else {
+                e.putInt("khatma_next", surah + 1).putInt("khatma_done", khatmaDone() + 1);
+            }
+        }
+        e.apply();
+    }
+
+    void setMode(int newMode, boolean autoPlay) {
+        mode = (newMode == MODE_SURAH || newMode == MODE_FM) ? newMode : MODE_RADIO;
+        prefs.edit().putInt(PREF_MODE, mode).apply();
+        if (autoPlay || isPlayingOrBuffering()) {
+            playCurrent();
+        } else {
+            notifyChanged();
+        }
+    }
+
+    private int resolveRadioIndex(String savedUrl, int fallbackIdx) {
+        if (savedUrl != null && !savedUrl.isEmpty()) {
+            for (int i = 0; i < radios.size(); i++) {
+                if (radios.get(i).url.equalsIgnoreCase(savedUrl)) return i;
+            }
+        }
+        return clamp(fallbackIdx, 0, radios.size() - 1);
+    }
+
+    private int resolveReciterIndex(String savedServer, int fallbackIdx) {
+        if (savedServer != null && !savedServer.isEmpty()) {
+            for (int i = 0; i < reciters.size(); i++) {
+                if (reciters.get(i).server.equalsIgnoreCase(savedServer)) return i;
+            }
+        }
+        return clamp(fallbackIdx, 0, reciters.size() - 1);
+    }
+
+    void selectRadio(int index, boolean autoPlay) {
+        mode = MODE_RADIO;
+        radioIndex = clamp(index, 0, radios.size() - 1);
+        prefs.edit()
+                .putInt(PREF_MODE, mode)
+                .putInt(PREF_RADIO_IDX, radioIndex)
+                .putString(PREF_RADIO_URL, radios.get(radioIndex).url)
+                .apply();
+        if (autoPlay) {
+            playCurrent();
+        } else {
+            notifyChanged();
+        }
+    }
+
+    void selectReciter(int index, boolean autoPlay) {
+        mode = MODE_SURAH;
+        reciterIndex = clamp(index, 0, reciters.size() - 1);
+        prefs.edit()
+                .putInt(PREF_MODE, mode)
+                .putInt(PREF_RECITER_IDX, reciterIndex)
+                .putString(PREF_RECITER_SERVER, reciters.get(reciterIndex).server)
+                .apply();
+        if (autoPlay) {
+            playCurrent();
+        } else {
+            notifyChanged();
+        }
+    }
+
+    void selectSurah(int number1Based, boolean autoPlay) {
+        mode = MODE_SURAH;
+        surahNumber = clamp(number1Based, 1, 114);
+        leaveKhatmaIfNotNext(surahNumber);
+        prefs.edit().putInt(PREF_MODE, mode).putInt(PREF_SURAH_NUM, surahNumber).apply();
+        if (autoPlay) {
+            playCurrent();
+        } else {
+            notifyChanged();
+        }
+    }
+
+    void playCurrent() {
+        startItem(0);
+    }
+
+    /** Plays the current station or surah; a surah from {@code fromMs} and from its saved file when there is one. */
+    private void startItem(int fromMs) {
+        streamRetryCount = 0;
+        main.removeCallbacks(reconnect);
+        main.removeCallbacks(pauseRelease);
+        reconnectAttempts = 0;
+        lastKnownMs = fromMs;
+        lastKnownDurationMs = 0;
+        String url;
+        if (mode == MODE_FM) {
+            url = fmStation().url;
+        } else if (mode == MODE_RADIO) {
+            url = radios.get(clamp(radioIndex, 0, radios.size() - 1)).url;
+        } else {
+            java.io.File saved = SurahDownloads.file(appContext, currentReciter().server, surahNumber);
+            url = saved.exists() ? saved.getAbsolutePath() : currentReciter().surahUrl(surahNumber);
+        }
+        pendingSeekMs = mode == MODE_SURAH ? fromMs : 0;
+        startStream(url);
+    }
+
+    private boolean requestAudioFocus() {
+        if (audioManager == null) return true;
+        AudioAttributes attrs = new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                .build();
+        if (Build.VERSION.SDK_INT >= 26) {
+            focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                    .setAudioAttributes(attrs)
+                    .setAcceptsDelayedFocusGain(false)
+                    .setOnAudioFocusChangeListener(focusListener, main)
+                    .build();
+            return audioManager.requestAudioFocus(focusRequest) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
+        }
+        return audioManager.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN)
+                == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
+    }
+
+    private void abandonAudioFocus() {
+        if (audioManager == null) return;
+        try {
+            if (Build.VERSION.SDK_INT >= 26 && focusRequest != null) {
+                audioManager.abandonAudioFocusRequest(focusRequest);
+                focusRequest = null;
+            } else {
+                audioManager.abandonAudioFocus(focusListener);
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void registerNoisy(boolean on) {
+        try {
+            if (on && !noisyRegistered) {
+                IntentFilter noisy = new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY);
+                if (Build.VERSION.SDK_INT >= 33) {
+                    appContext.registerReceiver(noisyReceiver, noisy, Context.RECEIVER_NOT_EXPORTED);
+                } else {
+                    appContext.registerReceiver(noisyReceiver, noisy);
+                }
+                noisyRegistered = true;
+            } else if (!on && noisyRegistered) {
+                appContext.unregisterReceiver(noisyReceiver);
+                noisyRegistered = false;
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void handleStreamFailure() {
+        if (mode == MODE_SURAH) {
+            // Carry on from where it dropped, three seconds back so the meaning joins up.
+            int at = positionMs();
+            pendingSeekMs = at > 3000 ? at - 3000 : at;
+            savePlace();
+        }
+        if (streamRetryCount == 0 && activeStreamUrl != null && !activeStreamUrl.isEmpty()) {
+            streamRetryCount = 1;
+            startStream(activeStreamUrl);
+            return;
+        }
+        if (streamRetryCount == 1 && mode == MODE_RADIO && !FALLBACK_RADIO_URL.equalsIgnoreCase(activeStreamUrl)) {
+            streamRetryCount = 2;
+            startStream(FALLBACK_RADIO_URL);
+            return;
+        }
+        releasePlayer();
+        state = STATE_ERROR;
+        scheduleReconnect(); // before the notice, so the session and the playback service know a retry is coming
+        notifyChanged();
+    }
+
+    private void scheduleReconnect() {
+        main.removeCallbacks(reconnect);
+        reconnectScheduled = false;
+        if (activeStreamUrl == null || reconnectAttempts >= RECONNECT_DELAYS_MS.length) return;
+        main.postDelayed(reconnect, RECONNECT_DELAYS_MS[reconnectAttempts++]);
+        reconnectScheduled = true;
+    }
+
+    private void tryReconnect() {
+        reconnectScheduled = false;
+        if (state != STATE_ERROR || activeStreamUrl == null) return;
+        // The user has started something else meanwhile: don't take the sound away from it.
+        if (audioManager != null && audioManager.isMusicActive()) {
+            notifyChanged(); // no retry is coming any more: the playback service may go
+            return;
+        }
+        streamRetryCount = 2; // a failure now goes straight back to waiting for the next try
+        startStream(activeStreamUrl);
+    }
+
+    private void startStream(String url) {
+        releasePlayer();
+        activeStreamUrl = url;
+        if (!requestAudioFocus()) {
+            state = STATE_IDLE;
+            notifyChanged();
+            return;
+        }
+        registerNoisy(true);
+        state = STATE_BUFFERING;
+        notifyChanged();
+        main.removeCallbacks(bufferWatchdog);
+        main.postDelayed(bufferWatchdog, BUFFER_TIMEOUT_MS);
+        try {
+            MediaPlayer mp = new MediaPlayer();
+            mp.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(mode == MODE_FM ? AudioAttributes.CONTENT_TYPE_MUSIC : AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build());
+            if (url.startsWith("http")) {
+                // Some stations turn away a request without a name of its own.
+                java.util.Map<String, String> headers = new java.util.HashMap<>();
+                headers.put("User-Agent", "SaraHome/" + HomeActivity.VERSION_NAME + " (Android)");
+                mp.setDataSource(appContext, android.net.Uri.parse(url), headers);
+            } else {
+                mp.setDataSource(url);
+            }
+            mp.setOnPreparedListener(p -> {
+                if (p != player) return;
+                main.removeCallbacks(bufferWatchdog);
+                reconnectAttempts = 0;
+                if (pendingSeekMs > 0 && mode == MODE_SURAH) {
+                    try { p.seekTo(pendingSeekMs); } catch (Exception ignored) {}
+                }
+                pendingSeekMs = 0;
+                try {
+                    lastKnownDurationMs = Math.max(0, p.getDuration());
+                } catch (Exception ignored) {
+                }
+                p.start();
+                state = STATE_PLAYING;
+                main.removeCallbacks(placeSaver);
+                if (mode == MODE_SURAH) main.postDelayed(placeSaver, SAVE_EVERY_MS);
+                notifyChanged();
+            });
+            mp.setOnCompletionListener(p -> {
+                if (p != player) return;
+                if (mode == MODE_SURAH) {
+                    onSurahHeard(surahNumber);
+                    int next = surahNumber >= 114 ? 1 : surahNumber + 1;
+                    mode = MODE_SURAH;
+                    surahNumber = next;
+                    prefs.edit().putInt(PREF_SURAH_NUM, surahNumber).apply();
+                    playCurrent();
+                } else {
+                    stop();
+                }
+            });
+            mp.setOnErrorListener((p, what, extra) -> {
+                if (p != player) return true;
+                main.removeCallbacks(bufferWatchdog);
+                handleStreamFailure();
+                return true;
+            });
+            player = mp;
+            mp.prepareAsync();
+        } catch (Exception e) {
+            main.removeCallbacks(bufferWatchdog);
+            handleStreamFailure();
+        }
+    }
+
+    void stop() {
+        if (mode == MODE_SURAH && (state == STATE_PLAYING || state == STATE_PAUSED) && player != null) {
+            savePlace(); // kept for «أكمل من حيث توقفت»
+        }
+        main.removeCallbacks(reconnect);
+        main.removeCallbacks(pauseRelease);
+        main.removeCallbacks(placeSaver);
+        reconnectAttempts = 0;
+        releasePlayer();
+        state = STATE_IDLE;
+        notifyChanged();
+    }
+
+    private void releasePlayer() {
+        main.removeCallbacks(bufferWatchdog);
+        pausedForTransientLoss = false;
+        registerNoisy(false);
+        abandonAudioFocus();
+        releaseMediaPlayer();
+    }
+
+    /** Frees the MediaPlayer only; the audio focus and the noise receiver stay as they are. */
+    private void releaseMediaPlayer() {
+        if (player != null) {
+            MediaPlayer old = player;
+            player = null;
+            try { old.stop(); } catch (Exception ignored) {}
+            try { old.reset(); } catch (Exception ignored) {}
+            try { old.release(); } catch (Exception ignored) {}
+        }
+    }
+
+    void destroy() {
+        if (mode == MODE_SURAH && (state == STATE_PLAYING || state == STATE_PAUSED)) savePlace();
+        main.removeCallbacks(bufferWatchdog);
+        main.removeCallbacks(reconnect);
+        main.removeCallbacks(pauseRelease);
+        main.removeCallbacks(placeSaver);
+        releasePlayer();
+        state = STATE_IDLE;
+        SaraMediaService.sync(appContext, false, null, "", "");
+        if (session != null) {
+            try {
+                session.setActive(false);
+                session.release();
+            } catch (Exception ignored) {
+            }
+            session = null;
+        }
+        io.shutdownNow();
+    }
+
+    private void notifyChanged() {
+        updateSession();
+        if (listener != null) {
+            listener.onQuranStateChanged();
+        }
+    }
+
+    // ---------------------------------------------------------------- Media session (steering wheel, car media screen)
+
+    private void updateSession() {
+        boolean live = state == STATE_PLAYING || state == STATE_BUFFERING || state == STATE_PAUSED || pausedForTransientLoss
+                || (state == STATE_ERROR && reconnectAttempts > 0);
+        if (session == null) {
+            if (!live) return;
+            try {
+                session = new MediaSession(appContext, "SaraHomeQuran");
+                session.setCallback(new MediaSession.Callback() {
+                    @Override
+                    public void onPlay() {
+                        // From the wheel or the car's screen, maybe behind the map: the playback service first, so
+                        // the audio focus is not refused in the background (Android 17).
+                        if (isPlayingOrBuffering()) return;
+                        SaraMediaService.runWhenForeground(appContext, session.getSessionToken(), currentTitle(),
+                                sessionArtist(), () -> {
+                                    if (state == STATE_PAUSED) {
+                                        resume();
+                                    } else if (!isPlayingOrBuffering()) {
+                                        playCurrent();
+                                    }
+                                });
+                    }
+
+                    @Override
+                    public void onPause() {
+                        pause();
+                    }
+
+                    @Override
+                    public void onSeekTo(long pos) {
+                        seekTo((int) pos);
+                    }
+
+                    @Override
+                    public void onStop() {
+                        stop();
+                    }
+
+                    @Override
+                    public void onSkipToNext() {
+                        skip(true);
+                    }
+
+                    @Override
+                    public void onSkipToPrevious() {
+                        skip(false);
+                    }
+                }, main);
+                // Touching the now-playing on the car's screen opens the launcher.
+                Intent open = new Intent(appContext, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                session.setSessionActivity(android.app.PendingIntent.getActivity(appContext, 1, open,
+                        android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT));
+            } catch (Exception e) {
+                session = null;
+                return;
+            }
+        }
+        try {
+            int playback;
+            if (state == STATE_PLAYING) {
+                playback = PlaybackState.STATE_PLAYING;
+            } else if (state == STATE_BUFFERING) {
+                playback = PlaybackState.STATE_BUFFERING;
+            } else if (pausedForTransientLoss || state == STATE_PAUSED) {
+                playback = PlaybackState.STATE_PAUSED;
+            } else if (state == STATE_ERROR) {
+                playback = PlaybackState.STATE_ERROR;
+            } else {
+                playback = PlaybackState.STATE_STOPPED;
+            }
+            // The place with the speed and the time it was read: the car works out the progress itself, so nothing
+            // is sent every second. A radio, being live, has no place.
+            boolean surah = mode == MODE_SURAH && (state == STATE_PLAYING || state == STATE_PAUSED);
+            long actions = PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE
+                    | PlaybackState.ACTION_STOP | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS
+                    | (surah ? PlaybackState.ACTION_SEEK_TO : 0);
+            session.setPlaybackState(new PlaybackState.Builder()
+                    .setActions(actions)
+                    .setState(playback, surah ? positionMs() : PlaybackState.PLAYBACK_POSITION_UNKNOWN,
+                            state == STATE_PLAYING ? 1f : 0f, android.os.SystemClock.elapsedRealtime())
+                    .build());
+            // Title = the surah or the station; artist = the reciter or the station's country (the car's screen).
+            MediaMetadata.Builder meta = new MediaMetadata.Builder()
+                    .putString(MediaMetadata.METADATA_KEY_TITLE, currentTitle())
+                    .putString(MediaMetadata.METADATA_KEY_ARTIST, sessionArtist())
+                    .putString(MediaMetadata.METADATA_KEY_ALBUM, mode == MODE_FM ? "الإذاعات" : "القرآن الكريم")
+                    .putString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE, currentTitle())
+                    .putString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE, currentSubtitle());
+            if (surah && durationMs() > 0) {
+                meta.putLong(MediaMetadata.METADATA_KEY_DURATION, durationMs());
+            }
+            session.setMetadata(meta.build());
+            if (session.isActive() != live) {
+                session.setActive(live);
+            }
+        } catch (Exception ignored) {
+        }
+        // The playback service lives while the sound is live, through a call, a prompt or a tunnel's reconnect; a
+        // pause by the driver, a lasting focus loss and the end of playback stop it.
+        boolean audible = state == STATE_PLAYING || state == STATE_BUFFERING || pausedForTransientLoss
+                || (state == STATE_ERROR && reconnectScheduled);
+        try {
+            SaraMediaService.sync(appContext, audible, session.getSessionToken(), currentTitle(), sessionArtist());
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** The "artist" line of the car's now-playing: the reciter of a surah, the country of a station. */
+    private String sessionArtist() {
+        if (mode == MODE_SURAH) return currentReciter().name;
+        if (mode == MODE_FM) {
+            RadioStations.Station st = fmStation();
+            return st.note != null && !st.note.isEmpty() ? st.note : fmPlace();
+        }
+        return "إذاعة القرآن الكريم · بث مباشر";
+    }
+
+    private static int clamp(int v, int min, int max) {
+        return Math.max(min, Math.min(max, v));
+    }
+}

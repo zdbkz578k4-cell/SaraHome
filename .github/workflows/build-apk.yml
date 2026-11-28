@@ -1,0 +1,46 @@
+name: Build SaraHome car APK
+
+on:
+  push:
+    branches: [ main, master, 'release/**' ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install SDK Platform 37.2 & Build Tools 37.0.0
+        run: |
+          SDK_MGR="$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")"
+          if [ ! -x "$SDK_MGR" ]; then
+            SDK_MGR="$(find /usr/local/lib/android/sdk/cmdline-tools -name sdkmanager -type f | head -n 1)"
+          fi
+          yes | "$SDK_MGR" --licenses > /dev/null || true
+          "$SDK_MGR" "platforms;android-37.2" "build-tools;37.0.0"
+      # The shared key comes from repository secrets (never from the repository itself):
+      #   SARA_KEYSTORE_B64   base64 of app/sara-car.keystore
+      #   SARA_KEYSTORE_PASS  its password (SARA_KEY_ALIAS / SARA_KEY_PASS if they differ)
+      # Without them the job still compiles and packages everything, as an unsigned check build.
+      - name: Build APK
+        env:
+          SARA_KEYSTORE_B64: ${{ secrets.SARA_KEYSTORE_B64 }}
+          SARA_KEYSTORE_PASS: ${{ secrets.SARA_KEYSTORE_PASS }}
+          SARA_KEY_ALIAS: ${{ secrets.SARA_KEY_ALIAS }}
+          SARA_KEY_PASS: ${{ secrets.SARA_KEY_PASS }}
+        run: |
+          chmod +x build-apk.sh
+          if [ -n "$SARA_KEYSTORE_B64" ]; then
+            echo "$SARA_KEYSTORE_B64" | base64 -d > app/sara-car.keystore
+            ./build-apk.sh
+          else
+            ./build-apk.sh --unsigned
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SaraHome-car-apk
+          path: app/build/SaraHome-*.apk

@@ -1,0 +1,38 @@
+apply plugin: 'com.android.application'
+android {
+    namespace = 'com.example.duohome'
+    compileSdk = 37
+    defaultConfig {
+        applicationId = 'com.example.duohome'
+        minSdk = 26
+        targetSdk = 37
+        versionCode = 99
+        versionName = '4.8.0-car'
+    }
+    // The car edition's own key (made for 4.5.12-car). Every later car APK must be signed with it,
+    // or it will not install over the one in the car. Keep a copy of app/sara-car.keystore somewhere safe.
+    // Passwords are NOT in this file (see docs/SIGNING.md). They come from, in order:
+    //   1. environment: SARA_KEYSTORE_PASS, SARA_KEY_ALIAS, SARA_KEY_PASS (CI secrets)
+    //   2. untracked keystore.properties at the project root: storePassword=, keyAlias=, keyPassword=
+    def ksProps = new Properties()
+    def ksPropsFile = rootProject.file('keystore.properties')
+    if (ksPropsFile.exists()) { ksPropsFile.withInputStream { ksProps.load(it) } }
+    def ksValue = { String env, String prop, String fallback ->
+        def v = System.getenv(env)
+        if (v == null || v.isEmpty()) v = ksProps.getProperty(prop)
+        return (v == null || v.isEmpty()) ? fallback : v
+    }
+    def ksStorePass = ksValue('SARA_KEYSTORE_PASS', 'storePassword', null)
+    signingConfigs {
+        car {
+            storeFile = file(ksValue('SARA_KEYSTORE_FILE', 'storeFile', 'sara-car.keystore'))
+            storePassword = ksStorePass
+            keyAlias = ksValue('SARA_KEY_ALIAS', 'keyAlias', 'sara-car')
+            keyPassword = ksValue('SARA_KEY_PASS', 'keyPassword', ksStorePass)
+        }
+    }
+    buildTypes {
+        debug { signingConfig = signingConfigs.car }
+        release { signingConfig = signingConfigs.car }
+    }
+}
