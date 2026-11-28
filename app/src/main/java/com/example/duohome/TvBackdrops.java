@@ -64,6 +64,9 @@ final class TvBackdrops {
     /** 4.7.0-car: warm editorial minimalism. Alabaster canvas, one smoky taupe glow in the top-right corner. */
     static final int STYLE_WARM_EDITORIAL = 6;
     static final String EDITORIAL_ID = "warm_editorial";
+    /** UI/UX pass: Sara Home's own identity, the purple gradient with the coral and cobalt glows (SaraTokens). */
+    static final int STYLE_SARA_IDENTITY = 7;
+    static final String SARA_ID = "sara_purple";
 
     static boolean isEditorial(Theme t) {
         return t != null && t.style == STYLE_WARM_EDITORIAL;
@@ -76,11 +79,12 @@ final class TvBackdrops {
         static final float R_CARD = 14f;
         static final float R_PILL = 12f;
 
-        static final float STROKE_HAIRLINE = 1f;
-        static final float STROKE_FOCUS = 2.5f;
-        static final float SCALE_TILE = 1.055f;
+        // From the design system (SaraTokens); kept here so the older call sites read the same values.
+        static final float STROKE_HAIRLINE = SaraTokens.STROKE_HAIRLINE;
+        static final float STROKE_FOCUS = SaraTokens.STROKE_FOCUS;
+        static final float SCALE_TILE = SaraTokens.FOCUS_SCALE;
         static final float SCALE_CARD = 1.045f;
-        static final long FOCUS_ANIM_MS = 150L;
+        static final long FOCUS_ANIM_MS = SaraTokens.MOTION_FOCUS_MS;
 
         static final Interpolator FOCUS_EASE = new DecelerateInterpolator(1.6f);
 
@@ -253,6 +257,18 @@ final class TvBackdrops {
                     0x24FFFFFF, 0x34FFFFFF, 0x1AFFFFFF,
                     0x48F5D07A, 0xE6F5D07A,
                     0x6E0B1328, 0x30FFFFFF, 0xFFFF5263
+            ),
+            // 9: Sara identity (UI/UX pass). Added last so every saved choice and THEMES[0] stay as they were.
+            new Theme(
+                    SARA_ID, "هوية سارة البنفسجية", null, STYLE_SARA_IDENTITY, false,
+                    new int[]{SaraTokens.BG_TOP, SaraTokens.BG_MID, SaraTokens.BG_MID, SaraTokens.BG_BOTTOM},
+                    SaraTokens.GLOW_CORAL, SaraTokens.GLOW_COBALT, Color.TRANSPARENT,
+                    Color.TRANSPARENT, Color.TRANSPARENT,
+                    SaraTokens.TEXT_PRIMARY, 0xE0FFFFFF, SaraTokens.GOLD,
+                    0x661A1436, 0x80201843, SaraTokens.GLASS_RIM, 0x57140F2E,
+                    SaraTokens.GLASS_SUBTLE, 0x34FFFFFF, 0x1AFFFFFF,
+                    0x48F0C66E, 0xE6F0C66E,
+                    0x6E1A1436, 0x30FFFFFF, SaraTokens.LIVE
             )
     };
 
@@ -633,6 +649,20 @@ final class TvBackdrops {
                     : theme.style == STYLE_ALULA_CANYON ? h * 0.24f
                     : theme.style == STYLE_PEARL_DAYLIGHT ? h * 0.16f : h * 0.36f;
             float gr = Math.max(w, h) * 0.64f;
+            if (theme.style == STYLE_SARA_IDENTITY) {
+                // Coral high at the reading start (the right), cobalt low at the end; nothing else on the canvas.
+                float big = Math.max(w, h);
+                skyShader = new LinearGradient(0, 0, 0, h, SaraTokens.BG_GRADIENT, new float[]{0f, 0.55f, 1f},
+                        Shader.TileMode.CLAMP);
+                glow1 = new RadialGradient(w * 0.88f, h * 0.05f, big * 0.42f,
+                        new int[]{theme.glowPrimary, (theme.glowPrimary & 0x00FFFFFF) | 0x14000000, Color.TRANSPARENT},
+                        new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP);
+                glow2 = new RadialGradient(w * 0.18f, h * 0.98f, big * 0.48f,
+                        new int[]{theme.glowSecondary, (theme.glowSecondary & 0x00FFFFFF) | 0x10000000, Color.TRANSPARENT},
+                        new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP);
+                ribbonShader = null;
+                return;
+            }
             if (theme.style == STYLE_WARM_EDITORIAL) {
                 // A wide, soft glow anchored in the top-right corner: espresso taupe, dusty mauve clay, then the canvas.
                 float er = Math.max(w, h) * 0.58f;
@@ -691,6 +721,7 @@ final class TvBackdrops {
                     drawPearlDaylight(canvas, w, h);
                     break;
                 case STYLE_WARM_EDITORIAL:
+                case STYLE_SARA_IDENTITY:
                     break; // the canvas and its glow are the whole picture
 
                 case STYLE_ROYAL_WAVES:

@@ -440,26 +440,31 @@ final class TvHome {
         detach(luxuryBrandTitle);
         topBar.addView(luxuryBrandTitle, new LinearLayout.LayoutParams(-2, -2));
 
+        // Touch targets from the design system: 44 units, never under 48 dp parked, never under 64 dp (with 24 dp
+        // between them) while the car moves.
+        boolean moving = drive.active();
+        int target = SaraLayout.touch(home, px(44), moving);
+        int targetGap = SaraLayout.touchGap(home, px(SaraTokens.SP_2), moving);
+
         detach(luxuryCenterMeta);
         luxuryCenterMeta.setGravity(Gravity.CENTER);
-        topBar.addView(luxuryCenterMeta, new LinearLayout.LayoutParams(0, -2, 1f));
+        // A fixed height (the buttons'), so the one-line auto-size of the clock line has a box to fit in.
+        topBar.addView(luxuryCenterMeta, new LinearLayout.LayoutParams(0, target, 1f));
 
         detach(luxuryTopCapsule);
         luxuryTopCapsule.removeAllViews();
         for (int i = 0; i < luxuryTopBtns.size(); i++) {
             View b = luxuryTopBtns.get(i);
             detach(b);
-            // Enlarged 44dp touch-friendly targets for driving
-            LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(px(44), px(44));
-            if (i > 0) bLp.setMarginStart(px(8));
-            luxuryTopCapsule.addView(b, bLp);
+            luxuryTopCapsule.addView(b, SaraLayout.inRow(target, target, i == 0, targetGap));
         }
         topBar.addView(luxuryTopCapsule, new LinearLayout.LayoutParams(-2, -2));
 
         // 2. Balanced 1694x596 3-Column Car Stage: 28% Quran (right) : 44% Matches (center) : 28% Prayer/News/Weather (left)
         LinearLayout.LayoutParams hLp = (LinearLayout.LayoutParams) heroRow.getLayoutParams();
         if (hLp != null) {
-            hLp.height = M.px(326);
+            // The stage gives back what the larger driving targets took from the top bar, so the home still fits.
+            hLp.height = M.px(326) - Math.max(0, target - px(44));
             hLp.topMargin = M.px(8);
             heroRow.setLayoutParams(hLp);
         }
@@ -470,7 +475,7 @@ final class TvHome {
 
         detach(luxuryCenterCol);
         luxuryCenterCol.removeAllViews();
-        luxuryCenterCol.setPadding(px(10), px(10), px(10), px(10));
+        luxuryCenterCol.setPadding(px(SaraTokens.CARD_PAD), px(SaraTokens.CARD_PAD), px(SaraTokens.CARD_PAD), px(SaraTokens.CARD_PAD));
         luxuryCenterCol.setClipChildren(true);
         luxuryCenterCol.setClipToPadding(true);
         detach(luxuryMatchesHead);
@@ -499,8 +504,8 @@ final class TvHome {
         meLp.topMargin = M.px(6);
         luxuryCenterCol.addView(matchesEmpty, meLp);
         LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, -1, 0.44f);
-        cLp.setMarginStart(M.px(14));
-        cLp.setMarginEnd(M.px(14));
+        cLp.setMarginStart(M.px(SaraTokens.GUTTER));
+        cLp.setMarginEnd(M.px(SaraTokens.GUTTER));
         heroRow.addView(luxuryCenterCol, cLp);
 
         detach(luxuryPrayerNewsCard);
@@ -620,7 +625,7 @@ final class TvHome {
 
     private boolean isManagedFocusable(View v) {
         return luxuryTopBtns.contains(v) || luxuryMidRail.contains(v) || v == luxuryPrayerNewsCard
-                || matchCards.contains(v) || tiles.contains(v);
+                || matchCards.contains(v) || tiles.contains(v) || luxuryQuranStepBtns.contains(v);
     }
 
     private boolean isRtl() {
@@ -1744,31 +1749,34 @@ final class TvHome {
         return tile;
     }
 
+    /**
+     * The home's focus look, from the design system (SaraFocus): the view grows, lifts and shows the gold ring with its
+     * glow, only when the focus comes from a remote or keyboard. The ring is made at focus time, so it follows the
+     * theme in use (it used to keep the colour of the theme it was built under).
+     */
     private void focusGrow(final View target, final float grown, final int cornerRadiusPx, final boolean isGridTile) {
-        final GradientDrawable ring = new GradientDrawable();
-        ring.setColor(Color.TRANSPARENT);
-        ring.setCornerRadius(cornerRadiusPx);
-        ring.setStroke(M.focusStroke(), ed() ? 0xFF070705 : (theme.light ? 0xFFB8862B : 0xFFFFD884));
-        target.setOnFocusChangeListener((v, focused) -> {
-            boolean showFocus = focused && !v.isInTouchMode();
-            M.animateFocus(v, showFocus ? grown : 1f, showFocus ? 10f : 0f);
-            boolean isMovingTile = movingAppKey != null && ("app:" + movingAppKey).equals(v.getTag());
-            if (!isMovingTile) {
-                v.setForeground(showFocus ? ring : null);
-            }
-            if (focused) {
-                lastFocusedId = v.getId();
-                if (isGridTile) {
-                    scrollTileIntoView(v);
-                } else {
-                    scroll.smoothScrollTo(0, 0);
-                    scrollMatchIntoView(v);
-                }
-                if (v.getParent() instanceof ViewGroup) {
-                    ((ViewGroup) v.getParent()).invalidate();
-                }
-            }
-        });
+        SaraFocus.apply(target, grown, null, M.px(SaraTokens.ELEVATION_FOCUS),
+                v -> movingAppKey != null && ("app:" + movingAppKey).equals(v.getTag()),
+                (v, focused, shown) -> {
+                    boolean isMovingTile = movingAppKey != null && ("app:" + movingAppKey).equals(v.getTag());
+                    if (!isMovingTile) {
+                        v.setForeground(shown ? SaraGlass.focusRing(SaraTokens.focusRing(theme.light, ed()),
+                                cornerRadiusPx, M.focusStroke(), !ed()) : null);
+                    }
+                    if (focused) {
+                        lastFocusedId = v.getId();
+                        if (isGridTile) {
+                            scrollTileIntoView(v);
+                        } else {
+                            scroll.smoothScrollTo(0, 0);
+                            // Only a match card moves the match row (the Quran buttons used to scroll it too).
+                            if (matchCards.contains(v)) scrollMatchIntoView(v);
+                        }
+                        if (v.getParent() instanceof ViewGroup) {
+                            ((ViewGroup) v.getParent()).invalidate();
+                        }
+                    }
+                });
     }
 
     /** The long press in «التطبيقات» (4.6.3-car): to the front of the order, its information, uninstall or hide. */
@@ -2310,11 +2318,17 @@ final class TvHome {
     private void buildLuxuryViewsIfNeeded() {
         if (luxuryQuranCard != null) return;
 
-        luxuryBrandTitle = text("۞  سارة هوم", 22f, theme.textPrimary, 700);
+        luxuryBrandTitle = text("۞  سارة هوم", SaraTokens.TYPE_HEADLINE, theme.textPrimary, SaraTokens.WEIGHT_BOLD);
         luxuryBrandTitle.setGravity(Gravity.CENTER_VERTICAL);
 
-        luxuryCenterMeta = text("", 15f, theme.textPrimary, 700);
+        luxuryCenterMeta = text("", SaraTokens.TYPE_BODY_LARGE, theme.textPrimary, SaraTokens.WEIGHT_BOLD);
         luxuryCenterMeta.setGravity(Gravity.CENTER);
+        // One line, whatever the day's name: the big clock shrinks the line to fit rather than growing the top bar.
+        luxuryCenterMeta.setMaxLines(1);
+        float metaSp = scale * home.getResources().getDisplayMetrics().scaledDensity;
+        luxuryCenterMeta.setAutoSizeTextTypeUniformWithConfiguration(Math.round(SaraTokens.TYPE_MIN * metaSp),
+                Math.max(Math.round(SaraTokens.TYPE_MIN * metaSp) + 1, Math.round(Fonts.size(SaraTokens.TYPE_BODY_LARGE) * metaSp)),
+                1, TypedValue.COMPLEX_UNIT_PX);
 
         luxuryTopCapsule = new LinearLayout(home);
         luxuryTopCapsule.setOrientation(LinearLayout.HORIZONTAL);
@@ -2350,10 +2364,10 @@ final class TvHome {
         luxuryQuranCard = new LinearLayout(home);
         luxuryQuranCard.setOrientation(LinearLayout.VERTICAL);
         luxuryQuranCard.setGravity(Gravity.CENTER_HORIZONTAL);
-        luxuryQuranCard.setPadding(px(14), px(12), px(14), px(12));
+        luxuryQuranCard.setPadding(px(SaraTokens.SP_4), px(SaraTokens.CARD_PAD), px(SaraTokens.SP_4), px(SaraTokens.CARD_PAD));
         luxuryQuranCard.setClipChildren(false);
 
-        luxuryQuranTitle = text("القرآن الكريم", 21f, theme.textPrimary, 700);
+        luxuryQuranTitle = text("القرآن الكريم", SaraTokens.TYPE_TITLE, theme.textPrimary, SaraTokens.WEIGHT_BOLD);
         luxuryQuranTitle.setGravity(Gravity.CENTER);
         FrameLayout quranHead = new FrameLayout(home);
         quranHead.addView(luxuryQuranTitle, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
@@ -2391,12 +2405,13 @@ final class TvHome {
             CarUi.pulse(v);
             RadioPage.open(this);
         });
+        focusGrow(luxuryRadioDoor, SaraTokens.FOCUS_SCALE_SMALL, px(17), false);
         quranHead.addView(luxuryRadioDoor, new FrameLayout.LayoutParams(px(34), px(34), Gravity.START | Gravity.CENTER_VERTICAL));
         // The head keeps one height, logo or not, so nothing under it moves when the card changes.
         quranHead.setMinimumHeight(px(34));
         luxuryQuranCard.addView(quranHead, new LinearLayout.LayoutParams(-1, -2));
 
-        luxuryQuranSub = text("إذاعة القرآن الكريم", 14f, theme.textSecondary, 700);
+        luxuryQuranSub = text("إذاعة القرآن الكريم", SaraTokens.TYPE_BODY, theme.textSecondary, SaraTokens.WEIGHT_BOLD);
         luxuryQuranSub.setGravity(Gravity.CENTER);
         luxuryQuranSub.setSingleLine(true);
         luxuryQuranSub.setEllipsize(TextUtils.TruncateAt.END);
@@ -2444,7 +2459,7 @@ final class TvHome {
             library.openRadial(v);
             return true;
         });
-        focusGrow(luxuryQuranPlayBtn, 1.12f, px(25), false);
+        focusGrow(luxuryQuranPlayBtn, SaraTokens.FOCUS_SCALE_SMALL, px(25), false);
         discStage.addView(luxuryQuranPlayBtn, new FrameLayout.LayoutParams(px(50), px(50), Gravity.CENTER));
         LinearLayout.LayoutParams dsLp = new LinearLayout.LayoutParams(px(122), px(120));
         dsLp.setMargins(px(8), 0, px(8), 0);
@@ -2473,13 +2488,14 @@ final class TvHome {
             if (d > 0) quran.seekTo(Math.round(d * fraction));
         });
         barSlot.addView(luxuryQuranBar, new FrameLayout.LayoutParams(-1, px(22), Gravity.CENTER));
-        luxuryWirdChip = text("", 13f, theme.textPrimary, 700);
+        luxuryWirdChip = text("", SaraTokens.TYPE_LABEL, theme.textPrimary, SaraTokens.WEIGHT_BOLD);
         luxuryWirdChip.setGravity(Gravity.CENTER);
         luxuryWirdChip.setSingleLine(true);
         luxuryWirdChip.setEllipsize(TextUtils.TruncateAt.END);
         luxuryWirdChip.setPadding(px(12), px(3), px(12), px(3));
         luxuryWirdChip.setFocusable(true);
         luxuryWirdChip.setClickable(true);
+        focusGrow(luxuryWirdChip, SaraTokens.FOCUS_SCALE, px(SaraTokens.R_PILL), false);
         // One width for the chip and the button whatever they say, so the card keeps its shape when it changes.
         barSlot.addView(luxuryWirdChip, new FrameLayout.LayoutParams(px(212), -2, Gravity.CENTER));
         LinearLayout.LayoutParams wLp = new LinearLayout.LayoutParams(-1, px(30));
@@ -2488,7 +2504,7 @@ final class TvHome {
         luxuryQuranCard.addView(barSlot, wLp);
 
         // Clean Reciters & Surahs switcher pill
-        luxuryQuranSwitchBtn = text("القراء والإذاعات", 13.5f, theme.textPrimary, 700);
+        luxuryQuranSwitchBtn = text("القراء والإذاعات", SaraTokens.TYPE_BODY, theme.textPrimary, SaraTokens.WEIGHT_BOLD);
         luxuryQuranSwitchBtn.setId(View.generateViewId());
         luxuryQuranSwitchBtn.setGravity(Gravity.CENTER);
         luxuryQuranSwitchBtn.setFocusable(true);
@@ -2501,7 +2517,7 @@ final class TvHome {
                 library.open(quran.mode() == QuranTvPlayer.MODE_RADIO ? QuranLibrary.TAB_RADIOS : QuranLibrary.TAB_RECITERS);
             }
         });
-        focusGrow(luxuryQuranSwitchBtn, 1.07f, px(999), false);
+        focusGrow(luxuryQuranSwitchBtn, SaraTokens.FOCUS_SCALE, px(SaraTokens.R_PILL), false);
         luxuryQuranCard.addView(luxuryQuranSwitchBtn, new LinearLayout.LayoutParams(px(168), px(38)));
         quranCardMorph(cardFmTexts ? 1f : 0f); // the logo or the door, as the card opens
 
@@ -2512,21 +2528,21 @@ final class TvHome {
         luxuryCenterCol.setClipChildren(true);
         luxuryCenterCol.setClipToPadding(true);
 
-        luxuryMatchesHead = text("المباريات القادمة", 20f, theme.textPrimary, 700);
+        luxuryMatchesHead = text("المباريات القادمة", SaraTokens.TYPE_TITLE, theme.textPrimary, SaraTokens.WEIGHT_BOLD);
         luxuryMatchesHead.setGravity(Gravity.CENTER);
 
         // ---- Column 3: prayer times and news in rows (4.6.1-car): the five prayers across the top, the news under them ----
         luxuryPrayerNewsCard = new LinearLayout(home);
         luxuryPrayerNewsCard.setId(View.generateViewId());
         luxuryPrayerNewsCard.setOrientation(LinearLayout.VERTICAL);
-        luxuryPrayerNewsCard.setPadding(px(14), px(12), px(14), px(12));
+        luxuryPrayerNewsCard.setPadding(px(SaraTokens.SP_4), px(SaraTokens.CARD_PAD), px(SaraTokens.SP_4), px(SaraTokens.CARD_PAD));
         luxuryPrayerNewsCard.setFocusable(true);
         luxuryPrayerNewsCard.setClickable(true);
         luxuryPrayerNewsCard.setOnClickListener(v -> openPrayerNewsModal());
-        focusGrow(luxuryPrayerNewsCard, 1.035f, px(22), false);
+        focusGrow(luxuryPrayerNewsCard, SaraTokens.FOCUS_SCALE_LARGE, px(SaraTokens.R_LG), false);
 
         // The head: the title, and in the corner where the Quran card keeps its star, the speaker («اسمع الأخبار»).
-        luxuryPrayerTitle = text("مواقيت الصلاة والأخبار", 16.5f, theme.textPrimary, 700);
+        luxuryPrayerTitle = text("مواقيت الصلاة والأخبار", SaraTokens.TYPE_TITLE, theme.textPrimary, SaraTokens.WEIGHT_BOLD);
         luxuryPrayerTitle.setGravity(Gravity.CENTER);
         FrameLayout pnHead = new FrameLayout(home);
         pnHead.addView(luxuryPrayerTitle, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
@@ -2540,6 +2556,7 @@ final class TvHome {
             CarUi.pulse(v);
             toggleNewsVoice();
         });
+        focusGrow(luxuryNewsSpeaker, SaraTokens.FOCUS_SCALE_SMALL, px(15), false);
         pnHead.addView(luxuryNewsSpeaker, new FrameLayout.LayoutParams(px(30), px(30), Gravity.END | Gravity.CENTER_VERTICAL));
         pnHead.setPadding(0, 0, 0, px(4));
         luxuryPrayerNewsCard.addView(pnHead, new LinearLayout.LayoutParams(-1, -2));
@@ -2565,7 +2582,7 @@ final class TvHome {
         luxuryPrayerNewsCard.addView(luxuryPrayersCol, new LinearLayout.LayoutParams(-1, px(62)));
 
         luxuryVDiv = new View(home);
-        luxuryVDiv.setBackgroundColor(theme.light ? 0x24000000 : 0x2EFFFFFF);
+        luxuryVDiv.setBackgroundColor(SaraTokens.divider(theme.light));
         LinearLayout.LayoutParams hdLp = new LinearLayout.LayoutParams(-1, Math.max(1, px(1)));
         hdLp.setMargins(px(6), px(7), px(6), px(5));
         luxuryPrayerNewsCard.addView(luxuryVDiv, hdLp);
@@ -2593,7 +2610,7 @@ final class TvHome {
         newsRow.addView(luxuryNewsAge, ageLp);
         luxuryNewsBox.addView(newsRow, new LinearLayout.LayoutParams(-1, -2));
 
-        luxuryNewsBody = text("جارٍ تحميل الأخبار...", 13.5f, theme.textPrimary, 700);
+        luxuryNewsBody = text("جارٍ تحميل الأخبار...", SaraTokens.TYPE_BODY, theme.textPrimary, SaraTokens.WEIGHT_BOLD);
         luxuryNewsBody.setMaxLines(4);
         luxuryNewsBody.setLineSpacing(px(2), 1f);
         luxuryNewsBody.setEllipsize(TextUtils.TruncateAt.END);
@@ -2626,11 +2643,12 @@ final class TvHome {
         ImageView iv = new ImageView(home);
         iv.setImageDrawable(new Glyphs(glyph, theme.gold, px(14)));
         b.addView(iv, new FrameLayout.LayoutParams(px(16), px(16), Gravity.CENTER));
-        b.setBackground(glassBox(theme.light ? 0x249A6A1E : 0x29FFFFFF, theme.activePrayerBorder, px(13)));
+        b.setBackground(glassBox(SaraTokens.chipFill(theme.light), theme.activePrayerBorder, px(13)));
         b.setOnClickListener(v -> {
             CarUi.squash(v);
             click.onClick(v);
         });
+        focusGrow(b, SaraTokens.FOCUS_SCALE_SMALL, px(13), false);
         return b;
     }
 
@@ -2672,37 +2690,39 @@ final class TvHome {
         int glassFill = theme.light ? 0xD8FFFDF8 : theme.glassBgStrong;
         int glassRim = theme.light ? 0xE6FFFFFF : theme.glassBorder;
         int quranTint = theme.light ? 0xCCFAF0DE : theme.glassBgStrong;
-        luxuryQuranCard.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme, quranTint, theme.light ? 0xCCE2C48C : theme.activePrayerBorder, px(22)));
+        // One card radius for the three cards (R_LG, as the editorial theme already had), so the stage reads as one grid.
+        int cardR = px(SaraTokens.R_LG);
+        luxuryQuranCard.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme, quranTint, theme.light ? 0xCCE2C48C : theme.activePrayerBorder, cardR));
         if (luxuryCenterCol != null) {
-            int centerFill = theme.light ? 0xB8FFFDF8 : 0x660B1120;
-            luxuryCenterCol.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme, centerFill, glassRim, px(22)));
+            int centerFill = theme.light ? 0xB8FFFDF8 : (theme.style == TvBackdrops.STYLE_SARA_IDENTITY ? theme.matchCardBg : 0x660B1120);
+            luxuryCenterCol.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme, centerFill, glassRim, cardR));
         }
-        luxuryPrayerNewsCard.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme, glassFill, glassRim, px(22)));
+        luxuryPrayerNewsCard.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme, glassFill, glassRim, cardR));
         if (luxuryTopCapsule != null) {
             luxuryTopCapsule.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme,
-                    theme.light ? 0xB8FFFDF8 : 0x6E101829, theme.light ? 0xEEFFFFFF : 0x3DFFFFFF, px(999)));
+                    theme.light ? 0xB8FFFDF8 : 0x6E101829, theme.light ? 0xEEFFFFFF : 0x3DFFFFFF, px(SaraTokens.R_PILL)));
         }
         luxuryBrandTitle.setTextColor(theme.textPrimary);
         luxuryCenterMeta.setTextColor(theme.textPrimary);
         luxuryMatchesHead.setTextColor(theme.textPrimary);
         if (luxuryQuranTitle != null) luxuryQuranTitle.setTextColor(theme.textPrimary);
         if (luxuryPrayerTitle != null) luxuryPrayerTitle.setTextColor(theme.textPrimary);
-        if (luxuryVDiv != null) luxuryVDiv.setBackgroundColor(theme.light ? 0x24000000 : 0x2EFFFFFF);
+        if (luxuryVDiv != null) luxuryVDiv.setBackgroundColor(SaraTokens.divider(theme.light));
         luxuryQuranSub.setTextColor(theme.textSecondary);
         luxuryQuranSwitchBtn.setTextColor(theme.textPrimary);
-        luxuryQuranSwitchBtn.setBackground(glassBox(theme.light ? 0x249A6A1E : 0x29FFFFFF, theme.activePrayerBorder, px(999)));
+        luxuryQuranSwitchBtn.setBackground(glassBox(SaraTokens.chipFill(theme.light), theme.activePrayerBorder, px(SaraTokens.R_PILL)));
         for (int i = 0; i < luxuryQuranStepBtns.size() && i < luxuryQuranStepIcons.size() && i < luxuryQuranStepGlyphs.size(); i++) {
-            luxuryQuranStepBtns.get(i).setBackground(glassBox(theme.light ? 0x249A6A1E : 0x29FFFFFF, theme.activePrayerBorder, px(20)));
+            luxuryQuranStepBtns.get(i).setBackground(glassBox(SaraTokens.chipFill(theme.light), theme.activePrayerBorder, px(SaraTokens.R_MD)));
             luxuryQuranStepIcons.get(i).setImageDrawable(new Glyphs(luxuryQuranStepGlyphs.get(i), theme.gold, px(18)));
         }
         luxuryNewsHead.setTextColor(theme.gold);
         luxuryNewsBody.setTextColor(theme.textPrimary);
         luxuryWeatherFoot.setTextColor(theme.textSecondary);
         luxuryNewsChip.setTextColor(theme.textPrimary);
-        luxuryNewsChip.setBackground(glassBox(theme.light ? 0x249A6A1E : 0x29FFFFFF, theme.activePrayerBorder, px(999)));
+        luxuryNewsChip.setBackground(glassBox(SaraTokens.chipFill(theme.light), theme.activePrayerBorder, px(SaraTokens.R_PILL)));
         luxuryNewsAge.setTextColor(theme.textSecondary);
         for (FrameLayout ring : new FrameLayout[]{luxuryNewsPrev, luxuryNewsNext}) {
-            ring.setBackground(glassBox(theme.light ? 0x249A6A1E : 0x29FFFFFF, theme.activePrayerBorder, px(13)));
+            ring.setBackground(glassBox(SaraTokens.chipFill(theme.light), theme.activePrayerBorder, px(13)));
             ((ImageView) ring.getChildAt(0)).setImageDrawable(new Glyphs(ring == luxuryNewsPrev ? Glyphs.CHEVRON_RIGHT : Glyphs.CHEVRON_LEFT,
                     theme.gold, px(14)));
         }
@@ -2713,10 +2733,10 @@ final class TvHome {
         if (luxuryWave != null) luxuryWave.setThemeColors(theme.light, theme.gold);
         if (luxuryQuranStar != null) luxuryQuranStar.setTextColor(theme.gold);
         if (luxuryRadioDoor != null) luxuryRadioDoor.setImageDrawable(new Glyphs(Glyphs.HOTSPOT, theme.gold, px(22)));
-        if (luxuryQuranBar != null) luxuryQuranBar.setColors(theme.gold, theme.light ? 0x33000000 : 0x40FFFFFF);
+        if (luxuryQuranBar != null) luxuryQuranBar.setColors(theme.gold, SaraTokens.trackDim(theme.light));
         if (luxuryWirdChip != null) {
             luxuryWirdChip.setTextColor(theme.textPrimary);
-            luxuryWirdChip.setBackground(glassBox(theme.light ? 0x249A6A1E : 0x29FFFFFF, theme.activePrayerBorder, px(999)));
+            luxuryWirdChip.setBackground(glassBox(SaraTokens.chipFill(theme.light), theme.activePrayerBorder, px(SaraTokens.R_PILL)));
         }
         updateLuxuryQuranCard();
         updateLuxuryInfoCard();
@@ -2736,14 +2756,14 @@ final class TvHome {
         final int heroGlass = 0x2EFFFFFF;
         final int heroRim = 0x59FFFFFF;
 
-        luxuryQuranCard.setBackground(new TvBackdrops.MeshHeroDrawable(px(28)));
+        luxuryQuranCard.setBackground(new TvBackdrops.MeshHeroDrawable(px(SaraTokens.R_LG)));
         luxuryQuranCard.setElevation(px(8));
         if (android.os.Build.VERSION.SDK_INT >= 28) {
             luxuryQuranCard.setOutlineAmbientShadowColor(0x66564940);
             luxuryQuranCard.setOutlineSpotShadowColor(0x55564940);
         }
-        if (luxuryCenterCol != null) porcelain(luxuryCenterCol, 28);
-        porcelain(luxuryPrayerNewsCard, 28);
+        if (luxuryCenterCol != null) porcelain(luxuryCenterCol, SaraTokens.R_LG);
+        porcelain(luxuryPrayerNewsCard, SaraTokens.R_LG);
         if (luxuryTopCapsule != null) {
             luxuryTopCapsule.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme, 0x8CFCFCFC, 0xB3FFFFFF, px(999)));
         }
@@ -2758,9 +2778,9 @@ final class TvHome {
         luxuryQuranTitle.setTextColor(onHero);
         luxuryQuranSub.setTextColor(onHeroSoft);
         luxuryQuranSwitchBtn.setTextColor(onHero);
-        luxuryQuranSwitchBtn.setBackground(glassBox(heroGlass, heroRim, px(999)));
+        luxuryQuranSwitchBtn.setBackground(glassBox(heroGlass, heroRim, px(SaraTokens.R_PILL)));
         for (int i = 0; i < luxuryQuranStepBtns.size() && i < luxuryQuranStepIcons.size() && i < luxuryQuranStepGlyphs.size(); i++) {
-            luxuryQuranStepBtns.get(i).setBackground(glassBox(heroGlass, heroRim, px(20)));
+            luxuryQuranStepBtns.get(i).setBackground(glassBox(heroGlass, heroRim, px(SaraTokens.R_MD)));
             luxuryQuranStepIcons.get(i).setImageDrawable(new Glyphs(luxuryQuranStepGlyphs.get(i), onHero, px(18)));
         }
         luxuryQuranStar.setTextColor(onHero);
@@ -2769,7 +2789,7 @@ final class TvHome {
         luxuryWave.setThemeColors(false, 0xFFF6E7C8);
         luxuryQuranBar.setColors(onHero, 0x40FFFFFF);
         luxuryWirdChip.setTextColor(onHero);
-        luxuryWirdChip.setBackground(glassBox(heroGlass, heroRim, px(999)));
+        luxuryWirdChip.setBackground(glassBox(heroGlass, heroRim, px(SaraTokens.R_PILL)));
 
         // The porcelain side: black words, greige pills, terracotta for the small accents.
         luxuryNewsHead.setTextColor(theme.gold);
@@ -3039,8 +3059,10 @@ final class TvHome {
         ImageView iv = new ImageView(home);
         iv.setImageDrawable(new Glyphs(glyph, theme.gold, px(18)));
         btn.addView(iv, new FrameLayout.LayoutParams(px(20), px(20), Gravity.CENTER));
-        btn.setBackground(glassBox(theme.light ? 0x249A6A1E : 0x29FFFFFF, theme.activePrayerBorder, px(20)));
+        btn.setBackground(glassBox(SaraTokens.chipFill(theme.light), theme.activePrayerBorder, px(SaraTokens.R_MD)));
         btn.setOnClickListener(click);
+        // Reachable from the play button with the remote (handleLuxuryDpad), so it shows the focus like the rest.
+        focusGrow(btn, SaraTokens.FOCUS_SCALE_SMALL, px(SaraTokens.R_MD), false);
         luxuryQuranStepBtns.add(btn);
         luxuryQuranStepIcons.add(iv);
         luxuryQuranStepGlyphs.add(glyph);
@@ -3160,12 +3182,10 @@ final class TvHome {
         long now = System.currentTimeMillis();
         String timeStr = home.localDigits(android.text.format.DateFormat.getTimeFormat(home).format(new Date(now)));
         String day = new SimpleDateFormat("EEEE، d MMMM yyyy", Locale.getDefault()).format(new Date(now));
-        String meta = day + "   ·   " + timeStr;
-        if (home.prefs.getBoolean("prayer_on", true)) {
-            // The time left to the next prayer ("العشاء بعد ٢٥ د"), kept from the TV layout that 4.5.14-car removed.
-            meta += "   ·   " + home.localDigits(Prayers.nextText(home, home.prefs, now));
-        }
-        luxuryCenterMeta.setText(meta);
+        String nextPrayer = home.prefs.getBoolean("prayer_on", true)
+                // The time left to the next prayer ("العشاء بعد ٢٥ د"), kept from the TV layout that 4.5.14-car removed.
+                ? home.localDigits(Prayers.nextText(home, home.prefs, now)) : null;
+        luxuryCenterMeta.setText(centerMeta(timeStr, day, nextPrayer));
 
         Weather.Now w = Weather.cached(home.prefs);
         String city = Places.hereName(home, home.prefs);
@@ -3211,11 +3231,12 @@ final class TvHome {
             }
             int nameInk = ed() ? (coming ? 0xFFD6BF90 : 0xFF8A8B86)
                     : (coming ? (theme.light ? 0xFFFFE599 : theme.gold) : theme.textPrimary);
-            TextView n = text(home.getString(Prayers.NAMES[idx]), 12.5f, nameInk, ed() ? 600 : 700);
+            TextView n = text(home.getString(Prayers.NAMES[idx]), SaraTokens.TYPE_LABEL, nameInk, ed() ? 600 : 700);
             n.setSingleLine(true);
             n.setGravity(Gravity.CENTER);
             cell.addView(n, new LinearLayout.LayoutParams(-2, -2));
-            TextView tm = text(Prayers.timeText(home, home.prefs, times[idx]), 11.5f,
+            // The coming prayer's time is the number read at a glance: larger than the others (UI/UX pass).
+            TextView tm = text(Prayers.timeText(home, home.prefs, times[idx]), coming ? SaraTokens.TYPE_BODY_LARGE : SaraTokens.TYPE_CAPTION,
                     coming ? Color.WHITE : (ed() ? 0xFF020100 : theme.textSecondary), (coming || ed()) ? 700 : 600);
             tm.setSingleLine(true);
             tm.setGravity(Gravity.CENTER);
@@ -3225,6 +3246,30 @@ final class TvHome {
             if (k > 0) cLp.setMarginStart(px(3));
             luxuryPrayersCol.addView(cell, cLp);
         }
+    }
+
+    /**
+     * The top bar's centre (UI/UX pass): the clock first and large (the one number read at a glance), then the day and
+     * the time to the next prayer, quieter. Same words as before, in a clear order of importance.
+     */
+    private CharSequence centerMeta(String time, String day, String nextPrayer) {
+        android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder();
+        int quiet = ed() ? 0xFF8A8B86 : theme.textSecondary;
+        sb.append(time);
+        sb.setSpan(new android.text.style.RelativeSizeSpan(SaraTokens.TYPE_DISPLAY / SaraTokens.TYPE_BODY_LARGE * 0.8f),
+                0, sb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sb.setSpan(new android.text.style.ForegroundColorSpan(ed() ? 0xFF020100 : theme.textPrimary),
+                0, sb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        int from = sb.length();
+        sb.append("   ").append(day);
+        sb.setSpan(new android.text.style.ForegroundColorSpan(quiet), from, sb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        if (nextPrayer != null && !nextPrayer.isEmpty()) {
+            from = sb.length();
+            sb.append("   ·   ").append(nextPrayer);
+            sb.setSpan(new android.text.style.ForegroundColorSpan(theme.gold), from, sb.length(),
+                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        return sb;
     }
 
     /** How much of the time between the last prayer and the next has gone, 0..1. */
@@ -3965,14 +4010,31 @@ final class TvHome {
                 target = !matchCards.isEmpty() ? matchCards.get(0) : luxuryQuranPlayBtn;
             }
         }
-        // 2. Quran Play Button (center of Rotating Rosette Disc)
+        // 2. Quran Play Button (center of Rotating Rosette Disc), between «السابق» (before it) and «التالي» (after it)
         else if (cur == luxuryQuranPlayBtn) {
+            View stepBefore = luxuryQuranStepBtns.size() > 0 ? luxuryQuranStepBtns.get(0) : null;
+            View stepAfter = luxuryQuranStepBtns.size() > 1 ? luxuryQuranStepBtns.get(1) : null;
             if (isUp && !luxuryTopBtns.isEmpty()) {
                 target = luxuryTopBtns.get(0);
             } else if (isDown && luxuryQuranSwitchBtn != null) {
                 target = luxuryQuranSwitchBtn;
-            } else if (isForward && !matchCards.isEmpty()) {
-                target = matchCards.get(0);
+            } else if (isBackward && stepBefore != null) {
+                target = stepBefore;
+            } else if (isForward) {
+                target = stepAfter != null ? stepAfter : (!matchCards.isEmpty() ? matchCards.get(0) : null);
+            }
+        }
+        // 2b. The Quran card's previous / next (UI/UX pass: every button on the card can be reached by the remote)
+        else if (luxuryQuranStepBtns.contains(cur)) {
+            boolean before = luxuryQuranStepBtns.indexOf(cur) == 0;
+            if (isUp && !luxuryTopBtns.isEmpty()) {
+                target = luxuryTopBtns.get(0);
+            } else if (isDown && luxuryQuranSwitchBtn != null) {
+                target = luxuryQuranSwitchBtn;
+            } else if (before ? isForward : isBackward) {
+                target = luxuryQuranPlayBtn;
+            } else if (!before && isForward) {
+                target = !matchCards.isEmpty() ? matchCards.get(0) : luxuryPrayerNewsCard;
             }
         }
         // 3. Quran Switch Button ("القراء والسور" directly below Play button)

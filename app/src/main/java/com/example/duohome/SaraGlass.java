@@ -52,10 +52,11 @@ final class SaraGlass {
     private SaraGlass() {
     }
 
-    static final int BG_TOP = 0xFF120F2B;
-    static final int BG_BOTTOM = 0xFF3A1A4F;
-    static final int CORAL = 0xFFFF7A66;
-    static final int COBALT = 0xFF3D6BFF;
+    // The identity colours, named once in SaraTokens.
+    static final int BG_TOP = SaraTokens.BG_TOP;
+    static final int BG_BOTTOM = SaraTokens.BG_BOTTOM;
+    static final int CORAL = SaraTokens.CORAL;
+    static final int COBALT = SaraTokens.COBALT;
 
     private static Bitmap grain;
 
@@ -77,6 +78,95 @@ final class SaraGlass {
 
     private static float dp(Context c, float v) {
         return v * c.getResources().getDisplayMetrics().density;
+    }
+
+    // ---- Small surfaces (UI/UX pass): plain drawables for the views built in code -------------------------
+    // Sizes are pixels: the caller converts its tokens with its own scale (TvHome.px, SettingsActivity.dp).
+
+    /** A plain rounded surface with an optional hairline rim. */
+    static android.graphics.drawable.GradientDrawable surface(int fill, int rimColor, float radiusPx, int hairlinePx) {
+        android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
+        d.setColor(fill);
+        d.setCornerRadius(radiusPx);
+        if (rimColor != Color.TRANSPARENT && hairlinePx > 0) d.setStroke(hairlinePx, rimColor);
+        return d;
+    }
+
+    /**
+     * A flat glass card for lists and settings groups: the fill and rim, and a light fading from the top edge to
+     * nothing by 45% of the height (the "inner light" that makes glass read as glass on a flat colour). Cheaper than
+     * {@link GlassDrawable} (no grain, no glow), for long lists.
+     */
+    static Drawable card(int fill, int rimColor, float radiusPx, int hairlinePx) {
+        android.graphics.drawable.GradientDrawable base = surface(fill, rimColor, radiusPx, hairlinePx);
+        android.graphics.drawable.GradientDrawable sheen = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0x1AFFFFFF, Color.TRANSPARENT, Color.TRANSPARENT});
+        sheen.setCornerRadius(radiusPx);
+        android.graphics.drawable.LayerDrawable layers =
+                new android.graphics.drawable.LayerDrawable(new Drawable[]{base, sheen});
+        layers.setLayerInset(1, hairlinePx, hairlinePx, hairlinePx, hairlinePx);
+        return layers;
+    }
+
+    /** A pill: a surface whose radius is half its height, whatever that height becomes. */
+    static android.graphics.drawable.GradientDrawable pill(int fill, int rimColor, int hairlinePx) {
+        return surface(fill, rimColor, 9999f, hairlinePx);
+    }
+
+    /**
+     * The focus ring for a remote or keyboard: a crisp ring and, outside it, a soft glow of the same colour. Use it
+     * as the view's foreground, so it draws over the content and never changes the layout.
+     */
+    static Drawable focusRing(int ringColor, float radiusPx, int strokePx, boolean withGlow) {
+        android.graphics.drawable.GradientDrawable ring = surface(Color.TRANSPARENT, ringColor, radiusPx, strokePx);
+        if (!withGlow) return ring;
+        android.graphics.drawable.GradientDrawable halo =
+                surface(Color.TRANSPARENT, SaraTokens.withAlpha(ringColor, 0.22f), radiusPx, strokePx * 3);
+        return new android.graphics.drawable.LayerDrawable(new Drawable[]{halo, ring});
+    }
+
+    /** Idle, pressed and focused faces in one drawable. */
+    static android.graphics.drawable.StateListDrawable states(Drawable idle, Drawable pressed, Drawable focused) {
+        android.graphics.drawable.StateListDrawable s = new android.graphics.drawable.StateListDrawable();
+        if (focused != null) s.addState(new int[]{android.R.attr.state_focused}, focused);
+        if (pressed != null) s.addState(new int[]{android.R.attr.state_pressed}, pressed);
+        s.addState(new int[]{}, idle != null ? idle : new ColorDrawable(Color.TRANSPARENT));
+        return s;
+    }
+
+    /** The car's touch answer: a ripple clipped to the rounded face. */
+    static android.graphics.drawable.RippleDrawable ripple(Drawable face, int rippleColor, float radiusPx) {
+        android.graphics.drawable.GradientDrawable mask = surface(Color.WHITE, Color.TRANSPARENT, radiusPx, 0);
+        return new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(rippleColor), face, mask);
+    }
+
+    /** The ripple colour that reads on this surface. */
+    static int rippleFor(boolean lightSurface) {
+        return lightSurface ? 0x22000000 : 0x33FFFFFF;
+    }
+
+    /**
+     * A still identity backdrop as one drawable (for a window or a ScrollView, where {@link AmbientView} cannot sit
+     * behind): the purple gradient, the coral glow high at the reading start and the cobalt glow low at the end.
+     */
+    static Drawable backdrop(Context c, boolean rtl) {
+        android.util.DisplayMetrics dm = c.getResources().getDisplayMetrics();
+        float big = Math.max(dm.widthPixels, dm.heightPixels);
+        android.graphics.drawable.GradientDrawable sky = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, SaraTokens.BG_GRADIENT);
+        android.graphics.drawable.GradientDrawable coral = new android.graphics.drawable.GradientDrawable();
+        coral.setGradientType(android.graphics.drawable.GradientDrawable.RADIAL_GRADIENT);
+        coral.setColors(new int[]{SaraTokens.GLOW_CORAL, Color.TRANSPARENT});
+        coral.setGradientCenter(rtl ? 0.88f : 0.12f, 0.04f);
+        coral.setGradientRadius(big * 0.45f);
+        android.graphics.drawable.GradientDrawable cobalt = new android.graphics.drawable.GradientDrawable();
+        cobalt.setGradientType(android.graphics.drawable.GradientDrawable.RADIAL_GRADIENT);
+        cobalt.setColors(new int[]{SaraTokens.GLOW_COBALT, Color.TRANSPARENT});
+        cobalt.setGradientCenter(rtl ? 0.15f : 0.85f, 0.98f);
+        cobalt.setGradientRadius(big * 0.5f);
+        return new android.graphics.drawable.LayerDrawable(new Drawable[]{sky, coral, cobalt});
     }
 
     // ---- Glass card ---------------------------------------------------------------------------------------

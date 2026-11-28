@@ -65,14 +65,20 @@ public class SettingsActivity extends Activity {
         boolean isTv = true; // car edition: always the dark look, readable on the car screen
         night = isTv || (Build.VERSION.SDK_INT >= 29
                 && (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES);
-        background = isTv ? 0xFF0D1322 : (night ? 0xFF000000 : 0xFFF2F2F5);
-        surface = isTv ? 0xFF182238 : (night ? 0xFF1C1C1F : 0xFFFFFFFF);
-        text = night ? 0xFFF5F7FF : 0xFF111114;
-        subtext = isTv ? 0xFFB0BDD6 : (night ? 0xFF9C9CA3 : 0xFF6E6E76);
-        divider = night ? 0x22FFFFFF : 0x14000000;
+        // UI/UX pass: the settings wear Sara's identity (SaraTokens): the purple gradient behind, glass groups on it.
+        background = isTv ? SaraTokens.BG_TOP : (night ? 0xFF000000 : 0xFFF2F2F5);
+        surface = isTv ? SaraTokens.SURFACE_GROUP : (night ? 0xFF1C1C1F : 0xFFFFFFFF);
+        text = night ? SaraTokens.TEXT_PRIMARY : 0xFF111114;
+        subtext = isTv ? SaraTokens.TEXT_SECONDARY : (night ? 0xFF9C9CA3 : 0xFF6E6E76);
+        divider = night ? SaraTokens.DIVIDER : 0x14000000;
         ScrollView scroll = new ScrollView(this);
         settingsScroll = scroll;
-        scroll.setBackgroundColor(background);
+        if (isTv) {
+            scroll.setBackground(SaraGlass.backdrop(this,
+                    getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL));
+        } else {
+            scroll.setBackgroundColor(background);
+        }
         scroll.setFillViewport(true);
         content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
@@ -98,7 +104,7 @@ public class SettingsActivity extends Activity {
         setContentView(scroll);
         Window window = getWindow();
         window.setStatusBarColor(background);
-        window.setNavigationBarColor(background);
+        window.setNavigationBarColor(isTv ? SaraTokens.BG_BOTTOM : background);
         if (Build.VERSION.SDK_INT >= 30) {
             WindowInsetsController controller = window.getInsetsController();
             if (controller != null) {
@@ -139,10 +145,7 @@ public class SettingsActivity extends Activity {
     }
 
     private void buildTv() {
-        TextView title = label("إعدادات سارة هوم للسيارة", 28, 0xFFFFD27A, 700);
-        title.setGravity(Gravity.BOTTOM | Gravity.START);
-        title.setPadding(dp(12), 0, dp(12), dp(14));
-        content.addView(title, new LinearLayout.LayoutParams(-1, dp(86)));
+        content.addView(header());
 
         // 1. المظهر والتصاميم (الترتيب أ/ب + خلفيات كريمية وسعودية + 5 مشغلات + 5 بطاقات مباريات)
         LinearLayout look = group("المظهر والتصاميم");
@@ -266,6 +269,36 @@ public class SettingsActivity extends Activity {
                 }
             });
         }
+    }
+
+    /**
+     * UI/UX pass: the page's head in three levels: a quiet eyebrow (the app and its version), the big white title,
+     * and a short coral-to-cobalt bar (the identity's two glows as one mark). It used to be one gold line.
+     */
+    private View header() {
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.VERTICAL);
+        head.setGravity(Gravity.BOTTOM | Gravity.START);
+        head.setPaddingRelative(dp(SaraTokens.SP_3), dp(SaraTokens.SP_6), dp(SaraTokens.SP_3), dp(SaraTokens.SP_3));
+        String version = HomeActivity.VERSION_NAME.isEmpty() ? "" : "  ·  " + HomeActivity.VERSION_NAME;
+        TextView eyebrow = label("سارة هوم للسيارة" + version, Math.round(SaraTokens.TYPE_LABEL), SaraTokens.TEXT_SECONDARY,
+                SaraTokens.WEIGHT_MEDIUM);
+        head.addView(eyebrow);
+        TextView title = label("الإعدادات", Math.round(SaraTokens.TYPE_DISPLAY), SaraTokens.TEXT_PRIMARY, SaraTokens.WEIGHT_BOLD);
+        title.setPaddingRelative(0, dp(SaraTokens.SP_1), 0, 0);
+        head.addView(title);
+        View bar = new View(this);
+        android.graphics.drawable.GradientDrawable mark = new android.graphics.drawable.GradientDrawable(
+                getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL
+                        ? android.graphics.drawable.GradientDrawable.Orientation.RIGHT_LEFT
+                        : android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{SaraTokens.CORAL, SaraTokens.COBALT});
+        mark.setCornerRadius(dp(2));
+        bar.setBackground(mark);
+        LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(dp(SaraTokens.SP_7), dp(SaraTokens.SP_1));
+        barLp.topMargin = dp(SaraTokens.SP_2);
+        head.addView(bar, barLp);
+        return head;
     }
 
     private java.util.Set<String> tvHiddenKeys() {
@@ -470,9 +503,9 @@ public class SettingsActivity extends Activity {
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         root.setPadding(dp(22), dp(18), dp(22), dp(16));
         GradientDrawable panelBg = new GradientDrawable();
-        panelBg.setColor(0xF5101829);
+        panelBg.setColor(SaraTokens.SURFACE_DIALOG);
         panelBg.setCornerRadius(dp(22));
-        panelBg.setStroke(dp(2), 0x55FFD27A);
+        panelBg.setStroke(dp(2), SaraTokens.SURFACE_DIALOG_RIM);
         root.setBackground(panelBg);
         FrameLayout head = new FrameLayout(this);
         TextView hdr = label("مصادر الأخبار", 17, 0xFFFFD27A, 700);
@@ -755,9 +788,9 @@ public class SettingsActivity extends Activity {
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         root.setPadding(dp(22), dp(18), dp(22), dp(16));
         GradientDrawable panelBg = new GradientDrawable();
-        panelBg.setColor(0xF5101829);
+        panelBg.setColor(SaraTokens.SURFACE_DIALOG);
         panelBg.setCornerRadius(dp(22));
-        panelBg.setStroke(dp(2), 0x55FFD27A);
+        panelBg.setStroke(dp(2), SaraTokens.SURFACE_DIALOG_RIM);
         root.setBackground(panelBg);
 
         TextView hdr = label(dialogTitle, 18, 0xFFFFD27A, 700);
@@ -818,9 +851,9 @@ public class SettingsActivity extends Activity {
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         root.setPadding(dp(22), dp(18), dp(22), dp(16));
         GradientDrawable panelBg = new GradientDrawable();
-        panelBg.setColor(0xF5101829);
+        panelBg.setColor(SaraTokens.SURFACE_DIALOG);
         panelBg.setCornerRadius(dp(22));
-        panelBg.setStroke(dp(2), 0x55FFD27A);
+        panelBg.setStroke(dp(2), SaraTokens.SURFACE_DIALOG_RIM);
         root.setBackground(panelBg);
 
         TextView hdr = label(dialogTitle, 17, 0xFFFFD27A, 700);
@@ -925,9 +958,9 @@ public class SettingsActivity extends Activity {
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         root.setPadding(dp(22), dp(20), dp(22), dp(18));
         GradientDrawable panelBg = new GradientDrawable();
-        panelBg.setColor(0xF5101829);
+        panelBg.setColor(SaraTokens.SURFACE_DIALOG);
         panelBg.setCornerRadius(dp(22));
-        panelBg.setStroke(dp(2), 0x55FFD27A);
+        panelBg.setStroke(dp(2), SaraTokens.SURFACE_DIALOG_RIM);
         root.setBackground(panelBg);
 
         TextView hdr = label("الخلفيات", 19, 0xFFFFD27A, 700);
@@ -1102,16 +1135,14 @@ public class SettingsActivity extends Activity {
 
     LinearLayout group(String title) {
         if (!TextUtils.isEmpty(title)) {
-            TextView header = label(title, 14, accent, 600);
-            header.setPadding(dp(14), dp(18), dp(14), dp(8));
+            // Section titles: quiet, so the rows lead (they were gold, like the values).
+            TextView header = label(title, 14, SaraTokens.TEXT_SECONDARY, SaraTokens.WEIGHT_BOLD);
+            header.setPaddingRelative(dp(SaraTokens.SP_4), dp(SaraTokens.SP_5), dp(SaraTokens.SP_4), dp(SaraTokens.SP_2));
             content.addView(header);
         }
         LinearLayout group = new LinearLayout(this);
         group.setOrientation(LinearLayout.VERTICAL);
-        GradientDrawable shape = new GradientDrawable();
-        shape.setColor(surface);
-        shape.setCornerRadius(dp(24));
-        group.setBackground(shape);
+        group.setBackground(SaraGlass.card(surface, SaraTokens.GLASS_RIM, dp(SaraTokens.R_LG), Math.max(1, dp(1))));
         group.setClipToOutline(true);
         content.addView(group, new LinearLayout.LayoutParams(-1, -2));
         return group;
@@ -1129,13 +1160,13 @@ public class SettingsActivity extends Activity {
         final LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setMinimumHeight(dp(64));
-        row.setPadding(dp(20), dp(12), dp(16), dp(12));
+        row.setPaddingRelative(dp(20), dp(SaraTokens.SP_3), dp(SaraTokens.SP_4), dp(SaraTokens.SP_3));
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);
         final TextView titleView = label(title, 17, text, 500);
         texts.addView(titleView);
         if (!TextUtils.isEmpty(summary)) {
-            TextView sub = label(summary, 13, end == null && click != null ? (true ? 0xFFFFD27A : accent) : subtext, 400);
+            TextView sub = label(summary, 13, end == null && click != null ? SaraTokens.GOLD_BRIGHT : subtext, 400);
             sub.setPadding(0, dp(2), 0, 0);
             texts.addView(sub);
         }
@@ -1146,16 +1177,16 @@ public class SettingsActivity extends Activity {
         if (click != null) {
             final Drawable idleBg = new RippleDrawable(ColorStateList.valueOf(night ? 0x22FFFFFF : 0x14000000), null, null);
             final GradientDrawable focusedBg = new GradientDrawable();
-            focusedBg.setColor(true ? 0x3DFFD27A : (night ? 0x38FFFFFF : 0x22000000));
-            focusedBg.setCornerRadius(dp(16));
-            focusedBg.setStroke(dp(3), true ? 0xFFFFD27A : accent);
+            focusedBg.setColor(SaraTokens.FOCUS_FILL);
+            focusedBg.setCornerRadius(dp(SaraTokens.R_MD));
+            focusedBg.setStroke(dp(3), SaraTokens.FOCUS_RING_DARK);
             row.setBackground(idleBg);
             row.setFocusable(true);
             row.setClickable(true);
             row.setOnClickListener(click);
             row.setOnFocusChangeListener((v, focused) -> {
                 v.setBackground(focused ? focusedBg : idleBg);
-                titleView.setTextColor(focused && true ? 0xFFFFE7A8 : text);
+                titleView.setTextColor(focused ? SaraTokens.FOCUS_TEXT : text);
                 v.setScaleX(focused ? 1.015f : 1f);
                 v.setScaleY(focused ? 1.015f : 1f);
                 if (focused && settingsScroll != null) {
