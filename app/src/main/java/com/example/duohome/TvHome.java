@@ -266,8 +266,8 @@ final class TvHome {
         Configuration config = home.getResources().getConfiguration();
         float widthDp = config.screenWidthDp > 0 ? config.screenWidthDp : 960f;
         float heightDp = config.screenHeightDp > 0 ? config.screenHeightDp : 540f;
-        // 4.6.3-car: no dock row (the apps are behind «التطبيقات» at the top), so the home needs 392 of the old 540 units
-        // of height. On the car's wide screen the height decides the size: everything is drawn about a third larger.
+        // Car (4.6.3-car): no dock row, 392 units of height, drawn about a third larger on the wide screen.
+        // TV: the apps row is back (LAYOUT_HEIGHT) and the scale fits inside the overscan-safe margins of a 16:9 screen.
         float safeX = Edition.IS_TV ? TV_SAFE_X : 0f;
         float safeY = Edition.IS_TV ? TV_SAFE_Y : 0f;
         scale = Math.max(0.7f, Math.min(3f, Math.min((widthDp - 2 * safeX) / 960f, (heightDp - 2 * safeY) / LAYOUT_HEIGHT)));
@@ -1808,7 +1808,7 @@ final class TvHome {
         if (!entry.system) {
             names.add(home.getString(R.string.uninstall));
             actions.add(() -> CarUi.swipeDialog(home, "إلغاء تثبيت " + entry.label,
-                    "يُحذف التطبيق من العلبة. اسحب حتى النهاية للمتابعة، ثم يطلب أندرويد تأكيده.",
+                    "يُحذف التطبيق من الجهاز. اسحب حتى النهاية للمتابعة، ثم يطلب أندرويد تأكيده.",
                     "اسحب لإلغاء التثبيت", () -> home.tvUninstall(entry)));
         }
         names.add(home.getString(R.string.hide_app));
@@ -1829,7 +1829,7 @@ final class TvHome {
         if (!entry.system) {
             names.add(home.getString(R.string.uninstall));
             actions.add(() -> CarUi.swipeDialog(home, "إلغاء تثبيت " + entry.label,
-                    "يُحذف التطبيق من العلبة. اسحب حتى النهاية للمتابعة، ثم يطلب أندرويد تأكيده.",
+                    "يُحذف التطبيق من الجهاز. اسحب حتى النهاية للمتابعة، ثم يطلب أندرويد تأكيده.",
                     "اسحب لإلغاء التثبيت", () -> home.tvUninstall(entry)));
         }
         names.add(home.getString(R.string.hide_app));
