@@ -201,7 +201,8 @@ final class MatchPage {
             Details found = null;
             try {
                 found = parse(Matches.get("https://site.api.espn.com/apis/site/v2/sports/soccer/" + match.league + "/summary?event=" + match.id), match);
-            } catch (Exception ignored) {
+            } catch (Exception failed) {
+                Net.warn("SaraMatches", "details " + match.id, failed);
             }
             final Details details = found;
             home.runOnUiThread(() -> {
@@ -353,13 +354,23 @@ final class MatchPage {
                 List<Standings.Row> rows = null;
                 try {
                     rows = Standings.fetch(league);
-                    Standings.store(prefs, league, rows, System.currentTimeMillis());
-                } catch (Exception ignored) {
+                    if (!rows.isEmpty()) { // tv-audit: an empty answer must not wipe the last good table
+                        Standings.store(prefs, league, rows, System.currentTimeMillis());
+                    }
+                } catch (Exception failed) {
+                    Net.warn("SaraMatches", "table " + league, failed);
                 }
-                final List<Standings.Row> found = rows;
+                final List<Standings.Row> found = rows == null || rows.isEmpty() ? null : rows;
                 home.runOnUiThread(() -> {
-                    if (dialog.isShowing() && found != null) {
+                    if (!dialog.isShowing()) {
+                        return;
+                    }
+                    if (found != null) {
                         fillTable(home, box, found, Matches.teamIds(prefs), ink, soft);
+                    } else if (Standings.cached(prefs, league).isEmpty()) {
+                        // tv-audit: was "loading…" for ever when offline with nothing saved.
+                        box.removeAllViews();
+                        box.addView(home.label("تعذّر تحميل الجدول الآن، تحقّق من الاتصال بالإنترنت", 14, soft, 400));
                     }
                 });
             });

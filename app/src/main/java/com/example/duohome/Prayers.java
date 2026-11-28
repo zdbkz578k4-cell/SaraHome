@@ -14,7 +14,7 @@ final class Prayers {
 
     static long[] timesFor(SharedPreferences prefs, long day) {
         double[] place = Places.latLng(prefs);
-        return PrayerTimes.forDay(day, place[0], place[1], Places.zone(prefs), method(prefs),
+        return PrayerTimes.forDay(day, place[0], place[1], zone(prefs), method(prefs),
                 prefs.getBoolean("asr_hanafi", false), HijriEvents.isRamadan(day));
     }
 
@@ -31,16 +31,36 @@ final class Prayers {
 
     static String timeText(Context context, SharedPreferences prefs, long when) {
         java.text.DateFormat format = android.text.format.DateFormat.getTimeFormat(context);
-        format.setTimeZone(Places.zone(prefs));
+        format.setTimeZone(zone(prefs));
         return format.format(new Date(when));
     }
 
     /** The prayer method set, or for "auto" (the default) the one used in the country of the phone's location. */
     static String method(SharedPreferences prefs) {
         String chosen = prefs.getString("prayer_method", "auto");
-        return "auto".equals(chosen) ? methodFor(Places.country(prefs)) : chosen;
+        if (!"auto".equals(chosen)) {
+            return chosen;
+        }
+        // tv-audit: on a chosen city (no fix) use that city's country, not always Saudi Arabia.
+        return methodFor(onFix(prefs) ? Places.country(prefs) : Places.city(prefs).country);
     }
 
+    private static boolean onFix(SharedPreferences prefs) {
+        return false; // merge: the TV edition has no location (tv-platform); the chosen city always rules
+    }
+
+    /**
+     * The prayer times' time zone: the device's own on a location fix, else the chosen city's (Riyadh for the Saudi
+     * cities, Cairo for Cairo...). Replaces Places.zone, which assumed every city is on Riyadh time.
+     */
+    static java.util.TimeZone zone(SharedPreferences prefs) {
+        if (onFix(prefs)) {
+            return java.util.TimeZone.getDefault();
+        }
+        return java.util.TimeZone.getTimeZone(Places.city(prefs).zone);
+    }
+
+    // merge: the first-run city question lives in TvHome (PREF_CITY_CHOSEN), so tv-audit's GPS-based ask was dropped.
     /** Umm al-Qura in Saudi Arabia and the Gulf, Egypt's method around Egypt and the Levant, Karachi's in South Asia, ISNA in North America, else the Muslim World League. */
     static String methodFor(String country) {
         switch (country) {

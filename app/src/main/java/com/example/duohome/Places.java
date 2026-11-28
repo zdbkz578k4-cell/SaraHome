@@ -39,9 +39,9 @@ final class Places {
         return latLng(prefs);
     }
 
-    /** The listed cities are Saudi: their prayer times are in Riyadh's time zone. */
+    /** The chosen city's own time zone (tv-audit added non-Saudi cities). */
     static TimeZone zone(SharedPreferences prefs) {
-        return TimeZone.getTimeZone("Asia/Riyadh");
+        return TimeZone.getTimeZone(city(prefs).zone);
     }
 
     /** The prayer times' place, by name. */

@@ -2,11 +2,6 @@ package com.example.duohome;
 
 import android.content.SharedPreferences;
 import android.text.TextUtils;
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -247,26 +242,8 @@ final class Matches {
     // ---------------------------------------------------------------- network
 
     static String get(String address) throws Exception {
-        HttpURLConnection connection = (HttpURLConnection) new URL(address).openConnection();
-        try {
-            connection.setConnectTimeout(9000);
-            connection.setReadTimeout(12000);
-            connection.setRequestProperty("User-Agent", "SaraHome/" + HomeActivity.VERSION_NAME);
-            if (connection.getResponseCode() != 200) {
-                throw new java.io.IOException("HTTP " + connection.getResponseCode());
-            }
-            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-            try (InputStream in = connection.getInputStream()) {
-                byte[] chunk = new byte[8192];
-                int read;
-                while ((read = in.read(chunk)) > 0 && buffer.size() < 3_000_000) {
-                    buffer.write(chunk, 0, read);
-                }
-            }
-            return new String(buffer.toByteArray(), StandardCharsets.UTF_8);
-        } finally {
-            connection.disconnect();
-        }
+        // tv-audit: shared helper (timeouts, overall deadline, size limit that fails instead of cutting the JSON).
+        return Net.getText(address, 3_000_000, "application/json");
     }
 
     /** The coming ten days of every competition asked for. Off the main thread. */
@@ -640,26 +617,9 @@ final class Matches {
 
     private static byte[] download(String address) {
         try {
-            HttpURLConnection connection = (HttpURLConnection) new URL(address).openConnection();
-            try {
-                connection.setConnectTimeout(8000);
-                connection.setReadTimeout(10000);
-                if (connection.getResponseCode() != 200) {
-                    return null;
-                }
-                ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-                try (InputStream in = connection.getInputStream()) {
-                    byte[] chunk = new byte[8192];
-                    int read;
-                    while ((read = in.read(chunk)) > 0 && buffer.size() < 1_500_000) {
-                        buffer.write(chunk, 0, read);
-                    }
-                }
-                return buffer.toByteArray();
-            } finally {
-                connection.disconnect();
-            }
+            return Net.get(address, 1_500_000, null);
         } catch (Exception e) {
+            Net.warn("SaraMatches", "crest", e);
             return null;
         }
     }

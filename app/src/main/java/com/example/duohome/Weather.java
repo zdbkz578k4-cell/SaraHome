@@ -9,11 +9,6 @@ import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -224,23 +219,8 @@ final class Weather {
     }
 
     private static String download(String url) throws Exception {
-        HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
-        try {
-            connection.setConnectTimeout(9000);
-            connection.setReadTimeout(11000);
-            connection.setRequestProperty("User-Agent", "SaraHome/" + HomeActivity.VERSION_NAME);
-            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-            try (InputStream in = connection.getInputStream()) {
-                byte[] chunk = new byte[4096];
-                int read;
-                while ((read = in.read(chunk)) > 0 && buffer.size() < 200_000) {
-                    buffer.write(chunk, 0, read);
-                }
-            }
-            return new String(buffer.toByteArray(), StandardCharsets.UTF_8);
-        } finally {
-            connection.disconnect();
-        }
+        // tv-audit: shared helper; Open-Meteo answers are small, 500 KB is plenty.
+        return Net.getText(url, 500_000, "application/json");
     }
 
     private Weather() {
@@ -316,23 +296,7 @@ final class Weather {
                 "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,weather_code,is_day"
                         + "&hourly=temperature_2m,weather_code,is_day,precipitation_probability&forecast_hours=12"
                         + "&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1", lat, lng);
-        HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
-        try {
-            connection.setConnectTimeout(9000);
-            connection.setReadTimeout(11000);
-            connection.setRequestProperty("User-Agent", "SaraHome/" + HomeActivity.VERSION_NAME);
-            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-            try (InputStream in = connection.getInputStream()) {
-                byte[] chunk = new byte[4096];
-                int read;
-                while ((read = in.read(chunk)) > 0 && buffer.size() < 200_000) {
-                    buffer.write(chunk, 0, read);
-                }
-            }
-            return parse(new String(buffer.toByteArray(), StandardCharsets.UTF_8), System.currentTimeMillis());
-        } finally {
-            connection.disconnect();
-        }
+        return parse(download(url), System.currentTimeMillis());
     }
 
     /** Reads Open-Meteo's answer; the hours come in the place's own time, given with its UTC offset. */

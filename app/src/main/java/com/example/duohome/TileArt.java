@@ -28,7 +28,7 @@ import java.util.concurrent.Executors;
 final class TileArt {
     private static final int TILE_W = 320;
     private static final int TILE_H = 180;
-    private static final int CACHE_VERSION = 8;
+    private static final int CACHE_VERSION = 9; // 9: banners fitted 16:9, Arabic monogram when an app has no art
     private static final int TILE_BYTES = TILE_W * TILE_H * 4;
 
     /** Measured in bytes (an eighth of the app's memory, at most 48 MB), not in a fixed number of tiles. */
@@ -87,7 +87,7 @@ final class TileArt {
             }
         }
 
-        Drawable src = fallbackIcon != null ? fallbackIcon : entry.icon;
+        Drawable src = entry.banner != null ? entry.banner : fallbackIcon != null ? fallbackIcon : entry.icon;
         Bitmap rendered = buildUnifiedTile(src, entry.label, lightTheme);
         MEM.put(cacheKey, rendered);
         saveAsync(file, rendered);
@@ -96,7 +96,7 @@ final class TileArt {
 
     /** The app's update time is part of the key, so an updated app gets its tile drawn again with the new icon. */
     private static String cacheKey(HomeActivity.AppEntry entry, boolean lightTheme) {
-        return entry.pkg + "_" + entry.stamp + "_" + (lightTheme ? "L" : "D") + "_v" + CACHE_VERSION;
+        return entry.pkg + "_" + entry.stamp + "_" + (lightTheme ? "L" : "D") + (entry.banner != null ? "_B" : "") + "_v" + CACHE_VERSION;
     }
 
     /**
@@ -108,7 +108,8 @@ final class TileArt {
         int room = Math.max(0, MEM.maxSize() / TILE_BYTES - 4);
         for (int i = 0; i < entries.size() && i < room; i++) {
             HomeActivity.AppEntry entry = entries.get(i);
-            if (entry == null || entry.icon == null) continue;
+            if (entry == null) continue;
+            Drawable art = entry.banner != null ? entry.banner : entry.icon;
             try {
                 if (CustomIcons.file(ctx, entry.key).exists() || CustomIcons.file(ctx, entry.pkg).exists()) continue;
                 String cacheKey = cacheKey(entry, lightTheme);
@@ -116,13 +117,14 @@ final class TileArt {
                 File file = cacheFile(ctx, cacheKey);
                 Bitmap bmp = file.exists() && file.length() > 200 ? BitmapFactory.decodeFile(file.getAbsolutePath()) : null;
                 if (bmp == null) {
-                    Drawable.ConstantState state = entry.icon.getConstantState();
-                    if (state == null) continue;
-                    bmp = buildUnifiedTile(state.newDrawable().mutate(), entry.label, lightTheme);
+                    Drawable.ConstantState state = art == null ? null : art.getConstantState();
+                    if (art != null && state == null) continue;
+                    bmp = buildUnifiedTile(state == null ? null : state.newDrawable().mutate(), entry.label, lightTheme);
                     saveAsync(file, bmp);
                 }
                 MEM.put(cacheKey, bmp);
-            } catch (Exception | OutOfMemoryError ignored) {
+            } catch (Exception | OutOfMemoryError failed) {
+                android.util.Log.w("SaraTiles", "warm stopped", failed);
                 return;
             }
         }
@@ -176,7 +178,8 @@ final class TileArt {
             File temp = new File(file.getPath() + ".tmp");
             try (FileOutputStream out = new FileOutputStream(temp)) {
                 bmp.compress(Bitmap.CompressFormat.PNG, 92, out);
-            } catch (Exception ignored) {
+            } catch (Exception failed) {
+                android.util.Log.w("SaraTiles", "tile not saved", failed);
                 temp.delete();
                 return;
             }
@@ -209,6 +212,17 @@ final class TileArt {
         rim.setColor(lightTheme ? 0x70FFFFFF : 0x26FFFFFF);
         canvas.drawRect(0, 0, TILE_W, 2, rim);
 
+        // tv-audit: an app's own 16:9 leanback banner fills the tile (kept whole, letterboxed), as Android TV shows it.
+        if (isBanner(icon)) {
+            drawBanner(canvas, icon);
+            return out;
+        }
+        // tv-audit: an app with no usable icon gets an Arabic-friendly monogram, never an English placeholder.
+        if (icon == null || icon.getIntrinsicWidth() == 0 || icon.getIntrinsicHeight() == 0) {
+            drawMonogram(canvas, label, lightTheme);
+            return out;
+        }
+
         // Crisp, clean centered app icon with rounded corners
         Bitmap iconBmp = drawableToBitmap(icon, 144);
         if (iconBmp != null) {
@@ -226,6 +240,87 @@ final class TileArt {
         }
 
         return out;
+    }
+
+    /** Wider than tall by a third or more: a TV banner (320x180 and its densities), not a square icon. */
+    private static boolean isBanner(Drawable d) {
+        if (d == null) return false;
+        int w = d.getIntrinsicWidth();
+        int h = d.getIntrinsicHeight();
+        return w > 0 && h > 0 && w * 3 >= h * 4;
+    }
+
+    /** The banner scaled to fit the tile without cropping, centred, on the tile's own surface. */
+    private static void drawBanner(Canvas canvas, Drawable banner) {
+        float w = banner.getIntrinsicWidth();
+        float h = banner.getIntrinsicHeight();
+        float scale = Math.min(TILE_W / w, TILE_H / h);
+        int dw = Math.round(w * scale);
+        int dh = Math.round(h * scale);
+        int left = (TILE_W - dw) / 2;
+        int top = (TILE_H - dh) / 2;
+        try {
+            android.graphics.Rect before = banner.copyBounds();
+            banner.setBounds(left, top, left + dw, top + dh);
+            banner.draw(canvas);
+            banner.setBounds(before);
+        } catch (Exception failed) {
+            android.util.Log.w("SaraTiles", "banner not drawn", failed);
+        }
+    }
+
+    /**
+     * The first letter of the app's name (Arabic or Latin) in a soft cobalt-to-coral circle, for an app that gave
+     * neither an icon nor a banner. No English words are drawn, so the tile reads the same in an Arabic UI.
+     */
+    private static void drawMonogram(Canvas canvas, String label, boolean lightTheme) {
+        float cx = TILE_W / 2f;
+        float cy = TILE_H / 2f;
+        float r = 52f;
+        Paint disc = new Paint(Paint.ANTI_ALIAS_FLAG);
+        disc.setShader(new LinearGradient(cx - r, cy - r, cx + r, cy + r, 0xFF3A5BD9, 0xFFE86F5C, Shader.TileMode.CLAMP));
+        canvas.drawCircle(cx, cy, r, disc);
+        String letter = firstLetter(label);
+        if (letter.isEmpty()) return;
+        Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
+        text.setColor(0xFFFFFFFF);
+        text.setTextAlign(Paint.Align.CENTER);
+        text.setTextSize(54f);
+        text.setFakeBoldText(true);
+        Paint.FontMetrics m = text.getFontMetrics();
+        canvas.drawText(letter, cx, cy - (m.ascent + m.descent) / 2f, text);
+    }
+
+    /** The first letter or digit of the label, upper-cased if Latin; "" when there is none. */
+    static String firstLetter(String label) {
+        if (label == null) return "";
+        label = label.trim();
+        if (label.startsWith("ال") && label.length() > 3) {
+            label = label.substring(2); // "الجزيرة" -> "ج", not the article's alif
+        }
+        for (int i = 0; i < label.length(); ) {
+            int c = label.codePointAt(i);
+            if (Character.isLetterOrDigit(c)) {
+                return new String(Character.toChars(Character.toUpperCase(c)));
+            }
+            i += Character.charCount(c);
+        }
+        return "";
+    }
+
+    /** The activity's leanback banner, else the app's; null when it has none. Off the main thread. */
+    static Drawable loadBanner(android.content.pm.PackageManager pm, android.content.pm.ActivityInfo info) {
+        if (pm == null || info == null) return null;
+        try {
+            Drawable banner = info.loadBanner(pm);
+            if (banner == null && info.applicationInfo != null) {
+                banner = info.applicationInfo.loadBanner(pm);
+            }
+            return banner;
+        } catch (Exception | OutOfMemoryError failed) {
+            android.util.Log.w("SaraTiles", "banner of " + info.packageName, failed);
+            return null;
+        }
     }
 
     private static Bitmap drawableToBitmap(Drawable d, int size) {
