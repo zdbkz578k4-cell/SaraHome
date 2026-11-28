@@ -42,14 +42,14 @@ jobs:
           yes | "$SDK_MGR" --licenses > /dev/null || true
           "$SDK_MGR" "platforms;android-37.2" "build-tools;37.0.0"
       # The TV key comes from repository secrets only (never from the repository, never the car key):
-      #   SARA_TV_KEYSTORE_B64   base64 of the TV keystore
-      #   SARA_TV_KEYSTORE_PASS  its password (SARA_TV_KEY_ALIAS / SARA_TV_KEY_PASS if needed)
+      #   SARA_TV_KEYSTORE_B64   base64 of the TV keystore (short alias accepted: TVKEY)
+      #   SARA_TV_KEYSTORE_PASS  its password (short alias accepted: TVPASS) (SARA_TV_KEY_ALIAS / SARA_TV_KEY_PASS if needed)
       # Without them a branch push still compiles and packages everything as an unsigned check build;
       # a release tag without them fails.
       - name: Build APK
         env:
-          SARA_TV_KEYSTORE_B64: ${{ secrets.SARA_TV_KEYSTORE_B64 }}
-          SARA_TV_KEYSTORE_PASS: ${{ secrets.SARA_TV_KEYSTORE_PASS }}
+          SARA_TV_KEYSTORE_B64: ${{ secrets.SARA_TV_KEYSTORE_B64 || secrets.TVKEY }}
+          SARA_TV_KEYSTORE_PASS: ${{ secrets.SARA_TV_KEYSTORE_PASS || secrets.TVPASS }}
           SARA_TV_KEY_ALIAS: ${{ secrets.SARA_TV_KEY_ALIAS }}
           SARA_TV_KEY_PASS: ${{ secrets.SARA_TV_KEY_PASS }}
           IS_TAG: ${{ startsWith(github.ref, 'refs/tags/') }}
@@ -57,7 +57,8 @@ jobs:
           chmod +x build-apk.sh
           if [ -n "$SARA_TV_KEYSTORE_B64" ]; then
             export SARA_TV_KEYSTORE="$RUNNER_TEMP/sara-tv.keystore"
-            echo "$SARA_TV_KEYSTORE_B64" | base64 -d > "$SARA_TV_KEYSTORE"
+            printf %s "$SARA_TV_KEYSTORE_B64" | tr -d ' \r\n\t' | base64 -d > "$SARA_TV_KEYSTORE"
+            export SARA_TV_KEYSTORE_PASS="$(printf %s "$SARA_TV_KEYSTORE_PASS" | tr -d ' \r\n\t')"
             ./build-apk.sh
             rm -f "$SARA_TV_KEYSTORE"
           elif [ "$IS_TAG" = "true" ]; then
