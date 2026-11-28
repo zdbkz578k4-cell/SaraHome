@@ -2,10 +2,6 @@ package com.example.duohome;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -136,24 +132,8 @@ final class SportsDay {
     }
 
     private static JSONObject get(String address) throws Exception {
-        HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
-        c.setConnectTimeout(8000);
-        c.setReadTimeout(12000);
-        // Without a name of its own the request is turned away (403) as a robot's.
-        c.setRequestProperty("User-Agent", "SaraHome/" + HomeActivity.VERSION_NAME + " (Android)");
-        c.setRequestProperty("Accept", "application/json");
-        try {
-            if (c.getResponseCode() != 200) throw new java.io.IOException("HTTP " + c.getResponseCode());
-            ByteArrayOutputStream buf = new ByteArrayOutputStream();
-            try (InputStream in = c.getInputStream()) {
-                byte[] chunk = new byte[16384];
-                int n;
-                while ((n = in.read(chunk)) > 0 && buf.size() < 6_000_000) buf.write(chunk, 0, n);
-            }
-            return new JSONObject(buf.toString("UTF-8"));
-        } finally {
-            c.disconnect();
-        }
+        // Without a name of its own the request is turned away (403) as a robot's: Net sends the app's User-Agent.
+        return new JSONObject(Net.getText(address, 6_000_000, "application/json"));
     }
 
     static long time(String iso) {

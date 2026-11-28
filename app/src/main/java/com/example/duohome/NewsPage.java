@@ -14,10 +14,6 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
@@ -211,33 +207,17 @@ final class NewsPage {
         tv.home.background(() -> {
             Bitmap bmp = null;
             try {
-                HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
-                c.setConnectTimeout(8000);
-                c.setReadTimeout(10000);
-                c.setInstanceFollowRedirects(true);
-                c.setRequestProperty("User-Agent", "SaraHome/" + HomeActivity.VERSION_NAME + " (Android)");
-                try {
-                    if (c.getResponseCode() == 200) {
-                        ByteArrayOutputStream buf = new ByteArrayOutputStream();
-                        try (InputStream in = c.getInputStream()) {
-                            byte[] chunk = new byte[8192];
-                            int n;
-                            while ((n = in.read(chunk)) > 0 && buf.size() < 2_000_000) buf.write(chunk, 0, n);
-                        }
-                        byte[] data = buf.toByteArray();
-                        BitmapFactory.Options o = new BitmapFactory.Options();
-                        o.inJustDecodeBounds = true;
-                        BitmapFactory.decodeByteArray(data, 0, data.length, o);
-                        int sample = 1;
-                        while (o.outWidth / (sample * 2) >= width) sample *= 2;
-                        o = new BitmapFactory.Options();
-                        o.inSampleSize = sample;
-                        bmp = BitmapFactory.decodeByteArray(data, 0, data.length, o);
-                    }
-                } finally {
-                    c.disconnect();
-                }
-            } catch (Exception ignored) {
+                byte[] data = Net.get(address, 2_000_000, "image/*");
+                BitmapFactory.Options o = new BitmapFactory.Options();
+                o.inJustDecodeBounds = true;
+                BitmapFactory.decodeByteArray(data, 0, data.length, o);
+                int sample = 1;
+                while (o.outWidth / (sample * 2) >= width) sample *= 2;
+                o = new BitmapFactory.Options();
+                o.inSampleSize = sample;
+                bmp = BitmapFactory.decodeByteArray(data, 0, data.length, o);
+            } catch (Exception | OutOfMemoryError failed) {
+                Net.warn("SaraNews", "picture", failed);
             }
             final Bitmap done = bmp;
             tv.home.runOnUiThread(() -> {

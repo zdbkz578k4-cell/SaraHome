@@ -4,8 +4,6 @@ import android.content.SharedPreferences;
 import android.text.Html;
 import android.util.Xml;
 import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -77,22 +75,10 @@ final class NewsFeed {
     // ---------------------------------------------------------------- reading a feed
 
     static List<Item> fetch(String source, String address, int most) throws Exception {
-        HttpURLConnection conn = (HttpURLConnection) new URL(address).openConnection();
-        conn.setConnectTimeout(8000);
-        conn.setReadTimeout(10000);
-        conn.setInstanceFollowRedirects(true);
-        conn.setRequestProperty("User-Agent", "SaraHome/" + HomeActivity.VERSION_NAME + " (Android)");
-        conn.setRequestProperty("Accept", "application/rss+xml, application/xml, text/xml, */*");
-        try {
-            int code = conn.getResponseCode();
-            if (code != 200) {
-                throw new java.io.IOException("HTTP " + code);
-            }
-            try (InputStream in = conn.getInputStream()) {
-                return parse(source, in, most);
-            }
-        } finally {
-            conn.disconnect();
+        // tv-audit: Net follows http<->https redirects, has an overall deadline and caps a feed at 4 MB.
+        byte[] body = Net.get(address, 4_000_000, "application/rss+xml, application/xml, text/xml, */*");
+        try (InputStream in = new java.io.ByteArrayInputStream(body)) {
+            return parse(source, in, most);
         }
     }
 
