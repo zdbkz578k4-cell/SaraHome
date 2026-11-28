@@ -450,7 +450,7 @@ final class QuranTvPlayer {
     String currentSubtitle() {
         if (mode == MODE_FM) return fmPlace();
         if (mode == MODE_RADIO) {
-            return "إذاعة مباشرة 24 ساعة";
+            return ArabicText.LIVE_24H;
         }
         return "القارئ: " + reciters.get(clamp(reciterIndex, 0, reciters.size() - 1)).name;
     }

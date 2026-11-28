@@ -34,7 +34,7 @@ final class Backup {
     }
 
     private static boolean skipped(String key) {
-        return key.startsWith("news_") || key.equals("page") || key.startsWith("pending_") || key.startsWith("wx_")
+        return key.startsWith("ota_ready") || key.equals("ota_snooze_until") || key.startsWith("news_") || key.equals("page") || key.startsWith("pending_") || key.startsWith("wx_")
                 || key.equals("matches_json") || key.equals("matches_time") || key.endsWith("_alert_next")
                 || key.equals("match_alert_id") || key.equals("system_wallpaper_stamp")
                 || key.equals("match_told") || key.equals("match_watch_next") || key.startsWith("table_")
