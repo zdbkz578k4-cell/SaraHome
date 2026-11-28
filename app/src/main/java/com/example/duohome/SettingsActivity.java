@@ -208,6 +208,7 @@ public class SettingsActivity extends Activity {
                 ? getString(R.string.method_auto_now, getString(methodName(Prayers.method(prefs))))
                 : getString(methodName(method));
         row(today, getString(R.string.calc_method), methodText, null, v -> pickTvPrayerMethod());
+        SaraTvFeatures.settings(this, today, prefs); // [agent-tv-features] hook
 
         // القيادة والطريق
         LinearLayout road = group("القيادة والطريق");
