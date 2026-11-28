@@ -101,21 +101,25 @@ final class SportsDay {
         LinkedHashMap<String, String> logos = new LinkedHashMap<>();
         try {
             all.addAll(nba(get(API + "basketball/nba/scoreboard"), logos));
-        } catch (Exception ignored) {
+        } catch (Exception failed) {
+            Net.warn("SaraSports", "nba", failed);
         }
         try {
             all.addAll(f1(get(API + "racing/f1/scoreboard")));
-        } catch (Exception ignored) {
+        } catch (Exception failed) {
+            Net.warn("SaraSports", "f1", failed);
         }
         for (String t : new String[]{"atp", "wta"}) {
             try {
                 all.addAll(tennis(get(API + "tennis/" + t + "/scoreboard"), t));
-            } catch (Exception ignored) {
+            } catch (Exception failed) {
+                Net.warn("SaraSports", t, failed);
             }
         }
         try {
             all.addAll(ufc(get(API + "mma/ufc/scoreboard")));
-        } catch (Exception ignored) {
+        } catch (Exception failed) {
+            Net.warn("SaraSports", "ufc", failed);
         }
         Matches.fetchCrests(context, logos, 12);
         JSONArray a = new JSONArray();

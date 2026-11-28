@@ -69,6 +69,42 @@ final class ArabicText {
         return out.toString().toLowerCase(Locale.ROOT);
     }
 
+    // ---------------------------------------------------------------- display (tv-audit)
+
+    /** Right-to-left isolate / pop isolate (Unicode 6.3 bidi isolates, supported by Android's text stack). */
+    static final char RLI = '\u2067';
+    static final char LRI = '\u2066';
+    static final char PDI = '\u2069';
+
+    /** "إذاعة مباشرة ٢٤ ساعة": the radio subtitle with Eastern-Arabic digits, isolated as one RTL run. */
+    static final String LIVE_24H = rtl("إذاعة مباشرة ٢٤ ساعة");
+
+    /** Western digits to Eastern-Arabic ones (٠-٩), as the rest of the UI writes numbers. */
+    static String arabicDigits(CharSequence text) {
+        if (text == null) {
+            return "";
+        }
+        StringBuilder out = new StringBuilder(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            out.append(c >= '0' && c <= '9' ? (char) ('٠' + (c - '0')) : c);
+        }
+        return out.toString();
+    }
+
+    /**
+     * Wraps Arabic text that mixes in numbers or Latin words as one right-to-left isolate, so it reads correctly
+     * even inside an LTR view, next to Latin text, or when it starts with a number ("24 ساعة").
+     */
+    static String rtl(CharSequence text) {
+        return text == null || text.length() == 0 ? "" : RLI + text.toString() + PDI;
+    }
+
+    /** Wraps a Latin name, a score or a clock ("2-1", "67'") as a left-to-right isolate inside Arabic text. */
+    static String ltr(CharSequence text) {
+        return text == null || text.length() == 0 ? "" : LRI + text.toString() + PDI;
+    }
+
     private static boolean isIgnored(int c) {
         int type = Character.getType(c);
         return type == Character.NON_SPACING_MARK || type == Character.ENCLOSING_MARK

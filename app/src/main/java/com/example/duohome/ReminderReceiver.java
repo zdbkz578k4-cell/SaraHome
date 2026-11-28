@@ -363,7 +363,9 @@ public class ReminderReceiver extends BroadcastReceiver {
         Net.IO.execute(() -> { // tv-audit: shared pool instead of a raw thread
             try {
                 SharedPreferences prefs = context.getSharedPreferences("duo_home", 0);
-                if (Weather.alertsOn(prefs)) {
+                // tv-audit: following the device but no fix ever (a TV without GPS): the place would be Riyadh by
+                // default, so no dust/rain alert for a city the user may not be in. A chosen city still gets them.
+                if (Weather.alertsOn(prefs) && !(Places.weatherGps(prefs) && !Places.hasFix(prefs))) {
                     double[] place = Places.here(prefs); // the last fix taken while Home was open
                     Weather.Now now = Weather.fetch(place[0], place[1]);
                     Weather.store(prefs, now);
