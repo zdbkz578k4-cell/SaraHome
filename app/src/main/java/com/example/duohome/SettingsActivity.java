@@ -207,6 +207,7 @@ public class SettingsActivity extends Activity {
                 ? getString(R.string.method_auto_now, getString(methodName(Prayers.method(prefs))))
                 : getString(methodName(method));
         row(today, getString(R.string.calc_method), methodText, null, v -> pickTvPrayerMethod());
+        SaraTvFeatures.settings(this, today, prefs); // [agent-tv-features] hook
 
         // القرآن والصوت (TV edition: the car's drive mode, travel companion and rear screen are not part of it)
         LinearLayout sound = group("القرآن والصوت");

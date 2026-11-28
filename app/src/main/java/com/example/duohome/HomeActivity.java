@@ -118,6 +118,7 @@ public class HomeActivity extends Activity {
         tv = new TvHome(this);
         setContentView(tv.view);
         applyFullscreenWindow();
+        SaraTvFeatures.onHomeCreate(this); // [agent-tv-features] hook
 
         IntentFilter pkgFilter = new IntentFilter();
         pkgFilter.addAction(Intent.ACTION_PACKAGE_ADDED);
@@ -244,6 +245,7 @@ public class HomeActivity extends Activity {
         if (tv != null) {
             tv.resume();
         }
+        SaraTvFeatures.onHomeResume(this); // [agent-tv-features] hook
     }
 
     @Override
