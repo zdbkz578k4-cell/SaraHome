@@ -14,7 +14,7 @@ final class Prayers {
 
     static long[] timesFor(SharedPreferences prefs, long day) {
         double[] place = Places.latLng(prefs);
-        return PrayerTimes.forDay(day, place[0], place[1], Places.zone(prefs), method(prefs),
+        return PrayerTimes.forDay(day, place[0], place[1], zone(prefs), method(prefs),
                 prefs.getBoolean("asr_hanafi", false), HijriEvents.isRamadan(day));
     }
 
@@ -31,14 +31,91 @@ final class Prayers {
 
     static String timeText(Context context, SharedPreferences prefs, long when) {
         java.text.DateFormat format = android.text.format.DateFormat.getTimeFormat(context);
-        format.setTimeZone(Places.zone(prefs));
+        format.setTimeZone(zone(prefs));
         return format.format(new Date(when));
     }
 
     /** The prayer method set, or for "auto" (the default) the one used in the country of the phone's location. */
     static String method(SharedPreferences prefs) {
         String chosen = prefs.getString("prayer_method", "auto");
-        return "auto".equals(chosen) ? methodFor(Places.country(prefs)) : chosen;
+        if (!"auto".equals(chosen)) {
+            return chosen;
+        }
+        // tv-audit: on a chosen city (no fix) use that city's country, not always Saudi Arabia.
+        return methodFor(onFix(prefs) ? Places.country(prefs) : Places.city(prefs).country);
+    }
+
+    private static boolean onFix(SharedPreferences prefs) {
+        return Places.prayerGps(prefs) && Places.hasFix(prefs);
+    }
+
+    /**
+     * The prayer times' time zone: the device's own on a location fix, else the chosen city's (Riyadh for the Saudi
+     * cities, Cairo for Cairo...). Replaces Places.zone, which assumed every city is on Riyadh time.
+     */
+    static java.util.TimeZone zone(SharedPreferences prefs) {
+        if (onFix(prefs)) {
+            return java.util.TimeZone.getDefault();
+        }
+        return java.util.TimeZone.getTimeZone(Places.city(prefs).zone);
+    }
+
+    // ---------------------------------------------------------------- TV without a location (tv-audit)
+
+    static final String PREF_CITY_ASKED = "tv_city_asked_at";
+    /** Ask again at most every three days while there is still no location. */
+    static final long ASK_AGAIN_MS = 3L * 86400000L;
+    static final String PREF_NO_FIX_SINCE = "tv_no_fix_since";
+    static final long WAIT_FOR_FIX_MS = 2L * 60000L;
+
+    /** The Arabic hint shown when the TV has no location and Riyadh is being used in its place. */
+    static final String NO_LOCATION_HINT = "لم يتمكن التلفاز من تحديد موقعك، فالمواقيت والطقس الآن لمدينة الرياض. اختر مدينتك";
+
+    /**
+     * True when Home should ask for a city: prayer times / weather are set to follow the device, but there is no
+     * fix at all (most TVs have no GPS, and many no network location either), and it wasn't asked recently.
+     * Marks the question as asked when it returns true. Main thread; reads preferences only.
+     */
+    static boolean shouldAskCity(Context context, SharedPreferences prefs) {
+        if (!Places.wantsLocation(prefs) || Places.hasFix(prefs)) {
+            return false;
+        }
+        long now = System.currentTimeMillis();
+        if (Places.permitted(context) && hasLiveProvider(context)) {
+            // A fix may still come (network/fused location): give it two minutes of Home before asking.
+            long since = prefs.getLong(PREF_NO_FIX_SINCE, 0L);
+            if (since <= 0 || since > now) {
+                prefs.edit().putLong(PREF_NO_FIX_SINCE, now).apply();
+                return false;
+            }
+            if (now - since < WAIT_FOR_FIX_MS) {
+                return false;
+            }
+        }
+        long asked = prefs.getLong(PREF_CITY_ASKED, 0L);
+        if (asked > 0 && asked <= now && now - asked < ASK_AGAIN_MS) {
+            return false;
+        }
+        prefs.edit().putLong(PREF_CITY_ASKED, now).apply();
+        return true;
+    }
+
+    /** Some provider other than "passive" is on: GPS, network or fused. TVs usually have none, or only network. */
+    static boolean hasLiveProvider(Context context) {
+        try {
+            android.location.LocationManager manager = context.getSystemService(android.location.LocationManager.class);
+            if (manager == null) {
+                return false;
+            }
+            for (String provider : manager.getProviders(true)) {
+                if (!android.location.LocationManager.PASSIVE_PROVIDER.equals(provider)) {
+                    return true;
+                }
+            }
+        } catch (Exception failed) {
+            android.util.Log.w("SaraPrayers", "location providers", failed);
+        }
+        return false;
     }
 
     /** Umm al-Qura in Saudi Arabia and the Gulf, Egypt's method around Egypt and the Levant, Karachi's in South Asia, ISNA in North America, else the Muslim World League. */

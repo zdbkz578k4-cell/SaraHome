@@ -73,6 +73,15 @@ public class HomeActivity extends Activity {
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private volatile boolean matchesLoading;
     private boolean resumed;
+    // [agent-tv-audit] hook: a TV with no location fix at all is asked for its city (Arabic hint) instead of silently using Riyadh
+    private final Runnable askCity = () -> {
+        HomeActivity self = HomeActivity.this; // qualified: these fields are declared further down
+        if (self.resumed && !isDestroyed() && self.tv != null && hasWindowFocus()
+                && (self.tvDialog == null || !self.tvDialog.isShowing()) && Prayers.shouldAskCity(self, self.prefs)) {
+            Toast.makeText(self, Prayers.NO_LOCATION_HINT, Toast.LENGTH_LONG).show();
+            self.tv.openCityPicker(true);
+        }
+    };
     private int reloadSeq;
     private final Runnable reloadApps = this::reloadAppsAsync;
     private int lastStamp = -1;
@@ -253,6 +262,8 @@ public class HomeActivity extends Activity {
             reloadAppsAsync();
         }
         refreshLocation(false);
+        mainHandler.removeCallbacks(askCity); // [agent-tv-audit] hook
+        mainHandler.postDelayed(askCity, 15000L); // [agent-tv-audit] hook
         if (tv != null) {
             tv.resume();
         }

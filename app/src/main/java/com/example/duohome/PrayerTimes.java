@@ -23,16 +23,29 @@ final class PrayerTimes {
         final String name;
         final double lat;
         final double lng;
+        /** IANA time zone of the city (tv-audit: TVs have no GPS, so a city outside Saudi Arabia needs its own). */
+        final String zone;
+        /** ISO country, for the "auto" prayer method. */
+        final String country;
 
         City(String id, String name, double lat, double lng) {
+            this(id, name, lat, lng, "Asia/Riyadh", "SA");
+        }
+
+        City(String id, String name, double lat, double lng, String zone, String country) {
             this.id = id;
             this.name = name;
             this.lat = lat;
             this.lng = lng;
+            this.zone = zone;
+            this.country = country;
         }
     }
 
-    /** Saudi cities, all on Asia/Riyadh time. */
+    /**
+     * Saudi cities first (Asia/Riyadh time), then Gulf and Arab capitals with their own time zone, so a TV without
+     * GPS anywhere in the region can still get correct prayer times by picking a city.
+     */
     static final City[] CITIES = {
             new City("riyadh", "الرياض", 24.7136, 46.6753),
             new City("makkah", "مكة المكرمة", 21.4225, 39.8262),
@@ -54,6 +67,24 @@ final class PrayerTimes {
             new City("baha", "الباحة", 20.0129, 41.4677),
             new City("arar", "عرعر", 30.9753, 41.0381),
             new City("sakaka", "سكاكا", 29.9697, 40.2064),
+            new City("kuwait", "الكويت", 29.3759, 47.9774, "Asia/Kuwait", "KW"),
+            new City("doha", "الدوحة", 25.2854, 51.5310, "Asia/Qatar", "QA"),
+            new City("manama", "المنامة", 26.2285, 50.5860, "Asia/Bahrain", "BH"),
+            new City("dubai", "دبي", 25.2048, 55.2708, "Asia/Dubai", "AE"),
+            new City("abudhabi", "أبوظبي", 24.4539, 54.3773, "Asia/Dubai", "AE"),
+            new City("muscat", "مسقط", 23.5880, 58.3829, "Asia/Muscat", "OM"),
+            new City("sanaa", "صنعاء", 15.3694, 44.1910, "Asia/Aden", "YE"),
+            new City("amman", "عمّان", 31.9454, 35.9284, "Asia/Amman", "JO"),
+            new City("baghdad", "بغداد", 33.3152, 44.3661, "Asia/Baghdad", "IQ"),
+            new City("damascus", "دمشق", 33.5138, 36.2765, "Asia/Damascus", "SY"),
+            new City("beirut", "بيروت", 33.8938, 35.5018, "Asia/Beirut", "LB"),
+            new City("cairo", "القاهرة", 30.0444, 31.2357, "Africa/Cairo", "EG"),
+            new City("alexandria", "الإسكندرية", 31.2001, 29.9187, "Africa/Cairo", "EG"),
+            new City("khartoum", "الخرطوم", 15.5007, 32.5599, "Africa/Khartoum", "SD"),
+            new City("tripoli", "طرابلس", 32.8872, 13.1913, "Africa/Tripoli", "LY"),
+            new City("tunis", "تونس", 36.8065, 10.1815, "Africa/Tunis", "TN"),
+            new City("algiers", "الجزائر", 36.7538, 3.0588, "Africa/Algiers", "DZ"),
+            new City("casablanca", "الدار البيضاء", 33.5731, -7.5898, "Africa/Casablanca", "MA"),
     };
 
     private PrayerTimes() {
