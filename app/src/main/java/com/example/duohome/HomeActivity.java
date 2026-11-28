@@ -396,6 +396,13 @@ public class HomeActivity extends Activity {
         for (ResolveInfo ri : safeQuery(pm, stdIntent)) {
             addResolveInfo(pm, ri, selfPkg, myUser, map);
         }
+        // [agent-tv-audit] hook: TV-only apps (LEANBACK_LAUNCHER, banner, maybe no icon) were missing from the list
+        for (ResolveInfo ri : safeQuery(pm, new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER))) {
+            if (ri == null || ri.activityInfo == null || map.containsKey(ri.activityInfo.packageName)) continue;
+            addResolveInfo(pm, ri, selfPkg, myUser, map);
+            AppEntry added = map.get(ri.activityInfo.packageName);
+            if (added != null) added.banner = TileArt.loadBanner(pm, ri.activityInfo);
+        }
 
         ArrayList<AppEntry> out = new ArrayList<>(map.values());
         Collator collator = Collator.getInstance(Locale.getDefault());
