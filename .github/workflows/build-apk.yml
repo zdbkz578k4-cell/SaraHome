@@ -3,7 +3,11 @@ name: Build SaraHome car APK
 on:
   push:
     branches: [ main, master, 'release/**' ]
+    tags: [ '*-car*' ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -22,21 +26,28 @@ jobs:
           fi
           yes | "$SDK_MGR" --licenses > /dev/null || true
           "$SDK_MGR" "platforms;android-37.2" "build-tools;37.0.0"
-      # The shared key comes from repository secrets (never from the repository itself):
-      #   SARA_KEYSTORE_B64   base64 of app/sara-car.keystore
-      #   SARA_KEYSTORE_PASS  its password (SARA_KEY_ALIAS / SARA_KEY_PASS if they differ)
-      # Without them the job still compiles and packages everything, as an unsigned check build.
+      # The car key comes from repository secrets only (never from the repository itself):
+      #   SARA_KEYSTORE_B64 (short name accepted: CARKEY)   base64 of the car keystore
+      #   SARA_KEYSTORE_PASS (short name accepted: CARPASS) its password
+      # Without them a branch push still builds an unsigned check APK; a release tag fails.
       - name: Build APK
         env:
-          SARA_KEYSTORE_B64: ${{ secrets.SARA_KEYSTORE_B64 }}
-          SARA_KEYSTORE_PASS: ${{ secrets.SARA_KEYSTORE_PASS }}
+          SARA_KEYSTORE_B64: ${{ secrets.SARA_KEYSTORE_B64 || secrets.CARKEY }}
+          SARA_KEYSTORE_PASS: ${{ secrets.SARA_KEYSTORE_PASS || secrets.CARPASS }}
+          IS_TAG: ${{ startsWith(github.ref, 'refs/tags/') }}
           SARA_KEY_ALIAS: ${{ secrets.SARA_KEY_ALIAS }}
           SARA_KEY_PASS: ${{ secrets.SARA_KEY_PASS }}
         run: |
           chmod +x build-apk.sh
-          if [ -n "$SARA_KEYSTORE_B64" ]; then
-            echo "$SARA_KEYSTORE_B64" | base64 -d > app/sara-car.keystore
+          K="$(printf %s "$SARA_KEYSTORE_B64" | tr -d ' \r\n\t')"
+          echo "CARKEY length=${#K} | CARPASS length=$(printf %s "$SARA_KEYSTORE_PASS" | tr -d ' \r\n\t' | wc -c)"
+          if [ -n "$K" ]; then
+            printf %s "$K" | base64 -d > app/sara-car.keystore
+            export SARA_KEYSTORE_PASS="$(printf %s "$SARA_KEYSTORE_PASS" | tr -d ' \r\n\t')"
             ./build-apk.sh
+            rm -f app/sara-car.keystore
+          elif [ "$IS_TAG" = "true" ]; then
+            echo "::error::A car release needs the signing secrets (CARKEY, CARPASS)."; exit 1
           else
             ./build-apk.sh --unsigned
           fi
@@ -44,3 +55,17 @@ jobs:
         with:
           name: SaraHome-car-apk
           path: app/build/SaraHome-*.apk
+      - name: Publish the car release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$GITHUB_REF_NAME" in *-car*) ;; *) echo "::error::Car release tags must contain -car"; exit 1 ;; esac
+          apk="$(ls app/build/SaraHome-*-car.apk | head -n 1)"
+          # The release may already exist (created by hand on github.com with this tag): then just attach the APK.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$apk" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$apk" --title "سارة هوم للسيارة $GITHUB_REF_NAME" \
+              --notes "Car edition (com.example.duohome)."
+          fi
