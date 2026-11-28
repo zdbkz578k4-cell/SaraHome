@@ -5,9 +5,10 @@ import android.content.SharedPreferences;
 import java.util.TimeZone;
 
 /**
- * Where things are worked out for, in the TV edition: one chosen city (Riyadh by default) for the prayer times,
- * the weather, the alerts and the Qibla. A TV has no GPS and the TV edition asks for no location permission; the
- * car edition's GPS following (and its «إلى أين؟») stayed in the car project.
+ * Where things are worked out for, in the TV edition. 4.8.1-tv: the device's own place first ({@link TvLocation}:
+ * network location, else the IP's city), so no city has to be chosen; the chosen city (Riyadh by default) is the
+ * fallback, and the only place when «موقع الجهاز» is turned off in the settings. The car's «إلى أين؟» stays in the
+ * car project.
  * <p>
  * The two GPS preference keys are kept as names only, so a backup made by the car edition restores cleanly and
  * the city choice can still turn them off; they are never read as "on" here.
@@ -28,10 +29,23 @@ final class Places {
         return PrayerTimes.city(GPS.equals(id) ? "riyadh" : id);
     }
 
-    /** The prayer times' place. */
+    /** The device's place is known and in use (4.8.1-tv). */
+    static boolean hasFix(SharedPreferences prefs) {
+        return TvLocation.hasFix(prefs);
+    }
+
+    /** The prayer times' place: the device's, else the chosen city's. */
     static double[] latLng(SharedPreferences prefs) {
+        if (hasFix(prefs)) return TvLocation.fix(prefs);
         PrayerTimes.City city = city(prefs);
         return new double[]{city.lat, city.lng};
+    }
+
+    /** The listed city nearest the device (within 60 km), for names, the method and the time zone; null if none. */
+    static PrayerTimes.City fixCity(SharedPreferences prefs) {
+        if (!hasFix(prefs)) return null;
+        double[] f = TvLocation.fix(prefs);
+        return nearestCity(f[0], f[1], 60);
     }
 
     /** The weather's, the alerts' and the Qibla's place: on TV the same city. */
@@ -41,11 +55,21 @@ final class Places {
 
     /** The chosen city's own time zone (tv-audit added non-Saudi cities). */
     static TimeZone zone(SharedPreferences prefs) {
+        if (hasFix(prefs)) {
+            String tz = prefs.getString(TvLocation.PREF_TZ, null);
+            if (tz != null) return TimeZone.getTimeZone(tz);
+            PrayerTimes.City near = fixCity(prefs);
+            return near != null ? TimeZone.getTimeZone(near.zone) : TimeZone.getDefault();
+        }
         return TimeZone.getTimeZone(city(prefs).zone);
     }
 
     /** The prayer times' place, by name. */
     static String name(Context context, SharedPreferences prefs) {
+        if (hasFix(prefs)) {
+            PrayerTimes.City near = fixCity(prefs);
+            return near != null ? near.name : "موقع الجهاز";
+        }
         return city(prefs).name;
     }
 
@@ -76,8 +100,13 @@ final class Places {
         return 6371.0 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    /** The country for the prayer method: the listed cities are all in Saudi Arabia. */
+    /** The country for the prayer method: the nearest listed city's (within 400 km of the device), else the chosen city's. */
     static String country(SharedPreferences prefs) {
-        return "SA";
+        if (hasFix(prefs)) {
+            double[] f = TvLocation.fix(prefs);
+            PrayerTimes.City near = nearestCity(f[0], f[1], 400);
+            if (near != null) return near.country;
+        }
+        return city(prefs).country;
     }
 }

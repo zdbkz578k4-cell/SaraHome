@@ -41,7 +41,7 @@ final class TvBackdrops {
     /** Resolves active theme ID honoring Auto Day/Night (Fajr -> Maghrib = Creamy Day, Maghrib -> Fajr = Anti-Glare Night). */
     static String resolveThemeId(android.content.SharedPreferences prefs, long nowMs) {
         String mode = prefs.getString(PREF_DAY_NIGHT_MODE, "auto");
-        String dayId = prefs.getString(PREF_DAY_BG, IDENTITY_ID);
+        String dayId = prefs.getString(PREF_DAY_BG, EDITORIAL_ID); // 4.8.1-tv: day is light again
         String nightId = prefs.getString(PREF_NIGHT_BG, IDENTITY_ID);
         if ("day".equals(mode)) return dayId;
         if ("night".equals(mode)) return nightId;

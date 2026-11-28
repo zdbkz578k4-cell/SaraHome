@@ -46,7 +46,7 @@ final class Prayers {
     }
 
     private static boolean onFix(SharedPreferences prefs) {
-        return false; // merge: the TV edition has no location (tv-platform); the chosen city always rules
+        return Places.hasFix(prefs); // 4.8.1-tv: the device's place when known
     }
 
     /**
@@ -55,7 +55,7 @@ final class Prayers {
      */
     static java.util.TimeZone zone(SharedPreferences prefs) {
         if (onFix(prefs)) {
-            return java.util.TimeZone.getDefault();
+            return Places.zone(prefs);
         }
         return java.util.TimeZone.getTimeZone(Places.city(prefs).zone);
     }

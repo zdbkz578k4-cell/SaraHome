@@ -154,6 +154,18 @@ public class HomeActivity extends Activity {
                     .putString(TvBackdrops.PREF_TV_BG, TvBackdrops.IDENTITY_ID)
                     .apply();
         }
+        if (!prefs.getBoolean("daynight_v481", false)) {
+            // 4.8.1-tv (owner's note: «only night shows»): 4.8.0 set the purple identity for the day too, so day and
+            // night looked the same and the day/night button did nothing. Day is a light theme again, night the
+            // identity, switching by itself at Fajr and Maghrib. A day theme the owner chose himself is kept.
+            String day = prefs.getString(TvBackdrops.PREF_DAY_BG, TvBackdrops.IDENTITY_ID);
+            SharedPreferences.Editor e = prefs.edit().putBoolean("daynight_v481", true)
+                    .putString(TvBackdrops.PREF_DAY_NIGHT_MODE, "auto");
+            if (TvBackdrops.IDENTITY_ID.equals(day) || !TvBackdrops.byId(day).light) {
+                e.putString(TvBackdrops.PREF_DAY_BG, TvBackdrops.EDITORIAL_ID);
+            }
+            e.apply();
+        }
         if (!prefs.getBoolean("editorial_v470", false)) {
             // 4.7.0-car: the warm editorial theme becomes the day theme (and the chosen one in manual mode), once.
             // The night theme stays as it is; another theme can be chosen again in the settings.
@@ -194,6 +206,10 @@ public class HomeActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33
                 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             wanted.add(android.Manifest.permission.POST_NOTIFICATIONS);
+        }
+        // 4.8.1-tv: the TV's place for the prayer times and the weather, so no city has to be chosen.
+        if (TvLocation.enabled(prefs) && !TvLocation.permitted(this)) {
+            wanted.add(android.Manifest.permission.ACCESS_COARSE_LOCATION);
         }
         if (wanted.isEmpty()) return;
         try {
@@ -247,6 +263,7 @@ public class HomeActivity extends Activity {
         SaraTvMotion.FrameBudget.start(this); // 4.8.0: drops decorative motion on a TV that can't keep up
         resumed = true;
         applyFullscreenWindow();
+        refreshDeviceLocation(false); // 4.8.1-tv
         int stamp = prefs.getInt("config_stamp", 0);
         if (stamp != lastStamp) {
             lastStamp = stamp;
@@ -262,6 +279,7 @@ public class HomeActivity extends Activity {
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode != 1001) return;
+        refreshDeviceLocation(true);
         try {
             ReminderReceiver.schedule(this);
         } catch (Exception ignored) {
@@ -487,7 +505,8 @@ public class HomeActivity extends Activity {
         if (custom != null) return custom;
         custom = CustomIcons.load(this, entry.pkg);
         if (custom != null) return custom;
-        return entry.icon;
+        Drawable pack = IconPacks.icon(this, entry.component); // 4.8.1-tv
+        return pack != null ? pack : entry.icon;
     }
 
     void launch(AppEntry entry, View source) {
@@ -597,6 +616,20 @@ public class HomeActivity extends Activity {
                         tv.refreshMatches();
                     }
                 });
+            }
+        });
+    }
+
+    /** 4.8.1-tv: updates the TV's place; when it moved, the weather, the prayer times and the alarms follow. */
+    void refreshDeviceLocation(boolean force) {
+        TvLocation.refresh(this, prefs, force, () -> {
+            if (isDestroyed()) return;
+            refreshWeather(true);
+            if (tv != null) tv.refreshInfo();
+            try {
+                ReminderReceiver.schedule(this);
+            } catch (Exception e) {
+                Net.warn("SaraLocation", "reschedule", e);
             }
         });
     }
@@ -809,6 +842,8 @@ public class HomeActivity extends Activity {
     }
 
     void openMatch(Matches.Match match) {
+        // 4.8.1-tv: Roshn League cards open Thmanyah (its broadcaster); the others keep their details page.
+        if (MatchApp.routes(prefs, match) && MatchApp.open(this)) return;
         MatchPage.show(this, match);
     }
 

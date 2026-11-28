@@ -92,8 +92,13 @@ final class TvHome {
     /** TV overscan-safe margins (dp): about 5% of a 960dp-wide screen across, 27dp down (Android TV guidelines). */
     static final float TV_SAFE_X = 48f;
     static final float TV_SAFE_Y = 27f;
-    /** The height of the three cards in design units: lower on TV to leave room for the apps row. */
-    static final float HERO_HEIGHT = Edition.IS_TV ? 296f : 326f;
+    /**
+     * The height of the three cards in design units. 4.8.1-tv: the TV has no dock row any more (the apps are behind
+     * «التطبيقات» in the top bar, as in the car since 4.6.3), so the cards take the room the row had: no clipped buttons.
+     */
+    static final float HERO_HEIGHT = Edition.IS_TV ? 430f : 326f;
+    /** 4.8.1-tv: the dock row of apps is gone on TV (owner's note: it clipped the cards). */
+    static final boolean DOCK_ROW = false;
     final GridLayout grid;
     final LinearLayout matchesRow;
     final TextView matchesEmpty;
@@ -397,7 +402,7 @@ final class TvHome {
         column.addView(appsTray, trayParams);
         // 4.6.3-car hid the dock row (its apps behind «التطبيقات» in the top bar). On TV the row is the heart of a
         // launcher and the D-pad's home position, so it is shown again.
-        appsTray.setVisibility(Edition.IS_TV ? View.VISIBLE : View.GONE);
+        appsTray.setVisibility(Edition.IS_TV && DOCK_ROW ? View.VISIBLE : View.GONE);
 
 
         // Gentle Floating Prayer-Time Alert Banner (non-focusable, slides down for 12s)
@@ -1605,6 +1610,16 @@ final class TvHome {
         grid.setColumnCount(cols);
         tiles.clear();
         tileEntries.clear();
+        if (!DOCK_ROW) {
+            // 4.8.1-tv: no dock row. Nothing is built that could take the focus out of sight; the apps open from
+            // «التطبيقات» in the top bar. The D-pad's home position becomes the first card.
+            wireFocus();
+            if (!view.isInTouchMode()) {
+                View again = focusedKey == null ? null : view.findViewWithTag(focusedKey);
+                if (again != null && again.isShown()) again.requestFocus(); else focusFirst();
+            }
+            return;
+        }
 
         int gap = M.px(14);
         int index = 0;

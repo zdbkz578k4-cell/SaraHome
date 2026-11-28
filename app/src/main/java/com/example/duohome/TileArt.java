@@ -71,8 +71,10 @@ final class TileArt {
             }
         }
 
-        // 3. Unified 16:9 generated tile (memory cache -> disk cache -> render)
-        String cacheKey = cacheKey(entry, lightTheme);
+        // 3. Unified 16:9 generated tile (memory cache -> disk cache -> render).
+        // 4.8.1-tv: the chosen icon pack's drawing of the app comes before the app's own art (and is in the key).
+        Drawable packIcon = IconPacks.icon(ctx, entry.component);
+        String cacheKey = cacheKey(entry, lightTheme) + IconPacks.tag(ctx) + (packIcon != null ? "_p" : "");
         Bitmap cached = MEM.get(cacheKey);
         if (cached != null && !cached.isRecycled()) {
             return new BitmapDrawable(ctx.getResources(), cached);
@@ -87,7 +89,7 @@ final class TileArt {
             }
         }
 
-        Drawable src = entry.banner != null ? entry.banner : fallbackIcon != null ? fallbackIcon : entry.icon;
+        Drawable src = packIcon != null ? packIcon : entry.banner != null ? entry.banner : fallbackIcon != null ? fallbackIcon : entry.icon;
         Bitmap rendered = buildUnifiedTile(src, entry.label, lightTheme);
         MEM.put(cacheKey, rendered);
         saveAsync(file, rendered);

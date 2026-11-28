@@ -150,7 +150,11 @@ public class SettingsActivity extends Activity {
         String tvBgName = TvBackdrops.byId(prefs.getString(TvBackdrops.PREF_TV_BG, TvBackdrops.THEMES[0].id)).arabicName;
         row(look, "الخلفيات", tvBgName, null, v -> pickTvBackdrop());
         int cols = Math.max(4, Math.min(6, prefs.getInt(TvBackdrops.PREF_TV_COLUMNS, 5)));
-        row(look, "عدد أعمدة التطبيقات", cols + " أعمدة في الصف (4 / 5 / 6)", null, v -> pickTvColumns());
+        String packName = "";
+        for (String[] pk : IconPacks.choices(this)) if (pk[0].equals(IconPacks.current(this))) packName = pk[1];
+        row(look, "حزمة الأيقونات", packName.isEmpty() ? "أيقونات التطبيقات الأصلية" : packName, null, v -> pickIconPack());
+        // 4.8.1-tv: the columns count is for «التطبيقات» (the dock row is gone).
+        row(look, "عدد أعمدة «التطبيقات»", cols + " أعمدة في الصف (4 / 5 / 6)", null, v -> pickTvColumns());
         String dnMode = prefs.getString(TvBackdrops.PREF_DAY_NIGHT_MODE, "manual");
         String dnLabel = "auto".equals(dnMode) ? "تلقائي حسب الفجر والمغرب"
                 : "day".equals(dnMode) ? "نهاري كريمي دائماً"
@@ -174,7 +178,31 @@ public class SettingsActivity extends Activity {
 
         // 3. الصلاة والطقس والأخبار (نوافذ داكنة مخصصة للتلفاز بدون GPS)
         LinearLayout today = group("الصلاة والطقس والأخبار");
-        row(today, "المدينة للمواقيت والطقس", Places.city(prefs).name, null, v -> pickTvCity());
+        // 4.8.1-tv: the TV's own place first; the city below is the fallback (and the place when this is off).
+        toggle(today, "موقع الجهاز للمواقيت والطقس",
+                Places.hasFix(prefs) ? "الآن: " + Places.name(this, prefs) + " · بلا حاجة لاختيار مدينة"
+                        : "يُحدَّد من شبكة التلفاز تلقائياً؛ وإلا تُستعمل المدينة المختارة تحته",
+                TvLocation.enabled(prefs), true, (button, on) -> {
+                    prefs.edit().putBoolean(TvLocation.PREF_USE, on).apply();
+                    if (on) {
+                        if (!TvLocation.permitted(this)) {
+                            try {
+                                requestPermissions(new String[]{android.Manifest.permission.ACCESS_COARSE_LOCATION}, 1002);
+                            } catch (Exception e) {
+                                Net.warn("SaraLocation", "ask", e);
+                            }
+                        }
+                        TvLocation.refresh(this, prefs, true, this::bumpStamp);
+                    }
+                    bumpStamp();
+                });
+        row(today, "المدينة الاحتياطية", Places.city(prefs).name, null, v -> pickTvCity());
+        // 4.8.1-tv: what a Roshn League match card opens.
+        toggle(today, "مباريات روشن تفتح ثمانية", "الضغط على بطاقة مباراة من دوري روشن يفتح تطبيق ثمانية؛ أطفئه لتفتح صفحة التفاصيل",
+                !"details".equals(prefs.getString(MatchApp.PREF, "thmanyah")), true, (button, on) -> {
+                    prefs.edit().putString(MatchApp.PREF, on ? "thmanyah" : "details").apply();
+                    bumpStamp();
+                });
         toggle(today, getString(R.string.prayer_times), getString(R.string.prayer_toggle_summary),
                 prefs.getBoolean("prayer_on", true), true, (button, on) -> {
                     prefs.edit().putBoolean("prayer_on", on).apply();
@@ -385,6 +413,25 @@ public class SettingsActivity extends Activity {
             prefs.edit().putString("hidden", TextUtils.join("|", remaining)).apply();
             bumpStamp();
             Toast.makeText(this, "تم تحديث التطبيقات المخفية", Toast.LENGTH_SHORT).show();
+            build();
+        });
+    }
+
+    /** 4.8.1-tv: «حزمة الأيقونات». */
+    private void pickIconPack() {
+        final java.util.List<String[]> packs = IconPacks.choices(this);
+        String current = IconPacks.current(this);
+        String[] names = new String[packs.size()];
+        for (int i = 0; i < names.length; i++) {
+            names[i] = (packs.get(i)[0].equals(current) ? "✓ " : "") + packs.get(i)[1];
+        }
+        if (packs.size() == 1) {
+            Toast.makeText(this, "لا توجد حزمة أيقونات مثبّتة. ثبّت حزمة تدعم Nova أو ADW ثم عد هنا", Toast.LENGTH_LONG).show();
+        }
+        showTvMenuDialog("حزمة الأيقونات", names, which -> {
+            IconPacks.choose(prefs, packs.get(which)[0]);
+            bumpStamp();
+            Toast.makeText(this, "الأيقونات: " + packs.get(which)[1], Toast.LENGTH_SHORT).show();
             build();
         });
     }

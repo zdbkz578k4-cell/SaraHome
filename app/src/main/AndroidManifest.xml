@@ -3,7 +3,10 @@
   <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
   <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
-  <!-- TV edition: no location permission. Prayer times and weather use the city chosen in the settings. -->
+  <!-- 4.8.1-tv: the TV's coarse place (network location) for the prayer times and the weather; no GPS needed. -->
+  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+  <uses-feature android:name="android.hardware.location" android:required="false"/>
+  <uses-feature android:name="android.hardware.location.network" android:required="false"/>
   <!-- Uninstall from the app's options (long press on an app) -->
   <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES"/>
   <!-- Prayer, match, and weather alerts -->
@@ -20,6 +23,9 @@
   <uses-feature android:name="android.hardware.faketouch" android:required="false"/>
   <uses-feature android:name="android.hardware.microphone" android:required="false"/>
   <queries>
+    <!-- 4.8.1-tv: Roshn match cards open Thmanyah -->
+    <package android:name="com.thmanyah.shasha.tv"/>
+    <package android:name="com.thmanyah.shasha"/>
     <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent>
     <!-- TV apps that declare only a leanback launcher entry (Android 11+ package visibility) -->
     <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LEANBACK_LAUNCHER"/></intent>
