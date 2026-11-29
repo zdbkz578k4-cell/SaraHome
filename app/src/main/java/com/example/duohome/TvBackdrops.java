@@ -121,18 +121,11 @@ final class TvBackdrops {
             ObjectAnimator sy = ObjectAnimator.ofFloat(v, "scaleY", targetScale);
             AnimatorSet set = new AnimatorSet();
             set.playTogether(sx, sy);
-            // 4.8.0: focus-in follows the identity spring (SaraTvMotion), focus-out a short standard exit;
-            // "remove animations" in the system settings jumps straight to the end.
+            // 4.8.2: back to the 4.7 timing (150 ms, fast start then settle) both ways. The 4.8.0 spring took ~330 ms
+            // and started slowly, so focus trailed the remote. "Remove animations" still jumps to the end.
             boolean in = targetScale > 1f;
-            if (SaraTvMotion.reduceMotion(v.getContext())) {
-                set.setDuration(0L);
-            } else if (in) {
-                set.setDuration(SaraTvMotion.SPRING_FOCUS.durationMs());
-                set.setInterpolator(SaraTvMotion.SPRING_FOCUS);
-            } else {
-                set.setDuration(FOCUS_ANIM_MS);
-                set.setInterpolator(SaraTvMotion.EASE_OUT_FOCUS);
-            }
+            set.setDuration(SaraTvMotion.reduceMotion(v.getContext()) ? 0L : FOCUS_ANIM_MS);
+            set.setInterpolator(FOCUS_EASE);
             set.start();
             v.setElevation(px(elevationDp));
             if (android.os.Build.VERSION.SDK_INT >= 28 && in) {

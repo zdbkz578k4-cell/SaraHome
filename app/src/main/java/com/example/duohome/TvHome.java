@@ -1801,7 +1801,7 @@ final class TvHome {
         ring.setStroke(M.focusStroke(), ed() ? 0xFF070705 : (theme.light ? 0xFFB8862B : 0xFFFFD884));
         // TV: the identity's focus ring (cobalt glow, coral line), readable on every backdrop from across the room.
         final Drawable shownRing = Edition.IS_TV ? TvFocus.ring(target, cornerRadiusPx) : ring;
-        final float scaleTo = Edition.IS_TV ? Math.max(1.05f, Math.min(TvFocus.SCALE_MAX, grown)) : grown;
+        final float scaleTo = grown; // 4.8.2: the 4.7 sizes again (4.8.0 capped every TV focus at 1.08)
         target.setOnFocusChangeListener((v, focused) -> {
             boolean showFocus = focused && !v.isInTouchMode();
             M.animateFocus(v, showFocus ? scaleTo : 1f, showFocus ? 10f : 0f);
@@ -2499,7 +2499,7 @@ final class TvHome {
             library.openRadial(v);
             return true;
         });
-        focusGrow(luxuryQuranPlayBtn, TvFocus.SCALE_MAX, px(25), false);
+        focusGrow(luxuryQuranPlayBtn, 1.12f, px(25), false);
         discStage.addView(luxuryQuranPlayBtn, new FrameLayout.LayoutParams(px(50), px(50), Gravity.CENTER));
         LinearLayout.LayoutParams dsLp = new LinearLayout.LayoutParams(px(122), px(120));
         dsLp.setMargins(px(8), 0, px(8), 0);
@@ -4088,7 +4088,7 @@ final class TvHome {
             int fBg = ed() ? 0xFF070705 : (theme.light ? 0xFF3E3328 : 0xFFFFE08A);
             v.setBackground(glassBox(showFoc ? fBg : Color.TRANSPARENT, showFoc ? fBg : Color.TRANSPARENT, px(22)));
             iv.setImageDrawable(new Glyphs(resolvedLuxuryGlyph(glyph), luxuryTopIconColor(glyph, showFoc), M.px(22)));
-            M.animateFocus(v, focused ? TvFocus.SCALE_MAX : 1f, focused ? 4f : 0f);
+            M.animateFocus(v, focused ? 1.12f : 1f, focused ? 4f : 0f); // 4.8.2: the 4.7 pop of the top buttons
             if (focused) {
                 lastFocusedId = v.getId();
                 lastFocusedTag = null;

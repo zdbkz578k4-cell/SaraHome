@@ -25,8 +25,8 @@ ECJ_VERSION=3.46.100
 MIN_SDK=26
 TARGET_SDK=37
 # versionCode / versionName / package: keep equal to BUILD_VERSION.txt and app/build.gradle (checked below).
-VERSION_CODE=100
-VERSION_NAME=4.8.1-tv
+VERSION_CODE=101
+VERSION_NAME=4.8.2-tv
 APPLICATION_ID=com.example.duohome.tv
 JAVA_NAMESPACE=com.example.duohome
 
