@@ -953,23 +953,18 @@ final class TvHome {
             TvBackdrops.Theme t = TvBackdrops.THEMES[i];
             names[i] = t.arabicName + (t.light ? Lang.t(" (مشرق نهاري)") : Lang.t(" (مشرق متوازن)"));
             if (t.id.equals(theme.id)) checked = i;
-            if (!t.light) names[i] = t.arabicName + Lang.t(" (ليلي)");
-            else names[i] = t.arabicName + Lang.t(" (نهاري)");
+            names[i] = t.arabicName;
         }
         showTvListDialog(Lang.t("اختر خلفية الشاشة (تكيّف تلقائي للنصوص)"), names, checked,
                 home.getString(R.string.cancel), null, which -> {
                     theme = TvBackdrops.THEMES[which];
-                    // 4.9.2: the choice goes to the slot shown now (day or night), so the automatic day/night keeps it
-                    // (4.9.0 put a dark theme into the night slot by day, and refreshInfo() took it straight back).
-                    final String slot = TvBackdrops.activeSlot(home.prefs, System.currentTimeMillis());
-                    TvBackdrops.choose(home.prefs, slot, theme.id);
+                    // 4.10.1-tv: any background, chosen once, shows now and stays (manual mode).
+                    TvBackdrops.pick(home.prefs, theme);
                     applyBackdropTheme();
                     refreshInfo();
                     refreshMatches();
                     appsChanged();
-                    Toast.makeText(home, (TvBackdrops.PREF_NIGHT_BG.equals(slot) ? Lang.t("خلفية الليل: ")
-                            : TvBackdrops.PREF_DAY_BG.equals(slot) ? Lang.t("خلفية النهار: ") : Lang.t("الخلفية: ")) + theme.arabicName,
-                            Toast.LENGTH_SHORT).show();
+                    Toast.makeText(home, Lang.t("الخلفية: ") + theme.arabicName, Toast.LENGTH_SHORT).show();
                 });
     }
 

@@ -72,9 +72,16 @@ final class TvBackdrops {
         return PREF_TV_BG;
     }
 
-    /** 4.9.2: a background chosen for a slot (day, night, or the one shown now). */
-    static void choose(android.content.SharedPreferences prefs, String slot, String id) {
-        prefs.edit().putString(slot, id).putString(PREF_TV_BG, id).apply();
+    /**
+     * 4.10.1-tv: a background is chosen once, whatever it is, and shows at once and stays (the owner: no day/night
+     * split when choosing). The mode becomes manual; the background is also kept as the day's (light) or the night's
+     * (dark), so the day/night button and its long press (automatic) use it later.
+     */
+    static void pick(android.content.SharedPreferences prefs, Theme t) {
+        prefs.edit().putString(PREF_DAY_NIGHT_MODE, "manual")
+                .putString(PREF_TV_BG, t.id)
+                .putString(t.light ? PREF_DAY_BG : PREF_NIGHT_BG, t.id)
+                .apply();
         invalidateGlassCache();
     }
 

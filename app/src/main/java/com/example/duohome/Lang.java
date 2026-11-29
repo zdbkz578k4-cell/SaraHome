@@ -476,6 +476,7 @@ final class Lang {
                 "خلفية مخصصة", "Custom background",
                 "تعذّر تحميل الجدول الآن، تحقّق من الاتصال بالإنترنت", "Couldn't load the table now; check the internet connection",
                 "موقع الجهاز", "Device location",
+                "الخلفيات", "Backgrounds",
                 "دوري روشن السعودي", "Saudi Roshn League",
                 "دوري أبطال آسيا للنخبة", "AFC Champions League Elite",
                 "دوري أبطال أوروبا", "UEFA Champions League",

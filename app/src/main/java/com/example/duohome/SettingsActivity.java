@@ -155,10 +155,9 @@ public class SettingsActivity extends Activity {
         // 4.10.0-tv: the interface language (the title says it in both, so either reader finds it)
         row(look, Lang.EN ? "Language · اللغة" : "اللغة · Language", Lang.EN ? "English" : "العربية", null, v -> pickLanguage());
         // 4.9.2: a background for the day and one for the night (the single «الخلفيات» row wrote a pref nothing read).
-        row(look, Lang.t("خلفية النهار"), TvBackdrops.byId(prefs.getString(TvBackdrops.PREF_DAY_BG, TvBackdrops.EDITORIAL_ID)).arabicName,
-                null, v -> pickTvBackdrop(TvBackdrops.PREF_DAY_BG));
-        row(look, Lang.t("خلفية الليل"), TvBackdrops.byId(prefs.getString(TvBackdrops.PREF_NIGHT_BG, TvBackdrops.IDENTITY_ID)).arabicName,
-                null, v -> pickTvBackdrop(TvBackdrops.PREF_NIGHT_BG));
+        // 4.10.1-tv: one gallery; the background chosen shows at once and stays.
+        row(look, Lang.t("الخلفيات"), TvBackdrops.byId(TvBackdrops.resolveThemeId(prefs, System.currentTimeMillis())).arabicName,
+                null, v -> pickTvBackdrop());
         int cols = Math.max(4, Math.min(6, prefs.getInt(TvBackdrops.PREF_TV_COLUMNS, 5)));
         String packName = "";
         for (String[] pk : IconPacks.choices(this)) if (pk[0].equals(IconPacks.current(this))) packName = pk[1];
@@ -947,9 +946,8 @@ public class SettingsActivity extends Activity {
     }
 
     /** TV-native dark glass gallery picker for TvBackdrops with live rendered previews and gold D-pad focus. */
-    private void pickTvBackdrop(final String slot) {
-        final boolean night = TvBackdrops.PREF_NIGHT_BG.equals(slot);
-        String currentId = prefs.getString(slot, night ? TvBackdrops.IDENTITY_ID : TvBackdrops.EDITORIAL_ID);
+    private void pickTvBackdrop() {
+        String currentId = TvBackdrops.resolveThemeId(prefs, System.currentTimeMillis());
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setLayoutDirection(Lang.dir());
@@ -960,7 +958,7 @@ public class SettingsActivity extends Activity {
         panelBg.setStroke(dp(2), 0x55FFD27A);
         root.setBackground(panelBg);
 
-        TextView hdr = label(night ? Lang.t("خلفية الليل (من المغرب حتى الفجر)") : Lang.t("خلفية النهار (من الفجر حتى المغرب)"), 19, 0xFFFFD27A, 700);
+        TextView hdr = label(Lang.t("الخلفيات"), 19, 0xFFFFD27A, 700);
         hdr.setPadding(dp(6), 0, dp(6), dp(14));
         root.addView(hdr, new LinearLayout.LayoutParams(-1, -2));
 
@@ -1027,10 +1025,10 @@ public class SettingsActivity extends Activity {
                 name.setTextColor(focused ? 0xFFFFF0C2 : (chosen ? 0xFFFFD27A : 0xFFF5F7FF));
             });
             card.setOnClickListener(v -> {
-                TvBackdrops.choose(prefs, slot, t.id);
+                TvBackdrops.pick(prefs, t);
                 bumpStamp();
                 dialog.dismiss();
-                Toast.makeText(this, (night ? Lang.t("خلفية الليل: ") : Lang.t("خلفية النهار: ")) + t.arabicName, Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, Lang.t("الخلفية: ") + t.arabicName, Toast.LENGTH_SHORT).show();
                 build();
             });
             LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, -2, 1f);
