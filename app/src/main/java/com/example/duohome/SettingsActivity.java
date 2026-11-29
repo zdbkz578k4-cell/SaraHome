@@ -146,14 +146,20 @@ public class SettingsActivity extends Activity {
 
         // 1. المظهر والتصاميم (الترتيب أ/ب + خلفيات كريمية وسعودية + 5 مشغلات + 5 بطاقات مباريات)
         LinearLayout look = group("المظهر والتصاميم");
-        String tvBgName = TvBackdrops.byId(prefs.getString(TvBackdrops.PREF_TV_BG, TvBackdrops.THEMES[0].id)).arabicName;
+        String dnMode = TvBackdrops.mode(prefs);
+        String dayName = TvBackdrops.byId(TvBackdrops.slotId(prefs, TvBackdrops.SLOT_DAY)).arabicName;
+        String nightName = TvBackdrops.byId(TvBackdrops.slotId(prefs, TvBackdrops.SLOT_NIGHT)).arabicName;
+        String tvBgName = "manual".equals(dnMode)
+                ? TvBackdrops.byId(TvBackdrops.slotId(prefs, TvBackdrops.SLOT_ALWAYS)).arabicName
+                : "day".equals(dnMode) ? dayName
+                : "night".equals(dnMode) ? nightName
+                : "☀ " + dayName + "  ·  ☾ " + nightName;
         row(look, "الخلفيات", tvBgName, null, v -> pickTvBackdrop());
         int cols = Math.max(4, Math.min(6, prefs.getInt(TvBackdrops.PREF_TV_COLUMNS, 5)));
         row(look, "عدد أعمدة التطبيقات", cols + " أعمدة في الصف (4 / 5 / 6)", null, v -> pickTvColumns());
-        String dnMode = prefs.getString(TvBackdrops.PREF_DAY_NIGHT_MODE, "manual");
         String dnLabel = "auto".equals(dnMode) ? "تلقائي حسب الفجر والمغرب"
-                : "day".equals(dnMode) ? "نهاري كريمي دائماً"
-                : "night".equals(dnMode) ? "ليلي هادئ دائماً" : "يدوي (حسب اختيارك)";
+                : "day".equals(dnMode) ? "خلفية النهار دائمًا"
+                : "night".equals(dnMode) ? "خلفية الليل دائمًا" : "يدوي (حسب اختيارك)";
         row(look, "التبديل التلقائي (كريمي نهاراً / ليلي بعد المغرب)", dnLabel, null, v -> pickTvDayNightMode());
 
         // 2. التطبيقات والمباريات
@@ -278,17 +284,25 @@ public class SettingsActivity extends Activity {
     }
 
     private void pickTvDayNightMode() {
-        String[] items = {
-                "يدوي (حسب اختيارك من الخلفيات)",
-                "تلقائي: كريمي بعد الفجر · ليلي بعد المغرب",
-                "نهاري كريمي دائماً (الحرير الكريمي)",
-                "ليلي هادئ دائماً (ليلة نجوم نيوم)"
-        };
+        String always = TvBackdrops.byId(TvBackdrops.slotId(prefs, TvBackdrops.SLOT_ALWAYS)).arabicName;
+        String day = TvBackdrops.byId(TvBackdrops.slotId(prefs, TvBackdrops.SLOT_DAY)).arabicName;
+        String night = TvBackdrops.byId(TvBackdrops.slotId(prefs, TvBackdrops.SLOT_NIGHT)).arabicName;
         final String[] vals = {"manual", "auto", "day", "night"};
+        String current = TvBackdrops.mode(prefs);
+        final String[] items = {
+                "يدوي (حسب اختيارك من الخلفيات)" + " · " + always,
+                "تلقائي: كريمي بعد الفجر · ليلي بعد المغرب",
+                "خلفية النهار دائمًا" + " · " + day,
+                "خلفية الليل دائمًا" + " · " + night
+        };
+        for (int i = 0; i < vals.length; i++) {
+            if (vals[i].equals(current)) items[i] = "✓ " + items[i];
+        }
         showTvMenuDialog("التبديل التلقائي بين النهاري والليلي", items, which -> {
             prefs.edit().putString(TvBackdrops.PREF_DAY_NIGHT_MODE, vals[which]).apply();
+            TvBackdrops.touch(prefs);
             bumpStamp();
-            Toast.makeText(this, "تم الحفظ: " + items[which], Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "تم الحفظ: " + items[which].replace("✓ ", ""), Toast.LENGTH_SHORT).show();
             build();
         });
     }
@@ -365,7 +379,7 @@ public class SettingsActivity extends Activity {
     }
 
     private void afterRestore() {
-        TvBackdrops.invalidateGlassCache();
+        TvBackdrops.touch(prefs); // the restored photo keeps its id: the home must still draw it anew
         bumpStamp();
         try {
             ReminderReceiver.schedule(this);
@@ -919,7 +933,12 @@ public class SettingsActivity extends Activity {
 
     /** TV-native dark glass gallery picker for TvBackdrops with live rendered previews and gold D-pad focus. */
     private void pickTvBackdrop() {
-        String currentId = prefs.getString(TvBackdrops.PREF_TV_BG, TvBackdrops.THEMES[0].id);
+        final long now = System.currentTimeMillis();
+        final int activeSlot = TvBackdrops.activeSlot(prefs, now);
+        final String currentId = TvBackdrops.resolveThemeId(prefs, now);
+        final boolean manual = activeSlot == TvBackdrops.SLOT_ALWAYS;
+        final String dayId = TvBackdrops.slotId(prefs, TvBackdrops.SLOT_DAY);
+        final String nightId = TvBackdrops.slotId(prefs, TvBackdrops.SLOT_NIGHT);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
@@ -931,23 +950,48 @@ public class SettingsActivity extends Activity {
         root.setBackground(panelBg);
 
         TextView hdr = label("الخلفيات", 19, 0xFFFFD27A, 700);
-        hdr.setPadding(dp(6), 0, dp(6), dp(14));
+        hdr.setPadding(dp(6), 0, dp(6), manual ? dp(14) : dp(4));
         root.addView(hdr, new LinearLayout.LayoutParams(-1, -2));
+        if (!manual) {
+            // Auto (or a fixed day/night) mode: say where a choice goes, so it never seems to do nothing.
+            TextView note = label("التبديل التلقائي يعمل: ☀ خلفية النهار · ☾ خلفية الليل. تختار بعد اللمس: للنهار أو لليل أو دائمًا",
+                    12, 0xFFB0BDD6, 400);
+            note.setPadding(dp(6), 0, dp(6), dp(12));
+            root.addView(note, new LinearLayout.LayoutParams(-1, -2));
+        }
+
+        // 4.8.1: more themes than fit on the car's short screen: the gallery scrolls (the focused card is kept in view).
+        ScrollView gridScroll = new ScrollView(this);
+        gridScroll.setVerticalScrollBarEnabled(false);
+        gridScroll.setClipChildren(false);
+        gridScroll.setClipToPadding(false);
+        LinearLayout grid = new LinearLayout(this);
+        grid.setOrientation(LinearLayout.VERTICAL);
+        grid.setClipChildren(false);
+        grid.setPadding(0, dp(4), 0, dp(4));
+        gridScroll.addView(grid, new FrameLayout.LayoutParams(-1, -2));
+        root.addView(gridScroll, new LinearLayout.LayoutParams(-1, -2));
+
+        final java.util.List<TvBackdrops.Theme> list = new java.util.ArrayList<>(java.util.Arrays.asList(TvBackdrops.THEMES));
+        final boolean hasPhoto = TvBackdrops.hasCustomPhoto(this);
+        if (hasPhoto) list.add(TvBackdrops.customTheme());
+        final int total = list.size() + 1; // the last card picks a photo from the box
 
         final AlertDialog dialog = new AlertDialog.Builder(this).setView(root).create();
         LinearLayout row = null;
         View initialFocus = null;
-        for (int i = 0; i < TvBackdrops.THEMES.length; i++) {
+        for (int i = 0; i < total; i++) {
             if (i % 3 == 0) {
                 row = new LinearLayout(this);
                 row.setOrientation(LinearLayout.HORIZONTAL);
                 row.setClipChildren(false);
                 LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(-1, -2);
                 rLp.bottomMargin = dp(12);
-                root.addView(row, rLp);
+                grid.addView(row, rLp);
             }
-            final TvBackdrops.Theme t = TvBackdrops.THEMES[i];
-            final boolean chosen = t.id.equals(currentId);
+            final boolean photoCard = i == list.size();
+            final TvBackdrops.Theme t = photoCard ? null : list.get(i);
+            final boolean chosen = t != null && t.id.equals(currentId);
             LinearLayout card = new LinearLayout(this);
             card.setOrientation(LinearLayout.VERTICAL);
             card.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -966,8 +1010,20 @@ public class SettingsActivity extends Activity {
             focusCard.setStroke(dp(3), 0xFFFFD27A);
             card.setBackground(idleCard);
 
-            View preview = new View(this);
-            preview.setBackground(TvBackdrops.createDrawable(this, t, true));
+            View preview;
+            if (photoCard) {
+                TextView plus = label("＋", 30, 0xFFFFD27A, 400);
+                plus.setGravity(Gravity.CENTER);
+                GradientDrawable dashed = new GradientDrawable();
+                dashed.setColor(0x10FFFFFF);
+                dashed.setCornerRadius(dp(10));
+                dashed.setStroke(dp(1), 0x66FFD27A, dp(6), dp(4));
+                plus.setBackground(dashed);
+                preview = plus;
+            } else {
+                preview = new View(this);
+                preview.setBackground(TvBackdrops.createDrawable(this, t, true));
+            }
             preview.setClipToOutline(true);
             preview.setOutlineProvider(new android.view.ViewOutlineProvider() {
                 @Override
@@ -977,7 +1033,13 @@ public class SettingsActivity extends Activity {
             });
             card.addView(preview, new LinearLayout.LayoutParams(-1, dp(88)));
 
-            final TextView name = label((chosen ? "✓ " : "") + t.arabicName, 13, chosen ? 0xFFFFD27A : 0xFFF5F7FF, 600);
+            String badge = "";
+            if (t != null && !manual) {
+                if (t.id.equals(dayId)) badge += "☀ ";
+                if (t.id.equals(nightId)) badge += "☾ ";
+            }
+            String title = photoCard ? (hasPhoto ? "صورة أخرى من الجهاز" : "صورة من الجهاز") : TvBackdrops.name(t);
+            final TextView name = label((chosen ? "✓ " : "") + badge + title, 13, chosen ? 0xFFFFD27A : 0xFFF5F7FF, 600);
             name.setGravity(Gravity.CENTER);
             name.setPadding(0, dp(8), 0, 0);
             card.addView(name, new LinearLayout.LayoutParams(-1, -2));
@@ -989,17 +1051,29 @@ public class SettingsActivity extends Activity {
                 name.setTextColor(focused ? 0xFFFFF0C2 : (chosen ? 0xFFFFD27A : 0xFFF5F7FF));
             });
             card.setOnClickListener(v -> {
-                prefs.edit().putString(TvBackdrops.PREF_TV_BG, t.id).apply();
-                bumpStamp();
                 dialog.dismiss();
-                Toast.makeText(this, "تم تغيير الخلفية إلى: " + t.arabicName, Toast.LENGTH_SHORT).show();
-                build();
+                if (photoCard) {
+                    startPhotoPick();
+                } else if (manual) {
+                    applyBackdrop(t, TvBackdrops.SLOT_ALWAYS);
+                } else {
+                    askBackdropSlot(t, activeSlot);
+                }
             });
             LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, -2, 1f);
             cLp.setMargins(dp(5), 0, dp(5), 0);
             row.addView(card, cLp);
             if (chosen || (initialFocus == null && i == 0)) {
                 initialFocus = card;
+            }
+        }
+        // Keep the last row's cards at a third of the width each.
+        if (row != null) {
+            for (int k = total % 3; k > 0 && k < 3; k++) {
+                View filler = new View(this);
+                LinearLayout.LayoutParams fLp = new LinearLayout.LayoutParams(0, 1, 1f);
+                fLp.setMargins(dp(5), 0, dp(5), 0);
+                row.addView(filler, fLp);
             }
         }
         dialog.show();
@@ -1011,6 +1085,91 @@ public class SettingsActivity extends Activity {
             final View f = initialFocus;
             root.post(f::requestFocus);
         }
+    }
+
+    /** In auto mode: the day slot, the night slot, or always (which turns the automatic switch off). */
+    private void askBackdropSlot(final TvBackdrops.Theme t, int activeSlot) {
+        final int[] slots = activeSlot == TvBackdrops.SLOT_NIGHT
+                ? new int[]{TvBackdrops.SLOT_NIGHT, TvBackdrops.SLOT_DAY, TvBackdrops.SLOT_ALWAYS}
+                : new int[]{TvBackdrops.SLOT_DAY, TvBackdrops.SLOT_NIGHT, TvBackdrops.SLOT_ALWAYS};
+        String[] items = new String[slots.length];
+        for (int i = 0; i < slots.length; i++) {
+            String s = slots[i] == TvBackdrops.SLOT_DAY ? "☀ للنهار (من الفجر إلى المغرب)"
+                    : slots[i] == TvBackdrops.SLOT_NIGHT ? "☾ لليل (من المغرب إلى الفجر)"
+                    : "دائمًا (يوقف التبديل التلقائي)";
+            items[i] = slots[i] == activeSlot ? s + " · الآن" : s;
+        }
+        showTvMenuDialog(TvBackdrops.name(t), items, which -> applyBackdrop(t, slots[which]));
+    }
+
+    private void applyBackdrop(TvBackdrops.Theme t, int slot) {
+        TvBackdrops.choose(prefs, t.id, slot);
+        bumpStamp();
+        int shown = TvBackdrops.activeSlot(prefs, System.currentTimeMillis());
+        String msg;
+        if (slot == TvBackdrops.SLOT_ALWAYS) {
+            msg = "تم تغيير الخلفية إلى: " + TvBackdrops.name(t) + " (دائمًا)";
+        } else if (slot == shown) {
+            msg = (slot == TvBackdrops.SLOT_DAY ? "خلفية النهار الآن: " : "خلفية الليل الآن: ") + TvBackdrops.name(t);
+        } else {
+            msg = (slot == TvBackdrops.SLOT_DAY ? "ستظهر نهارًا: " : "ستظهر ليلًا: ") + TvBackdrops.name(t);
+        }
+        Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+        build();
+    }
+
+    private static final int REQUEST_PHOTO = 43;
+
+    private void startPhotoPick() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
+        try {
+            startActivityForResult(intent, REQUEST_PHOTO);
+        } catch (Exception e) {
+            Toast.makeText(this, "لا يوجد في العلبة تطبيق لاختيار الصور", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    /** Copies the picked picture, no larger than the screen needs, into tv_custom_bg.jpg (off the screen's thread). */
+    private void importPhoto(final Uri uri) {
+        Toast.makeText(this, "جارٍ تجهيز الصورة…", Toast.LENGTH_SHORT).show();
+        inBackground(() -> {
+            android.graphics.BitmapFactory.Options bounds = new android.graphics.BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            try (InputStream in = getContentResolver().openInputStream(uri)) {
+                android.graphics.BitmapFactory.decodeStream(in, null, bounds);
+            }
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw new java.io.IOException("not an image");
+            android.graphics.BitmapFactory.Options opts = new android.graphics.BitmapFactory.Options();
+            opts.inSampleSize = 1;
+            while (bounds.outWidth / (opts.inSampleSize * 2) >= 1920 && bounds.outHeight / (opts.inSampleSize * 2) >= 1080) {
+                opts.inSampleSize *= 2;
+            }
+            android.graphics.Bitmap bmp;
+            try (InputStream in = getContentResolver().openInputStream(uri)) {
+                bmp = android.graphics.BitmapFactory.decodeStream(in, null, opts);
+            }
+            if (bmp == null) throw new java.io.IOException("decode failed");
+            java.io.File tmp = new java.io.File(getFilesDir(), TvBackdrops.CUSTOM_BG_FILE + ".tmp");
+            try (java.io.FileOutputStream out = new java.io.FileOutputStream(tmp)) {
+                bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 88, out);
+            } finally {
+                bmp.recycle();
+            }
+            java.io.File dest = new java.io.File(getFilesDir(), TvBackdrops.CUSTOM_BG_FILE);
+            if (!tmp.renameTo(dest)) throw new java.io.IOException("rename failed");
+        }, ok -> {
+            if (!ok) {
+                Toast.makeText(this, "تعذّر استعمال هذه الصورة", Toast.LENGTH_LONG).show();
+                return;
+            }
+            TvBackdrops.touch(prefs);
+            int slot = TvBackdrops.activeSlot(prefs, System.currentTimeMillis());
+            if (slot == TvBackdrops.SLOT_ALWAYS) {
+                applyBackdrop(TvBackdrops.customTheme(), TvBackdrops.SLOT_ALWAYS);
+            } else {
+                askBackdropSlot(TvBackdrops.customTheme(), slot);
+            }
+        });
     }
 
     /** The wallpapers as small pictures, three to a row, so you see them before choosing. */
@@ -1050,6 +1209,10 @@ public class SettingsActivity extends Activity {
             return;
         }
         final Uri uri = data.getData();
+        if (requestCode == REQUEST_PHOTO) {
+            importPhoto(uri);
+            return;
+        }
         if (requestCode == REQUEST_BACKUP) {
             final boolean[] tooLarge = {false};
             inBackground(() -> {

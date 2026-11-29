@@ -38,21 +38,79 @@ final class TvBackdrops {
     static final String PREF_DAY_BG = "tv_day_bg";
     static final String PREF_NIGHT_BG = "tv_night_bg";
 
+    /** Bumped whenever a backdrop is chosen (or the photo changes), so the home redraws even when the id stays the same. */
+    static final String PREF_BG_STAMP = "tv_bg_stamp";
+    static final String NIGHT_DEFAULT_ID = "royal_obsidian";
+
+    /** Where a chosen backdrop goes: the manual («دائمًا») choice, the day slot or the night slot. */
+    static final int SLOT_ALWAYS = 0;
+    static final int SLOT_DAY = 1;
+    static final int SLOT_NIGHT = 2;
+
+    /** manual | auto | day | night. Unset means auto, the same default everywhere (the settings used to show «يدوي»). */
+    static String mode(android.content.SharedPreferences prefs) {
+        String m = prefs.getString(PREF_DAY_NIGHT_MODE, "auto");
+        return ("manual".equals(m) || "day".equals(m) || "night".equals(m)) ? m : "auto";
+    }
+
+    /** Fajr .. Maghrib by today's prayer times; 06:00 .. 18:00 when they are not known yet. */
+    static boolean isDayNow(android.content.SharedPreferences prefs, long nowMs) {
+        long[] times = null;
+        try {
+            times = Prayers.timesFor(prefs, nowMs);
+        } catch (Exception ignored) {
+        }
+        if (times != null && times.length >= 5 && times[0] > 0 && times[4] > times[0]) {
+            return nowMs >= times[0] && nowMs < times[4];
+        }
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.setTimeInMillis(nowMs);
+        int h = c.get(java.util.Calendar.HOUR_OF_DAY);
+        return h >= 6 && h < 18;
+    }
+
+    /** The slot whose backdrop shows now. */
+    static int activeSlot(android.content.SharedPreferences prefs, long nowMs) {
+        String m = mode(prefs);
+        if ("manual".equals(m)) return SLOT_ALWAYS;
+        if ("day".equals(m)) return SLOT_DAY;
+        if ("night".equals(m)) return SLOT_NIGHT;
+        return isDayNow(prefs, nowMs) ? SLOT_DAY : SLOT_NIGHT;
+    }
+
+    static String slotId(android.content.SharedPreferences prefs, int slot) {
+        if (slot == SLOT_DAY) return prefs.getString(PREF_DAY_BG, EDITORIAL_ID);
+        if (slot == SLOT_NIGHT) return prefs.getString(PREF_NIGHT_BG, NIGHT_DEFAULT_ID);
+        return prefs.getString(PREF_TV_BG, THEMES[0].id);
+    }
+
+    /**
+     * 4.8.1: saves a chosen backdrop where it will be seen. Until now the pickers wrote only PREF_TV_BG, which
+     * resolveThemeId() reads in manual mode alone, and the car starts in auto mode: a choice did nothing.
+     * «دائمًا» also turns the automatic switch off (manual mode).
+     */
+    static void choose(android.content.SharedPreferences prefs, String id, int slot) {
+        android.content.SharedPreferences.Editor e = prefs.edit();
+        if (slot == SLOT_DAY) {
+            e.putString(PREF_DAY_BG, id);
+        } else if (slot == SLOT_NIGHT) {
+            e.putString(PREF_NIGHT_BG, id);
+        } else {
+            e.putString(PREF_TV_BG, id).putString(PREF_DAY_NIGHT_MODE, "manual");
+        }
+        e.putInt(PREF_BG_STAMP, prefs.getInt(PREF_BG_STAMP, 0) + 1).apply();
+        invalidateGlassCache();
+    }
+
+    /** Something about the backdrops changed (mode, photo): the home draws them again when it comes back. */
+    static void touch(android.content.SharedPreferences prefs) {
+        prefs.edit().putInt(PREF_BG_STAMP, prefs.getInt(PREF_BG_STAMP, 0) + 1).apply();
+        invalidateGlassCache();
+    }
+
     /** Resolves active theme ID honoring Auto Day/Night (Fajr -> Maghrib = Creamy Day, Maghrib -> Fajr = Anti-Glare Night). */
     static String resolveThemeId(android.content.SharedPreferences prefs, long nowMs) {
-        String mode = prefs.getString(PREF_DAY_NIGHT_MODE, "auto");
-        String dayId = prefs.getString(PREF_DAY_BG, EDITORIAL_ID);
-        String nightId = prefs.getString(PREF_NIGHT_BG, "royal_obsidian");
-        if ("day".equals(mode)) return dayId;
-        if ("night".equals(mode)) return nightId;
-        if ("auto".equals(mode)) {
-            long[] times = Prayers.timesFor(prefs, nowMs);
-            if (times != null && times.length >= 5) {
-                boolean isDay = nowMs >= times[0] && nowMs < times[4]; // Fajr .. Maghrib
-                return isDay ? dayId : nightId;
-            }
-        }
-        return prefs.getString(PREF_TV_BG, THEMES[0].id);
+        return slotId(prefs, activeSlot(prefs, nowMs));
     }
 
     static final int STYLE_OCEAN_SUNSET = 0;
@@ -275,6 +333,21 @@ final class TvBackdrops {
         return THEMES[0];
     }
 
+    /** The photo wallpaper (tv_custom_bg.jpg, from the picker or a restored backup), when there is one. */
+    static boolean hasCustomPhoto(Context context) {
+        java.io.File f = new java.io.File(context.getFilesDir(), CUSTOM_BG_FILE);
+        return f.exists() && f.length() > 100;
+    }
+
+    static Theme customTheme() {
+        return CUSTOM_THEME;
+    }
+
+    /** The theme's name as shown in the pickers. */
+    static String name(Theme t) {
+        return t == null ? "" : t.arabicName;
+    }
+
     static Drawable createDrawable(final Theme t) {
         return new ScenicDrawable(t);
     }
@@ -322,6 +395,11 @@ final class TvBackdrops {
     static Bitmap getPreBakedGlassBitmap(Context context, Theme t) {
         if (context == null || t == null) return null;
         String key = t.id;
+        if (CUSTOM_BG_ID.equals(t.id)) {
+            // The photo can change while its id stays the same: the cache follows the file too.
+            java.io.File f = new java.io.File(context.getFilesDir(), CUSTOM_BG_FILE);
+            key = key + ":" + f.lastModified() + ":" + f.length();
+        }
         if (key.equals(cachedGlassKey) && cachedGlassBmp != null && !cachedGlassBmp.isRecycled()) {
             return cachedGlassBmp;
         }

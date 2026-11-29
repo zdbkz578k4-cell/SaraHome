@@ -215,6 +215,8 @@ final class TvHome {
         }
     };
     static final long NEWS_TURN_MS = 30000L;
+    /** TvBackdrops.PREF_BG_STAMP when the backdrop was last drawn. */
+    private int lastBgStamp;
     TvHome(HomeActivity home) {
         this.home = home;
         this.quran = new QuranTvPlayer(home, home.prefs);
@@ -222,6 +224,7 @@ final class TvHome {
         this.drive = new DriveScreen(this);
         this.rear = new RearScreen(this);
         this.theme = TvBackdrops.byId(TvBackdrops.resolveThemeId(home.prefs, System.currentTimeMillis()));
+        this.lastBgStamp = home.prefs.getInt(TvBackdrops.PREF_BG_STAMP, 0);
         if (!home.prefs.getBoolean("car_tv_cleanup_v4513", false)) {
             // 4.5.13-car removed the TV-only features (HDMI cards, remote button mapper, screensaver): forget their settings.
             home.prefs.edit()
@@ -893,23 +896,55 @@ final class TvHome {
     // ---------------------------------------------------------------- Adaptive Backdrop & Contrast Engine
 
     private void openBackdropPicker() {
+        final long now = System.currentTimeMillis();
+        final int activeSlot = TvBackdrops.activeSlot(home.prefs, now);
         String[] names = new String[TvBackdrops.THEMES.length];
         int checked = 0;
         for (int i = 0; i < TvBackdrops.THEMES.length; i++) {
             TvBackdrops.Theme t = TvBackdrops.THEMES[i];
-            names[i] = t.arabicName + (t.light ? " (مشرق نهاري)" : " (مشرق متوازن)");
+            names[i] = TvBackdrops.name(t) + (t.light ? " (مشرق نهاري)" : " (مشرق متوازن)");
             if (t.id.equals(theme.id)) checked = i;
         }
         showTvListDialog("اختر خلفية الشاشة (تكيّف تلقائي للنصوص)", names, checked,
                 home.getString(R.string.cancel), null, which -> {
-                    theme = TvBackdrops.THEMES[which];
-                    home.prefs.edit().putString(TvBackdrops.PREF_TV_BG, theme.id).apply();
-                    applyBackdropTheme();
-                    refreshInfo();
-                    refreshMatches();
-                    appsChanged();
-                    Toast.makeText(home, "تم التبديل إلى: " + theme.arabicName, Toast.LENGTH_SHORT).show();
+                    final TvBackdrops.Theme picked = TvBackdrops.THEMES[which];
+                    if (activeSlot == TvBackdrops.SLOT_ALWAYS) {
+                        applyPickedBackdrop(picked, TvBackdrops.SLOT_ALWAYS);
+                        return;
+                    }
+                    // 4.8.1: in auto mode a choice goes to the day or the night slot (or «دائمًا»): it always shows.
+                    final int[] slots = activeSlot == TvBackdrops.SLOT_NIGHT
+                            ? new int[]{TvBackdrops.SLOT_NIGHT, TvBackdrops.SLOT_DAY, TvBackdrops.SLOT_ALWAYS}
+                            : new int[]{TvBackdrops.SLOT_DAY, TvBackdrops.SLOT_NIGHT, TvBackdrops.SLOT_ALWAYS};
+                    String[] items = new String[slots.length];
+                    for (int i = 0; i < slots.length; i++) {
+                        String label = slots[i] == TvBackdrops.SLOT_DAY ? "☀ للنهار (من الفجر إلى المغرب)"
+                                : slots[i] == TvBackdrops.SLOT_NIGHT ? "☾ لليل (من المغرب إلى الفجر)"
+                                : "دائمًا (يوقف التبديل التلقائي)";
+                        items[i] = slots[i] == activeSlot ? label + " · الآن" : label;
+                    }
+                    handler.post(() -> showTvListDialog(TvBackdrops.name(picked), items, 0,
+                            home.getString(R.string.cancel), null, w -> applyPickedBackdrop(picked, slots[w])));
                 });
+    }
+
+    private void applyPickedBackdrop(TvBackdrops.Theme picked, int slot) {
+        TvBackdrops.choose(home.prefs, picked.id, slot);
+        lastBgStamp = home.prefs.getInt(TvBackdrops.PREF_BG_STAMP, 0);
+        theme = TvBackdrops.byId(TvBackdrops.resolveThemeId(home.prefs, System.currentTimeMillis()));
+        applyBackdropTheme();
+        refreshInfo();
+        refreshMatches();
+        appsChanged();
+        String msg;
+        if (slot == TvBackdrops.SLOT_ALWAYS) {
+            msg = "تم التبديل إلى: " + TvBackdrops.name(picked);
+        } else if (picked.id.equals(theme.id)) {
+            msg = (slot == TvBackdrops.SLOT_DAY ? "خلفية النهار الآن: " : "خلفية الليل الآن: ") + TvBackdrops.name(picked);
+        } else {
+            msg = (slot == TvBackdrops.SLOT_DAY ? "ستظهر نهارًا: " : "ستظهر ليلًا: ") + TvBackdrops.name(picked);
+        }
+        Toast.makeText(home, msg, Toast.LENGTH_SHORT).show();
     }
 
     private void applyBackdropTheme() {
@@ -1883,7 +1918,11 @@ final class TvHome {
 
     void resume() {
         String savedBg = TvBackdrops.resolveThemeId(home.prefs, System.currentTimeMillis());
-        if (!savedBg.equals(theme.id)) {
+        int bgStamp = home.prefs.getInt(TvBackdrops.PREF_BG_STAMP, 0);
+        if (!savedBg.equals(theme.id) || bgStamp != lastBgStamp) {
+            // A new id, or the same id drawn anew (a new photo, a restored backup): redraw now, glass included.
+            lastBgStamp = bgStamp;
+            TvBackdrops.invalidateGlassCache();
             theme = TvBackdrops.byId(savedBg);
             applyBackdropTheme();
             appsChanged();
@@ -3243,7 +3282,8 @@ final class TvHome {
     }
 
     private void toggleDayNightQuick() {
-        boolean toNight = theme.light;
+        int slot = TvBackdrops.activeSlot(home.prefs, System.currentTimeMillis());
+        boolean toNight = slot == TvBackdrops.SLOT_DAY || (slot == TvBackdrops.SLOT_ALWAYS && theme.light);
         home.prefs.edit().putString(TvBackdrops.PREF_DAY_NIGHT_MODE, toNight ? "night" : "day").apply();
         theme = TvBackdrops.byId(TvBackdrops.resolveThemeId(home.prefs, System.currentTimeMillis()));
         applyBackdropTheme();
