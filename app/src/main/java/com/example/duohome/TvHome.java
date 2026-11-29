@@ -1002,12 +1002,16 @@ final class TvHome {
 
     TextView dtext(String value, float sizeDp, int color, int weight) {
         TextView view = home.label(value, 14, color, weight);
+        // 4.8.1-tv: nothing smaller than 12 design units, read from a sofa (owner's photo: «قبل ١١ دقيقة» was too small).
+        if (Edition.IS_TV) sizeDp = Math.max(sizeDp, 12f);
         view.setTextSize(TypedValue.COMPLEX_UNIT_PX, Fonts.size(sizeDp) * dialogScale * home.getResources().getDisplayMetrics().scaledDensity);
         return view;
     }
 
     TextView text(String value, float sizeDp, int color, int weight) {
         TextView view = home.label(value, 14, color, weight);
+        // 4.8.1-tv: nothing smaller than 12 design units, read from a sofa (owner's photo: «قبل ١١ دقيقة» was too small).
+        if (Edition.IS_TV) sizeDp = Math.max(sizeDp, 12f);
         view.setTextSize(TypedValue.COMPLEX_UNIT_PX, Fonts.size(sizeDp) * scale * home.getResources().getDisplayMetrics().scaledDensity);
         return view;
     }
@@ -2668,7 +2672,58 @@ final class TvHome {
         luxuryNewsBox.addView(ctl, new LinearLayout.LayoutParams(-1, -2));
         swipeNews(luxuryNewsBox);
         luxuryPrayerNewsCard.addView(luxuryNewsBox, new LinearLayout.LayoutParams(-1, 0, 1f));
+        if (Edition.IS_TV) splitPrayerAndNews();
         wireCardControlsForRemote();
+    }
+
+    LinearLayout luxuryPrayerPanel;
+    LinearLayout luxuryNewsPanel;
+
+    /**
+     * 4.8.1-tv: the prayers and the news as two cards, one over the other, instead of one card with a line between
+     * (owner's photo: the news squeezed into the prayer card). The outer view stays the focusable unit, so the remote
+     * and the router behave as before; it only stops drawing a card of its own ({@link #styleSplitPanels()}).
+     */
+    private void splitPrayerAndNews() {
+        luxuryPrayerTitle.setText("مواقيت الصلاة");
+        luxuryVDiv.setVisibility(View.GONE);
+        luxuryPrayerPanel = new LinearLayout(home);
+        luxuryPrayerPanel.setOrientation(LinearLayout.VERTICAL);
+        luxuryPrayerPanel.setPadding(px(14), px(12), px(14), px(12));
+        luxuryNewsPanel = new LinearLayout(home);
+        luxuryNewsPanel.setOrientation(LinearLayout.VERTICAL);
+        luxuryNewsPanel.setPadding(px(14), px(10), px(14), px(10));
+        java.util.ArrayList<View> kids = new java.util.ArrayList<>();
+        for (int i = 0; i < luxuryPrayerNewsCard.getChildCount(); i++) kids.add(luxuryPrayerNewsCard.getChildAt(i));
+        luxuryPrayerNewsCard.removeAllViews();
+        for (View k : kids) {
+            ViewGroup.LayoutParams lp = k.getLayoutParams();
+            if (k == luxuryNewsBox) {
+                TextView newsTitle = text("آخر الأخبار", 15f, theme.textPrimary, 700);
+                newsTitle.setGravity(Gravity.CENTER);
+                luxuryNewsPanel.addView(newsTitle, new LinearLayout.LayoutParams(-1, -2));
+                luxuryNewsPanel.addView(k, new LinearLayout.LayoutParams(-1, 0, 1f));
+            } else if (k != luxuryVDiv) {
+                luxuryPrayerPanel.addView(k, lp);
+            }
+        }
+        luxuryPrayerNewsCard.setPadding(0, 0, 0, 0);
+        luxuryPrayerNewsCard.addView(luxuryPrayerPanel, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-1, 0, 1f);
+        nl.topMargin = px(12);
+        luxuryPrayerNewsCard.addView(luxuryNewsPanel, nl);
+    }
+
+    /** 4.8.1-tv: moves the outer card's glass onto the two panels (called after every theme styling). */
+    private void styleSplitPanels() {
+        if (luxuryPrayerPanel == null || luxuryPrayerNewsCard == null) return;
+        Drawable bg = luxuryPrayerNewsCard.getBackground();
+        if (bg == null) return;
+        luxuryPrayerNewsCard.setBackground(null);
+        luxuryPrayerNewsCard.setElevation(0f);
+        Drawable.ConstantState cs = bg.getConstantState();
+        luxuryPrayerPanel.setBackground(bg);
+        luxuryNewsPanel.setBackground(cs != null ? cs.newDrawable().mutate() : null);
     }
 
     /**
@@ -2752,6 +2807,11 @@ final class TvHome {
     }
 
     private void styleLuxuryCards() {
+        styleLuxuryCardsOnly();
+        styleSplitPanels(); // 4.8.1-tv
+    }
+
+    private void styleLuxuryCardsOnly() {
         if (luxuryQuranCard == null) return;
         if (ed()) {
             styleEditorialCards();
