@@ -26,6 +26,19 @@ final class TvButtons {
 
     /** sideways: the icon beside the label (a low button) instead of above it (a tall one). */
     View dialogButton(int glyph, String label, boolean gold, boolean sideways, View.OnClickListener click) {
+        View b = face(glyph, label, gold, sideways, click);
+        TvFocus.decorate(b, tv.dpx(18));
+        return b;
+    }
+
+    /** 4.8.3-tv: the 4.7 button exactly: Android's own focus highlight on the glass, no TV ring, no growth. */
+    View plainDialogButton(String label, View.OnClickListener click) {
+        View b = face(-1, label, false, false, click);
+        b.setFocusable(true);
+        return b;
+    }
+
+    private View face(int glyph, String label, boolean gold, boolean sideways, View.OnClickListener click) {
         LinearLayout b = new LinearLayout(tv.home);
         b.setOrientation(sideways ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
         b.setGravity(Gravity.CENTER);
@@ -46,7 +59,6 @@ final class TvButtons {
         t.setGravity(Gravity.CENTER);
         t.setSingleLine(true);
         b.addView(t, new LinearLayout.LayoutParams(-2, -2));
-        TvFocus.decorate(b, tv.dpx(18));
         return b;
     }
 }

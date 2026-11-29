@@ -23,6 +23,7 @@ import java.util.List;
  * the logo, big buttons, the favourite), on the left the stations of the chosen group, three to a row, each with its
  * logo. A touch plays; the star adds or removes a favourite; a long touch on a favourite moves it one place earlier.
  */
+// 4.8.3-tv: this page is the 4.7.0 one again, as the owner asked (only the close button comes from TvButtons).
 final class RadioPage {
     private final TvHome tv;
     private final HomeActivity home;
@@ -95,7 +96,6 @@ final class RadioPage {
                 tab = t;
                 fill();
             });
-            TvFocus.decorate(tabView, px(10));
             tabs.addView(tabView, new LinearLayout.LayoutParams(-2, -2));
             tabViews.add(tabView);
         }
@@ -116,11 +116,11 @@ final class RadioPage {
 
         LinearLayout foot = new LinearLayout(home);
         foot.setGravity(Gravity.CENTER_VERTICAL);
-        TextView hint = tv.dtext("«موافق» تُشغّل الإذاعة · زر القائمة يضيفها إلى المفضلة · في المفضلة: اضغط مطولاً لتقديمها", 11f, 0xFF8F98AA, 500);
+        TextView hint = tv.dtext("لمسة تُشغّل الإذاعة · النجمة تضيفها إلى المفضلة · ضغطة طويلة على المفضلة تقدّمها", 11f, 0xFF8F98AA, 500);
         hint.setSingleLine(true);
         hint.setEllipsize(TextUtils.TruncateAt.END);
         foot.addView(hint, new LinearLayout.LayoutParams(0, -2, 1f));
-        View close = tv.buttons.dialogButton(-1, "إغلاق", false, v -> dialog.dismiss());
+        View close = tv.buttons.plainDialogButton("إغلاق", v -> dialog.dismiss()); // 4.8.3-tv: the 4.7 button, no TV ring
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(px(150), px(46));
         cl.setMarginStart(px(12));
         foot.addView(close, cl);
@@ -130,10 +130,6 @@ final class RadioPage {
 
         fill();
         refresh();
-        if (!gridTiles.isEmpty()) {
-            final View first = gridTiles.get(0);
-            root.post(first::requestFocus);
-        }
         dialog = new AlertDialog.Builder(home).setView(root).create();
         dialog.setOnDismissListener(d -> {
             if (tv.radioPage == this) tv.radioPage = null;
@@ -208,7 +204,6 @@ final class RadioPage {
             tv.favouriteChanged();
             fill();
         });
-        TvFocus.decorate(nowFav, px(16));
         LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(-1, px(42));
         fl.topMargin = px(10);
         p.addView(nowFav, fl);
@@ -225,7 +220,6 @@ final class RadioPage {
             CarUi.squash(v);
             click.onClick(v);
         });
-        TvFocus.decorate(b, size / 2f, TvFocus.SCALE_MAX);
         return b;
     }
 
@@ -283,20 +277,6 @@ final class RadioPage {
     }
 
     private void fill() {
-        // TV: rebuilding the grid drops the focus; it goes back to the same place (or the first station).
-        View had = grid == null ? null : grid.findFocus();
-        int focusedAt = had == null ? -1 : gridTiles.indexOf(had);
-        gridTiles.clear();
-        fillGrid();
-        if (had != null && !gridTiles.isEmpty()) {
-            gridTiles.get(Math.max(0, Math.min(gridTiles.size() - 1, focusedAt))).requestFocus();
-        }
-    }
-
-    /** The station tiles of the grid in order, for the remote's focus. */
-    private final List<View> gridTiles = new java.util.ArrayList<>();
-
-    private void fillGrid() {
         for (int i = 0; i < tabViews.size(); i++) {
             TextView t = tabViews.get(i);
             boolean on = i == tab;
@@ -306,7 +286,7 @@ final class RadioPage {
         grid.removeAllViews();
         List<Entry> list = entries();
         if (list.isEmpty()) {
-            TextView empty = tv.dtext("لا إذاعات في المفضلة بعد: اضغط زر القائمة (أو النجمة) على أي إذاعة لتضيفها.", 13f, 0xFFC3CAD6, 600);
+            TextView empty = tv.dtext("لا إذاعات في المفضلة بعد: المس النجمة في أي إذاعة لتضيفها.", 13f, 0xFFC3CAD6, 600);
             empty.setGravity(Gravity.CENTER);
             empty.setPadding(px(10), px(40), px(10), px(40));
             grid.addView(empty, new LinearLayout.LayoutParams(-1, -2));
@@ -323,9 +303,7 @@ final class RadioPage {
             }
             LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, -1, 1f);
             if (i % 3 != 0) tl.setMarginStart(px(8));
-            View tileView = tile(list.get(i));
-            gridTiles.add(tileView);
-            row.addView(tileView, tl);
+            row.addView(tile(list.get(i)), tl);
         }
         for (int i = list.size() % 3; i != 0 && i < 3; i++) {
             LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, -1, 1f);
@@ -385,7 +363,7 @@ final class RadioPage {
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-1, -2);
         nl.topMargin = px(4);
         col.addView(n, nl);
-        TextView note = tv.dtext(fmEntry ? e.station.note : ArabicText.LIVE_24H, 10.5f, 0xFFAAB2C2, 500);
+        TextView note = tv.dtext(fmEntry ? e.station.note : "إذاعة مباشرة 24 ساعة", 10.5f, 0xFFAAB2C2, 500);
         note.setGravity(Gravity.CENTER);
         note.setSingleLine(true);
         col.addView(note, new LinearLayout.LayoutParams(-1, -2));
@@ -423,13 +401,6 @@ final class RadioPage {
             } else {
                 quran.selectRadio(e.quranRadio, true);
             }
-        });
-        TvFocus.decorate(box, px(16));
-        // The remote's star: MENU adds the focused station to the favourites (or takes it out).
-        box.setOnKeyListener((v, code, ev) -> {
-            if (code != android.view.KeyEvent.KEYCODE_MENU) return false;
-            if (ev.getAction() == android.view.KeyEvent.ACTION_UP) star.performClick();
-            return true;
         });
         if (fmEntry && tab == RadioStations.TAB_FAV) {
             box.setOnLongClickListener(v -> {
