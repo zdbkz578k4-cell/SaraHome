@@ -55,6 +55,29 @@ final class TvBackdrops {
         return prefs.getString(PREF_TV_BG, THEMES[0].id);
     }
 
+    /**
+     * 4.9.2: the pref the theme shown now comes from — the day's or the night's (by the mode and, in auto, by
+     * Fajr..Maghrib). Writing a background anywhere else (as the gallery did with PREF_TV_BG) is never shown.
+     */
+    static String activeSlot(android.content.SharedPreferences prefs, long nowMs) {
+        String mode = prefs.getString(PREF_DAY_NIGHT_MODE, "auto");
+        if ("day".equals(mode)) return PREF_DAY_BG;
+        if ("night".equals(mode)) return PREF_NIGHT_BG;
+        if ("auto".equals(mode)) {
+            long[] times = Prayers.timesFor(prefs, nowMs);
+            if (times != null && times.length >= 5) {
+                return nowMs >= times[0] && nowMs < times[4] ? PREF_DAY_BG : PREF_NIGHT_BG;
+            }
+        }
+        return PREF_TV_BG;
+    }
+
+    /** 4.9.2: a background chosen for a slot (day, night, or the one shown now). */
+    static void choose(android.content.SharedPreferences prefs, String slot, String id) {
+        prefs.edit().putString(slot, id).putString(PREF_TV_BG, id).apply();
+        invalidateGlassCache();
+    }
+
     static final int STYLE_OCEAN_SUNSET = 0;
     static final int STYLE_ALULA_CANYON = 1;
     static final int STYLE_EMERALD_AURORA = 2;
@@ -229,6 +252,35 @@ final class TvBackdrops {
         );
     }
 
+    /** 4.9.2: a dark theme in the identity family (glass and text as «هوية سارة»), drawn or on a pattern picture. */
+    private static Theme identity(String id, String arabicName, String assetPath, int[] sky, int glowPrimary,
+                                  int glowSecondary, int gold, int glass, int activePrayer) {
+        return new Theme(
+                id, arabicName, assetPath, STYLE_SARA_IDENTITY, false,
+                sky, glowPrimary, glowSecondary, 0x00000000,
+                0xAA160F30, 0xEE0D0A20,
+                0xFFFFFFFF, 0xDCE7E2F6, gold,
+                (glass & 0x00FFFFFF) | 0x66000000, (glass & 0x00FFFFFF) | 0x82000000, 0x33FFFFFF, 0x5A120E2A,
+                0x24FFFFFF, 0x36FFFFFF, 0x1AFFFFFF,
+                (activePrayer & 0x00FFFFFF) | 0x4C000000, (gold & 0x00FFFFFF) | 0xE6000000,
+                (glass & 0x00FFFFFF) | 0x6E000000, 0x30FFFFFF, 0xFFFF5263
+        );
+    }
+
+    /** 4.9.2: the light member of the family — lavender day, purple accent, soft coral and cobalt glows. */
+    private static Theme lavender(String id, String arabicName, String assetPath) {
+        return new Theme(
+                id, arabicName, assetPath, assetPath == null ? STYLE_SARA_IDENTITY : STYLE_PEARL_DAYLIGHT, true,
+                new int[]{0xFFFCFAFE, 0xFFF4EEFB, 0xFFECE3F7, 0xFFE3D7F2},
+                0x55FF9C8C, 0x404C6FFF, 0x50FFFFFF, 0x45B0854F, 0x668C6030,
+                0xFF1B1430, 0xFF2E2742, 0xFF7A3FA8,
+                0xCCFFFDFF, 0xE6FBF8FF, 0xCCCDBDE6, 0xB8FFFDFF,
+                0xB8FFFFFF, 0xCCC6B3E6, 0x99F7F2FF,
+                0x4F8E5BD9, 0xCC7A3FA8,
+                0xD8FFFDFF, 0xCCCDBDE6, 0xFFD92638
+        );
+    }
+
     static final Theme[] THEMES = {
             // 4.7.0-car: Warm editorial (the new default day theme)
             new Theme(
@@ -275,7 +327,29 @@ final class TvBackdrops {
                     0x24FFFFFF, 0x36FFFFFF, 0x1AFFFFFF,
                     0x4CFF7A6B, 0xE6FF9C8C,
                     0x6E1B1439, 0x30FFFFFF, 0xFFFF5263
-            )
+            ),
+            // 4.9.2: more of the identity — drawn glows, and three pattern pictures (an 8-point star lattice, a
+            // mashrabiya, a light dawn), each quiet where the cards sit.
+            identity("sara_pattern", "نقش سارة البنفسجي", "tv_bg/sara_pattern.jpg",
+                    new int[]{0xFF120F2B, 0xFF1B1238, 0xFF2A1745, 0xFF3A1A4F}, 0x5CFF7A6B, 0x4D4C6FFF,
+                    0xFFFF9C8C, 0xFF1F1742, 0xFFFF7A6B),
+            identity("cobalt_night", "ليل الكوبالت", null,
+                    new int[]{0xFF0A1230, 0xFF101C47, 0xFF18295F, 0xFF0B1638}, 0x664C6FFF, 0x40FF7A6B,
+                    0xFFFFC27A, 0xFF13204A, 0xFF4C6FFF),
+            identity("mashrabiya_cobalt", "مشربية الكوبالت", "tv_bg/mashrabiya_cobalt.jpg",
+                    new int[]{0xFF0A1230, 0xFF101C47, 0xFF18295F, 0xFF0B1638}, 0x664C6FFF, 0x33FF7A6B,
+                    0xFFFFD27A, 0xFF13204A, 0xFFFFD27A),
+            identity("coral_dusk", "شفق المرجان", null,
+                    new int[]{0xFF1E0F24, 0xFF33122C, 0xFF4E1A34, 0xFF2A0F25}, 0x70FF7A6B, 0x384C6FFF,
+                    0xFFFFB199, 0xFF2E1430, 0xFFFF7A6B),
+            identity("garnet_royal", "العقيق الملكي", null,
+                    new int[]{0xFF170A12, 0xFF2C0E1F, 0xFF43122B, 0xFF1C0A16}, 0x60FF5C7A, 0x344C6FFF,
+                    0xFFFFB3A6, 0xFF2A0F1F, 0xFFFF5C7A),
+            identity("emerald_night", "زمرد الليل", null,
+                    new int[]{0xFF06171A, 0xFF0B2A2C, 0xFF114038, 0xFF07191B}, 0x5534D3B0, 0x40FFD27A,
+                    0xFFFFD27A, 0xFF0D2A2A, 0xFF34D3B0),
+            lavender("lavender_dawn", "فجر اللافندر", null),
+            lavender("pattern_dawn", "نقش الفجر", "tv_bg/pattern_dawn.jpg")
     };
 
     private static final Theme CUSTOM_THEME = saudiPhoto(CUSTOM_BG_ID, "خلفية مخصصة", null, 0xFFFFDC85);

@@ -147,15 +147,15 @@ public class SettingsActivity extends Activity {
 
         // 1. المظهر والتصاميم (الترتيب أ/ب + خلفيات كريمية وسعودية + 5 مشغلات + 5 بطاقات مباريات)
         LinearLayout look = group("المظهر والتصاميم");
-        String tvBgName = TvBackdrops.byId(prefs.getString(TvBackdrops.PREF_TV_BG, TvBackdrops.THEMES[0].id)).arabicName;
-        row(look, "الخلفيات", tvBgName, null, v -> pickTvBackdrop());
+        // 4.9.2: a background for the day and one for the night (the single «الخلفيات» row wrote a pref nothing read).
+        row(look, "خلفية النهار", TvBackdrops.byId(prefs.getString(TvBackdrops.PREF_DAY_BG, TvBackdrops.EDITORIAL_ID)).arabicName,
+                null, v -> pickTvBackdrop(TvBackdrops.PREF_DAY_BG));
+        row(look, "خلفية الليل", TvBackdrops.byId(prefs.getString(TvBackdrops.PREF_NIGHT_BG, TvBackdrops.IDENTITY_ID)).arabicName,
+                null, v -> pickTvBackdrop(TvBackdrops.PREF_NIGHT_BG));
         int cols = Math.max(4, Math.min(6, prefs.getInt(TvBackdrops.PREF_TV_COLUMNS, 5)));
         String packName = "";
         for (String[] pk : IconPacks.choices(this)) if (pk[0].equals(IconPacks.current(this))) packName = pk[1];
         row(look, "حزمة الأيقونات", packName.isEmpty() ? "أيقونات التطبيقات الأصلية" : packName, null, v -> pickIconPack());
-        // 4.9.0: the night's theme — Sara's purple identity or 4.7's royal waves.
-        row(look, "ثيم الليل", TvBackdrops.byId(prefs.getString(TvBackdrops.PREF_NIGHT_BG, TvBackdrops.IDENTITY_ID)).arabicName,
-                null, v -> pickNightTheme());
         // 4.8.1-tv: the columns count is for «التطبيقات» (the dock row is gone).
         row(look, "عدد أعمدة «التطبيقات»", cols + " أعمدة في الصف (4 / 5 / 6)", null, v -> pickTvColumns());
         String dnMode = prefs.getString(TvBackdrops.PREF_DAY_NIGHT_MODE, "manual");
@@ -416,23 +416,6 @@ public class SettingsActivity extends Activity {
             prefs.edit().putString("hidden", TextUtils.join("|", remaining)).apply();
             bumpStamp();
             Toast.makeText(this, "تم تحديث التطبيقات المخفية", Toast.LENGTH_SHORT).show();
-            build();
-        });
-    }
-
-    /** 4.9.0: «ثيم الليل» — the two dark themes the owner wants to choose between. */
-    private void pickNightTheme() {
-        final String[] ids = {TvBackdrops.IDENTITY_ID, "royal_obsidian"};
-        String current = prefs.getString(TvBackdrops.PREF_NIGHT_BG, TvBackdrops.IDENTITY_ID);
-        String[] names = new String[ids.length];
-        for (int i = 0; i < ids.length; i++) {
-            names[i] = (ids[i].equals(current) ? "✓ " : "") + TvBackdrops.byId(ids[i]).arabicName
-                    + (i == 1 ? " (ليل 4.7)" : "");
-        }
-        showTvMenuDialog("ثيم الليل", names, which -> {
-            prefs.edit().putString(TvBackdrops.PREF_NIGHT_BG, ids[which]).apply();
-            bumpStamp();
-            Toast.makeText(this, "ثيم الليل: " + TvBackdrops.byId(ids[which]).arabicName, Toast.LENGTH_SHORT).show();
             build();
         });
     }
@@ -945,8 +928,9 @@ public class SettingsActivity extends Activity {
     }
 
     /** TV-native dark glass gallery picker for TvBackdrops with live rendered previews and gold D-pad focus. */
-    private void pickTvBackdrop() {
-        String currentId = prefs.getString(TvBackdrops.PREF_TV_BG, TvBackdrops.THEMES[0].id);
+    private void pickTvBackdrop(final String slot) {
+        final boolean night = TvBackdrops.PREF_NIGHT_BG.equals(slot);
+        String currentId = prefs.getString(slot, night ? TvBackdrops.IDENTITY_ID : TvBackdrops.EDITORIAL_ID);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
@@ -957,10 +941,18 @@ public class SettingsActivity extends Activity {
         panelBg.setStroke(dp(2), 0x55FFD27A);
         root.setBackground(panelBg);
 
-        TextView hdr = label("الخلفيات", 19, 0xFFFFD27A, 700);
+        TextView hdr = label(night ? "خلفية الليل (من المغرب حتى الفجر)" : "خلفية النهار (من الفجر حتى المغرب)", 19, 0xFFFFD27A, 700);
         hdr.setPadding(dp(6), 0, dp(6), dp(14));
         root.addView(hdr, new LinearLayout.LayoutParams(-1, -2));
 
+        // 4.9.2: the gallery scrolls (more themes than fit on a screen); the header stays above it.
+        final LinearLayout grid = new LinearLayout(this);
+        grid.setOrientation(LinearLayout.VERTICAL);
+        android.widget.ScrollView gridScroll = new android.widget.ScrollView(this);
+        gridScroll.setClipToPadding(false);
+        gridScroll.setPadding(0, dp(4), 0, dp(4));
+        gridScroll.addView(grid, new android.widget.FrameLayout.LayoutParams(-1, -2));
+        root.addView(gridScroll, new LinearLayout.LayoutParams(-1, Math.round(getResources().getDisplayMetrics().heightPixels * 0.62f)));
         final AlertDialog dialog = new AlertDialog.Builder(this).setView(root).create();
         LinearLayout row = null;
         View initialFocus = null;
@@ -971,7 +963,7 @@ public class SettingsActivity extends Activity {
                 row.setClipChildren(false);
                 LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(-1, -2);
                 rLp.bottomMargin = dp(12);
-                root.addView(row, rLp);
+                grid.addView(row, rLp);
             }
             final TvBackdrops.Theme t = TvBackdrops.THEMES[i];
             final boolean chosen = t.id.equals(currentId);
@@ -1016,10 +1008,10 @@ public class SettingsActivity extends Activity {
                 name.setTextColor(focused ? 0xFFFFF0C2 : (chosen ? 0xFFFFD27A : 0xFFF5F7FF));
             });
             card.setOnClickListener(v -> {
-                prefs.edit().putString(TvBackdrops.PREF_TV_BG, t.id).apply();
+                TvBackdrops.choose(prefs, slot, t.id);
                 bumpStamp();
                 dialog.dismiss();
-                Toast.makeText(this, "تم تغيير الخلفية إلى: " + t.arabicName, Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, (night ? "خلفية الليل: " : "خلفية النهار: ") + t.arabicName, Toast.LENGTH_SHORT).show();
                 build();
             });
             LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, -2, 1f);
