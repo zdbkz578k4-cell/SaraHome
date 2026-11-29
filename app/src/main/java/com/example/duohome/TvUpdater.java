@@ -64,6 +64,11 @@ final class TvUpdater {
     private static final String PREF_READY_PATH = "ota_ready_path";
     private static final String PREF_READY_SHA = "ota_ready_sha";
     private static final String PREF_SNOOZE = "ota_snooze_until";
+    /** 4.9.0: the newest published "-tv" tag seen (for the home's update star), and when it was last looked up. */
+    private static final String PREF_SEEN_TAG = "ota_seen_tag";
+    private static final String PREF_SEEN_AT = "ota_seen_at";
+    private static final long PEEK_EVERY_MS = 3L * 3600_000L;
+    private static volatile boolean peeking;
     static final int JOB_ID = 6101;
     private static final String CHANNEL = "sara_ota";
     private static final int NOTIFY_ID = 611;
@@ -165,6 +170,51 @@ final class TvUpdater {
         return null;
     }
 
+    // ---------------------------------------------------------------- the home's update star (4.9.0)
+
+    /** A version newer than the installed one is published (seen by {@link #peek}) or already downloaded. */
+    static boolean updateWaiting(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(HomeActivity.PREFS_NAME, 0);
+        HomeActivity.ensureVersion(context);
+        String current = HomeActivity.VERSION_NAME;
+        String seen = prefs.getString(PREF_SEEN_TAG, "");
+        String ready = prefs.getString(PREF_READY_TAG, "");
+        return (!seen.isEmpty() && isNewerVersion(seen, current)) || (!ready.isEmpty() && isNewerVersion(ready, current));
+    }
+
+    private static void rememberSeen(Context context, Release r) {
+        SharedPreferences.Editor e = context.getSharedPreferences(HomeActivity.PREFS_NAME, 0).edit()
+                .putLong(PREF_SEEN_AT, System.currentTimeMillis());
+        if (r != null && !r.apkUrl.isEmpty()) e.putString(PREF_SEEN_TAG, r.tag); else e.remove(PREF_SEEN_TAG);
+        e.apply();
+    }
+
+    /**
+     * Looks up the newest published version at most every {@link #PEEK_EVERY_MS} (metadata only, nothing is
+     * downloaded) and runs {@code changed} on the main thread when the answer to {@link #updateWaiting} changed.
+     */
+    static void peek(final Context context, final Runnable changed) {
+        final SharedPreferences prefs = context.getSharedPreferences(HomeActivity.PREFS_NAME, 0);
+        long now = System.currentTimeMillis();
+        long at = prefs.getLong(PREF_SEEN_AT, 0L);
+        if (peeking || (now >= at && now - at < PEEK_EVERY_MS)) return;
+        peeking = true;
+        final Context app = context.getApplicationContext();
+        final Handler main = new Handler(Looper.getMainLooper());
+        final boolean before = updateWaiting(app);
+        new Thread(() -> {
+            try {
+                HomeActivity.ensureVersion(app);
+                rememberSeen(app, fetchLatest(HomeActivity.VERSION_NAME));
+                if (updateWaiting(app) != before && changed != null) main.post(changed);
+            } catch (Throwable ignored) {
+                // offline: the next resume after PEEK_EVERY_MS tries again
+            } finally {
+                peeking = false;
+            }
+        }, "TvUpdater-peek").start();
+    }
+
     // ---------------------------------------------------------------- foreground check (Settings)
 
     static void checkNow(final Activity activity, final SharedPreferences prefs) {
@@ -181,6 +231,7 @@ final class TvUpdater {
                 return;
             }
             final Release release = r;
+            rememberSeen(activity, release);
             main.post(() -> {
                 if (activity.isFinishing() || activity.isDestroyed()) return;
                 if (release == null) {
@@ -255,6 +306,7 @@ final class TvUpdater {
         String current = HomeActivity.VERSION_NAME;
         try {
             Release r = fetchLatest(current);
+            rememberSeen(context, r);
             if (r == null || r.apkUrl.isEmpty() || r.sha256.length() != 64 || !isNewerVersion(r.tag, current)) return;
             if (r.tag.equals(prefs.getString(PREF_READY_TAG, "")) && readyFile(context) != null) return;
             File file = download(context, r, null);

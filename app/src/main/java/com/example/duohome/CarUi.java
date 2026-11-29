@@ -435,7 +435,7 @@ final class CarUi {
                 float sw = Math.max(2f, h * 0.05f);
                 paint.setStyle(Paint.Style.STROKE);
                 paint.setStrokeWidth(sw);
-                paint.setColor(TvFocus.CORAL);
+                paint.setColor(Edition.TV_LOOK ? TvFocus.CORAL : (TvFocus.lightTheme ? 0xFFB8862B : 0xFFFFD884)); // 4.9.0: 4.7 gold
                 canvas.drawRoundRect(sw / 2f, sw / 2f, w - sw / 2f, h - sw / 2f, r - sw / 2f, r - sw / 2f, paint);
                 paint.setStyle(Paint.Style.FILL);
             }

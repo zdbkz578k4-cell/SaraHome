@@ -62,7 +62,7 @@ public class SettingsActivity extends Activity {
         super.onCreate(bundle);
         HomeActivity.ensureVersion(this);
         prefs = getSharedPreferences("duo_home", 0);
-        boolean isTv = Edition.IS_TV; // TV edition: always the dark look, readable from the sofa
+        boolean isTv = Edition.TV_LOOK; // 4.8 TV look: always dark; off (4.9.0): 4.7's settings look
         night = isTv || (Build.VERSION.SDK_INT >= 29
                 && (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES);
         background = isTv ? 0xFF0D1322 : (night ? 0xFF000000 : 0xFFF2F2F5);
@@ -77,7 +77,7 @@ public class SettingsActivity extends Activity {
         content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
         // TV: overscan-safe margins (about 5% across, 27dp down), as the TV design guidelines ask.
-        content.setPaddingRelative(dp(Edition.IS_TV ? 48 : 16), dp(Edition.IS_TV ? 27 : 0), dp(Edition.IS_TV ? 48 : 16), dp(Edition.IS_TV ? 27 : 24));
+        content.setPaddingRelative(dp(Edition.TV_LOOK ? 48 : 16), dp(Edition.TV_LOOK ? 27 : 0), dp(Edition.TV_LOOK ? 48 : 16), dp(Edition.TV_LOOK ? 27 : 24));
         // A tablet or an open foldable: the settings in a column of a comfortable width in the middle.
         int widthDp = getResources().getConfiguration().screenWidthDp;
         FrameLayout.LayoutParams contentParams = new FrameLayout.LayoutParams(widthDp > 720 ? dp(680) : -1, -2,
@@ -153,6 +153,9 @@ public class SettingsActivity extends Activity {
         String packName = "";
         for (String[] pk : IconPacks.choices(this)) if (pk[0].equals(IconPacks.current(this))) packName = pk[1];
         row(look, "حزمة الأيقونات", packName.isEmpty() ? "أيقونات التطبيقات الأصلية" : packName, null, v -> pickIconPack());
+        // 4.9.0: the night's theme — Sara's purple identity or 4.7's royal waves.
+        row(look, "ثيم الليل", TvBackdrops.byId(prefs.getString(TvBackdrops.PREF_NIGHT_BG, TvBackdrops.IDENTITY_ID)).arabicName,
+                null, v -> pickNightTheme());
         // 4.8.1-tv: the columns count is for «التطبيقات» (the dock row is gone).
         row(look, "عدد أعمدة «التطبيقات»", cols + " أعمدة في الصف (4 / 5 / 6)", null, v -> pickTvColumns());
         String dnMode = prefs.getString(TvBackdrops.PREF_DAY_NIGHT_MODE, "manual");
@@ -413,6 +416,23 @@ public class SettingsActivity extends Activity {
             prefs.edit().putString("hidden", TextUtils.join("|", remaining)).apply();
             bumpStamp();
             Toast.makeText(this, "تم تحديث التطبيقات المخفية", Toast.LENGTH_SHORT).show();
+            build();
+        });
+    }
+
+    /** 4.9.0: «ثيم الليل» — the two dark themes the owner wants to choose between. */
+    private void pickNightTheme() {
+        final String[] ids = {TvBackdrops.IDENTITY_ID, "royal_obsidian"};
+        String current = prefs.getString(TvBackdrops.PREF_NIGHT_BG, TvBackdrops.IDENTITY_ID);
+        String[] names = new String[ids.length];
+        for (int i = 0; i < ids.length; i++) {
+            names[i] = (ids[i].equals(current) ? "✓ " : "") + TvBackdrops.byId(ids[i]).arabicName
+                    + (i == 1 ? " (ليل 4.7)" : "");
+        }
+        showTvMenuDialog("ثيم الليل", names, which -> {
+            prefs.edit().putString(TvBackdrops.PREF_NIGHT_BG, ids[which]).apply();
+            bumpStamp();
+            Toast.makeText(this, "ثيم الليل: " + TvBackdrops.byId(ids[which]).arabicName, Toast.LENGTH_SHORT).show();
             build();
         });
     }

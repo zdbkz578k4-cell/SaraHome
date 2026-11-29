@@ -55,7 +55,7 @@ final class TvHome {
     static final int DEFAULT_COLUMNS = 8;
 
     private int columns() {
-        if (Edition.IS_TV) {
+        if (Edition.TV_LOOK) {
             // TV: the apps row is on the home screen again; its width is the settings' «عدد أعمدة التطبيقات».
             return Math.max(4, Math.min(6, home.prefs.getInt(TvBackdrops.PREF_TV_COLUMNS, 5)));
         }
@@ -88,7 +88,7 @@ final class TvHome {
     final TextView moveBannerText;
     final FrameLayout appsTray;
     /** The height of the home in design units, without the dock row it had before 4.6.3-car (540 with it). */
-    static final float LAYOUT_HEIGHT = Edition.IS_TV ? 520f : 392f;
+    static final float LAYOUT_HEIGHT = Edition.TV_LOOK ? 520f : 392f;
     /** TV overscan-safe margins (dp): about 5% of a 960dp-wide screen across, 27dp down (Android TV guidelines). */
     static final float TV_SAFE_X = 48f;
     static final float TV_SAFE_Y = 27f;
@@ -96,7 +96,7 @@ final class TvHome {
      * The height of the three cards in design units. 4.8.1-tv: the TV has no dock row any more (the apps are behind
      * «التطبيقات» in the top bar, as in the car since 4.6.3), so the cards take the room the row had: no clipped buttons.
      */
-    static final float HERO_HEIGHT = Edition.IS_TV ? 430f : 326f;
+    static final float HERO_HEIGHT = Edition.TV_LOOK ? 430f : 326f; // 4.9.0: 4.7's 326 (no dock in 4.7 either)
     /** 4.8.1-tv: the dock row of apps is gone on TV (owner's note: it clipped the cards). */
     static final boolean DOCK_ROW = false;
     final GridLayout grid;
@@ -175,6 +175,9 @@ final class TvHome {
     final android.util.LruCache<String, android.graphics.Bitmap> newsPictures = new android.util.LruCache<>(10);
     TextView luxuryMatchesHead;
     TextView luxuryBrandTitle;
+    /** 4.9.0: 4.7's ۞ before «سارة هوم»; red and pulsing while a newer version is published (OK opens it). */
+    TextView luxuryUpdateStar;
+    private android.animation.ObjectAnimator starPulse;
     TextView luxuryCenterMeta;
     LinearLayout luxuryTopCapsule;
     final List<View> luxuryTopBtns = new ArrayList<>();
@@ -273,16 +276,16 @@ final class TvHome {
         float heightDp = config.screenHeightDp > 0 ? config.screenHeightDp : 540f;
         // Car (4.6.3-car): no dock row, 392 units of height, drawn about a third larger on the wide screen.
         // TV: the apps row is back (LAYOUT_HEIGHT) and the scale fits inside the overscan-safe margins of a 16:9 screen.
-        float safeX = Edition.IS_TV ? TV_SAFE_X : 0f;
-        float safeY = Edition.IS_TV ? TV_SAFE_Y : 0f;
+        float safeX = Edition.TV_LOOK ? TV_SAFE_X : 0f;
+        float safeY = Edition.TV_LOOK ? TV_SAFE_Y : 0f;
         scale = Math.max(0.7f, Math.min(3f, Math.min((widthDp - 2 * safeX) / 960f, (heightDp - 2 * safeY) / LAYOUT_HEIGHT)));
         M = new TvBackdrops.Metrics(home, scale);
         // The windows (lists, pages, «التطبيقات») keep the size they had with the dock: the larger home is for glancing,
         // and a window drawn a third larger would no longer fit the car's low screen.
         dialogScale = Math.max(0.7f, Math.min(3f, Math.min(widthDp / 960f, heightDp / 540f)));
         float density = home.getResources().getDisplayMetrics().density;
-        padX = Edition.IS_TV ? Math.round(TV_SAFE_X * density) : Math.round(widthDp * 0.024f * density);
-        padY = Edition.IS_TV ? Math.round(TV_SAFE_Y * density) : Math.round(heightDp * 0.016f * density);
+        padX = Edition.TV_LOOK ? Math.round(TV_SAFE_X * density) : Math.round(widthDp * 0.024f * density);
+        padY = Edition.TV_LOOK ? Math.round(TV_SAFE_Y * density) : Math.round(heightDp * 0.016f * density);
         contentWidth = Math.round(widthDp * density) - 2 * padX;
 
         view = new FrameLayout(home);
@@ -456,6 +459,10 @@ final class TvHome {
         buildLuxuryViewsIfNeeded();
         // 1. Balanced 3-Zone Editorial Top Bar (Brand right · Serene Date/Clock center · Unified Frosted Capsule left)
         topBar.setGravity(Gravity.CENTER_VERTICAL);
+        detach(luxuryUpdateStar);
+        LinearLayout.LayoutParams starLp = new LinearLayout.LayoutParams(-2, -2);
+        starLp.setMarginEnd(px(9)); // the two spaces of 4.7's «۞  سارة هوم»
+        topBar.addView(luxuryUpdateStar, starLp);
         detach(luxuryBrandTitle);
         topBar.addView(luxuryBrandTitle, new LinearLayout.LayoutParams(-2, -2));
 
@@ -469,7 +476,8 @@ final class TvHome {
             View b = luxuryTopBtns.get(i);
             detach(b);
             // 4.8.1-tv: room for the word under each icon.
-            LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(-2, px(Edition.IS_TV ? 52 : 44));
+            LinearLayout.LayoutParams bLp = Edition.TV_LOOK
+                    ? new LinearLayout.LayoutParams(-2, px(52)) : new LinearLayout.LayoutParams(px(44), px(44));
             if (i > 0) bLp.setMarginStart(px(8));
             luxuryTopCapsule.addView(b, bLp);
         }
@@ -501,7 +509,7 @@ final class TvHome {
             matchesScroll.setOnScrollChangeListener((v, x, y, ox, oy) -> updateMatchesWorm());
         }
         detach(matchesWorm);
-        if (!Edition.IS_TV) {
+        if (!Edition.TV_LOOK) {
             matchesHeadRow.addView(matchesWorm, new FrameLayout.LayoutParams(px(64), px(10), Gravity.END | Gravity.CENTER_VERTICAL));
         }
         luxuryCenterCol.addView(matchesHeadRow, new LinearLayout.LayoutParams(-1, -2));
@@ -513,7 +521,7 @@ final class TvHome {
         matchesRow.setClipToPadding(false);
         matchesRow.setPadding(px(2), px(2), px(2), px(2));
         luxuryCenterCol.addView(matchesScroll, msLp);
-        if (Edition.IS_TV) {
+        if (Edition.TV_LOOK) {
             // 4.8.1-tv: the pages' dots under the card, the same place as the news' (owner's photo: two places).
             LinearLayout.LayoutParams wLp = new LinearLayout.LayoutParams(px(72), px(10));
             wLp.gravity = Gravity.CENTER_HORIZONTAL;
@@ -655,6 +663,7 @@ final class TvHome {
 
     private boolean isManagedFocusable(View v) {
         return luxuryTopBtns.contains(v) || luxuryMidRail.contains(v) || v == luxuryPrayerNewsCard
+                || (v != null && v == luxuryUpdateStar)
                 || matchCards.contains(v) || tiles.contains(v) || cardControls.contains(v);
     }
 
@@ -775,8 +784,9 @@ final class TvHome {
             itemView.setOnFocusChangeListener((v, focused) -> {
                 v.setBackground(focused ? focusedBg : idleBg);
                 itemView.setTextColor(focused ? 0xFFFFF0C2 : (isChecked ? 0xFFFFD27A : 0xFFF5F7FF));
-                v.setScaleX(focused ? 1.03f : 1f);
-                v.setScaleY(focused ? 1.03f : 1f);
+                float grow = Edition.TV_LOOK ? 1.03f : 1.015f; // 4.9.0: 4.7's
+                v.setScaleX(focused ? grow : 1f);
+                v.setScaleY(focused ? grow : 1f);
                 if (focused) {
                     listScroll.post(() -> {
                         int topY = v.getTop();
@@ -937,7 +947,10 @@ final class TvHome {
         showTvListDialog("اختر خلفية الشاشة (تكيّف تلقائي للنصوص)", names, checked,
                 home.getString(R.string.cancel), null, which -> {
                     theme = TvBackdrops.THEMES[which];
-                    home.prefs.edit().putString(TvBackdrops.PREF_TV_BG, theme.id).apply();
+                    // 4.9.0: a light theme becomes the day's, a dark one the night's (both purple identity and the
+                    // royal waves of 4.7 can be the night); before, the automatic day/night undid the choice.
+                    home.prefs.edit().putString(TvBackdrops.PREF_TV_BG, theme.id)
+                            .putString(theme.light ? TvBackdrops.PREF_DAY_BG : TvBackdrops.PREF_NIGHT_BG, theme.id).apply();
                     applyBackdropTheme();
                     refreshInfo();
                     refreshMatches();
@@ -1003,7 +1016,7 @@ final class TvHome {
     TextView dtext(String value, float sizeDp, int color, int weight) {
         TextView view = home.label(value, 14, color, weight);
         // 4.8.1-tv: nothing smaller than 12 design units, read from a sofa (owner's photo: «قبل ١١ دقيقة» was too small).
-        if (Edition.IS_TV) sizeDp = Math.max(sizeDp, 12f);
+        if (Edition.TV_LOOK) sizeDp = Math.max(sizeDp, 12f);
         view.setTextSize(TypedValue.COMPLEX_UNIT_PX, Fonts.size(sizeDp) * dialogScale * home.getResources().getDisplayMetrics().scaledDensity);
         return view;
     }
@@ -1011,7 +1024,7 @@ final class TvHome {
     TextView text(String value, float sizeDp, int color, int weight) {
         TextView view = home.label(value, 14, color, weight);
         // 4.8.1-tv: nothing smaller than 12 design units, read from a sofa (owner's photo: «قبل ١١ دقيقة» was too small).
-        if (Edition.IS_TV) sizeDp = Math.max(sizeDp, 12f);
+        if (Edition.TV_LOOK) sizeDp = Math.max(sizeDp, 12f);
         view.setTextSize(TypedValue.COMPLEX_UNIT_PX, Fonts.size(sizeDp) * scale * home.getResources().getDisplayMetrics().scaledDensity);
         return view;
     }
@@ -1074,12 +1087,12 @@ final class TvHome {
         int centerInnerW = Math.round((contentWidth - M.px(28)) * 0.44f) - px(26);
         // 4.8.1-tv: one match (or event) per page at the full width and the taller height the cards now have; two side
         // by side in two styles read as clipped (owner's photo).
-        int cardW = Edition.IS_TV ? Math.max(M.px(176), centerInnerW) : Math.max(M.px(176), (centerInnerW - px(10)) / 2);
-        int cardH = M.px(Edition.IS_TV ? 336 : 262);
+        int cardW = Edition.TV_LOOK ? Math.max(M.px(176), centerInnerW) : Math.max(M.px(176), (centerInnerW - px(10)) / 2);
+        int cardH = M.px(Edition.TV_LOOK ? 336 : 262);
         boolean rtlMatches = TextUtils.getLayoutDirectionFromLocale(Locale.getDefault()) == View.LAYOUT_DIRECTION_RTL;
         if (matchesWorm != null) {
             matchesWorm.setColors(theme.gold, theme.light ? 0x33000000 : 0x44FFFFFF);
-            int perPage = Edition.IS_TV ? 1 : 2;
+            int perPage = Edition.TV_LOOK ? 1 : 2;
             matchesWorm.setCount(shown.size() > perPage ? (shown.size() + perPage - 1) / perPage : 0);
             matchesScroll.post(this::updateMatchesWorm);
         }
@@ -1209,9 +1222,9 @@ final class TvHome {
         box.setPadding(px(8), px(4), px(8), px(4));
         box.setBackground(glassBox(e.live() ? 0xE8101624 : 0xCC0D1220, e.live() ? 0xCCFF4D5E : 0x66FFFFFF, px(10)));
         if (e.live() || e.finished()) {
-            TextView hs = text(Edition.IS_TV ? e.homeScore : home.localDigits(e.homeScore), Edition.IS_TV ? 19f : 15f, Color.WHITE, 700);
-            TextView as = text(Edition.IS_TV ? e.awayScore : home.localDigits(e.awayScore), Edition.IS_TV ? 19f : 15f, Color.WHITE, 700);
-            if (Edition.IS_TV) { scoreFace(hs); scoreFace(as); }
+            TextView hs = text(Edition.TV_LOOK ? e.homeScore : home.localDigits(e.homeScore), Edition.TV_LOOK ? 19f : 15f, Color.WHITE, 700);
+            TextView as = text(Edition.TV_LOOK ? e.awayScore : home.localDigits(e.awayScore), Edition.TV_LOOK ? 19f : 15f, Color.WHITE, 700);
+            if (Edition.TV_LOOK) { scoreFace(hs); scoreFace(as); }
             box.addView(hs);
             box.addView(text(" - ", 13f, 0xB3FFFFFF, 700));
             box.addView(as);
@@ -1800,7 +1813,7 @@ final class TvHome {
         ring.setCornerRadius(cornerRadiusPx);
         ring.setStroke(M.focusStroke(), ed() ? 0xFF070705 : (theme.light ? 0xFFB8862B : 0xFFFFD884));
         // TV: the identity's focus ring (cobalt glow, coral line), readable on every backdrop from across the room.
-        final Drawable shownRing = Edition.IS_TV ? TvFocus.ring(target, cornerRadiusPx) : ring;
+        final Drawable shownRing = Edition.TV_LOOK ? TvFocus.ring(target, cornerRadiusPx) : ring;
         final float scaleTo = grown; // 4.8.2: the 4.7 sizes again (4.8.0 capped every TV focus at 1.08)
         target.setOnFocusChangeListener((v, focused) -> {
             boolean showFocus = focused && !v.isInTouchMode();
@@ -1945,6 +1958,8 @@ final class TvHome {
             appsChanged();
         }
         refreshInfo();
+        refreshUpdateStar();
+        TvUpdater.peek(home, this::refreshUpdateStar); // 4.9.0: is a newer version published? (every few hours)
         refreshMatches();
         home.refreshMatches(Matches.cached(home.prefs).isEmpty());
         home.refreshNews(false);
@@ -1977,6 +1992,7 @@ final class TvHome {
         handler.removeCallbacks(newsTurn);
         if (newsVoice != null) newsVoice.stop();
         library.closeRadial();
+        stopStarPulse();
     }
 
     void home() {
@@ -2160,7 +2176,7 @@ final class TvHome {
             fRing.setColor(Color.TRANSPARENT);
             fRing.setCornerRadius(dpx(12));
             fRing.setStroke(M.focusStroke(), theme.light ? 0xFF1F1912 : 0xFFFFD27A);
-            final Drawable cardRing = Edition.IS_TV ? TvFocus.ring(card, dpx(12)) : fRing;
+            final Drawable cardRing = Edition.TV_LOOK ? TvFocus.ring(card, dpx(12)) : fRing;
             card.setOnFocusChangeListener((v, focused) -> {
                 v.setForeground(focused ? cardRing : null);
                 M.animateFocus(v, focused ? 1.06f : 1f, focused ? 8f : 0f);
@@ -2314,7 +2330,7 @@ final class TvHome {
             fRing.setColor(Color.TRANSPARENT);
             fRing.setCornerRadius(dpx(12));
             fRing.setStroke(M.focusStroke(), theme.light ? 0xFF1F1912 : 0xFFFFD27A);
-            final Drawable cardRing = Edition.IS_TV ? TvFocus.ring(card, dpx(12)) : fRing;
+            final Drawable cardRing = Edition.TV_LOOK ? TvFocus.ring(card, dpx(12)) : fRing;
             card.setOnFocusChangeListener((v, focused) -> {
                 v.setForeground(focused ? cardRing : null);
                 M.animateFocus(v, focused ? 1.06f : 1f, focused ? 8f : 0f);
@@ -2363,8 +2379,19 @@ final class TvHome {
     private void buildLuxuryViewsIfNeeded() {
         if (luxuryQuranCard != null) return;
 
-        luxuryBrandTitle = text("سارة هوم", 24f, theme.textPrimary, 700);
+        // 4.9.0: 4.7's brand, «۞  سارة هوم» at 22; the ۞ is its own view so it can tell about an update.
+        luxuryBrandTitle = text("سارة هوم", Edition.TV_LOOK ? 24f : 22f, theme.textPrimary, 700);
         luxuryBrandTitle.setGravity(Gravity.CENTER_VERTICAL);
+        luxuryUpdateStar = text("۞", 22f, theme.textPrimary, 700);
+        luxuryUpdateStar.setGravity(Gravity.CENTER);
+        luxuryUpdateStar.setId(View.generateViewId());
+        luxuryUpdateStar.setClickable(true);
+        luxuryUpdateStar.setFocusable(false);
+        luxuryUpdateStar.setOnClickListener(v -> {
+            if (TvUpdater.updateWaiting(home)) TvUpdater.checkNow(home, home.prefs);
+        });
+        TvFocus.decorate(luxuryUpdateStar, px(999), TvFocus.SCALE_MAX);
+        luxuryUpdateStar.setFocusable(false); // decorate made it focusable: only while an update waits (refreshUpdateStar)
 
         luxuryCenterMeta = text("", 15f, theme.textPrimary, 700);
         luxuryCenterMeta.setGravity(Gravity.CENTER);
@@ -2403,7 +2430,7 @@ final class TvHome {
         luxuryQuranCard = new LinearLayout(home);
         luxuryQuranCard.setOrientation(LinearLayout.VERTICAL);
         // 4.8.1-tv: centred in the taller card instead of leaving the space at the bottom.
-        luxuryQuranCard.setGravity(Edition.IS_TV ? Gravity.CENTER : Gravity.CENTER_HORIZONTAL);
+        luxuryQuranCard.setGravity(Edition.TV_LOOK ? Gravity.CENTER : Gravity.CENTER_HORIZONTAL);
         luxuryQuranCard.setPadding(px(14), px(12), px(14), px(12));
         luxuryQuranCard.setClipChildren(false);
 
@@ -2453,7 +2480,7 @@ final class TvHome {
         luxuryQuranSub = text("إذاعة القرآن الكريم", 14f, theme.textSecondary, 700);
         luxuryQuranSub.setGravity(Gravity.CENTER);
         // 4.8.1-tv: up to two lines instead of «…» (owner's photo: «تلاوات متنوع…»).
-        luxuryQuranSub.setMaxLines(2);
+        if (Edition.TV_LOOK) luxuryQuranSub.setMaxLines(2); else luxuryQuranSub.setSingleLine(true);
         luxuryQuranSub.setEllipsize(TextUtils.TruncateAt.END);
         luxuryQuranSub.setPadding(0, px(2), 0, px(6));
         luxuryQuranCard.addView(luxuryQuranSub, new LinearLayout.LayoutParams(-1, -2));
@@ -2532,14 +2559,16 @@ final class TvHome {
         luxuryWirdChip.setGravity(Gravity.CENTER);
         luxuryWirdChip.setSingleLine(true);
         // 4.8.1-tv: the long khatma line scrolls slowly when focused instead of ending in «…».
-        luxuryWirdChip.setEllipsize(Edition.IS_TV ? TextUtils.TruncateAt.MARQUEE : TextUtils.TruncateAt.END);
-        luxuryWirdChip.setMarqueeRepeatLimit(-1);
-        luxuryWirdChip.setSelected(true);
+        luxuryWirdChip.setEllipsize(Edition.TV_LOOK ? TextUtils.TruncateAt.MARQUEE : TextUtils.TruncateAt.END);
+        if (Edition.TV_LOOK) {
+            luxuryWirdChip.setMarqueeRepeatLimit(-1);
+            luxuryWirdChip.setSelected(true);
+        }
         luxuryWirdChip.setPadding(px(12), px(3), px(12), px(3));
         luxuryWirdChip.setFocusable(true);
         luxuryWirdChip.setClickable(true);
         // One width for the chip and the button whatever they say, so the card keeps its shape when it changes.
-        barSlot.addView(luxuryWirdChip, new FrameLayout.LayoutParams(px(Edition.IS_TV ? 250 : 212), -2, Gravity.CENTER));
+        barSlot.addView(luxuryWirdChip, new FrameLayout.LayoutParams(px(Edition.TV_LOOK ? 250 : 212), -2, Gravity.CENTER));
         LinearLayout.LayoutParams wLp = new LinearLayout.LayoutParams(-1, px(30));
         wLp.topMargin = px(1);
         wLp.bottomMargin = px(4);
@@ -2673,7 +2702,7 @@ final class TvHome {
         luxuryNewsBox.addView(ctl, new LinearLayout.LayoutParams(-1, -2));
         swipeNews(luxuryNewsBox);
         luxuryPrayerNewsCard.addView(luxuryNewsBox, new LinearLayout.LayoutParams(-1, 0, 1f));
-        if (Edition.IS_TV) splitPrayerAndNews();
+        if (Edition.TV_LOOK) splitPrayerAndNews();
         wireCardControlsForRemote();
     }
 
@@ -2810,6 +2839,53 @@ final class TvHome {
     private void styleLuxuryCards() {
         styleLuxuryCardsOnly();
         styleSplitPanels(); // 4.8.1-tv
+        TvFocus.lightTheme = theme.light;
+        refreshUpdateStar();
+    }
+
+    /**
+     * 4.9.0: the ۞ by the brand. A newer published version (TvUpdater.peek, or the daily job's download): red, pulsing,
+     * reachable with the remote (RIGHT from the first top button), OK opens the update. Otherwise 4.7's ۞ in the
+     * brand's colour (none on the editorial theme, whose brand never had it).
+     */
+    void refreshUpdateStar() {
+        if (luxuryUpdateStar == null) return;
+        boolean waiting = TvUpdater.updateWaiting(home);
+        luxuryUpdateStar.setFocusable(waiting);
+        if (waiting) {
+            luxuryUpdateStar.setVisibility(View.VISIBLE);
+            luxuryUpdateStar.setTextColor(0xFFFF3B30);
+            luxuryUpdateStar.setContentDescription("يتوفر تحديث لسارة هوم");
+            if (starPulse == null && !SaraTvMotion.reduceMotion(home)) {
+                starPulse = android.animation.ObjectAnimator.ofPropertyValuesHolder(luxuryUpdateStar,
+                        android.animation.PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.3f),
+                        android.animation.PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.3f),
+                        android.animation.PropertyValuesHolder.ofFloat(View.ALPHA, 1f, 0.55f));
+                starPulse.setDuration(650L);
+                starPulse.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+                starPulse.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+                starPulse.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+                starPulse.start();
+            }
+        } else {
+            stopStarPulse();
+            luxuryUpdateStar.setTextColor(theme.textPrimary);
+            luxuryUpdateStar.setContentDescription(null);
+            luxuryUpdateStar.setVisibility(ed() || Edition.TV_LOOK ? View.GONE : View.VISIBLE);
+            if (luxuryUpdateStar.isFocused()) restoreFocus();
+        }
+    }
+
+    private void stopStarPulse() {
+        if (starPulse != null) {
+            starPulse.cancel();
+            starPulse = null;
+        }
+        if (luxuryUpdateStar != null) {
+            luxuryUpdateStar.setScaleX(1f);
+            luxuryUpdateStar.setScaleY(1f);
+            luxuryUpdateStar.setAlpha(1f);
+        }
     }
 
     private void styleLuxuryCardsOnly() {
@@ -3328,13 +3404,21 @@ final class TvHome {
         // 4.8.1-tv: a clear hierarchy — the clock large, the day, then the next prayer with its countdown in the
         // accent colour (owner's photo: one flat line with three time formats).
         android.text.SpannableStringBuilder meta = new android.text.SpannableStringBuilder();
-        meta.append(timeStr);
-        meta.setSpan(new android.text.style.RelativeSizeSpan(1.75f), 0, meta.length(), android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-        meta.append("    ").append(day);
-        if (home.prefs.getBoolean("prayer_on", true)) {
-            int from = meta.length() + 5;
-            meta.append("    ·    ").append(home.localDigits(Prayers.nextText(home, home.prefs, now)));
-            meta.setSpan(new android.text.style.ForegroundColorSpan(theme.gold), from, meta.length(), android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+        if (Edition.TV_LOOK) {
+            meta.append(timeStr);
+            meta.setSpan(new android.text.style.RelativeSizeSpan(1.75f), 0, meta.length(), android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            meta.append("    ").append(day);
+            if (home.prefs.getBoolean("prayer_on", true)) {
+                int from = meta.length() + 5;
+                meta.append("    ·    ").append(home.localDigits(Prayers.nextText(home, home.prefs, now)));
+                meta.setSpan(new android.text.style.ForegroundColorSpan(theme.gold), from, meta.length(), android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+        } else {
+            // 4.9.0: 4.7's one line — the day, the time, the time left to the next prayer.
+            meta.append(day).append("   ·   ").append(timeStr);
+            if (home.prefs.getBoolean("prayer_on", true)) {
+                meta.append("   ·   ").append(home.localDigits(Prayers.nextText(home, home.prefs, now)));
+            }
         }
         luxuryCenterMeta.setText(meta);
 
@@ -3724,7 +3808,7 @@ final class TvHome {
         float x = matchesScroll.getScrollX();
         // A right-to-left row starts scrolled to its right end.
         float fraction = CarUi.rtl(matchesScroll) ? (max - x) / max : x / max;
-        int pages = Edition.IS_TV ? matchCards.size() : (matchCards.size() + 1) / 2;
+        int pages = Edition.TV_LOOK ? matchCards.size() : (matchCards.size() + 1) / 2;
         matchesWorm.setPosition(Math.max(0f, Math.min(1f, fraction)) * (pages - 1));
     }
 
@@ -3740,11 +3824,11 @@ final class TvHome {
         String key = matchId + (homeSide ? "#h" : "#a");
         String before = shownScores.put(key, value);
         // 4.8.1-tv: scores in Latin figures and a plain bold face: in the display font «١٧ - ١٧» read as «IV - IV».
-        final CharSequence now = Edition.IS_TV ? value : home.localDigits(value);
+        final CharSequence now = Edition.TV_LOOK ? value : home.localDigits(value);
         boolean changed = before != null && !before.equals(value);
-        final TextView t = text(changed ? (Edition.IS_TV ? before : home.localDigits(before)) : now.toString(),
-                Edition.IS_TV ? size * 1.25f : size, Color.WHITE, 700);
-        if (Edition.IS_TV) scoreFace(t);
+        final TextView t = text(changed ? (Edition.TV_LOOK ? before : home.localDigits(before)) : now.toString(),
+                Edition.TV_LOOK ? size * 1.25f : size, Color.WHITE, 700);
+        if (Edition.TV_LOOK) scoreFace(t);
         if (changed) {
             t.post(() -> CarUi.roll(t, now));
         }
@@ -4072,13 +4156,17 @@ final class TvHome {
         final ImageView iv = new ImageView(home);
         iv.setImageDrawable(new Glyphs(resolvedLuxuryGlyph(glyph), luxuryTopIconColor(glyph, false), M.px(22)));
         // 4.8.1-tv: every top button says what it is under its icon (the photo showed two sun-like icons side by side).
-        btn.addView(iv, new FrameLayout.LayoutParams(M.px(24), M.px(24), Gravity.CENTER_HORIZONTAL | Gravity.TOP));
-        TextView word = text(topWord(glyph, desc), 10.5f, theme.textSecondary, 600);
-        word.setGravity(Gravity.CENTER);
-        FrameLayout.LayoutParams wl = new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM);
-        btn.addView(word, wl);
-        btn.setMinimumWidth(M.px(58));
-        btn.setPadding(px(8), px(5), px(8), px(4));
+        if (Edition.TV_LOOK) {
+            btn.addView(iv, new FrameLayout.LayoutParams(M.px(24), M.px(24), Gravity.CENTER_HORIZONTAL | Gravity.TOP));
+            TextView word = text(topWord(glyph, desc), 10.5f, theme.textSecondary, 600);
+            word.setGravity(Gravity.CENTER);
+            FrameLayout.LayoutParams wl = new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM);
+            btn.addView(word, wl);
+            btn.setMinimumWidth(M.px(58));
+            btn.setPadding(px(8), px(5), px(8), px(4));
+        } else {
+            btn.addView(iv, new FrameLayout.LayoutParams(M.px(24), M.px(24), Gravity.CENTER)); // 4.7: the icon alone
+        }
         luxuryTopIcons.add(iv);
         luxuryTopGlyphIds.add(glyph);
         btn.setBackground(glassBox(Color.TRANSPARENT, Color.TRANSPARENT, px(22)));
@@ -4218,7 +4306,12 @@ final class TvHome {
             // 1. Top bar
             if (fwd && topIdx + 1 < luxuryTopBtns.size()) target = luxuryTopBtns.get(topIdx + 1);
             else if (back && topIdx > 0) target = luxuryTopBtns.get(topIdx - 1);
+            else if (back && topIdx == 0) target = firstUsable(luxuryUpdateStar); // 4.9.0: the update star
             else if (down) target = firstUsable(luxuryNewsSpeaker, luxuryPrayerNewsCard, firstMatch(), luxuryQuranPlayBtn);
+        } else if (cur == luxuryUpdateStar) {
+            // 4.9.0: the update star at the brand
+            if (fwd) target = firstTop();
+            else if (down) target = firstUsable(headStart, luxuryQuranStar, luxuryQuranPlayBtn);
         } else if (cur == headStart || cur == luxuryQuranStar) {
             // 2. The Quran card's head: the radio door / station logo, and the favourite star
             boolean onStart = cur == headStart;

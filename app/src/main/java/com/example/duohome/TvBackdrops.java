@@ -128,7 +128,7 @@ final class TvBackdrops {
             set.setInterpolator(FOCUS_EASE);
             set.start();
             v.setElevation(px(elevationDp));
-            if (android.os.Build.VERSION.SDK_INT >= 28 && in) {
+            if (Edition.TV_LOOK && android.os.Build.VERSION.SDK_INT >= 28 && in) {
                 v.setOutlineSpotShadowColor(TvFocus.CORAL);   // the lift glows coral/cobalt instead of grey
                 v.setOutlineAmbientShadowColor(TvFocus.COBALT);
             }
@@ -1150,7 +1150,7 @@ final class TvBackdrops {
             this.lightTheme = light;
             this.accentColor = goldAccent;
             // 4.8.1-tv: on the purple identity (a coral accent) the disc is coral and cobalt, not gold (owner's photo).
-            this.coral = ((goldAccent >> 16) & 0xFF) > 0xE0 && ((goldAccent >> 8) & 0xFF) < 0xB8;
+            this.coral = Edition.TV_LOOK && ((goldAccent >> 16) & 0xFF) > 0xE0 && ((goldAccent >> 8) & 0xFF) < 0xB8;
             invalidate();
         }
 

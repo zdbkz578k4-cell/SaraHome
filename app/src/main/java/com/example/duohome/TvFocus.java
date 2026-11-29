@@ -22,9 +22,22 @@ final class TvFocus {
     private TvFocus() {
     }
 
-    /** The focus ring: a cobalt glow band outside and a coral line on the edge, both following the corner radius. */
+    /** The home's theme is light (set by TvHome): the 4.7 gold ring is darker gold on a light theme. */
+    static boolean lightTheme;
+
+    /**
+     * The focus ring. 4.9.0 (TV_LOOK off): the 4.7 home's ring, a gold line (dark gold on a light theme) following
+     * the corner radius. TV_LOOK: a cobalt glow band outside and a coral line on the edge.
+     */
     static Drawable ring(View v, float radiusPx) {
         float d = v.getResources().getDisplayMetrics().density;
+        if (!Edition.TV_LOOK) {
+            GradientDrawable gold = new GradientDrawable();
+            gold.setColor(Color.TRANSPARENT);
+            gold.setCornerRadius(radiusPx);
+            gold.setStroke(Math.max(2, Math.round(2.5f * d)), lightTheme ? 0xFFB8862B : 0xFFFFD884);
+            return gold;
+        }
         GradientDrawable glow = new GradientDrawable();
         glow.setColor(Color.TRANSPARENT);
         glow.setCornerRadius(radiusPx);
@@ -46,7 +59,6 @@ final class TvFocus {
     static void decorate(final View v, final float radiusPx, final float scale) {
         v.setFocusable(true);
         final float grown = Math.max(1f, Math.min(SCALE_MAX, scale));
-        final Drawable ring = ring(v, radiusPx);
         final View.OnFocusChangeListener before = v.getOnFocusChangeListener();
         v.setOnFocusChangeListener((view, focused) -> {
             if (before != null) before.onFocusChange(view, focused);
@@ -56,8 +68,9 @@ final class TvFocus {
             a.setDuration(SaraTvMotion.reduceMotion(view.getContext()) ? 0L : TvBackdrops.Metrics.FOCUS_ANIM_MS)
                     .setInterpolator(TvBackdrops.Metrics.FOCUS_EASE);
             a.start();
-            view.setForeground(show ? ring : null);
-            view.setTranslationZ(show ? 6f * view.getResources().getDisplayMetrics().density : 0f);
+            // The ring is made at focus time, so it follows a day/night switch.
+            view.setForeground(show ? ring(view, radiusPx) : null);
+            if (Edition.TV_LOOK) view.setTranslationZ(show ? 6f * view.getResources().getDisplayMetrics().density : 0f);
         });
     }
 

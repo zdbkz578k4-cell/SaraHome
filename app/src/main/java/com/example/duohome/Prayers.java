@@ -109,8 +109,13 @@ final class Prayers {
     static String nextText(Context context, SharedPreferences prefs, long now) {
         long[] next = next(prefs, now);
         long left = next[1] - now;
-        // 4.8.1-tv: the time and the countdown together («الفجر ٥:٢٢ ص · بعد ٣ س ٥٣ د»).
-        return context.getString(NAMES[(int) next[0]]) + " " + timeText(context, prefs, next[1])
-                + " · " + countdown(context, left);
+        if (Edition.TV_LOOK) {
+            // 4.8.1-tv: the time and the countdown together («الفجر ٥:٢٢ ص · بعد ٣ س ٥٣ د»).
+            return context.getString(NAMES[(int) next[0]]) + " " + timeText(context, prefs, next[1])
+                    + " · " + countdown(context, left);
+        }
+        // 4.7: the countdown in the last two hours, else the prayer's time.
+        return context.getString(NAMES[(int) next[0]]) + " "
+                + (left <= 2 * 3600000L ? countdown(context, left) : timeText(context, prefs, next[1]));
     }
 }
