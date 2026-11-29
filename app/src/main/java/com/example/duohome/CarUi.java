@@ -469,7 +469,7 @@ final class CarUi {
         float d = activity.getResources().getDisplayMetrics().density;
         android.widget.LinearLayout root = new android.widget.LinearLayout(activity);
         root.setOrientation(android.widget.LinearLayout.VERTICAL);
-        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        root.setLayoutDirection(Lang.dir());
         int pad = Math.round(22 * d);
         root.setPadding(pad, pad, pad, Math.round(16 * d));
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
@@ -484,7 +484,7 @@ final class CarUi {
         head.setTypeface(Fonts.of(700));
         root.addView(head);
         TextView body = new TextView(activity);
-        body.setText(Edition.IS_TV ? message + "\nبالريموت: اضغط مطولاً على «موافق» فوق الشريط حتى نهايته." : message);
+        body.setText(Edition.IS_TV ? message + Lang.t("\nبالريموت: اضغط مطولاً على «موافق» فوق الشريط حتى نهايته.") : message);
         body.setTextSize(Fonts.size(14));
         body.setTextColor(0xFFDCE2EC);
         body.setTypeface(Fonts.of(500));
@@ -498,7 +498,7 @@ final class CarUi {
         });
         root.addView(swipe, new android.widget.LinearLayout.LayoutParams(-1, Math.round(56 * d)));
         TextView cancel = new TextView(activity);
-        cancel.setText("إلغاء");
+        cancel.setText(Lang.t("إلغاء"));
         cancel.setTextSize(Fonts.size(14));
         cancel.setTextColor(0xFFB0BDD6);
         cancel.setTypeface(Fonts.of(600));

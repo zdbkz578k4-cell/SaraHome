@@ -141,7 +141,7 @@ final class Matches {
     static String leagueName(String slug) {
         for (String[] league : LEAGUES) {
             if (league[0].equals(slug)) {
-                return league[1];
+                return Lang.t(league[1]);
             }
         }
         return slug;
@@ -151,7 +151,7 @@ final class Matches {
     static String leagueShort(String slug) {
         for (String[] league : LEAGUES) {
             if (league[0].equals(slug)) {
-                return league[3];
+                return Lang.t(league[3]);
             }
         }
         return slug;
@@ -160,7 +160,7 @@ final class Matches {
     static String channel(String slug) {
         for (String[] league : LEAGUES) {
             if (league[0].equals(slug)) {
-                return league[2];
+                return Lang.t(league[2]);
             }
         }
         return "";
@@ -1037,6 +1037,7 @@ final class Matches {
     /** The club's Arabic name when known, otherwise clean automatic Arabic transliteration (never raw English). */
     static String arabic(String english) {
         if (english == null || english.isEmpty()) return "";
+        if (Lang.EN) return english; // 4.10.0-tv: the source's own (English) name
         String found = NAMES.get(key(english));
         if (found != null) return found;
         // Already Arabic? Return as-is

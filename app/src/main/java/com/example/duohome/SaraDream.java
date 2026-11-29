@@ -54,6 +54,11 @@ public class SaraDream extends DreamService {
     };
 
     @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(Lang.wrap(base)); // 4.10.0-tv: the interface language
+    }
+
+    @Override
     public void onAttachedToWindow() {
         super.onAttachedToWindow();
         Fonts.init(this);
@@ -89,7 +94,7 @@ public class SaraDream extends DreamService {
     private void build() {
         int dp8 = SaraTvUi.dp(this, 8);
         root = new FrameLayout(this);
-        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        root.setLayoutDirection(Lang.dir());
         root.setBackground(SaraTvUi.backdrop(false));
         // 4.8.0: slowly drifting coral/cobalt glows (AGSL on API 33+, gradients below; still when motion is off).
         root.addView(new SaraTvGlass.AmbientGlowView(this, 0.6f, 24), new FrameLayout.LayoutParams(
@@ -99,11 +104,11 @@ public class SaraDream extends DreamService {
         column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
         column.setGravity(Gravity.CENTER_HORIZONTAL);
-        column.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        column.setLayoutDirection(Lang.dir());
 
         LinearLayout clockRow = new LinearLayout(this);
         clockRow.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        clockRow.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        clockRow.setLayoutDirection(Lang.dir());
         clock = SaraTvUi.text(this, "", 112, SaraTvUi.WHITE, true);
         clock.setTextDirection(View.TEXT_DIRECTION_LTR); // "١٠:٤٥" reads hours first
         clock.setShadowLayer(dp8 * 3, 0, 0, 0x553D6BFF);
@@ -121,7 +126,7 @@ public class SaraDream extends DreamService {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        card.setLayoutDirection(Lang.dir());
         card.setBackground(SaraTvUi.glass(this, 26));
         card.setPaddingRelative(dp8 * 4, dp8 * 2, dp8 * 4, dp8 * 2);
         prayerName = SaraTvUi.text(this, "", 26, SaraTvUi.WHITE, true);
@@ -146,7 +151,7 @@ public class SaraDream extends DreamService {
         rp.topMargin = dp8;
         column.addView(ayahRef, rp);
 
-        TextView brand = SaraTvUi.text(this, "سكينة · سارة هوم", 14, 0x59FFFFFF, false);
+        TextView brand = SaraTvUi.text(this, Lang.t("سكينة · سارة هوم"), 14, 0x59FFFFFF, false);
         FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.START);
         bp.setMarginStart(dp8 * 5);
         bp.bottomMargin = dp8 * 4;
@@ -161,7 +166,7 @@ public class SaraDream extends DreamService {
         int hour = cal.get(h24 ? Calendar.HOUR_OF_DAY : Calendar.HOUR);
         if (!h24 && hour == 0) hour = 12;
         clock.setText(SaraTvUi.digits(String.format(Locale.US, h24 ? "%02d:%02d" : "%d:%02d", hour, cal.get(Calendar.MINUTE))));
-        ampm.setText(h24 ? "" : (cal.get(Calendar.AM_PM) == Calendar.AM ? "ص" : "م"));
+        ampm.setText(h24 ? "" : (cal.get(Calendar.AM_PM) == Calendar.AM ? Lang.t("ص") : Lang.t("م")));
         dates.setText(dateLine(now));
 
         long[] times = null;
@@ -173,7 +178,7 @@ public class SaraDream extends DreamService {
         try {
             if (showPrayer) {
                 long[] next = Prayers.next(prefs, now);
-                prayerName.setText("الصلاة القادمة: " + getString(Prayers.NAMES[(int) next[0]]));
+                prayerName.setText(Lang.t("الصلاة القادمة: ") + getString(Prayers.NAMES[(int) next[0]]));
                 prayerLeft.setText(SaraTvUi.digits(Prayers.countdown(this, next[1] - now)
                         + "  ·  " + Prayers.timeText(this, prefs, next[1])));
             }
@@ -212,7 +217,7 @@ public class SaraDream extends DreamService {
         try {
             String label = HijriEvents.hijriLabel(day.getTimeInMillis()); // expects the day's start (adds 12 h itself)
             int[] h = HijriEvents.hijri(day.getTimeInMillis() + 12L * 3600000L);
-            if (!label.isEmpty()) hijri = label + " " + h[0] + " هـ";
+            if (!label.isEmpty()) hijri = label + " " + h[0] + Lang.t(" هـ");
         } catch (Throwable ignored) {
         }
         return SaraTvUi.digits(weekday + "  " + (hijri.isEmpty() ? "" : hijri + "  ·  ") + gregorian);

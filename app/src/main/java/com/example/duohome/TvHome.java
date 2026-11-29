@@ -350,7 +350,7 @@ final class TvHome {
         mScrollParams.topMargin = px(2);
         column.addView(matchesScroll, mScrollParams);
 
-        matchesEmpty = text("جارٍ تحديث جدول المباريات...", 13, theme.textSecondary, 500);
+        matchesEmpty = text(Lang.t("جارٍ تحديث جدول المباريات..."), 13, theme.textSecondary, 500);
         matchesEmpty.setPadding(px(6), px(4), px(6), px(4));
         column.addView(matchesEmpty, new LinearLayout.LayoutParams(-1, -2));
 
@@ -367,14 +367,14 @@ final class TvHome {
         moveBannerText.setSingleLine(true);
         moveBannerText.setEllipsize(TextUtils.TruncateAt.END);
         moveBanner.addView(moveBannerText, new LinearLayout.LayoutParams(0, -2, 1f));
-        TextView moveSave = text("حفظ الترتيب", 12.5f, 0xFFFFE6A8, 700);
+        TextView moveSave = text(Lang.t("حفظ الترتيب"), 12.5f, 0xFFFFE6A8, 700);
         moveSave.setGravity(Gravity.CENTER);
         moveSave.setPadding(M.px(16), M.px(3), M.px(16), M.px(3));
         moveSave.setBackground(M.surface(0xFF14120A, 0xFF14120A, TvBackdrops.Metrics.R_PILL));
         moveSave.setClickable(true);
         moveSave.setOnClickListener(v -> finishMoveMode(true));
         moveBanner.addView(moveSave, new LinearLayout.LayoutParams(-2, -2));
-        TextView moveCancel = text("إلغاء", 12.5f, 0xFF14120A, 700);
+        TextView moveCancel = text(Lang.t("إلغاء"), 12.5f, 0xFF14120A, 700);
         moveCancel.setGravity(Gravity.CENTER);
         moveCancel.setPadding(M.px(16), M.px(3), M.px(16), M.px(3));
         moveCancel.setBackground(M.surface(0x00000000, 0xFF14120A, TvBackdrops.Metrics.R_PILL));
@@ -730,7 +730,7 @@ final class TvHome {
         }
         LinearLayout root = new LinearLayout(home);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        root.setLayoutDirection(Lang.dir());
         root.setPadding(dpx(22), dpx(20), dpx(22), dpx(16));
         GradientDrawable panelBg = new GradientDrawable();
         panelBg.setColor(0xF5101829);
@@ -739,7 +739,7 @@ final class TvHome {
         root.setBackground(panelBg);
 
         TextView hdr = dtext(dialogTitle, 17, 0xFFFFD27A, 700);
-        hdr.setTextDirection(View.TEXT_DIRECTION_RTL);
+        hdr.setTextDirection(Lang.textDir());
         hdr.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         hdr.setPadding(dpx(8), 0, dpx(8), dpx(12));
         root.addView(hdr, new LinearLayout.LayoutParams(-1, -2));
@@ -756,7 +756,7 @@ final class TvHome {
         listScroll.setClipToPadding(false);
         LinearLayout listBox = new LinearLayout(home);
         listBox.setOrientation(LinearLayout.VERTICAL);
-        listBox.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        listBox.setLayoutDirection(Lang.dir());
         listBox.setPadding(dpx(4), dpx(4), dpx(4), dpx(4));
         listBox.setClipChildren(false);
         listScroll.addView(listBox, new FrameLayout.LayoutParams(-1, -2));
@@ -769,8 +769,8 @@ final class TvHome {
             final boolean isChecked = (checkedIndex >= 0 && i == checkedIndex);
             String rowText = isChecked ? "✓  " + items[i] : items[i];
             final TextView itemView = dtext(rowText, 14.5f, isChecked ? 0xFFFFD27A : 0xFFF5F7FF, isChecked ? 700 : 500);
-            itemView.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-            itemView.setTextDirection(View.TEXT_DIRECTION_RTL);
+            itemView.setLayoutDirection(Lang.dir());
+            itemView.setTextDirection(Lang.textDir());
             itemView.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
             itemView.setPadding(dpx(16), dpx(12), dpx(16), dpx(12));
             itemView.setFocusable(true);
@@ -870,15 +870,16 @@ final class TvHome {
     private void openQuickMenu() {
         String cityName = Places.hereName(home, home.prefs);
         String[] items = {
-                "🗂️ التطبيقات الأخيرة",
-                "🌙 التبديل بين الوضع الليلي والنهاري",
-                "تغيير المدينة للطقس والصلاة (" + cityName + ")",
-                "تغيير خلفية الشاشة (" + theme.arabicName + ")",
-                "🕌 تجربة تنبيه وقت الصلاة",
-                "إعدادات سارة هوم",
-                "إعدادات الجهاز"
+                Lang.t("🗂️ التطبيقات الأخيرة"),
+                Lang.t("🌙 التبديل بين الوضع الليلي والنهاري"),
+                Lang.t("تغيير المدينة للطقس والصلاة (") + cityName + ")",
+                Lang.t("تغيير خلفية الشاشة (") + theme.arabicName + ")",
+                Lang.t("🕌 تجربة تنبيه وقت الصلاة"),
+                Lang.t("إعدادات سارة هوم"),
+                Lang.t("إعدادات الجهاز"),
+                Lang.EN ? "🌐 العربية" : "🌐 English" // 4.10.0-tv
         };
-        showTvListDialog("القائمة السريعة", items, -1, home.getString(R.string.cancel), null, which -> {
+        showTvListDialog(Lang.t("القائمة السريعة"), items, -1, home.getString(R.string.cancel), null, which -> {
             if (which == 0) {
                 openRecentAppsDialog();
             } else if (which == 1) {
@@ -895,6 +896,9 @@ final class TvHome {
                 home.startActivity(new Intent(home, SettingsActivity.class));
             } else if (which == 6) {
                 launchSystemIntent(Settings.ACTION_SETTINGS, Settings.ACTION_SETTINGS);
+            } else if (which == 7) {
+                Lang.set(home, !Lang.EN);
+                Lang.restart(home);
             }
         });
     }
@@ -914,9 +918,9 @@ final class TvHome {
             }
         }
         showTvListDialog(
-                firstPrompt ? "أين أنت؟ اختر مدينتك لمواقيت الصلاة والطقس" : "مدينة مواقيت الصلاة والطقس",
+                firstPrompt ? Lang.t("أين أنت؟ اختر مدينتك لمواقيت الصلاة والطقس") : Lang.t("مدينة مواقيت الصلاة والطقس"),
                 names, checked,
-                firstPrompt ? "لاحقاً" : home.getString(R.string.cancel),
+                firstPrompt ? Lang.t("لاحقاً") : home.getString(R.string.cancel),
                 firstPrompt ? () -> home.prefs.edit().putBoolean(PREF_CITY_CHOSEN, true).apply() : null,
                 which -> applySelectedCity(cities[which]));
     }
@@ -937,7 +941,7 @@ final class TvHome {
                 .apply();
         refreshInfo();
         home.refreshWeather(true);
-        Toast.makeText(home, "تم ضبط مواقيت الصلاة والطقس على: " + city.name, Toast.LENGTH_SHORT).show();
+        Toast.makeText(home, Lang.t("تم ضبط مواقيت الصلاة والطقس على: ") + city.name, Toast.LENGTH_SHORT).show();
     }
 
     // ---------------------------------------------------------------- Adaptive Backdrop & Contrast Engine
@@ -947,12 +951,12 @@ final class TvHome {
         int checked = 0;
         for (int i = 0; i < TvBackdrops.THEMES.length; i++) {
             TvBackdrops.Theme t = TvBackdrops.THEMES[i];
-            names[i] = t.arabicName + (t.light ? " (مشرق نهاري)" : " (مشرق متوازن)");
+            names[i] = t.arabicName + (t.light ? Lang.t(" (مشرق نهاري)") : Lang.t(" (مشرق متوازن)"));
             if (t.id.equals(theme.id)) checked = i;
-            if (!t.light) names[i] = t.arabicName + " (ليلي)";
-            else names[i] = t.arabicName + " (نهاري)";
+            if (!t.light) names[i] = t.arabicName + Lang.t(" (ليلي)");
+            else names[i] = t.arabicName + Lang.t(" (نهاري)");
         }
-        showTvListDialog("اختر خلفية الشاشة (تكيّف تلقائي للنصوص)", names, checked,
+        showTvListDialog(Lang.t("اختر خلفية الشاشة (تكيّف تلقائي للنصوص)"), names, checked,
                 home.getString(R.string.cancel), null, which -> {
                     theme = TvBackdrops.THEMES[which];
                     // 4.9.2: the choice goes to the slot shown now (day or night), so the automatic day/night keeps it
@@ -963,8 +967,8 @@ final class TvHome {
                     refreshInfo();
                     refreshMatches();
                     appsChanged();
-                    Toast.makeText(home, (TvBackdrops.PREF_NIGHT_BG.equals(slot) ? "خلفية الليل: "
-                            : TvBackdrops.PREF_DAY_BG.equals(slot) ? "خلفية النهار: " : "الخلفية: ") + theme.arabicName,
+                    Toast.makeText(home, (TvBackdrops.PREF_NIGHT_BG.equals(slot) ? Lang.t("خلفية الليل: ")
+                            : TvBackdrops.PREF_DAY_BG.equals(slot) ? Lang.t("خلفية النهار: ") : Lang.t("الخلفية: ")) + theme.arabicName,
                             Toast.LENGTH_SHORT).show();
                 });
     }
@@ -1077,10 +1081,10 @@ final class TvHome {
             }
         }
         if (shown.isEmpty()) {
-            if (luxuryMatchesHead != null) luxuryMatchesHead.setText("المباريات");
+            if (luxuryMatchesHead != null) luxuryMatchesHead.setText(Lang.t("المباريات"));
             matchesScroll.setVisibility(View.GONE);
             matchesEmpty.setVisibility(View.VISIBLE);
-            matchesEmpty.setText(cached.isEmpty() ? "جارٍ تحميل المباريات والشعارات..." : "لا توجد مباريات اليوم\nتظهر المباريات القادمة بعد ١٢:٠٠ ص");
+            matchesEmpty.setText(cached.isEmpty() ? Lang.t("جارٍ تحميل المباريات والشعارات...") : Lang.t("لا توجد مباريات اليوم\nتظهر المباريات القادمة بعد ١٢:٠٠ ص"));
             int eFill = theme.light ? 0xD8FFFDF8 : theme.glassBgStrong;
             int eRim = theme.light ? 0xE6FFFFFF : theme.glassBorder;
             matchesEmpty.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme, eFill, eRim, px(22)));
@@ -1108,8 +1112,8 @@ final class TvHome {
         }
         if (luxuryMatchesHead != null) {
             if (liveCount > 0) {
-                String liveSeg = "● مباشر (" + home.localDigits(liveCount) + ")";
-                String full = "المباريات  " + liveSeg;
+                String liveSeg = Lang.t("● مباشر (") + home.localDigits(liveCount) + ")";
+                String full = Lang.t("المباريات  ") + liveSeg;
                 android.text.SpannableString sp = new android.text.SpannableString(full);
                 int start = full.indexOf(liveSeg);
                 int liveRed = theme.light ? 0xFFD92B3A : 0xFFFF4D5E;
@@ -1118,7 +1122,7 @@ final class TvHome {
                 }
                 luxuryMatchesHead.setText(sp);
             } else {
-                luxuryMatchesHead.setText("المباريات القادمة");
+                luxuryMatchesHead.setText(Lang.t("المباريات القادمة"));
             }
         }
         if (shown.size() == 1) {
@@ -1169,7 +1173,7 @@ final class TvHome {
             cards.add(buildSportNewsCard(sport, i, now));
         }
         if (cards.isEmpty()) return false;
-        if (luxuryMatchesHead != null) luxuryMatchesHead.setText("الرياضة اليوم");
+        if (luxuryMatchesHead != null) luxuryMatchesHead.setText(Lang.t("الرياضة اليوم"));
         for (int i = 0; i < cards.size(); i++) {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(cardW, cardH);
             if (i < cards.size() - 1) lp.setMarginEnd(px(12));
@@ -1229,7 +1233,7 @@ final class TvHome {
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER_HORIZONTAL);
         col.setPadding(px(10), px(11), px(10), px(11));
-        col.addView(sportPill("NBA · كرة السلة"), new LinearLayout.LayoutParams(-2, -2));
+        col.addView(sportPill(Lang.t("NBA · كرة السلة")), new LinearLayout.LayoutParams(-2, -2));
         LinearLayout mid = new LinearLayout(home);
         mid.setGravity(Gravity.CENTER);
         mid.addView(nbaMedallion(e.homeId, e.homeAbbr, homeCol), new LinearLayout.LayoutParams(px(58), px(58)));
@@ -1258,11 +1262,11 @@ final class TvHome {
         title.setGravity(Gravity.CENTER);
         col.addView(title, new LinearLayout.LayoutParams(-1, -2));
         String when;
-        if (e.live()) when = "● مباشر" + (e.clock.isEmpty() ? "" : " · " + e.clock);
-        else if (e.finished()) when = "انتهت";
+        if (e.live()) when = Lang.t("● مباشر") + (e.clock.isEmpty() ? "" : " · " + e.clock);
+        else if (e.finished()) when = Lang.t("انتهت");
         else when = home.matchDay(e.time, now) + " " + clockOf(e.time);
-        if (e.others > 0) when += " · و" + home.localDigits(e.others) + (e.others == 1 ? " مباراة أخرى" : e.others == 2 ? " مباراتان أخريان"
-                : e.others <= 10 ? " مباريات أخرى" : " مباراة أخرى");
+        if (e.others > 0) when += Lang.t(" · و") + home.localDigits(e.others) + (e.others == 1 ? Lang.t(" مباراة أخرى") : e.others == 2 ? Lang.t(" مباراتان أخريان")
+                : e.others <= 10 ? Lang.t(" مباريات أخرى") : Lang.t(" مباراة أخرى"));
         TextView sub = text(when, 11f, e.live() ? 0xFFFFE6A3 : 0xE6F2F4F8, 600);
         sub.setSingleLine(true);
         sub.setGravity(Gravity.CENTER);
@@ -1291,13 +1295,13 @@ final class TvHome {
         String pill;
         if ("f1".equals(e.kind)) {
             top = 0xFF3A1D2A;
-            pill = "الفورمولا ١ · " + SportsDay.grandPrix(e.name).replace(" الكبرى", "");
+            pill = Lang.t("الفورمولا ١ · ") + SportsDay.grandPrix(e.name).replace(" الكبرى", "");
         } else if ("ufc".equals(e.kind)) {
             top = 0xFF3A1616;
-            pill = "UFC · الفنون القتالية";
+            pill = Lang.t("UFC · الفنون القتالية");
         } else {
             top = 0xFF16352A;
-            pill = "التنس · " + ("wta".equals(e.kind) ? "WTA" : "ATP");
+            pill = Lang.t("التنس · ") + ("wta".equals(e.kind) ? "WTA" : "ATP");
         }
         GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{top, 0xFF1B1622, 0xFF121522});
         bg.setCornerRadius(px(20));
@@ -1351,10 +1355,10 @@ final class TvHome {
             if ("ufc".equals(e.kind)) {
                 when = home.matchDay(e.time, now) + " " + clockOf(e.time);
             } else if (e.time <= now) {
-                when = "جارية الآن";
+                when = Lang.t("جارية الآن");
             } else {
                 long days = Math.max(1L, (e.time - now + 86399999L) / 86400000L);
-                when = "تبدأ " + (days == 1 ? "غدًا" : "بعد " + home.localDigits((int) days) + (days <= 10 ? " أيام" : " يومًا"));
+                when = Lang.t("تبدأ ") + (days == 1 ? Lang.t("غدًا") : Lang.t("بعد ") + home.localDigits((int) days) + (days <= 10 ? Lang.t(" أيام") : Lang.t(" يومًا")));
             }
             TextView w = text(when, 11.5f, 0xFFF5D07A, 700);
             w.setGravity(Gravity.CENTER);
@@ -1552,7 +1556,7 @@ final class TvHome {
         movingAppKey = entry.key;
         movingOrderBackup = home.prefs.getString(PREF_APP_ORDER, "");
         saveCurrentAppOrder(tileEntries);
-        moveBannerText.setText("نقل «" + entry.label + "»: حرّكه بالأسهم، ثم «موافق» للحفظ أو «رجوع» للإلغاء");
+        moveBannerText.setText(Lang.t("نقل «") + entry.label + Lang.t("»: حرّكه بالأسهم، ثم «موافق» للحفظ أو «رجوع» للإلغاء"));
         moveBanner.setVisibility(View.VISIBLE);
         appsChanged();
         View target = view.findViewWithTag("app:" + movingAppKey);
@@ -1647,7 +1651,7 @@ final class TvHome {
             View target = view.findViewWithTag("app:" + keyToFocus);
             if (target != null) target.requestFocus();
         }
-        Toast.makeText(home, commit ? "تم حفظ ترتيب التطبيقات" : "تم إلغاء النقل", Toast.LENGTH_SHORT).show();
+        Toast.makeText(home, commit ? Lang.t("تم حفظ ترتيب التطبيقات") : Lang.t("تم إلغاء النقل"), Toast.LENGTH_SHORT).show();
     }
 
     void appsChanged() {
@@ -1858,22 +1862,22 @@ final class TvHome {
     private void appOptions(final HomeActivity.AppEntry entry, final List<HomeActivity.AppEntry> all) {
         final ArrayList<String> names = new ArrayList<>();
         final ArrayList<Runnable> actions = new ArrayList<>();
-        names.add("اجعله أول التطبيقات");
+        names.add(Lang.t("اجعله أول التطبيقات"));
         actions.add(() -> {
             ArrayList<HomeActivity.AppEntry> order = new ArrayList<>(all);
             order.remove(entry);
             order.add(0, entry);
             saveCurrentAppOrder(order);
             appsChanged();
-            Toast.makeText(home, "صار «" + entry.label + "» أول التطبيقات", Toast.LENGTH_SHORT).show();
+            Toast.makeText(home, Lang.t("صار «") + entry.label + Lang.t("» أول التطبيقات"), Toast.LENGTH_SHORT).show();
         });
         names.add(home.getString(R.string.app_info));
         actions.add(() -> home.tvAppInfo(entry));
         if (!entry.system) {
             names.add(home.getString(R.string.uninstall));
-            actions.add(() -> CarUi.swipeDialog(home, "إلغاء تثبيت " + entry.label,
-                    "يُحذف التطبيق من الجهاز. اسحب حتى النهاية للمتابعة، ثم يطلب أندرويد تأكيده.",
-                    "اسحب لإلغاء التثبيت", () -> home.tvUninstall(entry)));
+            actions.add(() -> CarUi.swipeDialog(home, Lang.t("إلغاء تثبيت ") + entry.label,
+                    Lang.t("يُحذف التطبيق من الجهاز. اسحب حتى النهاية للمتابعة، ثم يطلب أندرويد تأكيده."),
+                    Lang.t("اسحب لإلغاء التثبيت"), () -> home.tvUninstall(entry)));
         }
         names.add(home.getString(R.string.hide_app));
         actions.add(() -> home.tvHide(entry));
@@ -1884,17 +1888,17 @@ final class TvHome {
     void options(final HomeActivity.AppEntry entry) {
         final ArrayList<String> names = new ArrayList<>();
         final ArrayList<Runnable> actions = new ArrayList<>();
-        names.add("نقل التطبيق");
+        names.add(Lang.t("نقل التطبيق"));
         actions.add(() -> startMoveMode(entry));
-        names.add("📁 إضافة إلى مجلد...");
+        names.add(Lang.t("📁 إضافة إلى مجلد..."));
         actions.add(() -> openAddToFolderDialog(entry));
         names.add(home.getString(R.string.app_info));
         actions.add(() -> home.tvAppInfo(entry));
         if (!entry.system) {
             names.add(home.getString(R.string.uninstall));
-            actions.add(() -> CarUi.swipeDialog(home, "إلغاء تثبيت " + entry.label,
-                    "يُحذف التطبيق من الجهاز. اسحب حتى النهاية للمتابعة، ثم يطلب أندرويد تأكيده.",
-                    "اسحب لإلغاء التثبيت", () -> home.tvUninstall(entry)));
+            actions.add(() -> CarUi.swipeDialog(home, Lang.t("إلغاء تثبيت ") + entry.label,
+                    Lang.t("يُحذف التطبيق من الجهاز. اسحب حتى النهاية للمتابعة، ثم يطلب أندرويد تأكيده."),
+                    Lang.t("اسحب لإلغاء التثبيت"), () -> home.tvUninstall(entry)));
         }
         names.add(home.getString(R.string.hide_app));
         actions.add(() -> home.tvHide(entry));
@@ -1921,7 +1925,7 @@ final class TvHome {
     void showPrayerBanner(String prayerName, String cityName) {
         if (prayerBanner == null || prayerBannerText == null) return;
         String loc = (cityName == null || cityName.isEmpty()) ? "" : "  ·  " + cityName;
-        prayerBannerText.setText("🕌  حان الآن وقت صلاة " + prayerName + loc);
+        prayerBannerText.setText(Lang.t("🕌  حان الآن وقت صلاة ") + prayerName + loc);
         handler.removeCallbacks(hidePrayerBanner);
         prayerBanner.animate().cancel();
         prayerBanner.setAlpha(0f);
@@ -2136,7 +2140,7 @@ final class TvHome {
         name.setSingleLine(true);
         name.setEllipsize(TextUtils.TruncateAt.END);
         meta.addView(name);
-        TextView sub = text(home.localDigits(members.size()) + " تطبيقات", 11f, theme.gold, 600);
+        TextView sub = text(home.localDigits(members.size()) + Lang.t(" تطبيقات"), 11f, theme.gold, 600);
         sub.setPadding(0, px(3), 0, 0);
         meta.addView(sub);
         row.addView(meta, new LinearLayout.LayoutParams(0, -2, 1f));
@@ -2209,7 +2213,7 @@ final class TvHome {
         }
         box.addView(fg);
 
-        TextView hint = dtext("اضغط مطولاً على «موافق» (أو زر القائمة) فوق تطبيق لإخراجه من المجلد", 12f, theme.textSecondary, 400);
+        TextView hint = dtext(Lang.t("اضغط مطولاً على «موافق» (أو زر القائمة) فوق تطبيق لإخراجه من المجلد"), 12f, theme.textSecondary, 400);
         hint.setPadding(0, dpx(12), 0, 0);
         box.addView(hint);
 
@@ -2236,22 +2240,22 @@ final class TvHome {
         for (Folders.Folder f : folders) {
             labels.add("📁 " + f.name + " (" + f.keys.size() + ")");
         }
-        final String[] presets = {"مشاهدة وأفلام", "رياضة ومباريات", "ألعاب", "أدوات وتطبيقات", "أطفال وعائلة"};
+        final String[] presets = {Lang.t("مشاهدة وأفلام"), Lang.t("رياضة ومباريات"), Lang.t("ألعاب"), Lang.t("أدوات وتطبيقات"), Lang.t("أطفال وعائلة")};
         for (String p : presets) {
-            labels.add("➕ مجلد جديد: " + p);
+            labels.add(Lang.t("➕ مجلد جديد: ") + p);
         }
-        showTvListDialog("إضافة «" + entry.label + "» إلى مجلد", labels.toArray(new String[0]), -1,
+        showTvListDialog(Lang.t("إضافة «") + entry.label + Lang.t("» إلى مجلد"), labels.toArray(new String[0]), -1,
                 home.getString(R.string.cancel), null, which -> {
                     for (Folders.Folder f : folders) f.keys.remove(entry.key);
                     if (which < folders.size()) {
                         folders.get(which).keys.add(entry.key);
-                        Toast.makeText(home, "أُضيف إلى مجلد " + folders.get(which).name, Toast.LENGTH_SHORT).show();
+                        Toast.makeText(home, Lang.t("أُضيف إلى مجلد ") + folders.get(which).name, Toast.LENGTH_SHORT).show();
                     } else {
                         String name = presets[which - folders.size()];
                         Folders.Folder nf = new Folders.Folder(Folders.newId(), name);
                         nf.keys.add(entry.key);
                         folders.add(nf);
-                        Toast.makeText(home, "تم إنشاء مجلد «" + name + "»", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(home, Lang.t("تم إنشاء مجلد «") + name + "»", Toast.LENGTH_SHORT).show();
                     }
                     Folders.save(home.prefs, folders);
                     appsChanged();
@@ -2267,13 +2271,13 @@ final class TvHome {
             }
         }
         Folders.save(home.prefs, folders);
-        Toast.makeText(home, "أُخرج «" + entry.label + "» من المجلد", Toast.LENGTH_SHORT).show();
+        Toast.makeText(home, Lang.t("أُخرج «") + entry.label + Lang.t("» من المجلد"), Toast.LENGTH_SHORT).show();
         appsChanged();
     }
 
     private void openFolderOptions(final Folders.Folder folder) {
-        String[] items = {"حذف المجلد (إرجاع التطبيقات للشبكة)"};
-        showTvListDialog("خيارات مجلد «" + folder.name + "»", items, -1, home.getString(R.string.cancel), null, which -> {
+        String[] items = {Lang.t("حذف المجلد (إرجاع التطبيقات للشبكة)")};
+        showTvListDialog(Lang.t("خيارات مجلد «") + folder.name + "»", items, -1, home.getString(R.string.cancel), null, which -> {
             List<Folders.Folder> folders = Folders.load(home.prefs);
             for (int i = 0; i < folders.size(); i++) {
                 if (folders.get(i).id.equals(folder.id)) {
@@ -2282,7 +2286,7 @@ final class TvHome {
                 }
             }
             Folders.save(home.prefs, folders);
-            Toast.makeText(home, "تم حذف المجلد", Toast.LENGTH_SHORT).show();
+            Toast.makeText(home, Lang.t("تم حذف المجلد"), Toast.LENGTH_SHORT).show();
             appsChanged();
         });
     }
@@ -2299,7 +2303,7 @@ final class TvHome {
         LinearLayout headRow = new LinearLayout(home);
         headRow.setOrientation(LinearLayout.HORIZONTAL);
         headRow.setGravity(Gravity.CENTER_VERTICAL);
-        TextView head = dtext("🗂️ التطبيقات الأخيرة", 19f, theme.gold, 700);
+        TextView head = dtext(Lang.t("🗂️ التطبيقات الأخيرة"), 19f, theme.gold, 700);
         headRow.addView(head, new LinearLayout.LayoutParams(0, -2, 1f));
 
         final TextView ramLabel = dtext(ramStatusText(), 13f, theme.textSecondary, 600);
@@ -2385,7 +2389,7 @@ final class TvHome {
                 am.getMemoryInfo(mi);
                 long availMb = mi.availMem / (1024L * 1024L);
                 long totalMb = mi.totalMem / (1024L * 1024L);
-                return "الذاكرة المتاحة: " + availMb + " / " + totalMb + " MB";
+                return Lang.t("الذاكرة المتاحة: ") + availMb + " / " + totalMb + " MB";
             }
         } catch (Exception ignored) {
         }
@@ -2398,9 +2402,9 @@ final class TvHome {
         if (luxuryQuranCard != null) return;
 
         // 4.9.0: 4.7's brand, «۞  سارة هوم» at 22; the ۞ is its own view so it can tell about an update.
-        luxuryBrandTitle = text("سارة هوم", Edition.TV_LOOK ? 24f : 22f, theme.textPrimary, 700);
+        luxuryBrandTitle = text(Lang.t("سارة هوم"), Edition.TV_LOOK ? 24f : 22f, theme.textPrimary, 700);
         luxuryBrandTitle.setGravity(Gravity.CENTER_VERTICAL);
-        luxuryUpdateStar = text("۞", 22f, theme.textPrimary, 700);
+        luxuryUpdateStar = text(Lang.t("۞"), 22f, theme.textPrimary, 700);
         luxuryUpdateStar.setGravity(Gravity.CENTER);
         luxuryUpdateStar.setId(View.generateViewId());
         luxuryUpdateStar.setClickable(true);
@@ -2423,7 +2427,7 @@ final class TvHome {
         luxuryTopBtns.clear();
         luxuryTopIcons.clear();
         luxuryTopGlyphIds.clear();
-        View luxDayNight = makeLuxuryTopIcon(Glyphs.SPARK, "التبديل بين الوضع الليلي والنهاري",
+        View luxDayNight = makeLuxuryTopIcon(Glyphs.SPARK, Lang.t("التبديل بين الوضع الليلي والنهاري"),
                 v -> CarUi.coinFlip(v, this::toggleDayNightQuick));
         luxDayNight.setOnLongClickListener(v -> {
             home.prefs.edit().putString(TvBackdrops.PREF_DAY_NIGHT_MODE, "auto").apply();
@@ -2431,15 +2435,15 @@ final class TvHome {
             applyBackdropTheme();
             refreshMatches();
             appsChanged();
-            Toast.makeText(home, "التبديل التلقائي: ليلي من المغرب حتى الفجر", Toast.LENGTH_SHORT).show();
+            Toast.makeText(home, Lang.t("التبديل التلقائي: ليلي من المغرب حتى الفجر"), Toast.LENGTH_SHORT).show();
             return true;
         });
-        View luxWifi = makeLuxuryTopIcon(Glyphs.WIFI, "الشبكة", v -> launchSystemIntent(Settings.ACTION_WIFI_SETTINGS, Settings.ACTION_SETTINGS));
-        View luxSettings = makeLuxuryTopIcon(Glyphs.SETTINGS, "الإعدادات", v -> home.startActivity(new Intent(home, SettingsActivity.class)));
-        View luxMenu = makeLuxuryTopIcon(Glyphs.APPS, "القائمة السريعة", v -> openQuickMenu());
-        View luxApps = makeLuxuryTopIcon(Glyphs.ARRANGE, "التطبيقات", v -> openAllAppsModal(deduplicate(home.tvApps())));
+        View luxWifi = makeLuxuryTopIcon(Glyphs.WIFI, Lang.t("الشبكة"), v -> launchSystemIntent(Settings.ACTION_WIFI_SETTINGS, Settings.ACTION_SETTINGS));
+        View luxSettings = makeLuxuryTopIcon(Glyphs.SETTINGS, Lang.t("الإعدادات"), v -> home.startActivity(new Intent(home, SettingsActivity.class)));
+        View luxMenu = makeLuxuryTopIcon(Glyphs.APPS, Lang.t("القائمة السريعة"), v -> openQuickMenu());
+        View luxApps = makeLuxuryTopIcon(Glyphs.ARRANGE, Lang.t("التطبيقات"), v -> openAllAppsModal(deduplicate(home.tvApps())));
         // 4.9.1-tv: the TV's sources (HDMI...), as 4.5.6-tv had them
-        View luxSources = makeLuxuryTopIcon(Glyphs.INPUT, "مصادر التلفاز", v -> openSourcesDialog());
+        View luxSources = makeLuxuryTopIcon(Glyphs.INPUT, Lang.t("مصادر التلفاز"), v -> openSourcesDialog());
         luxuryTopBtns.add(luxApps);
         luxuryTopBtns.add(luxSources);
         luxuryTopBtns.add(luxDayNight);
@@ -2455,18 +2459,18 @@ final class TvHome {
         luxuryQuranCard.setPadding(px(14), px(12), px(14), px(12));
         luxuryQuranCard.setClipChildren(false);
 
-        luxuryQuranTitle = text("القرآن الكريم", 21f, theme.textPrimary, 700);
+        luxuryQuranTitle = text(Lang.t("القرآن الكريم"), 21f, theme.textPrimary, 700);
         luxuryQuranTitle.setGravity(Gravity.CENTER);
         FrameLayout quranHead = new FrameLayout(home);
         quranHead.addView(luxuryQuranTitle, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
         luxuryQuranStar = text("☆", 20f, theme.gold, 700);
         luxuryQuranStar.setGravity(Gravity.CENTER);
         luxuryQuranStar.setClickable(true);
-        luxuryQuranStar.setContentDescription("المفضلة");
+        luxuryQuranStar.setContentDescription(Lang.t("المفضلة"));
         luxuryQuranStar.setOnClickListener(v -> {
             boolean added = quran.toggleCurrentFavorite();
             favouriteChanged();
-            Toast.makeText(home, added ? "تمت الإضافة إلى المفضلة ★" : "تمت الإزالة من المفضلة", Toast.LENGTH_SHORT).show();
+            Toast.makeText(home, added ? Lang.t("تمت الإضافة إلى المفضلة ★") : Lang.t("تمت الإزالة من المفضلة"), Toast.LENGTH_SHORT).show();
         });
         quranHead.addView(luxuryQuranStar, new FrameLayout.LayoutParams(px(32), px(30), Gravity.END | Gravity.CENTER_VERTICAL));
         // The station's own logo, on the other side of the title, while a radio plays.
@@ -2480,13 +2484,13 @@ final class TvHome {
         luxuryStationLogo.setBackground(logoBg);
         luxuryStationLogo.setClipToOutline(true);
         luxuryStationLogo.setAlpha(0f);
-        luxuryStationLogo.setContentDescription("الإذاعات");
+        luxuryStationLogo.setContentDescription(Lang.t("الإذاعات"));
         luxuryStationLogo.setOnClickListener(v -> RadioPage.open(this));
         quranHead.addView(luxuryStationLogo, new FrameLayout.LayoutParams(px(36), px(36), Gravity.START | Gravity.CENTER_VERTICAL));
         luxuryRadioDoor = new ImageView(home);
         luxuryRadioDoor.setScaleType(ImageView.ScaleType.CENTER);
         luxuryRadioDoor.setImageDrawable(new Glyphs(Glyphs.HOTSPOT, theme.gold, px(22)));
-        luxuryRadioDoor.setContentDescription("الإذاعات");
+        luxuryRadioDoor.setContentDescription(Lang.t("الإذاعات"));
         luxuryRadioDoor.setClickable(true);
         luxuryRadioDoor.setFocusable(true);
         luxuryRadioDoor.setOnClickListener(v -> {
@@ -2498,7 +2502,7 @@ final class TvHome {
         quranHead.setMinimumHeight(px(34));
         luxuryQuranCard.addView(quranHead, new LinearLayout.LayoutParams(-1, -2));
 
-        luxuryQuranSub = text("إذاعة القرآن الكريم", 14f, theme.textSecondary, 700);
+        luxuryQuranSub = text(Lang.t("إذاعة القرآن الكريم"), 14f, theme.textSecondary, 700);
         luxuryQuranSub.setGravity(Gravity.CENTER);
         // 4.8.1-tv: up to two lines instead of «…» (owner's photo: «تلاوات متنوع…»).
         if (Edition.TV_LOOK) luxuryQuranSub.setMaxLines(2); else luxuryQuranSub.setSingleLine(true);
@@ -2512,7 +2516,7 @@ final class TvHome {
         discRow.setGravity(Gravity.CENTER);
         discRow.setClipChildren(false);
 
-        View qPrevBtn = makeQuranStepBtn(Glyphs.PREV, "الإذاعة السابقة", v -> {
+        View qPrevBtn = makeQuranStepBtn(Glyphs.PREV, Lang.t("الإذاعة السابقة"), v -> {
             stepQuran(false);
             updateLuxuryQuranCard();
         });
@@ -2553,7 +2557,7 @@ final class TvHome {
         dsLp.setMargins(px(8), 0, px(8), 0);
         discRow.addView(discStage, dsLp);
 
-        View qNextBtn = makeQuranStepBtn(Glyphs.NEXT, "الإذاعة التالية", v -> {
+        View qNextBtn = makeQuranStepBtn(Glyphs.NEXT, Lang.t("الإذاعة التالية"), v -> {
             stepQuran(true);
             updateLuxuryQuranCard();
         });
@@ -2596,7 +2600,7 @@ final class TvHome {
         luxuryQuranCard.addView(barSlot, wLp);
 
         // Clean Reciters & Surahs switcher pill
-        luxuryQuranSwitchBtn = text("القراء والإذاعات", 13.5f, theme.textPrimary, 700);
+        luxuryQuranSwitchBtn = text(Lang.t("القراء والإذاعات"), 13.5f, theme.textPrimary, 700);
         luxuryQuranSwitchBtn.setId(View.generateViewId());
         luxuryQuranSwitchBtn.setGravity(Gravity.CENTER);
         luxuryQuranSwitchBtn.setFocusable(true);
@@ -2620,7 +2624,7 @@ final class TvHome {
         luxuryCenterCol.setClipChildren(true);
         luxuryCenterCol.setClipToPadding(true);
 
-        luxuryMatchesHead = text("المباريات القادمة", 20f, theme.textPrimary, 700);
+        luxuryMatchesHead = text(Lang.t("المباريات القادمة"), 20f, theme.textPrimary, 700);
         luxuryMatchesHead.setGravity(Gravity.CENTER);
 
         // ---- Column 3: prayer times and news in rows (4.6.1-car): the five prayers across the top, the news under them ----
@@ -2634,13 +2638,13 @@ final class TvHome {
         focusGrow(luxuryPrayerNewsCard, 1.035f, px(22), false);
 
         // The head: the title, and in the corner where the Quran card keeps its star, the speaker («اسمع الأخبار»).
-        luxuryPrayerTitle = text("مواقيت الصلاة والأخبار", 16.5f, theme.textPrimary, 700);
+        luxuryPrayerTitle = text(Lang.t("مواقيت الصلاة والأخبار"), 16.5f, theme.textPrimary, 700);
         luxuryPrayerTitle.setGravity(Gravity.CENTER);
         FrameLayout pnHead = new FrameLayout(home);
         pnHead.addView(luxuryPrayerTitle, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
         luxuryNewsSpeaker = new ImageView(home);
         luxuryNewsSpeaker.setScaleType(ImageView.ScaleType.CENTER);
-        luxuryNewsSpeaker.setContentDescription("اسمع الأخبار");
+        luxuryNewsSpeaker.setContentDescription(Lang.t("اسمع الأخبار"));
         luxuryNewsSpeaker.setClickable(true);
         luxuryNewsSpeaker.setFocusable(true);
         luxuryNewsSpeaker.setVisibility(View.INVISIBLE);
@@ -2686,7 +2690,7 @@ final class TvHome {
         LinearLayout newsRow = new LinearLayout(home);
         newsRow.setOrientation(LinearLayout.HORIZONTAL);
         newsRow.setGravity(Gravity.CENTER_VERTICAL);
-        luxuryNewsHead = text("آخر الأخبار", 12f, theme.gold, 700);
+        luxuryNewsHead = text(Lang.t("آخر الأخبار"), 12f, theme.gold, 700);
         newsRow.addView(luxuryNewsHead, new LinearLayout.LayoutParams(0, -2, 1f));
         luxuryNewsChip = text("", 9.5f, theme.textPrimary, 700);
         luxuryNewsChip.setSingleLine(true);
@@ -2701,7 +2705,7 @@ final class TvHome {
         newsRow.addView(luxuryNewsAge, ageLp);
         luxuryNewsBox.addView(newsRow, new LinearLayout.LayoutParams(-1, -2));
 
-        luxuryNewsBody = text("جارٍ تحميل الأخبار...", 13.5f, theme.textPrimary, 700);
+        luxuryNewsBody = text(Lang.t("جارٍ تحميل الأخبار..."), 13.5f, theme.textPrimary, 700);
         luxuryNewsBody.setMaxLines(4);
         luxuryNewsBody.setLineSpacing(px(2), 1f);
         luxuryNewsBody.setEllipsize(TextUtils.TruncateAt.END);
@@ -2712,13 +2716,13 @@ final class TvHome {
         LinearLayout ctl = new LinearLayout(home);
         ctl.setOrientation(LinearLayout.HORIZONTAL);
         ctl.setGravity(Gravity.CENTER);
-        luxuryNewsPrev = newsRing(Glyphs.CHEVRON_RIGHT, "الخبر السابق", v -> stepNews(-1));
+        luxuryNewsPrev = newsRing(Glyphs.CHEVRON_RIGHT, Lang.t("الخبر السابق"), v -> stepNews(-1));
         ctl.addView(luxuryNewsPrev, new LinearLayout.LayoutParams(px(26), px(26)));
         luxuryNewsDots = new CarUi.WormDots(home);
         LinearLayout.LayoutParams dLp = new LinearLayout.LayoutParams(px(52), px(8));
         dLp.setMargins(px(10), 0, px(10), 0);
         ctl.addView(luxuryNewsDots, dLp);
-        luxuryNewsNext = newsRing(Glyphs.CHEVRON_LEFT, "الخبر التالي", v -> stepNews(1));
+        luxuryNewsNext = newsRing(Glyphs.CHEVRON_LEFT, Lang.t("الخبر التالي"), v -> stepNews(1));
         ctl.addView(luxuryNewsNext, new LinearLayout.LayoutParams(px(26), px(26)));
         luxuryNewsBox.addView(ctl, new LinearLayout.LayoutParams(-1, -2));
         swipeNews(luxuryNewsBox);
@@ -2736,7 +2740,7 @@ final class TvHome {
      * and the router behave as before; it only stops drawing a card of its own ({@link #styleSplitPanels()}).
      */
     private void splitPrayerAndNews() {
-        luxuryPrayerTitle.setText("مواقيت الصلاة");
+        luxuryPrayerTitle.setText(Lang.t("مواقيت الصلاة"));
         luxuryVDiv.setVisibility(View.GONE);
         luxuryPrayerPanel = new LinearLayout(home);
         luxuryPrayerPanel.setOrientation(LinearLayout.VERTICAL);
@@ -2750,7 +2754,7 @@ final class TvHome {
         for (View k : kids) {
             ViewGroup.LayoutParams lp = k.getLayoutParams();
             if (k == luxuryNewsBox) {
-                TextView newsTitle = text("آخر الأخبار", 15f, theme.textPrimary, 700);
+                TextView newsTitle = text(Lang.t("آخر الأخبار"), 15f, theme.textPrimary, 700);
                 newsTitle.setGravity(Gravity.CENTER);
                 luxuryNewsPanel.addView(newsTitle, new LinearLayout.LayoutParams(-1, -2));
                 luxuryNewsPanel.addView(k, new LinearLayout.LayoutParams(-1, 0, 1f));
@@ -2876,7 +2880,7 @@ final class TvHome {
         if (waiting) {
             luxuryUpdateStar.setVisibility(View.VISIBLE);
             luxuryUpdateStar.setTextColor(0xFFFF3B30);
-            luxuryUpdateStar.setContentDescription("يتوفر تحديث لسارة هوم");
+            luxuryUpdateStar.setContentDescription(Lang.t("يتوفر تحديث لسارة هوم"));
             if (starPulse == null && !SaraTvMotion.reduceMotion(home)) {
                 starPulse = android.animation.ObjectAnimator.ofPropertyValuesHolder(luxuryUpdateStar,
                         android.animation.PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.3f),
@@ -2918,7 +2922,7 @@ final class TvHome {
         for (View v : new View[]{luxuryQuranCard, luxuryCenterCol, luxuryPrayerNewsCard}) {
             if (v != null) v.setElevation(0f);
         }
-        luxuryBrandTitle.setText("سارة هوم");
+        luxuryBrandTitle.setText(Lang.t("سارة هوم"));
         int glassFill = theme.light ? 0xD8FFFDF8 : theme.glassBgStrong;
         int glassRim = theme.light ? 0xE6FFFFFF : theme.glassBorder;
         int quranTint = theme.light ? 0xCCFAF0DE : theme.glassBgStrong;
@@ -3078,7 +3082,7 @@ final class TvHome {
 
     /** The brand in two tones: the muted olive-grey word, then the deep black one. */
     private CharSequence editorialBrand() {
-        android.text.SpannableString sp = new android.text.SpannableString("سارة هوم");
+        android.text.SpannableString sp = new android.text.SpannableString(Lang.t("سارة هوم"));
         sp.setSpan(new android.text.style.ForegroundColorSpan(0xFF8A8B86), 0, 4, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         sp.setSpan(new android.text.style.ForegroundColorSpan(0xFF020100), 5, 8, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return sp;
@@ -3129,7 +3133,7 @@ final class TvHome {
             RadioStations.Station st = quran.fmStation();
             luxuryQuranTitle.setText(st.name);
             luxuryQuranSub.setText(st.note + " · " + quran.fmPlace());
-            luxuryQuranSwitchBtn.setText("الإذاعات");
+            luxuryQuranSwitchBtn.setText(Lang.t("الإذاعات"));
             int logo = RadioStations.logo(home, st.id);
             if (logo != 0) {
                 luxuryStationLogo.setImageResource(logo);
@@ -3140,11 +3144,11 @@ final class TvHome {
                 luxuryStationLogo.setBackground(logoCircle(c[0]));
             }
         } else if (!cardFmTexts) {
-            luxuryQuranTitle.setText("القرآن الكريم");
+            luxuryQuranTitle.setText(Lang.t("القرآن الكريم"));
             String title = quran.mode() == QuranTvPlayer.MODE_FM ? "" : quran.currentTitle();
             String sub = quran.mode() == QuranTvPlayer.MODE_FM ? "" : quran.currentSubtitle();
             luxuryQuranSub.setText((title == null ? "" : title) + (sub != null && !sub.isEmpty() ? " · " + sub : ""));
-            luxuryQuranSwitchBtn.setText("القراء والإذاعات");
+            luxuryQuranSwitchBtn.setText(Lang.t("القراء والإذاعات"));
         }
         if (luxuryQuranStar != null) luxuryQuranStar.setText(quran.isCurrentFavorite() ? "★" : "☆");
         updateRecitationBar();
@@ -3165,7 +3169,7 @@ final class TvHome {
             // The news is read aloud: the recitation waits and carries on from its place after it.
             luxuryQuranBar.setVisibility(View.GONE);
             luxuryWirdChip.setVisibility(View.VISIBLE);
-            luxuryWirdChip.setText(quran.mode() == QuranTvPlayer.MODE_FM ? "❚❚  تعود الإذاعة بعد النشرة" : "❚❚  تُستأنف التلاوة بعد النشرة");
+            luxuryWirdChip.setText(quran.mode() == QuranTvPlayer.MODE_FM ? Lang.t("❚❚  تعود الإذاعة بعد النشرة") : Lang.t("❚❚  تُستأنف التلاوة بعد النشرة"));
             luxuryWirdChip.setOnClickListener(v -> newsVoice.stop());
             return;
         }
@@ -3174,9 +3178,9 @@ final class TvHome {
             int st = quran.state();
             luxuryQuranBar.setVisibility(View.GONE);
             luxuryWirdChip.setVisibility(View.VISIBLE);
-            luxuryWirdChip.setText(st == QuranTvPlayer.STATE_PLAYING ? "●  بث مباشر"
-                    : st == QuranTvPlayer.STATE_BUFFERING ? "…  يتصل بالإذاعة"
-                    : st == QuranTvPlayer.STATE_ERROR ? "يعيد الاتصال…" : "▶  تشغيل الإذاعة");
+            luxuryWirdChip.setText(st == QuranTvPlayer.STATE_PLAYING ? Lang.t("●  بث مباشر")
+                    : st == QuranTvPlayer.STATE_BUFFERING ? Lang.t("…  يتصل بالإذاعة")
+                    : st == QuranTvPlayer.STATE_ERROR ? Lang.t("يعيد الاتصال…") : Lang.t("▶  تشغيل الإذاعة"));
             luxuryWirdChip.setOnClickListener(v -> {
                 CarUi.squash(v);
                 quran.togglePlayPause();
@@ -3197,20 +3201,20 @@ final class TvHome {
         luxuryWirdChip.setVisibility(View.VISIBLE);
         int[] stop = quran.lastStop();
         if (stop != null) {
-            luxuryWirdChip.setText("▶ أكمل سورة " + QuranTvPlayer.SURAHS[stop[0] - 1] + " من " + home.localDigits(clock(stop[2])));
+            luxuryWirdChip.setText(Lang.t("▶ أكمل سورة ") + QuranTvPlayer.SURAHS[stop[0] - 1] + Lang.t(" من ") + home.localDigits(clock(stop[2])));
             luxuryWirdChip.setOnClickListener(v -> {
                 CarUi.squash(v);
                 quran.resumeLastStop();
             });
         } else if (java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.FRIDAY) {
-            luxuryWirdChip.setText("▶ سورة الكهف · اليوم الجمعة");
+            luxuryWirdChip.setText(Lang.t("▶ سورة الكهف · اليوم الجمعة"));
             luxuryWirdChip.setOnClickListener(v -> {
                 CarUi.squash(v);
                 quran.selectSurah(18, true);
             });
         } else {
-            luxuryWirdChip.setText("▶ الختمة: سورة " + QuranTvPlayer.SURAHS[quran.khatmaNext() - 1] + " · "
-                    + home.localDigits(quran.khatmaDone()) + " من ١١٤");
+            luxuryWirdChip.setText(Lang.t("▶ الختمة: سورة ") + QuranTvPlayer.SURAHS[quran.khatmaNext() - 1] + " · "
+                    + home.localDigits(quran.khatmaDone()) + Lang.t(" من ١١٤"));
             luxuryWirdChip.setOnClickListener(v -> {
                 CarUi.squash(v);
                 quran.playKhatma();
@@ -3335,11 +3339,11 @@ final class TvHome {
         final boolean live = TvSources.liveTvLaunch(home) != null;
         final List<String> items = new ArrayList<>();
         for (TvSources.Source src : sources) {
-            items.add(src.label + (src.connected ? "" : "  (غير موصول)"));
+            items.add(src.label + (src.connected ? "" : Lang.t("  (غير موصول)")));
         }
-        if (live) items.add("البث التلفزيوني المباشر (Live TV)");
-        items.add("كل المصادر (قائمة التلفاز)");
-        String title = sources.isEmpty() ? "مصادر التلفاز — لا توجد مداخل HDMI في هذا الجهاز" : "مصادر التلفاز";
+        if (live) items.add(Lang.t("البث التلفزيوني المباشر (Live TV)"));
+        items.add(Lang.t("كل المصادر (قائمة التلفاز)"));
+        String title = sources.isEmpty() ? Lang.t("مصادر التلفاز — لا توجد مداخل HDMI في هذا الجهاز") : Lang.t("مصادر التلفاز");
         showTvListDialog(title, items.toArray(new String[0]), -1, home.getString(R.string.cancel), null, which -> {
             boolean ok;
             if (which < sources.size()) {
@@ -3349,7 +3353,7 @@ final class TvHome {
             } else {
                 ok = TvSources.openSystemInputs(home);
             }
-            if (!ok) Toast.makeText(home, "تعذّر فتح المصدر على هذا الجهاز", Toast.LENGTH_SHORT).show();
+            if (!ok) Toast.makeText(home, Lang.t("تعذّر فتح المصدر على هذا الجهاز"), Toast.LENGTH_SHORT).show();
         });
     }
 
@@ -3395,7 +3399,7 @@ final class TvHome {
         ImageView iv = new ImageView(home);
         iv.setImageDrawable(new Glyphs(Glyphs.APPS, theme.gold, px(34)));
         tile.addView(iv, new FrameLayout.LayoutParams(px(36), px(36), Gravity.CENTER));
-        tile.setContentDescription("كل التطبيقات");
+        tile.setContentDescription(Lang.t("كل التطبيقات"));
         tile.setOnClickListener(v -> openAllAppsModal(allApps));
         focusGrow(tile, TvBackdrops.Metrics.SCALE_TILE, M.px(TvBackdrops.Metrics.R_CARD), true);
         tiles.add(tile);
@@ -3405,7 +3409,7 @@ final class TvHome {
     private void openAllAppsModal(final List<HomeActivity.AppEntry> allApps) {
         LinearLayout root = new LinearLayout(home);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        root.setLayoutDirection(Lang.dir());
         root.setPadding(dpx(22), dpx(18), dpx(22), dpx(18));
         root.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme,
                 theme.light ? 0xF7FFFDF8 : 0xF50E1525, theme.gold, dpx(22)));
@@ -3413,10 +3417,10 @@ final class TvHome {
         LinearLayout hdr = new LinearLayout(home);
         hdr.setOrientation(LinearLayout.HORIZONTAL);
         hdr.setGravity(Gravity.CENTER_VERTICAL);
-        hdr.addView(dtext("التطبيقات (" + home.localDigits(allApps.size()) + ")", 18f, theme.gold, 700),
+        hdr.addView(dtext(Lang.t("التطبيقات (") + home.localDigits(allApps.size()) + ")", 18f, theme.gold, 700),
                 new LinearLayout.LayoutParams(0, -2, 1f));
         final AlertDialog[] holder = new AlertDialog[1];
-        TextView closeBtn = dtext("إغلاق", 13f, 0xFF141008, 700);
+        TextView closeBtn = dtext(Lang.t("إغلاق"), 13f, 0xFF141008, 700);
         closeBtn.setPadding(dpx(18), dpx(7), dpx(18), dpx(7));
         closeBtn.setBackground(glassBox(theme.gold, Color.WHITE, dpx(12)));
         closeBtn.setClickable(true);
@@ -3476,7 +3480,7 @@ final class TvHome {
             g.addView(cell, lp);
         }
         sc.addView(g);
-        TextView tip = dtext("الأوائل هم صفّك بترتيبه · اضغط مطولاً على «موافق» أو زر القائمة: اجعله الأول، أو معلوماته، أو إخفاؤه", 11f, theme.textSecondary, 500);
+        TextView tip = dtext(Lang.t("الأوائل هم صفّك بترتيبه · اضغط مطولاً على «موافق» أو زر القائمة: اجعله الأول، أو معلوماته، أو إخفاؤه"), 11f, theme.textSecondary, 500);
         tip.setPadding(dpx(4), dpx(8), dpx(4), 0);
         root.addView(tip);
         LinearLayout.LayoutParams scLp = new LinearLayout.LayoutParams(-1, dpx(300));
@@ -3505,7 +3509,7 @@ final class TvHome {
         refreshLuxuryTopIcons();
         long now = System.currentTimeMillis();
         String timeStr = home.localDigits(ArabicText.timeFormat(home).format(new Date(now)));
-        String day = new SimpleDateFormat("EEEE، d MMMM yyyy", Locale.getDefault()).format(new Date(now));
+        String day = new SimpleDateFormat(Lang.t("EEEE، d MMMM yyyy"), Locale.getDefault()).format(new Date(now));
         // 4.8.1-tv: a clear hierarchy — the clock large, the day, then the next prayer with its countdown in the
         // accent colour (owner's photo: one flat line with three time formats).
         android.text.SpannableStringBuilder meta = new android.text.SpannableStringBuilder();
@@ -3609,14 +3613,14 @@ final class TvHome {
         applyBackdropTheme();
         refreshMatches();
         appsChanged();
-        Toast.makeText(home, toNight ? "الوضع الليلي الداكن (اضغط مطولاً للتلقائي)" : "الوضع النهاري الكريمي (اضغط مطولاً للتلقائي)", Toast.LENGTH_SHORT).show();
+        Toast.makeText(home, toNight ? Lang.t("الوضع الليلي الداكن (اضغط مطولاً للتلقائي)") : Lang.t("الوضع النهاري الكريمي (اضغط مطولاً للتلقائي)"), Toast.LENGTH_SHORT).show();
     }
 
     private void renderNews(boolean animate) {
         if (luxuryNewsBody == null) return;
         newsItems = NewsFeed.rotation(home.prefs, NewsSources.enabled(home.prefs), 3, 5);
         if (newsItems.isEmpty()) {
-            luxuryNewsBody.setText("جارٍ تحميل الأخبار...");
+            luxuryNewsBody.setText(Lang.t("جارٍ تحميل الأخبار..."));
             luxuryNewsChip.setVisibility(View.GONE);
             luxuryNewsAge.setText("");
             luxuryNewsDots.setCount(0);
@@ -3694,7 +3698,7 @@ final class TvHome {
         final int end = Math.min(newsItems.size(), from + count);
         for (int i = from; i < end; i++) {
             NewsFeed.Item it = newsItems.get(i);
-            lines.add(NewsSources.name(it.source) + "، " + NewsFeed.age(home, it.time, System.currentTimeMillis()) + ": " + it.title);
+            lines.add(NewsSources.name(it.source) + Lang.t("، ") + NewsFeed.age(home, it.time, System.currentTimeMillis()) + ": " + it.title);
         }
         newsPausedQuran = quran.isPlayingOrBuffering();
         final int start = from;
@@ -3729,7 +3733,7 @@ final class TvHome {
             return;
         }
         ArrayList<String> one = new ArrayList<>();
-        one.add(NewsSources.name(item.source) + "، " + NewsFeed.age(home, item.time, System.currentTimeMillis()) + ": "
+        one.add(NewsSources.name(item.source) + Lang.t("، ") + NewsFeed.age(home, item.time, System.currentTimeMillis()) + ": "
                 + item.title + (NewsFeed.hasSummary(item) ? ". " + item.summary : ""));
         newsPausedQuran = quran.isPlayingOrBuffering();
         newsVoice.read(one, new NewsVoice.Listener() {
@@ -3868,7 +3872,7 @@ final class TvHome {
         col.addView(mid, new LinearLayout.LayoutParams(-1, 0, 1f));
 
         // Bottom: Matchup title + kickoff / live minute / finished state
-        TextView title = text(homeName + " ضد " + awayName, 13f, Color.WHITE, 700);
+        TextView title = text(homeName + Lang.t(" ضد ") + awayName, 13f, Color.WHITE, 700);
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
         title.setGravity(Gravity.CENTER);
@@ -3876,7 +3880,7 @@ final class TvHome {
 
         TextView sub;
         if (match.live) {
-            String liveWord = "● مباشر";
+            String liveWord = Lang.t("● مباشر");
             String clk = home.matchClock(match.clock);
             String fullWhen = (clk != null && !clk.isEmpty() && !"مباشر".equals(clk)) ? (liveWord + " " + clk) : liveWord;
             android.text.SpannableString sp = new android.text.SpannableString(fullWhen);
@@ -3884,7 +3888,7 @@ final class TvHome {
             sub = text("", 11f, 0xFFFFE6A3, 700);
             sub.setText(sp);
         } else if (match.finished()) {
-            sub = text("انتهت", 11f, 0xCCDFE6F5, 600);
+            sub = text(Lang.t("انتهت"), 11f, 0xCCDFE6F5, 600);
         } else {
             String when = home.matchDay(match.time, System.currentTimeMillis()) + " "
                     + home.localDigits(ArabicText.timeFormat(home).format(new Date(match.time)));
@@ -4027,9 +4031,9 @@ final class TvHome {
         TextView state;
         if (match.live) {
             String clk = home.matchClock(match.clock);
-            state = text("● مباشر" + (clk != null && !clk.isEmpty() && !"مباشر".equals(clk) ? " " + clk : ""), 11.5f, 0xFFFF6070, 700);
+            state = text(Lang.t("● مباشر") + (clk != null && !clk.isEmpty() && !"مباشر".equals(clk) ? " " + clk : ""), 11.5f, 0xFFFF6070, 700);
         } else if (match.finished()) {
-            state = text("انتهت", 11.5f, 0xFFDFE4EC, 700);
+            state = text(Lang.t("انتهت"), 11.5f, 0xFFDFE4EC, 700);
         } else {
             state = text(home.matchDay(match.time, System.currentTimeMillis()), 11.5f, 0xFFFFE2A0, 700);
         }
@@ -4055,12 +4059,12 @@ final class TvHome {
         panel.setBackground(dark);
 
         if (oneTable) {
-            TextView both = text("كلاهما في " + h.label, 10.5f, 0xFFFFE2A0, 700);
+            TextView both = text(Lang.t("كلاهما في ") + h.label, 10.5f, 0xFFFFE2A0, 700);
             both.setGravity(Gravity.CENTER);
             panel.addView(both, new LinearLayout.LayoutParams(-1, -2));
         } else if (h == null && a == null) {
             boolean asked = !TeamStanding.stale(home.prefs, match.homeId, match.league, System.currentTimeMillis());
-            TextView none = text(asked ? "ترتيب الفريقين غير متوفر في مصدر النتائج" : "جارٍ جلب ترتيب الفريقين…", 10.5f, 0xFFAAB2C2, 600);
+            TextView none = text(asked ? Lang.t("ترتيب الفريقين غير متوفر في مصدر النتائج") : Lang.t("جارٍ جلب ترتيب الفريقين…"), 10.5f, 0xFFAAB2C2, 600);
             none.setGravity(Gravity.CENTER);
             panel.addView(none, new LinearLayout.LayoutParams(-1, -2));
         } else {
@@ -4072,13 +4076,13 @@ final class TvHome {
         }
 
         boolean sameGames = oneTable && h.played == a.played;
-        panel.addView(compareRow("الترتيب", h == null ? null : home.localDigits(h.rank), a == null ? null : home.localDigits(a.rank),
+        panel.addView(compareRow(Lang.t("الترتيب"), h == null ? null : home.localDigits(h.rank), a == null ? null : home.localDigits(a.rank),
                 oneTable ? Integer.compare(a.rank, h.rank) : 0, false), rowLp());
-        panel.addView(compareRow("النقاط", h == null ? null : home.localDigits(h.points), a == null ? null : home.localDigits(a.points),
+        panel.addView(compareRow(Lang.t("النقاط"), h == null ? null : home.localDigits(h.points), a == null ? null : home.localDigits(a.points),
                 oneTable ? Integer.compare(h.points, a.points) : 0, false), rowLp());
-        panel.addView(compareRow(sameGames ? "لعب " + home.localDigits(h.played) + " · فاز · تعادل · خسر" : "لعب · فاز · تعادل · خسر",
+        panel.addView(compareRow(sameGames ? Lang.t("لعب ") + home.localDigits(h.played) + Lang.t(" · فاز · تعادل · خسر") : Lang.t("لعب · فاز · تعادل · خسر"),
                 h == null ? null : record(h, !sameGames), a == null ? null : record(a, !sameGames), 0, true), rowLp());
-        panel.addView(compareRow("فارق الأهداف", h == null ? null : difference(h.difference), a == null ? null : difference(a.difference),
+        panel.addView(compareRow(Lang.t("فارق الأهداف"), h == null ? null : difference(h.difference), a == null ? null : difference(a.difference),
                 0, false), rowLp());
         panel.addView(formRow(match.homeForm, match.awayForm), rowLp());
         stack.addView(panel, new LinearLayout.LayoutParams(-1, 0, 1.08f));
@@ -4127,8 +4131,8 @@ final class TvHome {
     private View leagueHead(TeamStanding.Info info, int gravity) {
         String flag = info == null || info.flag.isEmpty() ? "" : info.flag + " ";
         // The flag after the words: a flag's letters are left-to-right and would turn the line around.
-        TextView head = text(info == null ? "" : "في " + info.label + (flag.isEmpty() ? "" : " " + flag.trim()), 10.5f, 0xFFFFE2A0, 700);
-        head.setTextDirection(View.TEXT_DIRECTION_RTL);
+        TextView head = text(info == null ? "" : Lang.t("في ") + info.label + (flag.isEmpty() ? "" : " " + flag.trim()), 10.5f, 0xFFFFE2A0, 700);
+        head.setTextDirection(Lang.textDir());
         head.setSingleLine(true);
         head.setEllipsize(TextUtils.TruncateAt.END);
         head.setGravity(gravity | Gravity.CENTER_VERTICAL);
@@ -4209,7 +4213,7 @@ final class TvHome {
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setBackground(topRule());
         row.addView(formDots(homeForm, Gravity.START), new LinearLayout.LayoutParams(0, -2, 1f));
-        TextView k = text("آخر ٥ مباريات", 10.5f, 0xFFAAB2C2, 600);
+        TextView k = text(Lang.t("آخر ٥ مباريات"), 10.5f, 0xFFAAB2C2, 600);
         k.setGravity(Gravity.CENTER);
         row.addView(k, new LinearLayout.LayoutParams(px(118), -2));
         row.addView(formDots(awayForm, Gravity.END), new LinearLayout.LayoutParams(0, -2, 1f));
@@ -4226,7 +4230,7 @@ final class TvHome {
             return dots;
         }
         for (char c : form.toCharArray()) {
-            String letter = c == 'W' ? "ف" : c == 'D' ? "ت" : "خ";
+            String letter = c == 'W' ? Lang.t("ف") : c == 'D' ? Lang.t("ت") : Lang.t("خ");
             int colour = c == 'W' ? 0xFF2FA86A : c == 'D' ? 0xFF8B93A3 : 0xFFD64550;
             TextView dot = text(letter, 9f, Color.WHITE, 700);
             dot.setGravity(Gravity.CENTER);
@@ -4244,11 +4248,11 @@ final class TvHome {
 
     /** 4.8.1-tv: the short word under a top button. */
     private static String topWord(int glyph, String desc) {
-        if (glyph == Glyphs.SPARK) return "الوضع";
-        if (glyph == Glyphs.WIFI) return "الشبكة";
-        if (glyph == Glyphs.SETTINGS) return "الإعدادات";
-        if (glyph == Glyphs.APPS) return "القائمة";
-        if (glyph == Glyphs.ARRANGE) return "التطبيقات";
+        if (glyph == Glyphs.SPARK) return Lang.t("الوضع");
+        if (glyph == Glyphs.WIFI) return Lang.t("الشبكة");
+        if (glyph == Glyphs.SETTINGS) return Lang.t("الإعدادات");
+        if (glyph == Glyphs.APPS) return Lang.t("القائمة");
+        if (glyph == Glyphs.ARRANGE) return Lang.t("التطبيقات");
         return desc;
     }
 
@@ -4561,7 +4565,7 @@ final class TvHome {
         home.refreshNews(true);
         LinearLayout root = new LinearLayout(home);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        root.setLayoutDirection(Lang.dir());
         root.setPadding(dpx(26), dpx(22), dpx(26), dpx(20));
         root.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme,
                 theme.light ? 0xF7FFFDF8 : 0xF50E1525, theme.gold, dpx(24)));
@@ -4570,7 +4574,7 @@ final class TvHome {
         String city = Places.hereName(home, home.prefs);
         Weather.Now w = Weather.cached(home.prefs);
         String hijri = HijriEvents.hijriLabel(now);
-        String greg = new SimpleDateFormat("EEEE، d MMMM yyyy", Locale.getDefault()).format(new Date(now));
+        String greg = new SimpleDateFormat(Lang.t("EEEE، d MMMM yyyy"), Locale.getDefault()).format(new Date(now));
 
         // Top Header: Title + City/Weather + Date
         LinearLayout header = new LinearLayout(home);
@@ -4578,7 +4582,7 @@ final class TvHome {
         header.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout hLeft = new LinearLayout(home);
         hLeft.setOrientation(LinearLayout.VERTICAL);
-        hLeft.addView(dtext("🕌 مواقيت الصلاة وآخر الأخبار", 21f, theme.gold, 700));
+        hLeft.addView(dtext(Lang.t("🕌 مواقيت الصلاة وآخر الأخبار"), 21f, theme.gold, 700));
         hLeft.addView(dtext(greg + (hijri.isEmpty() ? "" : "  ·  " + hijri), 12.5f, theme.textSecondary, 500));
         header.addView(hLeft, new LinearLayout.LayoutParams(0, -2, 1f));
 
@@ -4596,7 +4600,7 @@ final class TvHome {
         if (next != null && next.length >= 2) {
             String nextName = home.getString(Prayers.NAMES[nextIdx]);
             String remain = home.shortCountdown(Math.max(60_000L, next[1] - now));
-            TextView cd = dtext("الصلاة القادمة: " + nextName + "  ·  بعد " + remain, 14.5f,
+            TextView cd = dtext(Lang.t("الصلاة القادمة: ") + nextName + Lang.t("  ·  بعد ") + remain, 14.5f,
                     theme.light ? 0xFFFFE599 : 0xFFFFE599, 700);
             cd.setGravity(Gravity.CENTER);
             cd.setPadding(dpx(16), dpx(9), dpx(16), dpx(9));
@@ -4632,7 +4636,7 @@ final class TvHome {
         root.addView(pStrip);
 
         // Expanded News Section
-        TextView newsH = dtext("📰 آخر الأخبار العاجلة", 15f, theme.gold, 700);
+        TextView newsH = dtext(Lang.t("📰 آخر الأخبار العاجلة"), 15f, theme.gold, 700);
         newsH.setPadding(0, dpx(16), 0, dpx(8));
         root.addView(newsH);
 
@@ -4656,7 +4660,7 @@ final class TvHome {
             shownNews++;
         }
         if (shownNews == 0) {
-            newsList.addView(dtext("جاري تحديث عناوين الأخبار...", 13f, theme.textSecondary, 500));
+            newsList.addView(dtext(Lang.t("جاري تحديث عناوين الأخبار..."), 13f, theme.textSecondary, 500));
         }
         root.addView(newsList);
 
@@ -4668,7 +4672,7 @@ final class TvHome {
         LinearLayout.LayoutParams aLp = new LinearLayout.LayoutParams(-1, -2);
         aLp.topMargin = dpx(16);
 
-        TextView cityBtn = dtext("📍 تغيير المدينة", 13.5f, theme.textPrimary, 700);
+        TextView cityBtn = dtext(Lang.t("📍 تغيير المدينة"), 13.5f, theme.textPrimary, 700);
         cityBtn.setPadding(dpx(18), dpx(9), dpx(18), dpx(9));
         cityBtn.setFocusable(true);
         cityBtn.setClickable(true);
@@ -4679,7 +4683,7 @@ final class TvHome {
         });
         focusGrow(cityBtn, 1.06f, dpx(12), false);
 
-        TextView closeBtn = dtext("إغلاق", 13.5f, 0xFF141008, 700);
+        TextView closeBtn = dtext(Lang.t("إغلاق"), 13.5f, 0xFF141008, 700);
         closeBtn.setPadding(dpx(24), dpx(9), dpx(24), dpx(9));
         closeBtn.setFocusable(true);
         closeBtn.setClickable(true);

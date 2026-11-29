@@ -23,6 +23,7 @@ public class SaraOtaReceiver extends BroadcastReceiver {
     @Override
     @SuppressWarnings("deprecation")
     public void onReceive(Context context, Intent intent) {
+        Lang.init(context); // 4.10.0-tv: notifications in the interface language
         if (!ACTION_STATUS.equals(intent.getAction())) return;
         int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
         if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
@@ -33,13 +34,13 @@ public class SaraOtaReceiver extends BroadcastReceiver {
                 context.startActivity(confirm);
             } catch (Throwable ignored) {
             }
-            notify(context, "اضغط لتأكيد تثبيت تحديث سارة هوم",
+            notify(context, Lang.t("اضغط لتأكيد تثبيت تحديث سارة هوم"),
                     PendingIntent.getActivity(context, NOTIFY_ID, confirm, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         } else if (status == PackageInstaller.STATUS_SUCCESS) {
             TvUpdater.clearReady(context); // usually not reached: the process is replaced first
         } else if (status != PackageInstaller.STATUS_FAILURE_ABORTED) {
             String why = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
-            Toast.makeText(context, "تعذر تثبيت التحديث" + (why == null ? "" : ": " + why), Toast.LENGTH_LONG).show();
+            Toast.makeText(context, Lang.t("تعذر تثبيت التحديث") + (why == null ? "" : ": " + why), Toast.LENGTH_LONG).show();
             if (status == PackageInstaller.STATUS_FAILURE_CONFLICT || status == PackageInstaller.STATUS_FAILURE_INVALID
                     || status == PackageInstaller.STATUS_FAILURE_INCOMPATIBLE) {
                 TvUpdater.clearReady(context);
@@ -51,10 +52,10 @@ public class SaraOtaReceiver extends BroadcastReceiver {
         if (!ReminderReceiver.canNotify(context)) return;
         NotificationManager nm = context.getSystemService(NotificationManager.class);
         if (nm == null) return;
-        nm.createNotificationChannel(new NotificationChannel(CHANNEL, "تحديثات سارة هوم", NotificationManager.IMPORTANCE_DEFAULT));
+        nm.createNotificationChannel(new NotificationChannel(CHANNEL, Lang.t("تحديثات سارة هوم"), NotificationManager.IMPORTANCE_DEFAULT));
         nm.notify(NOTIFY_ID, new Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notify)
-                .setContentTitle("تحديث سارة هوم")
+                .setContentTitle(Lang.t("تحديث سارة هوم"))
                 .setContentText(text)
                 .setContentIntent(content)
                 .setAutoCancel(true)

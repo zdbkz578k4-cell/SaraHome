@@ -284,7 +284,7 @@ final class TvBackdrops {
     static final Theme[] THEMES = {
             // 4.7.0-car: Warm editorial (the new default day theme)
             new Theme(
-                    EDITORIAL_ID, "التحريري الدافئ (أساسي)", null, STYLE_WARM_EDITORIAL, true,
+                    EDITORIAL_ID, Lang.t("التحريري الدافئ (أساسي)"), null, STYLE_WARM_EDITORIAL, true,
                     new int[]{0xFFF1F2ED, 0xFFF1F2ED, 0xFFEFF0EB, 0xFFECEDE7},
                     0xFF867C78, 0x00F1F2ED, Color.TRANSPARENT,
                     Color.TRANSPARENT, Color.TRANSPARENT,
@@ -295,18 +295,18 @@ final class TvBackdrops {
                     0xFFFCFCFC, 0x12070705, 0xFFC0392B
             ),
             // 0–3: Signature Creamy Adaptive Wallpapers (Cream Silk = Default Foundation)
-            creamPhoto("cream_silk", "الحرير الكريمي الفاخر (أساسي)", "tv_bg/cream_silk.jpg"),
-            creamPhoto("cream_alula_dawn", "فجر العلا الكريمي", "tv_bg/cream_alula_dawn.jpg"),
-            creamPhoto("cream_diriyah", "أقواس الدرعية الكريمية", "tv_bg/cream_diriyah.jpg"),
-            creamPhoto("cream_pearl_gold", "لؤلؤ الخليج الذهبي", "tv_bg/cream_pearl_gold.jpg"),
+            creamPhoto("cream_silk", Lang.t("الحرير الكريمي الفاخر (أساسي)"), "tv_bg/cream_silk.jpg"),
+            creamPhoto("cream_alula_dawn", Lang.t("فجر العلا الكريمي"), "tv_bg/cream_alula_dawn.jpg"),
+            creamPhoto("cream_diriyah", Lang.t("أقواس الدرعية الكريمية"), "tv_bg/cream_diriyah.jpg"),
+            creamPhoto("cream_pearl_gold", Lang.t("لؤلؤ الخليج الذهبي"), "tv_bg/cream_pearl_gold.jpg"),
             // 4–7: Real 1920x1080 Saudi Arabia Photography
-            saudiPhoto("saudi_neom_sunset", "غروب نيوم الذهبي", "tv_bg/saudi_neom_sunset.jpg", 0xFFFFDC85),
-            saudiPhoto("saudi_riyadh_tower", "برج المملكة · الرياض", "tv_bg/saudi_riyadh_tower.jpg", 0xFFFFD89B),
-            saudiPhoto("saudi_neom_stars", "ليلة نجوم نيوم", "tv_bg/saudi_neom_stars.jpg", 0xFFF5D080),
-            saudiPhoto("saudi_hail_dunes", "جبال ورمال حائل", "tv_bg/saudi_hail_dunes.jpg", 0xFFFFDE8A),
+            saudiPhoto("saudi_neom_sunset", Lang.t("غروب نيوم الذهبي"), "tv_bg/saudi_neom_sunset.jpg", 0xFFFFDC85),
+            saudiPhoto("saudi_riyadh_tower", Lang.t("برج المملكة · الرياض"), "tv_bg/saudi_riyadh_tower.jpg", 0xFFFFD89B),
+            saudiPhoto("saudi_neom_stars", Lang.t("ليلة نجوم نيوم"), "tv_bg/saudi_neom_stars.jpg", 0xFFF5D080),
+            saudiPhoto("saudi_hail_dunes", Lang.t("جبال ورمال حائل"), "tv_bg/saudi_hail_dunes.jpg", 0xFFFFDE8A),
             // 8: Royal Obsidian Night
             new Theme(
-                    "royal_obsidian", "الموجة الملكية الداكنة", null, STYLE_ROYAL_WAVES, false,
+                    "royal_obsidian", Lang.t("الموجة الملكية الداكنة"), null, STYLE_ROYAL_WAVES, false,
                     new int[]{0xFF070B17, 0xFF0F1D3D, 0xFF172D5C, 0xFF060912},
                     0x664DA6FF, 0x55F5C96B, 0x4DF5C96B,
                     0xAA0B142B, 0xEE050914,
@@ -318,7 +318,7 @@ final class TvBackdrops {
             ),
             // 4.8.0-tv: Sara identity (default on TV)
             new Theme(
-                    IDENTITY_ID, "هوية سارة البنفسجية (أساسي)", null, STYLE_SARA_IDENTITY, false,
+                    IDENTITY_ID, Lang.t("هوية سارة البنفسجية (أساسي)"), null, STYLE_SARA_IDENTITY, false,
                     new int[]{0xFF120F2B, 0xFF1B1238, 0xFF2A1745, 0xFF3A1A4F},
                     0x5CFF7A6B, 0x4D4C6FFF, 0x00000000,
                     0xAA160F30, 0xEE0D0A20,
@@ -330,29 +330,29 @@ final class TvBackdrops {
             ),
             // 4.9.2: more of the identity — drawn glows, and three pattern pictures (an 8-point star lattice, a
             // mashrabiya, a light dawn), each quiet where the cards sit.
-            identity("sara_pattern", "نقش سارة البنفسجي", "tv_bg/sara_pattern.jpg",
+            identity("sara_pattern", Lang.t("نقش سارة البنفسجي"), "tv_bg/sara_pattern.jpg",
                     new int[]{0xFF120F2B, 0xFF1B1238, 0xFF2A1745, 0xFF3A1A4F}, 0x5CFF7A6B, 0x4D4C6FFF,
                     0xFFFF9C8C, 0xFF1F1742, 0xFFFF7A6B),
-            identity("cobalt_night", "ليل الكوبالت", null,
+            identity("cobalt_night", Lang.t("ليل الكوبالت"), null,
                     new int[]{0xFF0A1230, 0xFF101C47, 0xFF18295F, 0xFF0B1638}, 0x664C6FFF, 0x40FF7A6B,
                     0xFFFFC27A, 0xFF13204A, 0xFF4C6FFF),
-            identity("mashrabiya_cobalt", "مشربية الكوبالت", "tv_bg/mashrabiya_cobalt.jpg",
+            identity("mashrabiya_cobalt", Lang.t("مشربية الكوبالت"), "tv_bg/mashrabiya_cobalt.jpg",
                     new int[]{0xFF0A1230, 0xFF101C47, 0xFF18295F, 0xFF0B1638}, 0x664C6FFF, 0x33FF7A6B,
                     0xFFFFD27A, 0xFF13204A, 0xFFFFD27A),
-            identity("coral_dusk", "شفق المرجان", null,
+            identity("coral_dusk", Lang.t("شفق المرجان"), null,
                     new int[]{0xFF1E0F24, 0xFF33122C, 0xFF4E1A34, 0xFF2A0F25}, 0x70FF7A6B, 0x384C6FFF,
                     0xFFFFB199, 0xFF2E1430, 0xFFFF7A6B),
-            identity("garnet_royal", "العقيق الملكي", null,
+            identity("garnet_royal", Lang.t("العقيق الملكي"), null,
                     new int[]{0xFF170A12, 0xFF2C0E1F, 0xFF43122B, 0xFF1C0A16}, 0x60FF5C7A, 0x344C6FFF,
                     0xFFFFB3A6, 0xFF2A0F1F, 0xFFFF5C7A),
-            identity("emerald_night", "زمرد الليل", null,
+            identity("emerald_night", Lang.t("زمرد الليل"), null,
                     new int[]{0xFF06171A, 0xFF0B2A2C, 0xFF114038, 0xFF07191B}, 0x5534D3B0, 0x40FFD27A,
                     0xFFFFD27A, 0xFF0D2A2A, 0xFF34D3B0),
-            lavender("lavender_dawn", "فجر اللافندر", null),
-            lavender("pattern_dawn", "نقش الفجر", "tv_bg/pattern_dawn.jpg")
+            lavender("lavender_dawn", Lang.t("فجر اللافندر"), null),
+            lavender("pattern_dawn", Lang.t("نقش الفجر"), "tv_bg/pattern_dawn.jpg")
     };
 
-    private static final Theme CUSTOM_THEME = saudiPhoto(CUSTOM_BG_ID, "خلفية مخصصة", null, 0xFFFFDC85);
+    private static final Theme CUSTOM_THEME = saudiPhoto(CUSTOM_BG_ID, Lang.t("خلفية مخصصة"), null, 0xFFFFDC85);
     private static String cachedGlassKey;
     private static Bitmap cachedGlassBmp;
 

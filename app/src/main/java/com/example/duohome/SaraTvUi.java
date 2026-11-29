@@ -86,7 +86,7 @@ final class SaraTvUi {
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);
         t.setTypeface(Fonts.of(bold ? 700 : 400));
-        t.setTextDirection(View.TEXT_DIRECTION_RTL);
+        t.setTextDirection(Lang.textDir());
         t.setTextAlignment(View.TEXT_ALIGNMENT_GRAVITY);
         t.setGravity(Gravity.CENTER);
         t.setIncludeFontPadding(true);
@@ -159,11 +159,11 @@ final class SaraTvUi {
         d.setCancelable(cancelable);
 
         FrameLayout scrim = new FrameLayout(a);
-        scrim.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        scrim.setLayoutDirection(Lang.dir());
         LinearLayout card = new LinearLayout(a);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setGravity(Gravity.CENTER_HORIZONTAL);
-        card.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        card.setLayoutDirection(Lang.dir());
         GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xF21C1638, 0xF22A1640});
         bg.setCornerRadius(dp(a, 28));
         bg.setStroke(dp(a, 1), 0x40FFFFFF);
@@ -186,7 +186,7 @@ final class SaraTvUi {
 
         p.buttons = new LinearLayout(a);
         p.buttons.setGravity(Gravity.CENTER);
-        p.buttons.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        p.buttons.setLayoutDirection(Lang.dir());
         TextView first = null;
         if (primaryLabel != null) {
             first = button(a, primaryLabel, true, v -> {

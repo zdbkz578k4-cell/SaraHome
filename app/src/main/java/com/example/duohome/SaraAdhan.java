@@ -35,6 +35,7 @@ public class SaraAdhan extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
+        Lang.init(context); // 4.10.0-tv: notifications in the interface language
         if (ACTION_ADHAN.equals(intent.getAction())) {
             int prayer = intent.getIntExtra(EXTRA_PRAYER, -1);
             long at = intent.getLongExtra(EXTRA_AT, 0L);
@@ -85,7 +86,7 @@ public class SaraAdhan extends BroadcastReceiver {
         try {
             return context.getString(Prayers.NAMES[prayer]);
         } catch (Throwable e) {
-            return "الصلاة";
+            return Lang.t("الصلاة");
         }
     }
 
@@ -100,15 +101,15 @@ public class SaraAdhan extends BroadcastReceiver {
         // activity from the background on API 29+ (needs USE_FULL_SCREEN_INTENT; on 34+ the user may have to allow it).
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         if (manager != null && ReminderReceiver.canNotify(context)) {
-            NotificationChannel channel = new NotificationChannel(CHANNEL, "الأذان على التلفاز", NotificationManager.IMPORTANCE_HIGH);
+            NotificationChannel channel = new NotificationChannel(CHANNEL, Lang.t("الأذان على التلفاز"), NotificationManager.IMPORTANCE_HIGH);
             channel.setSound(null, null);
             manager.createNotificationChannel(channel);
             PendingIntent full = PendingIntent.getActivity(context, REQUEST, show,
                     PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
             Notification.Builder b = new Notification.Builder(context, CHANNEL)
                     .setSmallIcon(R.drawable.ic_notify)
-                    .setContentTitle("حان الآن وقت صلاة " + prayerName(context, prayer))
-                    .setContentText("سارة هوم · " + SaraTvUi.digits(Prayers.timeText(context,
+                    .setContentTitle(Lang.t("حان الآن وقت صلاة ") + prayerName(context, prayer))
+                    .setContentText(Lang.t("سارة هوم · ") + SaraTvUi.digits(Prayers.timeText(context,
                             context.getSharedPreferences(HomeActivity.PREFS_NAME, 0), at)))
                     .setCategory(Notification.CATEGORY_REMINDER)
                     .setContentIntent(full)

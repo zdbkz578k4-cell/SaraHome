@@ -108,6 +108,11 @@ public class HomeActivity extends Activity {
     }
 
     @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(Lang.wrap(base)); // 4.10.0-tv: the interface language
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         Fonts.init(this);
         setTheme(Fonts.theme(true));
@@ -529,7 +534,7 @@ public class HomeActivity extends Activity {
                 }
             } catch (Exception ignored) {
             }
-            Toast.makeText(this, "تعذر فتح " + entry.label, Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Lang.t("تعذر فتح ") + entry.label, Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -812,7 +817,7 @@ public class HomeActivity extends Activity {
             return new BitmapDrawable(getResources(), bitmap);
         }
         String trimmed = name == null ? "" : name.replaceFirst("^ال", "").trim();
-        final String letter = trimmed.isEmpty() ? (name == null || name.isEmpty() ? "؟" : name.substring(0, 1)) : trimmed.substring(0, 1);
+        final String letter = trimmed.isEmpty() ? (name == null || name.isEmpty() ? Lang.t("؟") : name.substring(0, 1)) : trimmed.substring(0, 1);
         final int ink = fallbackColor == 0 ? 0xFF1A2233 : fallbackColor;
         final int ring = withAlpha(ink, 0.14f);
         return new Drawable() {
@@ -848,7 +853,7 @@ public class HomeActivity extends Activity {
     }
 
     void searchMatch(Matches.Match match) {
-        String query = Matches.arabic(match.home) + " ضد " + Matches.arabic(match.away);
+        String query = Matches.arabic(match.home) + Lang.t(" ضد ") + Matches.arabic(match.away);
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=" + Uri.encode(query))));
         } catch (Exception ignored) {
@@ -910,8 +915,8 @@ public class HomeActivity extends Activity {
     }
 
     String matchClock(String clock) {
-        if (clock == null || clock.isEmpty()) return "مباشر";
-        if ("HT".equalsIgnoreCase(clock)) return "استراحة";
+        if (clock == null || clock.isEmpty()) return Lang.t("مباشر");
+        if ("HT".equalsIgnoreCase(clock)) return Lang.t("استراحة");
         return localDigits(clock);
     }
 
@@ -936,8 +941,8 @@ public class HomeActivity extends Activity {
         long mins = Math.max(1L, ms / 60000L);
         long h = mins / 60L;
         long m = mins % 60L;
-        if (h > 0) return localDigits(h + " س " + m + " د");
-        return localDigits(m + " د");
+        if (h > 0) return localDigits(h + Lang.t(" س ") + m + Lang.t(" د"));
+        return localDigits(m + Lang.t(" د"));
     }
 
     static final class AppEntry {

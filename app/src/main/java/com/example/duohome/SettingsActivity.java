@@ -56,6 +56,11 @@ public class SettingsActivity extends Activity {
     private int accent;
 
     @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(Lang.wrap(base)); // 4.10.0-tv: the interface language
+    }
+
+    @Override
     protected void onCreate(Bundle bundle) {
         Fonts.init(this);
         setTheme(Fonts.theme(true));
@@ -140,51 +145,53 @@ public class SettingsActivity extends Activity {
     }
 
     private void buildTv() {
-        TextView title = label("إعدادات سارة هوم للتلفاز", 28, 0xFFFFD27A, 700);
+        TextView title = label(Lang.t("إعدادات سارة هوم للتلفاز"), 28, 0xFFFFD27A, 700);
         title.setGravity(Gravity.BOTTOM | Gravity.START);
         title.setPadding(dp(12), 0, dp(12), dp(14));
         content.addView(title, new LinearLayout.LayoutParams(-1, dp(86)));
 
         // 1. المظهر والتصاميم (الترتيب أ/ب + خلفيات كريمية وسعودية + 5 مشغلات + 5 بطاقات مباريات)
-        LinearLayout look = group("المظهر والتصاميم");
+        LinearLayout look = group(Lang.t("المظهر والتصاميم"));
+        // 4.10.0-tv: the interface language (the title says it in both, so either reader finds it)
+        row(look, Lang.EN ? "Language · اللغة" : "اللغة · Language", Lang.EN ? "English" : "العربية", null, v -> pickLanguage());
         // 4.9.2: a background for the day and one for the night (the single «الخلفيات» row wrote a pref nothing read).
-        row(look, "خلفية النهار", TvBackdrops.byId(prefs.getString(TvBackdrops.PREF_DAY_BG, TvBackdrops.EDITORIAL_ID)).arabicName,
+        row(look, Lang.t("خلفية النهار"), TvBackdrops.byId(prefs.getString(TvBackdrops.PREF_DAY_BG, TvBackdrops.EDITORIAL_ID)).arabicName,
                 null, v -> pickTvBackdrop(TvBackdrops.PREF_DAY_BG));
-        row(look, "خلفية الليل", TvBackdrops.byId(prefs.getString(TvBackdrops.PREF_NIGHT_BG, TvBackdrops.IDENTITY_ID)).arabicName,
+        row(look, Lang.t("خلفية الليل"), TvBackdrops.byId(prefs.getString(TvBackdrops.PREF_NIGHT_BG, TvBackdrops.IDENTITY_ID)).arabicName,
                 null, v -> pickTvBackdrop(TvBackdrops.PREF_NIGHT_BG));
         int cols = Math.max(4, Math.min(6, prefs.getInt(TvBackdrops.PREF_TV_COLUMNS, 5)));
         String packName = "";
         for (String[] pk : IconPacks.choices(this)) if (pk[0].equals(IconPacks.current(this))) packName = pk[1];
-        row(look, "حزمة الأيقونات", packName.isEmpty() ? "أيقونات التطبيقات الأصلية" : packName, null, v -> pickIconPack());
+        row(look, Lang.t("حزمة الأيقونات"), packName.isEmpty() ? Lang.t("أيقونات التطبيقات الأصلية") : packName, null, v -> pickIconPack());
         // 4.8.1-tv: the columns count is for «التطبيقات» (the dock row is gone).
-        row(look, "عدد أعمدة «التطبيقات»", cols + " أعمدة في الصف (4 / 5 / 6)", null, v -> pickTvColumns());
+        row(look, Lang.t("عدد أعمدة «التطبيقات»"), cols + Lang.t(" أعمدة في الصف (4 / 5 / 6)"), null, v -> pickTvColumns());
         String dnMode = prefs.getString(TvBackdrops.PREF_DAY_NIGHT_MODE, "manual");
-        String dnLabel = "auto".equals(dnMode) ? "تلقائي حسب الفجر والمغرب"
-                : "day".equals(dnMode) ? "نهاري كريمي دائماً"
-                : "night".equals(dnMode) ? "ليلي هادئ دائماً" : "يدوي (حسب اختيارك)";
-        row(look, "التبديل التلقائي (كريمي نهاراً / ليلي بعد المغرب)", dnLabel, null, v -> pickTvDayNightMode());
+        String dnLabel = "auto".equals(dnMode) ? Lang.t("تلقائي حسب الفجر والمغرب")
+                : "day".equals(dnMode) ? Lang.t("نهاري كريمي دائماً")
+                : "night".equals(dnMode) ? Lang.t("ليلي هادئ دائماً") : Lang.t("يدوي (حسب اختيارك)");
+        row(look, Lang.t("التبديل التلقائي (كريمي نهاراً / ليلي بعد المغرب)"), dnLabel, null, v -> pickTvDayNightMode());
 
         // 2. التطبيقات والمباريات
-        LinearLayout apps = group("التطبيقات والمباريات");
+        LinearLayout apps = group(Lang.t("التطبيقات والمباريات"));
         java.util.Set<String> pickedLeagues = Matches.leagues(prefs);
         java.util.List<Matches.Team> pickedTeams = Matches.teams(prefs);
-        String matchSub = pickedLeagues.size() + " دوري · " + pickedTeams.size() + " نادي مفضّل";
+        String matchSub = pickedLeagues.size() + Lang.t(" دوري · ") + pickedTeams.size() + Lang.t(" نادي مفضّل");
         row(apps, getString(R.string.card_matches), matchSub, null, v -> pickTvMatchMenu());
         int hiddenCount = tvHiddenKeys().size();
         row(apps, getString(R.string.hidden_apps),
-                hiddenCount == 0 ? "لا توجد تطبيقات مخفية" : hiddenCount + " تطبيق مخفي (اضغط لإظهاره)",
+                hiddenCount == 0 ? Lang.t("لا توجد تطبيقات مخفية") : hiddenCount + Lang.t(" تطبيق مخفي (اضغط لإظهاره)"),
                 null, v -> pickTvHiddenApps());
         boolean isDefault = DefaultHome.isDefault(this);
-        row(apps, "النسخ الاحتياطي والاستعادة (JSON)", "حفظ واستعادة كل إعداداتك", null, v -> pickTvBackupMenu());
+        row(apps, Lang.t("النسخ الاحتياطي والاستعادة (JSON)"), Lang.t("حفظ واستعادة كل إعداداتك"), null, v -> pickTvBackupMenu());
         row(apps, getString(R.string.set_default_home), getString(isDefault ? R.string.default_on : R.string.default_off), null,
                 v -> DefaultHome.ask(this));
 
         // 3. الصلاة والطقس والأخبار (نوافذ داكنة مخصصة للتلفاز بدون GPS)
-        LinearLayout today = group("الصلاة والطقس والأخبار");
+        LinearLayout today = group(Lang.t("الصلاة والطقس والأخبار"));
         // 4.8.1-tv: the TV's own place first; the city below is the fallback (and the place when this is off).
-        toggle(today, "موقع الجهاز للمواقيت والطقس",
-                Places.hasFix(prefs) ? "الآن: " + Places.name(this, prefs) + " · بلا حاجة لاختيار مدينة"
-                        : "يُحدَّد من شبكة التلفاز تلقائياً؛ وإلا تُستعمل المدينة المختارة تحته",
+        toggle(today, Lang.t("موقع الجهاز للمواقيت والطقس"),
+                Places.hasFix(prefs) ? Lang.t("الآن: ") + Places.name(this, prefs) + Lang.t(" · بلا حاجة لاختيار مدينة")
+                        : Lang.t("يُحدَّد من شبكة التلفاز تلقائياً؛ وإلا تُستعمل المدينة المختارة تحته"),
                 TvLocation.enabled(prefs), true, (button, on) -> {
                     prefs.edit().putBoolean(TvLocation.PREF_USE, on).apply();
                     if (on) {
@@ -199,9 +206,9 @@ public class SettingsActivity extends Activity {
                     }
                     bumpStamp();
                 });
-        row(today, "المدينة الاحتياطية", Places.city(prefs).name, null, v -> pickTvCity());
+        row(today, Lang.t("المدينة الاحتياطية"), Places.city(prefs).name, null, v -> pickTvCity());
         // 4.8.1-tv: what a Roshn League match card opens.
-        toggle(today, "مباريات روشن تفتح ثمانية", "الضغط على بطاقة مباراة من دوري روشن يفتح تطبيق ثمانية؛ أطفئه لتفتح صفحة التفاصيل",
+        toggle(today, Lang.t("مباريات روشن تفتح ثمانية"), Lang.t("الضغط على بطاقة مباراة من دوري روشن يفتح تطبيق ثمانية؛ أطفئه لتفتح صفحة التفاصيل"),
                 !"details".equals(prefs.getString(MatchApp.PREF, "thmanyah")), true, (button, on) -> {
                     prefs.edit().putString(MatchApp.PREF, on ? "thmanyah" : "details").apply();
                     bumpStamp();
@@ -217,10 +224,10 @@ public class SettingsActivity extends Activity {
         final LinearLayout bellBox = new LinearLayout(this);
         bellBox.setGravity(Gravity.CENTER_VERTICAL);
         bellBox.addView(bell, new LinearLayout.LayoutParams(dp(24), dp(24)));
-        TextView five = label("٥", 14, 0xFFF0C66E, 700);
+        TextView five = label(Lang.t("٥"), 14, 0xFFF0C66E, 700);
         five.setPadding(dp(3), 0, dp(10), 0);
         bellBox.addView(five);
-        toggle(today, "تنبيه دخول وقت الصلاة", "شريط زجاجي هادئ أعلى الشاشة لمدة 12 ثانية عند دخول كل صلاة من الخمس",
+        toggle(today, Lang.t("تنبيه دخول وقت الصلاة"), Lang.t("شريط زجاجي هادئ أعلى الشاشة لمدة 12 ثانية عند دخول كل صلاة من الخمس"),
                 prefs.getBoolean(TvHome.PREF_PRAYER_BANNER, true), true, (button, on) -> {
                     prefs.edit().putBoolean(TvHome.PREF_PRAYER_BANNER, on).apply();
                     if (on) CarUi.ring(bell);
@@ -241,22 +248,22 @@ public class SettingsActivity extends Activity {
         SaraTvFeatures.settings(this, today, prefs); // [agent-tv-features] hook
 
         // القرآن والصوت (TV edition: the car's drive mode, travel companion and rear screen are not part of it)
-        LinearLayout sound = group("القرآن والصوت");
+        LinearLayout sound = group(Lang.t("القرآن والصوت"));
         long savedBytes = SurahDownloads.totalBytes(this);
-        row(sound, "السور المحفوظة على الجهاز", savedBytes == 0 ? "لا شيء محفوظ؛ احفظ السور من مكتبة القرآن (السهم بجانب السورة)"
-                : String.format(java.util.Locale.US, "%.0f م.ب على الجهاز · اضغط لحذفها كلها", savedBytes / 1048576.0), null,
-                savedBytes == 0 ? null : v -> CarUi.swipeDialog(this, "حذف السور المحفوظة", "تُحذف كل السور المحفوظة من الجهاز.",
-                        "اسحب للحذف", () -> {
+        row(sound, Lang.t("السور المحفوظة على الجهاز"), savedBytes == 0 ? Lang.t("لا شيء محفوظ؛ احفظ السور من مكتبة القرآن (السهم بجانب السورة)")
+                : String.format(java.util.Locale.US, Lang.t("%.0f م.ب على الجهاز · اضغط لحذفها كلها"), savedBytes / 1048576.0), null,
+                savedBytes == 0 ? null : v -> CarUi.swipeDialog(this, Lang.t("حذف السور المحفوظة"), Lang.t("تُحذف كل السور المحفوظة من الجهاز."),
+                        Lang.t("اسحب للحذف"), () -> {
                             SurahDownloads.deleteAll(this);
                             recreate();
                         }));
-        row(sound, "فحص قدرات الصوت", "ما يتيحه الجهاز للأمر الصوتي القادم: التعرف على الكلام، ودون شبكة، والميكروفون، والصوت العربي",
+        row(sound, Lang.t("فحص قدرات الصوت"), Lang.t("ما يتيحه الجهاز للأمر الصوتي القادم: التعرف على الكلام، ودون شبكة، والميكروفون، والصوت العربي"),
                 null, v -> showAudioCaps());
 
         // 4. حول التطبيق
         LinearLayout about = group(getString(R.string.about));
         row(about, getString(R.string.app_name), getString(R.string.version_label, HomeActivity.VERSION_NAME), null, null);
-        row(about, "فحص التحديثات المباشرة (GitHub Releases)", "التحقق من وجود إصدار أحدث لنسخة التلفاز على " + TvUpdater.REPO,
+        row(about, Lang.t("فحص التحديثات المباشرة (GitHub Releases)"), Lang.t("التحقق من وجود إصدار أحدث لنسخة التلفاز على ") + TvUpdater.REPO,
                 null, v -> TvUpdater.checkNow(this, prefs));
 
         if (firstFocusableRow != null) {
@@ -280,16 +287,16 @@ public class SettingsActivity extends Activity {
 
     private void pickTvDayNightMode() {
         String[] items = {
-                "يدوي (حسب اختيارك من الخلفيات)",
-                "تلقائي: كريمي بعد الفجر · ليلي بعد المغرب",
-                "نهاري كريمي دائماً (الحرير الكريمي)",
-                "ليلي هادئ دائماً (ليلة نجوم نيوم)"
+                Lang.t("يدوي (حسب اختيارك من الخلفيات)"),
+                Lang.t("تلقائي: كريمي بعد الفجر · ليلي بعد المغرب"),
+                Lang.t("نهاري كريمي دائماً (الحرير الكريمي)"),
+                Lang.t("ليلي هادئ دائماً (ليلة نجوم نيوم)")
         };
         final String[] vals = {"manual", "auto", "day", "night"};
-        showTvMenuDialog("التبديل التلقائي بين النهاري والليلي", items, which -> {
+        showTvMenuDialog(Lang.t("التبديل التلقائي بين النهاري والليلي"), items, which -> {
             prefs.edit().putString(TvBackdrops.PREF_DAY_NIGHT_MODE, vals[which]).apply();
             bumpStamp();
-            Toast.makeText(this, "تم الحفظ: " + items[which], Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Lang.t("تم الحفظ: ") + items[which], Toast.LENGTH_SHORT).show();
             build();
         });
     }
@@ -297,43 +304,43 @@ public class SettingsActivity extends Activity {
     private void pickTvBackupMenu() {
         final java.io.File localBackup = new java.io.File(getFilesDir(), "SaraHome-LocalBackup.json");
         String[] items = {
-                "💾 حفظ نسخة احتياطية محلية الآن (JSON)",
-                localBackup.exists() ? "♻️ استعادة آخر نسخة محلية محفوظة" : "♻️ استعادة نسخة محلية (لا توجد نسخة بعد)",
-                "📁 حفظ نسخة في ملف تختاره (ذاكرة الجهاز أو USB)",
-                "📂 استعادة نسخة من ملف"
+                Lang.t("💾 حفظ نسخة احتياطية محلية الآن (JSON)"),
+                localBackup.exists() ? Lang.t("♻️ استعادة آخر نسخة محلية محفوظة") : Lang.t("♻️ استعادة نسخة محلية (لا توجد نسخة بعد)"),
+                Lang.t("📁 حفظ نسخة في ملف تختاره (ذاكرة الجهاز أو USB)"),
+                Lang.t("📂 استعادة نسخة من ملف")
         };
-        showTvMenuDialog("النسخ الاحتياطي والاستعادة (JSON)", items, which -> {
+        showTvMenuDialog(Lang.t("النسخ الاحتياطي والاستعادة (JSON)"), items, which -> {
             if (which == 0) {
-                Toast.makeText(this, "جارٍ حفظ النسخة الاحتياطية...", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, Lang.t("جارٍ حفظ النسخة الاحتياطية..."), Toast.LENGTH_SHORT).show();
                 inBackground(() -> {
                     String json = Backup.exportAll(getApplicationContext(), prefs);
                     try (java.io.FileOutputStream fos = new java.io.FileOutputStream(localBackup)) {
                         fos.write(json.getBytes(StandardCharsets.UTF_8));
                     }
-                }, ok -> Toast.makeText(this, ok ? "تم حفظ النسخة الاحتياطية بنجاح ✓" : "تعذر حفظ النسخة الاحتياطية",
+                }, ok -> Toast.makeText(this, ok ? Lang.t("تم حفظ النسخة الاحتياطية بنجاح ✓") : Lang.t("تعذر حفظ النسخة الاحتياطية"),
                         Toast.LENGTH_SHORT).show());
             } else if (which == 1) {
                 if (!localBackup.exists()) {
-                    Toast.makeText(this, "احفظ نسخة احتياطية أولاً", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, Lang.t("احفظ نسخة احتياطية أولاً"), Toast.LENGTH_SHORT).show();
                     return;
                 }
                 // ١٣ Restoring replaces every setting: it happens only when the slider is dragged to the end.
-                CarUi.swipeDialog(this, "استعادة آخر نسخة محلية", "تحل إعدادات النسخة المحفوظة محل إعداداتك الحالية كلها.",
-                        "اسحب للاستعادة", () -> inBackground(() -> {
+                CarUi.swipeDialog(this, Lang.t("استعادة آخر نسخة محلية"), Lang.t("تحل إعدادات النسخة المحفوظة محل إعداداتك الحالية كلها."),
+                        Lang.t("اسحب للاستعادة"), () -> inBackground(() -> {
                             byte[] data = java.nio.file.Files.readAllBytes(localBackup.toPath());
                             Backup.restoreAll(getApplicationContext(), prefs, new String(data, StandardCharsets.UTF_8));
                         }, ok -> {
                             if (ok) {
                                 afterRestore();
                             } else {
-                                Toast.makeText(this, "تعذر استعادة النسخة", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(this, Lang.t("تعذر استعادة النسخة"), Toast.LENGTH_SHORT).show();
                             }
                         }));
             } else if (which == 2) {
                 startBackup();
             } else if (which == 3) {
-                CarUi.swipeDialog(this, "استعادة نسخة من ملف", "تختار الملف بعد السحب، فتحل إعداداته محل إعداداتك الحالية كلها.",
-                        "اسحب ثم اختر الملف", this::startRestore);
+                CarUi.swipeDialog(this, Lang.t("استعادة نسخة من ملف"), Lang.t("تختار الملف بعد السحب، فتحل إعداداته محل إعداداتك الحالية كلها."),
+                        Lang.t("اسحب ثم اختر الملف"), this::startRestore);
             }
         });
     }
@@ -372,17 +379,17 @@ public class SettingsActivity extends Activity {
             ReminderReceiver.schedule(this);
         } catch (Exception ignored) {
         }
-        Toast.makeText(this, "تمت استعادة الإعدادات بنجاح ✓", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, Lang.t("تمت استعادة الإعدادات بنجاح ✓"), Toast.LENGTH_SHORT).show();
         build();
     }
 
     private void pickTvColumns() {
-        String[] items = {"4 أعمدة (بطاقات أكبر)", "5 أعمدة (متوازن — افتراضي)", "6 أعمدة (عرض مكثّف)"};
+        String[] items = {Lang.t("4 أعمدة (بطاقات أكبر)"), Lang.t("5 أعمدة (متوازن — افتراضي)"), Lang.t("6 أعمدة (عرض مكثّف)")};
         final int[] vals = {4, 5, 6};
-        showTvMenuDialog("اختر عدد أعمدة التطبيقات", items, which -> {
+        showTvMenuDialog(Lang.t("اختر عدد أعمدة التطبيقات"), items, which -> {
             prefs.edit().putInt(TvBackdrops.PREF_TV_COLUMNS, vals[which]).apply();
             bumpStamp();
-            Toast.makeText(this, "تم التبديل إلى " + vals[which] + " أعمدة", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Lang.t("تم التبديل إلى ") + vals[which] + Lang.t(" أعمدة"), Toast.LENGTH_SHORT).show();
             build();
         });
     }
@@ -390,7 +397,7 @@ public class SettingsActivity extends Activity {
     private void pickTvHiddenApps() {
         final java.util.ArrayList<String> keys = new java.util.ArrayList<>(tvHiddenKeys());
         if (keys.isEmpty()) {
-            Toast.makeText(this, "لا توجد تطبيقات مخفية حالياً", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Lang.t("لا توجد تطبيقات مخفية حالياً"), Toast.LENGTH_SHORT).show();
             return;
         }
         android.content.pm.PackageManager pm = getPackageManager();
@@ -408,15 +415,27 @@ public class SettingsActivity extends Activity {
             labels[i] = lbl;
             checked[i] = true; // checked = stays hidden; uncheck to restore
         }
-        showTvMultiCheckDialog("التطبيقات المخفية (أزل التحديد لإظهار التطبيق)", labels, checked, () -> {
+        showTvMultiCheckDialog(Lang.t("التطبيقات المخفية (أزل التحديد لإظهار التطبيق)"), labels, checked, () -> {
             java.util.ArrayList<String> remaining = new java.util.ArrayList<>();
             for (int i = 0; i < keys.size(); i++) {
                 if (checked[i]) remaining.add(keys.get(i));
             }
             prefs.edit().putString("hidden", TextUtils.join("|", remaining)).apply();
             bumpStamp();
-            Toast.makeText(this, "تم تحديث التطبيقات المخفية", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Lang.t("تم تحديث التطبيقات المخفية"), Toast.LENGTH_SHORT).show();
             build();
+        });
+    }
+
+    /** 4.10.0-tv: «اللغة · Language». */
+    private void pickLanguage() {
+        String[] names = {(Lang.EN ? "" : "✓ ") + "العربية", (Lang.EN ? "✓ " : "") + "English"};
+        showTvMenuDialog(Lang.EN ? "Language · اللغة" : "اللغة · Language", names, which -> {
+            boolean english = which == 1;
+            if (english == Lang.EN) return;
+            Lang.set(this, english);
+            bumpStamp();
+            Lang.restart(this);
         });
     }
 
@@ -429,12 +448,12 @@ public class SettingsActivity extends Activity {
             names[i] = (packs.get(i)[0].equals(current) ? "✓ " : "") + packs.get(i)[1];
         }
         if (packs.size() == 1) {
-            Toast.makeText(this, "لا توجد حزمة أيقونات مثبّتة. ثبّت حزمة تدعم Nova أو ADW ثم عد هنا", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, Lang.t("لا توجد حزمة أيقونات مثبّتة. ثبّت حزمة تدعم Nova أو ADW ثم عد هنا"), Toast.LENGTH_LONG).show();
         }
-        showTvMenuDialog("حزمة الأيقونات", names, which -> {
+        showTvMenuDialog(Lang.t("حزمة الأيقونات"), names, which -> {
             IconPacks.choose(prefs, packs.get(which)[0]);
             bumpStamp();
-            Toast.makeText(this, "الأيقونات: " + packs.get(which)[1], Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Lang.t("الأيقونات: ") + packs.get(which)[1], Toast.LENGTH_SHORT).show();
             build();
         });
     }
@@ -446,7 +465,7 @@ public class SettingsActivity extends Activity {
         for (int i = 0; i < cities.length; i++) {
             names[i] = (cities[i].id.equals(currentId) ? "✓ " : "") + cities[i].name;
         }
-        showTvMenuDialog("مدينة مواقيت الصلاة والطقس", names, which -> {
+        showTvMenuDialog(Lang.t("مدينة مواقيت الصلاة والطقس"), names, which -> {
             PrayerTimes.City c = cities[which];
             prefs.edit()
                     .putString("prayer_city", c.id)
@@ -460,7 +479,7 @@ public class SettingsActivity extends Activity {
                     .remove("wx_time")
                     .apply();
             bumpStamp();
-            Toast.makeText(this, "تم ضبط المدينة على: " + c.name, Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Lang.t("تم ضبط المدينة على: ") + c.name, Toast.LENGTH_SHORT).show();
             build();
         });
     }
@@ -477,7 +496,7 @@ public class SettingsActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        root.setLayoutDirection(Lang.dir());
         root.setPadding(dp(22), dp(18), dp(22), dp(16));
         GradientDrawable panelBg = new GradientDrawable();
         panelBg.setColor(0xF5101829);
@@ -485,9 +504,9 @@ public class SettingsActivity extends Activity {
         panelBg.setStroke(dp(2), 0x55FFD27A);
         root.setBackground(panelBg);
         FrameLayout head = new FrameLayout(this);
-        TextView hdr = label("مصادر الأخبار", 17, 0xFFFFD27A, 700);
+        TextView hdr = label(Lang.t("مصادر الأخبار"), 17, 0xFFFFD27A, 700);
         head.addView(hdr, new FrameLayout.LayoutParams(-2, -2, Gravity.START | Gravity.CENTER_VERTICAL));
-        TextView every = label("يُجلب كل ١٥ دقيقة", 12, 0xFF9AA3B5, 500);
+        TextView every = label(Lang.t("يُجلب كل ١٥ دقيقة"), 12, 0xFF9AA3B5, 500);
         head.addView(every, new FrameLayout.LayoutParams(-2, -2, Gravity.END | Gravity.CENTER_VERTICAL));
         head.setPadding(dp(6), 0, dp(6), dp(10));
         root.addView(head, new LinearLayout.LayoutParams(-1, -2));
@@ -520,12 +539,12 @@ public class SettingsActivity extends Activity {
             row.setClickable(true);
             names[i] = label("", 14, 0xFFF5F7FF, 600);
             // Right to left whatever the first letter: «BBC» stood on the left before.
-            names[i].setTextDirection(View.TEXT_DIRECTION_RTL);
+            names[i].setTextDirection(Lang.textDir());
             row.addView(names[i], new LinearLayout.LayoutParams(-2, -2));
             states[i] = label("", 11, 0xFF8B93A3, 500);
             states[i].setSingleLine(true);
             states[i].setEllipsize(android.text.TextUtils.TruncateAt.END);
-            states[i].setTextDirection(View.TEXT_DIRECTION_RTL);
+            states[i].setTextDirection(Lang.textDir());
             states[i].setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
             LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(0, -2, 1f);
             sl.setMarginStart(dp(12));
@@ -563,7 +582,7 @@ public class SettingsActivity extends Activity {
         actLp.topMargin = dp(12);
         root.addView(actions, actLp);
         final AlertDialog dialog = new AlertDialog.Builder(this).setView(root).create();
-        final TextView saveBtn = label("حفظ", 15, 0xFF0E111C, 700);
+        final TextView saveBtn = label(Lang.t("حفظ"), 15, 0xFF0E111C, 700);
         saveBtn.setGravity(Gravity.CENTER);
         saveBtn.setPadding(dp(28), dp(10), dp(28), dp(10));
         saveBtn.setFocusable(true);
@@ -585,11 +604,11 @@ public class SettingsActivity extends Activity {
             NewsSources.save(prefs, ids);
             prefs.edit().remove("news_time").apply(); // fetched afresh when the home comes back
             bumpStamp();
-            Toast.makeText(this, "تم حفظ مصادر الأخبار", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Lang.t("تم حفظ مصادر الأخبار"), Toast.LENGTH_SHORT).show();
             build();
         });
         actions.addView(saveBtn, new LinearLayout.LayoutParams(-2, -2));
-        final TextView tryBtn = label("جرّب المصادر الآن", 14, 0xFFFFD27A, 700);
+        final TextView tryBtn = label(Lang.t("جرّب المصادر الآن"), 14, 0xFFFFD27A, 700);
         tryBtn.setGravity(Gravity.CENTER);
         tryBtn.setPadding(dp(20), dp(10), dp(20), dp(10));
         tryBtn.setFocusable(true);
@@ -601,12 +620,12 @@ public class SettingsActivity extends Activity {
         tryBtn.setBackground(tIdle);
         tryBtn.setOnClickListener(v -> {
             tryBtn.setEnabled(false);
-            tryBtn.setText("جارٍ التجريب…");
+            tryBtn.setText(Lang.t("جارٍ التجريب…"));
             new Thread(() -> {
                 NewsFeed.refresh(prefs, java.util.Arrays.asList(all));
                 runOnUiThread(() -> {
                     tryBtn.setEnabled(true);
-                    tryBtn.setText("جرّب المصادر الآن");
+                    tryBtn.setText(Lang.t("جرّب المصادر الآن"));
                     showStates.run();
                 });
             }).start();
@@ -639,7 +658,7 @@ public class SettingsActivity extends Activity {
         showTvMenuDialog(getString(R.string.calc_method), names, which -> {
             prefs.edit().putString("prayer_method", methods[which]).apply();
             bumpStamp();
-            Toast.makeText(this, "تم تحديث طريقة حساب الصلاة", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Lang.t("تم تحديث طريقة حساب الصلاة"), Toast.LENGTH_SHORT).show();
             build();
         });
     }
@@ -648,10 +667,10 @@ public class SettingsActivity extends Activity {
         java.util.Set<String> leagues = Matches.leagues(prefs);
         java.util.List<Matches.Team> teams = Matches.teams(prefs);
         String[] items = {
-                "اختيار الدوريات (" + leagues.size() + " مفعّل)",
-                "اختيار الأندية المفضّلة (" + teams.size() + " نادي)"
+                Lang.t("اختيار الدوريات (") + leagues.size() + Lang.t(" مفعّل)"),
+                Lang.t("اختيار الأندية المفضّلة (") + teams.size() + Lang.t(" نادي)")
         };
-        showTvMenuDialog("الدوريات والأندية المفضّلة", items, which -> {
+        showTvMenuDialog(Lang.t("الدوريات والأندية المفضّلة"), items, which -> {
             if (which == 0) {
                 pickTvLeagues();
             } else {
@@ -669,18 +688,18 @@ public class SettingsActivity extends Activity {
             names[i] = Matches.LEAGUES[i][1] + (ch.isEmpty() ? "" : " · " + ch);
             checked[i] = enabled.contains(Matches.LEAGUES[i][0]);
         }
-        showTvMultiCheckDialog("اختر الدوريات", names, checked, () -> {
+        showTvMultiCheckDialog(Lang.t("اختر الدوريات"), names, checked, () -> {
             java.util.LinkedHashSet<String> next = new java.util.LinkedHashSet<>();
             for (int i = 0; i < Matches.LEAGUES.length; i++) {
                 if (checked[i]) next.add(Matches.LEAGUES[i][0]);
             }
             if (next.isEmpty()) {
-                Toast.makeText(this, "اختر دورياً واحداً على الأقل", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, Lang.t("اختر دورياً واحداً على الأقل"), Toast.LENGTH_SHORT).show();
                 return;
             }
             Matches.saveLeagues(prefs, next);
             bumpStamp();
-            Toast.makeText(this, "تم حفظ " + next.size() + " دوري", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Lang.t("تم حفظ ") + next.size() + Lang.t(" دوري"), Toast.LENGTH_SHORT).show();
             build();
         });
     }
@@ -690,16 +709,16 @@ public class SettingsActivity extends Activity {
         for (int i = 0; i < Matches.TEAM_SOURCES.length; i++) {
             names[i] = Matches.leagueName(Matches.TEAM_SOURCES[i]);
         }
-        showTvMenuDialog("اختر الدوري لعرض أنديته", names, which -> {
+        showTvMenuDialog(Lang.t("اختر الدوري لعرض أنديته"), names, which -> {
             final String slug = Matches.TEAM_SOURCES[which];
-            Toast.makeText(this, "جارٍ تحميل أندية " + Matches.leagueName(slug) + "...", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Lang.t("جارٍ تحميل أندية ") + Matches.leagueName(slug) + "...", Toast.LENGTH_SHORT).show();
             new Thread(() -> {
                 try {
                     final java.util.List<String[]> fetched = Matches.fetchTeams(slug);
                     runOnUiThread(() -> {
                         if (isFinishing() || isDestroyed()) return;
                         if (fetched.isEmpty()) {
-                            Toast.makeText(this, "لم يتم العثور على أندية", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(this, Lang.t("لم يتم العثور على أندية"), Toast.LENGTH_SHORT).show();
                             return;
                         }
                         pickTvTeamsFromList(slug, fetched);
@@ -707,7 +726,7 @@ public class SettingsActivity extends Activity {
                 } catch (Exception e) {
                     runOnUiThread(() -> {
                         if (!isFinishing()) {
-                            Toast.makeText(this, "تعذّر تحميل قائمة الأندية، تحقق من الإنترنت", Toast.LENGTH_LONG).show();
+                            Toast.makeText(this, Lang.t("تعذّر تحميل قائمة الأندية، تحقق من الإنترنت"), Toast.LENGTH_LONG).show();
                         }
                     });
                 }
@@ -724,7 +743,7 @@ public class SettingsActivity extends Activity {
             names[i] = Matches.arabic(fetched.get(i)[1]);
             checked[i] = savedIds.contains(fetched.get(i)[0]);
         }
-        showTvMultiCheckDialog("أندية " + Matches.leagueName(slug), names, checked, () -> {
+        showTvMultiCheckDialog(Lang.t("أندية ") + Matches.leagueName(slug), names, checked, () -> {
             java.util.HashSet<String> inThisLeague = new java.util.HashSet<>();
             for (String[] t : fetched) inThisLeague.add(t[0]);
             java.util.ArrayList<Matches.Team> next = new java.util.ArrayList<>();
@@ -738,7 +757,7 @@ public class SettingsActivity extends Activity {
             }
             Matches.saveTeams(prefs, next);
             bumpStamp();
-            Toast.makeText(this, "تم حفظ الأندية المفضّلة (" + next.size() + ")", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Lang.t("تم حفظ الأندية المفضّلة (") + next.size() + ")", Toast.LENGTH_SHORT).show();
             build();
         });
     }
@@ -753,8 +772,8 @@ public class SettingsActivity extends Activity {
             if (shown[0] != null && shown[0].isShowing()) {
                 shown[0].setMessage(body.toString().trim());
             } else {
-                shown[0] = new AlertDialog.Builder(this).setTitle("فحص قدرات الصوت").setMessage(body.toString().trim())
-                        .setPositiveButton("تم", null).show();
+                shown[0] = new AlertDialog.Builder(this).setTitle(Lang.t("فحص قدرات الصوت")).setMessage(body.toString().trim())
+                        .setPositiveButton(Lang.t("تم"), null).show();
             }
         });
     }
@@ -762,7 +781,7 @@ public class SettingsActivity extends Activity {
     private void showTvMenuDialog(String dialogTitle, String[] items, final TvIntPick onPick) {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        root.setLayoutDirection(Lang.dir());
         root.setPadding(dp(22), dp(18), dp(22), dp(16));
         GradientDrawable panelBg = new GradientDrawable();
         panelBg.setColor(0xF5101829);
@@ -825,7 +844,7 @@ public class SettingsActivity extends Activity {
     private void showTvMultiCheckDialog(String dialogTitle, final String[] items, final boolean[] checked, final Runnable onSave) {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        root.setLayoutDirection(Lang.dir());
         root.setPadding(dp(22), dp(18), dp(22), dp(16));
         GradientDrawable panelBg = new GradientDrawable();
         panelBg.setColor(0xF5101829);
@@ -896,7 +915,7 @@ public class SettingsActivity extends Activity {
         actLp.topMargin = dp(12);
         root.addView(actions, actLp);
 
-        final TextView saveBtn = label("حفظ", 15, 0xFF0E111C, 700);
+        final TextView saveBtn = label(Lang.t("حفظ"), 15, 0xFF0E111C, 700);
         saveBtn.setGravity(Gravity.CENTER);
         saveBtn.setPadding(dp(28), dp(10), dp(28), dp(10));
         saveBtn.setFocusable(true);
@@ -933,7 +952,7 @@ public class SettingsActivity extends Activity {
         String currentId = prefs.getString(slot, night ? TvBackdrops.IDENTITY_ID : TvBackdrops.EDITORIAL_ID);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        root.setLayoutDirection(Lang.dir());
         root.setPadding(dp(22), dp(20), dp(22), dp(18));
         GradientDrawable panelBg = new GradientDrawable();
         panelBg.setColor(0xF5101829);
@@ -941,7 +960,7 @@ public class SettingsActivity extends Activity {
         panelBg.setStroke(dp(2), 0x55FFD27A);
         root.setBackground(panelBg);
 
-        TextView hdr = label(night ? "خلفية الليل (من المغرب حتى الفجر)" : "خلفية النهار (من الفجر حتى المغرب)", 19, 0xFFFFD27A, 700);
+        TextView hdr = label(night ? Lang.t("خلفية الليل (من المغرب حتى الفجر)") : Lang.t("خلفية النهار (من الفجر حتى المغرب)"), 19, 0xFFFFD27A, 700);
         hdr.setPadding(dp(6), 0, dp(6), dp(14));
         root.addView(hdr, new LinearLayout.LayoutParams(-1, -2));
 
@@ -1011,7 +1030,7 @@ public class SettingsActivity extends Activity {
                 TvBackdrops.choose(prefs, slot, t.id);
                 bumpStamp();
                 dialog.dismiss();
-                Toast.makeText(this, (night ? "خلفية الليل: " : "خلفية النهار: ") + t.arabicName, Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, (night ? Lang.t("خلفية الليل: ") : Lang.t("خلفية النهار: ")) + t.arabicName, Toast.LENGTH_SHORT).show();
                 build();
             });
             LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, -2, 1f);

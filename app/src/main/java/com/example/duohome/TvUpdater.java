@@ -221,13 +221,13 @@ final class TvUpdater {
         HomeActivity.ensureVersion(activity);
         final String current = HomeActivity.VERSION_NAME;
         final Handler main = new Handler(Looper.getMainLooper());
-        Toast.makeText(activity, "جاري فحص التحديثات من GitHub...", Toast.LENGTH_SHORT).show();
+        Toast.makeText(activity, Lang.t("جاري فحص التحديثات من GitHub..."), Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             Release r;
             try {
                 r = fetchLatest(current);
             } catch (Exception e) {
-                main.post(() -> Toast.makeText(activity, "تعذر فحص التحديثات حالياً", Toast.LENGTH_SHORT).show());
+                main.post(() -> Toast.makeText(activity, Lang.t("تعذر فحص التحديثات حالياً"), Toast.LENGTH_SHORT).show());
                 return;
             }
             final Release release = r;
@@ -235,10 +235,10 @@ final class TvUpdater {
             main.post(() -> {
                 if (activity.isFinishing() || activity.isDestroyed()) return;
                 if (release == null) {
-                    Toast.makeText(activity, "لا توجد إصدارات منشورة لنسخة التلفاز بعد (الإصدار الحالي: " + current + ")",
+                    Toast.makeText(activity, Lang.t("لا توجد إصدارات منشورة لنسخة التلفاز بعد (الإصدار الحالي: ") + current + ")",
                             Toast.LENGTH_LONG).show();
                 } else if (!isNewerVersion(release.tag, current)) {
-                    Toast.makeText(activity, "سارة هوم محدّثة لآخر إصدار (" + current + ") ✓", Toast.LENGTH_LONG).show();
+                    Toast.makeText(activity, Lang.t("سارة هوم محدّثة لآخر إصدار (") + current + ") ✓", Toast.LENGTH_LONG).show();
                 } else {
                     offer(activity, release, current);
                 }
@@ -247,38 +247,38 @@ final class TvUpdater {
     }
 
     private static void offer(final Activity activity, final Release release, String current) {
-        String msg = "يتوفر إصدار جديد: v" + release.tag + "\nالإصدار الحالي: v" + current;
+        String msg = Lang.t("يتوفر إصدار جديد: v") + release.tag + Lang.t("\nالإصدار الحالي: v") + current;
         if (!release.notes.isEmpty()) {
             msg += "\n\n" + (release.notes.length() > 260 ? release.notes.substring(0, 260) + "…" : release.notes);
         }
         if (release.apkUrl.isEmpty()) {
-            SaraTvUi.dialog(activity, "تحديث جديد لـ سارة هوم", msg + "\n\nلا يوجد ملف APK مرفق بهذا الإصدار بعد.",
-                    "حسناً", null, null, null, true);
+            SaraTvUi.dialog(activity, Lang.t("تحديث جديد لـ سارة هوم"), msg + Lang.t("\n\nلا يوجد ملف APK مرفق بهذا الإصدار بعد."),
+                    Lang.t("حسناً"), null, null, null, true);
             return;
         }
         if (release.sha256.length() != 64) {
-            SaraTvUi.dialog(activity, "تحديث جديد لـ سارة هوم", msg
-                    + "\n\nلم ينشر GitHub بصمة SHA-256 لملف هذا الإصدار، فلا يمكن تثبيته بأمان من داخل التطبيق.",
-                    "حسناً", null, null, null, true);
+            SaraTvUi.dialog(activity, Lang.t("تحديث جديد لـ سارة هوم"), msg
+                    + Lang.t("\n\nلم ينشر GitHub بصمة SHA-256 لملف هذا الإصدار، فلا يمكن تثبيته بأمان من داخل التطبيق."),
+                    Lang.t("حسناً"), null, null, null, true);
             return;
         }
-        SaraTvUi.dialog(activity, "تحديث جديد لـ سارة هوم", msg, "تنزيل وتثبيت", () -> downloadAndInstall(activity, release),
-                "لاحقاً", null, true);
+        SaraTvUi.dialog(activity, Lang.t("تحديث جديد لـ سارة هوم"), msg, Lang.t("تنزيل وتثبيت"), () -> downloadAndInstall(activity, release),
+                Lang.t("لاحقاً"), null, true);
     }
 
     private static void downloadAndInstall(final Activity activity, final Release release) {
         if (!canInstall(activity)) return;
-        final SaraTvUi.Panel panel = SaraTvUi.dialog(activity, "تنزيل التحديث", "جارٍ التنزيل… ٠٪", null, null, null, null, false);
+        final SaraTvUi.Panel panel = SaraTvUi.dialog(activity, Lang.t("تنزيل التحديث"), Lang.t("جارٍ التنزيل… ٠٪"), null, null, null, null, false);
         final Handler main = new Handler(Looper.getMainLooper());
         new Thread(() -> {
             String error;
             File file = null;
             try {
-                file = download(activity, release, p -> main.post(() -> panel.setMessage("جارٍ التنزيل… " + SaraTvUi.digits(p) + "٪")));
-                main.post(() -> panel.setMessage("جارٍ التحقق من البصمة والتوقيع…"));
+                file = download(activity, release, p -> main.post(() -> panel.setMessage(Lang.t("جارٍ التنزيل… ") + SaraTvUi.digits(p) + Lang.t("٪"))));
+                main.post(() -> panel.setMessage(Lang.t("جارٍ التحقق من البصمة والتوقيع…")));
                 error = verify(activity, file, release.sha256);
             } catch (Exception e) {
-                error = "تعذر تنزيل التحديث. تحقق من الاتصال وحاول مجدداً.";
+                error = Lang.t("تعذر تنزيل التحديث. تحقق من الاتصال وحاول مجدداً.");
             }
             final String problem = error;
             final File apk = file;
@@ -287,7 +287,7 @@ final class TvUpdater {
                 if (activity.isFinishing() || activity.isDestroyed()) return;
                 if (problem != null) {
                     if (apk != null) apk.delete();
-                    SaraTvUi.dialog(activity, "أُلغي التحديث", problem, "حسناً", null, null, null, true);
+                    SaraTvUi.dialog(activity, Lang.t("أُلغي التحديث"), problem, Lang.t("حسناً"), null, null, null, true);
                     return;
                 }
                 rememberReady(activity, release, apk);
@@ -338,33 +338,33 @@ final class TvUpdater {
         }
         if (promptedThisRun || System.currentTimeMillis() < prefs.getLong(PREF_SNOOZE, 0L)) return;
         promptedThisRun = true;
-        SaraTvUi.dialog(activity, "تحديث سارة هوم جاهز",
-                "نُزّل الإصدار v" + tag + " وتم التحقق من بصمته وتوقيعه.\nهل تريد تثبيته الآن؟",
-                "تثبيت الآن", () -> {
+        SaraTvUi.dialog(activity, Lang.t("تحديث سارة هوم جاهز"),
+                Lang.t("نُزّل الإصدار v") + tag + Lang.t(" وتم التحقق من بصمته وتوقيعه.\nهل تريد تثبيته الآن؟"),
+                Lang.t("تثبيت الآن"), () -> {
                     if (!canInstall(activity)) return;
                     String error = verify(activity, apk, prefs.getString(PREF_READY_SHA, ""));
                     if (error != null) {
                         clearReady(activity);
-                        SaraTvUi.dialog(activity, "أُلغي التحديث", error, "حسناً", null, null, null, true);
+                        SaraTvUi.dialog(activity, Lang.t("أُلغي التحديث"), error, Lang.t("حسناً"), null, null, null, true);
                         return;
                     }
                     install(activity, apk);
                 },
-                "لاحقاً", () -> prefs.edit().putLong(PREF_SNOOZE, System.currentTimeMillis() + 24L * 3600_000L).apply(), true);
+                Lang.t("لاحقاً"), () -> prefs.edit().putLong(PREF_SNOOZE, System.currentTimeMillis() + 24L * 3600_000L).apply(), true);
     }
 
     private static void notifyReady(Context context, String tag) {
         if (!ReminderReceiver.canNotify(context)) return;
         NotificationManager nm = context.getSystemService(NotificationManager.class);
         if (nm == null) return;
-        nm.createNotificationChannel(new NotificationChannel(CHANNEL, "تحديثات سارة هوم", NotificationManager.IMPORTANCE_DEFAULT));
+        nm.createNotificationChannel(new NotificationChannel(CHANNEL, Lang.t("تحديثات سارة هوم"), NotificationManager.IMPORTANCE_DEFAULT));
         Intent open = new Intent(context, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         PendingIntent content = PendingIntent.getActivity(context, NOTIFY_ID, open,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         nm.notify(NOTIFY_ID, new Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notify)
-                .setContentTitle("تحديث سارة هوم جاهز")
-                .setContentText("الإصدار v" + tag + " نُزّل وتم التحقق منه · افتح الشاشة الرئيسية للتثبيت")
+                .setContentTitle(Lang.t("تحديث سارة هوم جاهز"))
+                .setContentText(Lang.t("الإصدار v") + tag + Lang.t(" نُزّل وتم التحقق منه · افتح الشاشة الرئيسية للتثبيت"))
                 .setContentIntent(content)
                 .setAutoCancel(true)
                 .build());
@@ -414,32 +414,32 @@ final class TvUpdater {
 
     /** null when the file may be installed, else the Arabic reason for refusing it. */
     static String verify(Context context, File apk, String expectedSha256) {
-        if (apk == null || !apk.isFile()) return "ملف التحديث غير موجود.";
+        if (apk == null || !apk.isFile()) return Lang.t("ملف التحديث غير موجود.");
         if (expectedSha256 == null || expectedSha256.length() != 64) {
-            return "لم ينشر GitHub بصمة SHA-256 لهذا الملف، فأُلغي التثبيت حفاظاً على الأمان.";
+            return Lang.t("لم ينشر GitHub بصمة SHA-256 لهذا الملف، فأُلغي التثبيت حفاظاً على الأمان.");
         }
         try {
             if (!expectedSha256.equalsIgnoreCase(sha256(apk))) {
-                return "بصمة الملف لا تطابق البصمة المنشورة على GitHub. قد يكون الملف تالفاً أو معدّلاً.";
+                return Lang.t("بصمة الملف لا تطابق البصمة المنشورة على GitHub. قد يكون الملف تالفاً أو معدّلاً.");
             }
             PackageManager pm = context.getPackageManager();
             int flags = Build.VERSION.SDK_INT >= 28 ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES;
             PackageInfo archive = pm.getPackageArchiveInfo(apk.getAbsolutePath(), flags);
-            if (archive == null) return "تعذرت قراءة ملف التحديث.";
+            if (archive == null) return Lang.t("تعذرت قراءة ملف التحديث.");
             if (!PACKAGE.equals(archive.packageName) || !PACKAGE.equals(context.getPackageName())) {
-                return "هذا الملف ليس لنسخة التلفاز من سارة هوم (" + archive.packageName + ").";
+                return Lang.t("هذا الملف ليس لنسخة التلفاز من سارة هوم (") + archive.packageName + ").";
             }
             PackageInfo installed = pm.getPackageInfo(context.getPackageName(), flags);
             if (versionCode(archive) <= versionCode(installed)) {
-                return "إصدار الملف ليس أحدث من الإصدار المثبت.";
+                return Lang.t("إصدار الملف ليس أحدث من الإصدار المثبت.");
             }
             Set<String> a = signerDigests(archive), b = signerDigests(installed);
             if (a.isEmpty() || !a.equals(b)) {
-                return "توقيع الملف لا يطابق توقيع التطبيق المثبت، فلا يمكن تثبيته فوقه.";
+                return Lang.t("توقيع الملف لا يطابق توقيع التطبيق المثبت، فلا يمكن تثبيته فوقه.");
             }
             return null;
         } catch (Throwable e) {
-            return "تعذر التحقق من ملف التحديث.";
+            return Lang.t("تعذر التحقق من ملف التحديث.");
         }
     }
 
@@ -505,17 +505,17 @@ final class TvUpdater {
     /** "Install unknown apps" must be allowed for Sara Home once; otherwise explain and open that setting. */
     private static boolean canInstall(final Activity activity) {
         if (activity.getPackageManager().canRequestPackageInstalls()) return true;
-        SaraTvUi.dialog(activity, "السماح بتثبيت التحديثات",
-                "لتثبيت تحديثات سارة هوم يلزم السماح لها مرة واحدة بـ«تثبيت التطبيقات غير المعروفة» من إعدادات التلفاز، ثم أعد المحاولة.",
-                "فتح الإعدادات", () -> {
+        SaraTvUi.dialog(activity, Lang.t("السماح بتثبيت التحديثات"),
+                Lang.t("لتثبيت تحديثات سارة هوم يلزم السماح لها مرة واحدة بـ«تثبيت التطبيقات غير المعروفة» من إعدادات التلفاز، ثم أعد المحاولة."),
+                Lang.t("فتح الإعدادات"), () -> {
                     try {
                         activity.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                                 Uri.parse("package:" + activity.getPackageName())));
                     } catch (Exception e) {
-                        Toast.makeText(activity, "افتح الإعدادات ← التطبيقات ← الوصول الخاص ← تثبيت التطبيقات غير المعروفة",
+                        Toast.makeText(activity, Lang.t("افتح الإعدادات ← التطبيقات ← الوصول الخاص ← تثبيت التطبيقات غير المعروفة"),
                                 Toast.LENGTH_LONG).show();
                     }
-                }, "إلغاء", null, true);
+                }, Lang.t("إلغاء"), null, true);
         return false;
     }
 
@@ -543,7 +543,7 @@ final class TvUpdater {
             int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
             PendingIntent pending = PendingIntent.getBroadcast(context, id, status, flags);
             session.commit(pending.getIntentSender());
-            Toast.makeText(context, "جارٍ تثبيت التحديث… ستُعاد سارة هوم تلقائياً", Toast.LENGTH_LONG).show();
+            Toast.makeText(context, Lang.t("جارٍ تثبيت التحديث… ستُعاد سارة هوم تلقائياً"), Toast.LENGTH_LONG).show();
         } catch (Exception e) {
             if (session != null) {
                 try {
@@ -551,7 +551,7 @@ final class TvUpdater {
                 } catch (Exception ignored) {
                 }
             }
-            Toast.makeText(context, "تعذر بدء التثبيت", Toast.LENGTH_LONG).show();
+            Toast.makeText(context, Lang.t("تعذر بدء التثبيت"), Toast.LENGTH_LONG).show();
         } finally {
             if (session != null) {
                 try {

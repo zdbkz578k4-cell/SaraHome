@@ -32,6 +32,11 @@ public class SaraAdhanOverlay extends Activity {
     private TextView title, sub;
 
     @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(Lang.wrap(base)); // 4.10.0-tv: the interface language
+    }
+
+    @Override
     protected void onCreate(Bundle state) {
         Fonts.init(this);
         super.onCreate(state);
@@ -52,17 +57,17 @@ public class SaraAdhanOverlay extends Activity {
     private View build() {
         int dp8 = SaraTvUi.dp(this, 8);
         FrameLayout root = new FrameLayout(this);
-        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        root.setLayoutDirection(Lang.dir());
         root.setBackground(SaraTvUi.backdrop(false));
 
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setGravity(Gravity.CENTER_HORIZONTAL);
-        card.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        card.setLayoutDirection(Lang.dir());
         card.setBackground(SaraTvUi.glass(this, 36));
         card.setPaddingRelative(dp8 * 8, dp8 * 5, dp8 * 8, dp8 * 5);
 
-        TextView kicker = SaraTvUi.text(this, "حان الآن وقت صلاة", 28, SaraTvUi.WHITE_SOFT, false);
+        TextView kicker = SaraTvUi.text(this, Lang.t("حان الآن وقت صلاة"), 28, SaraTvUi.WHITE_SOFT, false);
         card.addView(kicker);
         title = SaraTvUi.text(this, "", 84, SaraTvUi.WHITE, true);
         title.setShadowLayer(dp8 * 4, 0, 0, 0x66FF7A6B);
@@ -74,11 +79,11 @@ public class SaraAdhanOverlay extends Activity {
         vp.topMargin = dp8 * 3;
         card.addView(verse, vp);
 
-        TextView done = SaraTvUi.button(this, "تم", true, v -> finish());
+        TextView done = SaraTvUi.button(this, Lang.t("تم"), true, v -> finish());
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-2, -2);
         bp.topMargin = dp8 * 5;
         card.addView(done, bp);
-        TextView hint = SaraTvUi.text(this, "اضغط «موافق» أو «رجوع» للإغلاق", 16, SaraTvUi.WHITE_DIM, false);
+        TextView hint = SaraTvUi.text(this, Lang.t("اضغط «موافق» أو «رجوع» للإغلاق"), 16, SaraTvUi.WHITE_DIM, false);
         LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(-2, -2);
         hp.topMargin = dp8 * 2;
         card.addView(hint, hp);

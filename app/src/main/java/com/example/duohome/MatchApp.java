@@ -44,7 +44,7 @@ final class MatchApp {
             }
         }
         // Not installed: Thmanyah's page in the store, once with a word why.
-        Toast.makeText(a, "ثمانية غير مثبّت: افتح صفحته في المتجر لتثبيته", Toast.LENGTH_LONG).show();
+        Toast.makeText(a, Lang.t("ثمانية غير مثبّت: افتح صفحته في المتجر لتثبيته"), Toast.LENGTH_LONG).show();
         for (String uri : new String[]{"market://details?id=" + THMANYAH_TV,
                 "https://play.google.com/store/apps/details?id=" + THMANYAH_TV}) {
             try {

@@ -17,7 +17,7 @@ final class ArabicText {
     static java.text.DateFormat timeFormat(android.content.Context context) {
         java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("h:mm a", Locale.US);
         java.text.DateFormatSymbols symbols = java.text.DateFormatSymbols.getInstance(Locale.US);
-        symbols.setAmPmStrings(new String[]{"ص", "م"});
+        symbols.setAmPmStrings(new String[]{Lang.t("ص"), Lang.t("م")});
         f.setDateFormatSymbols(symbols);
         return f;
     }
@@ -90,7 +90,7 @@ final class ArabicText {
     static final char PDI = '\u2069';
 
     /** "إذاعة مباشرة ٢٤ ساعة": the radio subtitle with Eastern-Arabic digits, isolated as one RTL run. */
-    static final String LIVE_24H = rtl("إذاعة مباشرة ٢٤ ساعة");
+    static final String LIVE_24H = rtl(Lang.t("إذاعة مباشرة ٢٤ ساعة"));
 
     /** Western digits to Eastern-Arabic ones (٠-٩), as the rest of the UI writes numbers. */
     static String arabicDigits(CharSequence text) {

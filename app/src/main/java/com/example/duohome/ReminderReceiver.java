@@ -36,6 +36,7 @@ public class ReminderReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
+        Lang.init(context); // 4.10.0-tv: notifications in the interface language
         HomeActivity.ensureVersion(context); // the match and weather checks name the version in their requests
         if (ACTION_REMIND.equals(intent.getAction())) {
             notify(context, intent.getIntExtra("kind", -1));

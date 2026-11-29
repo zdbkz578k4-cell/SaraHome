@@ -27,7 +27,7 @@ final class QuranLibrary {
     static final int TAB_RADIOS = 1;
     static final int TAB_SURAHS = 2;
     static final int TAB_RECITERS = 3;
-    private static final String[] TABS = {"المفضلة", "الإذاعات", "السور", "القراء"};
+    private static final String[] TABS = {Lang.t("المفضلة"), Lang.t("الإذاعات"), Lang.t("السور"), Lang.t("القراء")};
 
     private final TvHome tv;
     private final HomeActivity home;
@@ -64,7 +64,7 @@ final class QuranLibrary {
         tab = startTab;
         LinearLayout root = new LinearLayout(home);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        root.setLayoutDirection(Lang.dir());
         root.setPadding(px(20), px(18), px(20), px(14));
         GradientDrawable panelBg = new GradientDrawable();
         panelBg.setColor(0xF5101829);
@@ -72,7 +72,7 @@ final class QuranLibrary {
         panelBg.setStroke(Math.max(2, px(1.5f)), 0x55FFD27A);
         root.setBackground(panelBg);
 
-        TextView hdr = tv.dtext("القرآن الكريم · المكتبة", 17, 0xFFFFD27A, 700);
+        TextView hdr = tv.dtext(Lang.t("القرآن الكريم · المكتبة"), 17, 0xFFFFD27A, 700);
         hdr.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         hdr.setPadding(px(6), 0, px(6), px(10));
         root.addView(hdr, new LinearLayout.LayoutParams(-1, -2));
@@ -112,12 +112,12 @@ final class QuranLibrary {
         listScroll = new ScrollView(home);
         list = new LinearLayout(home);
         list.setOrientation(LinearLayout.VERTICAL);
-        list.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        list.setLayoutDirection(Lang.dir());
         list.setPadding(px(2), px(2), px(2), px(2));
         listScroll.addView(list, new FrameLayout.LayoutParams(-1, -2));
         root.addView(listScroll, new LinearLayout.LayoutParams(-1, px(300)));
 
-        TextView close = tv.dtext("إغلاق", 13.5f, 0xFFB0BDD6, 600);
+        TextView close = tv.dtext(Lang.t("إغلاق"), 13.5f, 0xFFB0BDD6, 600);
         close.setGravity(Gravity.CENTER);
         close.setPadding(px(22), px(9), px(22), px(9));
         close.setFocusable(true);
@@ -199,13 +199,13 @@ final class QuranLibrary {
             }
         } else if (tab == TAB_SURAHS) {
             QuranTvPlayer.Reciter reciter = quran.currentReciter();
-            TextView note = tv.dtext("بصوت " + reciter.name + " · ↓ لحفظ السورة على الجهاز (يسار السورة)", 11.5f, 0xFF8F98AA, 600);
+            TextView note = tv.dtext(Lang.t("بصوت ") + reciter.name + Lang.t(" · ↓ لحفظ السورة على الجهاز (يسار السورة)"), 11.5f, 0xFF8F98AA, 600);
             note.setPadding(px(10), 0, px(10), px(6));
             list.addView(note);
             for (int i = 1; i <= 114; i++) {
                 final int surah = i;
                 boolean current = quran.mode() == QuranTvPlayer.MODE_SURAH && quran.surahNumber() == i;
-                addRow(home.localDigits(i) + ". سورة " + QuranTvPlayer.SURAHS[i - 1], null, current, v -> {
+                addRow(home.localDigits(i) + Lang.t(". سورة ") + QuranTvPlayer.SURAHS[i - 1], null, current, v -> {
                     dialog.dismiss();
                     quran.selectSurah(surah, true);
                 }, saveRingFor(reciter.server, surah));
@@ -226,10 +226,10 @@ final class QuranLibrary {
 
     private void fillFavourites() {
         final boolean fav = quran.isCurrentFavorite();
-        addRow(fav ? "★ إزالة الحالي من المفضلة" : "☆ إضافة الحالي إلى المفضلة", quran.currentTitle(), false, v -> {
+        addRow(fav ? Lang.t("★ إزالة الحالي من المفضلة") : Lang.t("☆ إضافة الحالي إلى المفضلة"), quran.currentTitle(), false, v -> {
             boolean added = quran.toggleCurrentFavorite();
             tv.favouriteChanged();
-            Toast.makeText(home, added ? "تمت الإضافة إلى المفضلة ★" : "تمت الإزالة من المفضلة", Toast.LENGTH_SHORT).show();
+            Toast.makeText(home, added ? Lang.t("تمت الإضافة إلى المفضلة ★") : Lang.t("تمت الإزالة من المفضلة"), Toast.LENGTH_SHORT).show();
             fillList();
         }, null);
         int shown = 0;
@@ -247,7 +247,7 @@ final class QuranLibrary {
         for (int i = 0; i < reciters.size(); i++) {
             if (!quran.isReciterFavorite(reciters.get(i))) continue;
             final int idx = i;
-            addRow("★ " + reciters.get(i).name, "سورة " + QuranTvPlayer.SURAHS[quran.surahNumber() - 1], false, v -> {
+            addRow("★ " + reciters.get(i).name, Lang.t("سورة ") + QuranTvPlayer.SURAHS[quran.surahNumber() - 1], false, v -> {
                 dialog.dismiss();
                 quran.selectReciter(idx, true);
             }, null);
@@ -258,14 +258,14 @@ final class QuranLibrary {
         for (int i = 1; i <= 114; i++) {
             if (!SurahDownloads.saved(home, reciter.server, i)) continue;
             final int surah = i;
-            addRow("↓ سورة " + QuranTvPlayer.SURAHS[i - 1], "محفوظة على الجهاز · " + reciter.name, false, v -> {
+            addRow(Lang.t("↓ سورة ") + QuranTvPlayer.SURAHS[i - 1], Lang.t("محفوظة على الجهاز · ") + reciter.name, false, v -> {
                 dialog.dismiss();
                 quran.selectSurah(surah, true);
             }, null);
             shown++;
         }
         if (shown == 0) {
-            TextView hint = tv.dtext("لا مفضلة بعد. النجمة بجانب كل إذاعة وقارئ تضيفه، والسهم بجانب كل سورة يحفظها على الجهاز.",
+            TextView hint = tv.dtext(Lang.t("لا مفضلة بعد. النجمة بجانب كل إذاعة وقارئ تضيفه، والسهم بجانب كل سورة يحفظها على الجهاز."),
                     12.5f, 0xFF8F98AA, 600);
             hint.setPadding(px(12), px(14), px(12), px(8));
             list.addView(hint);
@@ -282,7 +282,7 @@ final class QuranLibrary {
         star.setGravity(Gravity.CENTER);
         star.setPadding(px(12), 0, px(12), 0);
         star.setClickable(true);
-        star.setContentDescription("المفضلة");
+        star.setContentDescription(Lang.t("المفضلة"));
         star.setOnClickListener(v -> {
             toggle.run();
             star.setText(isOn.on() ? "★" : "☆");
@@ -305,7 +305,7 @@ final class QuranLibrary {
         ring.setState(running != null ? running : SurahDownloads.saved(home, server, surah) ? 100 : -2);
         rings.put(k, ring);
         ring.setClickable(true);
-        ring.setContentDescription("حفظ السورة على الجهاز");
+        ring.setContentDescription(Lang.t("حفظ السورة على الجهاز"));
         ring.setOnClickListener(v -> {
             if (downloads.containsKey(k) || SurahDownloads.saved(home, server, surah)) return;
             downloads.put(k, 0);
@@ -319,14 +319,14 @@ final class QuranLibrary {
                 CarUi.SaveRing shown = rings.get(k);
                 if (shown != null) shown.setState(percent);
                 if (percent < 0) {
-                    Toast.makeText(home, "تعذّر حفظ سورة " + QuranTvPlayer.SURAHS[surah - 1], Toast.LENGTH_SHORT).show();
+                    Toast.makeText(home, Lang.t("تعذّر حفظ سورة ") + QuranTvPlayer.SURAHS[surah - 1], Toast.LENGTH_SHORT).show();
                 }
             })));
         });
         ring.setOnLongClickListener(v -> {
             if (SurahDownloads.saved(home, server, surah) && SurahDownloads.delete(home, server, surah)) {
                 ring.setState(-2);
-                Toast.makeText(home, "حُذفت سورة " + QuranTvPlayer.SURAHS[surah - 1] + " من الجهاز", Toast.LENGTH_SHORT).show();
+                Toast.makeText(home, Lang.t("حُذفت سورة ") + QuranTvPlayer.SURAHS[surah - 1] + Lang.t(" من الجهاز"), Toast.LENGTH_SHORT).show();
             }
             return true;
         });
@@ -400,7 +400,7 @@ final class QuranLibrary {
         float cx = a[0] - r[0] + anchor.getWidth() / 2f;
         float cy = a[1] - r[1] + anchor.getHeight() / 2f;
         boolean fav = quran.isCurrentFavorite();
-        final String[] labels = {fav ? "إزالة من المفضلة" : "المفضلة", "القارئ", "السورة", "الإذاعات"};
+        final String[] labels = {fav ? Lang.t("إزالة من المفضلة") : Lang.t("المفضلة"), Lang.t("القارئ"), Lang.t("السورة"), Lang.t("الإذاعات")};
         final int[] glyphs = {-1, Glyphs.MIC, Glyphs.NOTE, Glyphs.SPEAKER_LOUD};
         final int[] tabs = {-1, TAB_RECITERS, TAB_SURAHS, TAB_RADIOS};
         float[] angles = {-66f, -22f, 22f, 66f};
@@ -432,7 +432,7 @@ final class QuranLibrary {
                 if (tabs[which] < 0) {
                     boolean added = quran.toggleCurrentFavorite();
                     tv.favouriteChanged();
-                    Toast.makeText(home, added ? "تمت الإضافة إلى المفضلة ★" : "تمت الإزالة من المفضلة", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(home, added ? Lang.t("تمت الإضافة إلى المفضلة ★") : Lang.t("تمت الإزالة من المفضلة"), Toast.LENGTH_SHORT).show();
                 } else {
                     open(tabs[which]);
                 }

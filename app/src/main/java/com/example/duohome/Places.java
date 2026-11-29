@@ -68,7 +68,7 @@ final class Places {
     static String name(Context context, SharedPreferences prefs) {
         if (hasFix(prefs)) {
             PrayerTimes.City near = fixCity(prefs);
-            return near != null ? near.name : "موقع الجهاز";
+            return near != null ? near.name : Lang.t("موقع الجهاز");
         }
         return city(prefs).name;
     }

@@ -145,7 +145,7 @@ final class IconPacks {
     /** For the settings' list: «بدون» first, then the installed packs. */
     static List<String[]> choices(Context c) {
         ArrayList<String[]> out = new ArrayList<>();
-        out.add(new String[]{"", "بدون حزمة (أيقونات التطبيقات الأصلية)"});
+        out.add(new String[]{"", Lang.t("بدون حزمة (أيقونات التطبيقات الأصلية)")});
         for (Map.Entry<String, String> e : installed(c).entrySet()) out.add(new String[]{e.getKey(), e.getValue()});
         return out;
     }

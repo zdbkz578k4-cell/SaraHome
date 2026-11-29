@@ -28,13 +28,25 @@ final class PrayerTimes {
         /** ISO country, for the "auto" prayer method. */
         final String country;
 
+        private static String english(String id) {
+            if ("abudhabi".equals(id)) return "Abu Dhabi";
+            if ("khamis".equals(id)) return "Khamis Mushait";
+            StringBuilder out = new StringBuilder();
+            for (String w : id.replace('_', ' ').replace('-', ' ').split(" ")) {
+                if (w.isEmpty()) continue;
+                if (out.length() > 0) out.append(' ');
+                out.append(Character.toUpperCase(w.charAt(0))).append(w.substring(1));
+            }
+            return out.toString();
+        }
+
         City(String id, String name, double lat, double lng) {
             this(id, name, lat, lng, "Asia/Riyadh", "SA");
         }
 
         City(String id, String name, double lat, double lng, String zone, String country) {
             this.id = id;
-            this.name = name;
+            this.name = Lang.EN ? english(id) : name; // 4.10.0-tv: «jeddah» → «Jeddah» in English
             this.lat = lat;
             this.lng = lng;
             this.zone = zone;

@@ -28,15 +28,15 @@ final class SaraTvFeatures {
 
     /** SettingsActivity, inside the prayer group: the adhan overlay toggles and the automatic-update toggle. */
     static void settings(final SettingsActivity s, LinearLayout group, final SharedPreferences prefs) {
-        s.toggle(group, "شاشة الأذان على التلفاز", "عند دخول وقت كل صلاة: شاشة كاملة باسم الصلاة، تُغلق بزر «موافق» أو «رجوع»",
+        s.toggle(group, Lang.t("شاشة الأذان على التلفاز"), Lang.t("عند دخول وقت كل صلاة: شاشة كاملة باسم الصلاة، تُغلق بزر «موافق» أو «رجوع»"),
                 prefs.getBoolean(SaraAdhan.PREF_ON, false), true, (b, on) -> {
                     prefs.edit().putBoolean(SaraAdhan.PREF_ON, on).apply();
                     SaraAdhan.schedule(s);
                 });
-        s.toggle(group, "إيقاف الصوت مؤقتاً عند الأذان", "يتوقف القرآن والإذاعة (والتطبيقات التي تحترم ذلك) حتى تُغلق شاشة الأذان",
+        s.toggle(group, Lang.t("إيقاف الصوت مؤقتاً عند الأذان"), Lang.t("يتوقف القرآن والإذاعة (والتطبيقات التي تحترم ذلك) حتى تُغلق شاشة الأذان"),
                 prefs.getBoolean(SaraAdhan.PREF_PAUSE_AUDIO, true), true,
                 (b, on) -> prefs.edit().putBoolean(SaraAdhan.PREF_PAUSE_AUDIO, on).apply());
-        s.toggle(group, "التحديث التلقائي", "فحص يومي لإصدارات نسخة التلفاز وتنزيلها والتحقق منها، ثم السؤال قبل التثبيت",
+        s.toggle(group, Lang.t("التحديث التلقائي"), Lang.t("فحص يومي لإصدارات نسخة التلفاز وتنزيلها والتحقق منها، ثم السؤال قبل التثبيت"),
                 prefs.getBoolean(TvUpdater.PREF_AUTO, true), true, (b, on) -> {
                     prefs.edit().putBoolean(TvUpdater.PREF_AUTO, on).apply();
                     TvUpdater.scheduleDaily(s);
