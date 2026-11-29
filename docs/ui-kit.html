@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سارة هوم — نظام التصميم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-top:#120F2B; --bg-mid:#22163D; --bg-bottom:#3A1A4F;
+    --coral:#FF7A66; --cobalt:#3D6BFF; --gold:#F0C66E; --gold-bright:#FFD884; --gold-ink:#1B2233;
+    --t1:#fff; --t2:rgba(255,255,255,.72); --t3:rgba(255,255,255,.55); --t4:rgba(255,255,255,.32);
+    --glass-subtle:rgba(255,255,255,.08); --glass:rgba(255,255,255,.12); --glass-strong:rgba(255,255,255,.18);
+    --rim:rgba(255,255,255,.16); --dialog:rgba(24,19,49,.96);
+    --success:#4CC38A; --warning:#FFB547; --danger:#FF6B76; --live:#FF5263;
+    --sp1:4px; --sp2:8px; --sp3:12px; --sp4:16px; --sp5:24px; --sp6:32px; --sp7:48px;
+    --r-sm:12px; --r-md:20px; --r-lg:28px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"IBM Plex Sans Arabic","Tajawal","Segoe UI",Tahoma,system-ui,sans-serif;color:var(--t1);
+    background:radial-gradient(60vw 50vw at 88% 0%,rgba(255,122,102,.35),transparent 70%),
+               radial-gradient(60vw 50vw at 15% 100%,rgba(61,107,255,.30),transparent 70%),
+               linear-gradient(180deg,var(--bg-top),var(--bg-mid) 55%,var(--bg-bottom));
+    background-attachment:fixed;min-height:100vh;letter-spacing:0}
+  main{max-width:1240px;margin:0 auto;padding:var(--sp7) var(--sp5)}
+  h1{font-size:40px;margin:0}
+  h2{font-size:22px;margin:var(--sp7) 0 var(--sp4);color:var(--t1)}
+  .eyebrow{color:var(--t2);font-size:14px;font-weight:600}
+  .mark{width:48px;height:4px;border-radius:2px;background:linear-gradient(270deg,var(--coral),var(--cobalt));margin-top:var(--sp2)}
+  p.note{color:var(--t2);font-size:14px;line-height:1.7;margin:var(--sp2) 0}
+  .glass{background:linear-gradient(180deg,rgba(255,255,255,.10),transparent 45%),var(--glass);border:1px solid var(--rim);border-radius:var(--r-lg)}
+  .grid{display:grid;gap:var(--sp3)}
+  /* palette */
+  .swatches{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .sw{padding:var(--sp3);border-radius:var(--r-md);border:1px solid var(--rim);background:var(--glass-subtle)}
+  .sw i{display:block;height:56px;border-radius:var(--r-sm);margin-bottom:var(--sp2);border:1px solid rgba(255,255,255,.12)}
+  .sw b{display:block;font-size:13px}
+  .sw code{font-size:12px;color:var(--t2);direction:ltr;display:block;text-align:right}
+  /* type */
+  .type div{display:flex;align-items:baseline;gap:var(--sp4);padding:var(--sp2) 0;border-bottom:1px solid rgba(255,255,255,.08)}
+  .type code{width:170px;flex:none;color:var(--t3);font-size:12px;direction:ltr;text-align:right}
+  /* spacing / radii */
+  .scale{display:flex;gap:var(--sp4);align-items:flex-end;flex-wrap:wrap}
+  .scale span{display:block;background:var(--coral);opacity:.8;border-radius:3px}
+  .scale small{display:block;color:var(--t2);font-size:12px;margin-top:6px;text-align:center}
+  .radii{display:flex;gap:var(--sp4);flex-wrap:wrap}
+  .radii div{width:110px;height:80px;background:var(--glass);border:1px solid var(--rim);display:grid;place-items:center;font-size:13px;color:var(--t2)}
+  /* components */
+  .row{display:flex;gap:var(--sp3);flex-wrap:wrap;align-items:center}
+  .btn{font:inherit;font-weight:700;font-size:15px;border-radius:999px;padding:12px 24px;min-height:48px;border:1px solid var(--rim);color:var(--t1);background:rgba(255,255,255,.16);cursor:pointer}
+  .btn.primary{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+  .btn.ghost{background:transparent}
+  .btn.icon{width:48px;height:48px;padding:0;display:grid;place-items:center;border-radius:20px}
+  .btn.drive{min-height:64px;min-width:64px;font-size:17px}
+  .focus{transform:scale(1.06);box-shadow:0 0 0 2.5px var(--gold-bright),0 0 0 9px rgba(255,216,132,.22),0 10px 24px rgba(0,0,0,.35)}
+  .btn:focus-visible{outline:none;transform:scale(1.06);box-shadow:0 0 0 2.5px var(--gold-bright),0 0 0 9px rgba(255,216,132,.22)}
+  .btn{transition:transform .15s cubic-bezier(.05,.7,.1,1),box-shadow .15s}
+  .chip{font-size:13px;font-weight:700;border-radius:999px;padding:4px 12px;background:rgba(255,255,255,.16);border:1px solid var(--rim)}
+  .cards{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+  .card{padding:var(--sp4)}
+  .card .lbl{color:var(--t2);font-size:13px;font-weight:600}
+  .card .big{font-size:40px;font-weight:700;line-height:1.2;margin:var(--sp1) 0}
+  .card .sub{color:var(--gold);font-size:14px;font-weight:700}
+  .states{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+  .state{padding:var(--sp4);text-align:center;font-size:14px}
+  .state.f{transform:scale(1.035);box-shadow:0 0 0 2.5px var(--gold-bright),0 0 0 9px rgba(255,216,132,.22)}
+  .state.p{background:var(--glass-strong)}
+  .state.d{opacity:.45}
+  /* screens */
+  .screens{display:grid;gap:var(--sp5)}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp4)}
+  @media(max-width:900px){.pair{grid-template-columns:1fr}}
+  figure{margin:0}
+  figcaption{color:var(--t2);font-size:13px;margin-bottom:var(--sp2);font-weight:600}
+  figcaption b{color:var(--t1)}
+  .scr{position:relative;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.18)}
+  .car{aspect-ratio:1694/596}
+  .tv{aspect-ratio:16/9}
+  .scr svg{display:block;width:100%;height:100%;direction:ltr}
+  ul.rules{color:var(--t2);font-size:14px;line-height:1.9;padding-inline-start:20px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{padding:8px;border-bottom:1px solid rgba(255,255,255,.1);text-align:start}
+  th{color:var(--t2);font-weight:600}
+  code{font-family:ui-monospace,Consolas,monospace}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">سارة هوم · 4.8.x · نسخة السيارة والتلفاز</div>
+  <h1>نظام التصميم</h1>
+  <div class="mark"></div>
+  <p class="note">القيم هنا هي نفسها في <code>SaraTokens.java</code>: الألوان، والمسافات، والزوايا، والخط، وأهداف اللمس، والتركيز. العربية بلا تباعد للحروف، وكل الهوامش بالبداية والنهاية (start/end).</p>
+
+  <h2>الألوان</h2>
+  <div class="grid swatches">
+    <div class="sw"><i style="background:#120F2B"></i><b>BG_TOP</b><code>#120F2B</code></div>
+    <div class="sw"><i style="background:#22163D"></i><b>BG_MID</b><code>#22163D</code></div>
+    <div class="sw"><i style="background:#3A1A4F"></i><b>BG_BOTTOM</b><code>#3A1A4F</code></div>
+    <div class="sw"><i style="background:#FF7A66"></i><b>CORAL (توهّج)</b><code>#FF7A66 · 35%</code></div>
+    <div class="sw"><i style="background:#3D6BFF"></i><b>COBALT (توهّج)</b><code>#3D6BFF · 30%</code></div>
+    <div class="sw"><i style="background:#F0C66E"></i><b>GOLD</b><code>#F0C66E</code></div>
+    <div class="sw"><i style="background:#FFD884"></i><b>GOLD_BRIGHT (تركيز)</b><code>#FFD884</code></div>
+    <div class="sw"><i style="background:#fff"></i><b>TEXT_PRIMARY</b><code>#FFFFFF</code></div>
+    <div class="sw"><i style="background:rgba(255,255,255,.72)"></i><b>TEXT_SECONDARY</b><code>white 72%</code></div>
+    <div class="sw"><i style="background:rgba(255,255,255,.55)"></i><b>TEXT_TERTIARY</b><code>white 55%</code></div>
+    <div class="sw"><i style="background:rgba(255,255,255,.12)"></i><b>GLASS</b><code>white 12% + rim 16%</code></div>
+    <div class="sw"><i style="background:rgba(24,19,49,.96)"></i><b>SURFACE_DIALOG</b><code>#181331 · 96%</code></div>
+    <div class="sw"><i style="background:#4CC38A"></i><b>SUCCESS</b><code>#4CC38A</code></div>
+    <div class="sw"><i style="background:#FFB547"></i><b>WARNING</b><code>#FFB547</code></div>
+    <div class="sw"><i style="background:#FF6B76"></i><b>DANGER</b><code>#FF6B76</code></div>
+    <div class="sw"><i style="background:#FF5263"></i><b>LIVE</b><code>#FF5263</code></div>
+  </div>
+
+  <h2>سلّم الخط (IBM Plex Sans Arabic)</h2>
+  <div class="glass card type">
+    <div><code>DISPLAY 30 · 700</code><span style="font-size:34px;font-weight:700">١٠:٤٢ م</span></div>
+    <div><code>HEADLINE 22 · 700</code><span style="font-size:25px;font-weight:700">۞ سارة هوم</span></div>
+    <div><code>TITLE 18 · 700</code><span style="font-size:20px;font-weight:700">مواقيت الصلاة والأخبار</span></div>
+    <div><code>BODY_LARGE 15 · 700</code><span style="font-size:17px;font-weight:700">العشاء بعد ٢٥ دقيقة</span></div>
+    <div><code>BODY 13.5 · 700</code><span style="font-size:15px;font-weight:700">إذاعة القرآن الكريم من مكة المكرمة</span></div>
+    <div><code>LABEL 12.5 · 600</code><span style="font-size:14px;font-weight:600">الفجر · الظهر · العصر</span></div>
+    <div><code>CAPTION 11.5 · 600</code><span style="font-size:13px;font-weight:600;color:var(--t2)">العربية · قبل ١٢ دقيقة</span></div>
+  </div>
+  <p class="note">الأحجام في Android مضروبة في 1.12 (<code>Fonts.size</code>) وفي مقياس الشاشة. المعاينة هنا تقريبية.</p>
+
+  <h2>المسافات والزوايا</h2>
+  <div class="scale">
+    <div><span style="width:4px;height:4px"></span><small>4</small></div>
+    <div><span style="width:8px;height:8px"></span><small>8</small></div>
+    <div><span style="width:12px;height:12px"></span><small>12</small></div>
+    <div><span style="width:16px;height:16px"></span><small>16</small></div>
+    <div><span style="width:24px;height:24px"></span><small>24</small></div>
+    <div><span style="width:32px;height:32px"></span><small>32</small></div>
+    <div><span style="width:48px;height:48px"></span><small>48</small></div>
+  </div>
+  <div class="radii" style="margin-top:var(--sp4)">
+    <div style="border-radius:12px">R_SM 12</div>
+    <div style="border-radius:20px">R_MD 20</div>
+    <div style="border-radius:28px">R_LG 28</div>
+    <div style="border-radius:999px">R_PILL</div>
+  </div>
+
+  <h2>الأزرار</h2>
+  <div class="row">
+    <button class="btn primary">▶ تشغيل</button>
+    <button class="btn">القراء والإذاعات</button>
+    <button class="btn ghost">إلغاء</button>
+    <button class="btn icon" aria-label="السابق">⏮</button>
+    <button class="btn icon focus" aria-label="التالي">⏭</button>
+    <button class="btn drive primary">أقرب مسجد</button>
+    <span class="chip">العربية</span>
+  </div>
+  <p class="note">الزر الأساسي (PRIMARY) واحد في الشاشة على الأكثر. الأهداف لا تقل عن 48dp، وأثناء السير لا تقل عن 64dp وبينها 24dp (الزر الأخير). جرّب مفتاح Tab لترى حلقة التركيز.</p>
+
+  <h2>البطاقات الزجاجية: رقم واحد كبير</h2>
+  <div class="grid cards">
+    <div class="glass card"><div class="lbl">الصلاة القادمة</div><div class="big">العشاء ٧:٤٢</div><div class="sub">بعد ٢٥ دقيقة</div></div>
+    <div class="glass card"><div class="lbl">الهلال × النصر · مباشر</div><div class="big">٢ – ١</div><div class="sub" style="color:var(--live)">● الدقيقة ٦٧</div></div>
+    <div class="glass card"><div class="lbl">الرياض</div><div class="big">٢٤°</div><div class="sub" style="color:var(--t2)">صافٍ · رياح خفيفة</div></div>
+  </div>
+
+  <h2>حالات التركيز والضغط</h2>
+  <div class="grid states">
+    <div class="glass state">عادي</div>
+    <div class="glass state f">مُركَّز (جهاز التحكم): ×1.035–1.06 + حلقة ذهبية + توهّج</div>
+    <div class="glass state p">مضغوط (لمس): موجة + زجاج أقوى</div>
+    <div class="glass state d">معطّل: شفافية 45%</div>
+  </div>
+  <ul class="rules">
+    <li>الحلقة تظهر فقط حين يأتي التركيز من جهاز التحكم أو لوحة المفاتيح، لا من اللمس.</li>
+    <li>عند التوقف: نابض SaraMotion (EXPRESSIVE_DEFAULT). أثناء السير: ≤ 200ms بلا ارتداد. حين تُلغى الحركات من إعدادات النظام: فوري.</li>
+    <li>على التلفاز: `TvFocus` (كوبالت في الخارج ومرجاني في الداخل) بنفس المقاييس.</li>
+  </ul>
+
+  <h2>قبل وبعد: الشاشة الرئيسية للسيارة (1694×596)</h2>
+  <div class="screens">
+    <div class="pair">
+      <figure><figcaption><b>قبل (4.7/4.8.0)</b>: الساعة داخل سطر واحد، وعناوين بثلاثة أحجام، وزوايا 22، وأزرار 44 وحدة</figcaption>
+        <div class="scr car"><svg viewBox="0 0 1694 596" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans Arabic, Tahoma, sans-serif">
+          <defs><linearGradient id="nv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070B17"/><stop offset="1" stop-color="#172D5C"/></linearGradient></defs>
+          <rect width="1694" height="596" fill="url(#nv)"/>
+          <text x="1650" y="58" fill="#fff" font-size="32" font-weight="700" text-anchor="end">۞ سارة هوم</text>
+          <text x="847" y="56" fill="#fff" font-size="22" font-weight="700" text-anchor="middle">الأحد، ٢٩ نوفمبر ٢٠٢٦ · ١٠:٤٢ م · العشاء بعد ٢٥ د</text>
+          <rect x="40" y="22" width="340" height="56" rx="28" fill="#fff" fill-opacity=".1"/>
+          <g fill="#fff" fill-opacity=".7"><circle cx="80" cy="50" r="12"/><circle cx="148" cy="50" r="12"/><circle cx="216" cy="50" r="12"/><circle cx="284" cy="50" r="12"/><circle cx="342" cy="50" r="12"/></g>
+          <rect x="1194" y="100" width="460" height="470" rx="33" fill="#0d1730" fill-opacity=".7" stroke="#F5D07A" stroke-opacity=".6"/>
+          <text x="1424" y="150" fill="#fff" font-size="31" font-weight="700" text-anchor="middle">القرآن الكريم</text>
+          <circle cx="1424" cy="300" r="86" fill="none" stroke="#F5D07A" stroke-width="3"/><circle cx="1424" cy="300" r="36" fill="#F5D07A"/>
+          <rect x="462" y="100" width="712" height="470" rx="33" fill="#0B1120" fill-opacity=".5" stroke="#fff" stroke-opacity=".2"/>
+          <text x="818" y="148" fill="#fff" font-size="30" font-weight="700" text-anchor="middle">المباريات القادمة</text>
+          <rect x="490" y="176" width="320" height="360" rx="30" fill="#fff" fill-opacity=".07"/><rect x="830" y="176" width="320" height="360" rx="30" fill="#fff" fill-opacity=".07"/>
+          <rect x="40" y="100" width="402" height="470" rx="33" fill="#0d1730" fill-opacity=".7" stroke="#fff" stroke-opacity=".2"/>
+          <text x="241" y="148" fill="#fff" font-size="25" font-weight="700" text-anchor="middle">مواقيت الصلاة والأخبار</text>
+          <g font-size="17" fill="#fff" text-anchor="middle"><text x="400" y="230">الفجر</text><text x="320" y="230">الظهر</text><text x="241" y="230">العصر</text><text x="162" y="230">المغرب</text><text x="82" y="230" fill="#F5D07A">العشاء</text></g>
+          <g font-size="16" fill="#fff" fill-opacity=".8" text-anchor="middle"><text x="400" y="256">٤:٥٢</text><text x="320" y="256">١١:٤٨</text><text x="241" y="256">٢:٤٨</text><text x="162" y="256">٥:١٠</text><text x="82" y="256" fill="#fff">٦:٤٠</text></g>
+        </svg></div></figure>
+      <figure><figcaption><b>بعد</b>: ساعة كبيرة، وعناوين TYPE_TITLE واحدة، وزوايا 28، وتوهّج الهوية، ووقت الصلاة القادمة أكبر</figcaption>
+        <div class="scr car"><svg viewBox="0 0 1694 596" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans Arabic, Tahoma, sans-serif">
+          <defs>
+            <linearGradient id="sp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#120F2B"/><stop offset=".55" stop-color="#22163D"/><stop offset="1" stop-color="#3A1A4F"/></linearGradient>
+            <radialGradient id="co" cx=".88" cy=".05" r=".55"><stop offset="0" stop-color="#FF7A66" stop-opacity=".35"/><stop offset="1" stop-color="#FF7A66" stop-opacity="0"/></radialGradient>
+            <radialGradient id="cb" cx=".18" cy=".98" r=".6"><stop offset="0" stop-color="#3D6BFF" stop-opacity=".30"/><stop offset="1" stop-color="#3D6BFF" stop-opacity="0"/></radialGradient>
+            <linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          </defs>
+          <rect width="1694" height="596" fill="url(#sp)"/><rect width="1694" height="596" fill="url(#co)"/><rect width="1694" height="596" fill="url(#cb)"/>
+          <text x="1650" y="60" fill="#fff" font-size="32" font-weight="700" text-anchor="end">۞ سارة هوم</text>
+          <text x="1030" y="64" text-anchor="end" font-weight="700" fill="#fff" font-size="40">١٠:٤٢ م</text><text x="860" y="62" text-anchor="end" font-weight="700" fill="#fff" fill-opacity=".72" font-size="22">الأحد، ٢٩ نوفمبر</text><text x="690" y="62" text-anchor="end" font-weight="700" fill="#F0C66E" font-size="22">العشاء بعد ٢٥ د</text>
+          <rect x="36" y="18" width="370" height="64" rx="32" fill="#fff" fill-opacity=".1" stroke="#fff" stroke-opacity=".24"/>
+          <g fill="#fff" fill-opacity=".85"><circle cx="76" cy="50" r="13"/><circle cx="148" cy="50" r="13"/><circle cx="220" cy="50" r="13"/><circle cx="292" cy="50" r="13"/><circle cx="364" cy="50" r="13"/></g>
+          <g>
+            <rect x="1190" y="102" width="464" height="468" rx="42" fill="#201843" fill-opacity=".8" stroke="#F0C66E" stroke-opacity=".55"/><rect x="1191" y="103" width="462" height="466" rx="41" fill="url(#sh)"/>
+            <text x="1422" y="150" fill="#fff" font-size="27" font-weight="700" text-anchor="middle">القرآن الكريم</text>
+            <text x="1422" y="182" fill="#fff" fill-opacity=".72" font-size="20" font-weight="700" text-anchor="middle">إذاعة القرآن الكريم</text>
+            <circle cx="1422" cy="310" r="86" fill="none" stroke="#F0C66E" stroke-width="3"/><circle cx="1422" cy="310" r="36" fill="#F0C66E"/>
+            <rect x="1546" y="286" width="58" height="58" rx="20" fill="#fff" fill-opacity=".16" stroke="#FFD884" stroke-width="3"/>
+            <rect x="1546" y="286" width="58" height="58" rx="20" fill="none" stroke="#FFD884" stroke-opacity=".22" stroke-width="12"/>
+            <rect x="1240" y="286" width="58" height="58" rx="20" fill="#fff" fill-opacity=".16"/>
+            <rect x="1295" y="500" width="254" height="50" rx="25" fill="#fff" fill-opacity=".16"/><text x="1422" y="532" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">القراء والإذاعات</text>
+          </g>
+          <rect x="458" y="102" width="712" height="468" rx="42" fill="#1A1436" fill-opacity=".6" stroke="#fff" stroke-opacity=".16"/>
+          <text x="814" y="150" fill="#fff" font-size="27" font-weight="700" text-anchor="middle">المباريات القادمة</text>
+          <rect x="486" y="176" width="320" height="360" rx="30" fill="#fff" fill-opacity=".08"/><text x="646" y="380" fill="#fff" font-size="64" font-weight="700" text-anchor="middle">٢ – ١</text>
+          <rect x="826" y="176" width="320" height="360" rx="30" fill="#fff" fill-opacity=".08"/><text x="986" y="380" fill="#fff" fill-opacity=".72" font-size="40" font-weight="700" text-anchor="middle">٩:٠٠ م</text>
+          <rect x="40" y="102" width="398" height="468" rx="42" fill="#201843" fill-opacity=".8" stroke="#fff" stroke-opacity=".16"/><rect x="41" y="103" width="396" height="466" rx="41" fill="url(#sh)"/>
+          <text x="239" y="150" fill="#fff" font-size="27" font-weight="700" text-anchor="middle">مواقيت الصلاة والأخبار</text>
+          <g font-size="19" fill="#fff" text-anchor="middle" font-weight="700"><text x="396" y="232">الفجر</text><text x="318" y="232">الظهر</text><text x="240" y="232">العصر</text><text x="162" y="232">المغرب</text><text x="84" y="232" fill="#F0C66E">العشاء</text></g>
+          <rect x="50" y="200" width="70" height="92" rx="17" fill="#F0C66E" fill-opacity=".18" stroke="#F0C66E"/>
+          <g font-size="17" fill="#fff" fill-opacity=".72" text-anchor="middle"><text x="396" y="262">٤:٥٢</text><text x="318" y="262">١١:٤٨</text><text x="240" y="262">٢:٤٨</text><text x="162" y="262">٥:١٠</text></g>
+          <text x="84" y="270" fill="#fff" font-size="23" font-weight="700" text-anchor="middle">٦:٤٠</text>
+          <line x1="64" y1="316" x2="414" y2="316" stroke="#fff" stroke-opacity=".18"/>
+          <text x="414" y="352" fill="#F0C66E" font-size="18" font-weight="700" text-anchor="end">آخر الأخبار</text>
+          <text x="414" y="392" fill="#fff" font-size="20" font-weight="700" text-anchor="end">عنوان الخبر بخط واضح على سطرين</text>
+          <text x="414" y="424" fill="#fff" font-size="20" font-weight="700" text-anchor="end">مع المصدر وعمر الخبر</text>
+        </svg></div></figure>
+    </div>
+
+    <h2>قبل وبعد: التلفاز (16:9)</h2>
+    <div class="pair">
+      <figure><figcaption><b>قبل</b>: المحتوى يلامس الحواف، والتركيز إطار رفيع فقط</figcaption>
+        <div class="scr tv"><svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans Arabic, Tahoma, sans-serif">
+          <rect width="960" height="540" fill="#0D1322"/>
+          <text x="944" y="34" fill="#FFD27A" font-size="22" font-weight="700" text-anchor="end">سارة هوم</text>
+          <text x="480" y="34" fill="#fff" font-size="14" text-anchor="middle">الأحد ٢٩ نوفمبر · ١٠:٤٢ م</text>
+          <g fill="#182238"><rect x="16" y="64" width="300" height="200" rx="14"/><rect x="330" y="64" width="300" height="200" rx="14"/><rect x="644" y="64" width="300" height="200" rx="14"/></g>
+          <g fill="#182238"><rect x="16" y="300" width="174" height="98" rx="14"/><rect x="204" y="300" width="174" height="98" rx="14"/><rect x="392" y="300" width="174" height="98" rx="14"/><rect x="580" y="300" width="174" height="98" rx="14"/><rect x="768" y="300" width="176" height="98" rx="14" stroke="#FFD27A" stroke-width="1.5"/></g>
+        </svg></div></figure>
+      <figure><figcaption><b>بعد</b>: هامش آمن 48×27، وساعة كبيرة، وتركيز ×1.06 بحلقة وتوهّج، وبطاقات 268 (3 في الصف)</figcaption>
+        <div class="scr tv"><svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans Arabic, Tahoma, sans-serif">
+          <defs>
+            <linearGradient id="tsp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#120F2B"/><stop offset=".55" stop-color="#22163D"/><stop offset="1" stop-color="#3A1A4F"/></linearGradient>
+            <radialGradient id="tco" cx=".88" cy=".05" r=".55"><stop offset="0" stop-color="#FF7A66" stop-opacity=".35"/><stop offset="1" stop-color="#FF7A66" stop-opacity="0"/></radialGradient>
+            <radialGradient id="tcb" cx=".18" cy=".98" r=".6"><stop offset="0" stop-color="#3D6BFF" stop-opacity=".3"/><stop offset="1" stop-color="#3D6BFF" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect width="960" height="540" fill="url(#tsp)"/><rect width="960" height="540" fill="url(#tco)"/><rect width="960" height="540" fill="url(#tcb)"/>
+          <rect x="48" y="27" width="864" height="486" fill="none" stroke="#fff" stroke-opacity=".18" stroke-dasharray="6 6"/>
+          <text x="906" y="66" fill="#fff" font-size="13" text-anchor="end" fill-opacity=".72">الهامش الآمن 5%</text>
+          <text x="912" y="100" fill="#fff" font-size="20" font-weight="700" text-anchor="end">۞ سارة هوم</text>
+          <text x="590" y="106" text-anchor="end" font-weight="700" fill="#fff" font-size="34">١٠:٤٢</text><text x="490" y="104" text-anchor="end" font-weight="700" fill="#fff" fill-opacity=".72" font-size="15">الأحد ٢٩ نوفمبر</text><text x="380" y="104" text-anchor="end" font-weight="700" fill="#F0C66E" font-size="15">العشاء بعد ٢٥ د</text>
+          <g><rect x="644" y="132" width="268" height="170" rx="28" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-opacity=".16"/><text x="778" y="175" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">القرآن الكريم</text><circle cx="778" cy="240" r="34" fill="#F0C66E"/></g>
+          <g transform="translate(480 217) scale(1.06) translate(-480 -217)"><rect x="346" y="132" width="268" height="170" rx="28" fill="#fff" fill-opacity=".18" stroke="#FFD884" stroke-width="2.5"/><rect x="346" y="132" width="268" height="170" rx="28" fill="none" stroke="#FFD884" stroke-opacity=".22" stroke-width="10"/><text x="480" y="175" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">الهلال × النصر</text><text x="480" y="250" fill="#fff" font-size="40" font-weight="700" text-anchor="middle">٢ – ١</text></g>
+          <g><rect x="48" y="132" width="268" height="170" rx="28" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-opacity=".16"/><text x="182" y="175" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">العشاء</text><text x="182" y="245" fill="#fff" font-size="36" font-weight="700" text-anchor="middle">٦:٤٠</text></g>
+          <g fill="#fff" fill-opacity=".1" stroke="#fff" stroke-opacity=".16"><rect x="716" y="336" width="196" height="110" rx="20"/><rect x="500" y="336" width="196" height="110" rx="20"/><rect x="284" y="336" width="196" height="110" rx="20"/><rect x="68" y="336" width="196" height="110" rx="20"/></g>
+        </svg></div></figure>
+    </div>
+  </div>
+
+  <h2>قواعد سريعة</h2>
+  <table>
+    <tr><th>القاعدة</th><th>السيارة</th><th>التلفاز</th></tr>
+    <tr><td>هدف اللمس/التركيز</td><td>≥ 48dp وأنت متوقف · ≥ 64dp/24dp أثناء السير · 76dp للزر الرئيسي</td><td>كل عنصر قابل للتركيز، والتركيز مرئي</td></tr>
+    <tr><td>الحركة</td><td>CALM: ≤ 200ms بلا ارتداد ولا حلقات</td><td>نوابض M3، والتركيز 150–180ms</td></tr>
+    <tr><td>الهوامش</td><td>start/end فقط</td><td>هامش آمن 48×27dp</td></tr>
+    <tr><td>الخط</td><td>سلّم من 7 أحجام، ولا شيء تحت 10</td><td>نفس السلّم × 1.25 تقريبًا، ولا شيء تحت 14</td></tr>
+    <tr><td>الانعكاس</td><td colspan="2">التنقل والسهام تنعكس · ⏮ ▶ ⏭ وشريط التلاوة لا تنعكس</td></tr>
+  </table>
+</main>
+</body>
+</html>
