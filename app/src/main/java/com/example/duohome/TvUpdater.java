@@ -26,15 +26,15 @@ final class TvUpdater {
         HomeActivity.ensureVersion(activity);
         final String current = HomeActivity.VERSION_NAME;
         final Handler main = new Handler(Looper.getMainLooper());
-        Toast.makeText(activity, "جاري فحص التحديثات من GitHub...", Toast.LENGTH_SHORT).show();
+        L10n.toast(activity, L10n.t("جاري فحص التحديثات من GitHub..."), Toast.LENGTH_SHORT).show();
 
         new Thread(() -> {
             try {
                 // [car-features] The list is read by OtaUpdater: drafts skipped, pre-releases only on the beta channel.
                 final OtaUpdater.Release release = OtaUpdater.fetchLatest(activity);
                 if (release == null) {
-                    main.post(() -> Toast.makeText(activity,
-                            "لا توجد إصدارات منشورة لنسخة السيارة بعد (الإصدار الحالي: " + current + ")",
+                    main.post(() -> L10n.toast(activity,
+                            L10n.t("لا توجد إصدارات منشورة لنسخة السيارة بعد (الإصدار الحالي: ") + current + ")",
                             Toast.LENGTH_LONG).show());
                     return;
                 }
@@ -50,33 +50,33 @@ final class TvUpdater {
                 main.post(() -> {
                     if (activity.isFinishing() || activity.isDestroyed()) return;
                     if (!newer) {
-                        Toast.makeText(activity, "سارة هوم محدّثة لآخر إصدار (" + current + ") ✓", Toast.LENGTH_LONG).show();
+                        L10n.toast(activity, L10n.t("سارة هوم محدّثة لآخر إصدار (") + current + ") ✓", Toast.LENGTH_LONG).show();
                         return;
                     }
-                    String msg = "يتوفر إصدار جديد: v" + tag + (release.prerelease ? " (تجريبي)" : "") + "\nالإصدار الحالي: v" + current;
+                    String msg = L10n.t("يتوفر إصدار جديد: v") + tag + (release.prerelease ? L10n.t(" (تجريبي)") : "") + L10n.t("\nالإصدار الحالي: v") + current;
                     if (!fingerprint.isEmpty()) {
-                        msg += "\n\nبصمة الملف: " + fingerprint;
+                        msg += L10n.t("\n\nبصمة الملف: ") + fingerprint;
                     }
                     if (!inApp) {
-                        msg += "\n\nلا توجد بصمة SHA-256 للملف، فلا يُثبَّت من داخل التطبيق.";
+                        msg += L10n.t("\n\nلا توجد بصمة SHA-256 للملف، فلا يُثبَّت من داخل التطبيق.");
                     }
                     if (!notes.isEmpty()) {
                         msg += "\n\n" + (notes.length() > 260 ? notes.substring(0, 260) + "…" : notes);
                     }
                     AlertDialog.Builder b = new AlertDialog.Builder(activity)
-                            .setTitle("تحديث جديد لـ سارة هوم")
+                            .setTitle(L10n.t("تحديث جديد لـ سارة هوم"))
                             .setMessage(msg)
-                            .setNegativeButton("لاحقاً", null);
+                            .setNegativeButton(L10n.t("لاحقاً"), null);
                     if (inApp) {
-                        b.setPositiveButton("تحديث الآن", (d, w) -> OtaUpdater.downloadAndInstall(activity, release));
-                        b.setNeutralButton("صفحة الإصدار", (d, w) -> open(activity, htmlUrl));
+                        b.setPositiveButton(L10n.t("تحديث الآن"), (d, w) -> OtaUpdater.downloadAndInstall(activity, release));
+                        b.setNeutralButton(L10n.t("صفحة الإصدار"), (d, w) -> open(activity, htmlUrl));
                     } else {
-                        b.setPositiveButton("تحميل التحديث", (d, w) -> open(activity, downloadUrl));
+                        b.setPositiveButton(L10n.t("تحميل التحديث"), (d, w) -> open(activity, downloadUrl));
                     }
                     b.show();
                 });
             } catch (Exception e) {
-                main.post(() -> Toast.makeText(activity, "تعذر فحص التحديثات حالياً", Toast.LENGTH_SHORT).show());
+                main.post(() -> L10n.toast(activity, L10n.t("تعذر فحص التحديثات حالياً"), Toast.LENGTH_SHORT).show());
             }
         }, "TvUpdater").start();
     }
@@ -85,7 +85,7 @@ final class TvUpdater {
         try {
             activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(link)));
         } catch (Exception e) {
-            Toast.makeText(activity, "تعذر فتح رابط التحميل", Toast.LENGTH_SHORT).show();
+            L10n.toast(activity, L10n.t("تعذر فتح رابط التحميل"), Toast.LENGTH_SHORT).show();
         }
     }
 

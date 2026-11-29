@@ -65,10 +65,10 @@ final class RearScreen implements DisplayManager.DisplayListener {
     /** For «فحص الشاشة الثانية» in the settings. */
     static String describe(Context context) {
         Display d = secondary(context);
-        if (d == null) return "لا شاشة ثانية موصولة بالعلبة الآن";
+        if (d == null) return L10n.t("لا شاشة ثانية موصولة بالعلبة الآن");
         android.graphics.Point size = new android.graphics.Point();
         d.getRealSize(size);
-        return "موصولة: " + d.getName() + " · " + size.x + "×" + size.y;
+        return L10n.t("موصولة: ") + d.getName() + " · " + size.x + "×" + size.y;
     }
 
     void start() {
@@ -128,12 +128,12 @@ final class RearScreen implements DisplayManager.DisplayListener {
     private void update() {
         if (stage == null) return;
         if (quran.mode() != QuranTvPlayer.MODE_SURAH) {
-            stage.set("إذاعة القرآن الكريم", quran.currentTitle(), "", "");
+            stage.set(L10n.t("إذاعة القرآن الكريم"), quran.currentTitle(), "", "");
             return;
         }
         int surah = quran.surahNumber();
         QuranTvPlayer.Reciter reciter = quran.currentReciter();
-        String head = "سورة " + QuranTvPlayer.SURAHS[surah - 1];
+        String head = L10n.t("سورة ") + QuranTvPlayer.surah(surah - 1);
         String key = reciter.timingRead + ":" + surah;
         if (!key.equals(loadedKey)) {
             loadedKey = key;
@@ -153,8 +153,8 @@ final class RearScreen implements DisplayManager.DisplayListener {
             }
         }
         ayah = Math.max(1, Math.min(verses.length, ayah));
-        String where = starts == null ? "التتبع آية آية غير متوفر لهذا القارئ"
-                : "الآية " + home.localDigits(ayah) + " من " + home.localDigits(verses.length);
+        String where = starts == null ? L10n.t("التتبع آية آية غير متوفر لهذا القارئ")
+                : L10n.t("الآية ") + home.localDigits(ayah) + L10n.t(" من ") + home.localDigits(verses.length);
         stage.set(head, reciter.name, starts == null ? verses[0] : verses[ayah - 1], where);
     }
 
@@ -261,7 +261,7 @@ final class RearScreen implements DisplayManager.DisplayListener {
             LinearLayout root = new LinearLayout(c);
             root.setOrientation(LinearLayout.VERTICAL);
             root.setGravity(Gravity.CENTER_HORIZONTAL);
-            root.setLayoutDirection(android.view.View.LAYOUT_DIRECTION_RTL);
+            root.setLayoutDirection(L10n.dir());
             GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF0E1830, 0xFF070C18});
             root.setBackground(bg);
             int pad = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 32, c.getResources().getDisplayMetrics());

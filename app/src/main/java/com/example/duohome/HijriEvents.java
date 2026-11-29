@@ -144,7 +144,7 @@ final class HijriEvents {
     /** The Hijri date of an occasion, e.g. "١٣ جمادى الآخرة". */
     static String hijriLabel(long when) {
         try {
-            ULocale locale = new ULocale("ar@calendar=islamic-umalqura");
+            ULocale locale = new ULocale((L10n.isEnglish() ? "en" : "ar") + "@calendar=islamic-umalqura");
             IslamicCalendar calendar = new IslamicCalendar(locale);
             calendar.setCalculationType(IslamicCalendar.CalculationType.ISLAMIC_UMALQURA);
             android.icu.text.SimpleDateFormat format = new android.icu.text.SimpleDateFormat("d MMMM", locale);

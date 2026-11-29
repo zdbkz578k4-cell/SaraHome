@@ -292,7 +292,7 @@ final class MatchPage {
         row.setPadding(0, home.dp(6.0f), 0, home.dp(6.0f));
         LinearLayout numbers = new LinearLayout(home);
         numbers.setGravity(Gravity.CENTER_VERTICAL);
-        String suffix = stat.percent ? "٪" : "";
+        String suffix = stat.percent ? L10n.t("٪") : "";
         numbers.addView(home.label(home.localDigits(trim(stat.home)) + suffix, 14, ink, 700), new LinearLayout.LayoutParams(0, -2, 1f));
         TextView name = home.label(home.getString(stat.label), 13, soft, 500);
         name.setGravity(Gravity.CENTER);
@@ -316,7 +316,7 @@ final class MatchPage {
         bar.addView(left, leftParams);
         bar.addView(right, new LinearLayout.LayoutParams(0, home.dp(4.0f), Math.max(0.001f, 1f - share)));
         row.addView(bar, new LinearLayout.LayoutParams(-1, -2));
-        row.setContentDescription(home.getString(stat.label) + "، " + trim(stat.home) + suffix + " " + home.getString(R.string.match_to) + " " + trim(stat.away) + suffix);
+        row.setContentDescription(home.getString(stat.label) + L10n.t("، ") + trim(stat.home) + suffix + " " + home.getString(R.string.match_to) + " " + trim(stat.away) + suffix);
         return row;
     }
 
@@ -368,7 +368,7 @@ final class MatchPage {
                     } else if (Standings.cached(prefs, league).isEmpty()) {
                         // Nothing kept and nothing fetched: say so instead of "loading" for ever.
                         box.removeAllViews();
-                        box.addView(home.label("تعذّر تحميل الترتيب الآن، تحقّق من الاتصال", 14, soft, 400));
+                        box.addView(home.label(L10n.t("تعذّر تحميل الترتيب الآن، تحقّق من الاتصال"), 14, soft, 400));
                     }
                 });
             });
@@ -423,7 +423,7 @@ final class MatchPage {
             cell.setGravity(Gravity.CENTER);
             line.addView(cell, new LinearLayout.LayoutParams(home.dp(38.0f), -2));
         }
-        line.setContentDescription(rank + "، " + name + "، " + home.getString(R.string.table_points) + " " + points);
+        line.setContentDescription(rank + L10n.t("، ") + name + L10n.t("، ") + home.getString(R.string.table_points) + " " + points);
         return line;
     }
 }

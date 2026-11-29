@@ -58,7 +58,7 @@ final class NewsPage {
     private void build() {
         LinearLayout root = new LinearLayout(home);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        root.setLayoutDirection(L10n.dir());
         root.setPadding(px(20), px(16), px(20), px(14));
         root.setBackground(tv.glassBox(0xF5101829, 0x55FFD27A, px(22)));
 
@@ -101,14 +101,14 @@ final class NewsPage {
         LinearLayout buttons = new LinearLayout(home);
         buttons.setGravity(Gravity.CENTER_VERTICAL);
         if (tv.newsVoice != null && tv.newsVoice.available()) {
-            buttons.addView(tv.drive.dialogButton(Glyphs.SPEAKER_LOUD, "اسمعه", true, true, v -> tv.speakOne(items.get(at))),
+            buttons.addView(tv.drive.dialogButton(Glyphs.SPEAKER_LOUD, L10n.t("اسمعه"), true, true, v -> tv.speakOne(items.get(at))),
                     new LinearLayout.LayoutParams(0, px(48), 1.3f));
         }
-        View prev = tv.drive.dialogButton(Glyphs.CHEVRON_RIGHT, "السابق", false, true, v -> show(at - 1));
+        View prev = tv.drive.dialogButton(Glyphs.CHEVRON_RIGHT, L10n.t("السابق"), false, true, v -> show(at - 1));
         buttons.addView(prev, gap(new LinearLayout.LayoutParams(0, px(48), 1f), buttons));
-        View next = tv.drive.dialogButton(Glyphs.CHEVRON_LEFT, "التالي", false, true, v -> show(at + 1));
+        View next = tv.drive.dialogButton(Glyphs.CHEVRON_LEFT, L10n.t("التالي"), false, true, v -> show(at + 1));
         buttons.addView(next, gap(new LinearLayout.LayoutParams(0, px(48), 1f), buttons));
-        View close = tv.drive.dialogButton(-1, "إغلاق", false, v -> dialog.dismiss());
+        View close = tv.drive.dialogButton(-1, L10n.t("إغلاق"), false, v -> dialog.dismiss());
         buttons.addView(close, gap(new LinearLayout.LayoutParams(0, px(48), 0.7f), buttons));
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-1, -2);
         bl.topMargin = px(16);
@@ -172,8 +172,8 @@ final class NewsPage {
         b.setTimeInMillis(now);
         String d;
         int days = (b.get(Calendar.YEAR) - a.get(Calendar.YEAR)) * 366 + b.get(Calendar.DAY_OF_YEAR) - a.get(Calendar.DAY_OF_YEAR);
-        if (days == 0) d = "اليوم";
-        else if (days == 1) d = "أمس";
+        if (days == 0) d = L10n.t("اليوم");
+        else if (days == 1) d = L10n.t("أمس");
         else d = new SimpleDateFormat("EEEE", Locale.getDefault()).format(new Date(time));
         return d + " " + home.localDigits(android.text.format.DateFormat.getTimeFormat(home).format(new Date(time)));
     }

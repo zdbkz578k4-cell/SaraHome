@@ -176,7 +176,7 @@ final class SportsDay {
             if (st != null) {
                 e.state = st.optJSONObject("type") == null ? "pre" : st.optJSONObject("type").optString("state", "pre");
                 int period = st.optInt("period");
-                e.clock = period > 0 ? "الربع " + period : "";
+                e.clock = period > 0 ? L10n.t("الربع ") + period : "";
             }
             JSONArray cs = comp.optJSONArray("competitors");
             for (int k = 0; cs != null && k < cs.length(); k++) {
@@ -360,16 +360,16 @@ final class SportsDay {
     static String matchup(Event e) {
         String[] h = NBA.get(e.homeAbbr);
         String[] a = NBA.get(e.awayAbbr);
-        String hf = h == null ? e.homeAbbr : h[0];
-        String af = a == null ? e.awayAbbr : a[0];
-        String full = hf + " ضد " + af;
+        String hf = h == null ? e.homeAbbr : L10n.t(h[0]);
+        String af = a == null ? e.awayAbbr : L10n.t(a[0]);
+        String full = hf + L10n.t(" ضد ") + af;
         if (full.length() <= 28) return full;
-        return (h == null ? e.homeAbbr : h[1]) + " ضد " + (a == null ? e.awayAbbr : a[1]);
+        return (h == null ? e.homeAbbr : L10n.t(h[1])) + L10n.t(" ضد ") + (a == null ? e.awayAbbr : L10n.t(a[1]));
     }
 
     static String nbaName(String abbr) {
         String[] t = NBA.get(abbr);
-        return t == null ? abbr : t[0];
+        return t == null ? abbr : L10n.t(t[0]);
     }
 
     private static final String[][] GRAND_PRIX = {
@@ -396,7 +396,8 @@ final class SportsDay {
                 best = g[1];
             }
         }
-        return best == null ? "سباق الفورمولا ١" : "جائزة " + best + " الكبرى";
+        if (L10n.isEnglish()) return best == null ? "Formula 1 race" : L10n.t(best) + " Grand Prix";
+        return best == null ? L10n.t("سباق الفورمولا ١") : L10n.t("جائزة ") + best + L10n.t(" الكبرى");
     }
 
     private static final String[][] CITIES = {
@@ -406,19 +407,19 @@ final class SportsDay {
 
     static String place(String city) {
         String c = city == null ? "" : city.toLowerCase(Locale.ROOT);
-        for (String[] p : CITIES) if (c.contains(p[0])) return p[1];
+        for (String[] p : CITIES) if (c.contains(p[0])) return L10n.t(p[1]);
         return city == null ? "" : city;
     }
 
     static String session(String abbr) {
         String a = abbr == null ? "" : abbr.toLowerCase(Locale.ROOT);
-        if (a.equals("fp1")) return "التجارب الحرة ١";
-        if (a.equals("fp2")) return "التجارب الحرة ٢";
-        if (a.equals("fp3")) return "التجارب الحرة ٣";
-        if (a.startsWith("qual")) return "التأهيل";
-        if (a.contains("sprint") && a.contains("qual") || a.equals("sq") || a.equals("ss")) return "تأهيل السباق السريع";
-        if (a.contains("sprint")) return "السباق السريع";
-        if (a.equals("race")) return "السباق";
+        if (a.equals("fp1")) return L10n.t("التجارب الحرة ١");
+        if (a.equals("fp2")) return L10n.t("التجارب الحرة ٢");
+        if (a.equals("fp3")) return L10n.t("التجارب الحرة ٣");
+        if (a.startsWith("qual")) return L10n.t("التأهيل");
+        if (a.contains("sprint") && a.contains("qual") || a.equals("sq") || a.equals("ss")) return L10n.t("تأهيل السباق السريع");
+        if (a.contains("sprint")) return L10n.t("السباق السريع");
+        if (a.equals("race")) return L10n.t("السباق");
         return abbr;
     }
 
@@ -431,7 +432,7 @@ final class SportsDay {
 
     static String tennisName(String name) {
         String n = name == null ? "" : name.toLowerCase(Locale.ROOT);
-        for (String[] t : TENNIS) if (n.contains(t[0])) return t[1];
+        if (!L10n.isEnglish()) for (String[] t : TENNIS) if (n.contains(t[0])) return t[1];
         int by = n.indexOf(" presented by");
         return by > 0 ? name.substring(0, by) : name;
     }

@@ -101,6 +101,6 @@ final class NewsSources {
         for (Source source : enabled(prefs)) {
             names.add(source.name);
         }
-        return TextUtils.join("، ", names);
+        return TextUtils.join(L10n.t("، "), names);
     }
 }

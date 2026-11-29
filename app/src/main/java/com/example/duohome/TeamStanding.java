@@ -223,7 +223,7 @@ final class TeamStanding {
             for (Standings.Row row : rows) {
                 if (teamId.equals(row.teamId)) {
                     String group = child.optString("name", "");
-                    String part = group.contains("West") ? " · الغرب" : group.contains("East") ? " · الشرق" : "";
+                    String part = group.contains("West") ? L10n.t(" · الغرب") : group.contains("East") ? L10n.t(" · الشرق") : "";
                     return new Info(competition, Matches.leagueShort(competition) + part, "", false, row.rank, row.played,
                             row.won, row.drawn, row.lost, row.difference, row.points);
                 }

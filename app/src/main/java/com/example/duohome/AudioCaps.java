@@ -34,25 +34,25 @@ final class AudioCaps {
         if (services != null && !services.isEmpty()) {
             engine = String.valueOf(services.get(0).loadLabel(pm));
         }
-        lines[0] = "التعرّف على الكلام: " + (recognizer ? "متوفر" + (engine.isEmpty() ? "" : " (" + engine + ")") : "غير متوفر في هذه العلبة");
+        lines[0] = L10n.t("التعرّف على الكلام: ") + (recognizer ? L10n.t("متوفر") + (engine.isEmpty() ? "" : " (" + engine + ")") : L10n.t("غير متوفر في هذه العلبة"));
         boolean offline = Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(context);
-        lines[1] = "التعرّف دون شبكة: " + (offline ? "متوفر في الجهاز" : "غير متوفر؛ يحتاج الشبكة");
+        lines[1] = L10n.t("التعرّف دون شبكة: ") + (offline ? L10n.t("متوفر في الجهاز") : L10n.t("غير متوفر؛ يحتاج الشبكة"));
         boolean mic = context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
-        lines[2] = "إذن الميكروفون: " + (mic ? "ممنوح" : "غير ممنوح بعد (يُطلب حين يُبنى الأمر الصوتي)");
-        lines[3] = "صوت عربي للرد: جارٍ الفحص…";
+        lines[2] = L10n.t("إذن الميكروفون: ") + (mic ? L10n.t("ممنوح") : L10n.t("غير ممنوح بعد (يُطلب حين يُبنى الأمر الصوتي)"));
+        lines[3] = L10n.t("صوت عربي للرد: جارٍ الفحص…");
         result.lines(lines.clone());
         final TextToSpeech[] tts = new TextToSpeech[1];
         tts[0] = new TextToSpeech(context.getApplicationContext(), status -> {
             String voice;
             if (status != TextToSpeech.SUCCESS) {
-                voice = "لا محرك نطق في العلبة";
+                voice = L10n.t("لا محرك نطق في العلبة");
             } else {
                 int arabic = tts[0].isLanguageAvailable(new Locale("ar"));
-                voice = arabic >= TextToSpeech.LANG_AVAILABLE ? "متوفر" : arabic == TextToSpeech.LANG_MISSING_DATA
-                        ? "يحتاج تنزيل بيانات العربية" : "غير متوفر";
+                voice = arabic >= TextToSpeech.LANG_AVAILABLE ? L10n.t("متوفر") : arabic == TextToSpeech.LANG_MISSING_DATA
+                        ? L10n.t("يحتاج تنزيل بيانات العربية") : L10n.t("غير متوفر");
             }
             try { tts[0].shutdown(); } catch (Exception ignored) {}
-            lines[3] = "صوت عربي للرد: " + voice;
+            lines[3] = L10n.t("صوت عربي للرد: ") + voice;
             result.lines(lines.clone());
         });
     }

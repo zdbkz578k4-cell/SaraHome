@@ -97,6 +97,28 @@ final class QuranTvPlayer {
             "المسد", "الإخلاص", "الفلق", "الناس"
     };
 
+    /** 4.8.1: the surahs' names in English (common transliteration), shown when the launcher is in English. */
+    static final String[] SURAHS_EN = {
+            "Al-Fatihah", "Al-Baqarah", "Al-Imran", "An-Nisa", "Al-Ma'idah", "Al-An'am", "Al-A'raf", "Al-Anfal", "At-Tawbah", "Yunus",
+            "Hud", "Yusuf", "Ar-Ra'd", "Ibrahim", "Al-Hijr", "An-Nahl", "Al-Isra", "Al-Kahf", "Maryam", "Ta-Ha",
+            "Al-Anbiya", "Al-Hajj", "Al-Mu'minun", "An-Nur", "Al-Furqan", "Ash-Shu'ara", "An-Naml", "Al-Qasas", "Al-Ankabut", "Ar-Rum",
+            "Luqman", "As-Sajdah", "Al-Ahzab", "Saba", "Fatir", "Ya-Sin", "As-Saffat", "Sad", "Az-Zumar", "Ghafir",
+            "Fussilat", "Ash-Shura", "Az-Zukhruf", "Ad-Dukhan", "Al-Jathiyah", "Al-Ahqaf", "Muhammad", "Al-Fath", "Al-Hujurat", "Qaf",
+            "Adh-Dhariyat", "At-Tur", "An-Najm", "Al-Qamar", "Ar-Rahman", "Al-Waqi'ah", "Al-Hadid", "Al-Mujadilah", "Al-Hashr", "Al-Mumtahanah",
+            "As-Saff", "Al-Jumu'ah", "Al-Munafiqun", "At-Taghabun", "At-Talaq", "At-Tahrim", "Al-Mulk", "Al-Qalam", "Al-Haqqah", "Al-Ma'arij",
+            "Nuh", "Al-Jinn", "Al-Muzzammil", "Al-Muddaththir", "Al-Qiyamah", "Al-Insan", "Al-Mursalat", "An-Naba", "An-Nazi'at", "Abasa",
+            "At-Takwir", "Al-Infitar", "Al-Mutaffifin", "Al-Inshiqaq", "Al-Buruj", "At-Tariq", "Al-A'la", "Al-Ghashiyah", "Al-Fajr", "Al-Balad",
+            "Ash-Shams", "Al-Layl", "Ad-Duha", "Ash-Sharh", "At-Tin", "Al-Alaq", "Al-Qadr", "Al-Bayyinah", "Az-Zalzalah", "Al-Adiyat",
+            "Al-Qari'ah", "At-Takathur", "Al-Asr", "Al-Humazah", "Al-Fil", "Quraysh", "Al-Ma'un", "Al-Kawthar", "Al-Kafirun", "An-Nasr",
+            "Al-Masad", "Al-Ikhlas", "Al-Falaq", "An-Nas"
+    };
+
+    /** The surah's name (index 0..113) in the launcher's language. */
+    static String surah(int index) {
+        int i = Math.max(0, Math.min(SURAHS.length - 1, index));
+        return L10n.isEnglish() ? SURAHS_EN[i] : SURAHS[i];
+    }
+
     private static final String PREF_MODE = "tv_quran_mode";
     private static final String PREF_RADIO_IDX = "tv_quran_radio_idx";
     private static final String PREF_RADIO_URL = "tv_quran_radio_url";
@@ -259,42 +281,42 @@ final class QuranTvPlayer {
     }
 
     private void seedDefaults() {
-        radios.add(new RadioStation("إذاعة القرآن الكريم — تلاوات متنوعة", "https://backup.qurango.net/radio/mix"));
-        radios.add(new RadioStation("إذاعة الشيخ ماهر المعيقلي", "https://backup.qurango.net/radio/maher"));
-        radios.add(new RadioStation("إذاعة الشيخ مشاري العفاسي", "https://backup.qurango.net/radio/mishary_alafasi"));
-        radios.add(new RadioStation("إذاعة الشيخ عبدالرحمن السديس", "https://backup.qurango.net/radio/abdulrahman_alsudaes"));
-        radios.add(new RadioStation("إذاعة الشيخ سعود الشريم", "https://backup.qurango.net/radio/saud_alshuraim"));
-        radios.add(new RadioStation("إذاعة الشيخ ياسر الدوسري", "https://backup.qurango.net/radio/yasser_aldosari"));
-        radios.add(new RadioStation("إذاعة الشيخ ناصر القطامي", "https://backup.qurango.net/radio/nasser_alqatami"));
-        radios.add(new RadioStation("إذاعة الشيخ سعد الغامدي", "https://backup.qurango.net/radio/saad_alghamdi"));
-        radios.add(new RadioStation("إذاعة الشيخ عبدالباسط عبدالصمد", "https://backup.qurango.net/radio/abdulbasit_abdulsamad_mojawwad"));
-        radios.add(new RadioStation("إذاعة الشيخ محمد صديق المنشاوي", "https://backup.qurango.net/radio/mohammed_siddiq_alminshawi"));
-        radios.add(new RadioStation("إذاعة الشيخ محمود خليل الحصري", "https://backup.qurango.net/radio/mahmoud_khalil_alhussary"));
-        radios.add(new RadioStation("إذاعة التفسير المختصر", "https://backup.qurango.net/radio/tafseer"));
+        radios.add(new RadioStation(L10n.t("إذاعة القرآن الكريم — تلاوات متنوعة"), "https://backup.qurango.net/radio/mix"));
+        radios.add(new RadioStation(L10n.t("إذاعة الشيخ ماهر المعيقلي"), "https://backup.qurango.net/radio/maher"));
+        radios.add(new RadioStation(L10n.t("إذاعة الشيخ مشاري العفاسي"), "https://backup.qurango.net/radio/mishary_alafasi"));
+        radios.add(new RadioStation(L10n.t("إذاعة الشيخ عبدالرحمن السديس"), "https://backup.qurango.net/radio/abdulrahman_alsudaes"));
+        radios.add(new RadioStation(L10n.t("إذاعة الشيخ سعود الشريم"), "https://backup.qurango.net/radio/saud_alshuraim"));
+        radios.add(new RadioStation(L10n.t("إذاعة الشيخ ياسر الدوسري"), "https://backup.qurango.net/radio/yasser_aldosari"));
+        radios.add(new RadioStation(L10n.t("إذاعة الشيخ ناصر القطامي"), "https://backup.qurango.net/radio/nasser_alqatami"));
+        radios.add(new RadioStation(L10n.t("إذاعة الشيخ سعد الغامدي"), "https://backup.qurango.net/radio/saad_alghamdi"));
+        radios.add(new RadioStation(L10n.t("إذاعة الشيخ عبدالباسط عبدالصمد"), "https://backup.qurango.net/radio/abdulbasit_abdulsamad_mojawwad"));
+        radios.add(new RadioStation(L10n.t("إذاعة الشيخ محمد صديق المنشاوي"), "https://backup.qurango.net/radio/mohammed_siddiq_alminshawi"));
+        radios.add(new RadioStation(L10n.t("إذاعة الشيخ محمود خليل الحصري"), "https://backup.qurango.net/radio/mahmoud_khalil_alhussary"));
+        radios.add(new RadioStation(L10n.t("إذاعة التفسير المختصر"), "https://backup.qurango.net/radio/tafseer"));
 
+        // 4.8.1-car: the famous reciters only (the owner's list): المعيقلي، العفاسي، السديس، الشريم، الدوسري، القطامي،
+        // الغامدي، عبدالباسط، المنشاوي، الحصري، العجمي. بندر بليلة وإدريس أبكر وعبدالله الجهني were taken out; a saved
+        // choice of one of them falls back to the first reciter, and their stars are dropped from the favourites.
         // The last number is mp3quran's ayah-timing id of the same file each server sends (0: it has none).
-        reciters.add(new Reciter("ماهر المعيقلي", "https://server12.mp3quran.net/maher/", 0));
-        reciters.add(new Reciter("مشاري راشد العفاسي", "https://server8.mp3quran.net/afs/", 123));
-        reciters.add(new Reciter("عبدالرحمن السديس", "https://server11.mp3quran.net/sds/", 54));
-        reciters.add(new Reciter("سعود الشريم", "https://server7.mp3quran.net/shur/", 31));
-        reciters.add(new Reciter("ياسر الدوسري", "https://server11.mp3quran.net/yasser/", 92));
-        reciters.add(new Reciter("ناصر القطامي", "https://server6.mp3quran.net/qtm/", 86));
-        reciters.add(new Reciter("سعد الغامدي", "https://server7.mp3quran.net/s_gmd/", 30));
-        reciters.add(new Reciter("عبدالباسط عبدالصمد", "https://server7.mp3quran.net/basit/", 53));
-        reciters.add(new Reciter("محمد صديق المنشاوي", "https://server10.mp3quran.net/minsh/", 112));
-        reciters.add(new Reciter("محمود خليل الحصري", "https://server13.mp3quran.net/husr/", 118));
-        reciters.add(new Reciter("بندر بليلة", "https://server6.mp3quran.net/balilah/", 0));
-        reciters.add(new Reciter("أحمد العجمي", "https://server10.mp3quran.net/ajm/", 5));
-        reciters.add(new Reciter("إدريس أبكر", "https://server6.mp3quran.net/abkr/", 12));
-        reciters.add(new Reciter("عبدالله عواد الجهني", "https://server13.mp3quran.net/jhn/", 62));
+        reciters.add(new Reciter(L10n.t("ماهر المعيقلي"), "https://server12.mp3quran.net/maher/", 0));
+        reciters.add(new Reciter(L10n.t("مشاري راشد العفاسي"), "https://server8.mp3quran.net/afs/", 123));
+        reciters.add(new Reciter(L10n.t("عبدالرحمن السديس"), "https://server11.mp3quran.net/sds/", 54));
+        reciters.add(new Reciter(L10n.t("سعود الشريم"), "https://server7.mp3quran.net/shur/", 31));
+        reciters.add(new Reciter(L10n.t("ياسر الدوسري"), "https://server11.mp3quran.net/yasser/", 92));
+        reciters.add(new Reciter(L10n.t("ناصر القطامي"), "https://server6.mp3quran.net/qtm/", 86));
+        reciters.add(new Reciter(L10n.t("سعد الغامدي"), "https://server7.mp3quran.net/s_gmd/", 30));
+        reciters.add(new Reciter(L10n.t("عبدالباسط عبدالصمد"), "https://server7.mp3quran.net/basit/", 53));
+        reciters.add(new Reciter(L10n.t("محمد صديق المنشاوي"), "https://server10.mp3quran.net/minsh/", 112));
+        reciters.add(new Reciter(L10n.t("محمود خليل الحصري"), "https://server13.mp3quran.net/husr/", 118));
+        reciters.add(new Reciter(L10n.t("أحمد العجمي"), "https://server10.mp3quran.net/ajm/", 5));
     }
 
     private void loadFavorites() {
         for (String s : prefs.getString(PREF_FAV_RADIOS, "").split("\\|")) {
-            if (!s.isEmpty()) favRadioUrls.add(s);
+            if (!s.isEmpty() && radioKnown(s)) favRadioUrls.add(s);
         }
         for (String s : prefs.getString(PREF_FAV_RECITERS, "").split("\\|")) {
-            if (!s.isEmpty()) favReciterServers.add(s);
+            if (!s.isEmpty() && reciterByServer(s) >= 0) favReciterServers.add(s); // a removed reciter's star goes
         }
         for (String s : prefs.getString(PREF_FM_FAVS, RadioStations.DEFAULT_FAVS).split("\\|")) {
             if (!s.isEmpty() && RadioStations.byId(s) != null && !fmFavs.contains(s)) fmFavs.add(s);
@@ -379,7 +401,7 @@ final class QuranTvPlayer {
     String fmPlace() {
         int i = fmFavs.indexOf(fmId);
         if (i < 0) return fmStation().note;
-        return NewsFeed.digits("المفضلة " + (i + 1) + " من " + fmFavs.size());
+        return NewsFeed.digits(L10n.t("المفضلة ") + (i + 1) + L10n.t(" من ") + fmFavs.size());
     }
 
     void selectFm(String id, boolean autoPlay) {
@@ -445,15 +467,15 @@ final class QuranTvPlayer {
         if (mode == MODE_RADIO) {
             return radios.get(clamp(radioIndex, 0, radios.size() - 1)).name;
         }
-        return "سورة " + SURAHS[clamp(surahNumber - 1, 0, SURAHS.length - 1)];
+        return L10n.t("سورة ") + surah(clamp(surahNumber - 1, 0, SURAHS.length - 1));
     }
 
     String currentSubtitle() {
         if (mode == MODE_FM) return fmPlace();
         if (mode == MODE_RADIO) {
-            return ArabicText.display("إذاعة مباشرة 24 ساعة");
+            return L10n.t("إذاعة مباشرة 24 ساعة");
         }
-        return "القارئ: " + reciters.get(clamp(reciterIndex, 0, reciters.size() - 1)).name;
+        return L10n.t("القارئ: ") + reciters.get(clamp(reciterIndex, 0, reciters.size() - 1)).name;
     }
 
     void togglePlayPause() {
@@ -688,13 +710,43 @@ final class QuranTvPlayer {
         return clamp(fallbackIdx, 0, radios.size() - 1);
     }
 
+    /**
+     * The saved reciter, by its server. A server no longer in the list (a reciter taken out in 4.8.1) gives the first
+     * reciter. Settings older than the saved server hold only an index in the old list of 14: it is read in that list.
+     */
     private int resolveReciterIndex(String savedServer, int fallbackIdx) {
         if (savedServer != null && !savedServer.isEmpty()) {
-            for (int i = 0; i < reciters.size(); i++) {
-                if (reciters.get(i).server.equalsIgnoreCase(savedServer)) return i;
-            }
+            int i = reciterByServer(savedServer);
+            return i >= 0 ? i : 0;
         }
-        return clamp(fallbackIdx, 0, reciters.size() - 1);
+        if (fallbackIdx >= 0 && fallbackIdx < LEGACY_RECITER_SERVERS.length) {
+            int i = reciterByServer(LEGACY_RECITER_SERVERS[fallbackIdx]);
+            return i >= 0 ? i : 0;
+        }
+        return 0;
+    }
+
+    /** The reciters' order before 4.8.1, for an index saved without its server. */
+    private static final String[] LEGACY_RECITER_SERVERS = {
+            "https://server12.mp3quran.net/maher/", "https://server8.mp3quran.net/afs/", "https://server11.mp3quran.net/sds/",
+            "https://server7.mp3quran.net/shur/", "https://server11.mp3quran.net/yasser/", "https://server6.mp3quran.net/qtm/",
+            "https://server7.mp3quran.net/s_gmd/", "https://server7.mp3quran.net/basit/", "https://server10.mp3quran.net/minsh/",
+            "https://server13.mp3quran.net/husr/", "https://server6.mp3quran.net/balilah/", "https://server10.mp3quran.net/ajm/",
+            "https://server6.mp3quran.net/abkr/", "https://server13.mp3quran.net/jhn/"
+    };
+
+    private int reciterByServer(String server) {
+        for (int i = 0; i < reciters.size(); i++) {
+            if (reciters.get(i).server.equalsIgnoreCase(server)) return i;
+        }
+        return -1;
+    }
+
+    private boolean radioKnown(String url) {
+        for (RadioStation r : radios) {
+            if (r.url.equalsIgnoreCase(url)) return true;
+        }
+        return false;
     }
 
     void selectRadio(int index, boolean autoPlay) {
@@ -1074,7 +1126,7 @@ final class QuranTvPlayer {
             MediaMetadata.Builder meta = new MediaMetadata.Builder()
                     .putString(MediaMetadata.METADATA_KEY_TITLE, currentTitle())
                     .putString(MediaMetadata.METADATA_KEY_ARTIST, sessionArtist())
-                    .putString(MediaMetadata.METADATA_KEY_ALBUM, mode == MODE_FM ? "الإذاعات" : "القرآن الكريم")
+                    .putString(MediaMetadata.METADATA_KEY_ALBUM, mode == MODE_FM ? L10n.t("الإذاعات") : L10n.t("القرآن الكريم"))
                     .putString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE, currentTitle())
                     .putString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE, currentSubtitle());
             if (surah && durationMs() > 0) {
@@ -1103,7 +1155,7 @@ final class QuranTvPlayer {
             RadioStations.Station st = fmStation();
             return st.note != null && !st.note.isEmpty() ? st.note : fmPlace();
         }
-        return "إذاعة القرآن الكريم · بث مباشر";
+        return L10n.t("إذاعة القرآن الكريم · بث مباشر");
     }
 
     private static int clamp(int v, int min, int max) {
