@@ -298,7 +298,7 @@ final class TvBackdrops {
                     new int[]{0xFFF1F2ED, 0xFFF1F2ED, 0xFFEFF0EB, 0xFFECEDE7},
                     0xFF867C78, 0x00F1F2ED, Color.TRANSPARENT,
                     Color.TRANSPARENT, Color.TRANSPARENT,
-                    0xFF020100, 0xFF8A8B86, 0xFF865D45,
+                    0xFF020100, 0xFF5F605B, 0xFF865D45,
                     0xFFFCFCFC, 0xFFFCFCFC, 0x12070705, 0xB8FCFCFC,
                     0xFFE4E5E0, 0x00000000, 0xFFEBE9E5,
                     0xFF070705, 0x1F070705,
