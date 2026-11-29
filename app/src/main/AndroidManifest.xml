@@ -19,6 +19,8 @@
   <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
   <!-- Android TV: leanback is not required so the APK also installs on Android boxes without the leanback feature. -->
   <uses-feature android:name="android.software.leanback" android:required="false"/>
+  <!-- 4.9.1-tv: «مصادر التلفاز» reads the TV's inputs when it has them; boxes without a tuner still install. -->
+  <uses-feature android:name="android.software.live_tv" android:required="false"/>
   <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
   <uses-feature android:name="android.hardware.faketouch" android:required="false"/>
   <uses-feature android:name="android.hardware.microphone" android:required="false"/>

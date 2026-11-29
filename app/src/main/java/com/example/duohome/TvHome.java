@@ -611,6 +611,12 @@ final class TvHome {
             return true;
         }
 
+        // 4.9.1-tv: the remote's «source» button, when the TV passes it to the home, opens «مصادر التلفاز».
+        if (code == KeyEvent.KEYCODE_TV_INPUT) {
+            if (action == KeyEvent.ACTION_UP) openSourcesDialog();
+            return true;
+        }
+
         // 4. MENU (or holding OK, which Android turns into a long click): the options of what is focused — an app's
         // options on an app tile, a folder's on a folder; elsewhere the quick menu.
         if (code == KeyEvent.KEYCODE_MENU) {
@@ -1132,6 +1138,12 @@ final class TvHome {
             if (again != null) {
                 again.requestFocus();
             }
+        } else if (liveCount > 0) {
+            // 4.9.1-tv: live matches come first and stay in view until they end: unless the remote is in the
+            // matches, every refresh brings the row back to its start (the live page).
+            final boolean rtl = rtlMatches;
+            matchesScroll.post(() -> matchesScroll.scrollTo(rtl ? Math.max(0, matchesRow.getWidth() - matchesScroll.getWidth()) : 0, 0));
+            matchesScroll.post(this::updateMatchesWorm);
         }
     }
 
@@ -1958,6 +1970,7 @@ final class TvHome {
             appsChanged();
         }
         refreshInfo();
+        watchNetwork();
         refreshUpdateStar();
         TvUpdater.peek(home, this::refreshUpdateStar); // 4.9.0: is a newer version published? (every few hours)
         refreshMatches();
@@ -1993,6 +2006,7 @@ final class TvHome {
         if (newsVoice != null) newsVoice.stop();
         library.closeRadial();
         stopStarPulse();
+        unwatchNetwork();
     }
 
     void home() {
@@ -2393,7 +2407,7 @@ final class TvHome {
         TvFocus.decorate(luxuryUpdateStar, px(999), TvFocus.SCALE_MAX);
         luxuryUpdateStar.setFocusable(false); // decorate made it focusable: only while an update waits (refreshUpdateStar)
 
-        luxuryCenterMeta = text("", 15f, theme.textPrimary, 700);
+        luxuryCenterMeta = text("", Edition.TV_LOOK ? 15f : 16.5f, theme.textPrimary, 700); // 4.9.1-tv: a little larger
         luxuryCenterMeta.setGravity(Gravity.CENTER);
 
         luxuryTopCapsule = new LinearLayout(home);
@@ -2420,7 +2434,10 @@ final class TvHome {
         View luxSettings = makeLuxuryTopIcon(Glyphs.SETTINGS, "الإعدادات", v -> home.startActivity(new Intent(home, SettingsActivity.class)));
         View luxMenu = makeLuxuryTopIcon(Glyphs.APPS, "القائمة السريعة", v -> openQuickMenu());
         View luxApps = makeLuxuryTopIcon(Glyphs.ARRANGE, "التطبيقات", v -> openAllAppsModal(deduplicate(home.tvApps())));
+        // 4.9.1-tv: the TV's sources (HDMI...), as 4.5.6-tv had them
+        View luxSources = makeLuxuryTopIcon(Glyphs.INPUT, "مصادر التلفاز", v -> openSourcesDialog());
         luxuryTopBtns.add(luxApps);
+        luxuryTopBtns.add(luxSources);
         luxuryTopBtns.add(luxDayNight);
         luxuryTopBtns.add(luxWifi);
         luxuryTopBtns.add(luxSettings);
@@ -2978,7 +2995,7 @@ final class TvHome {
         }
 
         luxuryBrandTitle.setText(editorialBrand());
-        luxuryCenterMeta.setTextColor(olive);
+        luxuryCenterMeta.setTextColor(ink); // 4.9.1-tv: the olive read faded (owner's photo)
         luxuryMatchesHead.setTextColor(ink);
         luxuryPrayerTitle.setTextColor(ink);
         luxuryVDiv.setBackgroundColor(0x1A070705);
@@ -3214,25 +3231,16 @@ final class TvHome {
         }
     }
 
-    private boolean isWifiConnected() {
-        try {
-            android.net.ConnectivityManager cm = (android.net.ConnectivityManager) home.getSystemService(Context.CONNECTIVITY_SERVICE);
-            if (cm == null) return false;
-            android.net.Network net = cm.getActiveNetwork();
-            if (net == null) return false;
-            android.net.NetworkCapabilities caps = cm.getNetworkCapabilities(net);
-            return caps != null && caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI);
-        } catch (Exception ignored) {
-            return false;
-        }
-    }
-
     private int luxuryTopIconColor(int glyph, boolean focused) {
-        if (ed()) return focused ? 0xFFFFFFFF : 0xFF020100;
+        if (ed() && !(glyph == Glyphs.WIFI && !focused)) return focused ? 0xFFFFFFFF : 0xFF020100;
         if (focused) {
             return theme.light ? 0xFFFFE599 : 0xFF0E111C;
         }
-        if (glyph == Glyphs.WIFI && isWifiConnected()) {
+        if (glyph == Glyphs.WIFI) {
+            // 4.9.1-tv: blue connected, amber connected without internet, red not connected
+            int n = networkState();
+            if (n == NET_NONE) return theme.light ? 0xFFD92B3A : 0xFFFF4D5E;
+            if (n == NET_NO_INTERNET) return theme.light ? 0xFFC77700 : 0xFFFFB020;
             return theme.light ? 0xFF1A73E8 : 0xFF4DA3FF;
         }
         if (glyph == Glyphs.SPARK) {
@@ -3245,7 +3253,100 @@ final class TvHome {
         if (glyph == Glyphs.SPARK) {
             return theme.light ? Glyphs.MOON : Glyphs.SUN;
         }
+        if (glyph == Glyphs.WIFI) {
+            // 4.9.1-tv: the network button shows the connection: Wi-Fi, cable, or none (a struck-through Wi-Fi).
+            int n = networkState();
+            return n == NET_NONE ? Glyphs.WIFI_OFF : n == NET_CABLE ? Glyphs.ETHERNET : Glyphs.WIFI;
+        }
         return glyph;
+    }
+
+    static final int NET_NONE = 0, NET_WIFI = 1, NET_CABLE = 2, NET_NO_INTERNET = 3;
+    private int netState = -1;
+    private android.net.ConnectivityManager.NetworkCallback netWatch;
+
+    /** 4.9.1-tv: the connection now (kept fresh by {@link #watchNetwork}). */
+    private int networkState() {
+        if (netState < 0) netState = readNetworkState();
+        return netState;
+    }
+
+    private int readNetworkState() {
+        try {
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager) home.getSystemService(Context.CONNECTIVITY_SERVICE);
+            android.net.Network net = cm == null ? null : cm.getActiveNetwork();
+            android.net.NetworkCapabilities caps = net == null ? null : cm.getNetworkCapabilities(net);
+            if (caps == null) return NET_NONE;
+            if (!caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)) return NET_NO_INTERNET;
+            return caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) ? NET_WIFI : NET_CABLE;
+        } catch (Exception ignored) {
+            return NET_NONE;
+        }
+    }
+
+    /** 4.9.1-tv: the network button follows the connection live (on resume; stopped on pause). */
+    private void watchNetwork() {
+        netState = readNetworkState();
+        refreshLuxuryTopIcons();
+        if (netWatch != null) return;
+        try {
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager) home.getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return;
+            netWatch = new android.net.ConnectivityManager.NetworkCallback() {
+                private void changed() {
+                    handler.post(() -> {
+                        int now = readNetworkState();
+                        if (now != netState) {
+                            netState = now;
+                            refreshLuxuryTopIcons();
+                        }
+                    });
+                }
+
+                @Override public void onAvailable(android.net.Network n) { changed(); }
+                @Override public void onLost(android.net.Network n) { changed(); }
+                @Override public void onCapabilitiesChanged(android.net.Network n, android.net.NetworkCapabilities c) { changed(); }
+            };
+            cm.registerDefaultNetworkCallback(netWatch);
+        } catch (Exception failed) {
+            netWatch = null;
+            Net.warn("SaraNet", "watch", failed);
+        }
+    }
+
+    private void unwatchNetwork() {
+        if (netWatch == null) return;
+        try {
+            ((android.net.ConnectivityManager) home.getSystemService(Context.CONNECTIVITY_SERVICE)).unregisterNetworkCallback(netWatch);
+        } catch (Exception ignored) {
+            // already gone
+        }
+        netWatch = null;
+    }
+
+    // ---------------------------------------------------------------- «مصادر التلفاز» (4.9.1-tv)
+
+    private void openSourcesDialog() {
+        final List<TvSources.Source> sources = TvSources.list(home);
+        final boolean live = TvSources.liveTvLaunch(home) != null;
+        final List<String> items = new ArrayList<>();
+        for (TvSources.Source src : sources) {
+            items.add(src.label + (src.connected ? "" : "  (غير موصول)"));
+        }
+        if (live) items.add("البث التلفزيوني المباشر (Live TV)");
+        items.add("كل المصادر (قائمة التلفاز)");
+        String title = sources.isEmpty() ? "مصادر التلفاز — لا توجد مداخل HDMI في هذا الجهاز" : "مصادر التلفاز";
+        showTvListDialog(title, items.toArray(new String[0]), -1, home.getString(R.string.cancel), null, which -> {
+            boolean ok;
+            if (which < sources.size()) {
+                ok = TvSources.open(home, sources.get(which));
+            } else if (live && which == sources.size()) {
+                ok = TvSources.openLiveTv(home);
+            } else {
+                ok = TvSources.openSystemInputs(home);
+            }
+            if (!ok) Toast.makeText(home, "تعذّر فتح المصدر على هذا الجهاز", Toast.LENGTH_SHORT).show();
+        });
     }
 
     private void refreshLuxuryTopIcons() {
@@ -4176,7 +4277,11 @@ final class TvHome {
             int fBg = ed() ? 0xFF070705 : (theme.light ? 0xFF3E3328 : 0xFFFFE08A);
             v.setBackground(glassBox(showFoc ? fBg : Color.TRANSPARENT, showFoc ? fBg : Color.TRANSPARENT, px(22)));
             iv.setImageDrawable(new Glyphs(resolvedLuxuryGlyph(glyph), luxuryTopIconColor(glyph, showFoc), M.px(22)));
-            M.animateFocus(v, focused ? 1.12f : 1f, focused ? 4f : 0f); // 4.8.2: the 4.7 pop of the top buttons
+            // 4.9.1-tv: the circle stays inside the capsule (the owner's photo showed it bigger than the capsule); the
+            // icon in it pops instead, with 4.7's timing.
+            iv.animate().scaleX(focused ? 1.16f : 1f).scaleY(focused ? 1.16f : 1f)
+                    .setDuration(SaraTvMotion.reduceMotion(home) ? 0L : TvBackdrops.Metrics.FOCUS_ANIM_MS)
+                    .setInterpolator(TvBackdrops.Metrics.FOCUS_EASE).start();
             if (focused) {
                 lastFocusedId = v.getId();
                 lastFocusedTag = null;

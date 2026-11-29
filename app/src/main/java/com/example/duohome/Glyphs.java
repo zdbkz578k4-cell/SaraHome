@@ -74,6 +74,10 @@ final class Glyphs extends Drawable {
     static final int IMPORT = 60;
     static final int NAVIGATE = 61;
     static final int BAG = 62;
+    /** 4.9.1-tv: the network button's states and the TV sources button. */
+    static final int WIFI_OFF = 63;
+    static final int ETHERNET = 64;
+    static final int INPUT = 65;
 
     private final int type;
     private final int size;
@@ -662,6 +666,37 @@ final class Glyphs extends Drawable {
                 path.lineTo(8.5f * u, 7 * u);
                 path.cubicTo(8.5f * u, 2.5f * u, 15.5f * u, 2.5f * u, 15.5f * u, 7 * u);
                 path.lineTo(15.5f * u, 10.5f * u);
+                c.drawPath(path, paint);
+                break;
+            case WIFI_OFF:
+                oval.set(2.5f * u, 6 * u, 21.5f * u, 25 * u);
+                c.drawArc(oval, 225, 90, false, paint);
+                oval.set(6.5f * u, 10 * u, 17.5f * u, 21 * u);
+                c.drawArc(oval, 225, 90, false, paint);
+                dot(c, 12 * u, 18.5f * u, u * 1.3f);
+                c.drawLine(4 * u, 4 * u, 20 * u, 20 * u, paint);
+                break;
+            case ETHERNET:
+                oval.set(9 * u, 3 * u, 15 * u, 8.5f * u);
+                c.drawRoundRect(oval, 1.2f * u, 1.2f * u, paint);
+                oval.set(3 * u, 15.5f * u, 9 * u, 21 * u);
+                c.drawRoundRect(oval, 1.2f * u, 1.2f * u, paint);
+                oval.set(15 * u, 15.5f * u, 21 * u, 21 * u);
+                c.drawRoundRect(oval, 1.2f * u, 1.2f * u, paint);
+                c.drawLine(12 * u, 8.5f * u, 12 * u, 12 * u, paint);
+                c.drawLine(6 * u, 12 * u, 18 * u, 12 * u, paint);
+                c.drawLine(6 * u, 12 * u, 6 * u, 15.5f * u, paint);
+                c.drawLine(18 * u, 12 * u, 18 * u, 15.5f * u, paint);
+                break;
+            case INPUT:
+                // a screen with an arrow coming into it (the TV's «source» button)
+                oval.set(3 * u, 4 * u, 21 * u, 17 * u);
+                c.drawRoundRect(oval, 2.5f * u, 2.5f * u, paint);
+                c.drawLine(8.5f * u, 20.5f * u, 15.5f * u, 20.5f * u, paint);
+                c.drawLine(7 * u, 10.5f * u, 14 * u, 10.5f * u, paint);
+                path.moveTo(11.2f * u, 7.7f * u);
+                path.lineTo(14 * u, 10.5f * u);
+                path.lineTo(11.2f * u, 13.3f * u);
                 c.drawPath(path, paint);
                 break;
             case KAABA:
