@@ -9,6 +9,19 @@ import java.util.Locale;
  * "اذاعه" finds "إذاعة" and "واتس اب" finds "واتساب".
  */
 final class ArabicText {
+    /**
+     * 4.8.1-tv: one clock for the whole screen, 12-hour with «ص/م» and no leading zero («٥:٢٢ ص»), whatever the TV's
+     * 24-hour setting (owner's note: the header, the prayers and the matches used three formats). Digits stay Latin
+     * here; the callers turn them into the user's digits (HomeActivity.localDigits / easternDigits).
+     */
+    static java.text.DateFormat timeFormat(android.content.Context context) {
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("h:mm a", Locale.US);
+        java.text.DateFormatSymbols symbols = java.text.DateFormatSymbols.getInstance(Locale.US);
+        symbols.setAmPmStrings(new String[]{"ص", "م"});
+        f.setDateFormatSymbols(symbols);
+        return f;
+    }
+
     private ArabicText() {
     }
 

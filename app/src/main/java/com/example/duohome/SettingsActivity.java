@@ -498,7 +498,7 @@ public class SettingsActivity extends Activity {
         final Runnable[] restyle = new Runnable[all.length];
         final Runnable showStates = () -> {
             long now = System.currentTimeMillis();
-            java.text.DateFormat clock = android.text.format.DateFormat.getTimeFormat(this);
+            java.text.DateFormat clock = ArabicText.timeFormat(this);
             for (int i = 0; i < all.length; i++) {
                 String[] h = NewsFeed.health(prefs, all[i].id, checked[i], now, clock);
                 int c = "green".equals(h[0]) ? 0xFF4CC38A : "red".equals(h[0]) ? 0xFFFF6B78 : 0xFF8B93A3;

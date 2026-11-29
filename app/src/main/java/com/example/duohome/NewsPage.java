@@ -175,7 +175,7 @@ final class NewsPage {
         if (days == 0) d = "اليوم";
         else if (days == 1) d = "أمس";
         else d = new SimpleDateFormat("EEEE", Locale.getDefault()).format(new Date(time));
-        return d + " " + home.localDigits(android.text.format.DateFormat.getTimeFormat(home).format(new Date(time)));
+        return d + " " + home.localDigits(ArabicText.timeFormat(home).format(new Date(time)));
     }
 
     /** The source's picture, fetched when the page opens and kept only in memory; no picture, no frame. */

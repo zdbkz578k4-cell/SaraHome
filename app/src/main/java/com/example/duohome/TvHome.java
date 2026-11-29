@@ -468,7 +468,8 @@ final class TvHome {
         for (int i = 0; i < luxuryTopBtns.size(); i++) {
             View b = luxuryTopBtns.get(i);
             detach(b);
-            LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(px(44), px(44));
+            // 4.8.1-tv: room for the word under each icon.
+            LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(-2, px(Edition.IS_TV ? 52 : 44));
             if (i > 0) bLp.setMarginStart(px(8));
             luxuryTopCapsule.addView(b, bLp);
         }
@@ -500,7 +501,9 @@ final class TvHome {
             matchesScroll.setOnScrollChangeListener((v, x, y, ox, oy) -> updateMatchesWorm());
         }
         detach(matchesWorm);
-        matchesHeadRow.addView(matchesWorm, new FrameLayout.LayoutParams(px(64), px(10), Gravity.END | Gravity.CENTER_VERTICAL));
+        if (!Edition.IS_TV) {
+            matchesHeadRow.addView(matchesWorm, new FrameLayout.LayoutParams(px(64), px(10), Gravity.END | Gravity.CENTER_VERTICAL));
+        }
         luxuryCenterCol.addView(matchesHeadRow, new LinearLayout.LayoutParams(-1, -2));
         LinearLayout.LayoutParams msLp = new LinearLayout.LayoutParams(-1, 0, 1f);
         msLp.topMargin = M.px(6);
@@ -510,6 +513,13 @@ final class TvHome {
         matchesRow.setClipToPadding(false);
         matchesRow.setPadding(px(2), px(2), px(2), px(2));
         luxuryCenterCol.addView(matchesScroll, msLp);
+        if (Edition.IS_TV) {
+            // 4.8.1-tv: the pages' dots under the card, the same place as the news' (owner's photo: two places).
+            LinearLayout.LayoutParams wLp = new LinearLayout.LayoutParams(px(72), px(10));
+            wLp.gravity = Gravity.CENTER_HORIZONTAL;
+            wLp.topMargin = px(8);
+            luxuryCenterCol.addView(matchesWorm, wLp);
+        }
         detach(matchesEmpty);
         matchesEmpty.setGravity(Gravity.CENTER);
         matchesEmpty.setPadding(px(18), px(20), px(18), px(20));
@@ -1058,12 +1068,15 @@ final class TvHome {
             if (m.live) liveCount++;
         }
         int centerInnerW = Math.round((contentWidth - M.px(28)) * 0.44f) - px(26);
-        int cardW = Math.max(M.px(176), (centerInnerW - px(10)) / 2);
-        int cardH = M.px(262);
+        // 4.8.1-tv: one match (or event) per page at the full width and the taller height the cards now have; two side
+        // by side in two styles read as clipped (owner's photo).
+        int cardW = Edition.IS_TV ? Math.max(M.px(176), centerInnerW) : Math.max(M.px(176), (centerInnerW - px(10)) / 2);
+        int cardH = M.px(Edition.IS_TV ? 336 : 262);
         boolean rtlMatches = TextUtils.getLayoutDirectionFromLocale(Locale.getDefault()) == View.LAYOUT_DIRECTION_RTL;
         if (matchesWorm != null) {
             matchesWorm.setColors(theme.gold, theme.light ? 0x33000000 : 0x44FFFFFF);
-            matchesWorm.setCount(shown.size() > 2 ? (shown.size() + 1) / 2 : 0);
+            int perPage = Edition.IS_TV ? 1 : 2;
+            matchesWorm.setCount(shown.size() > perPage ? (shown.size() + perPage - 1) / perPage : 0);
             matchesScroll.post(this::updateMatchesWorm);
         }
         if (luxuryMatchesHead != null) {
@@ -1169,7 +1182,7 @@ final class TvHome {
     }
 
     private String clockOf(long time) {
-        return home.localDigits(android.text.format.DateFormat.getTimeFormat(home).format(new Date(time)));
+        return home.localDigits(ArabicText.timeFormat(home).format(new Date(time)));
     }
 
     /** An NBA game drawn as the football cards are: the clubs' colours, white medallions with the crests, VS or the score. */
@@ -1192,9 +1205,12 @@ final class TvHome {
         box.setPadding(px(8), px(4), px(8), px(4));
         box.setBackground(glassBox(e.live() ? 0xE8101624 : 0xCC0D1220, e.live() ? 0xCCFF4D5E : 0x66FFFFFF, px(10)));
         if (e.live() || e.finished()) {
-            box.addView(text(home.localDigits(e.homeScore), 15f, Color.WHITE, 700));
+            TextView hs = text(Edition.IS_TV ? e.homeScore : home.localDigits(e.homeScore), Edition.IS_TV ? 19f : 15f, Color.WHITE, 700);
+            TextView as = text(Edition.IS_TV ? e.awayScore : home.localDigits(e.awayScore), Edition.IS_TV ? 19f : 15f, Color.WHITE, 700);
+            if (Edition.IS_TV) { scoreFace(hs); scoreFace(as); }
+            box.addView(hs);
             box.addView(text(" - ", 13f, 0xB3FFFFFF, 700));
-            box.addView(text(home.localDigits(e.awayScore), 15f, Color.WHITE, 700));
+            box.addView(as);
         } else {
             box.addView(text("VS", 12.5f, Color.WHITE, 700));
         }
@@ -2343,7 +2359,7 @@ final class TvHome {
     private void buildLuxuryViewsIfNeeded() {
         if (luxuryQuranCard != null) return;
 
-        luxuryBrandTitle = text("۞  سارة هوم", 22f, theme.textPrimary, 700);
+        luxuryBrandTitle = text("سارة هوم", 24f, theme.textPrimary, 700);
         luxuryBrandTitle.setGravity(Gravity.CENTER_VERTICAL);
 
         luxuryCenterMeta = text("", 15f, theme.textPrimary, 700);
@@ -2431,7 +2447,8 @@ final class TvHome {
 
         luxuryQuranSub = text("إذاعة القرآن الكريم", 14f, theme.textSecondary, 700);
         luxuryQuranSub.setGravity(Gravity.CENTER);
-        luxuryQuranSub.setSingleLine(true);
+        // 4.8.1-tv: up to two lines instead of «…» (owner's photo: «تلاوات متنوع…»).
+        luxuryQuranSub.setMaxLines(2);
         luxuryQuranSub.setEllipsize(TextUtils.TruncateAt.END);
         luxuryQuranSub.setPadding(0, px(2), 0, px(6));
         luxuryQuranCard.addView(luxuryQuranSub, new LinearLayout.LayoutParams(-1, -2));
@@ -2509,12 +2526,15 @@ final class TvHome {
         luxuryWirdChip = text("", 13f, theme.textPrimary, 700);
         luxuryWirdChip.setGravity(Gravity.CENTER);
         luxuryWirdChip.setSingleLine(true);
-        luxuryWirdChip.setEllipsize(TextUtils.TruncateAt.END);
+        // 4.8.1-tv: the long khatma line scrolls slowly when focused instead of ending in «…».
+        luxuryWirdChip.setEllipsize(Edition.IS_TV ? TextUtils.TruncateAt.MARQUEE : TextUtils.TruncateAt.END);
+        luxuryWirdChip.setMarqueeRepeatLimit(-1);
+        luxuryWirdChip.setSelected(true);
         luxuryWirdChip.setPadding(px(12), px(3), px(12), px(3));
         luxuryWirdChip.setFocusable(true);
         luxuryWirdChip.setClickable(true);
         // One width for the chip and the button whatever they say, so the card keeps its shape when it changes.
-        barSlot.addView(luxuryWirdChip, new FrameLayout.LayoutParams(px(212), -2, Gravity.CENTER));
+        barSlot.addView(luxuryWirdChip, new FrameLayout.LayoutParams(px(Edition.IS_TV ? 250 : 212), -2, Gravity.CENTER));
         LinearLayout.LayoutParams wLp = new LinearLayout.LayoutParams(-1, px(30));
         wLp.topMargin = px(1);
         wLp.bottomMargin = px(4);
@@ -2740,7 +2760,7 @@ final class TvHome {
         for (View v : new View[]{luxuryQuranCard, luxuryCenterCol, luxuryPrayerNewsCard}) {
             if (v != null) v.setElevation(0f);
         }
-        luxuryBrandTitle.setText("۞  سارة هوم");
+        luxuryBrandTitle.setText("سارة هوم");
         int glassFill = theme.light ? 0xD8FFFDF8 : theme.glassBgStrong;
         int glassRim = theme.light ? 0xE6FFFFFF : theme.glassBorder;
         int quranTint = theme.light ? 0xCCFAF0DE : theme.glassBgStrong;
@@ -3242,12 +3262,18 @@ final class TvHome {
         if (luxuryPrayersCol == null) return;
         refreshLuxuryTopIcons();
         long now = System.currentTimeMillis();
-        String timeStr = home.localDigits(android.text.format.DateFormat.getTimeFormat(home).format(new Date(now)));
+        String timeStr = home.localDigits(ArabicText.timeFormat(home).format(new Date(now)));
         String day = new SimpleDateFormat("EEEE، d MMMM yyyy", Locale.getDefault()).format(new Date(now));
-        String meta = day + "   ·   " + timeStr;
+        // 4.8.1-tv: a clear hierarchy — the clock large, the day, then the next prayer with its countdown in the
+        // accent colour (owner's photo: one flat line with three time formats).
+        android.text.SpannableStringBuilder meta = new android.text.SpannableStringBuilder();
+        meta.append(timeStr);
+        meta.setSpan(new android.text.style.RelativeSizeSpan(1.75f), 0, meta.length(), android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+        meta.append("    ").append(day);
         if (home.prefs.getBoolean("prayer_on", true)) {
-            // The time left to the next prayer ("العشاء بعد ٢٥ د"), kept from the TV layout that 4.5.14-car removed.
-            meta += "   ·   " + home.localDigits(Prayers.nextText(home, home.prefs, now));
+            int from = meta.length() + 5;
+            meta.append("    ·    ").append(home.localDigits(Prayers.nextText(home, home.prefs, now)));
+            meta.setSpan(new android.text.style.ForegroundColorSpan(theme.gold), from, meta.length(), android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         luxuryCenterMeta.setText(meta);
 
@@ -3611,7 +3637,7 @@ final class TvHome {
             sub = text("انتهت", 11f, 0xCCDFE6F5, 600);
         } else {
             String when = home.matchDay(match.time, System.currentTimeMillis()) + " "
-                    + home.localDigits(android.text.format.DateFormat.getTimeFormat(home).format(new Date(match.time)));
+                    + home.localDigits(ArabicText.timeFormat(home).format(new Date(match.time)));
             sub = text(when, 11f, 0xE6F2F4F8, 600);
         }
         sub.setPadding(0, px(3), 0, 0);
@@ -3637,17 +3663,27 @@ final class TvHome {
         float x = matchesScroll.getScrollX();
         // A right-to-left row starts scrolled to its right end.
         float fraction = CarUi.rtl(matchesScroll) ? (max - x) / max : x / max;
-        int pages = (matchCards.size() + 1) / 2;
+        int pages = Edition.IS_TV ? matchCards.size() : (matchCards.size() + 1) / 2;
         matchesWorm.setPosition(Math.max(0f, Math.min(1f, fraction)) * (pages - 1));
     }
 
     /** A score figure; when a goal changed it since it was last shown, the old figure rolls to the new (٩). */
+    /** 4.8.1-tv: the score's face: bold sans with tabular figures and a little tracking, readable from the sofa. */
+    static void scoreFace(TextView t) {
+        t.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD));
+        t.setFontFeatureSettings("tnum");
+        t.setLetterSpacing(0.04f);
+    }
+
     private TextView scoreText(String matchId, boolean homeSide, String value, float size) {
         String key = matchId + (homeSide ? "#h" : "#a");
         String before = shownScores.put(key, value);
-        final CharSequence now = home.localDigits(value);
+        // 4.8.1-tv: scores in Latin figures and a plain bold face: in the display font «١٧ - ١٧» read as «IV - IV».
+        final CharSequence now = Edition.IS_TV ? value : home.localDigits(value);
         boolean changed = before != null && !before.equals(value);
-        final TextView t = text(changed ? home.localDigits(before) : now.toString(), size, Color.WHITE, 700);
+        final TextView t = text(changed ? (Edition.IS_TV ? before : home.localDigits(before)) : now.toString(),
+                Edition.IS_TV ? size * 1.25f : size, Color.WHITE, 700);
+        if (Edition.IS_TV) scoreFace(t);
         if (changed) {
             t.post(() -> CarUi.roll(t, now));
         }
@@ -3734,7 +3770,7 @@ final class TvHome {
             scoreBox.addView(text("  -  ", 14f, 0x99FFFFFF, 700));
             scoreBox.addView(scoreText(match.id, false, match.awayScore, 19f));
         } else {
-            scoreBox.addView(text(home.localDigits(android.text.format.DateFormat.getTimeFormat(home).format(new Date(match.time))),
+            scoreBox.addView(text(home.localDigits(ArabicText.timeFormat(home).format(new Date(match.time))),
                     15f, Color.WHITE, 700));
         }
         middle.addView(scoreBox, new LinearLayout.LayoutParams(-2, -2));
@@ -3956,6 +3992,16 @@ final class TvHome {
         return dots;
     }
 
+    /** 4.8.1-tv: the short word under a top button. */
+    private static String topWord(int glyph, String desc) {
+        if (glyph == Glyphs.SPARK) return "الوضع";
+        if (glyph == Glyphs.WIFI) return "الشبكة";
+        if (glyph == Glyphs.SETTINGS) return "الإعدادات";
+        if (glyph == Glyphs.APPS) return "القائمة";
+        if (glyph == Glyphs.ARRANGE) return "التطبيقات";
+        return desc;
+    }
+
     private View makeLuxuryTopIcon(int glyph, String desc, View.OnClickListener click) {
         FrameLayout btn = new FrameLayout(home);
         btn.setId(View.generateViewId());
@@ -3964,7 +4010,14 @@ final class TvHome {
         btn.setContentDescription(desc);
         final ImageView iv = new ImageView(home);
         iv.setImageDrawable(new Glyphs(resolvedLuxuryGlyph(glyph), luxuryTopIconColor(glyph, false), M.px(22)));
-        btn.addView(iv, new FrameLayout.LayoutParams(M.px(24), M.px(24), Gravity.CENTER));
+        // 4.8.1-tv: every top button says what it is under its icon (the photo showed two sun-like icons side by side).
+        btn.addView(iv, new FrameLayout.LayoutParams(M.px(24), M.px(24), Gravity.CENTER_HORIZONTAL | Gravity.TOP));
+        TextView word = text(topWord(glyph, desc), 10.5f, theme.textSecondary, 600);
+        word.setGravity(Gravity.CENTER);
+        FrameLayout.LayoutParams wl = new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM);
+        btn.addView(word, wl);
+        btn.setMinimumWidth(M.px(58));
+        btn.setPadding(px(8), px(5), px(8), px(4));
         luxuryTopIcons.add(iv);
         luxuryTopGlyphIds.add(glyph);
         btn.setBackground(glassBox(Color.TRANSPARENT, Color.TRANSPARENT, px(22)));

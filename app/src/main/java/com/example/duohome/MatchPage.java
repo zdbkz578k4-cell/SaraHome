@@ -167,7 +167,7 @@ final class MatchPage {
             middle.addView(home.label(match.live ? home.matchClock(match.clock) : home.getString(R.string.match_full_time), 13,
                     match.live ? 0xFFE5484D : soft, 700));
         } else {
-            middle.addView(home.label(android.text.format.DateFormat.getTimeFormat(home).format(new Date(match.time)), 24, ink, 700));
+            middle.addView(home.label(ArabicText.timeFormat(home).format(new Date(match.time)), 24, ink, 700));
             long left = match.time - now;
             middle.addView(home.label(left > 0 && left < 3 * 3600000L ? home.shortCountdown(left) : home.matchDay(match.time, now), 13, soft, 600));
         }

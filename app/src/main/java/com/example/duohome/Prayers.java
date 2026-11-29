@@ -30,7 +30,7 @@ final class Prayers {
     }
 
     static String timeText(Context context, SharedPreferences prefs, long when) {
-        java.text.DateFormat format = android.text.format.DateFormat.getTimeFormat(context);
+        java.text.DateFormat format = ArabicText.timeFormat(context);
         format.setTimeZone(zone(prefs));
         return format.format(new Date(when));
     }
@@ -109,7 +109,8 @@ final class Prayers {
     static String nextText(Context context, SharedPreferences prefs, long now) {
         long[] next = next(prefs, now);
         long left = next[1] - now;
-        return context.getString(NAMES[(int) next[0]]) + " "
-                + (left <= 2 * 3600000L ? countdown(context, left) : timeText(context, prefs, next[1]));
+        // 4.8.1-tv: the time and the countdown together («الفجر ٥:٢٢ ص · بعد ٣ س ٥٣ د»).
+        return context.getString(NAMES[(int) next[0]]) + " " + timeText(context, prefs, next[1])
+                + " · " + countdown(context, left);
     }
 }

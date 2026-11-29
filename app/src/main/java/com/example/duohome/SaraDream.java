@@ -157,7 +157,7 @@ public class SaraDream extends DreamService {
     private void refresh() {
         long now = System.currentTimeMillis();
         Calendar cal = Calendar.getInstance();
-        boolean h24 = android.text.format.DateFormat.is24HourFormat(this);
+        boolean h24 = false; // 4.8.1-tv: 12-hour everywhere, as the home screen
         int hour = cal.get(h24 ? Calendar.HOUR_OF_DAY : Calendar.HOUR);
         if (!h24 && hour == 0) hour = 12;
         clock.setText(SaraTvUi.digits(String.format(Locale.US, h24 ? "%02d:%02d" : "%d:%02d", hour, cal.get(Calendar.MINUTE))));

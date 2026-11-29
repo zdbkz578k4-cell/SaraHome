@@ -1146,6 +1146,7 @@ final class TvBackdrops {
         private ObjectAnimator spinAnim;
         private boolean lightTheme = true;
         private int accentColor = 0xFFB88428;
+        private boolean coral;
 
         RosetteDiscView(Context ctx) {
             super(ctx);
@@ -1155,6 +1156,8 @@ final class TvBackdrops {
         void setThemeColors(boolean light, int goldAccent) {
             this.lightTheme = light;
             this.accentColor = goldAccent;
+            // 4.8.1-tv: on the purple identity (a coral accent) the disc is coral and cobalt, not gold (owner's photo).
+            this.coral = ((goldAccent >> 16) & 0xFF) > 0xE0 && ((goldAccent >> 8) & 0xFF) < 0xB8;
             invalidate();
         }
 
@@ -1273,7 +1276,7 @@ final class TvBackdrops {
             // The outer ring: petals that round into the dial's edge.
             buildPetals(cx, cy, r * 0.96f, r * (0.80f + 0.16f * m));
             fill.setShader(new LinearGradient(cx - r, cy - r, cx + r, cy + r,
-                    lightTheme ? new int[]{0xFFE6C88C, 0xFFC59642, 0xFF9A6A1E}
+                    coral ? new int[]{0xFFFFB3A6, 0xFFFF7A6B, 0xFF4C6FFF} : lightTheme ? new int[]{0xFFE6C88C, 0xFFC59642, 0xFF9A6A1E}
                                : new int[]{0xFFFFE599, 0xFFD4A243, 0xFF8A5E19},
                     new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
             fill.setAlpha(255);
@@ -1281,7 +1284,7 @@ final class TvBackdrops {
             if (m > 0f) {
                 // The dial's metal: a sweep of light round the face, laid over the star's gold as the morph grows.
                 android.graphics.SweepGradient sweep = new android.graphics.SweepGradient(cx, cy,
-                        new int[]{0xFFF7DC96, 0xFFD9A445, 0xFFB58226, 0xFFE7BF6A, 0xFFF7DC96}, null);
+                        coral ? new int[]{0xFFFFC2B8, 0xFFFF7A6B, 0xFF6C5BFF, 0xFFFF9C8C, 0xFFFFC2B8} : new int[]{0xFFF7DC96, 0xFFD9A445, 0xFFB58226, 0xFFE7BF6A, 0xFFF7DC96}, null);
                 android.graphics.Matrix rot = new android.graphics.Matrix();
                 rot.setRotate(200f, cx, cy);
                 sweep.setLocalMatrix(rot);
@@ -1293,7 +1296,7 @@ final class TvBackdrops {
             fill.setShader(null);
 
             stroke.setStrokeWidth(Math.max(1.5f, r * 0.025f));
-            stroke.setColor(lightTheme ? 0xCC7A5012 : 0xCCFFF3C4);
+            stroke.setColor(coral ? 0xCCFFE3DE : lightTheme ? 0xCC7A5012 : 0xCCFFF3C4);
             canvas.drawPath(starPath, stroke);
 
             // The inner lattice of the star fades away.
@@ -1308,7 +1311,7 @@ final class TvBackdrops {
             }
 
             // Circles: the outer one fades; the inner one stays as the rim round the button.
-            int ringColor = lightTheme ? 0xB3FFF5DC : 0x99FFE599;
+            int ringColor = coral ? 0x99FFC2B8 : lightTheme ? 0xB3FFF5DC : 0x99FFE599;
             stroke.setStrokeWidth(Math.max(1.1f, r * 0.018f));
             stroke.setColor(alpha(ringColor, 1f - m));
             canvas.drawCircle(cx, cy, r * 0.72f, stroke);

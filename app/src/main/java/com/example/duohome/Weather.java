@@ -172,8 +172,8 @@ final class Weather {
     /** "أمطار متوقعة الساعة ٤ م (٧٠٪)", "غبار الآن حتى ٩ م"… */
     static String alertText(android.content.Context context, Alert alert) {
         long now = System.currentTimeMillis();
-        String from = android.text.format.DateFormat.getTimeFormat(context).format(new java.util.Date(alert.from));
-        String until = android.text.format.DateFormat.getTimeFormat(context).format(new java.util.Date(alert.until));
+        String from = ArabicText.timeFormat(context).format(new java.util.Date(alert.from));
+        String until = ArabicText.timeFormat(context).format(new java.util.Date(alert.until));
         if (alert.kind.equals("dust")) {
             return alert.from <= now ? context.getString(R.string.wx_alert_dust_now, until)
                     : context.getString(R.string.wx_alert_dust_at, from);

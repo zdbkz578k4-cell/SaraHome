@@ -438,7 +438,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         manager.createNotificationChannel(new NotificationChannel(MATCH_CHANNEL, context.getString(R.string.match_channel), NotificationManager.IMPORTANCE_HIGH));
         String league = intent.getStringExtra("league");
         String teams = Matches.arabic(home) + " × " + Matches.arabic(away);
-        String time = android.text.format.DateFormat.getTimeFormat(context).format(new java.util.Date(at));
+        String time = ArabicText.timeFormat(context).format(new java.util.Date(at));
         String channel = league == null ? "" : Matches.channel(league);
         String body = context.getString(R.string.match_alert_body, Prayers.countdown(context, Math.max(60000L, at - System.currentTimeMillis())), time)
                 + (channel.length() == 0 ? "" : context.getString(R.string.list_separator) + context.getString(R.string.match_alert_channel, channel))
