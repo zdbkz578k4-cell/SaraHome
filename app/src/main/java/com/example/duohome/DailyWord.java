@@ -106,11 +106,34 @@ final class DailyWord {
         return new Item(v[0], v[1], v[2] + " · " + Lang.t("تُوفي") + " " + v[3]);
     }
 
+    /**
+     * 4.11.1-tv: «عن أبي سعيد الخدري رضي الله عنه أن رسول الله ﷺ قال: «لا ضرر ولا ضرار…»» shows the Prophet's words
+     * alone, and «عن أبي سعيد الخدري» goes before the source line — the whole report did not fit the card.
+     */
+    static Item split(String full, String source) {
+        String text = full.trim();
+        String narrator = "";
+        int open = text.indexOf('«');
+        int close = text.lastIndexOf('»');
+        if (open > 0 && close > open + 4) {
+            String before = text.substring(0, open);
+            text = "«" + text.substring(open + 1, close).trim() + "»";
+            if (before.startsWith("عن ")) {
+                int cut = before.indexOf(" رضي الله");
+                if (cut < 0) cut = before.indexOf(" أن ");
+                if (cut < 0) cut = before.indexOf(" قال");
+                if (cut > 3 && cut < 60) narrator = before.substring(0, cut).trim();
+            }
+        }
+        String src = narrator.isEmpty() ? source : narrator + (source.isEmpty() ? "" : " · " + source);
+        return new Item(text, null, src);
+    }
+
     /** The hadith kept for today, or an offline one. */
     static Item hadith(SharedPreferences prefs, int day) {
         if (prefs.getInt(PREF_DAY, -1) == day) {
             String text = prefs.getString(PREF_TEXT, "");
-            if (!text.isEmpty()) return new Item(text, null, prefs.getString(PREF_SRC, ""));
+            if (!text.isEmpty()) return split(text, prefs.getString(PREF_SRC, ""));
         }
         String[] h = HADITHS[Math.floorMod(day, HADITHS.length)];
         return new Item(h[0], null, h[1]);
@@ -136,7 +159,7 @@ final class DailyWord {
                     String id = data.getJSONObject(Math.floorMod(day * 13 + k, data.length())).optString("id");
                     JSONObject one = new JSONObject(Net.getText(API + "hadeeths/one/?language=ar&id=" + id, 300_000));
                     String text = clean(one.optString("hadeeth", one.optString("hadith", "")));
-                    if (text.isEmpty() || text.length() > MAX_CHARS) continue;
+                    if (text.isEmpty() || split(text, "").text.length() > MAX_CHARS) continue;
                     String src = one.optString("attribution", "").trim();
                     String grade = one.optString("grade", "").trim();
                     if (!grade.isEmpty() && !src.contains(grade)) src = src.isEmpty() ? grade : src + " · " + grade;

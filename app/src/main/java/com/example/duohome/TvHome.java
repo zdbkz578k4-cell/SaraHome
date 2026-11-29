@@ -282,7 +282,7 @@ final class TvHome {
         float safeY = Edition.TV_LOOK ? TV_SAFE_Y : 0f;
         // 4.11.0-tv: the widgets row under the cards adds its height; the cards keep 4.7's size on a 960x540 screen.
         float layoutHeight = Edition.TV_LOOK ? LAYOUT_HEIGHT
-                : (TvWidgets.on(home.prefs) ? LAYOUT_HEIGHT + 10f + TvWidgets.HEIGHT : LAYOUT_HEIGHT);
+                : (TvWidgets.on(home.prefs) ? LAYOUT_HEIGHT + 10f + TvWidgets.MIN_HEIGHT : LAYOUT_HEIGHT);
         scale = Math.max(0.7f, Math.min(3f, Math.min((widthDp - 2 * safeX) / 960f, (heightDp - 2 * safeY) / layoutHeight)));
         M = new TvBackdrops.Metrics(home, scale);
         // The windows (lists, pages, «التطبيقات») keep the size they had with the dock: the larger home is for glancing,
@@ -414,8 +414,12 @@ final class TvHome {
 
         // ---------------------------------------------------------------- Zone 4 (4.11.0-tv): «حديث اليوم» · «البودكاست»
         widgets = new TvWidgets(this);
-        LinearLayout.LayoutParams wLp = new LinearLayout.LayoutParams(-1, M.px(TvWidgets.HEIGHT));
+        // 4.11.1-tv: the row takes what is left of the screen (the column fills the viewport), never pushing it off the
+        // bottom as the fixed 128 did on the owner's TV.
+        LinearLayout.LayoutParams wLp = new LinearLayout.LayoutParams(-1, 0, 1f);
         wLp.topMargin = M.px(10);
+        wLp.bottomMargin = M.px(2);
+        widgets.row.setMinimumHeight(M.px(TvWidgets.MIN_HEIGHT));
         column.addView(widgets.row, wLp);
         widgets.row.setVisibility(TvWidgets.on(home.prefs) ? View.VISIBLE : View.GONE);
 
@@ -2427,6 +2431,9 @@ final class TvHome {
         luxuryUpdateStar.setFocusable(false); // decorate made it focusable: only while an update waits (refreshUpdateStar)
 
         luxuryCenterMeta = text("", Edition.TV_LOOK ? 15f : 16.5f, theme.textPrimary, 700); // 4.9.1-tv: a little larger
+        luxuryCenterMeta.setSingleLine(true); // 4.11.1-tv: one line always (two in English pushed the home down)
+        luxuryCenterMeta.setEllipsize(TextUtils.TruncateAt.END);
+        fit(luxuryCenterMeta);
         luxuryCenterMeta.setGravity(Gravity.CENTER);
 
         luxuryTopCapsule = new LinearLayout(home);
@@ -2472,6 +2479,9 @@ final class TvHome {
 
         luxuryQuranTitle = text(Lang.t("القرآن الكريم"), 21f, theme.textPrimary, 700);
         luxuryQuranTitle.setGravity(Gravity.CENTER);
+        luxuryQuranTitle.setSingleLine(true); // 4.11.1-tv: clear of the door and the star on each side
+        luxuryQuranTitle.setPadding(px(30), 0, px(30), 0);
+        fit(luxuryQuranTitle);
         FrameLayout quranHead = new FrameLayout(home);
         quranHead.addView(luxuryQuranTitle, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
         luxuryQuranStar = text("☆", 20f, theme.gold, 700);
@@ -2897,6 +2907,19 @@ final class TvHome {
         widgets.style(theme, fill);
     }
 
+    /** 4.11.1-tv: a one-line text shrinks (down to 60 %) to fit its width instead of being cut. */
+    static void fit(TextView t) {
+        if (android.os.Build.VERSION.SDK_INT < 26) return;
+        int max = Math.max(2, Math.round(t.getTextSize()));
+        t.setAutoSizeTextTypeUniformWithConfiguration(Math.max(1, Math.round(max * 0.6f)), max, 1,
+                android.util.TypedValue.COMPLEX_UNIT_PX);
+    }
+
+    /** 4.11.1-tv: an Arabic name inside an English line, isolated so the line keeps its order. */
+    static String iso(String s) {
+        return Lang.EN ? "\u2068" + s + "\u2069" : s;
+    }
+
     void handlerPost(Runnable r, long delayMs) {
         handler.postDelayed(r, delayMs);
     }
@@ -3238,7 +3261,7 @@ final class TvHome {
         luxuryWirdChip.setVisibility(View.VISIBLE);
         int[] stop = quran.lastStop();
         if (stop != null) {
-            luxuryWirdChip.setText(Lang.t("▶ أكمل سورة ") + QuranTvPlayer.SURAHS[stop[0] - 1] + Lang.t(" من ") + home.localDigits(clock(stop[2])));
+            luxuryWirdChip.setText(Lang.t("▶ أكمل سورة ") + iso(QuranTvPlayer.SURAHS[stop[0] - 1]) + Lang.t(" من ") + home.localDigits(clock(stop[2])));
             luxuryWirdChip.setOnClickListener(v -> {
                 CarUi.squash(v);
                 quran.resumeLastStop();
@@ -3250,7 +3273,7 @@ final class TvHome {
                 quran.selectSurah(18, true);
             });
         } else {
-            luxuryWirdChip.setText(Lang.t("▶ الختمة: سورة ") + QuranTvPlayer.SURAHS[quran.khatmaNext() - 1] + " · "
+            luxuryWirdChip.setText(Lang.t("▶ الختمة: سورة ") + iso(QuranTvPlayer.SURAHS[quran.khatmaNext() - 1]) + " · "
                     + home.localDigits(quran.khatmaDone()) + Lang.t(" من ١١٤"));
             luxuryWirdChip.setOnClickListener(v -> {
                 CarUi.squash(v);
@@ -3615,13 +3638,15 @@ final class TvHome {
             TextView n = text(home.getString(Prayers.NAMES[idx]), 12.5f, nameInk, ed() ? 600 : 700);
             n.setSingleLine(true);
             n.setGravity(Gravity.CENTER);
-            cell.addView(n, new LinearLayout.LayoutParams(-2, -2));
+            fit(n); // 4.11.1-tv: «Maghrib» and «5:39 PM» fit their cell instead of being cut
+            cell.addView(n, new LinearLayout.LayoutParams(-1, -2));
             TextView tm = text(Prayers.timeText(home, home.prefs, times[idx]), 11.5f,
                     coming ? Color.WHITE : (ed() ? 0xFF020100 : theme.textSecondary), (coming || ed()) ? 700 : 600);
             tm.setSingleLine(true);
             tm.setGravity(Gravity.CENTER);
             tm.setPadding(0, px(2), 0, 0);
-            cell.addView(tm, new LinearLayout.LayoutParams(-2, -2));
+            fit(tm);
+            cell.addView(tm, new LinearLayout.LayoutParams(-1, -2));
             LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, -1, 1f);
             if (k > 0) cLp.setMarginStart(px(3));
             luxuryPrayersCol.addView(cell, cLp);

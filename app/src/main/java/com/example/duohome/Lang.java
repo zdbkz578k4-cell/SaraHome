@@ -210,7 +210,7 @@ final class Lang {
                 "التطبيقات (", "Apps (",
                 "إغلاق", "Close",
                 "الأوائل هم صفّك بترتيبه · اضغط مطولاً على «موافق» أو زر القائمة: اجعله الأول، أو معلوماته، أو إخفاؤه", "The first ones are your row, in order · Hold OK or Menu: make first, app info, or hide",
-                "EEEE، d MMMM yyyy", "EEEE, d MMMM yyyy",
+                "EEEE، d MMMM yyyy", "EEE, d MMM yyyy",
                 "الوضع الليلي الداكن (اضغط مطولاً للتلقائي)", "Dark night mode (hold for automatic)",
                 "الوضع النهاري الكريمي (اضغط مطولاً للتلقائي)", "Creamy day mode (hold for automatic)",
                 "،", ",",

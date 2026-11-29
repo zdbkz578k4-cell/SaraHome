@@ -62,7 +62,8 @@ final class TvWidgets {
     private static final String PREF_CACHE_AT = "pod_cache_at";
     private static final long POD_EVERY_MS = 2L * 3600_000L;
     private static final long TURN_MS = 20_000L;
-    static final float HEIGHT = 128f;
+    /** 4.11.1-tv: the row fills what the cards leave; this is the least it may have. */
+    static final float MIN_HEIGHT = 112f;
 
     static final class Episode {
         String badge, show, title, thumb, audio, video;
@@ -142,19 +143,25 @@ final class TvWidgets {
             head.addView(d, dl);
         }
         inner.addView(head, new LinearLayout.LayoutParams(-1, -2));
+        // 4.11.1-tv: the text takes the card's free height and shrinks to fit it (a long hadith was cut on the TV).
         hadithText = h.text("", 15f, Color.WHITE, 700);
-        hadithText.setMaxLines(3);
-        hadithText.setEllipsize(TextUtils.TruncateAt.END);
-        hadithText.setLineSpacing(0f, 1.12f);
+        hadithText.setLineSpacing(0f, 1.08f);
         hadithText.setTextDirection(View.TEXT_DIRECTION_RTL);
-        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, -2);
-        tl.topMargin = h.px(6);
+        hadithText.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            int max = Math.round(hadithText.getTextSize());
+            hadithText.setAutoSizeTextTypeUniformWithConfiguration(Math.max(1, Math.round(max * 0.55f)), max, 1,
+                    android.util.TypedValue.COMPLEX_UNIT_PX);
+        }
+        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, 0, 1f);
+        tl.topMargin = h.px(4);
         inner.addView(hadithText, tl);
         hadithSecond = h.text("", 15f, Color.WHITE, 700);
         hadithSecond.setSingleLine(true);
-        hadithSecond.setGravity(Gravity.LEFT);
+        hadithSecond.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
         hadithSecond.setTextDirection(View.TEXT_DIRECTION_RTL);
-        inner.addView(hadithSecond, new LinearLayout.LayoutParams(-1, -2));
+        TvHome.fit(hadithSecond);
+        inner.addView(hadithSecond, new LinearLayout.LayoutParams(-1, 0, 1f));
         hadithSource = h.text("", 10.5f, Color.WHITE, 400);
         hadithSource.setSingleLine(true);
         hadithSource.setEllipsize(TextUtils.TruncateAt.END);
@@ -276,10 +283,10 @@ final class TvWidgets {
         final DailyWord.Item item = showingVerse ? DailyWord.verse(day) : DailyWord.hadith(h.home.prefs, day);
         Runnable fill = () -> {
             int color = item.verse() ? verseColor : hadithColor;
-            hadithText.setText(item.verse() ? item.text : "«" + item.text + "»");
+            boolean quoted = item.text.contains("«");
+            hadithText.setText(item.verse() || quoted ? item.text : "«" + item.text + "»");
             hadithText.setTextColor(color);
-            hadithText.setGravity(Gravity.RIGHT);
-            hadithText.setMaxLines(item.verse() ? 1 : 3);
+            hadithText.setMaxLines(item.verse() ? 1 : 4);
             hadithSecond.setVisibility(item.verse() ? View.VISIBLE : View.GONE);
             hadithSecond.setText(item.verse() ? item.second : "");
             hadithSecond.setTextColor(color);
@@ -568,13 +575,23 @@ final class TvWidgets {
                     Net.warn("SaraPodcasts", s, e);
                 }
             }
+            // 4.11.1-tv: the newest episode of each show first (the TV showed three from one channel), then the rest.
             Collections.sort(all, (a, b) -> Long.compare(b.at, a.at));
             List<Episode> top = new ArrayList<>();
             HashSet<String> seen = new HashSet<>();
+            HashSet<String> shows = new HashSet<>();
+            for (Episode e : all) {
+                if (top.size() >= 3) break;
+                if (!shows.contains(e.show) && seen.add(e.title)) {
+                    shows.add(e.show);
+                    top.add(e);
+                }
+            }
             for (Episode e : all) {
                 if (top.size() >= 3) break;
                 if (seen.add(e.title)) top.add(e);
             }
+            Collections.sort(top, (a, b) -> Long.compare(b.at, a.at));
             final List<Episode> result = top;
             h.home.runOnUiThread(() -> {
                 podLoading = false;
