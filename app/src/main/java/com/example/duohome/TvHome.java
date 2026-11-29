@@ -818,34 +818,29 @@ final class TvHome {
 
     private void openQuickMenu() {
         String cityName = Places.hereName(home, home.prefs);
+        // 4.8.1: Sara Home's settings have their own icon on the top bar; the day/night switch is gone (one background).
         String[] items = {
                 L10n.t("🗂️ التطبيقات الأخيرة"),
-                L10n.t("🌙 التبديل بين الوضع الليلي والنهاري"),
                 L10n.t("تغيير المدينة للطقس والصلاة (") + cityName + ")",
                 L10n.t("تغيير خلفية الشاشة (") + TvBackdrops.name(theme) + ")",
                 L10n.t("📍 إلى أين؟ (وجهاتي والأقرب إليك)"),
                 L10n.t("🕌 تجربة تنبيه وقت الصلاة"),
-                L10n.t("إعدادات سارة هوم"),
                 L10n.t("إعدادات الجهاز")
         };
         showTvListDialog(L10n.t("القائمة السريعة"), items, -1, home.getString(R.string.cancel), null, which -> {
             if (which == 0) {
                 openRecentAppsDialog();
             } else if (which == 1) {
-                toggleDayNightQuick();
-            } else if (which == 2) {
                 openCityPicker(false);
-            } else if (which == 3) {
+            } else if (which == 2) {
                 openBackdropPicker();
-            } else if (which == 4) {
+            } else if (which == 3) {
                 drive.openDestinations();
-            } else if (which == 5) {
+            } else if (which == 4) {
                 long[] next = Prayers.next(home.prefs, System.currentTimeMillis());
                 int idx = (int) Math.max(0, Math.min(Prayers.NAMES.length - 1, next[0]));
                 showPrayerBanner(home.getString(Prayers.NAMES[idx]), cityName);
-            } else if (which == 6) {
-                home.startActivity(new Intent(home, SettingsActivity.class));
-            } else if (which == 7) {
+            } else if (which == 5) {
                 launchSystemIntent(Settings.ACTION_SETTINGS, Settings.ACTION_SETTINGS);
             }
         });
@@ -2358,18 +2353,11 @@ final class TvHome {
         luxuryTopBtns.clear();
         luxuryTopIcons.clear();
         luxuryTopGlyphIds.clear();
-        View luxDayNight = makeLuxuryTopIcon(Glyphs.SPARK, L10n.t("التبديل بين الوضع الليلي والنهاري"),
-                v -> CarUi.coinFlip(v, this::toggleDayNightQuick));
-        luxDayNight.setOnLongClickListener(v -> {
-            openBackdropPicker(); // 4.8.1: no automatic switch any more; the long press shows every background
-            return true;
-        });
         View luxWifi = makeLuxuryTopIcon(Glyphs.WIFI, L10n.t("الشبكة"), v -> launchSystemIntent(Settings.ACTION_WIFI_SETTINGS, Settings.ACTION_SETTINGS));
-        View luxSettings = makeLuxuryTopIcon(Glyphs.SETTINGS, L10n.t("الإعدادات"), v -> home.startActivity(new Intent(home, SettingsActivity.class)));
+        View luxSettings = makeLuxuryTopIcon(Glyphs.SETTINGS, L10n.t("إعدادات سارة هوم"), v -> home.startActivity(new Intent(home, SettingsActivity.class)));
         View luxMenu = makeLuxuryTopIcon(Glyphs.APPS, L10n.t("القائمة السريعة"), v -> openQuickMenu());
         View luxApps = makeLuxuryTopIcon(Glyphs.ARRANGE, L10n.t("التطبيقات"), v -> openAllAppsModal(deduplicate(home.tvApps())));
         luxuryTopBtns.add(luxApps);
-        luxuryTopBtns.add(luxDayNight);
         luxuryTopBtns.add(luxWifi);
         luxuryTopBtns.add(luxSettings);
         luxuryTopBtns.add(luxMenu);
@@ -3568,24 +3556,6 @@ final class TvHome {
         }
         long span = next[1] - prev;
         return span <= 0 ? 0f : Math.max(0f, Math.min(1f, (now - prev) / (float) span));
-    }
-
-    /**
-     * The top bar's sun/moon: swaps the background between the light one and the dark one (tv_day_bg / tv_night_bg,
-     * editorial and royal obsidian unless changed) and keeps it, as a choice in the picker does.
-     */
-    private void toggleDayNightQuick() {
-        boolean toNight = theme.light;
-        String id = TvBackdrops.slotId(home.prefs, toNight ? TvBackdrops.SLOT_NIGHT : TvBackdrops.SLOT_DAY);
-        if (id.equals(theme.id)) id = toNight ? TvBackdrops.NIGHT_DEFAULT_ID : TvBackdrops.EDITORIAL_ID;
-        TvBackdrops.choose(home.prefs, id, TvBackdrops.SLOT_ALWAYS);
-        lastBgStamp = home.prefs.getInt(TvBackdrops.PREF_BG_STAMP, 0);
-        theme = TvBackdrops.byId(TvBackdrops.resolveThemeId(home.prefs, System.currentTimeMillis()));
-        applyBackdropTheme();
-        refreshMatches();
-        appsChanged();
-        L10n.toast(home, toNight ? L10n.t("الوضع الليلي الداكن (اضغط مطولاً لكل الخلفيات)")
-                : L10n.t("الوضع النهاري الكريمي (اضغط مطولاً لكل الخلفيات)"), Toast.LENGTH_SHORT).show();
     }
 
     private void renderNews(boolean animate) {
