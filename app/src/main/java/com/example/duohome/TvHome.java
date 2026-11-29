@@ -2515,7 +2515,15 @@ final class TvHome {
             int d = quran.durationMs();
             if (d > 0) quran.seekTo(Math.round(d * fraction));
         });
+        luxuryQuranBar.setOnStep(seconds -> {
+            int d = quran.durationMs();
+            if (d <= 0) return;
+            quran.seekTo(Math.max(0, Math.min(d - 1000, quran.positionMs() + seconds * 1000)));
+            updateRecitationBar();
+        });
         luxuryBarRow.addView(luxuryQuranBar, new LinearLayout.LayoutParams(0, px(22), 1f));
+        // The bar looks 22dp tall; a touch within 64 real dp of it still reaches it, at the place along it.
+        quranHits.addTrack(luxuryQuranBar, dpReal(64));
         luxuryRemain = text("", 10.5f, theme.textSecondary, 600);
         luxuryRemain.setGravity(Gravity.CENTER);
         luxuryRemain.setSingleLine(true);

@@ -80,6 +80,8 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
     private TextView qElapsed;
     private TextView qTotal;
     private CarUi.RecitationBar qBar;
+    /** «رجوع ١٠ ث» and «تقديم ١٠ ث»: big buttons for what the bar does by dragging (a surah only). */
+    private LinearLayout qSeekRow;
     private TextView pName;
     private TextView pTime;
     private TextView pLeft;
@@ -317,6 +319,18 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         return b;
     }
 
+    /** Moves the reading by whole seconds; held back while the car moves, like dragging the bar. */
+    private void seekBy(int seconds) {
+        if (locked()) {
+            L10n.toast(home, L10n.t("التقديم والرجوع متاحان عند توقف السيارة"), android.widget.Toast.LENGTH_SHORT).show();
+            return;
+        }
+        int d = quran.durationMs();
+        if (d <= 0) return;
+        quran.seekTo(Math.max(0, Math.min(d - 1000, quran.positionMs() + seconds * 1000)));
+        update();
+    }
+
     View panel() {
         if (panel != null) {
             update();
@@ -360,14 +374,18 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         cLp.topMargin = px(10);
         q.addView(controls, cLp);
         qBar = new CarUi.RecitationBar(home);
-        qBar.setColors(0xFFF0C66E, tv.theme.light ? 0x33000000 : 0x40FFFFFF);
+        // On the light pane the bright gold and the grey were the same lightness (1.00:1): a deep gold over a pale
+        // grey shows how far the reading is (4.61:1 against the pane, 3.72:1 against the rest). Dark panes unchanged.
+        qBar.setColors(tv.theme.light ? 0xFF9A6A12 : 0xFFF0C66E, tv.theme.light ? 0x1A000000 : 0x40FFFFFF);
         qBar.setOnSeek(f -> {
             if (locked()) return;   // no fine dragging while moving
             int d = quran.durationMs();
             if (d > 0) quran.seekTo(Math.round(d * f));
         });
-        LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(-1, px(20));
-        bLp.topMargin = px(10);
+        qBar.setOnStep(this::seekBy);
+        // The bars keep their 20dp look; the view (and its touch area) is 64dp tall.
+        qBar.setBandHeight(px(20));
+        LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(-1, touch(20));
         q.addView(qBar, bLp);
         LinearLayout times = new LinearLayout(home);
         qElapsed = tv.text("", 11f, tv.theme.textSecondary, 600);
@@ -376,6 +394,19 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         times.addView(qElapsed, new LinearLayout.LayoutParams(0, -2, 1f));
         times.addView(qTotal, new LinearLayout.LayoutParams(0, -2, 1f));
         q.addView(times, new LinearLayout.LayoutParams(-1, -2));
+        qSeekRow = new LinearLayout(home);
+        qSeekRow.setOrientation(LinearLayout.HORIZONTAL);
+        qSeekRow.setGravity(Gravity.CENTER);
+        View back = bigButton(-1, L10n.t("رجوع ١٠ ث"), false, true, v -> seekBy(-CarUi.RecitationBar.STEP_SECONDS));
+        View ahead = bigButton(-1, L10n.t("تقديم ١٠ ث"), false, true, v -> seekBy(CarUi.RecitationBar.STEP_SECONDS));
+        // In the right-to-left row the first is on the right: «رجوع» on the right, the side the reading came from.
+        qSeekRow.addView(back, new LinearLayout.LayoutParams(0, touch(64), 1f));
+        LinearLayout.LayoutParams aLp = new LinearLayout.LayoutParams(0, touch(64), 1f);
+        aLp.setMarginStart(px(10));
+        qSeekRow.addView(ahead, aLp);
+        LinearLayout.LayoutParams srLp = new LinearLayout.LayoutParams(-1, -2);
+        srLp.topMargin = px(8);
+        q.addView(qSeekRow, srLp);
         qNext = tv.text("", 11.5f, tv.theme.textSecondary, 600);
         qNext.setGravity(Gravity.CENTER);
         q.addView(qNext, new LinearLayout.LayoutParams(-1, -2));
@@ -450,6 +481,7 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         boolean fm = quran.mode() == QuranTvPlayer.MODE_FM;
         qLabel.setText(fm ? L10n.t("الإذاعات") : L10n.t("القرآن الكريم"));
         qBar.setVisibility(fm ? View.GONE : View.VISIBLE);
+        qSeekRow.setVisibility(surah && quran.durationMs() > 0 ? View.VISIBLE : View.GONE);
         qTimes.setVisibility(fm ? View.GONE : View.VISIBLE);
         qNext.setVisibility(fm ? View.GONE : View.VISIBLE);
         qFavLabel.setVisibility(fm ? View.VISIBLE : View.GONE);
