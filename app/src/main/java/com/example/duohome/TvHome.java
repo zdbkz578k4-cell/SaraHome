@@ -87,6 +87,8 @@ final class TvHome {
     final LinearLayout moveBanner;
     final TextView moveBannerText;
     final FrameLayout appsTray;
+    /** 4.11.0-tv: the widgets row (hadith of the day · podcasts). */
+    TvWidgets widgets;
     /** The height of the home in design units, without the dock row it had before 4.6.3-car (540 with it). */
     static final float LAYOUT_HEIGHT = Edition.TV_LOOK ? 520f : 392f;
     /** TV overscan-safe margins (dp): about 5% of a 960dp-wide screen across, 27dp down (Android TV guidelines). */
@@ -278,7 +280,10 @@ final class TvHome {
         // TV: the apps row is back (LAYOUT_HEIGHT) and the scale fits inside the overscan-safe margins of a 16:9 screen.
         float safeX = Edition.TV_LOOK ? TV_SAFE_X : 0f;
         float safeY = Edition.TV_LOOK ? TV_SAFE_Y : 0f;
-        scale = Math.max(0.7f, Math.min(3f, Math.min((widthDp - 2 * safeX) / 960f, (heightDp - 2 * safeY) / LAYOUT_HEIGHT)));
+        // 4.11.0-tv: the widgets row under the cards adds its height; the cards keep 4.7's size on a 960x540 screen.
+        float layoutHeight = Edition.TV_LOOK ? LAYOUT_HEIGHT
+                : (TvWidgets.on(home.prefs) ? LAYOUT_HEIGHT + 10f + TvWidgets.HEIGHT : LAYOUT_HEIGHT);
+        scale = Math.max(0.7f, Math.min(3f, Math.min((widthDp - 2 * safeX) / 960f, (heightDp - 2 * safeY) / layoutHeight)));
         M = new TvBackdrops.Metrics(home, scale);
         // The windows (lists, pages, «التطبيقات») keep the size they had with the dock: the larger home is for glancing,
         // and a window drawn a third larger would no longer fit the car's low screen.
@@ -406,6 +411,13 @@ final class TvHome {
         // 4.6.3-car hid the dock row (its apps behind «التطبيقات» in the top bar). On TV the row is the heart of a
         // launcher and the D-pad's home position, so it is shown again.
         appsTray.setVisibility(Edition.IS_TV && DOCK_ROW ? View.VISIBLE : View.GONE);
+
+        // ---------------------------------------------------------------- Zone 4 (4.11.0-tv): «حديث اليوم» · «البودكاست»
+        widgets = new TvWidgets(this);
+        LinearLayout.LayoutParams wLp = new LinearLayout.LayoutParams(-1, M.px(TvWidgets.HEIGHT));
+        wLp.topMargin = M.px(10);
+        column.addView(widgets.row, wLp);
+        widgets.row.setVisibility(TvWidgets.on(home.prefs) ? View.VISIBLE : View.GONE);
 
 
         // Gentle Floating Prayer-Time Alert Banner (non-focusable, slides down for 12s)
@@ -670,7 +682,8 @@ final class TvHome {
     private boolean isManagedFocusable(View v) {
         return luxuryTopBtns.contains(v) || luxuryMidRail.contains(v) || v == luxuryPrayerNewsCard
                 || (v != null && v == luxuryUpdateStar)
-                || matchCards.contains(v) || tiles.contains(v) || cardControls.contains(v);
+                || matchCards.contains(v) || tiles.contains(v) || cardControls.contains(v)
+                || (widgets != null && widgets.focusables.contains(v));
     }
 
     /** The small controls inside the cards (Quran prev/next, star, radio door, wird chip; news speaker and arrows). */
@@ -1975,6 +1988,7 @@ final class TvHome {
         refreshInfo();
         watchNetwork();
         refreshUpdateStar();
+        if (widgets != null && widgets.row.getVisibility() == View.VISIBLE) widgets.resume();
         TvUpdater.peek(home, this::refreshUpdateStar); // 4.9.0: is a newer version published? (every few hours)
         refreshMatches();
         home.refreshMatches(Matches.cached(home.prefs).isEmpty());
@@ -2010,6 +2024,7 @@ final class TvHome {
         library.closeRadial();
         stopStarPulse();
         unwatchNetwork();
+        if (widgets != null) widgets.pause();
     }
 
     void home() {
@@ -2033,6 +2048,7 @@ final class TvHome {
         pause();
         handler.removeCallbacksAndMessages(null);
         if (newsVoice != null) newsVoice.shutdown();
+        if (widgets != null) widgets.destroy();
         quran.destroy();
     }
 
@@ -2861,6 +2877,32 @@ final class TvHome {
         styleSplitPanels(); // 4.8.1-tv
         TvFocus.lightTheme = theme.light;
         refreshUpdateStar();
+        styleWidgets();
+    }
+
+    /** 4.11.0-tv: the widgets' cards wear the same surface as the prayer & news card. */
+    private void styleWidgets() {
+        if (widgets == null) return;
+        int fill;
+        if (ed()) {
+            porcelain(widgets.hadithCard, 28);
+            porcelain(widgets.podCard, 28);
+            fill = 0xFFFCFCFC;
+        } else {
+            fill = theme.light ? 0xD8FFFDF8 : theme.glassBgStrong;
+            int rim = theme.light ? 0xE6FFFFFF : theme.glassBorder;
+            widgets.hadithCard.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme, fill, rim, px(22)));
+            widgets.podCard.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme, fill, rim, px(22)));
+        }
+        widgets.style(theme, fill);
+    }
+
+    void handlerPost(Runnable r, long delayMs) {
+        handler.postDelayed(r, delayMs);
+    }
+
+    void handlerRemove(Runnable r) {
+        handler.removeCallbacks(r);
     }
 
     /**
@@ -4368,6 +4410,19 @@ final class TvHome {
         return luxuryTopBtns.isEmpty() ? null : luxuryTopBtns.get(luxuryTopBtns.size() - 1);
     }
 
+    /** 4.11.0-tv: what is under a card — the apps row if shown, else the widgets row (0 start, 1 middle, 2 end). */
+    private View below(int where) {
+        if (!tiles.isEmpty()) return tileAt(where == 0 ? 0 : where == 2 ? columns() - 1 : Math.min(columns() - 1, 1));
+        if (widgets == null || widgets.row.getVisibility() != View.VISIBLE) return null;
+        List<View> w = widgets.focusables;
+        if (where == 0) return firstUsable(w.get(0));
+        if (where == 2) {
+            for (int k = w.size() - 1; k >= 0; k--) if (usable(w.get(k))) return w.get(k);
+            return null;
+        }
+        return firstUsable(w.size() > 1 ? w.get(1) : null, w.get(0));
+    }
+
     private View tileAt(int index) {
         return tiles.isEmpty() ? null : tiles.get(Math.max(0, Math.min(tiles.size() - 1, index)));
     }
@@ -4446,19 +4501,19 @@ final class TvHome {
             else if (fwd) target = centre;
         } else if (cur == luxuryQuranSwitchBtn) {
             if (up) target = firstUsable(luxuryWirdChip, luxuryQuranPlayBtn);
-            else if (down) target = tileAt(0);
+            else if (down) target = below(0);
             else if (fwd) target = centre;
         } else if (mIdx >= 0) {
             // 4. Match / sport cards
             if (back) target = mIdx == 0 ? firstUsable(next, luxuryQuranPlayBtn) : matchCards.get(mIdx - 1);
             else if (fwd) target = mIdx + 1 < matchCards.size() ? matchCards.get(mIdx + 1) : luxuryPrayerNewsCard;
             else if (up) target = luxuryTopBtns.isEmpty() ? null : luxuryTopBtns.get(Math.min(1, luxuryTopBtns.size() - 1));
-            else if (down) target = tileAt(Math.min(cols - 1, mIdx + 1));
+            else if (down) target = tiles.isEmpty() ? below(1) : tileAt(Math.min(cols - 1, mIdx + 1));
         } else if (cur == luxuryPrayerNewsCard) {
             // 5. The prayers & news card and its controls
             if (back) target = firstUsable(lastMatch(), next, luxuryQuranPlayBtn);
             else if (up) target = firstUsable(luxuryNewsSpeaker, lastTop());
-            else if (down) target = firstUsable(luxuryNewsPrev, luxuryNewsNext, tileAt(cols - 1));
+            else if (down) target = firstUsable(luxuryNewsPrev, luxuryNewsNext, below(2));
         } else if (cur == luxuryNewsSpeaker) {
             if (up) target = lastTop();
             else if (down) target = luxuryPrayerNewsCard;
@@ -4469,7 +4524,20 @@ final class TvHome {
             else if (!isPrev && back) target = firstUsable(luxuryNewsPrev);
             else if (isPrev && back) target = firstUsable(lastMatch(), luxuryQuranPlayBtn);
             else if (up) target = luxuryPrayerNewsCard;
-            else if (down) target = tileAt(cols - 1);
+            else if (down) target = below(2);
+        } else if (widgets != null && widgets.focusables.contains(cur)) {
+            // 7. (4.11.0-tv) The widgets row: «حديث اليوم» then the three podcast episodes
+            List<View> w = widgets.focusables;
+            int wIdx = w.indexOf(cur);
+            if (fwd) {
+                for (int k = wIdx + 1; k < w.size() && target == null; k++) target = firstUsable(w.get(k));
+            } else if (back) {
+                for (int k = wIdx - 1; k >= 0 && target == null; k--) target = firstUsable(w.get(k));
+            } else if (up) {
+                if (wIdx == 0) target = firstUsable(luxuryQuranSwitchBtn, luxuryQuranPlayBtn);
+                else if (wIdx >= w.size() - 1) target = firstUsable(luxuryNewsNext, luxuryNewsPrev, luxuryPrayerNewsCard);
+                else target = firstUsable(lastMatch(), firstMatch(), luxuryPrayerNewsCard);
+            }
         } else if (tIdx >= 0) {
             // 6. The apps row (one row on the home; the rest is in «كل التطبيقات»)
             int r = tIdx / cols;
