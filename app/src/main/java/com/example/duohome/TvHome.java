@@ -597,6 +597,13 @@ final class TvHome {
                 stepQuran(code == KeyEvent.KEYCODE_MEDIA_NEXT);
                 return true;
             }
+            // 4.8.2-car: the wheel's fast-forward / rewind move a surah by 10 s. Allowed while moving, unlike the
+            // on-screen bar and buttons: the hands stay on the wheel and the eyes on the road.
+            if (code == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD || code == KeyEvent.KEYCODE_MEDIA_SKIP_FORWARD
+                    || code == KeyEvent.KEYCODE_MEDIA_REWIND || code == KeyEvent.KEYCODE_MEDIA_SKIP_BACKWARD) {
+                boolean ahead = code == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD || code == KeyEvent.KEYCODE_MEDIA_SKIP_FORWARD;
+                if (seekQuranBy((ahead ? 1 : -1) * CarUi.RecitationBar.STEP_SECONDS)) return true;
+            }
         }
 
         // 4. Menu key (keyboard): app options if on an app tile, else the quick menu
@@ -2515,12 +2522,7 @@ final class TvHome {
             int d = quran.durationMs();
             if (d > 0) quran.seekTo(Math.round(d * fraction));
         });
-        luxuryQuranBar.setOnStep(seconds -> {
-            int d = quran.durationMs();
-            if (d <= 0) return;
-            quran.seekTo(Math.max(0, Math.min(d - 1000, quran.positionMs() + seconds * 1000)));
-            updateRecitationBar();
-        });
+        luxuryQuranBar.setOnStep(this::seekQuranBy);
         luxuryBarRow.addView(luxuryQuranBar, new LinearLayout.LayoutParams(0, px(22), 1f));
         // The bar looks 22dp tall; a touch within 64 real dp of it still reaches it, at the place along it.
         quranHits.addTrack(luxuryQuranBar, dpReal(64));
@@ -3131,6 +3133,14 @@ final class TvHome {
     }
 
     /** The bar while a surah plays or is held; otherwise the road wird's suggestion in its place. */
+    /** Moves the playing surah by whole seconds; false when there is nothing to move (a station, or no surah). */
+    boolean seekQuranBy(int seconds) {
+        if (!quran.stepBy(seconds)) return false;
+        updateRecitationBar();
+        if (drive != null) drive.update();
+        return true;
+    }
+
     private void updateRecitationBar() {
         if (luxuryQuranBar == null) return;
         if (newsPausedQuran && newsVoice != null && newsVoice.speaking()) {
