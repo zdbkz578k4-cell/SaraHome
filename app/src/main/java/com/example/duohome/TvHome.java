@@ -2402,7 +2402,8 @@ final class TvHome {
         // ---- Column 1: Classic Rotating Rosette Disc Quran Card (Wallpaper-Adaptive) ----
         luxuryQuranCard = new LinearLayout(home);
         luxuryQuranCard.setOrientation(LinearLayout.VERTICAL);
-        luxuryQuranCard.setGravity(Gravity.CENTER_HORIZONTAL);
+        // 4.8.1-tv: centred in the taller card instead of leaving the space at the bottom.
+        luxuryQuranCard.setGravity(Edition.IS_TV ? Gravity.CENTER : Gravity.CENTER_HORIZONTAL);
         luxuryQuranCard.setPadding(px(14), px(12), px(14), px(12));
         luxuryQuranCard.setClipChildren(false);
 
