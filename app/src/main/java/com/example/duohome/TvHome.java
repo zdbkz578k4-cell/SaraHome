@@ -1854,6 +1854,7 @@ final class TvHome {
         updateLuxuryInfoCard();
         if (drive.active()) drive.update();
         applyQuranDriveCalm(quran.state() == QuranTvPlayer.STATE_PLAYING); // the disc stills once the car moves
+        if (starSpan != null) refreshUpdateStar(); // the pulse comes back once the car stands again
         if (home.prefs.getBoolean("prayer_on", true)) {
             checkPrayerTimeAlert(now);
         }
@@ -1954,6 +1955,7 @@ final class TvHome {
     }
 
     void pause() {
+        stopStarPulse(); // no pulse behind another app; it starts again on resume
         handler.removeCallbacks(tick);
         handler.removeCallbacks(newsTurn);
         if (newsVoice != null) newsVoice.stop();
@@ -1978,6 +1980,7 @@ final class TvHome {
     /** The activity is going away: stop the timers and release the player (it kept playing with no screen before). */
     void destroy() {
         pause();
+        stopStarPulse();
         handler.removeCallbacksAndMessages(null);
         drive.destroy();
         rear.stop();
@@ -2749,7 +2752,8 @@ final class TvHome {
         for (View v : new View[]{luxuryQuranCard, luxuryCenterCol, luxuryPrayerNewsCard}) {
             if (v != null) v.setElevation(0f);
         }
-        luxuryBrandTitle.setText(L10n.t("۞  سارة هوم"));
+        brandEditorial = false;
+        refreshUpdateStar();
         int glassFill = theme.light ? 0xD8FFFDF8 : theme.glassBgStrong;
         int glassRim = theme.light ? 0xE6FFFFFF : theme.glassBorder;
         int quranTint = theme.light ? 0xCCFAF0DE : theme.glassBgStrong;
@@ -2828,7 +2832,8 @@ final class TvHome {
             luxuryTopCapsule.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme, 0x8CFCFCFC, 0xB3FFFFFF, px(999)));
         }
 
-        luxuryBrandTitle.setText(editorialBrand());
+        brandEditorial = true;
+        refreshUpdateStar();
         luxuryCenterMeta.setTextColor(olive);
         luxuryMatchesHead.setTextColor(ink);
         luxuryPrayerTitle.setTextColor(ink);
@@ -2906,10 +2911,117 @@ final class TvHome {
 
     /** The brand in two tones: the muted olive-grey word, then the deep black one. */
     private CharSequence editorialBrand() {
-        android.text.SpannableString sp = new android.text.SpannableString(L10n.t("سارة هوم"));
-        sp.setSpan(new android.text.style.ForegroundColorSpan(0xFF8A8B86), 0, 4, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        sp.setSpan(new android.text.style.ForegroundColorSpan(0xFF020100), 5, 8, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        String name = L10n.t("سارة هوم");
+        int space = Math.max(0, name.indexOf(' '));
+        android.text.SpannableString sp = new android.text.SpannableString(name);
+        sp.setSpan(new android.text.style.ForegroundColorSpan(0xFF8A8B86), 0, space, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sp.setSpan(new android.text.style.ForegroundColorSpan(0xFF020100), Math.min(name.length(), space + 1), name.length(),
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return sp;
+    }
+
+    // ---------------------------------------------------------------- 4.8.1: the update alert on the brand's star
+
+    /** Which brand is shown: the editorial two-tone name (no star in 4.7), or «۞  سارة هوم». */
+    private boolean brandEditorial;
+    private android.animation.ValueAnimator starPulse;
+    private PulseStarSpan starSpan;
+    static final int UPDATE_RED = 0xFFFF4D5E;
+
+    /**
+     * The ۞ drawn by itself, so it alone turns red and pulses (scale 1 → 1.18 and back, 1.2 s) without the line being
+     * laid out again: its width stays that of the glyph, only its drawing grows.
+     */
+    static final class PulseStarSpan extends android.text.style.ReplacementSpan {
+        float scale = 1f;
+        float alpha = 1f;
+        int color = UPDATE_RED;
+
+        @Override
+        public int getSize(android.graphics.Paint paint, CharSequence text, int start, int end, android.graphics.Paint.FontMetricsInt fm) {
+            if (fm != null) paint.getFontMetricsInt(fm);
+            return Math.round(paint.measureText(text, start, end));
+        }
+
+        @Override
+        public void draw(android.graphics.Canvas canvas, CharSequence text, int start, int end, float x, int top, int y, int bottom,
+                         android.graphics.Paint paint) {
+            float w = paint.measureText(text, start, end);
+            int save = canvas.save();
+            canvas.scale(scale, scale, x + w / 2f, (top + bottom) / 2f);
+            int old = paint.getColor();
+            paint.setColor(withAlpha(color, alpha));
+            canvas.drawText(text, start, end, x, y, paint);
+            paint.setColor(old);
+            canvas.restoreToCount(save);
+        }
+    }
+
+    /**
+     * The brand as in 4.7 when there is no update. A newer car release found by the daily check (OtaUpdater), not yet
+     * downloaded: the ۞ is red and pulses (still while driving, or with the animations off), and a touch while parked
+     * opens the update. A downloaded one keeps its own «تحديث جاهز» chip, so the star stays as it is.
+     */
+    void refreshUpdateStar() {
+        if (luxuryBrandTitle == null) return;
+        boolean alert = OtaUpdater.updateFoundNotReady(home);
+        CharSequence base = brandEditorial ? editorialBrand() : L10n.t("۞  سارة هوم");
+        if (!alert) {
+            stopStarPulse();
+            luxuryBrandTitle.setText(base);
+            luxuryBrandTitle.setOnClickListener(null);
+            luxuryBrandTitle.setClickable(false);
+            luxuryBrandTitle.setContentDescription(null);
+            return;
+        }
+        android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder();
+        if (brandEditorial) sb.append("۞  ");
+        sb.append(base);
+        int at = sb.toString().indexOf('۞');
+        if (starSpan == null) starSpan = new PulseStarSpan();
+        if (at >= 0) sb.setSpan(starSpan, at, at + 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        luxuryBrandTitle.setText(sb);
+        luxuryBrandTitle.setContentDescription(L10n.t("يتوفر تحديث لسارة هوم"));
+        luxuryBrandTitle.setClickable(true);
+        luxuryBrandTitle.setOnClickListener(v -> {
+            if (drive.locked() || OtaUpdater.mayBeMoving(home)) {
+                L10n.toast(home, L10n.t("التحديث متاح عند توقف السيارة"), Toast.LENGTH_SHORT).show();
+                return;
+            }
+            TvUpdater.checkNow(home, home.prefs);
+        });
+        boolean motion = !SaraMotion.driving() && SaraMotion.level() != SaraMotion.OFF;
+        if (!motion) {
+            stopStarPulse();
+            return;
+        }
+        if (starPulse == null) {
+            starPulse = android.animation.ValueAnimator.ofFloat(0f, 1f);
+            starPulse.setDuration(600L);
+            starPulse.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+            starPulse.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+            starPulse.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+            starPulse.addUpdateListener(a -> {
+                float f = (float) a.getAnimatedValue();
+                if (SaraMotion.driving()) {
+                    stopStarPulse(); // the car moved: red and still
+                    return;
+                }
+                starSpan.scale = 1f + 0.18f * f;
+                starSpan.alpha = 1f - 0.25f * f;
+                luxuryBrandTitle.invalidate();
+            });
+        }
+        if (!starPulse.isStarted()) starPulse.start();
+    }
+
+    private void stopStarPulse() {
+        if (starPulse != null) starPulse.cancel();
+        if (starSpan != null) {
+            starSpan.scale = 1f;
+            starSpan.alpha = 1f;
+        }
+        if (luxuryBrandTitle != null) luxuryBrandTitle.invalidate();
     }
 
     private static int withAlpha(int color, float a) {

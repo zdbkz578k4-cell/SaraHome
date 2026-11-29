@@ -66,6 +66,8 @@ final class OtaUpdater {
     private static final String PREF_READY_CODE = "ota_ready_code";
     private static final String PREF_READY_TAG = "ota_ready_tag";
     private static final String PREF_MOVING_AT = "ota_moving_at";
+    /** 4.8.1: the newest -car release seen by the daily check (also when automatic install is off). */
+    private static final String PREF_AVAIL_TAG = "ota_avail_tag";
 
     static final int JOB_ID = 0x5A4A0071;
     static final String ACTION_STATUS = "com.example.duohome.OTA_STATUS";
@@ -381,6 +383,7 @@ final class OtaUpdater {
             if (readyFile(c) != null) return true;
             Release r = fetchLatest(c);
             prefs(c).edit().putString(PREF_LAST_DAY, today()).apply();
+            rememberAvailable(c, r);
             if (r == null || !r.hasApk() || !isNewerVersion(r.tag, HomeActivity.VERSION_NAME)) return false;
             // On a metered link (the phone's hotspot) only small files, outside the unmetered job.
             ConnectivityManager cm = (ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
@@ -400,8 +403,27 @@ final class OtaUpdater {
     static void onHomeResume(final HomeActivity home) {
         schedule(home);
         refreshChip(home);
-        if (!prefs(home).getBoolean(PREF_AUTO, false) || today().equals(prefs(home).getString(PREF_LAST_DAY, ""))) return;
+        if (today().equals(prefs(home).getString(PREF_LAST_DAY, ""))) return;
         final Context app = home.getApplicationContext();
+        if (!prefs(home).getBoolean(PREF_AUTO, false)) {
+            // 4.8.1: automatic install off: once a day, only ask GitHub whether a newer car release exists (one small
+            // request, any network). Nothing is downloaded or installed; the brand's star turns red when there is one.
+            new Thread(() -> {
+                if (!busy.compareAndSet(false, true)) return;
+                try {
+                    Release r = fetchLatest(app);
+                    prefs(app).edit().putString(PREF_LAST_DAY, today()).apply();
+                    rememberAvailable(app, r);
+                } catch (Exception ignored) {
+                } finally {
+                    busy.set(false);
+                }
+                new Handler(Looper.getMainLooper()).post(() -> {
+                    if (!home.isFinishing() && !home.isDestroyed()) refreshChip(home);
+                });
+            }, "OtaAvailable").start();
+            return;
+        }
         new Thread(() -> {
             if (backgroundCheck(app, false)) {
                 new Handler(Looper.getMainLooper()).post(() -> {
@@ -418,6 +440,7 @@ final class OtaUpdater {
      * installs, and with the automatic setting on the install starts by itself.
      */
     static void refreshChip(final HomeActivity home) {
+        if (home.tv != null) home.tv.refreshUpdateStar();
         if (home.tv == null || home.isFinishing()) return;
         final File ready = readyFile(home);
         final FrameLayout root = home.tv.view;
@@ -579,6 +602,27 @@ final class OtaUpdater {
                 busy.set(false);
             }
         }, "OtaDownload").start();
+    }
+
+    private static void rememberAvailable(Context c, Release r) {
+        if (r != null && r.hasApk() && isNewerVersion(r.tag, HomeActivity.VERSION_NAME)) {
+            prefs(c).edit().putString(PREF_AVAIL_TAG, r.tag).apply();
+        } else if (r != null) {
+            prefs(c).edit().remove(PREF_AVAIL_TAG).apply();
+        }
+    }
+
+    /** A newer car release was found (downloaded or not). */
+    static boolean updateAvailable(Context c) {
+        if (readyFile(c) != null) return true;
+        HomeActivity.ensureVersion(c);
+        String tag = prefs(c).getString(PREF_AVAIL_TAG, "");
+        return !tag.isEmpty() && isNewerVersion(tag, HomeActivity.VERSION_NAME);
+    }
+
+    /** Found but not downloaded yet: the brand's star says so; a downloaded one has the «تحديث جاهز» chip. */
+    static boolean updateFoundNotReady(Context c) {
+        return readyFile(c) == null && updateAvailable(c);
     }
 
     static boolean isNewerVersion(String remote, String local) {
