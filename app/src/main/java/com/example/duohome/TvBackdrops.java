@@ -311,8 +311,42 @@ final class TvBackdrops {
                     0x24FFFFFF, 0x34FFFFFF, 0x1AFFFFFF,
                     0x48F5D07A, 0xE6F5D07A,
                     0x6E0B1328, 0x30FFFFFF, 0xFFFF5263
-            )
+            ),
+            // 4.8.1-car: the identity family, drawn in code and baked once (IdentityBackdrops). Appended: the
+            // themes above and the default choice are as they were.
+            identity("sara_identity", "هوية سارة", IdentityBackdrops.STYLE_SARA,
+                    new int[]{0xFF120F2B, 0xFF1E1540, 0xFF2C1848, 0xFF3A1A4F}, 0xFFFFB4A2, 0x140F2E),
+            identity("sara_deep_night", "ليل سارة العميق", IdentityBackdrops.STYLE_SARA_NIGHT,
+                    new int[]{0xFF07061A, 0xFF0D0B26, 0xFF150F33, 0xFF1C1238}, 0xFFF5D07A, 0x0A0818),
+            identity("sara_calm_day", "نهار سارة الهادئ", IdentityBackdrops.STYLE_SARA_DAY,
+                    new int[]{0xFF2B2456, 0xFF3B3068, 0xFF4E3B76, 0xFF5A4078}, 0xFFFFC9A8, 0x221A44),
+            identity("midnight_cobalt", "كوبالت منتصف الليل", IdentityBackdrops.STYLE_COBALT,
+                    new int[]{0xFF080C24, 0xFF0E1638, 0xFF15204F, 0xFF1A1F4A}, 0xFF9FB4FF, 0x0A1030),
+            identity("desert_dusk", "غسق الصحراء", IdentityBackdrops.STYLE_DUSK,
+                    new int[]{0xFF140C2A, 0xFF2A1238, 0xFF4A1E3E, 0xFF5E2A3C}, 0xFFFFB08A, 0x1A0D24),
+            identity("emerald_night", "ليل زمردي", IdentityBackdrops.STYLE_EMERALD,
+                    new int[]{0xFF04121A, 0xFF071E24, 0xFF0B2A2E, 0xFF0F2F33}, 0xFF8FE3C4, 0x061A1E),
+            identity("najdi_geometric", "نقوش نجدية", IdentityBackdrops.STYLE_NAJDI,
+                    new int[]{0xFF150F2C, 0xFF22163E, 0xFF2E1A48, 0xFF2A1440}, 0xFFFFC7A0, 0x140F2C),
+            identity("girih_stars", "نجوم هندسية", IdentityBackdrops.STYLE_GIRIH,
+                    new int[]{0xFF0C0A24, 0xFF161038, 0xFF1F1446, 0xFF181040}, 0xFFE9C9FF, 0x0E0A26)
     };
+
+    /** A dark identity theme: white type, glass tinted with the scene's own colour, the accent for highlights. */
+    private static Theme identity(String id, String arabicName, int style, int[] sky, int accent, int tintRgb) {
+        int tint = tintRgb & 0x00FFFFFF;
+        int acc = accent & 0x00FFFFFF;
+        return new Theme(
+                id, arabicName, null, style, false,
+                sky, 0x553D5AFE, 0x55FF7A6B, 0x33FF7A6B,
+                0xAA0B0A1E, 0xEE07061A,
+                0xFFF8F9FC, 0xDCE6E2F5, accent,
+                0x66000000 | tint, 0x82000000 | tint, 0x30FFFFFF, 0x57000000 | tint,
+                0x24FFFFFF, 0x34FFFFFF, 0x1AFFFFFF,
+                0x48000000 | acc, 0xE6000000 | acc,
+                0x6E000000 | tint, 0x30FFFFFF, 0xFFFF5263
+        );
+    }
 
     private static final Theme CUSTOM_THEME = saudiPhoto(CUSTOM_BG_ID, "خلفية مخصصة", null, 0xFFFFDC85);
     private static String cachedGlassKey;
@@ -349,6 +383,7 @@ final class TvBackdrops {
     }
 
     static Drawable createDrawable(final Theme t) {
+        if (IdentityBackdrops.handles(t.style)) return IdentityBackdrops.create(t);
         return new ScenicDrawable(t);
     }
 
@@ -377,6 +412,9 @@ final class TvBackdrops {
                 if (bmp != null) return new PhotoBackdropDrawable(bmp, thumbnail, false);
             }
             return createDrawable(context, THEMES[0], thumbnail);
+        }
+        if (IdentityBackdrops.handles(t.style)) {
+            return IdentityBackdrops.create(t);
         }
         if (context != null && t.assetPath != null) {
             Bitmap bmp = decodeAsset(context, t.assetPath, thumbnail ? 4 : 1);
