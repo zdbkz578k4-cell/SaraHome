@@ -588,4 +588,81 @@ final class CarUi {
         @Override public void setColorFilter(ColorFilter cf) { fill.setColorFilter(cf); }
         @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
+
+    // ================================================================ 4.8.1: touch targets larger than they look
+
+    /**
+     * Touch areas of at least a given size around small controls (prev / play / next, the card's tools), without
+     * making them look bigger. Installed as the host's TouchDelegate: a touch that falls on the host near a control
+     * (not on another child) goes to the nearest control whose enlarged area holds it, at the control's centre.
+     */
+    static final class HitTargets extends android.view.TouchDelegate {
+        private final View host;
+        private final java.util.List<View> views = new java.util.ArrayList<>();
+        private final java.util.List<int[]> mins = new java.util.ArrayList<>();
+        private View active;
+        private final Rect r = new Rect();
+
+        HitTargets(View host) {
+            super(new Rect(), host);
+            this.host = host;
+        }
+
+        /** minW / minH in pixels: the touch area grows to them when the view is smaller. */
+        void add(View v, int minW, int minH) {
+            views.add(v);
+            mins.add(new int[]{minW, minH});
+        }
+
+        void setMin(View v, int minW, int minH) {
+            int i = views.indexOf(v);
+            if (i >= 0) mins.set(i, new int[]{minW, minH});
+        }
+
+        private boolean bounds(View v, int[] min) {
+            if (!v.isShown() || !v.isEnabled()) return false;
+            int x = 0, y = 0;
+            View cur = v;
+            while (cur != null && cur != host) {
+                x += cur.getLeft() - cur.getScrollX();
+                y += cur.getTop() - cur.getScrollY();
+                android.view.ViewParent p = cur.getParent();
+                cur = p instanceof View ? (View) p : null;
+            }
+            if (cur != host) return false;
+            int w = Math.max(v.getWidth(), min[0]);
+            int h = Math.max(v.getHeight(), min[1]);
+            int cx = x + v.getWidth() / 2;
+            int cy = y + v.getHeight() / 2;
+            r.set(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2);
+            return true;
+        }
+
+        @Override
+        public boolean onTouchEvent(MotionEvent e) {
+            int action = e.getActionMasked();
+            float ex = e.getX(), ey = e.getY();
+            if (action == MotionEvent.ACTION_DOWN) {
+                active = null;
+                float best = Float.MAX_VALUE;
+                for (int i = 0; i < views.size(); i++) {
+                    View v = views.get(i);
+                    if (!bounds(v, mins.get(i)) || !r.contains((int) ex, (int) ey)) continue;
+                    float d = Math.abs(r.exactCenterX() - ex) + Math.abs(r.exactCenterY() - ey);
+                    if (d < best) {
+                        best = d;
+                        active = v;
+                    }
+                }
+            }
+            if (active == null) return false;
+            View target = active;
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) active = null;
+            MotionEvent copy = MotionEvent.obtain(e);
+            copy.setLocation(target.getWidth() / 2f, target.getHeight() / 2f);
+            boolean handled = target.dispatchTouchEvent(copy);
+            copy.recycle();
+            return handled;
+        }
+    }
 }

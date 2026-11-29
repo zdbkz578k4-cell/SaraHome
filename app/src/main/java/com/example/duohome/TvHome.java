@@ -97,7 +97,27 @@ final class TvHome {
     LinearLayout luxuryQuranCard;
     TextView luxuryQuranSub;
     TextView luxuryQuranPlayBtn;
-    TextView luxuryQuranSwitchBtn;
+    /** 4.8.1: the library button of the card's tools row (was the «القراء والإذاعات» pill). */
+    FrameLayout luxuryQuranSwitchBtn;
+    final List<TextView> luxuryModePills = new ArrayList<>();
+    LinearLayout luxuryBarRow;
+    TextView luxuryElapsed;
+    TextView luxuryRemain;
+    ImageView luxuryLibIcon;
+    ImageView luxurySleepIcon;
+    FrameLayout luxurySleepBtn;
+    TextView luxurySleepBadge;
+    CarUi.SaveRing luxurySaveRing;
+    FrameLayout luxurySaveBtn;
+    FrameLayout luxuryStarBtn;
+    final List<FrameLayout> luxuryQuranTools = new ArrayList<>();
+    private CarUi.HitTargets quranHits;
+    /** The sleep timer: playback stops at this time (0: off), or at the end of the surah playing when armed. */
+    private long sleepAt;
+    private boolean sleepEndOfSurah;
+    private int sleepSurah;
+    /** The surah being saved for the road from the card: "server|surah" → percent. */
+    private final java.util.Map<String, Integer> cardDownloads = new java.util.HashMap<>();
     final List<FrameLayout> luxuryQuranStepBtns = new ArrayList<>();
     final List<ImageView> luxuryQuranStepIcons = new ArrayList<>();
     final List<Integer> luxuryQuranStepGlyphs = new ArrayList<>();
@@ -124,6 +144,7 @@ final class TvHome {
     final RearScreen rear;
     private final Runnable barTick = new Runnable() {
         @Override public void run() {
+            checkSleepEndOfSurah();
             updateRecitationBar();
             if (drive.active()) drive.update();
             if (quran.state() == QuranTvPlayer.STATE_PLAYING && quran.mode() == QuranTvPlayer.MODE_SURAH) {
@@ -1837,6 +1858,7 @@ final class TvHome {
         }
         updateLuxuryInfoCard();
         if (drive.active()) drive.update();
+        applyQuranDriveCalm(quran.state() == QuranTvPlayer.STATE_PLAYING); // the disc stills once the car moves
         if (home.prefs.getBoolean("prayer_on", true)) {
             checkPrayerTimeAlert(now);
         }
@@ -2353,27 +2375,60 @@ final class TvHome {
         luxuryTopBtns.add(luxMenu);
 
         // ---- Column 1: Classic Rotating Rosette Disc Quran Card (Wallpaper-Adaptive) ----
+        // 4.8.1-car, top to bottom: the mode pills «سور | إذاعات | FM»; what plays now (name large, surah or «● مباشر»
+        // under it); prev / disc with play / next; the bar with elapsed and remaining time (surahs) or the live state;
+        // the tools: favourite, library, sleep timer, save for the road. The 4.7 disc, wave, colours and gold stay.
+        // Every row has a fixed height, so the card never changes shape when the state changes.
         luxuryQuranCard = new LinearLayout(home);
         luxuryQuranCard.setOrientation(LinearLayout.VERTICAL);
         luxuryQuranCard.setGravity(Gravity.CENTER_HORIZONTAL);
-        luxuryQuranCard.setPadding(px(14), px(12), px(14), px(12));
+        luxuryQuranCard.setPadding(px(14), px(10), px(14), px(8));
         luxuryQuranCard.setClipChildren(false);
+        quranHits = new CarUi.HitTargets(luxuryQuranCard);
+        luxuryQuranCard.setTouchDelegate(quranHits);
 
-        luxuryQuranTitle = text(L10n.t("القرآن الكريم"), 21f, theme.textPrimary, 700);
+        // 1. Mode pills
+        LinearLayout pills = new LinearLayout(home);
+        pills.setOrientation(LinearLayout.HORIZONTAL);
+        pills.setGravity(Gravity.CENTER);
+        luxuryModePills.clear();
+        final int[] pillModes = {QuranTvPlayer.MODE_SURAH, QuranTvPlayer.MODE_RADIO, QuranTvPlayer.MODE_FM};
+        final String[] pillWords = {L10n.t("سور"), L10n.t("إذاعات"), "FM"};
+        for (int i = 0; i < pillModes.length; i++) {
+            final int m = pillModes[i];
+            TextView pill = text(pillWords[i], 11.5f, theme.textPrimary, 700);
+            pill.setGravity(Gravity.CENTER);
+            pill.setSingleLine(true);
+            pill.setFocusable(true);
+            pill.setClickable(true);
+            pill.setContentDescription(pillWords[i]);
+            pill.setOnClickListener(v -> {
+                CarUi.squash(v);
+                if (quran.mode() != m) quran.setMode(m, false);
+                updateLuxuryQuranCard();
+            });
+            LinearLayout.LayoutParams pLp = new LinearLayout.LayoutParams(px(70), px(24));
+            pLp.setMargins(px(3), 0, px(3), 0);
+            pills.addView(pill, pLp);
+            luxuryModePills.add(pill);
+            quranHits.add(pill, dpReal(48), dpReal(40));
+        }
+        luxuryQuranCard.addView(pills, new LinearLayout.LayoutParams(-1, px(26)));
+
+        // 2. Now playing: the reciter or the station, large; the surah, or «● مباشر», under it.
+        luxuryQuranTitle = text(L10n.t("القرآن الكريم"), 18f, theme.textPrimary, 700);
         luxuryQuranTitle.setGravity(Gravity.CENTER);
-        FrameLayout quranHead = new FrameLayout(home);
-        quranHead.addView(luxuryQuranTitle, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
-        luxuryQuranStar = text("☆", 20f, theme.gold, 700);
-        luxuryQuranStar.setGravity(Gravity.CENTER);
-        luxuryQuranStar.setClickable(true);
-        luxuryQuranStar.setContentDescription(L10n.t("المفضلة"));
-        luxuryQuranStar.setOnClickListener(v -> {
-            boolean added = quran.toggleCurrentFavorite();
-            favouriteChanged();
-            L10n.toast(home, added ? L10n.t("تمت الإضافة إلى المفضلة ★") : L10n.t("تمت الإزالة من المفضلة"), Toast.LENGTH_SHORT).show();
-        });
-        quranHead.addView(luxuryQuranStar, new FrameLayout.LayoutParams(px(32), px(30), Gravity.END | Gravity.CENTER_VERTICAL));
-        // The station's own logo, on the other side of the title, while a radio plays.
+        luxuryQuranTitle.setSingleLine(true);
+        luxuryQuranTitle.setEllipsize(TextUtils.TruncateAt.END);
+        luxuryQuranTitle.setPadding(0, px(4), 0, 0);
+        luxuryQuranCard.addView(luxuryQuranTitle, new LinearLayout.LayoutParams(-1, px(30)));
+        luxuryQuranSub = text(L10n.t("إذاعة القرآن الكريم"), 12.5f, theme.textSecondary, 700);
+        luxuryQuranSub.setGravity(Gravity.CENTER);
+        luxuryQuranSub.setSingleLine(true);
+        luxuryQuranSub.setEllipsize(TextUtils.TruncateAt.END);
+        luxuryQuranCard.addView(luxuryQuranSub, new LinearLayout.LayoutParams(-1, px(20)));
+
+        // The station's own logo: on the disc while a radio plays (no longer in the title's corner).
         luxuryStationLogo = new ImageView(home);
         luxuryStationLogo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         luxuryStationLogo.setPadding(px(3), px(3), px(3), px(3));
@@ -2386,40 +2441,22 @@ final class TvHome {
         luxuryStationLogo.setAlpha(0f);
         luxuryStationLogo.setContentDescription(L10n.t("الإذاعات"));
         luxuryStationLogo.setOnClickListener(v -> RadioPage.open(this));
-        quranHead.addView(luxuryStationLogo, new FrameLayout.LayoutParams(px(36), px(36), Gravity.START | Gravity.CENTER_VERTICAL));
+        // The radio door of 4.7 is replaced by the «FM» pill; kept off the screen for the morph code.
         luxuryRadioDoor = new ImageView(home);
-        luxuryRadioDoor.setScaleType(ImageView.ScaleType.CENTER);
-        luxuryRadioDoor.setImageDrawable(new Glyphs(Glyphs.HOTSPOT, theme.gold, px(22)));
-        luxuryRadioDoor.setContentDescription(L10n.t("الإذاعات"));
-        luxuryRadioDoor.setClickable(true);
-        luxuryRadioDoor.setFocusable(true);
-        luxuryRadioDoor.setOnClickListener(v -> {
-            CarUi.pulse(v);
-            RadioPage.open(this);
-        });
-        quranHead.addView(luxuryRadioDoor, new FrameLayout.LayoutParams(px(34), px(34), Gravity.START | Gravity.CENTER_VERTICAL));
-        // The head keeps one height, logo or not, so nothing under it moves when the card changes.
-        quranHead.setMinimumHeight(px(34));
-        luxuryQuranCard.addView(quranHead, new LinearLayout.LayoutParams(-1, -2));
 
-        luxuryQuranSub = text(L10n.t("إذاعة القرآن الكريم"), 14f, theme.textSecondary, 700);
-        luxuryQuranSub.setGravity(Gravity.CENTER);
-        luxuryQuranSub.setSingleLine(true);
-        luxuryQuranSub.setEllipsize(TextUtils.TruncateAt.END);
-        luxuryQuranSub.setPadding(0, px(2), 0, px(6));
-        luxuryQuranCard.addView(luxuryQuranSub, new LinearLayout.LayoutParams(-1, -2));
-
-        // Centerpiece: Prev + Rotating 12-Point Golden Geometric Rosette Disc (with Play) + Next for safe 1-tap driving control
+        // 3. Prev / disc with play / next. In Arabic «التالي» is on the left and «السابق» on the right (the row is
+        // right to left), and each arrow points the way it goes.
         LinearLayout discRow = new LinearLayout(home);
         discRow.setOrientation(LinearLayout.HORIZONTAL);
         discRow.setGravity(Gravity.CENTER);
         discRow.setClipChildren(false);
-
-        View qPrevBtn = makeQuranStepBtn(Glyphs.PREV, L10n.t("الإذاعة السابقة"), v -> {
+        boolean rtlRow = L10n.rtl();
+        View qPrevBtn = makeQuranStepBtn(rtlRow ? Glyphs.NEXT : Glyphs.PREV, L10n.t("السابق"), v -> {
             stepQuran(false);
             updateLuxuryQuranCard();
         });
-        discRow.addView(qPrevBtn, new LinearLayout.LayoutParams(px(40), px(40)));
+        discRow.addView(qPrevBtn, new LinearLayout.LayoutParams(px(44), px(44)));
+        quranHits.add(qPrevBtn, dpReal(64), dpReal(64));
 
         FrameLayout discStage = new FrameLayout(home);
         discStage.setClipChildren(false);
@@ -2434,7 +2471,7 @@ final class TvHome {
             }
             quranCardMorph(m);
         };
-        discStage.addView(luxuryRosette, new FrameLayout.LayoutParams(px(114), px(114), Gravity.CENTER));
+        discStage.addView(luxuryRosette, new FrameLayout.LayoutParams(px(108), px(108), Gravity.CENTER));
 
         luxuryQuranPlayBtn = text("▶", 18f, 0xFFFFFBF2, 700);
         luxuryQuranPlayBtn.setId(View.generateViewId());
@@ -2452,33 +2489,47 @@ final class TvHome {
         });
         focusGrow(luxuryQuranPlayBtn, 1.12f, px(25), false);
         discStage.addView(luxuryQuranPlayBtn, new FrameLayout.LayoutParams(px(50), px(50), Gravity.CENTER));
-        LinearLayout.LayoutParams dsLp = new LinearLayout.LayoutParams(px(122), px(120));
-        dsLp.setMargins(px(8), 0, px(8), 0);
+        discStage.addView(luxuryStationLogo, new FrameLayout.LayoutParams(px(30), px(30), Gravity.TOP | Gravity.END));
+        quranHits.add(luxuryQuranPlayBtn, dpReal(64), dpReal(64));
+        LinearLayout.LayoutParams dsLp = new LinearLayout.LayoutParams(px(116), px(112));
+        dsLp.setMargins(px(10), 0, px(10), 0);
         discRow.addView(discStage, dsLp);
 
-        View qNextBtn = makeQuranStepBtn(Glyphs.NEXT, L10n.t("الإذاعة التالية"), v -> {
+        View qNextBtn = makeQuranStepBtn(rtlRow ? Glyphs.PREV : Glyphs.NEXT, L10n.t("التالي"), v -> {
             stepQuran(true);
             updateLuxuryQuranCard();
         });
-        discRow.addView(qNextBtn, new LinearLayout.LayoutParams(px(40), px(40)));
+        discRow.addView(qNextBtn, new LinearLayout.LayoutParams(px(44), px(44)));
+        quranHits.add(qNextBtn, dpReal(64), dpReal(64));
 
-        luxuryQuranCard.addView(discRow, new LinearLayout.LayoutParams(-1, px(118)));
+        luxuryQuranCard.addView(discRow, new LinearLayout.LayoutParams(-1, px(112)));
 
-        // The sound wave: breathes while the Quran or a radio plays.
+        // The sound wave: breathes while the Quran or a radio plays (still while driving).
         luxuryWave = new TvBackdrops.WaveView(home);
-        LinearLayout.LayoutParams waveLp = new LinearLayout.LayoutParams(px(176), px(22));
-        waveLp.topMargin = 0;
+        LinearLayout.LayoutParams waveLp = new LinearLayout.LayoutParams(px(176), px(18));
         waveLp.gravity = Gravity.CENTER_HORIZONTAL;
         luxuryQuranCard.addView(luxuryWave, waveLp);
 
-        // Under the disc: the recitation bar while a surah plays or is held, else the road wird's suggestion.
+        // 4. The bar with elapsed | bar | remaining for a surah; the live state or the road wird's chip otherwise.
         FrameLayout barSlot = new FrameLayout(home);
+        luxuryBarRow = new LinearLayout(home);
+        luxuryBarRow.setOrientation(LinearLayout.HORIZONTAL);
+        luxuryBarRow.setGravity(Gravity.CENTER_VERTICAL);
+        luxuryElapsed = text("", 10.5f, theme.textSecondary, 600);
+        luxuryElapsed.setGravity(Gravity.CENTER);
+        luxuryElapsed.setSingleLine(true);
+        luxuryBarRow.addView(luxuryElapsed, new LinearLayout.LayoutParams(px(46), -2));
         luxuryQuranBar = new CarUi.RecitationBar(home);
         luxuryQuranBar.setOnSeek(fraction -> {
             int d = quran.durationMs();
             if (d > 0) quran.seekTo(Math.round(d * fraction));
         });
-        barSlot.addView(luxuryQuranBar, new FrameLayout.LayoutParams(-1, px(22), Gravity.CENTER));
+        luxuryBarRow.addView(luxuryQuranBar, new LinearLayout.LayoutParams(0, px(22), 1f));
+        luxuryRemain = text("", 10.5f, theme.textSecondary, 600);
+        luxuryRemain.setGravity(Gravity.CENTER);
+        luxuryRemain.setSingleLine(true);
+        luxuryBarRow.addView(luxuryRemain, new LinearLayout.LayoutParams(px(46), -2));
+        barSlot.addView(luxuryBarRow, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
         luxuryWirdChip = text("", 13f, theme.textPrimary, 700);
         luxuryWirdChip.setGravity(Gravity.CENTER);
         luxuryWirdChip.setSingleLine(true);
@@ -2486,30 +2537,66 @@ final class TvHome {
         luxuryWirdChip.setPadding(px(12), px(3), px(12), px(3));
         luxuryWirdChip.setFocusable(true);
         luxuryWirdChip.setClickable(true);
-        // One width for the chip and the button whatever they say, so the card keeps its shape when it changes.
+        // One width for the chip whatever it says, so the card keeps its shape when it changes.
         barSlot.addView(luxuryWirdChip, new FrameLayout.LayoutParams(px(212), -2, Gravity.CENTER));
         LinearLayout.LayoutParams wLp = new LinearLayout.LayoutParams(-1, px(30));
         wLp.topMargin = px(1);
-        wLp.bottomMargin = px(4);
+        wLp.bottomMargin = px(2);
         luxuryQuranCard.addView(barSlot, wLp);
 
-        // Clean Reciters & Surahs switcher pill
-        luxuryQuranSwitchBtn = text(L10n.t("القراء والإذاعات"), 13.5f, theme.textPrimary, 700);
-        luxuryQuranSwitchBtn.setId(View.generateViewId());
-        luxuryQuranSwitchBtn.setGravity(Gravity.CENTER);
-        luxuryQuranSwitchBtn.setFocusable(true);
-        luxuryQuranSwitchBtn.setClickable(true);
-        luxuryQuranSwitchBtn.setPadding(px(18), px(6), px(18), px(6));
-        luxuryQuranSwitchBtn.setOnClickListener(v -> {
+        // 5. The tools: favourite, library, sleep timer, save for the road.
+        LinearLayout tools = new LinearLayout(home);
+        tools.setOrientation(LinearLayout.HORIZONTAL);
+        tools.setGravity(Gravity.CENTER);
+        tools.setClipChildren(false);
+
+        luxuryQuranStar = text("☆", 19f, theme.gold, 700);
+        luxuryQuranStar.setGravity(Gravity.CENTER);
+        luxuryQuranStar.setContentDescription(L10n.t("المفضلة"));
+        luxuryStarBtn = quranTool(luxuryQuranStar, v -> {
+            boolean added = quran.toggleCurrentFavorite();
+            favouriteChanged();
+            L10n.toast(home, added ? L10n.t("تمت الإضافة إلى المفضلة ★") : L10n.t("تمت الإزالة من المفضلة"), Toast.LENGTH_SHORT).show();
+        });
+        tools.addView(luxuryStarBtn, toolLp());
+
+        luxuryLibIcon = new ImageView(home);
+        luxuryLibIcon.setImageDrawable(new Glyphs(Glyphs.APPS, theme.gold, px(18)));
+        luxuryQuranSwitchBtn = quranTool(luxuryLibIcon, v -> {
+            if (drive.locked()) {
+                // ٦ Long lists wait for the car to stop.
+                L10n.toast(home, L10n.t("القوائم متاحة عند توقف السيارة"), Toast.LENGTH_SHORT).show();
+                return;
+            }
             if (quran.mode() == QuranTvPlayer.MODE_FM) {
                 RadioPage.open(this);
             } else {
                 library.open(quran.mode() == QuranTvPlayer.MODE_RADIO ? QuranLibrary.TAB_RADIOS : QuranLibrary.TAB_RECITERS);
             }
         });
-        focusGrow(luxuryQuranSwitchBtn, 1.07f, px(999), false);
-        luxuryQuranCard.addView(luxuryQuranSwitchBtn, new LinearLayout.LayoutParams(px(168), px(38)));
-        quranCardMorph(cardFmTexts ? 1f : 0f); // the logo or the door, as the card opens
+        luxuryQuranSwitchBtn.setId(View.generateViewId());
+        luxuryQuranSwitchBtn.setContentDescription(L10n.t("القراء والإذاعات"));
+        tools.addView(luxuryQuranSwitchBtn, toolLp());
+
+        luxurySleepIcon = new ImageView(home);
+        luxurySleepIcon.setImageDrawable(new Glyphs(Glyphs.TIMER, theme.gold, px(18)));
+        luxurySleepBtn = quranTool(luxurySleepIcon, v -> openSleepTimer());
+        luxurySleepBtn.setContentDescription(L10n.t("مؤقت الإيقاف"));
+        luxurySleepBadge = text("", 9f, 0xFF141008, 700);
+        luxurySleepBadge.setGravity(Gravity.CENTER);
+        luxurySleepBadge.setSingleLine(true);
+        luxurySleepBadge.setPadding(px(4), 0, px(4), 0);
+        luxurySleepBadge.setVisibility(View.GONE);
+        luxurySleepBtn.addView(luxurySleepBadge, new FrameLayout.LayoutParams(-2, px(15), Gravity.TOP | Gravity.END));
+        tools.addView(luxurySleepBtn, toolLp());
+
+        luxurySaveRing = new CarUi.SaveRing(home);
+        luxurySaveBtn = quranTool(luxurySaveRing, v -> saveCurrentSurah());
+        luxurySaveBtn.setContentDescription(L10n.t("حفظ السورة للطريق"));
+        tools.addView(luxurySaveBtn, toolLp());
+
+        luxuryQuranCard.addView(tools, new LinearLayout.LayoutParams(-1, px(44)));
+        quranCardMorph(cardFmTexts ? 1f : 0f); // the logo, as the card opens
 
         // ---- Column 2: Center Matches Header + Scroll Container ----
         luxuryCenterCol = new LinearLayout(home);
@@ -2695,8 +2782,7 @@ final class TvHome {
         if (luxuryPrayerTitle != null) luxuryPrayerTitle.setTextColor(theme.textPrimary);
         if (luxuryVDiv != null) luxuryVDiv.setBackgroundColor(theme.light ? 0x24000000 : 0x2EFFFFFF);
         luxuryQuranSub.setTextColor(theme.textSecondary);
-        luxuryQuranSwitchBtn.setTextColor(theme.textPrimary);
-        luxuryQuranSwitchBtn.setBackground(glassBox(theme.light ? 0x249A6A1E : 0x29FFFFFF, theme.activePrayerBorder, px(999)));
+        styleQuranTools(theme.gold, theme.light ? 0x249A6A1E : 0x29FFFFFF, theme.activePrayerBorder, theme.textPrimary);
         for (int i = 0; i < luxuryQuranStepBtns.size() && i < luxuryQuranStepIcons.size() && i < luxuryQuranStepGlyphs.size(); i++) {
             luxuryQuranStepBtns.get(i).setBackground(glassBox(theme.light ? 0x249A6A1E : 0x29FFFFFF, theme.activePrayerBorder, px(20)));
             luxuryQuranStepIcons.get(i).setImageDrawable(new Glyphs(luxuryQuranStepGlyphs.get(i), theme.gold, px(18)));
@@ -2763,8 +2849,7 @@ final class TvHome {
         // The hero: white words over the bronze, frosted controls.
         luxuryQuranTitle.setTextColor(onHero);
         luxuryQuranSub.setTextColor(onHeroSoft);
-        luxuryQuranSwitchBtn.setTextColor(onHero);
-        luxuryQuranSwitchBtn.setBackground(glassBox(heroGlass, heroRim, px(999)));
+        styleQuranTools(onHero, heroGlass, heroRim, onHero);
         for (int i = 0; i < luxuryQuranStepBtns.size() && i < luxuryQuranStepIcons.size() && i < luxuryQuranStepGlyphs.size(); i++) {
             luxuryQuranStepBtns.get(i).setBackground(glassBox(heroGlass, heroRim, px(20)));
             luxuryQuranStepIcons.get(i).setImageDrawable(new Glyphs(luxuryQuranStepGlyphs.get(i), onHero, px(18)));
@@ -2807,7 +2892,6 @@ final class TvHome {
         luxuryQuranSub.setAlpha(a);
         int heroInk = ed() ? 0xFFFFFFFF : theme.textPrimary;
         luxuryWirdChip.setTextColor(withAlpha(heroInk, a));
-        luxuryQuranSwitchBtn.setTextColor(withAlpha(heroInk, a));
         float l = Math.max(0f, (m - 0.5f) * 2f);
         luxuryStationLogo.setAlpha(l);
         luxuryStationLogo.setClickable(l > 0.5f);
@@ -2867,9 +2951,9 @@ final class TvHome {
         }
         luxuryQuranPlayBtn.setTextColor(playInk);
         luxuryQuranPlayBtn.setBackground(glassBox(playBg, playRim, px(25)));
-        if (luxuryRosette != null) luxuryRosette.setSpinning(playing);
-        if (luxuryWave != null) luxuryWave.setPlaying(playing);
+        applyQuranDriveCalm(playing);
         if (luxuryQuranStar != null) luxuryQuranStar.setText(quran.isCurrentFavorite() ? "★" : "☆");
+        checkSleepEndOfSurah();
         updateRecitationBar();
         if (drive.active()) drive.update();
         if (radioPage != null) radioPage.refresh();
@@ -2880,14 +2964,21 @@ final class TvHome {
         }
     }
 
-    /** The card's words for what it shows now: the Quran's, or the station's with its logo. */
+    /**
+     * The card's words for what plays now (4.8.1): the reciter or the station large, the surah under it, or
+     * «● مباشر» with a red dot for a radio; the station's logo on the disc for an Arab station.
+     */
     private void applyQuranCardWords() {
         if (luxuryQuranCard == null) return;
-        if (cardFmTexts && quran.mode() == QuranTvPlayer.MODE_FM) {
+        int mode = quran.mode();
+        String title;
+        String sub;
+        boolean live;
+        if (mode == QuranTvPlayer.MODE_FM) {
             RadioStations.Station st = quran.fmStation();
-            luxuryQuranTitle.setText(st.name);
-            luxuryQuranSub.setText(st.note + " · " + quran.fmPlace());
-            luxuryQuranSwitchBtn.setText(L10n.t("الإذاعات"));
+            title = st.name;
+            sub = st.note;
+            live = true;
             int logo = RadioStations.logo(home, st.id);
             if (logo != 0) {
                 luxuryStationLogo.setImageResource(logo);
@@ -2897,14 +2988,29 @@ final class TvHome {
                 int[] c = RadioStations.COLORS[st.tab];
                 luxuryStationLogo.setBackground(logoCircle(c[0]));
             }
-        } else if (!cardFmTexts) {
-            luxuryQuranTitle.setText(L10n.t("القرآن الكريم"));
-            String title = quran.mode() == QuranTvPlayer.MODE_FM ? "" : quran.currentTitle();
-            String sub = quran.mode() == QuranTvPlayer.MODE_FM ? "" : quran.currentSubtitle();
-            luxuryQuranSub.setText((title == null ? "" : title) + (sub != null && !sub.isEmpty() ? " · " + sub : ""));
-            luxuryQuranSwitchBtn.setText(L10n.t("القراء والإذاعات"));
+        } else if (mode == QuranTvPlayer.MODE_RADIO) {
+            title = quran.currentTitle();
+            sub = "";
+            live = true;
+        } else {
+            title = quran.currentReciter().name;
+            sub = L10n.t("سورة ") + QuranTvPlayer.surah(quran.surahNumber() - 1);
+            live = false;
+        }
+        luxuryQuranTitle.setText(title == null ? "" : title);
+        if (live) {
+            String word = L10n.t("● مباشر");
+            String line = sub == null || sub.isEmpty() ? word : word + " · " + L10n.t(sub);
+            android.text.SpannableString sp = new android.text.SpannableString(line);
+            sp.setSpan(new android.text.style.ForegroundColorSpan(0xFFFF4D5E), 0, 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            luxuryQuranSub.setText(sp);
+        } else {
+            luxuryQuranSub.setText(sub);
         }
         if (luxuryQuranStar != null) luxuryQuranStar.setText(quran.isCurrentFavorite() ? "★" : "☆");
+        stylePills();
+        updateSaveState();
+        updateSleepBadge();
         updateRecitationBar();
     }
 
@@ -2921,16 +3027,18 @@ final class TvHome {
         if (luxuryQuranBar == null) return;
         if (newsPausedQuran && newsVoice != null && newsVoice.speaking()) {
             // The news is read aloud: the recitation waits and carries on from its place after it.
-            luxuryQuranBar.setVisibility(View.GONE);
+            luxuryBarRow.setVisibility(View.GONE);
             luxuryWirdChip.setVisibility(View.VISIBLE);
             luxuryWirdChip.setText(quran.mode() == QuranTvPlayer.MODE_FM ? L10n.t("❚❚  تعود الإذاعة بعد النشرة") : L10n.t("❚❚  تُستأنف التلاوة بعد النشرة"));
             luxuryWirdChip.setOnClickListener(v -> newsVoice.stop());
             return;
         }
-        if (quran.mode() == QuranTvPlayer.MODE_FM) {
+        boolean radioLive = quran.mode() == QuranTvPlayer.MODE_RADIO && (quran.isPlayingOrBuffering()
+                || quran.state() == QuranTvPlayer.STATE_ERROR);
+        if (quran.mode() == QuranTvPlayer.MODE_FM || radioLive) {
             // A station: no progress to show, only whether it is on the air.
             int st = quran.state();
-            luxuryQuranBar.setVisibility(View.GONE);
+            luxuryBarRow.setVisibility(View.GONE);
             luxuryWirdChip.setVisibility(View.VISIBLE);
             luxuryWirdChip.setText(st == QuranTvPlayer.STATE_PLAYING ? L10n.t("●  بث مباشر")
                     : st == QuranTvPlayer.STATE_BUFFERING ? L10n.t("…  يتصل بالإذاعة")
@@ -2945,13 +3053,17 @@ final class TvHome {
         boolean active = quran.isPlayingOrBuffering() || quran.isPaused();
         if (active) {
             luxuryWirdChip.setVisibility(View.GONE);
-            luxuryQuranBar.setVisibility(View.VISIBLE);
+            luxuryBarRow.setVisibility(View.VISIBLE);
             luxuryQuranBar.shapeFor(surah ? quran.surahNumber() : 0);
             int d = quran.durationMs();
-            luxuryQuranBar.setProgress(surah && d > 0 ? quran.positionMs() / (float) d : (surah ? 0f : -1f));
+            int pos = quran.positionMs();
+            luxuryQuranBar.setProgress(surah && d > 0 ? pos / (float) d : (surah ? 0f : -1f));
+            // Elapsed at the reading start, remaining at its end (Arabic-Indic digits in Arabic, Western in English).
+            luxuryElapsed.setText(surah && d > 0 ? home.localDigits(clock(pos)) : "");
+            luxuryRemain.setText(surah && d > 0 ? "−" + home.localDigits(clock(Math.max(0, d - pos))) : "");
             return;
         }
-        luxuryQuranBar.setVisibility(View.GONE);
+        luxuryBarRow.setVisibility(View.GONE);
         luxuryWirdChip.setVisibility(View.VISIBLE);
         int[] stop = quran.lastStop();
         if (stop != null) {
@@ -3034,6 +3146,216 @@ final class TvHome {
             int rawGlyph = luxuryTopGlyphIds.get(i);
             luxuryTopIcons.get(i).setImageDrawable(new Glyphs(resolvedLuxuryGlyph(rawGlyph), luxuryTopIconColor(rawGlyph, focused), M.px(22)));
         }
+    }
+
+    // ---------------------------------------------------------------- 4.8.1: the Quran card's tools
+
+    /** Real dp (not the card's scale): for touch targets. */
+    private int dpReal(float dp) {
+        return Math.round(dp * home.getResources().getDisplayMetrics().density);
+    }
+
+    private LinearLayout.LayoutParams toolLp() {
+        return new LinearLayout.LayoutParams(0, -1, 1f);
+    }
+
+    /** A tool of the card: a quarter of the row to touch, a small glass circle to see. */
+    private FrameLayout quranTool(View content, final View.OnClickListener click) {
+        FrameLayout b = new FrameLayout(home);
+        b.setFocusable(true);
+        b.setClickable(true);
+        b.setClipChildren(false);
+        b.setOnClickListener(v -> {
+            CarUi.squash(v);
+            click.onClick(v);
+        });
+        FrameLayout face = new FrameLayout(home);
+        face.setBackground(glassBox(theme.light ? 0x249A6A1E : 0x29FFFFFF, theme.activePrayerBorder, px(999)));
+        boolean textual = content instanceof TextView;
+        face.addView(content, textual ? new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER)
+                : new FrameLayout.LayoutParams(px(22), px(22), Gravity.CENTER));
+        b.addView(face, new FrameLayout.LayoutParams(px(38), px(38), Gravity.CENTER));
+        luxuryQuranTools.add(face);
+        quranHits.add(b, dpReal(48), dpReal(48));
+        focusGrow(b, 1.08f, px(999), false);
+        return b;
+    }
+
+    private void styleQuranTools(int ink, int glass, int rim, int text) {
+        for (FrameLayout face : luxuryQuranTools) face.setBackground(glassBox(glass, rim, px(999)));
+        if (luxuryLibIcon != null) luxuryLibIcon.setImageDrawable(new Glyphs(Glyphs.APPS, ink, px(18)));
+        if (luxurySleepIcon != null) luxurySleepIcon.setImageDrawable(new Glyphs(Glyphs.TIMER, ink, px(18)));
+        if (luxuryElapsed != null) luxuryElapsed.setTextColor(withAlpha(text, 0.8f));
+        if (luxuryRemain != null) luxuryRemain.setTextColor(withAlpha(text, 0.8f));
+        if (luxurySleepBadge != null) luxurySleepBadge.setBackground(glassBox(ed() ? 0xFFF6E7C8 : theme.gold, Color.TRANSPARENT, px(999)));
+        stylePills();
+    }
+
+    /** The active mode's pill is filled with gold; the others are glass. */
+    private void stylePills() {
+        int mode = quran.mode();
+        int[] modes = {QuranTvPlayer.MODE_SURAH, QuranTvPlayer.MODE_RADIO, QuranTvPlayer.MODE_FM};
+        int gold = ed() ? 0xFFF6E7C8 : theme.gold;
+        int ink = ed() ? 0xFFFFFFFF : theme.textPrimary;
+        int glass = ed() ? 0x2EFFFFFF : (theme.light ? 0x249A6A1E : 0x29FFFFFF);
+        int rim = ed() ? 0x59FFFFFF : theme.activePrayerBorder;
+        for (int i = 0; i < luxuryModePills.size() && i < modes.length; i++) {
+            TextView p = luxuryModePills.get(i);
+            boolean on = modes[i] == mode;
+            p.setBackground(on ? glassBox(gold, Color.TRANSPARENT, px(999)) : glassBox(glass, rim, px(999)));
+            p.setTextColor(on ? 0xFF141008 : ink);
+        }
+    }
+
+    /** ٦ While driving: the disc stands still and the wave stays calm; the targets grow to 64 dp. */
+    private void applyQuranDriveCalm(boolean playing) {
+        boolean driving = SaraMotion.driving();
+        boolean motion = !driving && SaraMotion.level() != SaraMotion.OFF;
+        if (luxuryRosette != null) luxuryRosette.setSpinning(playing && motion);
+        if (luxuryWave != null) luxuryWave.setPlaying(playing && motion);
+        if (quranHits != null) {
+            int h = dpReal(driving ? 64 : 48);
+            for (View tool : new View[]{luxuryStarBtn, luxuryQuranSwitchBtn, luxurySleepBtn, luxurySaveBtn}) {
+                if (tool != null) quranHits.setMin(tool, dpReal(64), h);
+            }
+        }
+    }
+
+    // ---- the sleep timer
+
+    private final Runnable sleepTick = new Runnable() {
+        @Override public void run() {
+            if (sleepAt > 0 && System.currentTimeMillis() >= sleepAt) {
+                sleepFire();
+                return;
+            }
+            updateSleepBadge();
+            if (sleepAt > 0) {
+                long left = sleepAt - System.currentTimeMillis();
+                handler.postDelayed(this, Math.max(1000L, Math.min(30000L, left)));
+            }
+        }
+    };
+
+    private void openSleepTimer() {
+        boolean on = sleepAt > 0 || sleepEndOfSurah;
+        boolean surah = quran.mode() == QuranTvPlayer.MODE_SURAH;
+        final java.util.List<String> items = new ArrayList<>();
+        final java.util.List<Integer> choices = new ArrayList<>(); // minutes; -1 end of surah; 0 cancel
+        for (int m : new int[]{15, 30, 60}) {
+            items.add(m == 60 ? L10n.t("بعد ساعة") : L10n.t("بعد ") + home.localDigits(m) + L10n.t(" دقيقة"));
+            choices.add(m);
+        }
+        if (surah) {
+            items.add(L10n.t("عند نهاية السورة"));
+            choices.add(-1);
+        }
+        if (on) {
+            items.add(L10n.t("إلغاء المؤقت"));
+            choices.add(0);
+        }
+        showTvListDialog(L10n.t("مؤقت الإيقاف: يتوقف التشغيل"), items.toArray(new String[0]), -1,
+                home.getString(R.string.cancel), null, which -> {
+                    int c = choices.get(which);
+                    handler.removeCallbacks(sleepTick);
+                    sleepAt = 0;
+                    sleepEndOfSurah = false;
+                    if (c > 0) {
+                        sleepAt = System.currentTimeMillis() + c * 60000L;
+                        handler.postDelayed(sleepTick, 30000L);
+                        L10n.toast(home, L10n.t("يتوقف التشغيل ") + items.get(which), Toast.LENGTH_SHORT).show();
+                    } else if (c < 0) {
+                        sleepEndOfSurah = true;
+                        sleepSurah = quran.surahNumber();
+                        L10n.toast(home, L10n.t("يتوقف التشغيل عند نهاية السورة"), Toast.LENGTH_SHORT).show();
+                    } else {
+                        L10n.toast(home, L10n.t("أُلغي مؤقت الإيقاف"), Toast.LENGTH_SHORT).show();
+                    }
+                    updateSleepBadge();
+                });
+    }
+
+    private void sleepFire() {
+        handler.removeCallbacks(sleepTick);
+        sleepAt = 0;
+        sleepEndOfSurah = false;
+        quran.stop();
+        updateSleepBadge();
+        updateLuxuryQuranCard();
+        L10n.toast(home, L10n.t("أوقف المؤقت التشغيل"), Toast.LENGTH_SHORT).show();
+    }
+
+    /** The end-of-surah timer: the surah ended (another began, the mode changed) or the playback stopped. */
+    private void checkSleepEndOfSurah() {
+        if (!sleepEndOfSurah) return;
+        if (quran.mode() != QuranTvPlayer.MODE_SURAH || quran.surahNumber() != sleepSurah) {
+            sleepFire();
+            return;
+        }
+        int d = quran.durationMs();
+        if (d > 0 && quran.state() == QuranTvPlayer.STATE_PLAYING && quran.positionMs() >= d - 700) sleepFire();
+    }
+
+    private void updateSleepBadge() {
+        if (luxurySleepBadge == null) return;
+        if (sleepAt > 0) {
+            long mins = Math.max(1L, (sleepAt - System.currentTimeMillis() + 59999L) / 60000L);
+            luxurySleepBadge.setText(home.localDigits(String.valueOf(mins)));
+            luxurySleepBadge.setVisibility(View.VISIBLE);
+        } else if (sleepEndOfSurah) {
+            luxurySleepBadge.setText(L10n.t("نهاية"));
+            luxurySleepBadge.setVisibility(View.VISIBLE);
+        } else {
+            luxurySleepBadge.setVisibility(View.GONE);
+        }
+    }
+
+    // ---- save the surah for the road
+
+    private String saveKey() {
+        return quran.currentReciter().server + "|" + quran.surahNumber();
+    }
+
+    private void updateSaveState() {
+        if (luxurySaveBtn == null) return;
+        boolean surah = quran.mode() == QuranTvPlayer.MODE_SURAH;
+        luxurySaveBtn.setEnabled(surah);
+        luxurySaveBtn.setAlpha(surah ? 1f : 0.35f);
+        if (!surah) {
+            luxurySaveRing.setState(-2);
+            return;
+        }
+        Integer running = cardDownloads.get(saveKey());
+        luxurySaveRing.setState(running != null ? running
+                : SurahDownloads.saved(home, quran.currentReciter().server, quran.surahNumber()) ? 100 : -2);
+    }
+
+    private void saveCurrentSurah() {
+        if (quran.mode() != QuranTvPlayer.MODE_SURAH) {
+            L10n.toast(home, L10n.t("الحفظ للطريق للسور فقط"), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final String server = quran.currentReciter().server;
+        final int surah = quran.surahNumber();
+        final String k = server + "|" + surah;
+        if (cardDownloads.containsKey(k)) return;
+        if (SurahDownloads.saved(home, server, surah)) {
+            L10n.toast(home, L10n.t("محفوظة للطريق · ") + L10n.t("سورة ") + QuranTvPlayer.surah(surah - 1), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        cardDownloads.put(k, 0);
+        updateSaveState();
+        home.background(() -> SurahDownloads.download(home, server, surah, percent -> home.runOnUiThread(() -> {
+            if (percent < 0 || percent >= 100) {
+                cardDownloads.remove(k);
+            } else {
+                cardDownloads.put(k, percent);
+            }
+            if (k.equals(saveKey()) && luxurySaveRing != null) luxurySaveRing.setState(percent);
+            if (percent < 0) {
+                L10n.toast(home, L10n.t("تعذّر حفظ سورة ") + QuranTvPlayer.surah(surah - 1), Toast.LENGTH_SHORT).show();
+            }
+        })));
     }
 
     private View makeQuranStepBtn(int glyph, String desc, View.OnClickListener click) {
