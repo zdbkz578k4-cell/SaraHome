@@ -244,7 +244,7 @@ final class NewsFeed {
             try {
                 List<Item> items = fetch(src.id, src.url, KEEP);
                 if (items.isEmpty()) {
-                    ed.putString(errKey(src.id), "الموجز فارغ أو بصيغة لا تُقرأ").putLong("news_errt_" + src.id, now);
+                    ed.putString(errKey(src.id), L10n.t("الموجز فارغ أو بصيغة لا تُقرأ")).putLong("news_errt_" + src.id, now);
                     continue;
                 }
                 store(ed, src.id, items);
@@ -260,12 +260,12 @@ final class NewsFeed {
 
     static String reason(Exception e) {
         String m = String.valueOf(e.getMessage());
-        if (m.startsWith("HTTP 403") || m.startsWith("HTTP 401")) return "رفض الموقع الطلب";
-        if (m.startsWith("HTTP 404")) return "عنوان الموجز لم يعد موجودًا";
-        if (m.startsWith("HTTP ")) return "ردّ الموقع بخطأ (" + m.substring(5) + ")";
-        if (e instanceof java.net.UnknownHostException) return "لا شبكة";
-        if (e instanceof java.net.SocketTimeoutException) return "لم يردّ الموقع في الوقت";
-        return "الموجز معطوب";
+        if (m.startsWith("HTTP 403") || m.startsWith("HTTP 401")) return L10n.t("رفض الموقع الطلب");
+        if (m.startsWith("HTTP 404")) return L10n.t("عنوان الموجز لم يعد موجودًا");
+        if (m.startsWith("HTTP ")) return L10n.t("ردّ الموقع بخطأ (") + m.substring(5) + ")";
+        if (e instanceof java.net.UnknownHostException) return L10n.t("لا شبكة");
+        if (e instanceof java.net.SocketTimeoutException) return L10n.t("لم يردّ الموقع في الوقت");
+        return L10n.t("الموجز معطوب");
     }
 
     // ---------------------------------------------------------------- the order shown
@@ -311,13 +311,21 @@ final class NewsFeed {
     static String age(long time, long now) {
         if (time <= 0L) return "";
         long m = Math.max(0L, (now - time) / 60000L);
-        if (m < 1) return "الآن";
-        if (m < 60) return "قبل " + count(m, "دقيقة", "دقيقتين", "دقائق");
+        if (L10n.isEnglish()) {
+            if (m < 1) return "now";
+            if (m < 60) return m + " min ago";
+            long hh = m / 60;
+            if (hh < 24) return hh == 1 ? "1 hour ago" : hh + " hours ago";
+            long dd = hh / 24;
+            return dd == 1 ? "yesterday" : dd + " days ago";
+        }
+        if (m < 1) return L10n.t("الآن");
+        if (m < 60) return L10n.t("قبل ") + count(m, L10n.t("دقيقة"), L10n.t("دقيقتين"), L10n.t("دقائق"));
         long h = m / 60;
-        if (h < 24) return "قبل " + count(h, "ساعة", "ساعتين", "ساعات");
+        if (h < 24) return L10n.t("قبل ") + count(h, L10n.t("ساعة"), L10n.t("ساعتين"), L10n.t("ساعات"));
         long d = h / 24;
-        if (d == 1) return "أمس";
-        return "قبل " + count(d, "يوم", "يومين", "أيام");
+        if (d == 1) return L10n.t("أمس");
+        return L10n.t("قبل ") + count(d, L10n.t("يوم"), L10n.t("يومين"), L10n.t("أيام"));
     }
 
     /** Arabic-Indic digits, as the rest of the screen, when the box speaks Arabic. */
@@ -346,14 +354,15 @@ final class NewsFeed {
     static String[] health(SharedPreferences prefs, String source, boolean on, long now, java.text.DateFormat clock) {
         long ok = prefs.getLong(okKey(source), 0L);
         String err = prefs.getString(errKey(source), null);
-        if (err != null && on) return new String[]{"red", err + (ok > 0 ? " · آخر نجاح " + digits(clock.format(new java.util.Date(ok))) : " · لم يصل منه خبر")};
+        if (err != null) err = L10n.t(err);
+        if (err != null && on) return new String[]{"red", err + (ok > 0 ? L10n.t(" · آخر نجاح ") + digits(clock.format(new java.util.Date(ok))) : L10n.t(" · لم يصل منه خبر"))};
         if (ok > 0) {
             long newest = newest(prefs, source);
-            return new String[]{on ? "green" : "grey", "آخر جلب " + digits(clock.format(new java.util.Date(ok)))
-                    + (newest > 0 ? " · أحدث خبر " + age(newest, now) : "") + (on ? "" : " · متوقف")};
+            return new String[]{on ? "green" : "grey", L10n.t("آخر جلب ") + digits(clock.format(new java.util.Date(ok)))
+                    + (newest > 0 ? L10n.t(" · أحدث خبر ") + age(newest, now) : "") + (on ? "" : L10n.t(" · متوقف"))};
         }
-        if (err != null) return new String[]{"grey", "متوقف · " + err};
-        return new String[]{"grey", on ? "لم يُجلب بعد" : "متوقف"};
+        if (err != null) return new String[]{"grey", L10n.t("متوقف · ") + err};
+        return new String[]{"grey", on ? L10n.t("لم يُجلب بعد") : L10n.t("متوقف")};
     }
 
     /** Whether the summary only repeats the headline. */

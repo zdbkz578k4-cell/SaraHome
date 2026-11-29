@@ -327,7 +327,7 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
 
         // The Quran: what plays, and three big controls.
         LinearLayout q = pane();
-        qLabel = tv.text("القرآن الكريم", 12f, 0xFFF0C66E, 700);
+        qLabel = tv.text(L10n.t("القرآن الكريم"), 12f, 0xFFF0C66E, 700);
         q.addView(qLabel);
         qTitle = tv.text("", 21f, tv.theme.textPrimary, 700);
         qTitle.setSingleLine(true);
@@ -381,7 +381,7 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         q.addView(qNext, new LinearLayout.LayoutParams(-1, -2));
         qTimes = times;
         // 4.6.2-car: with a station, the first four favourites in big buttons, one touch each.
-        qFavLabel = tv.text("المفضلة · لمسة واحدة", 11.5f, tv.theme.textSecondary, 700);
+        qFavLabel = tv.text(L10n.t("المفضلة · لمسة واحدة"), 11.5f, tv.theme.textSecondary, 700);
         LinearLayout.LayoutParams flLp = new LinearLayout.LayoutParams(-1, -2);
         flLp.topMargin = px(8);
         q.addView(qFavLabel, flLp);
@@ -394,7 +394,7 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
 
         // The next prayer, large, and the nearest mosque.
         LinearLayout pr = pane();
-        pr.addView(tv.text("الصلاة القادمة", 12f, 0xFFF0C66E, 700));
+        pr.addView(tv.text(L10n.t("الصلاة القادمة"), 12f, 0xFFF0C66E, 700));
         pName = tv.text("", 30f, 0xFFF0C66E, 700);
         pName.setGravity(Gravity.CENTER);
         pr.addView(pName, new LinearLayout.LayoutParams(-1, -2));
@@ -413,7 +413,7 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         pr.addView(pThen, tLp);
         View spacer = new View(home);
         pr.addView(spacer, new LinearLayout.LayoutParams(1, 0, 1f));
-        pr.addView(bigButton(Glyphs.LOCATION, "أقرب مسجد", true, true, v -> nearby("مسجد")), new LinearLayout.LayoutParams(-1, touch(54)));
+        pr.addView(bigButton(Glyphs.LOCATION, L10n.t("أقرب مسجد"), true, true, v -> nearby(L10n.t("مسجد"))), new LinearLayout.LayoutParams(-1, touch(54)));
         LinearLayout.LayoutParams prLp = new LinearLayout.LayoutParams(0, -1, 0.30f);
         prLp.setMarginStart(px(12));
         prLp.setMarginEnd(px(12));
@@ -424,10 +424,10 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         grid.setOrientation(LinearLayout.VERTICAL);
         LinearLayout row1 = new LinearLayout(home);
         LinearLayout row2 = new LinearLayout(home);
-        row1.addView(bigButton(Glyphs.LOCATION, "وجهاتي", false, v -> openDestinations()), cell(false));
-        row1.addView(bigButton(Glyphs.NAVIGATE, "الخرائط", false, v -> openMaps()), cell(true));
-        row2.addView(bigButton(Glyphs.PHONE, "الهاتف", false, v -> openPhone()), cell(false));
-        row2.addView(bigButton(Glyphs.SPEAKER_LOUD, "الإذاعات", false, v -> RadioPage.open(tv)), cell(true));
+        row1.addView(bigButton(Glyphs.LOCATION, L10n.t("وجهاتي"), false, v -> openDestinations()), cell(false));
+        row1.addView(bigButton(Glyphs.NAVIGATE, L10n.t("الخرائط"), false, v -> openMaps()), cell(true));
+        row2.addView(bigButton(Glyphs.PHONE, L10n.t("الهاتف"), false, v -> openPhone()), cell(false));
+        row2.addView(bigButton(Glyphs.SPEAKER_LOUD, L10n.t("الإذاعات"), false, v -> RadioPage.open(tv)), cell(true));
         grid.addView(row1, new LinearLayout.LayoutParams(-1, 0, 1f));
         LinearLayout.LayoutParams r2 = new LinearLayout.LayoutParams(-1, 0, 1f);
         r2.topMargin = px(10);
@@ -448,7 +448,7 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         if (panel == null) return;
         boolean surah = quran.mode() == QuranTvPlayer.MODE_SURAH;
         boolean fm = quran.mode() == QuranTvPlayer.MODE_FM;
-        qLabel.setText(fm ? "الإذاعات" : "القرآن الكريم");
+        qLabel.setText(fm ? L10n.t("الإذاعات") : L10n.t("القرآن الكريم"));
         qBar.setVisibility(fm ? View.GONE : View.VISIBLE);
         qTimes.setVisibility(fm ? View.GONE : View.VISIBLE);
         qNext.setVisibility(fm ? View.GONE : View.VISIBLE);
@@ -464,18 +464,18 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         qBar.shapeFor(surah ? quran.surahNumber() : 0);
         qBar.setProgress(surah && d > 0 ? p / (float) d : (surah ? 0f : -1f));
         qElapsed.setText(surah && d > 0 ? home.localDigits(clock(p)) : "");
-        qTotal.setText(surah && d > 0 ? home.localDigits(clock(d)) : (surah ? "" : "بث مباشر"));
-        qNext.setText(surah ? "التالية: سورة " + QuranTvPlayer.SURAHS[quran.surahNumber() >= 114 ? 0 : quran.surahNumber()] : "");
+        qTotal.setText(surah && d > 0 ? home.localDigits(clock(d)) : (surah ? "" : L10n.t("بث مباشر")));
+        qNext.setText(surah ? L10n.t("التالية: سورة ") + QuranTvPlayer.surah(quran.surahNumber() >= 114 ? 0 : quran.surahNumber()) : "");
         long now = System.currentTimeMillis();
         long[] next = Prayers.next(prefs, now);
         pName.setText(home.getString(Prayers.NAMES[(int) next[0]]));
         pTime.setText(home.localDigits(Prayers.timeText(home, prefs, next[1])));
         long left = Math.max(0L, next[1] - now);
         long mins = (left + 59999L) / 60000L;
-        pLeft.setText("⏱ بعد " + (mins >= 60 ? digits(mins / 60) + " س " + digits(mins % 60) + " د"
-                : digits(mins) + " دقيقة"));
+        pLeft.setText(L10n.t("⏱ بعد ") + (mins >= 60 ? digits(mins / 60) + L10n.t(" س ") + digits(mins % 60) + L10n.t(" د")
+                : digits(mins) + L10n.t(" دقيقة")));
         long[] after = Prayers.next(prefs, next[1] + 60000L);
-        pThen.setText("ثم " + home.getString(Prayers.NAMES[(int) after[0]]) + " " + home.localDigits(Prayers.timeText(home, prefs, after[1])));
+        pThen.setText(L10n.t("ثم ") + home.getString(Prayers.NAMES[(int) after[0]]) + " " + home.localDigits(Prayers.timeText(home, prefs, after[1])));
     }
 
     private void fillFavs() {
@@ -548,34 +548,34 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             home.startActivity(intent);
         } catch (ActivityNotFoundException | SecurityException e) {
-            Toast.makeText(home, fallbackToast, Toast.LENGTH_SHORT).show();
+            L10n.toast(home, fallbackToast, Toast.LENGTH_SHORT).show();
         }
     }
 
     /** The nearest of a kind, searched by the maps app around the car. */
     void nearby(String what) {
         Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(what)));
-        start(i, "لا يوجد تطبيق خرائط في العلبة");
+        start(i, L10n.t("لا يوجد تطبيق خرائط في العلبة"));
     }
 
     void navigateTo(double lat, double lng, String name) {
         Intent g = new Intent(Intent.ACTION_VIEW, Uri.parse(String.format(Locale.US, "google.navigation:q=%.6f,%.6f", lat, lng)));
         g.setPackage("com.google.android.apps.maps");
         if (g.resolveActivity(home.getPackageManager()) != null) {
-            start(g, "تعذر فتح الخرائط");
+            start(g, L10n.t("تعذر فتح الخرائط"));
             return;
         }
         start(new Intent(Intent.ACTION_VIEW, Uri.parse(String.format(Locale.US, "geo:%.6f,%.6f?q=%.6f,%.6f(%s)", lat, lng, lat, lng,
-                Uri.encode(name)))), "لا يوجد تطبيق خرائط في العلبة");
+                Uri.encode(name)))), L10n.t("لا يوجد تطبيق خرائط في العلبة"));
     }
 
     private void openMaps() {
         Intent maps = home.getPackageManager().getLaunchIntentForPackage("com.google.android.apps.maps");
-        start(maps != null ? maps : new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0")), "لا يوجد تطبيق خرائط في العلبة");
+        start(maps != null ? maps : new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0")), L10n.t("لا يوجد تطبيق خرائط في العلبة"));
     }
 
     private void openPhone() {
-        start(new Intent(Intent.ACTION_DIAL), "لا يوجد تطبيق هاتف في العلبة");
+        start(new Intent(Intent.ACTION_DIAL), L10n.t("لا يوجد تطبيق هاتف في العلبة"));
     }
 
     // ================================================================ «إلى أين؟»
@@ -626,13 +626,13 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         if (destinations != null && destinations.isShowing()) destinations.dismiss();
         LinearLayout root = new LinearLayout(home);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        root.setLayoutDirection(L10n.dir());
         root.setPadding(px(20), px(16), px(20), px(14));
         root.setBackground(tv.glassBox(0xF5101829, 0x55FFD27A, px(22)));
-        TextView hdr = tv.text("إلى أين؟", 18f, 0xFFFFD27A, 700);
+        TextView hdr = tv.text(L10n.t("إلى أين؟"), 18f, 0xFFFFD27A, 700);
         root.addView(hdr);
 
-        TextView mine = tv.text("وجهاتي", 12.5f, 0xFF8F98AA, 700);
+        TextView mine = tv.text(L10n.t("وجهاتي"), 12.5f, 0xFF8F98AA, 700);
         mine.setPadding(0, px(8), 0, px(6));
         root.addView(mine);
         List<Destination> list = destinations(prefs);
@@ -659,7 +659,7 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
             n.setSingleLine(true);
             n.setGravity(Gravity.CENTER);
             card.addView(n, new LinearLayout.LayoutParams(-1, -2));
-            TextView k = tv.text(km < 1 ? "أقل من كيلو" : digits(Math.round(km)) + " كم", 11.5f, 0xFF8F98AA, 600);
+            TextView k = tv.text(km < 1 ? L10n.t("أقل من كيلو") : digits(Math.round(km)) + L10n.t(" كم"), 11.5f, 0xFF8F98AA, 600);
             k.setGravity(Gravity.CENTER);
             card.addView(k, new LinearLayout.LayoutParams(-1, -2));
             if (km > 100) {
@@ -670,7 +670,7 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
                 home.background(() -> {
                     try {
                         Weather.Now now = Weather.fetch(d.lat, d.lng);
-                        home.runOnUiThread(() -> w.setText(digits(Math.round(now.temp)) + "° هناك"));
+                        home.runOnUiThread(() -> w.setText(digits(Math.round(now.temp)) + L10n.t("° هناك")));
                     } catch (Exception e) {
                         home.runOnUiThread(() -> w.setText(""));
                     }
@@ -692,17 +692,17 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
             }
         }
         if (list.isEmpty()) {
-            TextView none = tv.text("لا وجهات محفوظة بعد. احفظ موقعك الحالي باسم (البيت، العمل…) فتصل إليه بلمسة.", 12.5f, 0xFF8F98AA, 600);
+            TextView none = tv.text(L10n.t("لا وجهات محفوظة بعد. احفظ موقعك الحالي باسم (البيت، العمل…) فتصل إليه بلمسة."), 12.5f, 0xFF8F98AA, 600);
             none.setPadding(0, px(4), 0, px(4));
             cards.addView(none);
         }
         root.addView(cards, new LinearLayout.LayoutParams(-1, -2));
 
-        TextView near = tv.text("الأقرب إليك الآن", 12.5f, 0xFF8F98AA, 700);
+        TextView near = tv.text(L10n.t("الأقرب إليك الآن"), 12.5f, 0xFF8F98AA, 700);
         near.setPadding(0, px(12), 0, px(6));
         root.addView(near);
         LinearLayout nearRow = new LinearLayout(home);
-        String[][] kinds = {{"مسجد", "مسجد"}, {"محطة وقود", "محطة وقود"}, {"صيدلية", "صيدلية"}, {"مقهى", "مقهى"}};
+        String[][] kinds = {{L10n.t("مسجد"), L10n.t("مسجد")}, {L10n.t("محطة وقود"), L10n.t("محطة وقود")}, {L10n.t("صيدلية"), L10n.t("صيدلية")}, {L10n.t("مقهى"), L10n.t("مقهى")}};
         for (int i = 0; i < kinds.length; i++) {
             final String q = kinds[i][1];
             View b = bigButton(i == 0 ? Glyphs.LOCATION : -1, kinds[i][0], false, true, v -> {
@@ -714,19 +714,19 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
             nearRow.addView(b, nl);
         }
         root.addView(nearRow, new LinearLayout.LayoutParams(-1, -2));
-        TextView note = tv.text("تفتح الخرائط بالاتجاهات مباشرة، بلا كتابة.", 11f, 0xFF8F98AA, 500);
+        TextView note = tv.text(L10n.t("تفتح الخرائط بالاتجاهات مباشرة، بلا كتابة."), 11f, 0xFF8F98AA, 500);
         note.setPadding(0, px(8), 0, 0);
         root.addView(note);
 
         LinearLayout bottom = new LinearLayout(home);
         bottom.setGravity(Gravity.CENTER_VERTICAL);
-        View save = bigButton(-1, "احفظ موقعي الحالي وجهة", true, v -> askName());
+        View save = bigButton(-1, L10n.t("احفظ موقعي الحالي وجهة"), true, v -> askName());
         bottom.addView(save, new LinearLayout.LayoutParams(0, touch(48), 1f));
-        View edit = bigButton(-1, "تعديل الوجهات", false, v -> editDestinations());
+        View edit = bigButton(-1, L10n.t("تعديل الوجهات"), false, v -> editDestinations());
         LinearLayout.LayoutParams el = new LinearLayout.LayoutParams(0, touch(48), 0.7f);
         el.setMarginStart(px(8));
         bottom.addView(edit, el);
-        View close = bigButton(-1, "إغلاق", false, v -> destinations.dismiss());
+        View close = bigButton(-1, L10n.t("إغلاق"), false, v -> destinations.dismiss());
         LinearLayout.LayoutParams xl = new LinearLayout.LayoutParams(0, touch(48), 0.45f);
         xl.setMarginStart(px(8));
         bottom.addView(close, xl);
@@ -749,23 +749,23 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
     private void askName() {
         final double[] here = here();
         if (here == null || (here[0] == 0 && here[1] == 0)) {
-            Toast.makeText(home, "الموقع غير معروف بعد", Toast.LENGTH_SHORT).show();
+            L10n.toast(home, L10n.t("الموقع غير معروف بعد"), Toast.LENGTH_SHORT).show();
             return;
         }
-        final String[] ready = {"البيت", "العمل", "بيت الوالد", "المسجد", "النادي", "المدرسة", "اسم آخر…"};
-        new AlertDialog.Builder(home).setTitle("اسم الوجهة").setItems(ready, (dlg, which) -> {
+        final String[] ready = {L10n.t("البيت"), L10n.t("العمل"), L10n.t("بيت الوالد"), L10n.t("المسجد"), L10n.t("النادي"), L10n.t("المدرسة"), L10n.t("اسم آخر…")};
+        new AlertDialog.Builder(home).setTitle(L10n.t("اسم الوجهة")).setItems(ready, (dlg, which) -> {
             if (which < ready.length - 1) {
                 addDestination(ready[which], here);
                 return;
             }
             final EditText input = new EditText(home);
             input.setInputType(InputType.TYPE_CLASS_TEXT);
-            input.setHint("مثلًا: استراحة الخرج");
-            new AlertDialog.Builder(home).setTitle("اسم الوجهة").setView(input)
-                    .setPositiveButton("حفظ", (d2, w2) -> {
+            input.setHint(L10n.t("مثلًا: استراحة الخرج"));
+            new AlertDialog.Builder(home).setTitle(L10n.t("اسم الوجهة")).setView(input)
+                    .setPositiveButton(L10n.t("حفظ"), (d2, w2) -> {
                         String n = input.getText().toString().trim();
                         if (!n.isEmpty()) addDestination(n, here);
-                    }).setNegativeButton("إلغاء", null).show();
+                    }).setNegativeButton(L10n.t("إلغاء"), null).show();
         }).show();
     }
 
@@ -774,7 +774,7 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         list.add(new Destination(name, at[0], at[1]));
         while (list.size() > 8) list.remove(0);
         saveDestinations(list);
-        Toast.makeText(home, "حُفظت «" + name + "» في وجهاتي", Toast.LENGTH_SHORT).show();
+        L10n.toast(home, L10n.t("حُفظت «") + name + L10n.t("» في وجهاتي"), Toast.LENGTH_SHORT).show();
         openDestinations();
     }
 
@@ -782,13 +782,13 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         final List<Destination> list = destinations(prefs);
         if (list.isEmpty()) return;
         String[] names = new String[list.size()];
-        for (int i = 0; i < names.length; i++) names[i] = "حذف «" + list.get(i).name + "»";
-        new AlertDialog.Builder(home).setTitle("تعديل الوجهات").setItems(names, (d, which) -> {
+        for (int i = 0; i < names.length; i++) names[i] = L10n.t("حذف «") + list.get(i).name + "»";
+        new AlertDialog.Builder(home).setTitle(L10n.t("تعديل الوجهات")).setItems(names, (d, which) -> {
             String gone = list.remove(which).name;
             saveDestinations(list);
-            Toast.makeText(home, "حُذفت «" + gone + "»", Toast.LENGTH_SHORT).show();
+            L10n.toast(home, L10n.t("حُذفت «") + gone + "»", Toast.LENGTH_SHORT).show();
             openDestinations();
-        }).setNegativeButton("إغلاق", null).show();
+        }).setNegativeButton(L10n.t("إغلاق"), null).show();
     }
 
     // ================================================================ the travel companion's moments
@@ -796,34 +796,34 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
     @Override
     public void moment(int kind, long a, long b, String text) {
         if (kind == TripTracker.DUA) {
-            showBanner("دعاء السفر", "انطلقت في سفر. قال تعالى:", DUA_AYAT, "الزخرف · الآيتان ١٣ و١٤",
-                    "▶ استمع", this::playDua, "إخفاء", null);
+            showBanner(L10n.t("دعاء السفر"), L10n.t("انطلقت في سفر. قال تعالى:"), DUA_AYAT, L10n.t("الزخرف · الآيتان ١٣ و١٤"),
+                    L10n.t("▶ استمع"), this::playDua, L10n.t("إخفاء"), null);
         } else if (kind == TripTracker.PRAYER) {
             long mins = Math.max(1L, (b - System.currentTimeMillis() + 59999L) / 60000L);
-            showBanner("تقترب صلاة " + home.getString(Prayers.NAMES[(int) a]), "بعد " + mins(mins)
-                    + ". أقرب مسجد على الطريق؟", null, null, "أقرب مسجد", () -> nearby("مسجد"), "لاحقًا", null);
+            showBanner(L10n.t("تقترب صلاة ") + home.getString(Prayers.NAMES[(int) a]), L10n.t("بعد ") + mins(mins)
+                    + L10n.t(". أقرب مسجد على الطريق؟"), null, null, L10n.t("أقرب مسجد"), () -> nearby(L10n.t("مسجد")), L10n.t("لاحقًا"), null);
         } else if (kind == TripTracker.REST) {
-            showBanner("قدت " + hours(a) + " متواصلة", "استرح قليلًا؛ الراحة على الطريق سلامة.", null, null,
-                    "أقرب محطة", () -> nearby("محطة وقود"), "بعد ساعة", null);
+            showBanner(L10n.t("قدت ") + hours(a) + L10n.t(" متواصلة"), L10n.t("استرح قليلًا؛ الراحة على الطريق سلامة."), null, null,
+                    L10n.t("أقرب محطة"), () -> nearby(L10n.t("محطة وقود")), L10n.t("بعد ساعة"), null);
         } else if (kind == TripTracker.ARRIVAL) {
-            showBanner("حمدًا لله على السلامة", "وصلت بعد " + hours(a) + "، ونحو " + digits(b) + " كم.", null, null,
-                    "تم", null, null, null);
+            showBanner(L10n.t("حمدًا لله على السلامة"), L10n.t("وصلت بعد ") + hours(a) + L10n.t("، ونحو ") + digits(b) + L10n.t(" كم."), null, null,
+                    L10n.t("تم"), null, null, null);
         }
     }
 
     private String hours(long minutes) {
         long h = minutes / 60;
         long m = minutes % 60;
-        String hs = h == 1 ? "ساعة" : h == 2 ? "ساعتين" : h <= 10 ? digits(h) + " ساعات" : digits(h) + " ساعة";
+        String hs = h == 1 ? L10n.t("ساعة") : h == 2 ? L10n.t("ساعتين") : h <= 10 ? digits(h) + L10n.t(" ساعات") : digits(h) + L10n.t(" ساعة");
         if (h == 0) return mins(minutes);
-        return m < 5 ? hs : hs + " و" + mins(m);
+        return m < 5 ? hs : hs + L10n.t(" و") + mins(m);
     }
 
     /** «دقيقة»، «دقيقتين»، «٥ دقائق»، «١٥ دقيقة». */
     private String mins(long m) {
-        if (m == 1) return "دقيقة";
-        if (m == 2) return "دقيقتين";
-        return digits(m) + (m <= 10 ? " دقائق" : " دقيقة");
+        if (m == 1) return L10n.t("دقيقة");
+        if (m == 2) return L10n.t("دقيقتين");
+        return digits(m) + (m <= 10 ? L10n.t(" دقائق") : L10n.t(" دقيقة"));
     }
 
     /** A card at the top of the screen with one or two buttons; it leaves by itself after 45 seconds. */
@@ -918,7 +918,7 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
             duaPlayer.setOnCompletionListener(mp -> done.run());
             duaPlayer.setOnErrorListener((mp, w, x) -> {
                 releaseDua();
-                Toast.makeText(home, "تعذر تشغيل الآيتين", Toast.LENGTH_SHORT).show();
+                L10n.toast(home, L10n.t("تعذر تشغيل الآيتين"), Toast.LENGTH_SHORT).show();
                 return true;
             });
             duaPlayer.prepareAsync();

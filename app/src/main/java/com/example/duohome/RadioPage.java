@@ -66,11 +66,11 @@ final class RadioPage {
     private void build() {
         LinearLayout root = new LinearLayout(home);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        root.setLayoutDirection(L10n.dir());
         root.setPadding(px(20), px(14), px(20), px(14));
         root.setBackground(tv.glassBox(0xF5101829, 0x55FFD27A, px(22)));
 
-        TextView head = tv.dtext("الإذاعات", 20f, 0xFFFFD27A, 700);
+        TextView head = tv.dtext(L10n.t("الإذاعات"), 20f, 0xFFFFD27A, 700);
         head.setPadding(px(4), 0, px(4), px(8));
         root.addView(head);
 
@@ -115,11 +115,11 @@ final class RadioPage {
 
         LinearLayout foot = new LinearLayout(home);
         foot.setGravity(Gravity.CENTER_VERTICAL);
-        TextView hint = tv.dtext("لمسة تُشغّل الإذاعة · النجمة تضيفها إلى المفضلة · ضغطة طويلة على المفضلة تقدّمها", 11f, 0xFF8F98AA, 500);
+        TextView hint = tv.dtext(L10n.t("لمسة تُشغّل الإذاعة · النجمة تضيفها إلى المفضلة · ضغطة طويلة على المفضلة تقدّمها"), 11f, 0xFF8F98AA, 500);
         hint.setSingleLine(true);
         hint.setEllipsize(TextUtils.TruncateAt.END);
         foot.addView(hint, new LinearLayout.LayoutParams(0, -2, 1f));
-        View close = tv.drive.dialogButton(-1, "إغلاق", false, v -> dialog.dismiss());
+        View close = tv.drive.dialogButton(-1, L10n.t("إغلاق"), false, v -> dialog.dismiss());
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(px(150), px(46));
         cl.setMarginStart(px(12));
         foot.addView(close, cl);
@@ -151,7 +151,7 @@ final class RadioPage {
         p.setGravity(Gravity.CENTER_HORIZONTAL);
         p.setPadding(px(14), px(10), px(14), px(12));
         p.setBackground(tv.glassBox(0xFF222B42, 0x99E0C077, px(20)));
-        TextView label = tv.dtext("يُسمع الآن", 12f, 0xFFF0C66E, 700);
+        TextView label = tv.dtext(L10n.t("يُسمع الآن"), 12f, 0xFFF0C66E, 700);
         p.addView(label, new LinearLayout.LayoutParams(-1, -2));
 
         FrameLayout stage = new FrameLayout(home);
@@ -229,7 +229,7 @@ final class RadioPage {
         dial.setMorph(fm ? 1f : 0f);
         dial.setSpinning(quran.state() == QuranTvPlayer.STATE_PLAYING);
         nowName.setText(quran.currentTitle());
-        nowNote.setText(fm ? quran.fmStation().note + " · بث مباشر" : quran.currentSubtitle());
+        nowNote.setText(fm ? quran.fmStation().note + L10n.t(" · بث مباشر") : quran.currentSubtitle());
         nowPlay.setText(playing ? "❚❚" : "▶");
         if (fm) {
             setLogo(nowLogo, quran.fmStation());
@@ -238,7 +238,7 @@ final class RadioPage {
             nowLogo.setVisibility(View.GONE);
         }
         boolean fav = quran.isCurrentFavorite();
-        nowFav.setText(fav ? "★  في المفضلة" : "☆  أضف إلى المفضلة");
+        nowFav.setText(fav ? L10n.t("★  في المفضلة") : L10n.t("☆  أضف إلى المفضلة"));
         if (grid != null) fill();
     }
 
@@ -285,7 +285,7 @@ final class RadioPage {
         grid.removeAllViews();
         List<Entry> list = entries();
         if (list.isEmpty()) {
-            TextView empty = tv.dtext("لا إذاعات في المفضلة بعد: المس النجمة في أي إذاعة لتضيفها.", 13f, 0xFFC3CAD6, 600);
+            TextView empty = tv.dtext(L10n.t("لا إذاعات في المفضلة بعد: المس النجمة في أي إذاعة لتضيفها."), 13f, 0xFFC3CAD6, 600);
             empty.setGravity(Gravity.CENTER);
             empty.setPadding(px(10), px(40), px(10), px(40));
             grid.addView(empty, new LinearLayout.LayoutParams(-1, -2));
@@ -349,7 +349,7 @@ final class RadioPage {
         } else {
             int[] c = RadioStations.COLORS[RadioStations.TAB_QURAN];
             logo.setBackground(circle(c[0], c[1]));
-            TextView mono = tv.dtext("القرآن", 10f, 0xFFFFFFFF, 700);
+            TextView mono = tv.dtext(L10n.t("القرآن"), 10f, 0xFFFFFFFF, 700);
             mono.setGravity(Gravity.CENTER);
             logoBox.addView(mono, new FrameLayout.LayoutParams(-1, -1));
         }
@@ -362,7 +362,7 @@ final class RadioPage {
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-1, -2);
         nl.topMargin = px(4);
         col.addView(n, nl);
-        TextView note = tv.dtext(fmEntry ? e.station.note : "إذاعة مباشرة 24 ساعة", 10.5f, 0xFFAAB2C2, 500);
+        TextView note = tv.dtext(fmEntry ? e.station.note : L10n.t("إذاعة مباشرة 24 ساعة"), 10.5f, 0xFFAAB2C2, 500);
         note.setGravity(Gravity.CENTER);
         note.setSingleLine(true);
         col.addView(note, new LinearLayout.LayoutParams(-1, -2));
@@ -385,7 +385,7 @@ final class RadioPage {
         });
         box.addView(star, new FrameLayout.LayoutParams(px(32), px(32), Gravity.TOP | Gravity.END));
         if (current) {
-            TextView tag = tv.dtext("يُسمع الآن", 9.5f, 0xFF1B2233, 700);
+            TextView tag = tv.dtext(L10n.t("يُسمع الآن"), 9.5f, 0xFF1B2233, 700);
             tag.setPadding(px(7), px(1), px(7), px(1));
             tag.setBackground(tv.glassBox(0xFFF0C66E, 0xFFF0C66E, px(999)));
             FrameLayout.LayoutParams tg = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START);
@@ -404,7 +404,7 @@ final class RadioPage {
         if (fmEntry && tab == RadioStations.TAB_FAV) {
             box.setOnLongClickListener(v -> {
                 quran.moveFmFavoriteEarlier(e.station.id);
-                Toast.makeText(home, "قُدِّمت " + e.station.name + " في ترتيب المفضلة", Toast.LENGTH_SHORT).show();
+                L10n.toast(home, L10n.t("قُدِّمت ") + e.station.name + L10n.t(" في ترتيب المفضلة"), Toast.LENGTH_SHORT).show();
                 fill();
                 return true;
             });

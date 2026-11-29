@@ -454,7 +454,7 @@ public class ReminderReceiver extends BroadcastReceiver {
                 + (channel.length() == 0 ? "" : context.getString(R.string.list_separator) + context.getString(R.string.match_alert_channel, channel))
                 + (league == null ? "" : context.getString(R.string.list_separator) + Matches.leagueName(league));
         Intent search = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.google.com/search?q="
-                + android.net.Uri.encode(Matches.arabic(home) + " ضد " + Matches.arabic(away)))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                + android.net.Uri.encode(Matches.arabic(home) + L10n.t(" ضد ") + Matches.arabic(away)))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         PendingIntent content = PendingIntent.getActivity(context, 6, search, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification notification = new Notification.Builder(context, MATCH_CHANNEL)
                 .setSmallIcon(R.drawable.ic_notify)

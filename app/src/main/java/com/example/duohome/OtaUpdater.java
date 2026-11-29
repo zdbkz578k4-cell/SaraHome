@@ -169,14 +169,14 @@ final class OtaUpdater {
 
     /** Downloads, hashes and checks the APK; returns the file, ready to install. Blocking. */
     static File downloadVerified(Context c, Release r) throws Exception {
-        if (!r.hasApk()) throw new OtaException("لا يحوي الإصدار ملف APK");
+        if (!r.hasApk()) throw new OtaException(L10n.t("لا يحوي الإصدار ملف APK"));
         String expected = r.sha256();
-        if (expected.isEmpty()) throw new OtaException("رُفض التحديث: لا توجد بصمة SHA-256 للملف على GitHub");
-        if (!r.apkUrl.startsWith("https://")) throw new OtaException("رُفض التحديث: رابط غير آمن");
-        if (r.size > MAX_APK) throw new OtaException("رُفض التحديث: حجم الملف غير معقول");
+        if (expected.isEmpty()) throw new OtaException(L10n.t("رُفض التحديث: لا توجد بصمة SHA-256 للملف على GitHub"));
+        if (!r.apkUrl.startsWith("https://")) throw new OtaException(L10n.t("رُفض التحديث: رابط غير آمن"));
+        if (r.size > MAX_APK) throw new OtaException(L10n.t("رُفض التحديث: حجم الملف غير معقول"));
 
         File dir = new File(c.getCacheDir(), "ota");
-        if (!dir.isDirectory() && !dir.mkdirs()) throw new OtaException("تعذر تجهيز مساحة التحميل");
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new OtaException(L10n.t("تعذر تجهيز مساحة التحميل"));
         File part = new File(dir, "update.apk.part");
         File apk = new File(dir, "update.apk");
         MessageDigest sha = MessageDigest.getInstance("SHA-256");
@@ -188,13 +188,13 @@ final class OtaUpdater {
         conn.setRequestProperty("User-Agent", "SaraHome/" + HomeActivity.VERSION_NAME);
         try {
             int code = conn.getResponseCode();
-            if (code != 200) throw new OtaException("تعذر تحميل التحديث (رمز " + code + ")");
+            if (code != 200) throw new OtaException(L10n.t("تعذر تحميل التحديث (رمز ") + code + ")");
             try (InputStream in = conn.getInputStream(); OutputStream out = new FileOutputStream(part)) {
                 byte[] buf = new byte[64 * 1024];
                 int n;
                 while ((n = in.read(buf)) > 0) {
                     total += n;
-                    if (total > MAX_APK) throw new OtaException("رُفض التحديث: الملف أكبر من المتوقع");
+                    if (total > MAX_APK) throw new OtaException(L10n.t("رُفض التحديث: الملف أكبر من المتوقع"));
                     sha.update(buf, 0, n);
                     out.write(buf, 0, n);
                 }
@@ -207,16 +207,16 @@ final class OtaUpdater {
         }
         if (r.size > 0 && total != r.size) {
             part.delete();
-            throw new OtaException("رُفض التحديث: الملف ناقص");
+            throw new OtaException(L10n.t("رُفض التحديث: الملف ناقص"));
         }
         if (!hex(sha.digest()).equals(expected)) {
             part.delete();
-            throw new OtaException("رُفض التحديث: بصمة الملف لا تطابق بصمة GitHub");
+            throw new OtaException(L10n.t("رُفض التحديث: بصمة الملف لا تطابق بصمة GitHub"));
         }
         apk.delete();
         if (!part.renameTo(apk)) {
             part.delete();
-            throw new OtaException("تعذر حفظ التحديث");
+            throw new OtaException(L10n.t("تعذر حفظ التحديث"));
         }
         try {
             verifyApk(c, apk);
@@ -232,15 +232,15 @@ final class OtaUpdater {
         PackageManager pm = c.getPackageManager();
         int flags = Build.VERSION.SDK_INT >= 28 ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES;
         PackageInfo remote = pm.getPackageArchiveInfo(apk.getAbsolutePath(), flags);
-        if (remote == null) throw new OtaException("رُفض التحديث: الملف ليس تطبيقًا صالحًا");
-        if (!c.getPackageName().equals(remote.packageName)) throw new OtaException("رُفض التحديث: اسم الحزمة مختلف");
+        if (remote == null) throw new OtaException(L10n.t("رُفض التحديث: الملف ليس تطبيقًا صالحًا"));
+        if (!c.getPackageName().equals(remote.packageName)) throw new OtaException(L10n.t("رُفض التحديث: اسم الحزمة مختلف"));
         PackageInfo local = pm.getPackageInfo(c.getPackageName(), flags);
         long remoteCode = versionCode(remote);
-        if (remoteCode <= versionCode(local)) throw new OtaException("رُفض التحديث: الإصدار ليس أحدث من المثبّت");
+        if (remoteCode <= versionCode(local)) throw new OtaException(L10n.t("رُفض التحديث: الإصدار ليس أحدث من المثبّت"));
         Set<String> installed = currentSigners(local);
         Set<String> accepted = acceptedSigners(remote);
         if (installed.isEmpty() || accepted.isEmpty() || !accepted.containsAll(installed)) {
-            throw new OtaException("رُفض التحديث: توقيع الملف لا يطابق توقيع التطبيق المثبّت");
+            throw new OtaException(L10n.t("رُفض التحديث: توقيع الملف لا يطابق توقيع التطبيق المثبّت"));
         }
         return remoteCode;
     }
@@ -433,7 +433,7 @@ final class OtaUpdater {
             chip = home.tv.text("", 13f, 0xFFFFFFFF, 700);
             chip.setGravity(Gravity.CENTER);
             chip.setSingleLine(true);
-            chip.setTextDirection(View.TEXT_DIRECTION_RTL);
+            chip.setTextDirection(L10n.textDir());
             int padH = Math.round(18 * home.getResources().getDisplayMetrics().density);
             chip.setPaddingRelative(padH, 0, padH, 0);
             chip.setMinHeight(Math.round(64 * home.getResources().getDisplayMetrics().density));
@@ -445,15 +445,15 @@ final class OtaUpdater {
             root.addView(chip, lp);
         }
         if (nowMoving) {
-            chip.setText("⬇ تحديث جاهز");
+            chip.setText(L10n.t("⬇ تحديث جاهز"));
             chip.setOnClickListener(null);
             chip.setClickable(false);
             chip.setFocusable(false);
-            chip.setContentDescription("تحديث جاهز، يُثبَّت عند توقف السيارة");
+            chip.setContentDescription(L10n.t("تحديث جاهز، يُثبَّت عند توقف السيارة"));
             return;
         }
-        chip.setText("⬇ تحديث جاهز" + (tag.isEmpty() ? "" : " v" + tag) + " · ثبّت الآن");
-        chip.setContentDescription("تثبيت التحديث الجاهز");
+        chip.setText(L10n.t("⬇ تحديث جاهز") + (tag.isEmpty() ? "" : " v" + tag) + L10n.t(" · ثبّت الآن"));
+        chip.setContentDescription(L10n.t("تثبيت التحديث الجاهز"));
         chip.setClickable(true);
         chip.setFocusable(true);
         chip.setOnClickListener(v -> installReady(home, true));
@@ -469,11 +469,11 @@ final class OtaUpdater {
         File f = readyFile(c);
         if (f == null) return;
         if (mayBeMoving(c)) {
-            if (byUser) Toast.makeText(c, "يُثبَّت التحديث عند توقف السيارة", Toast.LENGTH_SHORT).show();
+            if (byUser) L10n.toast(c, L10n.t("يُثبَّت التحديث عند توقف السيارة"), Toast.LENGTH_SHORT).show();
             return;
         }
         if (Build.VERSION.SDK_INT >= 26 && !c.getPackageManager().canRequestPackageInstalls() && byUser) {
-            Toast.makeText(c, "اسمح لـ سارة هوم بتثبيت التحديثات، ثم أعد المحاولة", Toast.LENGTH_LONG).show();
+            L10n.toast(c, L10n.t("اسمح لـ سارة هوم بتثبيت التحديثات، ثم أعد المحاولة"), Toast.LENGTH_LONG).show();
             try {
                 c.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + c.getPackageName()))
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -484,7 +484,7 @@ final class OtaUpdater {
         final Context app = c.getApplicationContext();
         final File apk = f;
         installing = true;
-        if (byUser) Toast.makeText(c, "جاري تثبيت التحديث…", Toast.LENGTH_SHORT).show();
+        if (byUser) L10n.toast(c, L10n.t("جاري تثبيت التحديث…"), Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             try {
                 verifyApk(app, apk);   // once more: the cache file could have changed since it was checked
@@ -492,8 +492,8 @@ final class OtaUpdater {
             } catch (Exception e) {
                 installing = false;
                 clearReady(app);
-                final String msg = e instanceof OtaException ? e.getMessage() : "تعذر تثبيت التحديث";
-                new Handler(Looper.getMainLooper()).post(() -> Toast.makeText(app, msg, Toast.LENGTH_LONG).show());
+                final String msg = e instanceof OtaException ? e.getMessage() : L10n.t("تعذر تثبيت التحديث");
+                new Handler(Looper.getMainLooper()).post(() -> L10n.toast(app, msg, Toast.LENGTH_LONG).show());
             }
         }, "OtaInstall").start();
     }
@@ -546,7 +546,7 @@ final class OtaUpdater {
         } else {
             // A failed or refused install is not retried automatically (it would loop); a manual check starts again.
             clearReady(c);
-            Toast.makeText(c, "لم يكتمل التحديث" + (message == null || message.isEmpty() ? "" : ": " + message), Toast.LENGTH_LONG).show();
+            L10n.toast(c, L10n.t("لم يكتمل التحديث") + (message == null || message.isEmpty() ? "" : ": " + message), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -555,26 +555,26 @@ final class OtaUpdater {
     /** Download + verify now; install at once when the car stands, else keep it ready for the next stop. */
     static void downloadAndInstall(final android.app.Activity activity, final Release r) {
         if (!busy.compareAndSet(false, true)) {
-            Toast.makeText(activity, "التحديث قيد التحميل…", Toast.LENGTH_SHORT).show();
+            L10n.toast(activity, L10n.t("التحديث قيد التحميل…"), Toast.LENGTH_SHORT).show();
             return;
         }
         final Context app = activity.getApplicationContext();
         final Handler main = new Handler(Looper.getMainLooper());
-        Toast.makeText(activity, "جاري تحميل التحديث والتحقق منه…", Toast.LENGTH_SHORT).show();
+        L10n.toast(activity, L10n.t("جاري تحميل التحديث والتحقق منه…"), Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             try {
                 File apk = downloadVerified(app, r);
                 markReady(app, apk, verifyApk(app, apk), r.tag);
                 main.post(() -> {
                     if (mayBeMoving(app)) {
-                        Toast.makeText(app, "التحديث جاهز، ويُثبَّت عند توقف السيارة", Toast.LENGTH_LONG).show();
+                        L10n.toast(app, L10n.t("التحديث جاهز، ويُثبَّت عند توقف السيارة"), Toast.LENGTH_LONG).show();
                     } else {
                         installReady(activity.isDestroyed() ? app : activity, true);
                     }
                 });
             } catch (Exception e) {
-                final String msg = e instanceof OtaException ? e.getMessage() : "تعذر تحميل التحديث";
-                main.post(() -> Toast.makeText(app, msg, Toast.LENGTH_LONG).show());
+                final String msg = e instanceof OtaException ? e.getMessage() : L10n.t("تعذر تحميل التحديث");
+                main.post(() -> L10n.toast(app, msg, Toast.LENGTH_LONG).show());
             } finally {
                 busy.set(false);
             }

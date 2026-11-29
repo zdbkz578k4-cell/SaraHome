@@ -86,8 +86,8 @@ final class TvBackdrops {
 
     /**
      * 4.8.1: saves a chosen backdrop where it will be seen. Until now the pickers wrote only PREF_TV_BG, which
-     * resolveThemeId() reads in manual mode alone, and the car starts in auto mode: a choice did nothing.
-     * «دائمًا» also turns the automatic switch off (manual mode).
+     * resolveThemeId() read in manual mode alone, and the car starts in auto mode: a choice did nothing.
+     * The pickers use SLOT_ALWAYS, which also sets manual mode (the day/night slots stay for the quick toggle).
      */
     static void choose(android.content.SharedPreferences prefs, String id, int slot) {
         android.content.SharedPreferences.Editor e = prefs.edit();
@@ -108,9 +108,23 @@ final class TvBackdrops {
         invalidateGlassCache();
     }
 
-    /** Resolves active theme ID honoring Auto Day/Night (Fajr -> Maghrib = Creamy Day, Maghrib -> Fajr = Anti-Glare Night). */
+    /**
+     * The backdrop shown: the one chosen (PREF_TV_BG), always. 4.8.1 (owner's decision): no day/night split; a choice
+     * applies at once and stays. Old installs in auto mode are moved once to manual with the backdrop they showed
+     * ({@link #migrateToManual}), so nothing changes on upgrade.
+     */
     static String resolveThemeId(android.content.SharedPreferences prefs, long nowMs) {
-        return slotId(prefs, activeSlot(prefs, nowMs));
+        return prefs.getString(PREF_TV_BG, THEMES[0].id);
+    }
+
+    /** Once: auto/day/night mode becomes manual, keeping the backdrop that the old rule showed at this moment. */
+    static void migrateToManual(android.content.SharedPreferences prefs, long nowMs) {
+        if (prefs.getBoolean("bg_manual_v481", false)) return;
+        android.content.SharedPreferences.Editor e = prefs.edit().putBoolean("bg_manual_v481", true);
+        if (!"manual".equals(mode(prefs))) {
+            e.putString(PREF_TV_BG, slotId(prefs, activeSlot(prefs, nowMs)));
+        }
+        e.putString(PREF_DAY_NIGHT_MODE, "manual").apply();
     }
 
     static final int STYLE_OCEAN_SUNSET = 0;
@@ -379,7 +393,7 @@ final class TvBackdrops {
 
     /** The theme's name as shown in the pickers. */
     static String name(Theme t) {
-        return t == null ? "" : t.arabicName;
+        return t == null ? "" : L10n.t(t.arabicName);
     }
 
     static Drawable createDrawable(final Theme t) {

@@ -107,13 +107,26 @@ public class HomeActivity extends Activity {
         }
     }
 
+    /** The language the screen was built in (L10n): a change in the settings rebuilds the home on return. */
+    private String builtLanguage;
+
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(L10n.wrap(base));
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        L10n.init(this);
         Fonts.init(this);
         setTheme(Fonts.theme(true));
         super.onCreate(savedInstanceState);
         ensureVersion(this);
         prefs = getSharedPreferences(PREFS_NAME, 0);
+        builtLanguage = L10n.language(prefs);
+        // 4.8.1, once and before the home is built: auto day/night becomes manual, keeping the backdrop shown now.
+        TvBackdrops.migrateToManual(prefs, System.currentTimeMillis());
+        getWindow().getDecorView().setLayoutDirection(L10n.dir());
         SaraMotion.watch(this); // 4.8.0: one motion level for the app (full / calm while driving / off)
 
         tv = new TvHome(this);
@@ -141,7 +154,7 @@ public class HomeActivity extends Activity {
                     .putBoolean("car_gps_init_v457", true)
                     .putBoolean(Places.PREF_PRAYER_GPS, true)
                     .putBoolean(Places.PREF_WEATHER_GPS, true)
-                    .putString(TvBackdrops.PREF_DAY_NIGHT_MODE, "auto")
+                    .putString(TvBackdrops.PREF_DAY_NIGHT_MODE, "manual") // 4.8.1: no day/night split
                     .putString(TvBackdrops.PREF_NIGHT_BG, "royal_obsidian")
                     .apply();
         }
@@ -246,6 +259,12 @@ public class HomeActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (builtLanguage != null && !builtLanguage.equals(L10n.language(prefs))) {
+            // 4.8.1: «اللغة / Language» changed in the settings: build the whole home again in the new language.
+            L10n.init(this);
+            recreate();
+            return;
+        }
         resumed = true;
         applyFullscreenWindow();
         int stamp = prefs.getInt("config_stamp", 0);
@@ -497,7 +516,7 @@ public class HomeActivity extends Activity {
                 }
             } catch (Exception ignored) {
             }
-            Toast.makeText(this, "تعذر فتح " + entry.label, Toast.LENGTH_SHORT).show();
+            L10n.toast(this, L10n.t("تعذر فتح ") + entry.label, Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -766,7 +785,7 @@ public class HomeActivity extends Activity {
             return new BitmapDrawable(getResources(), bitmap);
         }
         String trimmed = name == null ? "" : name.replaceFirst("^ال", "").trim();
-        final String letter = trimmed.isEmpty() ? (name == null || name.isEmpty() ? "؟" : name.substring(0, 1)) : trimmed.substring(0, 1);
+        final String letter = trimmed.isEmpty() ? (name == null || name.isEmpty() ? L10n.t("؟") : name.substring(0, 1)) : trimmed.substring(0, 1);
         final int ink = fallbackColor == 0 ? 0xFF1A2233 : fallbackColor;
         final int ring = withAlpha(ink, 0.14f);
         return new Drawable() {
@@ -797,13 +816,13 @@ public class HomeActivity extends Activity {
 
     void openMatch(Matches.Match match) {
         // [agent-car-features] hook: drive safety — no match details while moving; the page closes when the car moves.
-        if (tv != null && tv.drive.locked()) { Toast.makeText(this, "التفاصيل متاحة عند توقف السيارة", Toast.LENGTH_SHORT).show(); return; }
+        if (tv != null && tv.drive.locked()) { L10n.toast(this, L10n.t("التفاصيل متاحة عند توقف السيارة"), Toast.LENGTH_SHORT).show(); return; }
         AlertDialog page = MatchPage.show(this, match);
         if (tv != null) tv.drive.trackDetail(page); // [agent-car-features] hook
     }
 
     void searchMatch(Matches.Match match) {
-        String query = Matches.arabic(match.home) + " ضد " + Matches.arabic(match.away);
+        String query = Matches.arabic(match.home) + L10n.t(" ضد ") + Matches.arabic(match.away);
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=" + Uri.encode(query))));
         } catch (Exception ignored) {
@@ -830,7 +849,7 @@ public class HomeActivity extends Activity {
 
     TextView label(String value, int sizeSp, int color, int weight) {
         TextView view = new TextView(this);
-        view.setText(value);
+        view.setText(L10n.t(value)); // 4.8.1: data names (cities, leagues, stations' countries) in English too
         view.setTextSize(Fonts.size(sizeSp));
         view.setTextColor(color);
         view.setTypeface(font(weight));
@@ -865,8 +884,8 @@ public class HomeActivity extends Activity {
     }
 
     String matchClock(String clock) {
-        if (clock == null || clock.isEmpty()) return "مباشر";
-        if ("HT".equalsIgnoreCase(clock)) return "استراحة";
+        if (clock == null || clock.isEmpty()) return L10n.t("مباشر");
+        if ("HT".equalsIgnoreCase(clock)) return L10n.t("استراحة");
         return localDigits(clock);
     }
 
@@ -891,8 +910,8 @@ public class HomeActivity extends Activity {
         long mins = Math.max(1L, ms / 60000L);
         long h = mins / 60L;
         long m = mins % 60L;
-        if (h > 0) return localDigits(h + " س " + m + " د");
-        return localDigits(m + " د");
+        if (h > 0) return localDigits(h + L10n.t(" س ") + m + L10n.t(" د"));
+        return localDigits(m + L10n.t(" د"));
     }
 
     static final class AppEntry {

@@ -409,7 +409,7 @@ final class CarUi {
         float d = activity.getResources().getDisplayMetrics().density;
         android.widget.LinearLayout root = new android.widget.LinearLayout(activity);
         root.setOrientation(android.widget.LinearLayout.VERTICAL);
-        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        root.setLayoutDirection(L10n.dir());
         int pad = Math.round(22 * d);
         root.setPadding(pad, pad, pad, Math.round(16 * d));
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
@@ -438,7 +438,7 @@ final class CarUi {
         });
         root.addView(swipe, new android.widget.LinearLayout.LayoutParams(-1, Math.round(56 * d)));
         TextView cancel = new TextView(activity);
-        cancel.setText("إلغاء");
+        cancel.setText(L10n.t("إلغاء"));
         cancel.setTextSize(Fonts.size(14));
         cancel.setTextColor(0xFFB0BDD6);
         cancel.setTypeface(Fonts.of(600));
