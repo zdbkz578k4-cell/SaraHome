@@ -2515,7 +2515,15 @@ final class TvHome {
             int d = quran.durationMs();
             if (d > 0) quran.seekTo(Math.round(d * fraction));
         });
+        luxuryQuranBar.setOnStep(seconds -> {
+            int d = quran.durationMs();
+            if (d <= 0) return;
+            quran.seekTo(Math.max(0, Math.min(d - 1000, quran.positionMs() + seconds * 1000)));
+            updateRecitationBar();
+        });
         luxuryBarRow.addView(luxuryQuranBar, new LinearLayout.LayoutParams(0, px(22), 1f));
+        // The bar looks 22dp tall; a touch within 64 real dp of it still reaches it, at the place along it.
+        quranHits.addTrack(luxuryQuranBar, dpReal(64));
         luxuryRemain = text("", 10.5f, theme.textSecondary, 600);
         luxuryRemain.setGravity(Gravity.CENTER);
         luxuryRemain.setSingleLine(true);
@@ -2813,7 +2821,7 @@ final class TvHome {
      */
     private void styleEditorialCards() {
         final int ink = 0xFF020100;
-        final int olive = 0xFF8A8B86;
+        final int olive = 0xFF5F605B;
         final int greige = 0xFFE4E5E0;
         final int onHero = 0xFFFFFFFF;
         final int onHeroSoft = 0xD9FFFFFF;
@@ -2861,7 +2869,7 @@ final class TvHome {
         luxuryWeatherFoot.setTextColor(olive);
         luxuryNewsChip.setTextColor(ink);
         luxuryNewsChip.setBackground(glassBox(greige, Color.TRANSPARENT, px(999)));
-        luxuryNewsAge.setTextColor(0xFF9D9D9D);
+        luxuryNewsAge.setTextColor(0xFF5F605B);
         for (FrameLayout ring : new FrameLayout[]{luxuryNewsPrev, luxuryNewsNext}) {
             ring.setBackground(glassBox(greige, Color.TRANSPARENT, px(13)));
             ((ImageView) ring.getChildAt(0)).setImageDrawable(new Glyphs(ring == luxuryNewsPrev ? Glyphs.CHEVRON_RIGHT : Glyphs.CHEVRON_LEFT,
@@ -3600,7 +3608,7 @@ final class TvHome {
         luxuryWeatherFoot.setTextColor(theme.textPrimary);
         if (w != null) {
             luxuryWeatherFoot.setText(city + "  " + home.localDigits((int) Math.round(w.temp)) + "°");
-            if (ed()) luxuryWeatherFoot.setTextColor(0xFF8A8B86);
+            if (ed()) luxuryWeatherFoot.setTextColor(0xFF5F605B);
             Drawable wIcon = new Weather.Icon(Weather.iconType(w.code, w.day), theme.gold, px(24));
             wIcon.setBounds(0, 0, px(24), px(24));
             luxuryWeatherFoot.setCompoundDrawablesRelative(wIcon, null, null, null);
@@ -3637,7 +3645,7 @@ final class TvHome {
                 tide.setLevelFraction(prayerElapsed(now, times, next));
                 cell.setBackground(tide);
             }
-            int nameInk = ed() ? (coming ? 0xFFD6BF90 : 0xFF8A8B86)
+            int nameInk = ed() ? (coming ? 0xFFD6BF90 : 0xFF5F605B)
                     : (coming ? (theme.light ? 0xFFFFE599 : theme.gold) : theme.textPrimary);
             TextView n = text(home.getString(Prayers.NAMES[idx]), 12.5f, nameInk, ed() ? 600 : 700);
             n.setSingleLine(true);
