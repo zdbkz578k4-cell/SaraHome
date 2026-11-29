@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  المغامر (Adventurer): digital sport face for Galaxy Watch Ultra, Watch Face Format v1.
+  Angles: 0 is 12 o'clock, clockwise. Layout units: the 480 x 480 screen.
+-->
+<WatchFace width="480" height="480">
+  <Metadata key="CLOCK_TYPE" value="DIGITAL" />
+  <Metadata key="PREVIEW_TIME" value="10:08:32" />
+
+  <Scene backgroundColor="#ff000000">
+
+    <!-- 24-hour ring: turns once a day so the current hour sits under the marker at 12 o'clock. -->
+    <Group name="ring24" x="0" y="0" width="480" height="480" pivotX="0.5" pivotY="0.5">
+      <Transform target="angle" value="0 - ([HOUR_0_23] + [MINUTE] / 60) * 15" />
+      <Variant mode="AMBIENT" target="alpha" value="120" />
+      <PartImage x="0" y="0" width="480" height="480">
+        <Image resource="adv_ring24" />
+      </PartImage>
+    </Group>
+
+    <!-- Marker at 12 o'clock -->
+    <PartDraw x="233" y="8" width="14" height="14" angle="45" pivotX="0.5" pivotY="0.5">
+      <Rectangle x="0" y="0" width="14" height="14">
+        <Fill color="#ffff6a13" />
+      </Rectangle>
+    </PartDraw>
+
+    <!-- Seconds sweep along the rim -->
+    <PartDraw x="0" y="0" width="480" height="480">
+      <Variant mode="AMBIENT" target="alpha" value="0" />
+      <Arc centerX="240" centerY="240" width="472" height="472" startAngle="0" endAngle="0">
+        <Transform target="endAngle" value="[SECOND_MILLISECOND] * 6" />
+        <Stroke color="#ffff6a13" thickness="3" />
+      </Arc>
+    </PartDraw>
+
+    <!-- Heart-rate gauge (left) and steps gauge (right) -->
+    <PartDraw x="0" y="0" width="480" height="480">
+      <Variant mode="AMBIENT" target="alpha" value="0" />
+      <Arc centerX="240" centerY="240" width="330" height="330" startAngle="215" endAngle="325">
+        <Stroke color="#ff2a2622" thickness="10" cap="ROUND" />
+      </Arc>
+      <Arc centerX="240" centerY="240" width="330" height="330" startAngle="35" endAngle="145">
+        <Stroke color="#ff2a2622" thickness="10" cap="ROUND" />
+      </Arc>
+    </PartDraw>
+    <PartDraw x="0" y="0" width="480" height="480">
+      <Variant mode="AMBIENT" target="alpha" value="110" />
+      <Arc centerX="240" centerY="240" width="330" height="330" startAngle="325" endAngle="325">
+        <Transform target="startAngle" value="325 - 110 * clamp(([HEART_RATE] - 40) / 140, 0, 1)" />
+        <Stroke color="#ffff6a13" thickness="10" cap="ROUND" />
+      </Arc>
+      <Arc centerX="240" centerY="240" width="330" height="330" startAngle="35" endAngle="35">
+        <Transform target="endAngle" value="35 + 110 * clamp([STEP_PERCENT] / 100, 0, 1)" />
+        <Stroke color="#ffff9a52" thickness="10" cap="ROUND" />
+      </Arc>
+    </PartDraw>
+
+    <PartText x="58" y="230" width="80" height="28">
+      <Text align="CENTER">
+        <Font family="oxanium_semibold" size="22" color="#ffefe9e2">
+          <Template>%s<Parameter expression="[HEART_RATE]" /></Template>
+        </Font>
+      </Text>
+    </PartText>
+    <PartText x="58" y="261" width="80" height="16">
+      <Text align="CENTER">
+        <Font family="oxanium_regular" size="12" color="#ffff6a13">BPM</Font>
+      </Text>
+    </PartText>
+    <PartText x="337" y="231" width="90" height="26">
+      <Text align="CENTER">
+        <Font family="oxanium_semibold" size="20" color="#ffefe9e2">
+          <Template>%s<Parameter expression="[STEP_COUNT]" /></Template>
+        </Font>
+      </Text>
+    </PartText>
+    <PartText x="337" y="261" width="90" height="16">
+      <Text align="CENTER">
+        <Font family="oxanium_regular" size="12" color="#ffff9a52">STEPS</Font>
+      </Text>
+    </PartText>
+
+    <!-- Date -->
+    <PartText x="120" y="144" width="240" height="24">
+      <Text align="CENTER">
+        <Font family="oxanium_semibold" size="18" color="#ffff6a13">
+          <Template>%s %s %s<Parameter expression="[DAY_OF_WEEK_S]" /><Parameter expression="[DAY]" /><Parameter expression="[MONTH_S]" /></Template>
+        </Font>
+      </Text>
+    </PartText>
+
+    <!-- Time: follows the watch's 12/24-hour setting -->
+    <DigitalClock x="20" y="182" width="440" height="100">
+      <TimeText x="0" y="0" width="440" height="100" format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER">
+        <Font family="oxanium_bold" size="92" color="#ffefe9e2" />
+      </TimeText>
+    </DigitalClock>
+    <DigitalClock x="200" y="276" width="80" height="30">
+      <Variant mode="AMBIENT" target="alpha" value="0" />
+      <TimeText x="0" y="0" width="80" height="30" format="ss" align="CENTER">
+        <Font family="oxanium_semibold" size="24" color="#ffff6a13" />
+      </TimeText>
+    </DigitalClock>
+
+    <!-- Divider above the complications -->
+    <PartDraw x="150" y="317" width="180" height="2">
+      <Variant mode="AMBIENT" target="alpha" value="0" />
+      <Rectangle x="0" y="0" width="180" height="2">
+        <Fill color="#ff2a2622" />
+      </Rectangle>
+    </PartDraw>
+
+    <!-- Three customisable slots: weather, altitude, barometer, sunrise... chosen on the watch -->
+    <ComplicationSlot slotId="0" x="133" y="328" width="74" height="44" supportedTypes="SHORT_TEXT" isCustomizable="TRUE">
+      <DefaultProviderPolicy defaultSystemProvider="SUNRISE_SUNSET" defaultSystemProviderType="SHORT_TEXT" />
+      <BoundingBox x="0" y="0" width="74" height="44" />
+      <Complication type="SHORT_TEXT">
+        <PartText x="0" y="0" width="74" height="24">
+          <Text align="CENTER">
+            <Font family="oxanium_regular" size="17" color="#ffefe9e2">
+              <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="0" y="25" width="74" height="16">
+          <Text align="CENTER">
+            <Font family="oxanium_regular" size="11" color="#ff958b80">
+              <Template>%s<Parameter expression="[COMPLICATION.TITLE]" /></Template>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+    </ComplicationSlot>
+    <ComplicationSlot slotId="1" x="203" y="328" width="74" height="44" supportedTypes="SHORT_TEXT" isCustomizable="TRUE">
+      <DefaultProviderPolicy defaultSystemProvider="NEXT_EVENT" defaultSystemProviderType="SHORT_TEXT" />
+      <BoundingBox x="0" y="0" width="74" height="44" />
+      <Complication type="SHORT_TEXT">
+        <PartText x="0" y="0" width="74" height="24">
+          <Text align="CENTER">
+            <Font family="oxanium_regular" size="17" color="#ffefe9e2">
+              <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="0" y="25" width="74" height="16">
+          <Text align="CENTER">
+            <Font family="oxanium_regular" size="11" color="#ff958b80">
+              <Template>%s<Parameter expression="[COMPLICATION.TITLE]" /></Template>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+    </ComplicationSlot>
+    <ComplicationSlot slotId="2" x="273" y="328" width="74" height="44" supportedTypes="SHORT_TEXT" isCustomizable="TRUE">
+      <DefaultProviderPolicy defaultSystemProvider="WORLD_CLOCK" defaultSystemProviderType="SHORT_TEXT" />
+      <BoundingBox x="0" y="0" width="74" height="44" />
+      <Complication type="SHORT_TEXT">
+        <PartText x="0" y="0" width="74" height="24">
+          <Text align="CENTER">
+            <Font family="oxanium_regular" size="17" color="#ffefe9e2">
+              <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="0" y="25" width="74" height="16">
+          <Text align="CENTER">
+            <Font family="oxanium_regular" size="11" color="#ff958b80">
+              <Template>%s<Parameter expression="[COMPLICATION.TITLE]" /></Template>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+    </ComplicationSlot>
+
+    <!-- Battery -->
+    <PartDraw x="216" y="382" width="48" height="20">
+      <Variant mode="AMBIENT" target="alpha" value="0" />
+      <RoundRectangle x="3" y="3" width="38" height="14" cornerRadiusX="3" cornerRadiusY="3">
+        <Stroke color="#ff6f6962" thickness="2" />
+      </RoundRectangle>
+      <Rectangle x="41" y="7" width="3" height="6">
+        <Fill color="#ff6f6962" />
+      </Rectangle>
+      <Rectangle x="6" y="6" width="32" height="8">
+        <Transform target="width" value="32 * [BATTERY_PERCENT] / 100" />
+        <Fill color="#ffff6a13" />
+      </Rectangle>
+    </PartDraw>
+    <PartText x="200" y="406" width="80" height="18">
+      <Variant mode="AMBIENT" target="alpha" value="0" />
+      <Text align="CENTER">
+        <Font family="oxanium_regular" size="12" color="#ff6f6962">
+          <Template>%s<Parameter expression="[BATTERY_PERCENT]" /></Template>
+        </Font>
+      </Text>
+    </PartText>
+
+  </Scene>
+</WatchFace>

@@ -1,0 +1,70 @@
+name: Build Galaxy Watch faces
+
+on:
+  push:
+    paths:
+      - 'watchfaces/**'
+      - '.github/workflows/build-watchfaces.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install SDK Platform 37.2 & Build Tools 37.0.0
+        run: |
+          SDK_MGR="$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")"
+          if [ ! -x "$SDK_MGR" ]; then
+            SDK_MGR="$(find /usr/local/lib/android/sdk/cmdline-tools -name sdkmanager -type f | head -n 1)"
+          fi
+          yes | "$SDK_MGR" --licenses > /dev/null || true
+          "$SDK_MGR" "platforms;android-37.2" "build-tools;37.0.0"
+
+      # Optional fixed key, so new builds install over old ones:
+      #   WATCHKEY   base64 of a keystore     WATCHPASS   its password     WATCH_KEY_ALIAS (optional)
+      - name: Build watch faces
+        env:
+          WATCHKEY: ${{ secrets.WATCHKEY }}
+          WATCH_KEYSTORE_PASS: ${{ secrets.WATCHPASS }}
+          WATCH_KEY_ALIAS: ${{ secrets.WATCH_KEY_ALIAS }}
+        run: |
+          chmod +x watchfaces/build-watchfaces.sh
+          K="$(printf %s "$WATCHKEY" | tr -d ' \r\n\t')"
+          if [ -n "$K" ]; then
+            printf %s "$K" | base64 -d > "$RUNNER_TEMP/watch.keystore"
+            export WATCH_KEYSTORE="$RUNNER_TEMP/watch.keystore"
+          fi
+          ./watchfaces/build-watchfaces.sh
+          rm -f "$RUNNER_TEMP/watch.keystore"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SaraHome-watchfaces
+          path: watchfaces/build/SaraHome-watchface-*.apk
+
+      # Google's Watch Face Format validator, when its release offers one. Checks watchface.xml against the schema.
+      - name: Validate watchface.xml
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/wffv
+          if gh release download --repo google/watchface --pattern '*alidator*.jar' --dir /tmp/wffv 2>/dev/null; then
+            jar="$(ls /tmp/wffv/*.jar | head -n 1)"
+            echo "Validator: $(basename "$jar")"
+            status=0
+            for xml in watchfaces/*/res/raw/watchface.xml; do
+              echo "== $xml"
+              java -jar "$jar" 1 "$xml" || status=1
+            done
+            exit $status
+          else
+            echo "::warning::No validator jar found in google/watchface releases; skipped schema check."
+          fi

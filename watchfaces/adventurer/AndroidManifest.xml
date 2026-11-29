@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A Watch Face Format face: resources only, no code. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.sarahome.watchface.adventurer">
+    <uses-feature android:name="android.hardware.type.watch" />
+    <application
+        android:label="@string/app_name"
+        android:icon="@drawable/preview"
+        android:hasCode="false">
+        <property
+            android:name="com.google.wear.watchface.format.version"
+            android:value="1" />
+        <property
+            android:name="com.google.wear.watchface.format.publisher"
+            android:value="SaraHome" />
+    </application>
+</manifest>

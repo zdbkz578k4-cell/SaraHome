@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  التيتانيوم (Titanium): classic analog face for Galaxy Watch Ultra, Watch Face Format v1.
+  Angles: 0 is 12 o'clock, clockwise. Layout units: the 480 x 480 screen.
+-->
+<WatchFace width="480" height="480">
+  <Metadata key="CLOCK_TYPE" value="ANALOG" />
+  <Metadata key="PREVIEW_TIME" value="10:08:32" />
+
+  <Scene backgroundColor="#ff000000">
+
+    <!-- Dial: indices, ULTRA wordmark, date window frame and the two subdial faces -->
+    <PartImage x="0" y="0" width="480" height="480">
+      <Variant mode="AMBIENT" target="alpha" value="110" />
+      <Image resource="ti_dial" />
+    </PartImage>
+
+    <!-- Date in the window at 3 o'clock -->
+    <PartText x="362" y="228" width="46" height="24">
+      <Text align="CENTER">
+        <Font family="oxanium_semibold" size="18" color="#ffefe9e2">
+          <Template>%s<Parameter expression="[DAY]" /></Template>
+        </Font>
+      </Text>
+    </PartText>
+
+    <!-- Steps subdial (left): one turn = daily goal -->
+    <PartText x="125" y="277" width="70" height="17">
+      <Variant mode="AMBIENT" target="alpha" value="0" />
+      <Text align="CENTER">
+        <Font family="oxanium_regular" size="12" color="#ffefe9e2">
+          <Template>%s<Parameter expression="[STEP_COUNT]" /></Template>
+        </Font>
+      </Text>
+    </PartText>
+    <PartDraw x="114" y="254" width="92" height="92" pivotX="0.5" pivotY="0.5">
+      <Transform target="angle" value="360 * clamp([STEP_PERCENT] / 100, 0, 1)" />
+      <Variant mode="AMBIENT" target="alpha" value="0" />
+      <Line startX="46" startY="52" endX="46" endY="8">
+        <Stroke color="#ffd9b36c" thickness="2.5" cap="ROUND" />
+      </Line>
+    </PartDraw>
+    <PartDraw x="156" y="296" width="8" height="8">
+      <Ellipse x="0" y="0" width="8" height="8">
+        <Fill color="#ffd9b36c" />
+      </Ellipse>
+    </PartDraw>
+
+    <!-- Heart-rate subdial (right): one turn = 200 bpm -->
+    <PartText x="285" y="277" width="70" height="17">
+      <Variant mode="AMBIENT" target="alpha" value="0" />
+      <Text align="CENTER">
+        <Font family="oxanium_regular" size="12" color="#ffefe9e2">
+          <Template>%s<Parameter expression="[HEART_RATE]" /></Template>
+        </Font>
+      </Text>
+    </PartText>
+    <PartDraw x="274" y="254" width="92" height="92" pivotX="0.5" pivotY="0.5">
+      <Transform target="angle" value="360 * clamp([HEART_RATE] / 200, 0, 1)" />
+      <Variant mode="AMBIENT" target="alpha" value="0" />
+      <Line startX="46" startY="52" endX="46" endY="8">
+        <Stroke color="#ffd9b36c" thickness="2.5" cap="ROUND" />
+      </Line>
+    </PartDraw>
+    <PartDraw x="316" y="296" width="8" height="8">
+      <Ellipse x="0" y="0" width="8" height="8">
+        <Fill color="#ffd9b36c" />
+      </Ellipse>
+    </PartDraw>
+
+    <!-- One customisable line at 6 o'clock (pick weather on the watch) -->
+    <ComplicationSlot slotId="0" x="160" y="372" width="160" height="28" supportedTypes="SHORT_TEXT" isCustomizable="TRUE">
+      <DefaultProviderPolicy defaultSystemProvider="SUNRISE_SUNSET" defaultSystemProviderType="SHORT_TEXT" />
+      <BoundingBox x="0" y="0" width="160" height="28" />
+      <Complication type="SHORT_TEXT">
+        <PartText x="0" y="2" width="160" height="22">
+          <Text align="CENTER">
+            <Font family="oxanium_regular" size="15" color="#fff1dba8">
+              <Template>%s %s<Parameter expression="[COMPLICATION.TEXT]" /><Parameter expression="[COMPLICATION.TITLE]" /></Template>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+    </ComplicationSlot>
+
+    <!-- Hands: each image is the hand pointing to 12, pivoting on the dial centre (240, 240) -->
+    <AnalogClock x="0" y="0" width="480" height="480">
+      <HourHand resource="ti_hour" x="228" y="120" width="24" height="148" pivotX="0.5" pivotY="0.8108" />
+      <MinuteHand resource="ti_minute" x="228" y="44" width="24" height="228" pivotX="0.5" pivotY="0.8596" />
+      <SecondHand resource="ti_second" x="230" y="30" width="20" height="274" pivotX="0.5" pivotY="0.7664">
+        <Variant mode="AMBIENT" target="alpha" value="0" />
+      </SecondHand>
+    </AnalogClock>
+
+    <!-- Centre cap -->
+    <PartDraw x="232" y="232" width="16" height="16">
+      <Ellipse x="0" y="0" width="16" height="16">
+        <Fill color="#ffd9b36c" />
+      </Ellipse>
+      <Ellipse x="5" y="5" width="6" height="6">
+        <Fill color="#ff000000" />
+      </Ellipse>
+    </PartDraw>
+
+  </Scene>
+</WatchFace>
