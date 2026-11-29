@@ -81,7 +81,9 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
     private TextView qTotal;
     private CarUi.RecitationBar qBar;
     /** «رجوع ١٠ ث» and «تقديم ١٠ ث»: big buttons for what the bar does by dragging (a surah only). */
-    private LinearLayout qSeekRow;
+    private View qBack;
+    private View qAhead;
+    private LinearLayout qBarRow;
     private TextView pName;
     private TextView pTime;
     private TextView pLeft;
@@ -298,7 +300,7 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
             if (sideways) il.setMarginEnd(bpx(window, 8));
             b.addView(icon, il);
         }
-        TextView t = btext(window, label, 14f, gold ? 0xFF1B2233 : 0xFFF5F7FF, 700);
+        TextView t = btext(window, label, window ? 14f : 17f, gold ? 0xFF1B2233 : 0xFFF5F7FF, 700);
         t.setGravity(Gravity.CENTER);
         t.setSingleLine(true);
         b.addView(t, new LinearLayout.LayoutParams(-2, -2));
@@ -308,7 +310,9 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
     private TextView roundButton(String mark, int size, boolean gold, View.OnClickListener click) {
         TextView b = tv.text(mark, gold ? 26f : 18f, gold ? 0xFF1B2233 : 0xFFF0C66E, 700);
         b.setGravity(Gravity.CENTER);
-        GradientDrawable face = tv.glassBox(gold ? 0xFFF0C66E : 0x1AFFFFFF, gold ? 0xFFF0C66E : 0x99F0C66E, size / 2);
+        // On a light pane a see-through face vanished (white on white): there it is dark like the panel's other buttons.
+        int faceColor = gold ? 0xFFF0C66E : (tv.theme.light ? 0xE60E1424 : 0x1AFFFFFF);
+        GradientDrawable face = tv.glassBox(faceColor, gold ? 0xFFF0C66E : (tv.theme.light ? 0x66F0C66E : 0x99F0C66E), size / 2);
         b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x66FFFFFF), face, null));
         b.setClickable(true);
         b.setFocusable(true);
@@ -331,6 +335,29 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         update();
     }
 
+    /** Gold for words on a pane: the bright gold on dark panes; on light ones a deep gold (4.61:1), the bright one was 1.57:1. */
+    private int goldInk() {
+        return tv.theme.light ? 0xFF9A6A12 : 0xFFF0C66E;
+    }
+
+    /** A 64dp square beside the recitation bar: two short lines, dark face, as the panel's other buttons. */
+    private View seekButton(String label, int seconds) {
+        TextView b = tv.text(label, 13.5f, 0xFFF5F7FF, 700);
+        b.setGravity(Gravity.CENTER);
+        b.setMaxLines(2);
+        b.setLineSpacing(0f, 0.92f);
+        GradientDrawable face = tv.glassBox(0xE60E1424, 0x66F0C66E, px(18));
+        b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x55F0C66E), face, null));
+        b.setClickable(true);
+        b.setFocusable(true);
+        b.setContentDescription(label.replace('\n', ' '));
+        b.setOnClickListener(v -> {
+            CarUi.squash(v);
+            seekBy(seconds);
+        });
+        return b;
+    }
+
     View panel() {
         if (panel != null) {
             update();
@@ -341,14 +368,14 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
 
         // The Quran: what plays, and three big controls.
         LinearLayout q = pane();
-        qLabel = tv.text(L10n.t("القرآن الكريم"), 12f, 0xFFF0C66E, 700);
+        qLabel = tv.text(L10n.t("القرآن الكريم"), 14f, goldInk(), 700);
         q.addView(qLabel);
-        qTitle = tv.text("", 21f, tv.theme.textPrimary, 700);
+        qTitle = tv.text("", 24f, tv.theme.textPrimary, 700);
         qTitle.setSingleLine(true);
         qTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
         qTitle.setGravity(Gravity.CENTER);
         q.addView(qTitle, new LinearLayout.LayoutParams(-1, -2));
-        qSub = tv.text("", 12.5f, tv.theme.textSecondary, 500);
+        qSub = tv.text("", 15f, tv.theme.textSecondary, 500);
         qSub.setSingleLine(true);
         qSub.setGravity(Gravity.CENTER);
         q.addView(qSub, new LinearLayout.LayoutParams(-1, -2));
@@ -385,34 +412,39 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         qBar.setOnStep(this::seekBy);
         // The bars keep their 20dp look; the view (and its touch area) is 64dp tall.
         qBar.setBandHeight(px(20));
-        LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(-1, touch(20));
-        q.addView(qBar, bLp);
+        // «رجوع ١٠ ث» | bar | «تقديم ١٠ ث» in one row: the buttons sit beside the bar, the card keeps its height.
+        final int seekSide = touch(64);
+        LinearLayout barRow = new LinearLayout(home);
+        barRow.setOrientation(LinearLayout.HORIZONTAL);
+        barRow.setGravity(Gravity.CENTER_VERTICAL);
+        qBack = seekButton(L10n.t("رجوع\n١٠ ث"), -CarUi.RecitationBar.STEP_SECONDS);
+        qAhead = seekButton(L10n.t("تقديم\n١٠ ث"), CarUi.RecitationBar.STEP_SECONDS);
+        // In the right-to-left row the first is on the right: «رجوع» on the right, the side the reading came from.
+        barRow.addView(qBack, new LinearLayout.LayoutParams(seekSide, seekSide));
+        LinearLayout.LayoutParams qbLp = new LinearLayout.LayoutParams(0, touch(20), 1f);
+        qbLp.setMarginStart(px(8));
+        qbLp.setMarginEnd(px(8));
+        barRow.addView(qBar, qbLp);
+        barRow.addView(qAhead, new LinearLayout.LayoutParams(seekSide, seekSide));
+        LinearLayout.LayoutParams brLp = new LinearLayout.LayoutParams(-1, -2);
+        brLp.topMargin = px(6);
+        q.addView(barRow, brLp);
+        qBarRow = barRow;
         LinearLayout times = new LinearLayout(home);
-        qElapsed = tv.text("", 11f, tv.theme.textSecondary, 600);
-        qTotal = tv.text("", 11f, tv.theme.textSecondary, 600);
+        qElapsed = tv.text("", 15f, tv.theme.textSecondary, 600);
+        qTotal = tv.text("", 15f, tv.theme.textSecondary, 600);
         qTotal.setGravity(Gravity.END);
         times.addView(qElapsed, new LinearLayout.LayoutParams(0, -2, 1f));
         times.addView(qTotal, new LinearLayout.LayoutParams(0, -2, 1f));
+        // The times sit under the bar itself, between the two buttons' columns.
+        times.setPaddingRelative(touch(64) + px(8), 0, touch(64) + px(8), 0);
         q.addView(times, new LinearLayout.LayoutParams(-1, -2));
-        qSeekRow = new LinearLayout(home);
-        qSeekRow.setOrientation(LinearLayout.HORIZONTAL);
-        qSeekRow.setGravity(Gravity.CENTER);
-        View back = bigButton(-1, L10n.t("رجوع ١٠ ث"), false, true, v -> seekBy(-CarUi.RecitationBar.STEP_SECONDS));
-        View ahead = bigButton(-1, L10n.t("تقديم ١٠ ث"), false, true, v -> seekBy(CarUi.RecitationBar.STEP_SECONDS));
-        // In the right-to-left row the first is on the right: «رجوع» on the right, the side the reading came from.
-        qSeekRow.addView(back, new LinearLayout.LayoutParams(0, touch(64), 1f));
-        LinearLayout.LayoutParams aLp = new LinearLayout.LayoutParams(0, touch(64), 1f);
-        aLp.setMarginStart(px(10));
-        qSeekRow.addView(ahead, aLp);
-        LinearLayout.LayoutParams srLp = new LinearLayout.LayoutParams(-1, -2);
-        srLp.topMargin = px(8);
-        q.addView(qSeekRow, srLp);
-        qNext = tv.text("", 11.5f, tv.theme.textSecondary, 600);
+        qNext = tv.text("", 15f, tv.theme.textSecondary, 600);
         qNext.setGravity(Gravity.CENTER);
         q.addView(qNext, new LinearLayout.LayoutParams(-1, -2));
         qTimes = times;
         // 4.6.2-car: with a station, the first four favourites in big buttons, one touch each.
-        qFavLabel = tv.text(L10n.t("المفضلة · لمسة واحدة"), 11.5f, tv.theme.textSecondary, 700);
+        qFavLabel = tv.text(L10n.t("المفضلة · لمسة واحدة"), 14f, tv.theme.textSecondary, 700);
         LinearLayout.LayoutParams flLp = new LinearLayout.LayoutParams(-1, -2);
         flLp.topMargin = px(8);
         q.addView(qFavLabel, flLp);
@@ -425,26 +457,28 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
 
         // The next prayer, large, and the nearest mosque.
         LinearLayout pr = pane();
-        pr.addView(tv.text(L10n.t("الصلاة القادمة"), 12f, 0xFFF0C66E, 700));
-        pName = tv.text("", 30f, 0xFFF0C66E, 700);
+        pr.addView(tv.text(L10n.t("الصلاة القادمة"), 14f, goldInk(), 700));
+        pName = tv.text("", 30f, goldInk(), 700);
         pName.setGravity(Gravity.CENTER);
         pr.addView(pName, new LinearLayout.LayoutParams(-1, -2));
-        pTime = tv.text("", 19f, tv.theme.textPrimary, 700);
+        pTime = tv.text("", 24f, tv.theme.textPrimary, 700);
         pTime.setGravity(Gravity.CENTER);
         pr.addView(pTime, new LinearLayout.LayoutParams(-1, -2));
-        pLeft = tv.text("", 13f, tv.theme.textPrimary, 700);
+        pLeft = tv.text("", 16f, tv.theme.textPrimary, 700);
         pLeft.setPadding(px(12), px(3), px(12), px(3));
         pLeft.setBackground(tv.glassBox(0x26F0C66E, 0x66F0C66E, px(999)));
         LinearLayout.LayoutParams lLp = new LinearLayout.LayoutParams(-2, -2);
         lLp.topMargin = px(6);
         pr.addView(pLeft, lLp);
-        pThen = tv.text("", 11.5f, tv.theme.textSecondary, 600);
+        pThen = tv.text("", 15f, tv.theme.textSecondary, 600);
+        // Not needed at a glance, and it gives the larger type its room.
+        pThen.setVisibility(View.GONE);
         LinearLayout.LayoutParams tLp = new LinearLayout.LayoutParams(-2, -2);
         tLp.topMargin = px(6);
         pr.addView(pThen, tLp);
         View spacer = new View(home);
         pr.addView(spacer, new LinearLayout.LayoutParams(1, 0, 1f));
-        pr.addView(bigButton(Glyphs.LOCATION, L10n.t("أقرب مسجد"), true, true, v -> nearby(L10n.t("مسجد"))), new LinearLayout.LayoutParams(-1, touch(54)));
+        pr.addView(bigButton(Glyphs.LOCATION, L10n.t("أقرب مسجد"), true, true, v -> nearby(L10n.t("مسجد"))), new LinearLayout.LayoutParams(-1, touch(60)));
         LinearLayout.LayoutParams prLp = new LinearLayout.LayoutParams(0, -1, 0.30f);
         prLp.setMarginStart(px(12));
         prLp.setMarginEnd(px(12));
@@ -480,10 +514,14 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         boolean surah = quran.mode() == QuranTvPlayer.MODE_SURAH;
         boolean fm = quran.mode() == QuranTvPlayer.MODE_FM;
         qLabel.setText(fm ? L10n.t("الإذاعات") : L10n.t("القرآن الكريم"));
-        qBar.setVisibility(fm ? View.GONE : View.VISIBLE);
-        qSeekRow.setVisibility(surah && quran.durationMs() > 0 ? View.VISIBLE : View.GONE);
+        qBarRow.setVisibility(fm ? View.GONE : View.VISIBLE);
+        // The buttons only for a surah; with a station they keep their place, so the bar doesn't jump.
+        int seekVis = surah && quran.durationMs() > 0 ? View.VISIBLE : View.INVISIBLE;
+        qBack.setVisibility(seekVis);
+        qAhead.setVisibility(seekVis);
         qTimes.setVisibility(fm ? View.GONE : View.VISIBLE);
-        qNext.setVisibility(fm ? View.GONE : View.VISIBLE);
+        // «التالية» isn't needed at a glance; the larger type takes its room.
+        qNext.setVisibility(View.GONE);
         qFavLabel.setVisibility(fm ? View.VISIBLE : View.GONE);
         qFavs.setVisibility(fm ? View.VISIBLE : View.GONE);
         if (fm) fillFavs();
@@ -526,7 +564,11 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
             LinearLayout b = new LinearLayout(home);
             b.setOrientation(LinearLayout.VERTICAL);
             b.setGravity(Gravity.CENTER);
-            b.setBackground(tv.glassBox(on ? 0x24F0C66E : 0x12FFFFFF, on ? 0xFFF0C66E : 0x22FFFFFF, px(16)));
+            // On a light pane white names on a see-through face were 1.04:1: there the face is a faint grey and the ink dark.
+            boolean light = tv.theme.light;
+            b.setBackground(light
+                    ? tv.glassBox(on ? 0x33F0C66E : 0x0D000000, on ? 0xFF9A6A12 : 0x26000000, px(16))
+                    : tv.glassBox(on ? 0x24F0C66E : 0x12FFFFFF, on ? 0xFFF0C66E : 0x22FFFFFF, px(16)));
             b.setMinimumHeight(touch(64));
             b.setClickable(true);
             b.setFocusable(true);
@@ -553,7 +595,7 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
                 logoBox.addView(mono, new FrameLayout.LayoutParams(-1, -1));
             }
             b.addView(logoBox, new LinearLayout.LayoutParams(px(38), px(38)));
-            TextView n = tv.text(st.shortName, 11f, on ? 0xFFF0C66E : 0xFFF5F7FF, 700);
+            TextView n = tv.text(st.shortName, 14f, light ? 0xFF020100 : (on ? 0xFFF0C66E : 0xFFF5F7FF), 700);
             n.setSingleLine(true);
             n.setGravity(Gravity.CENTER);
             b.addView(n, new LinearLayout.LayoutParams(-1, -2));
