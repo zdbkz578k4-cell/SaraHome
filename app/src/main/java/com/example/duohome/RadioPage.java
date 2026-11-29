@@ -362,7 +362,7 @@ final class RadioPage {
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-1, -2);
         nl.topMargin = px(4);
         col.addView(n, nl);
-        TextView note = tv.dtext(fmEntry ? e.station.note : ArabicText.display("إذاعة مباشرة 24 ساعة"), 10.5f, 0xFFAAB2C2, 500);
+        TextView note = tv.dtext(fmEntry ? e.station.note : "إذاعة مباشرة 24 ساعة", 10.5f, 0xFFAAB2C2, 500);
         note.setGravity(Gravity.CENTER);
         note.setSingleLine(true);
         col.addView(note, new LinearLayout.LayoutParams(-1, -2));

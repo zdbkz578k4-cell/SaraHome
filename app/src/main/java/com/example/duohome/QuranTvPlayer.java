@@ -272,6 +272,9 @@ final class QuranTvPlayer {
         radios.add(new RadioStation("إذاعة الشيخ محمود خليل الحصري", "https://backup.qurango.net/radio/mahmoud_khalil_alhussary"));
         radios.add(new RadioStation("إذاعة التفسير المختصر", "https://backup.qurango.net/radio/tafseer"));
 
+        // 4.8.1-car: the famous reciters only (the owner's list): المعيقلي، العفاسي، السديس، الشريم، الدوسري، القطامي،
+        // الغامدي، عبدالباسط، المنشاوي، الحصري، العجمي. بندر بليلة وإدريس أبكر وعبدالله الجهني were taken out; a saved
+        // choice of one of them falls back to the first reciter, and their stars are dropped from the favourites.
         // The last number is mp3quran's ayah-timing id of the same file each server sends (0: it has none).
         reciters.add(new Reciter("ماهر المعيقلي", "https://server12.mp3quran.net/maher/", 0));
         reciters.add(new Reciter("مشاري راشد العفاسي", "https://server8.mp3quran.net/afs/", 123));
@@ -283,18 +286,15 @@ final class QuranTvPlayer {
         reciters.add(new Reciter("عبدالباسط عبدالصمد", "https://server7.mp3quran.net/basit/", 53));
         reciters.add(new Reciter("محمد صديق المنشاوي", "https://server10.mp3quran.net/minsh/", 112));
         reciters.add(new Reciter("محمود خليل الحصري", "https://server13.mp3quran.net/husr/", 118));
-        reciters.add(new Reciter("بندر بليلة", "https://server6.mp3quran.net/balilah/", 0));
         reciters.add(new Reciter("أحمد العجمي", "https://server10.mp3quran.net/ajm/", 5));
-        reciters.add(new Reciter("إدريس أبكر", "https://server6.mp3quran.net/abkr/", 12));
-        reciters.add(new Reciter("عبدالله عواد الجهني", "https://server13.mp3quran.net/jhn/", 62));
     }
 
     private void loadFavorites() {
         for (String s : prefs.getString(PREF_FAV_RADIOS, "").split("\\|")) {
-            if (!s.isEmpty()) favRadioUrls.add(s);
+            if (!s.isEmpty() && radioKnown(s)) favRadioUrls.add(s);
         }
         for (String s : prefs.getString(PREF_FAV_RECITERS, "").split("\\|")) {
-            if (!s.isEmpty()) favReciterServers.add(s);
+            if (!s.isEmpty() && reciterByServer(s) >= 0) favReciterServers.add(s); // a removed reciter's star goes
         }
         for (String s : prefs.getString(PREF_FM_FAVS, RadioStations.DEFAULT_FAVS).split("\\|")) {
             if (!s.isEmpty() && RadioStations.byId(s) != null && !fmFavs.contains(s)) fmFavs.add(s);
@@ -451,7 +451,7 @@ final class QuranTvPlayer {
     String currentSubtitle() {
         if (mode == MODE_FM) return fmPlace();
         if (mode == MODE_RADIO) {
-            return ArabicText.display("إذاعة مباشرة 24 ساعة");
+            return "إذاعة مباشرة 24 ساعة";
         }
         return "القارئ: " + reciters.get(clamp(reciterIndex, 0, reciters.size() - 1)).name;
     }
@@ -688,13 +688,43 @@ final class QuranTvPlayer {
         return clamp(fallbackIdx, 0, radios.size() - 1);
     }
 
+    /**
+     * The saved reciter, by its server. A server no longer in the list (a reciter taken out in 4.8.1) gives the first
+     * reciter. Settings older than the saved server hold only an index in the old list of 14: it is read in that list.
+     */
     private int resolveReciterIndex(String savedServer, int fallbackIdx) {
         if (savedServer != null && !savedServer.isEmpty()) {
-            for (int i = 0; i < reciters.size(); i++) {
-                if (reciters.get(i).server.equalsIgnoreCase(savedServer)) return i;
-            }
+            int i = reciterByServer(savedServer);
+            return i >= 0 ? i : 0;
         }
-        return clamp(fallbackIdx, 0, reciters.size() - 1);
+        if (fallbackIdx >= 0 && fallbackIdx < LEGACY_RECITER_SERVERS.length) {
+            int i = reciterByServer(LEGACY_RECITER_SERVERS[fallbackIdx]);
+            return i >= 0 ? i : 0;
+        }
+        return 0;
+    }
+
+    /** The reciters' order before 4.8.1, for an index saved without its server. */
+    private static final String[] LEGACY_RECITER_SERVERS = {
+            "https://server12.mp3quran.net/maher/", "https://server8.mp3quran.net/afs/", "https://server11.mp3quran.net/sds/",
+            "https://server7.mp3quran.net/shur/", "https://server11.mp3quran.net/yasser/", "https://server6.mp3quran.net/qtm/",
+            "https://server7.mp3quran.net/s_gmd/", "https://server7.mp3quran.net/basit/", "https://server10.mp3quran.net/minsh/",
+            "https://server13.mp3quran.net/husr/", "https://server6.mp3quran.net/balilah/", "https://server10.mp3quran.net/ajm/",
+            "https://server6.mp3quran.net/abkr/", "https://server13.mp3quran.net/jhn/"
+    };
+
+    private int reciterByServer(String server) {
+        for (int i = 0; i < reciters.size(); i++) {
+            if (reciters.get(i).server.equalsIgnoreCase(server)) return i;
+        }
+        return -1;
+    }
+
+    private boolean radioKnown(String url) {
+        for (RadioStation r : radios) {
+            if (r.url.equalsIgnoreCase(url)) return true;
+        }
+        return false;
     }
 
     void selectRadio(int index, boolean autoPlay) {
