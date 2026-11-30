@@ -29,8 +29,6 @@
   <uses-permission android:name="android.permission.WRITE_SETTINGS"/>
   <!-- The wallpaper chosen in Sara Home is set as the phone's wallpaper too (normal permission, no prompt). -->
   <uses-permission android:name="android.permission.SET_WALLPAPER"/>
-  <!-- The tasbeeh counter's buzz at 33 and 100. -->
-  <uses-permission android:name="android.permission.VIBRATE"/>
   <!-- Televisions: Sara runs on Android TV too (no touch screen needed, the remote is enough). -->
   <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
   <uses-feature android:name="android.software.leanback" android:required="false"/>

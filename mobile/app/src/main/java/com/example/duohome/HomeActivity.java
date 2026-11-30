@@ -273,6 +273,8 @@ public class HomeActivity extends Activity {
     private List<Folders.Folder> folders = new ArrayList<>();
     private PopupWindow folderPopup;
     private boolean twoPane;
+    /** Night bit of uiMode the screen was built with; a change means the colours must be rebuilt. */
+    private int builtNight;
     private AppWidgetManager widgetManager;
     private AppWidgetHost widgetHost;
     private final HashMap<Integer, AppWidgetHostView> widgetViews = new HashMap<>();
@@ -438,6 +440,7 @@ public class HomeActivity extends Activity {
         setTheme(Fonts.theme(false)); // Naskh for dialogs and the search field too
         super.onCreate(bundle);
         prefs = getSharedPreferences("duo_home", 0);
+        SettingsActivity.migrateAccent(prefs);
         accent = prefs.getInt("accent", accent);
         configStamp = prefs.getInt("config_stamp", 0);
         iconStyle = IconTint.style(prefs);
@@ -488,11 +491,27 @@ public class HomeActivity extends Activity {
             edit.apply();
             ReminderReceiver.schedulePrayer(this); // cancels a before-prayer alert already armed
         }
+        // 3.13.2: the tasbeeh counter is gone; take it out of a saved control center shortcut list, once.
+        if (!prefs.getBoolean("tasbeeh_removed", false)) {
+            SharedPreferences.Editor edit = prefs.edit().putBoolean("tasbeeh_removed", true);
+            String saved = prefs.getString(ControlCenter.PREF_SHORTCUTS, null);
+            if (saved != null) {
+                ArrayList<String> kept = new ArrayList<>();
+                for (String part : saved.split(",")) {
+                    if (part.trim().length() > 0 && !"tasbeeh".equals(part.trim())) {
+                        kept.add(part.trim());
+                    }
+                }
+                edit.putString(ControlCenter.PREF_SHORTCUTS, TextUtils.join(",", kept));
+            }
+            edit.apply();
+        }
         dotsEnabled = prefs.getBoolean("notification_dots", true);
         prayerOn = Prayers.shown(prefs);
         hijriOn = HijriEvents.dateShown(prefs);
         // Unfolded foldables and tablets get Today as a permanent side pane.
-        twoPane = getResources().getConfiguration().screenWidthDp >= 600;
+        twoPane = wantsTwoPane(getResources().getConfiguration());
+        builtNight = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
         drawerMode = prefs.getBoolean("app_drawer", true);
         folders = Folders.load(prefs);
         usage = new Usage(prefs);
@@ -508,7 +527,7 @@ public class HomeActivity extends Activity {
         String saved = prefs.getString("wallpaper_style", Wallpapers.DEFAULT);
         wallpaperId = Wallpapers.isKnown(saved) ? saved : Wallpapers.DEFAULT;
         if (prefs.getBoolean("accent_auto", false)) {
-            accent = Wallpapers.accentFor(this, wallpaperId);
+            accent = Wallpapers.readable(Wallpapers.accentFor(this, wallpaperId)); // white text sits on it
         }
         launcherApps = getSystemService(LauncherApps.class);
         userManager = getSystemService(UserManager.class);
@@ -626,6 +645,23 @@ public class HomeActivity extends Activity {
     public void onConfigurationChanged(android.content.res.Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         applySystemBars();
+        if (grid == null || isFinishing()) {
+            return; // the TV layout, or not built yet
+        }
+        // The activity handles size and uiMode changes itself, so nothing rebuilds on its own: a foldable
+        // opened or closed, or the night mode switched, needs the layout and its colours built again.
+        int night = newConfig.uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        if (wantsTwoPane(newConfig) != twoPane || night != builtNight) {
+            recreate();
+        }
+    }
+
+    /**
+     * Today as a permanent side pane: a wide screen that is not a phone turned sideways. Phones are under
+     * 480dp on their short side; open foldables and tablets are above it.
+     */
+    private static boolean wantsTwoPane(Configuration config) {
+        return config.screenWidthDp >= 600 && config.smallestScreenWidthDp >= 480;
     }
 
     @Override
@@ -2305,7 +2341,7 @@ public class HomeActivity extends Activity {
         remove.setScaleType(ImageView.ScaleType.CENTER);
         remove.setContentDescription(getString(R.string.widget_remove) + "، " + name);
         remove.setOnClickListener(v -> removeWidget(id, name));
-        header.addView(remove, new LinearLayout.LayoutParams(dp(32.0f), dp(32.0f)));
+        header.addView(remove, new LinearLayout.LayoutParams(dp(48.0f), dp(48.0f))); // 48dp to touch
         card.addView(header, new LinearLayout.LayoutParams(-1, -2));
 
         GestureFrame stack = new GestureFrame(this);
@@ -2912,7 +2948,8 @@ public class HomeActivity extends Activity {
 
         LinearLayout titleRow = new LinearLayout(this);
         titleRow.setGravity(Gravity.CENTER_VERTICAL);
-        column.addView(titleRow, new LinearLayout.LayoutParams(-1, dp(48.0f)));
+        titleRow.setMinimumHeight(dp(48.0f)); // taller with a large font, so the chips' text isn't cut
+        column.addView(titleRow, new LinearLayout.LayoutParams(-1, -2));
         defaultBanner = new LinearLayout(this);
         defaultBanner.setOrientation(LinearLayout.VERTICAL);
         defaultBanner.setPadding(dp(16.0f), dp(12.0f), dp(16.0f), dp(12.0f));
@@ -2922,14 +2959,19 @@ public class HomeActivity extends Activity {
         defaultBanner.addView(why, new LinearLayout.LayoutParams(-1, -2));
         LinearLayout bannerButtons = new LinearLayout(this);
         bannerButtons.setGravity(Gravity.CENTER_VERTICAL);
-        bannerButtons.setPadding(0, dp(10.0f), 0, 0);
+        bannerButtons.setPadding(0, dp(4.0f), 0, 0); // the 48dp buttons carry the rest of the gap
         TextView make = label(getString(R.string.default_make), 14, Color.WHITE, 600);
         make.setPadding(dp(16.0f), dp(7.0f), dp(16.0f), dp(8.0f));
-        make.setBackground(pill(accent, 16));
+        // 48dp to touch; the pill drawn inside it stays about the size it was.
+        make.setMinHeight(dp(48.0f));
+        make.setGravity(Gravity.CENTER);
+        make.setBackground(new android.graphics.drawable.InsetDrawable(pill(accent, 16), 0, dp(6.0f), 0, dp(6.0f)));
         make.setOnClickListener(view -> DefaultHome.ask(this));
         bannerButtons.addView(make);
         TextView later = label(getString(R.string.default_later), 14, textPrimary, 500);
         later.setPadding(dp(16.0f), dp(7.0f), dp(16.0f), dp(8.0f));
+        later.setMinHeight(dp(48.0f));
+        later.setGravity(Gravity.CENTER);
         later.setOnClickListener(view -> {
             defaultBannerDismissed = true;
             updateDefaultBanner();
@@ -2943,7 +2985,7 @@ public class HomeActivity extends Activity {
         // The time and the day in a glass chip, the same as the weather chip next to it.
         clockChip = new LinearLayout(this);
         clockChip.setGravity(Gravity.CENTER_VERTICAL);
-        clockChip.setPadding(dp(11.0f), 0, dp(12.0f), 0);
+        clockChip.setPaddingRelative(dp(11.0f), dp(4.0f), dp(12.0f), dp(4.0f));
         glassify(clockChip, 22, true);
         addRipple(clockChip, 22);
         titleClock = label("", 17, textPrimary, 700);
@@ -2974,12 +3016,13 @@ public class HomeActivity extends Activity {
             return true;
         });
         // The chip takes the room up to the weather chip, with the day and the month, so there's no gap.
-        LinearLayout.LayoutParams clockParams = new LinearLayout.LayoutParams(0, dp(44.0f), 1.0f);
+        clockChip.setMinimumHeight(dp(48.0f));
+        LinearLayout.LayoutParams clockParams = new LinearLayout.LayoutParams(0, -2, 1.0f);
         clockParams.setMarginEnd(dp(6.0f));
         titleRow.addView(clockChip, clockParams);
         weatherChip = new LinearLayout(this);
         weatherChip.setGravity(Gravity.CENTER_VERTICAL);
-        weatherChip.setPadding(dp(10.0f), 0, dp(11.0f), 0);
+        weatherChip.setPaddingRelative(dp(10.0f), dp(4.0f), dp(11.0f), dp(4.0f));
         glassify(weatherChip, 22, true);
         addRipple(weatherChip, 22);
         weatherIcon = new ImageView(this);
@@ -2996,7 +3039,9 @@ public class HomeActivity extends Activity {
                 openToday();
             }
         });
-        LinearLayout.LayoutParams chipParams = new LinearLayout.LayoutParams(-2, dp(44.0f));
+        weatherChip.setMinimumHeight(dp(48.0f));
+        // Stretched to the row, so it stays as tall as the clock chip when that one grows.
+        LinearLayout.LayoutParams chipParams = new LinearLayout.LayoutParams(-2, -1);
         chipParams.setMarginEnd(dp(6.0f));
         titleRow.addView(weatherChip, chipParams);
         updateWeatherChip();
@@ -3004,7 +3049,7 @@ public class HomeActivity extends Activity {
         eyeButton.setScaleType(ImageView.ScaleType.CENTER);
         glassify(eyeButton, 22, true);
         addRipple(eyeButton, 22);
-        LinearLayout.LayoutParams eyeParams = new LinearLayout.LayoutParams(dp(44.0f), dp(44.0f));
+        LinearLayout.LayoutParams eyeParams = new LinearLayout.LayoutParams(dp(48.0f), dp(48.0f));
         eyeParams.setMarginEnd(dp(6.0f));
         titleRow.addView(eyeButton, eyeParams);
         eyeButton.setOnClickListener(view -> setPrivacyMode(!privacyMode));
@@ -3015,7 +3060,7 @@ public class HomeActivity extends Activity {
         menuButton.setContentDescription(getString(R.string.home_options));
         glassify(menuButton, 22, true);
         addRipple(menuButton, 22);
-        titleRow.addView(menuButton, new LinearLayout.LayoutParams(dp(44.0f), dp(44.0f)));
+        titleRow.addView(menuButton, new LinearLayout.LayoutParams(dp(48.0f), dp(48.0f)));
         menuButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -3039,7 +3084,7 @@ public class HomeActivity extends Activity {
         // straight away; anything else goes to Google (Enter, or the row that appears under the bar).
         searchBar = new LinearLayout(this);
         searchBar.setGravity(Gravity.CENTER_VERTICAL);
-        searchBar.setPadding(dp(14.0f), 0, dp(4.0f), 0);
+        searchBar.setPaddingRelative(dp(14.0f), 0, dp(4.0f), 0); // the mark at the start, the mic at the end, in either direction
         glassify(searchBar, 24, true);
         searchBrand = new ImageView(this);
         searchBrand.setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -3055,7 +3100,7 @@ public class HomeActivity extends Activity {
         search.setHintTextColor(textSecondary);
         search.setTextColor(textPrimary);
         search.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-        search.setPadding(dp(10.0f), 0, dp(4.0f), 0);
+        search.setPaddingRelative(dp(10.0f), 0, dp(4.0f), 0);
         search.setImeOptions(EditorInfo.IME_ACTION_SEARCH | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
         searchBar.addView(search, new LinearLayout.LayoutParams(0, -1, 1.0f));
         micButton = new ImageView(this);
@@ -3064,7 +3109,7 @@ public class HomeActivity extends Activity {
         micButton.setContentDescription(getString(R.string.voice_search));
         micButton.setBackground(new RippleDrawable(ColorStateList.valueOf(darkWallpaper ? 0x33FFFFFF : 0x22000000), null, null));
         micButton.setOnClickListener(view -> voiceSearch());
-        searchBar.addView(micButton, new LinearLayout.LayoutParams(dp(40.0f), dp(40.0f)));
+        searchBar.addView(micButton, new LinearLayout.LayoutParams(dp(48.0f), dp(48.0f)));
         searchBar.setOnClickListener(view -> openSearch());
         searchBar.setOnLongClickListener(view -> {
             if (!drawerMode) {
@@ -3542,12 +3587,11 @@ public class HomeActivity extends Activity {
     // ---------------------------------------------------------------- fitting the clock chip
 
     /**
-     * The chips' text sizes follow the phone's font size, but only up to 10% larger: the chips are 40 dp
-     * high and share one row, so a bigger font would push the date out of its chip.
+     * The chips' text sizes follow the phone's font size all the way (WCAG 1.4.4): the chips grow taller
+     * with it, and the date moves to its shorter text when the width runs out, instead of being capped.
      */
     float chipText(float size) {
-        float scale = getResources().getConfiguration().fontScale;
-        return size * Math.max(0.85f, Math.min(scale, 1.1f));
+        return size * getResources().getConfiguration().fontScale;
     }
 
     private String dayFull = "";
@@ -3567,8 +3611,10 @@ public class HomeActivity extends Activity {
         int room = titleDay.getWidth() - titleDay.getPaddingLeft() - titleDay.getPaddingRight();
         float density = getResources().getDisplayMetrics().density;
         String weekday = dayShort.contains("\n") ? dayShort.substring(0, dayShort.indexOf('\n')) : dayShort;
-        Object[] fit = room <= 0 ? new Object[] {dayFull, chipText(11f)}
-                : fitText(new android.text.TextPaint(titleDay.getPaint()), density, room, chipText(11f), 8.5f, dayFull, dayShort, weekday);
+        // It may get a little smaller to fit, but never under 12 (or under its own size if that is less).
+        float top = chipText(11f);
+        Object[] fit = room <= 0 ? new Object[] {dayFull, top}
+                : fitText(new android.text.TextPaint(titleDay.getPaint()), density, room, top, Math.min(top, 12f), dayFull, dayShort, weekday);
         String text = (String) fit[0];
         float size = (Float) fit[1];
         if (Math.abs(titleDay.getTextSize() - size * density) > 0.5f) {
@@ -4058,9 +4104,10 @@ public class HomeActivity extends Activity {
                 TextView answer = label(getString(R.string.messages_reply), 13, Color.WHITE, 600);
                 answer.setGravity(Gravity.CENTER);
                 answer.setPadding(dp(14.0f), 0, dp(14.0f), 0);
-                answer.setBackground(pill(accent, 16));
+                // A 32dp pill inside a 48dp touch area.
+                answer.setBackground(new android.graphics.drawable.InsetDrawable(pill(accent, 16), 0, dp(8.0f), 0, dp(8.0f)));
                 answer.setOnClickListener(v -> openReply(card, pick));
-                LinearLayout.LayoutParams answerParams = new LinearLayout.LayoutParams(-2, dp(32.0f));
+                LinearLayout.LayoutParams answerParams = new LinearLayout.LayoutParams(-2, dp(48.0f));
                 answerParams.setMarginStart(dp(8.0f));
                 row.addView(answer, answerParams);
             }
@@ -4389,7 +4436,7 @@ public class HomeActivity extends Activity {
         cardsRow.setForeground(outline);
         moveBar = new LinearLayout(this);
         moveBar.setGravity(Gravity.CENTER_VERTICAL);
-        moveBar.setPadding(dp(10.0f), 0, dp(6.0f), 0);
+        moveBar.setPaddingRelative(dp(10.0f), 0, dp(6.0f), 0);
         glassify(moveBar, 26, true);
         TextView hint = label(getString(R.string.cards_move_hint), 13, textPrimary, 500);
         hint.setSingleLine(true);
@@ -4405,9 +4452,10 @@ public class HomeActivity extends Activity {
         TextView done = label(getString(R.string.done), 14, Color.WHITE, 600);
         done.setGravity(Gravity.CENTER);
         done.setPadding(dp(16.0f), 0, dp(16.0f), 0);
-        done.setBackground(pill(accent, 18));
+        // A 36dp pill inside a 48dp touch area (the bar is 52dp tall).
+        done.setBackground(new android.graphics.drawable.InsetDrawable(pill(accent, 18), 0, dp(6.0f), 0, dp(6.0f)));
         done.setOnClickListener(v -> stopMovingCards());
-        LinearLayout.LayoutParams doneParams = new LinearLayout.LayoutParams(-2, dp(36.0f));
+        LinearLayout.LayoutParams doneParams = new LinearLayout.LayoutParams(-2, dp(48.0f));
         doneParams.setMarginStart(dp(6.0f));
         moveBar.addView(done, doneParams);
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(-1, dp(52.0f), Gravity.BOTTOM);
@@ -4422,7 +4470,7 @@ public class HomeActivity extends Activity {
         button.setContentDescription(getString(name));
         button.setBackground(new RippleDrawable(ColorStateList.valueOf(withAlpha(textPrimary, 0.25f)), null, null));
         button.setOnClickListener(v -> action.run());
-        button.setLayoutParams(new LinearLayout.LayoutParams(dp(44.0f), dp(44.0f)));
+        button.setLayoutParams(new LinearLayout.LayoutParams(dp(48.0f), dp(48.0f)));
         return button;
     }
 
@@ -4591,9 +4639,10 @@ public class HomeActivity extends Activity {
         nowRow = new LinearLayout(this);
         nowRow.setOrientation(LinearLayout.HORIZONTAL);
         nowRow.setGravity(Gravity.CENTER_VERTICAL);
-        nowScroll.addView(nowRow, new FrameLayout.LayoutParams(-2, -1));
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, dp(36.0f));
-        params.topMargin = dp(8.0f);
+        nowScroll.addView(nowRow, new FrameLayout.LayoutParams(-2, -2));
+        // As tall as its chips: 48dp to touch, more with a large font.
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.topMargin = dp(2.0f);
         column.addView(nowScroll, params);
     }
 
@@ -4695,13 +4744,15 @@ public class HomeActivity extends Activity {
     private View nowChip(final NowBar.Item item) {
         LinearLayout chip = new LinearLayout(this);
         chip.setGravity(Gravity.CENTER_VERTICAL);
-        chip.setPadding(dp(11.0f), 0, dp(13.0f), 0);
         boolean urgent = item.kind == NowBar.CALL || item.kind == NowBar.MISSED || item.kind == NowBar.TORCH;
         GradientDrawable shape = pill(urgent ? withAlpha(accent, 0.85f) : withAlpha(textPrimary, 0.13f), 17);
         if (!urgent) {
             shape.setStroke(Math.max(1, dp(0.8f)), withAlpha(textPrimary, 0.18f));
         }
-        chip.setBackground(shape);
+        // The pill drawn 34dp tall (taller with a large font) inside a 48dp touch area.
+        chip.setMinimumHeight(dp(48.0f));
+        chip.setPaddingRelative(dp(11.0f), dp(7.0f), dp(13.0f), dp(7.0f));
+        chip.setBackground(new android.graphics.drawable.InsetDrawable(shape, 0, dp(7.0f), 0, dp(7.0f)));
         int ink = urgent ? Color.WHITE : textPrimary;
         ImageView glyph = new ImageView(this);
         glyph.setImageDrawable(new Glyphs(item.glyph(), ink, dp(16.0f)));
@@ -4734,7 +4785,7 @@ public class HomeActivity extends Activity {
             return true;
         });
         chip.setOnClickListener(v -> nowTapped(item));
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, dp(34.0f));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, -2);
         params.setMarginEnd(dp(7.0f));
         chip.setLayoutParams(params);
         chip.setTag(item.kind);
@@ -5009,7 +5060,7 @@ public class HomeActivity extends Activity {
     /** The drawer's search: taller, rounder, with a ring while typing and a button that clears it. */
     private void styleDrawerSearch(ViewGroup apps) {
         glassify(searchBar, 26, true);
-        searchBar.setPadding(dp(16.0f), 0, dp(6.0f), 0);
+        searchBar.setPaddingRelative(dp(16.0f), 0, dp(6.0f), 0);
         searchBrand.setLayoutParams(new LinearLayout.LayoutParams(dp(22.0f), dp(22.0f)));
         search.setHint(getString(R.string.drawer_search_hint));
         search.setTextSize(16.0f);
@@ -5027,15 +5078,15 @@ public class HomeActivity extends Activity {
         searchClear = new ImageView(this);
         searchClear.setImageDrawable(new Glyphs(Glyphs.CLOSE, textPrimary, dp(16.0f)));
         searchClear.setScaleType(ImageView.ScaleType.CENTER);
-        searchClear.setBackground(pill(withAlpha(textPrimary, 0.14f), 15));
+        // A 30dp circle inside a 48dp touch area.
+        searchClear.setBackground(new android.graphics.drawable.InsetDrawable(pill(withAlpha(textPrimary, 0.14f), 15), dp(9.0f)));
         searchClear.setContentDescription(getString(R.string.search_clear));
         searchClear.setVisibility(View.GONE);
         searchClear.setOnClickListener(v -> {
             search.setText("");
             search.requestFocus();
         });
-        LinearLayout.LayoutParams clearParams = new LinearLayout.LayoutParams(dp(30.0f), dp(30.0f));
-        clearParams.setMarginEnd(dp(5.0f));
+        LinearLayout.LayoutParams clearParams = new LinearLayout.LayoutParams(dp(48.0f), dp(48.0f));
         searchBar.addView(searchClear, searchBar.indexOfChild(micButton), clearParams);
         // The categories, under the search: everything, the most used, then the kinds of app on the phone.
         chipScroll = new android.widget.HorizontalScrollView(this);
@@ -5045,9 +5096,10 @@ public class HomeActivity extends Activity {
         chipRow = new LinearLayout(this);
         chipRow.setOrientation(LinearLayout.HORIZONTAL);
         chipRow.setGravity(Gravity.CENTER_VERTICAL);
-        chipScroll.addView(chipRow, new FrameLayout.LayoutParams(-2, -1));
-        LinearLayout.LayoutParams chipsParams = new LinearLayout.LayoutParams(-1, dp(36.0f));
-        chipsParams.topMargin = dp(10.0f);
+        chipScroll.addView(chipRow, new FrameLayout.LayoutParams(-2, -2));
+        // As tall as its chips: 48dp to touch, more with a large font.
+        LinearLayout.LayoutParams chipsParams = new LinearLayout.LayoutParams(-1, -2);
+        chipsParams.topMargin = dp(4.0f);
         apps.addView(chipScroll, chipsParams);
     }
 
@@ -5083,7 +5135,7 @@ public class HomeActivity extends Activity {
     private void addHomeSearchPill(LinearLayout column) {
         homeSearchPill = new LinearLayout(this);
         homeSearchPill.setGravity(Gravity.CENTER_VERTICAL);
-        homeSearchPill.setPadding(dp(14.0f), 0, dp(4.0f), 0);
+        homeSearchPill.setPaddingRelative(dp(14.0f), 0, dp(4.0f), 0);
         glassify(homeSearchPill, 24, true);
         ImageView mark = new ImageView(this);
         Drawable google = googleMark();
@@ -5103,7 +5155,7 @@ public class HomeActivity extends Activity {
         mic.setContentDescription(getString(R.string.voice_search));
         mic.setBackground(new RippleDrawable(ColorStateList.valueOf(darkWallpaper ? 0x33FFFFFF : 0x22000000), null, null));
         mic.setOnClickListener(view -> voiceSearch());
-        homeSearchPill.addView(mic, new LinearLayout.LayoutParams(dp(40.0f), dp(40.0f)));
+        homeSearchPill.addView(mic, new LinearLayout.LayoutParams(dp(48.0f), dp(48.0f)));
         homeSearchPill.setContentDescription(getString(R.string.search_google));
         homeSearchPill.setOnClickListener(view -> openDrawer(true));
         LinearLayout.LayoutParams pillParams = new LinearLayout.LayoutParams(-1, dp(48.0f));
@@ -5220,16 +5272,18 @@ public class HomeActivity extends Activity {
         TextView chip = label(name, 13, selected ? Color.WHITE : textPrimary, selected ? 600 : 500);
         chip.setGravity(Gravity.CENTER);
         chip.setSingleLine(true);
-        chip.setPadding(dp(15.0f), 0, dp(15.0f), 0);
+        // The pill drawn 34dp tall (taller with a large font) inside a 48dp touch area.
+        chip.setPadding(dp(15.0f), dp(7.0f), dp(15.0f), dp(7.0f));
+        chip.setMinHeight(dp(48.0f));
         GradientDrawable shape = pill(selected ? accent : withAlpha(textPrimary, 0.10f), 17);
         if (!selected) {
             shape.setStroke(Math.max(1, dp(0.8f)), withAlpha(textPrimary, 0.16f));
         }
-        chip.setBackground(shape);
+        chip.setBackground(new android.graphics.drawable.InsetDrawable(shape, 0, dp(7.0f), 0, dp(7.0f)));
         chip.setSelected(selected);
         chip.setTag(id == null ? "all" : id);
         chip.setOnClickListener(v -> setDrawerCategory(id));
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, dp(34.0f));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, -2);
         params.setMarginEnd(dp(7.0f));
         chip.setLayoutParams(params);
         return chip;
@@ -7800,7 +7854,7 @@ public class HomeActivity extends Activity {
         filter.setSingleLine(true);
         filter.setHint(getString(R.string.icon_search_hint));
         box.addView(filter, new LinearLayout.LayoutParams(-1, -2));
-        final TextView empty = label(getString(R.string.icon_pack_empty), 14, 0xFF888888, 400);
+        final TextView empty = label(getString(R.string.icon_pack_empty), 14, dialogSubtext(), 400);
         empty.setPadding(0, dp(12.0f), 0, dp(12.0f));
         empty.setVisibility(View.GONE);
         box.addView(empty, new LinearLayout.LayoutParams(-1, -2));
@@ -7962,7 +8016,7 @@ public class HomeActivity extends Activity {
         updateNetwork();
         updateSignal(lastSignal);
         if (dockPages() > 1) {
-            dock.addView(dockPageDots(), new LinearLayout.LayoutParams(-1, dp(22.0f)));
+            dock.addView(dockPageDots(), new LinearLayout.LayoutParams(-1, dp(48.0f)));
         }
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(false);
@@ -8088,6 +8142,7 @@ public class HomeActivity extends Activity {
     private View dockPageDots() {
         LinearLayout dots = new LinearLayout(this);
         dots.setGravity(Gravity.CENTER);
+        dots.setPadding(dp(4.0f), 0, dp(4.0f), 0);
         for (int i = 0; i < dockPages(); i++) {
             final int page = i;
             FrameLayout target = new FrameLayout(this);
@@ -8097,7 +8152,8 @@ public class HomeActivity extends Activity {
             target.addView(dot, new FrameLayout.LayoutParams(dp(on ? 14.0f : 7.0f), dp(7.0f), Gravity.CENTER));
             target.setContentDescription(getString(R.string.dock_page_n, NowBar.number(this, i + 1)));
             target.setOnClickListener(v -> setDockPage(page));
-            dots.addView(target, new LinearLayout.LayoutParams(dp(20.0f), dp(22.0f)));
+            // The dot stays small; its touch area is the full 48dp height and an equal share of the dock's width.
+            dots.addView(target, new LinearLayout.LayoutParams(0, -1, 1.0f));
         }
         return dots;
     }
@@ -9347,7 +9403,24 @@ public class HomeActivity extends Activity {
     }
 
     boolean nightMode() {
-        return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        return night(this);
+    }
+
+    /**
+     * Secondary text (headings, notes) in a system dialog, which is dark at night from Android 10 on:
+     * 6.3:1 on a light dialog, 4.9:1 or more on the dark ones (#424242 and darker).
+     */
+    int dialogSubtext() {
+        return nightMode() ? 0xFFB4B4BC : 0xFF5F5F6B;
+    }
+
+    /**
+     * Dark colours for dialogs and panels. Before Android 10 the theme is always light (values/styles.xml),
+     * so a night uiMode there would put light text on a light dialog: those versions stay light.
+     */
+    static boolean night(Context context) {
+        return Build.VERSION.SDK_INT >= 29
+                && (context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
     }
 
     private void dismissAppPopup() {
@@ -10326,7 +10399,7 @@ public class HomeActivity extends Activity {
                     removeWidget(id, name);
                 }
             });
-            header.addView(remove, new LinearLayout.LayoutParams(dp(32.0f), dp(32.0f)));
+            header.addView(remove, new LinearLayout.LayoutParams(dp(48.0f), dp(48.0f))); // 48dp to touch
             card.addView(header, new LinearLayout.LayoutParams(-1, -2));
             int height = Math.max(dp(110.0f), Math.min(dp(420.0f), info.minHeight));
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, height);

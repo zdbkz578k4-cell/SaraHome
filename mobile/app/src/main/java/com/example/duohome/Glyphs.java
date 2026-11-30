@@ -65,8 +65,8 @@ final class Glyphs extends Drawable {
     static final int KAABA = 51;
     static final int MORE = 52;
     static final int PLUS = 53;
-    static final int PHONE = 52;
-    static final int LINK = 53;
+    static final int PHONE = 63;
+    static final int LINK = 64;
     static final int SEARCH = 54;
     static final int BEADS = 55;
     static final int MUSIC = 56;

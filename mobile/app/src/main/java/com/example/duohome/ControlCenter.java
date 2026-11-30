@@ -399,8 +399,9 @@ final class ControlCenter {
     static final String PREF_SHORTCUTS = "cc_shortcuts";
     static final String[] TOGGLES = {"airplane", "wifi", "bt", "dnd", "rotation", "location", "vibrate", "data", "hotspot", "nfc", "saver", "privacy"};
     static final String DEFAULT_TOGGLES = "airplane,wifi,bt,dnd,rotation";
-    static final String[] SHORTCUTS = {"tasbeeh", "torch", "timer", "calculator", "camera", "alarm", "recorder", "notes", "settings"};
-    static final String DEFAULT_SHORTCUTS = "tasbeeh,torch,timer,calculator,camera";
+    // The tasbeeh counter was removed in 3.13.2; a saved "tasbeeh" is no longer in the catalog, so chosen() skips it.
+    static final String[] SHORTCUTS = {"torch", "timer", "calculator", "camera", "alarm", "recorder", "notes", "settings"};
+    static final String DEFAULT_SHORTCUTS = "torch,timer,calculator,camera";
     /** Shortcuts in one row. */
     static final int ROW = 5;
     static final int MOST_TOGGLES = 10;
@@ -442,7 +443,6 @@ final class ControlCenter {
 
     static int shortcutName(String key) {
         switch (key) {
-            case "tasbeeh": return R.string.cc_tasbeeh;
             case "torch": return R.string.tile_torch;
             case "timer": return R.string.cc_timer;
             case "calculator": return R.string.cc_calculator;
@@ -507,12 +507,6 @@ final class ControlCenter {
 
     private void addShortcut(LinearLayout row, String key) {
         switch (key) {
-            case "tasbeeh":
-                shortcut(row, Glyphs.BEADS, R.string.cc_tasbeeh, null, () -> {
-                    close();
-                    Tasbeeh.show(home);
-                });
-                break;
             case "torch":
                 shortcut(row, Glyphs.FLASH, R.string.tile_torch, torchId == null ? null : torchOn, this::toggleTorch);
                 break;
@@ -663,8 +657,8 @@ final class ControlCenter {
     /** A heading and a tick for each item; ticking adds it at the end, so the order is the order of ticking. */
     private static void section(final HomeActivity home, LinearLayout list, int title, String[] catalog, final ArrayList<String> picked,
                                 final int most, final boolean toggle) {
-        // The dialog is light whatever the wallpaper, so not the wallpaper's text colours here.
-        TextView heading = home.label(home.getString(title), 14, 0xFF5F5F6B, 600);
+        // The dialog follows day and night (not the wallpaper), so not the wallpaper's text colours here.
+        TextView heading = home.label(home.getString(title), 14, home.dialogSubtext(), 600);
         heading.setPadding(0, home.dp(14.0f), 0, home.dp(4.0f));
         list.addView(heading);
         for (final String key : catalog) {
@@ -672,7 +666,7 @@ final class ControlCenter {
             box.setText(home.getString(toggle ? toggleName(key) : shortcutName(key)));
             box.setTextSize(16);
             box.setChecked(picked.contains(key));
-            box.setMinHeight(home.dp(44.0f));
+            box.setMinHeight(home.dp(48.0f));
             box.setTextDirection(View.TEXT_DIRECTION_LOCALE); // "NFC" lines up with the Arabic names
             box.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
             box.setOnCheckedChangeListener((button, on) -> {

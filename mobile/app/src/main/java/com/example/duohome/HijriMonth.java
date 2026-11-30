@@ -17,7 +17,8 @@ import java.util.Locale;
 /**
  * A month of the Umm al-Qura calendar: each day with its Hijri number and, small beneath it, the
  * Gregorian date; today ringed, the occasions marked with a dot (tap one for its name). The arrows
- * move a month at a time; the week starts on Sunday, as in Saudi Arabia.
+ * move a month at a time; the week starts on the day the region starts it (Sunday in Saudi Arabia,
+ * Saturday in Egypt and others).
  */
 final class HijriMonth {
     private final HomeActivity home;
@@ -26,6 +27,8 @@ final class HijriMonth {
     private final TextView range;
     private final LinearLayout weeks;
     private final int[] today;
+    /** Calendar.SUNDAY, Calendar.SATURDAY...: the region's first day of the week. */
+    private final int firstDay = Calendar.getInstance(Locale.getDefault()).getFirstDayOfWeek();
     private int year;
     private int month;
 
@@ -57,14 +60,14 @@ final class HijriMonth {
         box.addView(head, new LinearLayout.LayoutParams(-1, -2));
         LinearLayout names = new LinearLayout(home);
         names.setPadding(0, home.dp(12.0f), 0, home.dp(4.0f));
-        Calendar sunday = Calendar.getInstance();
-        sunday.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
+        Calendar weekDay = Calendar.getInstance();
+        weekDay.set(Calendar.DAY_OF_WEEK, firstDay);
         SimpleDateFormat shortDay = new SimpleDateFormat("EEEEE", Locale.getDefault());
         for (int i = 0; i < 7; i++) {
-            TextView name = home.label(shortDay.format(sunday.getTime()), 12, HomeActivity.withAlpha(ink, 0.6f), 600);
+            TextView name = home.label(shortDay.format(weekDay.getTime()), 12, HomeActivity.withAlpha(ink, 0.6f), 600);
             name.setGravity(Gravity.CENTER);
             names.addView(name, new LinearLayout.LayoutParams(0, -2, 1f));
-            sunday.add(Calendar.DAY_OF_MONTH, 1);
+            weekDay.add(Calendar.DAY_OF_MONTH, 1);
         }
         box.addView(names, new LinearLayout.LayoutParams(-1, -2));
         weeks = new LinearLayout(home);
@@ -86,7 +89,8 @@ final class HijriMonth {
         ImageView button = new ImageView(home);
         button.setImageDrawable(new Glyphs(glyph, ink, home.dp(22.0f)));
         button.setScaleType(ImageView.ScaleType.CENTER);
-        button.setBackground(home.pill(HomeActivity.withAlpha(ink, 0.08f), 20));
+        // A 40dp circle inside a 48dp touch area.
+        button.setBackground(new android.graphics.drawable.InsetDrawable(home.pill(HomeActivity.withAlpha(ink, 0.08f), 20), home.dp(4.0f)));
         button.setContentDescription(home.getString(step < 0 ? R.string.hijri_previous : R.string.hijri_next));
         button.setOnClickListener(v -> {
             month += step;
@@ -99,7 +103,7 @@ final class HijriMonth {
             }
             fill(home.nightMode() ? 0xFFF2F2F2 : 0xFF17171A);
         });
-        button.setLayoutParams(new LinearLayout.LayoutParams(home.dp(40.0f), home.dp(40.0f)));
+        button.setLayoutParams(new LinearLayout.LayoutParams(home.dp(48.0f), home.dp(48.0f)));
         return button;
     }
 
@@ -115,7 +119,7 @@ final class HijriMonth {
         weeks.removeAllViews();
         Calendar start = Calendar.getInstance();
         start.setTimeInMillis(first);
-        int offset = start.get(Calendar.DAY_OF_WEEK) - Calendar.SUNDAY;
+        int offset = (start.get(Calendar.DAY_OF_WEEK) - firstDay + 7) % 7;
         SimpleDateFormat gregorianDay = new SimpleDateFormat("d", locale);
         LinearLayout week = null;
         int cells = offset + length;
@@ -123,7 +127,9 @@ final class HijriMonth {
         for (int i = 0; i < rows * 7; i++) {
             if (i % 7 == 0) {
                 week = new LinearLayout(home);
-                weeks.addView(week, new LinearLayout.LayoutParams(-1, home.dp(50.0f)));
+                // At least 50dp; taller when a large font needs it, so the two numbers aren't cut.
+                week.setMinimumHeight(home.dp(50.0f));
+                weeks.addView(week, new LinearLayout.LayoutParams(-1, -2));
             }
             int day = i - offset + 1;
             FrameLayout cell = new FrameLayout(home);
@@ -134,13 +140,17 @@ final class HijriMonth {
                 LinearLayout stack = new LinearLayout(home);
                 stack.setOrientation(LinearLayout.VERTICAL);
                 stack.setGravity(Gravity.CENTER);
+                stack.setMinimumWidth(home.dp(40.0f));
+                stack.setMinimumHeight(home.dp(46.0f));
+                stack.setPadding(home.dp(2.0f), home.dp(3.0f), home.dp(2.0f), home.dp(5.0f));
                 if (isToday) {
                     stack.setBackground(home.pill(home.accent, 14));
                 }
                 int main = isToday ? Color.WHITE : ink;
                 stack.addView(home.label(String.format(locale, "%d", day), 16, main, isToday ? 700 : 500));
-                stack.addView(home.label(gregorianDay.format(new Date(when)), 10, HomeActivity.withAlpha(main, 0.62f), 400));
-                FrameLayout.LayoutParams stackParams = new FrameLayout.LayoutParams(home.dp(40.0f), home.dp(46.0f), Gravity.CENTER);
+                // The Gregorian date: small but readable (12sp, nearly full ink).
+                stack.addView(home.label(gregorianDay.format(new Date(when)), 12, HomeActivity.withAlpha(main, 0.8f), 400));
+                FrameLayout.LayoutParams stackParams = new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER);
                 cell.addView(stack, stackParams);
                 String spoken = String.format(locale, "%d", day) + " " + HijriEvents.monthTitle(year, month) + "، "
                         + new SimpleDateFormat("EEEE d MMMM", locale).format(new Date(when));

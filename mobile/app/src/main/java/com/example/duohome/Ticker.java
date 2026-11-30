@@ -117,8 +117,9 @@ final class Ticker extends FrameLayout {
         final View out = getChildAt(index);
         final View in = getChildAt(target);
         index = target;
-        float width = getWidth();
-        // Right to left on the screen, whatever the language: in from the right edge, out by the left.
+        // The next item comes in from the end of the line and the last one leaves by its start: from the
+        // right in English, from the left in Arabic.
+        float width = getLayoutDirection() == LAYOUT_DIRECTION_RTL ? -getWidth() : getWidth();
         in.animate().cancel();
         out.animate().cancel();
         in.setTranslationX(width);

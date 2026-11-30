@@ -6,7 +6,6 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
-import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.graphics.Typeface;
@@ -50,7 +49,20 @@ public class SettingsActivity extends Activity {
     private static final int REQUEST_BACKUP = 41;
     private static final int REQUEST_RESTORE = 42;
     private static final int REQUEST_PHOTO = 43;
-    static final int[] ACCENTS = {Color.rgb(101, 103, 191), Color.rgb(57, 117, 183), Color.rgb(194, 91, 125), Color.rgb(58, 137, 118)};
+    // Each one keeps white text on it at 4.5:1 or more (WCAG AA): Rose and Jade were darkened in 3.13.2.
+    static final int[] ACCENTS = {Color.rgb(101, 103, 191), Color.rgb(57, 117, 183), Color.rgb(176, 74, 110), Color.rgb(44, 120, 102)};
+    private static final int OLD_ROSE = Color.rgb(194, 91, 125);
+    private static final int OLD_JADE = Color.rgb(58, 137, 118);
+
+    /** A saved Rose or Jade from before the darker versions (or from an old backup) becomes the new one. */
+    static void migrateAccent(SharedPreferences prefs) {
+        int saved = prefs.getInt("accent", ACCENTS[0]);
+        if (saved == OLD_ROSE) {
+            prefs.edit().putInt("accent", ACCENTS[2]).apply();
+        } else if (saved == OLD_JADE) {
+            prefs.edit().putInt("accent", ACCENTS[3]).apply();
+        }
+    }
     static final int[] ACCENT_NAMES = {R.string.accent_iris, R.string.accent_ocean, R.string.accent_rose, R.string.accent_jade};
 
     private SharedPreferences prefs;
@@ -69,8 +81,8 @@ public class SettingsActivity extends Activity {
         setTheme(Fonts.theme(true));
         super.onCreate(bundle);
         prefs = getSharedPreferences("duo_home", 0);
-        night = Build.VERSION.SDK_INT >= 29
-                && (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        migrateAccent(prefs);
+        night = HomeActivity.night(this);
         background = night ? 0xFF000000 : 0xFFF2F2F5;
         surface = night ? 0xFF1C1C1F : 0xFFFFFFFF;
         text = night ? 0xFFF2F2F2 : 0xFF111114;
@@ -482,7 +494,7 @@ public class SettingsActivity extends Activity {
     private int currentAccent() {
         if (prefs.getBoolean("accent_auto", false)) {
             String id = prefs.getString("wallpaper_style", Wallpapers.DEFAULT);
-            return Wallpapers.accentFor(this, Wallpapers.isKnown(id) ? id : Wallpapers.DEFAULT);
+            return Wallpapers.readable(Wallpapers.accentFor(this, Wallpapers.isKnown(id) ? id : Wallpapers.DEFAULT));
         }
         return prefs.getInt("accent", ACCENTS[0]);
     }

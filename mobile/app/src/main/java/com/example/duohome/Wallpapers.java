@@ -301,7 +301,22 @@ final class Wallpapers {
         Color.colorToHSV(color, hsv);
         hsv[1] = Math.max(0.35f, Math.min(0.75f, hsv[1]));
         hsv[2] = Math.max(0.52f, Math.min(0.72f, hsv[2]));
-        return Color.HSVToColor(hsv);
+        return readable(Color.HSVToColor(hsv));
+    }
+
+    /**
+     * Darkens a colour step by step until white text on it reaches 4.5:1 (WCAG AA for normal text).
+     * A yellow or beige wallpaper can give a light accent that white labels and buttons can't use.
+     */
+    static int readable(int color) {
+        float[] hsv = new float[3];
+        Color.colorToHSV(color, hsv);
+        int out = color;
+        for (int i = 0; i < 40 && 1.05f / (Color.luminance(out) + 0.05f) < 4.5f; i++) {
+            hsv[2] *= 0.95f;
+            out = Color.HSVToColor(Color.alpha(color), hsv);
+        }
+        return out;
     }
 
     /** "Automatic" accent: from the photo, from the phone's wallpaper, or a colour that suits each built-in style. */

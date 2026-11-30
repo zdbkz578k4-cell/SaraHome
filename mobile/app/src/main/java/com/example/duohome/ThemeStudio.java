@@ -209,8 +209,8 @@ final class ThemeStudio {
     static List<Theme> builtIn(android.content.Context context) {
         ArrayList<Theme> list = new ArrayList<>();
         list.add(preset(context.getString(R.string.theme_riyadh_night), "dusk", Color.rgb(101, 103, 191), "squircle", IconTint.NORMAL, 1));
-        list.add(preset(context.getString(R.string.theme_desert), "dunes", Color.rgb(194, 91, 125), "cookie4", IconTint.TINTED, 0));
-        list.add(preset(context.getString(R.string.theme_pearl), "pearl", Color.rgb(58, 137, 118), "circle", IconTint.THEMED, 2));
+        list.add(preset(context.getString(R.string.theme_desert), "dunes", Color.rgb(176, 74, 110), "cookie4", IconTint.TINTED, 0));
+        list.add(preset(context.getString(R.string.theme_pearl), "pearl", Color.rgb(44, 120, 102), "circle", IconTint.THEMED, 2));
         return list;
     }
 

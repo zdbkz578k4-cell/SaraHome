@@ -931,7 +931,7 @@ final class NotificationPanel {
     private void addReplyBox(LinearLayout row, final StatusBarNotification sbn, final Notification.Action action) {
         LinearLayout box = new LinearLayout(home);
         box.setGravity(Gravity.CENTER_VERTICAL);
-        box.setPadding(home.dp(14.0f), 0, home.dp(4.0f), 0);
+        box.setPaddingRelative(home.dp(14.0f), 0, home.dp(4.0f), 0); // the text at the start, send at the end
         box.setBackground(home.pill(HomeActivity.withAlpha(home.textPrimary, 0.12f), 22));
         final EditText input = new EditText(home);
         input.setBackground(null);
@@ -949,7 +949,7 @@ final class NotificationPanel {
         if (content.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) {
             sendButton.setScaleX(-1f); // the paper plane points the way the text runs
         }
-        box.addView(sendButton, new LinearLayout.LayoutParams(home.dp(44.0f), home.dp(44.0f)));
+        box.addView(sendButton, new LinearLayout.LayoutParams(home.dp(48.0f), home.dp(48.0f)));
         Runnable submit = () -> {
             String text = input.getText().toString().trim();
             if (text.isEmpty()) {
