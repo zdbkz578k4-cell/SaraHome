@@ -125,7 +125,7 @@ import java.util.concurrent.Executors;
 import org.xmlpull.v1.XmlPullParser;
 
 public class HomeActivity extends Activity {
-    static final String VERSION_NAME = "3.15.0-phone";
+    static final String VERSION_NAME = "3.15.1-phone";
     private static final int[] PRAYER_NAMES = {R.string.prayer_fajr, R.string.prayer_sunrise, R.string.prayer_dhuhr,
             R.string.prayer_asr, R.string.prayer_maghrib, R.string.prayer_isha};
     private static final long NEWS_INTERVAL_MS = 60000L;
@@ -3494,11 +3494,12 @@ public class HomeActivity extends Activity {
                 + new SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(locale, "dMMMM"), locale).format(now);
         String prayer = prayerOn ? prayerNear(at) : null;
         if (prayer != null) {
-            int ink = darkWallpaper ? 0xFFFFD27A : 0xFF8F5200;
+            int ink = warmOnWallpaper();
             titleClock.setTextColor(ink);
             titleDay.setTextColor(ink);
             setTitleDay(prayer, firstLine(prayer));
-            clockChip.setForeground(pill(withAlpha(ink, darkWallpaper ? 0.22f : 0.16f), 20));
+            // An outline, not a fill: a tint over the glass would lighten it under the amber text.
+            clockChip.setForeground(outline(ink, 22));
         } else if (ramadanLine(at) != null) { // Ramadan mode stays when the prayer times are hidden
             prayer = ramadanLine(at);
             titleClock.setTextColor(textPrimary);
@@ -6497,7 +6498,7 @@ public class HomeActivity extends Activity {
                 line.setGravity(Gravity.CENTER_VERTICAL);
                 line.setPadding(dp(4.0f), dp(2.0f), dp(4.0f), dp(2.0f));
                 if (mine) {
-                    line.setBackground(pill(withAlpha(accentOnWallpaper(), 0.20f), 8));
+                    line.setBackground(outline(accentOnWallpaper(), 8)); // a fill would lighten the glass under the text
                 }
                 TextView rank = label(localDigits(String.valueOf(row.rank)), 12, textSecondary, 600);
                 rank.setGravity(Gravity.CENTER);
@@ -6591,7 +6592,7 @@ public class HomeActivity extends Activity {
                 return;
             }
             Set<String> favourites = Matches.teamIds(prefs);
-            int live = 0xFFFF5A6A;
+            int live = GlassDrawable.readableAccent(0xFFFF5A6A, darkWallpaper);
             StringBuilder spoken = new StringBuilder(getString(R.string.card_matches));
             // One match at a time on the beat, each with its league, channel, crests and score or kick-off.
             for (final Matches.Match match : shown) {
@@ -6611,7 +6612,7 @@ public class HomeActivity extends Activity {
                 homeCrest.setImageDrawable(crestFor(match.homeId, Matches.arabic(match.home), crest));
                 homeCrest.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 row.addView(homeCrest, new LinearLayout.LayoutParams(crest, crest));
-                TextView homeName = cardLine(Matches.arabic(match.home), 13, textPrimary, mine ? 700 : 600);
+                TextView homeName = teamName(Matches.arabic(match.home), mine);
                 homeName.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
                 LinearLayout.LayoutParams homeParams = new LinearLayout.LayoutParams(0, -2, 1.0f);
                 homeParams.setMarginStart(dp(6.0f));
@@ -6646,7 +6647,7 @@ public class HomeActivity extends Activity {
                     spokenMiddle = when + " " + kickoff;
                 }
                 row.addView(middle, new LinearLayout.LayoutParams(-2, -2));
-                TextView awayName = cardLine(Matches.arabic(match.away), 13, textPrimary, mine ? 700 : 600);
+                TextView awayName = teamName(Matches.arabic(match.away), mine);
                 awayName.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
                 LinearLayout.LayoutParams awayParams = new LinearLayout.LayoutParams(0, -2, 1.0f);
                 awayParams.setMarginEnd(dp(6.0f));
@@ -6666,6 +6667,44 @@ public class HomeActivity extends Activity {
             card.setContentDescription(spoken);
         });
         return card;
+    }
+
+    /**
+     * A club's name beside its crest: 13sp, made smaller (down to 10sp) when a word or the whole name does not
+     * fit, then on a second line, and only cut with "…" when even that is not enough.
+     */
+    private TextView teamName(String text, boolean mine) {
+        final TextView view = label(text, 13, textPrimary, mine ? 700 : 600);
+        view.setMaxLines(2);
+        view.setEllipsize(TextUtils.TruncateAt.END);
+        view.setLineSpacing(0f, 0.9f);
+        view.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+            int width = (right - left) - view.getTotalPaddingLeft() - view.getTotalPaddingRight();
+            if (width <= 0) {
+                return;
+            }
+            float scaled = getResources().getDisplayMetrics().scaledDensity;
+            Paint paint = new Paint(view.getPaint());
+            String name = view.getText().toString();
+            float size = 13f;
+            for (; size > 10f; size -= 0.5f) {
+                paint.setTextSize(size * scaled);
+                float longest = 0f;
+                for (String word : name.split(" ")) {
+                    longest = Math.max(longest, paint.measureText(word));
+                }
+                float whole = paint.measureText(name);
+                // One line, or two whose words each fit (a little slack for where the line breaks).
+                if (whole <= width || longest <= width && whole <= width * 1.8f) {
+                    break;
+                }
+            }
+            final float fitted = size;
+            if (Math.abs(view.getTextSize() - fitted * scaled) > 0.5f) { // same width, same size: no second pass
+                view.post(() -> view.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, fitted));
+            }
+        });
+        return view;
     }
 
     /** Arabic-Indic digits when the phone is in Arabic, as the rest of the screen. */
@@ -6735,25 +6774,55 @@ public class HomeActivity extends Activity {
         if (bitmap != null) {
             return new BitmapDrawable(getResources(), bitmap);
         }
-        final String letter = name == null || name.isEmpty() ? "?" : name.replaceFirst("^ال", "").substring(0, 1);
-        final int ring = withAlpha(textPrimary, 0.16f);
-        final int ink = textPrimary;
+        // Until the crest arrives: a small shield in a colour of the club's own (from its name, so it stays the
+        // same), with its initials in white. Darkened until the white reads at 4.5:1 on it.
+        final String letters = crestInitials(name);
+        float[] hsv = {Math.abs((teamId == null ? String.valueOf(name) : teamId).hashCode() % 360), 0.62f, 0.62f};
+        int shade = Color.HSVToColor(hsv);
+        while (GlassDrawable.contrast(Color.WHITE, shade) < GlassDrawable.MIN_CONTRAST && hsv[2] > 0.2f) {
+            hsv[2] -= 0.04f;
+            shade = Color.HSVToColor(hsv);
+        }
+        final int fillColor = shade;
+        final int edgeColor = withAlpha(textPrimary, 0.55f);
         return new Drawable() {
             private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            private final android.graphics.Path shield = new android.graphics.Path();
 
             @Override
             public void draw(Canvas canvas) {
                 android.graphics.Rect b = getBounds();
-                float r = Math.min(b.width(), b.height()) / 2f;
+                float s = Math.min(b.width(), b.height());
+                float l = b.exactCenterX() - s * 0.42f;
+                float r = b.exactCenterX() + s * 0.42f;
+                float t = b.exactCenterY() - s * 0.46f;
+                float bottom = b.exactCenterY() + s * 0.48f;
+                float mid = t + s * 0.52f;
+                float c = s * 0.12f;
+                shield.reset();
+                shield.moveTo(l + c, t);
+                shield.lineTo(r - c, t);
+                shield.quadTo(r, t, r, t + c);
+                shield.lineTo(r, mid);
+                shield.quadTo(r, bottom - s * 0.12f, b.exactCenterX(), bottom);
+                shield.quadTo(l, bottom - s * 0.12f, l, mid);
+                shield.lineTo(l, t + c);
+                shield.quadTo(l, t, l + c, t);
+                shield.close();
                 paint.setStyle(Paint.Style.FILL);
-                paint.setColor(ring);
-                canvas.drawCircle(b.exactCenterX(), b.exactCenterY(), r, paint);
-                paint.setColor(ink);
+                paint.setColor(fillColor);
+                canvas.drawPath(shield, paint);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(Math.max(1f, s * 0.05f));
+                paint.setColor(edgeColor);
+                canvas.drawPath(shield, paint);
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(Color.WHITE);
                 paint.setTextAlign(Paint.Align.CENTER);
-                paint.setTextSize(r * 0.95f);
+                paint.setTextSize(s * (letters.length() > 1 ? 0.34f : 0.44f));
                 paint.setTypeface(font(700));
                 Paint.FontMetrics metrics = paint.getFontMetrics();
-                canvas.drawText(letter, b.exactCenterX(), b.exactCenterY() - (metrics.ascent + metrics.descent) / 2f, paint);
+                canvas.drawText(letters, b.exactCenterX(), t + s * 0.42f - (metrics.ascent + metrics.descent) / 2f, paint);
             }
 
             @Override
@@ -6781,6 +6850,26 @@ public class HomeActivity extends Activity {
                 return size;
             }
         };
+    }
+
+    /** Two Latin initials ("RM" for Real Madrid), or one Arabic letter without "ال" (Arabic initials are not a custom). */
+    static String crestInitials(String name) {
+        if (name == null || name.trim().isEmpty()) {
+            return "?";
+        }
+        String[] words = name.trim().split("\\s+");
+        String first = words[0].replaceFirst("^ال", "");
+        if (first.isEmpty()) {
+            first = words[0];
+        }
+        char lead = first.charAt(0);
+        boolean latin = lead < 0x0250;
+        if (!latin) {
+            return first.substring(0, 1);
+        }
+        String two = words.length > 1 && !words[1].isEmpty() ? first.substring(0, 1) + words[1].substring(0, 1)
+                : first.substring(0, Math.min(2, first.length()));
+        return two.toUpperCase(Locale.ROOT);
     }
 
     /** "اليوم ٩:٠٠ م", "غدًا ٩:٠٠ م" or "الجمعة ٩:٠٠ م", in the phone's own time. */
@@ -7127,7 +7216,7 @@ public class HomeActivity extends Activity {
             Weather.Alert alert = Weather.alertsOn(prefs) ? Weather.cachedAlert(prefs, System.currentTimeMillis()) : null;
             if (alert != null) {
                 // Dust or rain coming: first in line, in amber.
-                TextView warn = cardLine(Weather.alertText(this, alert), 12, darkWallpaper ? 0xFFFFD27A : 0xFF8F5200, 600);
+                TextView warn = cardLine(Weather.alertText(this, alert), 12, warmOnWallpaper(), 600);
                 warn.setSingleLine(false);
                 warn.setMaxLines(2);
                 lines.addItem(warn);
@@ -7204,7 +7293,7 @@ public class HomeActivity extends Activity {
                 atView.setGravity(Gravity.CENTER);
                 cell.addView(atView, new LinearLayout.LayoutParams(-1, -2));
                 if (isNext) {
-                    cell.setBackground(pill(withAlpha(accentOnWallpaper(), darkWallpaper ? 0.30f : 0.20f), 11));
+                    cell.setBackground(outline(accentOnWallpaper(), 11));
                 }
                 LinearLayout.LayoutParams cellParams = new LinearLayout.LayoutParams(0, dp(38.0f), 1.0f);
                 cellParams.setMargins(dp(1.5f), 0, dp(1.5f), 0);
@@ -8770,9 +8859,14 @@ public class HomeActivity extends Activity {
     /** The accent, lightened on dark wallpapers so small accent text stays readable on glass. */
     int accentOnWallpaper() {
         if (!darkWallpaper) {
-            return accent;
+            return GlassDrawable.readableAccent(accent, false);
         }
-        return Color.rgb((Color.red(accent) + 255) / 2, (Color.green(accent) + 255) / 2, (Color.blue(accent) + 255) / 2);
+        return GlassDrawable.readableAccent(Color.rgb((Color.red(accent) + 255) / 2, (Color.green(accent) + 255) / 2, (Color.blue(accent) + 255) / 2), true);
+    }
+
+    /** Amber for warnings and the prayer hour, light enough on dark glass and dark enough on light glass. */
+    int warmOnWallpaper() {
+        return GlassDrawable.readableAccent(darkWallpaper ? 0xFFFFD27A : 0xFF8F5200, darkWallpaper);
     }
 
     private String lastRefreshText() {
@@ -10739,10 +10833,10 @@ public class HomeActivity extends Activity {
             hero.addView(row);
             Weather.Alert alert = Weather.alertsOn(prefs) ? Weather.cachedAlert(prefs, now) : null;
             if (alert != null) {
-                int warm = darkWallpaper ? 0xFFFFD27A : 0xFF8F5200;
+                int warm = warmOnWallpaper();
                 TextView warning = label(Weather.alertText(this, alert), 14, warm, 600);
                 warning.setPadding(dp(12.0f), dp(8.0f), dp(12.0f), dp(8.0f));
-                warning.setBackground(pill(withAlpha(warm, 0.16f), 14));
+                warning.setBackground(outline(warm, 14));
                 LinearLayout.LayoutParams warningParams = new LinearLayout.LayoutParams(-1, -2);
                 warningParams.topMargin = dp(12.0f);
                 hero.addView(warning, warningParams);
@@ -10760,7 +10854,7 @@ public class HomeActivity extends Activity {
         place.addView(placeName, placeParams);
         // Location turned off in the phone: the weather, prayer times and Qibla stay where they were, so say so.
         if (Places.wantsLocation(prefs) && Places.permitted(this) && !Places.servicesOn(this)) {
-            TextView off = label(getString(R.string.location_off), 13, darkWallpaper ? 0xFFFFD27A : 0xFF8F5200, 600);
+            TextView off = label(getString(R.string.location_off), 13, warmOnWallpaper(), 600);
             LinearLayout.LayoutParams offParams = new LinearLayout.LayoutParams(-2, -2);
             offParams.setMarginStart(dp(8.0f));
             place.addView(off, offParams);
@@ -10922,6 +11016,13 @@ public class HomeActivity extends Activity {
         drawable.setColor(color);
         drawable.setCornerRadius(dp(radiusDp));
         return drawable;
+    }
+
+    /** A highlight drawn as a ring, so the glass under the text keeps the contrast the veil gave it. */
+    GradientDrawable outline(int color, int radiusDp) {
+        GradientDrawable ring = pill(Color.TRANSPARENT, radiusDp);
+        ring.setStroke(Math.max(2, dp(1.2f)), withAlpha(color, 0.7f));
+        return ring;
     }
 
     static int withAlpha(int color, float alpha) {

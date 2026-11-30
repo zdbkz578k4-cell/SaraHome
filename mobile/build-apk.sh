@@ -5,8 +5,8 @@ SDK="${ANDROID_HOME:-$ROOT/../.android-sdk}"
 BT="$SDK/build-tools/35.0.0"
 PLATFORM="$SDK/platforms/android-35"
 OUT="$ROOT/app/build/manual"
-VERSION_CODE=80
-VERSION_NAME=3.15.0-phone
+VERSION_CODE=81
+VERSION_NAME=3.15.1-phone
 # The phone edition installs as its own app, apart from the car and TV editions (com.example.duohome).
 APP_ID=com.example.duohome.phone
 ECJ_VERSION=3.39.0

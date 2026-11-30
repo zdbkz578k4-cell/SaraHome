@@ -198,6 +198,31 @@ final class GlassDrawable extends Drawable {
         return (230 << 24) | veilRgb;
     }
 
+    /**
+     * The darkest (white text) and the lightest (dark text) the glass can be once the veil has done its work:
+     * the veil stops as soon as the secondary text reaches {@link #MIN_CONTRAST}, so an accent that reads on
+     * these reads on every glass surface, over every wallpaper.
+     */
+    static final int WORST_UNDER_LIGHT_INK = 0xFF656565;
+    static final int WORST_UNDER_DARK_INK = 0xFFA3A3A3;
+
+    /**
+     * An accent colour (a warning, "live", the user's accent) moved just far enough toward white (white text)
+     * or black (dark text) to read at {@link #MIN_CONTRAST} on glass. Keeps its hue; unchanged when it already reads.
+     */
+    static int readableAccent(int color, boolean whiteText) {
+        int toward = whiteText ? Color.WHITE : Color.BLACK;
+        int back = whiteText ? WORST_UNDER_LIGHT_INK : WORST_UNDER_DARK_INK;
+        int opaque = color | 0xFF000000;
+        for (int step = 0; step <= 20; step++) {
+            int mixed = over(Color.argb(Math.round(step * 255 / 20f), Color.red(toward), Color.green(toward), Color.blue(toward)), opaque);
+            if (contrast(mixed, back) >= MIN_CONTRAST) {
+                return mixed;
+            }
+        }
+        return toward;
+    }
+
     /** {@code top} (with its alpha) laid over the opaque {@code bottom}, as the canvas blends them. */
     static int over(int top, int bottom) {
         float a = Color.alpha(top) / 255f;
