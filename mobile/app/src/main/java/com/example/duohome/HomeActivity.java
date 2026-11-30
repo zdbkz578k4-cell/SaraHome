@@ -6774,55 +6774,25 @@ public class HomeActivity extends Activity {
         if (bitmap != null) {
             return new BitmapDrawable(getResources(), bitmap);
         }
-        // Until the crest arrives: a small shield in a colour of the club's own (from its name, so it stays the
-        // same), with its initials in white. Darkened until the white reads at 4.5:1 on it.
-        final String letters = crestInitials(name);
-        float[] hsv = {Math.abs((teamId == null ? String.valueOf(name) : teamId).hashCode() % 360), 0.62f, 0.62f};
-        int shade = Color.HSVToColor(hsv);
-        while (GlassDrawable.contrast(Color.WHITE, shade) < GlassDrawable.MIN_CONTRAST && hsv[2] > 0.2f) {
-            hsv[2] -= 0.04f;
-            shade = Color.HSVToColor(hsv);
-        }
-        final int fillColor = shade;
-        final int edgeColor = withAlpha(textPrimary, 0.55f);
+        final String letter = name == null || name.isEmpty() ? "?" : name.replaceFirst("^ال", "").substring(0, 1);
+        final int ring = withAlpha(textPrimary, 0.16f);
+        final int ink = textPrimary;
         return new Drawable() {
             private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-            private final android.graphics.Path shield = new android.graphics.Path();
 
             @Override
             public void draw(Canvas canvas) {
                 android.graphics.Rect b = getBounds();
-                float s = Math.min(b.width(), b.height());
-                float l = b.exactCenterX() - s * 0.42f;
-                float r = b.exactCenterX() + s * 0.42f;
-                float t = b.exactCenterY() - s * 0.46f;
-                float bottom = b.exactCenterY() + s * 0.48f;
-                float mid = t + s * 0.52f;
-                float c = s * 0.12f;
-                shield.reset();
-                shield.moveTo(l + c, t);
-                shield.lineTo(r - c, t);
-                shield.quadTo(r, t, r, t + c);
-                shield.lineTo(r, mid);
-                shield.quadTo(r, bottom - s * 0.12f, b.exactCenterX(), bottom);
-                shield.quadTo(l, bottom - s * 0.12f, l, mid);
-                shield.lineTo(l, t + c);
-                shield.quadTo(l, t, l + c, t);
-                shield.close();
+                float r = Math.min(b.width(), b.height()) / 2f;
                 paint.setStyle(Paint.Style.FILL);
-                paint.setColor(fillColor);
-                canvas.drawPath(shield, paint);
-                paint.setStyle(Paint.Style.STROKE);
-                paint.setStrokeWidth(Math.max(1f, s * 0.05f));
-                paint.setColor(edgeColor);
-                canvas.drawPath(shield, paint);
-                paint.setStyle(Paint.Style.FILL);
-                paint.setColor(Color.WHITE);
+                paint.setColor(ring);
+                canvas.drawCircle(b.exactCenterX(), b.exactCenterY(), r, paint);
+                paint.setColor(ink);
                 paint.setTextAlign(Paint.Align.CENTER);
-                paint.setTextSize(s * (letters.length() > 1 ? 0.34f : 0.44f));
+                paint.setTextSize(r * 0.95f);
                 paint.setTypeface(font(700));
                 Paint.FontMetrics metrics = paint.getFontMetrics();
-                canvas.drawText(letters, b.exactCenterX(), t + s * 0.42f - (metrics.ascent + metrics.descent) / 2f, paint);
+                canvas.drawText(letter, b.exactCenterX(), b.exactCenterY() - (metrics.ascent + metrics.descent) / 2f, paint);
             }
 
             @Override
@@ -6850,26 +6820,6 @@ public class HomeActivity extends Activity {
                 return size;
             }
         };
-    }
-
-    /** Two Latin initials ("RM" for Real Madrid), or one Arabic letter without "ال" (Arabic initials are not a custom). */
-    static String crestInitials(String name) {
-        if (name == null || name.trim().isEmpty()) {
-            return "?";
-        }
-        String[] words = name.trim().split("\\s+");
-        String first = words[0].replaceFirst("^ال", "");
-        if (first.isEmpty()) {
-            first = words[0];
-        }
-        char lead = first.charAt(0);
-        boolean latin = lead < 0x0250;
-        if (!latin) {
-            return first.substring(0, 1);
-        }
-        String two = words.length > 1 && !words[1].isEmpty() ? first.substring(0, 1) + words[1].substring(0, 1)
-                : first.substring(0, Math.min(2, first.length()));
-        return two.toUpperCase(Locale.ROOT);
     }
 
     /** "اليوم ٩:٠٠ م", "غدًا ٩:٠٠ م" or "الجمعة ٩:٠٠ م", in the phone's own time. */
