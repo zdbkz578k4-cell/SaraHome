@@ -125,7 +125,7 @@ import java.util.concurrent.Executors;
 import org.xmlpull.v1.XmlPullParser;
 
 public class HomeActivity extends Activity {
-    static final String VERSION_NAME = "3.9";
+    static final String VERSION_NAME = "3.15.0-phone";
     private static final int[] PRAYER_NAMES = {R.string.prayer_fajr, R.string.prayer_sunrise, R.string.prayer_dhuhr,
             R.string.prayer_asr, R.string.prayer_maghrib, R.string.prayer_isha};
     private static final long NEWS_INTERVAL_MS = 60000L;

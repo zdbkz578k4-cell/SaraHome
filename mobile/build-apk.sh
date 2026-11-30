@@ -5,8 +5,10 @@ SDK="${ANDROID_HOME:-$ROOT/../.android-sdk}"
 BT="$SDK/build-tools/35.0.0"
 PLATFORM="$SDK/platforms/android-35"
 OUT="$ROOT/app/build/manual"
-VERSION_CODE=45
-VERSION_NAME=3.13.2
+VERSION_CODE=80
+VERSION_NAME=3.15.0-phone
+# The phone edition installs as its own app, apart from the car and TV editions (com.example.duohome).
+APP_ID=com.example.duohome.phone
 ECJ_VERSION=3.39.0
 
 for required in "$BT/aapt2" "$BT/d8" "$BT/zipalign" "$BT/apksigner" "$PLATFORM/android.jar"; do
@@ -25,6 +27,7 @@ mkdir -p "$OUT/classes" "$OUT/generated" "$OUT/dex"
   -I "$PLATFORM/android.jar" --java "$OUT/generated" \
   --min-sdk-version 26 --target-sdk-version 35 \
   --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" --replace-version \
+  --rename-manifest-package "$APP_ID" \
   "$OUT/resources.zip"
 
 ECJ="$ROOT/tools/ecj.jar"
@@ -61,12 +64,19 @@ PY
 cp "$OUT/unsigned.apk" "$OUT/unsigned-with-dex.apk"
 # d8 writes classes2.dex, classes3.dex... once the app grows past one dex file; ship all of them.
 (cd "$OUT/dex" && zip -q -j "$OUT/unsigned-with-dex.apk" ./*.dex)
-if [[ ! -f "$OUT/debug.keystore" ]]; then
-  keytool -genkeypair -keystore "$OUT/debug.keystore" -storepass android -keypass android \
-    -alias androiddebugkey -dname 'CN=Android Debug,O=Android,C=US' -keyalg RSA -keysize 2048 -validity 10000 >/dev/null
+# Sign with the phone key when CI provides it (PHONE_KEYSTORE = path, PHONE_KEYSTORE_PASS = password),
+# so every release updates over the last one. Otherwise a local debug key, for testing only.
+if [[ -n "${PHONE_KEYSTORE:-}" && -f "$PHONE_KEYSTORE" ]]; then
+  KS="$PHONE_KEYSTORE"; KS_PASS="${PHONE_KEYSTORE_PASS:?PHONE_KEYSTORE_PASS is required with PHONE_KEYSTORE}"
+else
+  KS="$OUT/debug.keystore"; KS_PASS=android
+  if [[ ! -f "$KS" ]]; then
+    keytool -genkeypair -keystore "$KS" -storepass android -keypass android \
+      -alias androiddebugkey -dname 'CN=Android Debug,O=Android,C=US' -keyalg RSA -keysize 2048 -validity 10000 >/dev/null
+  fi
 fi
 "$BT/zipalign" -f 4 "$OUT/unsigned-with-dex.apk" "$OUT/aligned.apk"
-"$BT/apksigner" sign --ks "$OUT/debug.keystore" --ks-pass pass:android --key-pass pass:android \
-  --out "$ROOT/app/build/SaraHome-debug.apk" "$OUT/aligned.apk"
-"$BT/apksigner" verify --verbose "$ROOT/app/build/SaraHome-debug.apk"
-echo "APK: $ROOT/app/build/SaraHome-debug.apk (version $VERSION_NAME, code $VERSION_CODE)"
+"$BT/apksigner" sign --ks "$KS" --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" \
+  --out "$ROOT/app/build/SaraHome-$VERSION_NAME.apk" "$OUT/aligned.apk"
+"$BT/apksigner" verify --verbose "$ROOT/app/build/SaraHome-$VERSION_NAME.apk"
+echo "APK: $ROOT/app/build/SaraHome-$VERSION_NAME.apk (version $VERSION_NAME, code $VERSION_CODE)"
