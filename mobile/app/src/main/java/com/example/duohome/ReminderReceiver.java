@@ -29,6 +29,7 @@ public class ReminderReceiver extends BroadcastReceiver {
     static final String ACTION_MATCH = "com.example.duohome.MATCH";
     static final String ACTION_WATCH = "com.example.duohome.MATCH_WATCH";
     static final String ACTION_WEATHER = "com.example.duohome.WEATHER_CHECK";
+    /** The removed khatma reminder; kept only to cancel and ignore an alarm armed before the update. */
     static final String ACTION_KHATMA = "com.example.duohome.KHATMA";
     private static final String MATCH_CHANNEL = "matches";
     private static final String PRAYER_CHANNEL = "prayers";
@@ -51,9 +52,8 @@ public class ReminderReceiver extends BroadcastReceiver {
             Breaker.remind(context, intent.getStringExtra("label"));
             return;
         } else if (ACTION_KHATMA.equals(intent.getAction())) {
-            notifyKhatma(context);
-            scheduleKhatma(context);
-            return;
+            return; // an old khatma alarm armed before the update: nothing to show, and it isn't armed again
+
         }
         schedule(context);
     }
@@ -384,60 +384,21 @@ public class ReminderReceiver extends BroadcastReceiver {
         }).start();
     }
 
-    /** The khatma's daily reminder at the chosen time, while a khatma is going and today's portion isn't read. */
-    static void scheduleKhatma(Context context) {
-        SharedPreferences prefs = context.getSharedPreferences("duo_home", 0);
+    /** The khatma was removed: cancel a daily reminder that may still be armed and drop its channel. */
+    static void cancelKhatma(Context context) {
         AlarmManager alarms = context.getSystemService(AlarmManager.class);
-        if (alarms == null) {
-            return;
-        }
-        Intent base = new Intent(context, ReminderReceiver.class).setAction(ACTION_KHATMA);
-        PendingIntent existing = PendingIntent.getBroadcast(context, 11, base, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_NO_CREATE);
-        if (existing != null) {
-            alarms.cancel(existing);
-        }
-        int at = Khatma.remindAt(prefs);
-        if (!Khatma.active(prefs) || Khatma.doneHalves(prefs) >= 60 || at < 0) {
-            return;
-        }
-        java.util.Calendar next = java.util.Calendar.getInstance();
-        next.set(java.util.Calendar.HOUR_OF_DAY, at / 60);
-        next.set(java.util.Calendar.MINUTE, at % 60);
-        next.set(java.util.Calendar.SECOND, 0);
-        next.set(java.util.Calendar.MILLISECOND, 0);
-        if (next.getTimeInMillis() <= System.currentTimeMillis() + 30000L) {
-            next.add(java.util.Calendar.DAY_OF_YEAR, 1);
-        }
-        PendingIntent pending = PendingIntent.getBroadcast(context, 11, base, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.getTimeInMillis(), pending);
-    }
-
-    /** "وردك اليوم: الجزء ١٢" — only when today's portion isn't marked read yet. */
-    static void notifyKhatma(Context context) {
-        SharedPreferences prefs = context.getSharedPreferences("duo_home", 0);
-        long now = System.currentTimeMillis();
-        if (!Khatma.active(prefs) || Khatma.doneHalves(prefs) >= 60 || !canNotify(context)
-                || Khatma.doneHalves(prefs) >= Khatma.dueHalves(prefs, now)) {
-            return;
+        if (alarms != null) {
+            Intent base = new Intent(context, ReminderReceiver.class).setAction(ACTION_KHATMA);
+            PendingIntent existing = PendingIntent.getBroadcast(context, 11, base, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_NO_CREATE);
+            if (existing != null) {
+                alarms.cancel(existing);
+                existing.cancel();
+            }
         }
         NotificationManager manager = context.getSystemService(NotificationManager.class);
-        if (manager == null) {
-            return;
+        if (manager != null) {
+            manager.deleteNotificationChannel("khatma");
         }
-        manager.createNotificationChannel(new NotificationChannel("khatma", context.getString(R.string.card_khatma), NotificationManager.IMPORTANCE_DEFAULT));
-        Intent quran = Khatma.quranApp(context);
-        Intent open = quran != null ? quran : new Intent(context, HomeActivity.class);
-        open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        PendingIntent content = PendingIntent.getActivity(context, 12, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        String text = context.getString(R.string.khatma_notify, Khatma.portion(context, prefs));
-        Notification notification = new Notification.Builder(context, "khatma")
-                .setSmallIcon(R.drawable.ic_notify)
-                .setContentTitle(context.getString(R.string.card_khatma))
-                .setContentText(text)
-                .setContentIntent(content)
-                .setAutoCancel(true)
-                .build();
-        manager.notify(950, notification);
     }
 
     /** Once per kind (rain, dust) every twelve hours at most. */
@@ -554,10 +515,6 @@ public class ReminderReceiver extends BroadcastReceiver {
         }
         try {
             schedulePrayer(context);
-        } catch (Exception ignored) {
-        }
-        try {
-            scheduleKhatma(context);
         } catch (Exception ignored) {
         }
         SharedPreferences prefs = context.getSharedPreferences("duo_home", 0);

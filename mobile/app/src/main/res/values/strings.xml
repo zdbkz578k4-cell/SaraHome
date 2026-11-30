@@ -586,7 +586,6 @@
     <string name="location_off">· location is off, tap to turn it on</string>
     <string name="card_morning">Good morning</string>
     <string name="card_countdown">Countdown</string>
-    <string name="card_khatma">Quran khatma</string>
     <string name="card_music">Music</string>
     <string name="clip_hint">From what you just copied</string>
     <string name="clip_call">Call</string>
@@ -627,22 +626,6 @@
     <string name="haram_src_muslim">Narrated by Muslim</string>
     <string name="haram_src_both">Al-Bukhari and Muslim</string>
     <string name="haram_src_abudawud">Narrated by Abu Dawud</string>
-    <string name="khatma_start">Start a khatma</string>
-    <string name="khatma_start_hint">Pick how long, and it is split into a daily portion</string>
-    <string name="khatma_half_first">First half of juz %1$s</string>
-    <string name="khatma_half_second">Second half of juz %1$s</string>
-    <string name="khatma_juz">Juz %1$s</string>
-    <string name="khatma_juz_range">Juz %1$s–%2$s</string>
-    <string name="khatma_progress">%1$s of 30 juz</string>
-    <string name="khatma_on_track">On track</string>
-    <string name="khatma_read">Read today\'s portion</string>
-    <string name="khatma_saved">May Allah accept it</string>
-    <string name="khatma_finished">Khatma complete, may Allah accept it</string>
-    <string name="khatma_open">Open the Quran</string>
-    <string name="khatma_restart">New khatma</string>
-    <string name="khatma_remind_time">Reminder time</string>
-    <string name="khatma_stop">Stop the khatma</string>
-    <string name="khatma_notify">Today\'s portion: %1$s</string>
     <string name="kids_title">My apps</string>
     <string name="kids_pick">Apps allowed for children</string>
     <string name="kids_start">Start children\'s mode</string>
@@ -656,7 +639,6 @@
     <string name="morning_weather">%1$s, %2$s, high %3$s</string>
     <string name="morning_event">%1$s, %2$s</string>
     <string name="morning_match">%1$s vs %2$s at %3$s</string>
-    <string name="morning_khatma">Your portion: %1$s</string>
     <string name="morning_salary">Payday %1$s</string>
     <string name="music_headphones">Headphones connected</string>
     <string name="music_nothing">Nothing playing</string>
@@ -726,14 +708,6 @@
         <item quantity="one">in 1 day</item>
         <item quantity="other">in %1$s days</item>
     </plurals>
-    <plurals name="days_in">
-        <item quantity="one">In 1 day</item>
-        <item quantity="other">In %1$s days</item>
-    </plurals>
-    <plurals name="juz_behind">
-        <item quantity="one">1 juz behind</item>
-        <item quantity="other">%1$s juz behind</item>
-    </plurals>
     <string name="zakat_copied">Copied. Zakat is due once the wealth reaches the nisab and a lunar year passes</string>
     <string name="lockw_battery">Battery</string>
     <string name="lockw_weather">Weather</string>
@@ -744,7 +718,6 @@
     <string name="lockw_date">Date</string>
     <string name="lockw_hijri">Hijri date</string>
     <string name="lockw_salary">Payday</string>
-    <string name="lockw_khatma">Khatma</string>
     <string name="lockl_prayer">Next prayer</string>
     <string name="lockl_date">Date</string>
     <string name="lockl_event">Next event</string>
@@ -758,7 +731,6 @@
     <string name="lock_rain">Rain</string>
     <string name="lock_high">High %1$s</string>
     <string name="lock_to_salary">to payday</string>
-    <string name="lock_juz">Juz</string>
     <string name="locke_title">Lock screen</string>
     <string name="locke_preview">The lock screen as it will look</string>
     <string name="locke_hint">Tap the clock or the card in the picture to change it</string>
@@ -835,7 +807,7 @@
     <string name="perm_why_calendar">Reading the calendar shows today\'s and tomorrow\'s events in Today, the cards and the lock screen.</string>
     <string name="perm_why_contacts">Reading contacts lets search find them by name or number.</string>
     <string name="perm_why_location">Location sets prayer times, weather and the qibla to where you are.</string>
-    <string name="perm_why_notifications">Notifications are needed for prayer, match, weather and daily reading alerts.</string>
+    <string name="perm_why_notifications">Notifications are needed for prayer, match and weather alerts.</string>
     <string name="app_state_paused">Paused</string>
     <string name="app_state_archived">Archived, tap to download</string>
     <string name="app_state_profile_off">Work apps paused</string>

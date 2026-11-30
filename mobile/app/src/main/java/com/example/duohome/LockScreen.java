@@ -55,7 +55,7 @@ final class LockScreen {
     static final int HIDDEN = 3;
 
     static final String[] LINES = {"prayer", "date", "event", "weather", "countdown", "none"};
-    static final String[] WIDGET_KEYS = {"battery", "weather", "prayer", "notifications", "now", "event", "match", "date", "hijri", "salary", "khatma"};
+    static final String[] WIDGET_KEYS = {"battery", "weather", "prayer", "notifications", "now", "event", "match", "date", "hijri", "salary"};
     static final String DEFAULT_WIDGETS = "battery,weather,notifications";
     /** Up to eight tools: four to a page, and the pages take turns every few seconds (the lock screen can't be swiped). */
     static final int MOST_WIDGETS = 8;
@@ -165,8 +165,7 @@ final class LockScreen {
             case "date": return R.string.lockw_date;
             case "hijri": return R.string.lockw_hijri;
             case "salary": return R.string.lockw_salary;
-            case "now": return R.string.lockw_now;
-            default: return R.string.lockw_khatma;
+            default: return R.string.lockw_now;
         }
     }
 
@@ -357,12 +356,9 @@ final class LockScreen {
                 }
                 return new Widget(key, new Glyphs(Glyphs.SPARK, ink, px), line, context.getString(R.string.lockw_now));
             }
-            default: {
-                if (!Khatma.active(prefs) || Khatma.doneHalves(prefs) >= 60) {
-                    return null;
-                }
-                return new Widget(key, new Glyphs(Glyphs.NOTE, ink, px), local(Khatma.nextJuz(prefs)), context.getString(R.string.lock_juz));
-            }
+            default:
+                return null; // "khatma" and any other tool no longer offered
+
         }
     }
 

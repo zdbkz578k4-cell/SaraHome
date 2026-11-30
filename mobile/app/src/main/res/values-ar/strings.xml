@@ -586,7 +586,6 @@
     <string name="location_off">· الموقع مغلق، اضغط لتشغيله</string>
     <string name="card_morning">صباح الخير</string>
     <string name="card_countdown">العد التنازلي</string>
-    <string name="card_khatma">ختمة القرآن</string>
     <string name="card_music">الموسيقى</string>
     <string name="clip_hint">مما نسخته للتو</string>
     <string name="clip_call">اتصال</string>
@@ -627,22 +626,6 @@
     <string name="haram_src_muslim">رواه مسلم</string>
     <string name="haram_src_both">متفق عليه</string>
     <string name="haram_src_abudawud">رواه أبو داود</string>
-    <string name="khatma_start">ابدأ ختمة</string>
-    <string name="khatma_start_hint">اختر مدتها ويقسمها لك وردًا يوميًا</string>
-    <string name="khatma_half_first">النصف الأول من الجزء %1$s</string>
-    <string name="khatma_half_second">النصف الثاني من الجزء %1$s</string>
-    <string name="khatma_juz">الجزء %1$s</string>
-    <string name="khatma_juz_range">الأجزاء %1$s–%2$s</string>
-    <string name="khatma_progress">%1$s من ٣٠ جزءًا</string>
-    <string name="khatma_on_track">على الموعد</string>
-    <string name="khatma_read">قرأت ورد اليوم</string>
-    <string name="khatma_saved">تقبّل الله</string>
-    <string name="khatma_finished">ختمت القرآن، تقبّل الله منك</string>
-    <string name="khatma_open">فتح المصحف</string>
-    <string name="khatma_restart">ختمة جديدة</string>
-    <string name="khatma_remind_time">وقت التذكير</string>
-    <string name="khatma_stop">إيقاف الختمة</string>
-    <string name="khatma_notify">وردك اليوم: %1$s</string>
     <string name="kids_title">تطبيقاتي</string>
     <string name="kids_pick">التطبيقات المسموحة للأطفال</string>
     <string name="kids_start">بدء وضع الأطفال</string>
@@ -656,7 +639,6 @@
     <string name="morning_weather">%1$s، %2$s، العظمى %3$s</string>
     <string name="morning_event">%1$s، %2$s</string>
     <string name="morning_match">%1$s × %2$s الساعة %3$s</string>
-    <string name="morning_khatma">وردك: %1$s</string>
     <string name="morning_salary">الراتب %1$s</string>
     <string name="music_headphones">السماعة متصلة</string>
     <string name="music_nothing">لا شيء يُشغَّل</string>
@@ -730,22 +712,6 @@
         <item quantity="many">بعد %1$s يومًا</item>
         <item quantity="other">بعد %1$s يوم</item>
     </plurals>
-    <plurals name="days_in">
-        <item quantity="zero">في يوم</item>
-        <item quantity="one">في يوم</item>
-        <item quantity="two">في يومين</item>
-        <item quantity="few">في %1$s أيام</item>
-        <item quantity="many">في %1$s يومًا</item>
-        <item quantity="other">في %1$s يوم</item>
-    </plurals>
-    <plurals name="juz_behind">
-        <item quantity="zero">على الموعد</item>
-        <item quantity="one">متأخر جزءًا</item>
-        <item quantity="two">متأخر جزأين</item>
-        <item quantity="few">متأخر %1$s أجزاء</item>
-        <item quantity="many">متأخر %1$s جزءًا</item>
-        <item quantity="other">متأخر %1$s جزء</item>
-    </plurals>
     <string name="zakat_copied">نُسخ. تجب الزكاة إذا بلغ المال النصاب وحال عليه الحول</string>
     <string name="lockw_battery">البطارية</string>
     <string name="lockw_weather">الطقس</string>
@@ -756,7 +722,6 @@
     <string name="lockw_date">التاريخ</string>
     <string name="lockw_hijri">الهجري</string>
     <string name="lockw_salary">الراتب</string>
-    <string name="lockw_khatma">الختمة</string>
     <string name="lockl_prayer">الصلاة القادمة</string>
     <string name="lockl_date">التاريخ الميلادي</string>
     <string name="lockl_event">الموعد القادم</string>
@@ -770,7 +735,6 @@
     <string name="lock_rain">مطر</string>
     <string name="lock_high">العظمى %1$s</string>
     <string name="lock_to_salary">للراتب</string>
-    <string name="lock_juz">الجزء</string>
     <string name="locke_title">شاشة القفل</string>
     <string name="locke_preview">صورة شاشة القفل كما ستظهر</string>
     <string name="locke_hint">اضغط على الساعة أو البطاقة في الصورة لتعديلها</string>
@@ -847,7 +811,7 @@
     <string name="perm_why_calendar">قراءة التقويم تعرض مواعيد اليوم والغد في «اليوم» والبطاقات وشاشة القفل.</string>
     <string name="perm_why_contacts">قراءة جهات الاتصال تجعل البحث يجدها بالاسم أو الرقم.</string>
     <string name="perm_why_location">الموقع يضبط مواقيت الصلاة والطقس والقبلة على مكانك.</string>
-    <string name="perm_why_notifications">الإشعارات لازمة لتنبيهات الصلاة والمباريات والطقس والورد اليومي.</string>
+    <string name="perm_why_notifications">الإشعارات لازمة لتنبيهات الصلاة والمباريات والطقس.</string>
     <string name="app_state_paused">متوقف مؤقتًا</string>
     <string name="app_state_archived">مؤرشف، اضغط لتنزيله</string>
     <string name="app_state_profile_off">تطبيقات العمل متوقفة</string>

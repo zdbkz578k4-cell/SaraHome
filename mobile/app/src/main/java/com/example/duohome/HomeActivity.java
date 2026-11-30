@@ -153,7 +153,7 @@ public class HomeActivity extends Activity {
     private static final int REQUEST_ICON_PICTURE = 7304;
     /** The kinds of home cards, in the order the editor lists them. */
     static final String[] CARD_TYPES = {"morning", "matches", "clock", "news", "weather", "prayers", "agenda", "battery", "table",
-            "countdown", "khatma", "music", "messages"};
+            "countdown", "music", "messages"};
     /** The clock sits in the title row now, so the narrow card leads with the coming matches. */
     private static final String[] CARD_DEFAULTS = {"matches,clock,music", "news,weather,morning,messages"};
     private static final int PLACE_GRID = 0;
@@ -505,6 +505,27 @@ public class HomeActivity extends Activity {
                 edit.putString(ControlCenter.PREF_SHORTCUTS, TextUtils.join(",", kept));
             }
             edit.apply();
+        }
+        // The khatma and its daily portion are gone; take "khatma" out of the saved card stacks, the
+        // lock screen's tools and the control center, and cancel its reminder, once. The saved
+        // progress (khatma_start, khatma_days, khatma_done, khatma_remind) is left as it is.
+        if (!prefs.getBoolean("khatma_removed", false)) {
+            SharedPreferences.Editor edit = prefs.edit().putBoolean("khatma_removed", true);
+            String[] keys = {"cards_0", "cards_1", LockScreen.WIDGETS, ControlCenter.PREF_SHORTCUTS};
+            for (String key : keys) {
+                String saved = prefs.getString(key, null);
+                if (saved != null) {
+                    ArrayList<String> kept = new ArrayList<>();
+                    for (String part : saved.split(",")) {
+                        if (part.trim().length() > 0 && !"khatma".equals(part.trim())) {
+                            kept.add(part.trim());
+                        }
+                    }
+                    edit.putString(key, TextUtils.join(",", kept));
+                }
+            }
+            edit.apply();
+            ReminderReceiver.cancelKhatma(this);
         }
         dotsEnabled = prefs.getBoolean("notification_dots", true);
         prayerOn = Prayers.shown(prefs);
@@ -5994,201 +6015,6 @@ public class HomeActivity extends Activity {
         return getResources().getQuantityString(R.plurals.days_after, days, localDigits(String.valueOf(days)));
     }
 
-    // ---------------------------------------------------------------- the khatma
-
-    private View khatmaCard(int slot) {
-        final LinearLayout card = wideBase();
-        card.setOrientation(LinearLayout.HORIZONTAL);
-        card.setGravity(Gravity.CENTER_VERTICAL);
-        cardUpdaters.put("khatma", () -> {
-            card.removeAllViews();
-            card.setOnLongClickListener(null);
-            LinearLayout side = new LinearLayout(this);
-            side.setOrientation(LinearLayout.VERTICAL);
-            card.addView(side, new LinearLayout.LayoutParams(0, -2, 1.0f));
-            side.addView(wideHeader(-1, getString(R.string.card_khatma), null));
-            if (!Khatma.active(prefs)) {
-                TextView start = cardLine(getString(R.string.khatma_start), 16, textPrimary, 700);
-                start.setPadding(0, dp(4.0f), 0, 0);
-                side.addView(start);
-                side.addView(cardLine(getString(R.string.khatma_start_hint), 12, textSecondary, 400));
-                card.setOnClickListener(v -> startKhatma());
-                card.setContentDescription(getString(R.string.card_khatma) + getString(R.string.list_separator) + start.getText());
-                return;
-            }
-            long now = System.currentTimeMillis();
-            int done = Khatma.doneHalves(prefs);
-            boolean finished = done >= 60;
-            TextView today = cardLine(finished ? getString(R.string.khatma_finished) : Khatma.portion(this, prefs), 17, textPrimary, 700);
-            today.setPadding(0, dp(3.0f), 0, 0);
-            side.addView(today);
-            // How far, and whether on time, in turn.
-            Ticker lines = ticker(1);
-            lines.addItem(cardLine(getString(R.string.khatma_progress, localDigits(String.valueOf(done / 2))), 12, textSecondary, 500));
-            int due = Khatma.dueHalves(prefs, now);
-            int behind = (due - done + 1) / 2;
-            if (!finished) {
-                lines.addItem(cardLine(done >= due || behind <= 0 ? getString(R.string.khatma_on_track)
-                        : getResources().getQuantityString(R.plurals.juz_behind, behind, localDigits(String.valueOf(behind))), 12,
-                        done >= due || behind <= 0 ? textSecondary : (darkWallpaper ? 0xFFFFD27A : 0xFF8F5200), 600));
-            }
-            side.addView(lines, new LinearLayout.LayoutParams(-1, -2));
-            android.widget.ProgressBar bar = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-            bar.setMax(60);
-            bar.setProgress(done);
-            bar.setProgressTintList(ColorStateList.valueOf(accentOnWallpaper()));
-            bar.setProgressBackgroundTintList(ColorStateList.valueOf(withAlpha(textPrimary, 0.3f)));
-            LinearLayout.LayoutParams barParams = new LinearLayout.LayoutParams(-1, dp(4.0f));
-            barParams.topMargin = dp(4.0f);
-            side.addView(bar, barParams);
-            if (!finished) {
-                TextView read = pillButton(getString(R.string.khatma_read));
-                read.setOnClickListener(v -> {
-                    boolean all = Khatma.readToday(prefs);
-                    Toast.makeText(this, getString(all ? R.string.khatma_finished : R.string.khatma_saved), Toast.LENGTH_SHORT).show();
-                    runCardUpdater("khatma");
-                    runCardUpdater("morning");
-                    if (todayOpen || twoPane) {
-                        fillToday();
-                    }
-                });
-                LinearLayout.LayoutParams readParams = new LinearLayout.LayoutParams(-2, -2);
-                readParams.setMarginStart(dp(12.0f));
-                card.addView(read, readParams);
-            }
-            final Intent quran = Khatma.quranApp(this);
-            card.setOnClickListener(v -> {
-                if (quran != null) {
-                    startSafely(quran);
-                }
-            });
-            card.setOnLongClickListener(v -> {
-                khatmaOptions();
-                return true;
-            });
-            card.setContentDescription(getString(R.string.card_khatma) + getString(R.string.list_separator) + today.getText());
-        });
-        return card;
-    }
-
-    private void addKhatmaCard() {
-        if (!Khatma.active(prefs)) {
-            return;
-        }
-        fillKhatma(todayCard());
-    }
-
-    private void fillKhatma(LinearLayout card) {
-        card.addView(cardLine(getString(R.string.card_khatma), 12, textSecondary, 600));
-        if (!Khatma.active(prefs)) {
-            TextView start = cardLine(getString(R.string.khatma_start), 16, textPrimary, 700);
-            start.setPadding(0, dp(8.0f), 0, 0);
-            card.addView(start);
-            card.addView(cardLine(getString(R.string.khatma_start_hint), 13, textSecondary, 400));
-            card.setOnClickListener(v -> startKhatma());
-            return;
-        }
-        long now = System.currentTimeMillis();
-        int done = Khatma.doneHalves(prefs);
-        boolean finished = done >= 60;
-        TextView today = cardLine(finished ? getString(R.string.khatma_finished) : Khatma.portion(this, prefs), 18, textPrimary, 700);
-        today.setPadding(0, dp(6.0f), 0, 0);
-        card.addView(today);
-        int due = Khatma.dueHalves(prefs, now);
-        int behind = (due - done + 1) / 2;
-        String pace = finished ? "" : done >= due || behind <= 0 ? getString(R.string.khatma_on_track)
-                : getResources().getQuantityString(R.plurals.juz_behind, behind, localDigits(String.valueOf(behind)));
-        TextView progress = cardLine(getString(R.string.khatma_progress, localDigits(String.valueOf(done / 2)))
-                + (pace.isEmpty() ? "" : getString(R.string.list_separator) + pace), 12, textSecondary, 400);
-        progress.setSingleLine(false);
-        progress.setMaxLines(2);
-        card.addView(progress);
-        // Progress: thirty marks, filled as read.
-        android.widget.ProgressBar bar = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        bar.setMax(60);
-        bar.setProgress(done);
-        bar.setProgressTintList(ColorStateList.valueOf(accentOnWallpaper()));
-        bar.setProgressBackgroundTintList(ColorStateList.valueOf(withAlpha(textPrimary, 0.3f)));
-        LinearLayout.LayoutParams barParams = new LinearLayout.LayoutParams(-1, dp(6.0f));
-        barParams.topMargin = dp(8.0f);
-        card.addView(bar, barParams);
-        LinearLayout actions = new LinearLayout(this);
-        actions.setPadding(0, dp(10.0f), 0, 0);
-        if (!finished) {
-            TextView read = pillButton(getString(R.string.khatma_read));
-            read.setOnClickListener(v -> {
-                boolean all = Khatma.readToday(prefs);
-                Toast.makeText(this, getString(all ? R.string.khatma_finished : R.string.khatma_saved), Toast.LENGTH_SHORT).show();
-                runCardUpdater("khatma");
-                runCardUpdater("morning");
-                if (todayOpen || twoPane) {
-                    fillToday();
-                }
-            });
-            actions.addView(read);
-        }
-        final Intent quran = Khatma.quranApp(this);
-        if (quran != null) {
-            TextView open = pillButton(getString(R.string.khatma_open));
-            open.setOnClickListener(v -> startSafely(quran));
-            LinearLayout.LayoutParams openParams = new LinearLayout.LayoutParams(-2, -2);
-            openParams.setMarginStart(dp(8.0f));
-            actions.addView(open, openParams);
-        }
-        card.addView(actions);
-        card.setOnLongClickListener(v -> {
-            khatmaOptions();
-            return true;
-        });
-        card.setContentDescription(getString(R.string.card_khatma) + getString(R.string.list_separator) + today.getText());
-    }
-
-    void startKhatma() {
-        String[] plans = new String[Khatma.PLANS.length];
-        for (int i = 0; i < plans.length; i++) {
-            plans[i] = getResources().getQuantityString(R.plurals.days_in, Khatma.PLANS[i], localDigits(String.valueOf(Khatma.PLANS[i])));
-        }
-        new AlertDialog.Builder(this)
-                .setTitle(getString(R.string.khatma_start))
-                .setItems(plans, (dialog, which) -> {
-                    Khatma.start(prefs, Khatma.PLANS[which], System.currentTimeMillis());
-                    ReminderReceiver.scheduleKhatma(this);
-                    runCardUpdater("khatma");
-                    runCardUpdater("morning");
-                    if (todayOpen || twoPane) {
-                        fillToday();
-                    }
-                })
-                .setNegativeButton(getString(R.string.cancel), null)
-                .show();
-    }
-
-    private void khatmaOptions() {
-        String[] items = {getString(R.string.khatma_restart), getString(R.string.khatma_remind_time), getString(R.string.khatma_stop)};
-        new AlertDialog.Builder(this)
-                .setTitle(getString(R.string.card_khatma))
-                .setItems(items, (dialog, which) -> {
-                    if (which == 0) {
-                        startKhatma();
-                    } else if (which == 1) {
-                        int at = Khatma.remindAt(prefs);
-                        new android.app.TimePickerDialog(this, (view, hour, minute) -> {
-                            prefs.edit().putInt(Khatma.PREF_REMIND, hour * 60 + minute).apply();
-                            ReminderReceiver.scheduleKhatma(this);
-                        }, Math.max(0, at) / 60, Math.max(0, at) % 60, android.text.format.DateFormat.is24HourFormat(this)).show();
-                    } else {
-                        Khatma.stop(prefs);
-                        ReminderReceiver.scheduleKhatma(this);
-                        runCardUpdater("khatma");
-                        if (todayOpen || twoPane) {
-                            fillToday();
-                        }
-                    }
-                })
-                .setNegativeButton(getString(R.string.cancel), null)
-                .show();
-    }
-
     // ---------------------------------------------------------------- good morning
 
     /** From Fajr to ten in the morning. */
@@ -6201,7 +6027,7 @@ public class HomeActivity extends Activity {
         return now >= fajr && now < ten.getTimeInMillis();
     }
 
-    /** The day in one look: weather, the first event, your club's match, the salary, the day's reading, a headline. */
+    /** The day in one look: weather, the first event, your club's match, the salary, a headline. */
     private View morningCard(int slot) {
         final LinearLayout card = wideBase();
         cardUpdaters.put("morning", () -> {
@@ -6238,9 +6064,6 @@ public class HomeActivity extends Activity {
             if (match != null && match.time - now < 24 * 3600000L && match.time > now - 2 * 3600000L) {
                 lines.add(getString(R.string.morning_match, Matches.arabic(match.home), Matches.arabic(match.away),
                         android.text.format.DateFormat.getTimeFormat(this).format(new Date(match.time))));
-            }
-            if (Khatma.active(prefs) && Khatma.doneHalves(prefs) < 60) {
-                lines.add(getString(R.string.morning_khatma, Khatma.portion(this, prefs)));
             }
             if (prefs.getBoolean(Countdowns.PREF_SALARY_ON, true)) {
                 int days = Countdowns.daysUntil(Countdowns.nextSalary(prefs, now), now);
@@ -6707,8 +6530,6 @@ public class HomeActivity extends Activity {
                 return morningCard(slot);
             case "countdown":
                 return countdownCard(slot);
-            case "khatma":
-                return khatmaCard(slot);
             case "music":
                 return musicCard(slot);
             case "messages":
@@ -6740,8 +6561,6 @@ public class HomeActivity extends Activity {
                 return getString(R.string.card_morning);
             case "countdown":
                 return getString(R.string.card_countdown);
-            case "khatma":
-                return getString(R.string.card_khatma);
             case "music":
                 return getString(R.string.card_music);
             case "messages":
@@ -9571,13 +9390,6 @@ public class HomeActivity extends Activity {
             case "countdowns":
                 editCountdowns();
                 break;
-            case "khatma":
-                if (Khatma.active(prefs)) {
-                    khatmaOptions();
-                } else {
-                    startKhatma();
-                }
-                break;
             case "kids":
                 setUpKids();
                 break;
@@ -11128,7 +10940,6 @@ public class HomeActivity extends Activity {
 
         addAgendaCard(now);
 
-        addKhatmaCard();
         addCountdownCard();
 
         if (Qibla.shown(prefs)) {

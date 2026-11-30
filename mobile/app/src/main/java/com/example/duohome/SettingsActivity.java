@@ -305,8 +305,6 @@ public class SettingsActivity extends Activity {
         row(home, getString(R.string.card_countdown), getString(R.string.countdown_settings_summary,
                 prefs.getBoolean(Countdowns.PREF_SALARY_ON, true) ? getString(R.string.countdown_salary_day,
                         localNumber(Countdowns.salaryDay(prefs))) : getString(R.string.countdown_salary_off)), null, v -> homeAction("countdowns"));
-        row(home, getString(R.string.card_khatma), Khatma.active(prefs) ? getString(R.string.khatma_progress, localNumber(Khatma.doneHalves(prefs) / 2))
-                : getString(R.string.khatma_start_hint), null, v -> homeAction("khatma"));
         row(home, getString(R.string.kids_mode), getString(R.string.kids_mode_summary), null, v -> homeAction("kids"));
         String tvMode = prefs.getString(TvHome.PREF, TvHome.AUTO);
         row(home, getString(R.string.tv_mode), getString(TvHome.ON.equals(tvMode) ? R.string.tv_mode_on
