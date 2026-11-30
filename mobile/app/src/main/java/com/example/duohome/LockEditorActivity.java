@@ -36,6 +36,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -336,8 +337,8 @@ public class LockEditorActivity extends Activity {
                 new int[]{R.string.locke_dim_none, R.string.locke_dim_light, R.string.locke_dim_medium, R.string.locke_dim_strong}, dimIndex,
                 which -> prefs.edit().putInt(LockScreen.DIM, LockScreen.DIMS[which]).apply());
         LinearLayout moods = group(getString(R.string.locke_ambience), getString(R.string.locke_ambience_hint));
-        toggle(moods, getString(R.string.locke_amb_day), Ambience.PREF_DAY, true);
-        toggle(moods, getString(R.string.locke_amb_weather), Ambience.PREF_WEATHER, true);
+        toggle(moods, getString(R.string.locke_amb_day), Ambience.PREF_DAY, false);
+        toggle(moods, getString(R.string.locke_amb_weather), Ambience.PREF_WEATHER, false);
         toggle(moods, getString(R.string.locke_amb_occasions), Ambience.PREF_OCCASIONS, true);
     }
 
@@ -376,27 +377,43 @@ public class LockEditorActivity extends Activity {
         choices(getString(R.string.locke_card_place), null,
                 new int[]{R.string.position_top, R.string.position_middle, R.string.position_bottom}, prefs.getInt(SaraWallpaper.POSITION, 2),
                 which -> prefs.edit().putInt(SaraWallpaper.POSITION, which).apply());
-        int[] lines = new int[LockScreen.LINES.length];
+        final List<String> keys = new ArrayList<>();
+        for (String key : LockScreen.LINES) {
+            if (LockScreen.offered(prefs, key)) {
+                keys.add(key); // no "next prayer" while prayer times are hidden
+            }
+        }
+        int[] lines = new int[keys.size()];
         int current = 0;
         for (int i = 0; i < lines.length; i++) {
-            lines[i] = LockScreen.lineName(LockScreen.LINES[i]);
-            if (LockScreen.LINES[i].equals(LockScreen.line(prefs))) {
+            lines[i] = LockScreen.lineName(keys.get(i));
+            if (keys.get(i).equals(LockScreen.line(prefs))) {
                 current = i;
             }
         }
-        choices(getString(R.string.locke_line), getString(R.string.locke_line_hint), lines, current,
-                which -> prefs.edit().putString(LockScreen.LINE, LockScreen.LINES[which]).apply());
+        choices(getString(R.string.locke_line), getString(HijriEvents.dateShown(prefs) ? R.string.locke_line_hint
+                        : R.string.locke_line_hint_plain), lines, current,
+                which -> prefs.edit().putString(LockScreen.LINE, keys.get(which)).apply());
     }
 
     private void toolOptions() {
         LinearLayout row = group(getString(R.string.locke_tools), getString(R.string.locke_tools_hint));
         row.setOrientation(LinearLayout.VERTICAL);
-        List<String> chosen = LockScreen.widgets(prefs);
+        List<String> chosen = new ArrayList<>();
+        for (String key : LockScreen.widgets(prefs)) {
+            if (LockScreen.offered(prefs, key)) {
+                chosen.add(key); // numbered as they show: a hidden tool (prayer, Hijri date) takes no place
+            }
+        }
         LinearLayout line = null;
         int columns = getResources().getDisplayMetrics().widthPixels / getResources().getDisplayMetrics().density >= 600 ? 4 : 3;
+        int shown = 0;
         for (int i = 0; i < LockScreen.WIDGET_KEYS.length; i++) {
             final String key = LockScreen.WIDGET_KEYS[i];
-            if (i % columns == 0) {
+            if (!LockScreen.offered(prefs, key)) {
+                continue; // prayer times or the Hijri date are turned off in Settings
+            }
+            if (shown++ % columns == 0) {
                 line = new LinearLayout(this);
                 LinearLayout.LayoutParams lineParams = new LinearLayout.LayoutParams(-1, -2);
                 lineParams.bottomMargin = dp(8);

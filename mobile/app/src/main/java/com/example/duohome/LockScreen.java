@@ -99,10 +99,24 @@ final class LockScreen {
         String line = prefs.getString(LINE, "prayer");
         for (String known : LINES) {
             if (known.equals(line)) {
-                return line;
+                return offered(prefs, line) ? line : "date";
             }
         }
-        return "prayer";
+        return offered(prefs, "prayer") ? "prayer" : "date";
+    }
+
+    /**
+     * False for the choices about prayer times and the Hijri date while their switches in Settings are off:
+     * the lock screen editor doesn't offer them then (the saved choice is kept for when they come back on).
+     */
+    static boolean offered(SharedPreferences prefs, String key) {
+        if ("prayer".equals(key)) {
+            return Prayers.shown(prefs);
+        }
+        if ("hijri".equals(key)) {
+            return HijriEvents.dateShown(prefs);
+        }
+        return true;
     }
 
     /** True when the lock screen's tools fill more than one page, so it redraws to turn them. */

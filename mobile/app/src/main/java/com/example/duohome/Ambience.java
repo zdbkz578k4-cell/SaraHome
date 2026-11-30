@@ -67,7 +67,7 @@ final class Ambience {
     static State now(Context context, SharedPreferences prefs, long at, boolean lightWallpaper) {
         State state = new State();
         state.light = lightWallpaper;
-        if (prefs.getBoolean(PREF_DAY, true)) {
+        if (prefs.getBoolean(PREF_DAY, false)) {
             try {
                 long[] times = Prayers.timesFor(prefs, at);
                 state.tint = dayTint(times, at, lightWallpaper);
@@ -76,7 +76,7 @@ final class Ambience {
             } catch (Exception ignored) {
             }
         }
-        if (prefs.getBoolean(PREF_WEATHER, true)) {
+        if (prefs.getBoolean(PREF_WEATHER, false)) {
             Weather.Alert alert = Weather.alertsOn(prefs) ? Weather.cachedAlert(prefs, at) : null;
             if (alert != null && alert.from <= at) {
                 if ("dust".equals(alert.kind)) {

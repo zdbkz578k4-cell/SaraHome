@@ -61,6 +61,7 @@ final class TodaySettings {
                     prefs.edit().putBoolean(Prayers.PREF_SHOW, on).apply();
                     bump(prefs);
                     ReminderReceiver.schedulePrayer(activity); // arms or cancels the alert before each prayer
+                    ui.refresh(); // the prayer rows below come and go with it
                 });
         ui.toggle(group, activity.getString(R.string.show_hijri), activity.getString(R.string.show_hijri_summary),
                 HijriEvents.dateShown(prefs), (button, on) -> {
@@ -71,12 +72,15 @@ final class TodaySettings {
                 Qibla.shown(prefs), (button, on) -> {
                     prefs.edit().putBoolean(Qibla.PREF_SHOW, on).apply();
                     bump(prefs);
+                    ui.refresh(); // the location row names the Qibla only while it's shown
                 });
     }
 
     static void addSection(final Activity activity, final SharedPreferences prefs, LinearLayout content, final Ui ui) {
         addIslamicSection(activity, prefs, ui);
         LinearLayout group = ui.group(activity.getString(R.string.section_today));
+        // The prayer rows (where they're worked out, method, Asr, the alert) only while prayer times are shown.
+        final boolean prayerOn = Prayers.shown(prefs);
         boolean prayerGps = prefs.getBoolean(Places.PREF_PRAYER_GPS, true) && !Places.usesGps(prefs);
         String prayerWhere;
         if (!prayerGps) {
@@ -88,11 +92,11 @@ final class TodaySettings {
         } else {
             prayerWhere = activity.getString(R.string.prayer_gps_now, Places.fixName(activity, prefs));
         }
-        if (!Places.usesGps(prefs)) {
+        if (prayerOn && !Places.usesGps(prefs)) {
             ui.toggle(group, activity.getString(R.string.prayer_gps), prayerWhere, prayerGps && Places.permitted(activity), (button, on) -> {
                 prefs.edit().putBoolean(Places.PREF_PRAYER_GPS, on).remove("loc_time").apply();
                 if (on && !Places.permitted(activity)) {
-                    Permissions.ask(activity, new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, REQUEST_WEATHER_LOCATION, R.string.perm_why_location);
+                    Permissions.ask(activity, new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, REQUEST_WEATHER_LOCATION, R.string.perm_why_location_prayer);
                     return;
                 }
                 bump(prefs);
@@ -105,30 +109,32 @@ final class TodaySettings {
                 ui.refresh();
             });
         }
-        ui.row(group, activity.getString(prayerGps ? R.string.city_fallback : R.string.city),
+        ui.row(group, activity.getString(prayerOn && prayerGps ? R.string.city_fallback : R.string.city),
                 Places.usesGps(prefs) ? Places.name(activity, prefs) : Places.city(prefs).name, v -> pickCity(activity, prefs, ui));
-        String method = prefs.getString("prayer_method", "auto");
-        String methodText = "auto".equals(method)
-                ? activity.getString(R.string.method_auto_now, activity.getString(methodName(Prayers.method(prefs))))
-                : activity.getString(methodName(method));
-        ui.row(group, activity.getString(R.string.calc_method), methodText, v -> pickMethod(activity, prefs, ui));
-        boolean hanafi = prefs.getBoolean("asr_hanafi", false);
-        ui.row(group, activity.getString(R.string.asr_method), activity.getString(hanafi ? R.string.asr_hanafi : R.string.asr_standard),
-                v -> pickAsr(activity, prefs, ui));
-        int alert = prefs.getInt("prayer_alert_min", 0);
-        ui.row(group, activity.getString(R.string.prayer_alert),
-                alert <= 0 ? activity.getString(R.string.prayer_alert_off) : activity.getString(R.string.prayer_alert_minutes, alert),
-                v -> pickPrayerAlert(activity, prefs, ui));
-        if (alert > 0 && Build.VERSION.SDK_INT >= 31) {
-            android.app.AlarmManager alarms = activity.getSystemService(android.app.AlarmManager.class);
-            if (alarms != null && !alarms.canScheduleExactAlarms()) {
-                ui.row(group, activity.getString(R.string.exact_alarm), activity.getString(R.string.exact_alarm_summary), v -> {
-                    try {
-                        activity.startActivity(new android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                                android.net.Uri.parse("package:" + activity.getPackageName())));
-                    } catch (Exception ignored) {
-                    }
-                });
+        if (prayerOn) {
+            String method = prefs.getString("prayer_method", "auto");
+            String methodText = "auto".equals(method)
+                    ? activity.getString(R.string.method_auto_now, activity.getString(methodName(Prayers.method(prefs))))
+                    : activity.getString(methodName(method));
+            ui.row(group, activity.getString(R.string.calc_method), methodText, v -> pickMethod(activity, prefs, ui));
+            boolean hanafi = prefs.getBoolean("asr_hanafi", false);
+            ui.row(group, activity.getString(R.string.asr_method), activity.getString(hanafi ? R.string.asr_hanafi : R.string.asr_standard),
+                    v -> pickAsr(activity, prefs, ui));
+            int alert = prefs.getInt("prayer_alert_min", 0);
+            ui.row(group, activity.getString(R.string.prayer_alert),
+                    alert <= 0 ? activity.getString(R.string.prayer_alert_off) : activity.getString(R.string.prayer_alert_minutes, alert),
+                    v -> pickPrayerAlert(activity, prefs, ui));
+            if (alert > 0 && Build.VERSION.SDK_INT >= 31) {
+                android.app.AlarmManager alarms = activity.getSystemService(android.app.AlarmManager.class);
+                if (alarms != null && !alarms.canScheduleExactAlarms()) {
+                    ui.row(group, activity.getString(R.string.exact_alarm), activity.getString(R.string.exact_alarm_summary), v -> {
+                        try {
+                            activity.startActivity(new android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                                    android.net.Uri.parse("package:" + activity.getPackageName())));
+                        } catch (Exception ignored) {
+                        }
+                    });
+                }
             }
         }
         String ramadan = prefs.getString("ramadan_mode", "auto");
@@ -157,7 +163,7 @@ final class TodaySettings {
                     android.text.format.DateUtils.getRelativeTimeSpanString(prefs.getLong("loc_time", 0L), System.currentTimeMillis(),
                             android.text.format.DateUtils.MINUTE_IN_MILLIS));
         }
-        ui.toggle(group, activity.getString(R.string.weather_gps), where, follows && Places.permitted(activity), (button, on) -> {
+        ui.toggle(group, activity.getString(Qibla.shown(prefs) ? R.string.weather_gps : R.string.weather_gps_plain), where, follows && Places.permitted(activity), (button, on) -> {
             prefs.edit().putBoolean(Places.PREF_WEATHER_GPS, on).remove("loc_time").apply();
             if (on && !Places.permitted(activity)) {
                 Permissions.ask(activity, new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, REQUEST_WEATHER_LOCATION, R.string.perm_why_location);

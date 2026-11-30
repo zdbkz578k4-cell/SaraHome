@@ -527,6 +527,18 @@ public class HomeActivity extends Activity {
             edit.apply();
             ReminderReceiver.cancelKhatma(this);
         }
+        // 3.15.0-phone: each wallpaper shows as it is. The hour's tint (it followed the prayer times) and the
+        // weather's haze and rain are off by default now; turn them off once for installs that had them on.
+        // Both switches stay in Settings to turn them back on.
+        if (!prefs.getBoolean("ambience_off_once", false)) {
+            prefs.edit().putBoolean("ambience_off_once", true)
+                    .putBoolean(Ambience.PREF_DAY, false)
+                    .putBoolean(Ambience.PREF_WEATHER, false).apply();
+        }
+        // 3.15.0-phone: the TV layout is gone from the phone edition; forget a saved choice of it, once.
+        if (!prefs.getBoolean("tv_mode_removed", false)) {
+            prefs.edit().putBoolean("tv_mode_removed", true).remove("tv_mode").apply();
+        }
         dotsEnabled = prefs.getBoolean("notification_dots", true);
         prayerOn = Prayers.shown(prefs);
         hijriOn = HijriEvents.dateShown(prefs);
@@ -552,17 +564,6 @@ public class HomeActivity extends Activity {
         }
         launcherApps = getSystemService(LauncherApps.class);
         userManager = getSystemService(UserManager.class);
-        if (TvHome.wanted(this, prefs)) {
-            // A television: its own screen, made for the remote.
-            tv = new TvHome(this);
-            setContentView(tv.view);
-            loadAppsAsync();
-            try {
-                launcherApps.registerCallback(packageCallback, uiHandler);
-            } catch (Exception ignored) {
-            }
-            return;
-        }
         buildUI();
         loadAppsAsync();
         try {
@@ -591,12 +592,8 @@ public class HomeActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if ((tv != null || grid != null) && prefs.getInt("config_stamp", 0) != configStamp) {
-            recreate(); // settings changed the look (or turned the TV layout on or off); rebuild with the new choices
-            return;
-        }
-        if (tv != null) {
-            tv.resume();
+        if (grid != null && prefs.getInt("config_stamp", 0) != configStamp) {
+            recreate(); // settings changed the look; rebuild with the new choices
             return;
         }
         if (grid == null) {
@@ -697,14 +694,6 @@ public class HomeActivity extends Activity {
 
     @Override
     protected void onPause() {
-        if (tv != null) {
-            tv.pause();
-            if (tvDialog != null) {
-                tvDialog.dismiss();
-            }
-            super.onPause();
-            return;
-        }
         clockHandler.removeCallbacks(clockUpdater);
         newsHandler.removeCallbacks(newsUpdater);
         stopTickerBeat();
@@ -835,10 +824,6 @@ public class HomeActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        if (tv != null) {
-            tv.home();
-            return;
-        }
         if (movingCards) {
             stopMovingCards();
         }
@@ -868,10 +853,6 @@ public class HomeActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (tv != null) {
-            tv.back();
-            return;
-        }
         if (movingCards) {
             stopMovingCards();
             return;
@@ -936,11 +917,6 @@ public class HomeActivity extends Activity {
                         apps.clear();
                         apps.addAll(loaded);
                         appsLoaded = true;
-                        if (tv != null) {
-                            applySavedOrder();
-                            tv.appsChanged();
-                            return;
-                        }
                         audioRoutesChanged();
                         boostForContext();
                         applySavedOrder();
@@ -1035,9 +1011,6 @@ public class HomeActivity extends Activity {
                 result.add(entry);
             }
         }
-        if (tv != null) {
-            addTvApps(result, me, ownPackage);
-        }
         final Collator collator = labelCollator();
         Collections.sort(result, new Comparator<AppEntry>() {
             @Override
@@ -1048,64 +1021,6 @@ public class HomeActivity extends Activity {
         return result;
     }
 
-    /**
-     * On a TV: the apps made for TV (listed with the TV category, often without the phone one), each with its
-     * banner. An app that has both opens its TV screen.
-     */
-    private void addTvApps(List<AppEntry> result, UserHandle me, String ownPackage) {
-        android.content.pm.PackageManager pm = getPackageManager();
-        List<android.content.pm.ResolveInfo> found;
-        try {
-            found = pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER), 0);
-        } catch (Exception e) {
-            found = Collections.emptyList();
-        }
-        for (android.content.pm.ResolveInfo info : found) {
-            android.content.pm.ActivityInfo activity = info.activityInfo;
-            if (activity == null || ownPackage.equals(activity.packageName)) {
-                continue;
-            }
-            ComponentName component = new ComponentName(activity.packageName, activity.name);
-            for (int i = result.size() - 1; i >= 0; i--) {
-                AppEntry phone = result.get(i);
-                if (phone.pkg.equals(activity.packageName) && me.equals(phone.user)) {
-                    result.remove(i);
-                }
-            }
-            CharSequence label = null;
-            Drawable icon = null;
-            try {
-                label = info.loadLabel(pm);
-                icon = info.loadIcon(pm);
-            } catch (Exception ignored) {
-            }
-            if (icon == null) {
-                icon = pm.getDefaultActivityIcon();
-            }
-            ApplicationInfo appInfo = activity.applicationInfo;
-            boolean system = appInfo != null && (appInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
-            AppEntry entry = new AppEntry(TextUtils.isEmpty(label) ? activity.packageName : label.toString(), component, me,
-                    component.flattenToShortString(), icon, system);
-            entry.leanback = true;
-            entry.category = appInfo != null ? appInfo.category : -1;
-            try {
-                entry.banner = activity.loadBanner(pm);
-            } catch (Exception ignored) {
-            }
-            result.add(entry);
-        }
-        for (AppEntry entry : result) {
-            if (entry.banner == null) {
-                try {
-                    entry.banner = pm.getActivityBanner(entry.component);
-                    if (entry.banner == null) {
-                        entry.banner = pm.getApplicationBanner(entry.pkg);
-                    }
-                } catch (Exception ignored) {
-                }
-            }
-        }
-    }
 
     private static Collator labelCollator() {
         Collator collator = Collator.getInstance();
@@ -1386,7 +1301,7 @@ public class HomeActivity extends Activity {
         if (mine) {
             try {
                 Intent intent = new Intent(Intent.ACTION_MAIN)
-                        .addCategory(entry.leanback ? Intent.CATEGORY_LEANBACK_LAUNCHER : Intent.CATEGORY_LAUNCHER)
+                        .addCategory(Intent.CATEGORY_LAUNCHER)
                         .setComponent(entry.component)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
                 intent.setSourceBounds(bounds);
@@ -1932,9 +1847,6 @@ public class HomeActivity extends Activity {
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {
-        if (tv != null) {
-            return super.dispatchTouchEvent(event);
-        }
         int action = event.getActionMasked();
         if (action == MotionEvent.ACTION_DOWN) {
             fingerDown = true;
@@ -3585,19 +3497,21 @@ public class HomeActivity extends Activity {
             int ink = darkWallpaper ? 0xFFFFD27A : 0xFF8F5200;
             titleClock.setTextColor(ink);
             titleDay.setTextColor(ink);
-            setTitleDay(prayer, prayer);
+            setTitleDay(prayer, firstLine(prayer));
             clockChip.setForeground(pill(withAlpha(ink, darkWallpaper ? 0.22f : 0.16f), 20));
         } else if (ramadanLine(at) != null) { // Ramadan mode stays when the prayer times are hidden
             prayer = ramadanLine(at);
             titleClock.setTextColor(textPrimary);
             titleDay.setTextColor(accentOnWallpaper());
-            setTitleDay(prayer, prayer); // "الإفطار" over "بعد ٢ س ١٠ د"
+            setTitleDay(prayer, firstLine(prayer)); // "الإفطار" over "بعد ٢ س ١٠ د"
             clockChip.setForeground(null);
         } else {
             titleClock.setTextColor(textPrimary);
             titleDay.setTextColor(textSecondary);
-            // "السبت" over "١٤ نوفمبر"; if that can't fit, "السبت" over "١٤".
-            setTitleDay(twoLines, new SimpleDateFormat("EEEE", locale).format(now) + "\n" + new SimpleDateFormat("d", locale).format(now));
+            // "السبت" over "١٤ نوفمبر"; if that can't fit, "السبت" over "١٤", then "١٤" over "نوفمبر", then "١٤" alone.
+            String day = new SimpleDateFormat("d", locale).format(now);
+            setTitleDay(twoLines, new SimpleDateFormat("EEEE", locale).format(now) + "\n" + day,
+                    day + "\n" + new SimpleDateFormat("MMMM", locale).format(now), day);
             clockChip.setForeground(null);
         }
         String hijri = hijriOn ? hijriText(now) : "";
@@ -3615,31 +3529,43 @@ public class HomeActivity extends Activity {
         return size * getResources().getConfiguration().fontScale;
     }
 
-    private String dayFull = "";
-    private String dayShort = "";
+    /** The texts for the chip's date, longest first; the first that fits is shown. */
+    private String[] dayChoices = {""};
 
-    private void setTitleDay(String full, String shorter) {
-        dayFull = full == null ? "" : full;
-        dayShort = shorter == null ? dayFull : shorter;
+    private void setTitleDay(String... choices) {
+        dayChoices = choices == null || choices.length == 0 ? new String[] {""} : choices;
         fitTitleDay();
     }
 
-    /** The full date at the largest size that fits the chip, else smaller, else the shorter text. */
+    private static String firstLine(String text) {
+        return text == null || !text.contains("\n") ? text : text.substring(0, text.indexOf('\n'));
+    }
+
+    /**
+     * The longest choice whose every line fits the chip on one line, at the largest size from the font's own
+     * size down to a little under it; nothing when not even the shortest fits. A word is never broken over
+     * two lines (on a narrow chip «الاثنين» came out as «الاثني» over «ن»).
+     */
     void fitTitleDay() {
         if (titleDay == null) {
             return;
         }
-        int room = titleDay.getWidth() - titleDay.getPaddingLeft() - titleDay.getPaddingRight();
         float density = getResources().getDisplayMetrics().density;
-        String weekday = dayShort.contains("\n") ? dayShort.substring(0, dayShort.indexOf('\n')) : dayShort;
-        // It may get a little smaller to fit, but never under 12 (or under its own size if that is less).
+        // A pixel or two to spare: the measured width and the laid-out width can differ by a rounding.
+        int room = titleDay.getWidth() - titleDay.getPaddingLeft() - titleDay.getPaddingRight() - Math.round(2 * density);
         float top = chipText(11f);
-        Object[] fit = room <= 0 ? new Object[] {dayFull, top}
-                : fitText(new android.text.TextPaint(titleDay.getPaint()), density, room, top, Math.min(top, 12f), dayFull, dayShort, weekday);
-        String text = (String) fit[0];
+        // It may shrink by a fifth to fit, but not under 9.5 (nor above its own size).
+        float bottom = Math.min(top, Math.max(9.5f, top * 0.8f));
+        Object[] fit = room <= 0 ? new Object[] {dayChoices[0], top}
+                : fitText(new android.text.TextPaint(titleDay.getPaint()), density, room, top, bottom, dayChoices);
+        String text = fit[0] == null ? "" : (String) fit[0];
         float size = (Float) fit[1];
         if (Math.abs(titleDay.getTextSize() - size * density) > 0.5f) {
             titleDay.setTextSize(TypedValue.COMPLEX_UNIT_DIP, size);
+        }
+        int lines = Math.max(1, text.split("\n").length);
+        if (titleDay.getMaxLines() != lines) {
+            titleDay.setMaxLines(lines); // one line per line of text: an overflow ends in "…", it doesn't wrap
         }
         if (!text.contentEquals(titleDay.getText())) {
             titleDay.setText(text);
@@ -3648,15 +3574,13 @@ public class HomeActivity extends Activity {
 
     /**
      * The first of {@code choices} whose widest line fits {@code room} pixels at a size from {@code top}
-     * down to {@code bottom} (dp), as {text, size}; the last choice at the bottom size when none fits.
+     * down to {@code bottom} (dp), as {text, size}; {null, bottom} when none fits.
      */
     static Object[] fitText(android.text.TextPaint paint, float density, int room, float top, float bottom, String... choices) {
-        String last = "";
         for (String choice : choices) {
             if (choice == null || choice.isEmpty()) {
                 continue;
             }
-            last = choice;
             for (float size = top; size >= bottom - 0.01f; size -= 0.5f) {
                 paint.setTextSize(size * density);
                 float widest = 0f;
@@ -3668,7 +3592,7 @@ public class HomeActivity extends Activity {
                 }
             }
         }
-        return new Object[] {last, bottom};
+        return new Object[] {null, bottom};
     }
 
     /** "auto" (in Ramadan only), "on" or "off". */
@@ -4695,11 +4619,26 @@ public class HomeActivity extends Activity {
     }
 
     private void customizeNowBar() {
-        final int[] kinds = NowBar.KINDS;
-        final int[] labels = {
+        final int[] allKinds = NowBar.KINDS;
+        final int[] allLabels = {
                 R.string.now_kind_call, R.string.now_kind_nav, R.string.now_kind_timer,
                 R.string.now_kind_live, R.string.now_kind_torch, R.string.now_kind_missed, R.string.now_kind_prayer, R.string.cc_alarm
         };
+        // "Next prayer" is offered only while prayer times are shown (Settings, Prayer times).
+        int count = 0;
+        for (int kind : allKinds) {
+            if (kind != NowBar.PRAYER || prayerOn) {
+                count++;
+            }
+        }
+        final int[] kinds = new int[count];
+        final int[] labels = new int[count];
+        for (int i = 0, j = 0; i < allKinds.length; i++) {
+            if (allKinds[i] != NowBar.PRAYER || prayerOn) {
+                kinds[j] = allKinds[i];
+                labels[j++] = allLabels[i];
+            }
+        }
         String[] names = new String[kinds.length];
         final boolean[] checked = new boolean[kinds.length];
         for (int i = 0; i < kinds.length; i++) {
@@ -4840,81 +4779,6 @@ public class HomeActivity extends Activity {
         } else if (item.kind == NowBar.MISSED) {
             startSafely(new Intent(Intent.ACTION_VIEW, android.provider.CallLog.Calls.CONTENT_URI));
         }
-    }
-
-    // ================================================================ 3.9: television
-
-    /** The TV screen, when Sara runs on a TV (or the TV layout is turned on). */
-    TvHome tv;
-    AlertDialog tvDialog;
-
-    String wallpaperForTv() {
-        return Wallpapers.DEVICE.equals(wallpaperId) ? Wallpapers.DEFAULT : wallpaperId; // a TV has no wallpaper of its own
-    }
-
-    /** Every app that isn't hidden, in the order chosen (favourites too: a TV shows them in both rows). */
-    List<AppEntry> tvApps() {
-        Set<String> hidden = hiddenKeys();
-        Set<String> locked = lockedKeys();
-        ArrayList<AppEntry> list = new ArrayList<>();
-        for (AppEntry entry : apps) {
-            if (!hidden.contains(entry.key) && !locked.contains(entry.key)) {
-                list.add(entry);
-            }
-        }
-        final Collator collator = labelCollator();
-        String mode = sortMode();
-        if (SORT_ALPHA.equals(mode)) {
-            Collections.sort(list, (a, b) -> collator.compare(a.label, b.label));
-        } else if (SORT_USAGE.equals(mode)) {
-            Collections.sort(list, (a, b) -> {
-                int byUse = usage.total(b.key) - usage.total(a.key);
-                return byUse != 0 ? byUse : collator.compare(a.label, b.label);
-            });
-        }
-        return list;
-    }
-
-    List<AppEntry> tvFavorites() {
-        ArrayList<AppEntry> list = new ArrayList<>();
-        String saved = prefs.getString("favorites", null);
-        if (saved == null) {
-            return list; // a TV starts with no favourites: the remote's held OK adds them
-        }
-        for (String key : getFavorites()) {
-            AppEntry entry = findByKey(key);
-            if (entry != null) {
-                list.add(entry);
-            }
-        }
-        return list;
-    }
-
-    boolean tvIsFavorite(AppEntry entry) {
-        return prefs.contains("favorites") && getFavorites().contains(entry.key);
-    }
-
-    void tvSetFavorite(AppEntry entry, boolean on) {
-        List<String> list = prefs.contains("favorites") ? getFavorites() : new ArrayList<>();
-        list.remove(entry.key);
-        if (on) {
-            list.add(entry.key);
-        }
-        prefs.edit().putString("favorites", TextUtils.join("|", list)).apply();
-        tv.appsChanged();
-    }
-
-    void tvAppInfo(AppEntry entry) {
-        openAppInfo(entry);
-    }
-
-    void tvUninstall(AppEntry entry) {
-        uninstall(entry);
-    }
-
-    void tvHide(AppEntry entry) {
-        hideApp(entry);
-        tv.appsChanged();
     }
 
     // ================================================================ 3.9: the app drawer
@@ -11255,9 +11119,6 @@ public class HomeActivity extends Activity {
         /** The drawer category this app falls in (null: none), worked out once. */
         String group;
         boolean grouped;
-        /** On a TV: the app's wide banner, and whether this is its TV screen (opened as a TV app). */
-        Drawable banner;
-        boolean leanback;
         /** Paused (Digital Wellbeing, focus mode, a parental or "freezer" app), archived, or its profile turned off. */
         int state = STATE_READY;
 

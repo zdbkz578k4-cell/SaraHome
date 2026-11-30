@@ -97,7 +97,7 @@
     <string name="occasions_title">Coming up</string>
     <string name="open_calendar">Open calendar</string>
     <string name="close">Close</string>
-    <string name="open_today_hint">Tap for today’s prayer times, weather and occasions</string>
+    <string name="open_today_hint">Tap to open the Today page</string>
     <string name="prayer_times">Prayer times</string>
     <string name="prayer_fajr">Fajr</string>
     <string name="prayer_sunrise">Sunrise</string>
@@ -131,7 +131,6 @@
     <string name="wx_storm">Thunderstorm</string>
     <string name="wx_high_low">High %1$s  Low %2$s</string>
     <string name="section_today">Today</string>
-    <string name="prayer_toggle_summary">Next prayer on the date card, full timetable on the Today page</string>
     <string name="section_islamic">Prayer times, Hijri date and Qibla</string>
     <string name="show_prayer_times">Show prayer times</string>
     <string name="show_prayer_times_summary">The prayers card, the next prayer in the Now bar and on the lock screen, the timetable on the Today page and the alert before each prayer</string>
@@ -143,7 +142,7 @@
     <string name="my_location">My location</string>
     <string name="locating">Finding your location…</string>
     <string name="use_my_location">Use my location</string>
-    <string name="location_denied">Without location access, prayer times use the city you choose.</string>
+    <string name="location_denied">Without location access, Sara uses the city you choose.</string>
     <string name="calc_method">Calculation method</string>
     <string name="method_umm_al_qura">Umm al-Qura (Saudi Arabia)</string>
     <string name="method_mwl">Muslim World League</string>
@@ -248,10 +247,10 @@
     <string name="hide_dock_apps_summary">So apps don\'t appear twice. Search still finds them</string>
     <string name="section_lock">Lock screen</string>
     <string name="lock_wallpaper_name">Sara Home lock screen</string>
-    <string name="lock_wallpaper_description">Your Sara Home wallpaper, with the Hijri date, the next prayer and the battery on the lock screen</string>
+    <string name="lock_wallpaper_description">Your Sara Home wallpaper, with the clock, the date and the tools you pick on the lock screen</string>
     <string name="lock_wallpaper">Sara wallpaper for the lock screen</string>
     <string name="lock_wallpaper_on">On. The lock itself (fingerprint, PIN) stays the phone\'s own</string>
-    <string name="lock_wallpaper_off">Shows the Hijri date, the next prayer and the battery on the lock screen. Tap to apply</string>
+    <string name="lock_wallpaper_off">Shows the card you design in “Customise the lock screen” on the lock screen: the clock, the date and the tools you pick. Tap to apply</string>
     <string name="lock_info_position">Card position on the lock screen</string>
     <string name="position_top">Top</string>
     <string name="position_middle">Middle</string>
@@ -551,6 +550,7 @@
     <string name="ramadan_iftar_now">Time to break the fast</string>
     <string name="smart_stack">Smart stacks</string>
     <string name="smart_stack_summary">The stack turns to what matters now: a match starting, a prayer close, a low battery, an event soon, dust or rain</string>
+    <string name="smart_stack_summary_plain">The stack turns to what matters now: a match starting, a low battery, an event soon, dust or rain</string>
     <string name="match_teams_from_ucl">Clubs in the Champions League (any country)</string>
     <string name="match_teams_from_acl">Clubs in the AFC Champions League (any country)</string>
     <string name="match_teams_national">National teams (Saudi Arabia and the Asian Cup sides)</string>
@@ -558,9 +558,10 @@
     <string name="font_naskh">Arabic Naskh</string>
     <string name="font_system">The phone\'s font</string>
     <string name="weather_gps">Weather and Qibla where I am (GPS)</string>
+    <string name="weather_gps_plain">Weather where I am (GPS)</string>
     <string name="weather_gps_now">Now: %1$s, updated %2$s</string>
     <string name="weather_gps_need">Allow location so the weather follows you</string>
-    <string name="weather_gps_off">On the prayer times\' city: %1$s</string>
+    <string name="weather_gps_off">On the chosen city: %1$s</string>
     <string name="weather_gps_denied">The weather stays on %1$s. You can allow location in Settings → Today</string>
     <string name="lock_wallpaper_home_only">On the home screen only; the lock screen has another picture. Tap to put it on the lock screen</string>
     <string name="lock_options_need_live">These options are for Sara\'s wallpaper on the lock screen, which isn\'t applied now, so they won\'t show. Apply it first.</string>
@@ -683,7 +684,7 @@
     <string name="zakat_hint" formatted="false">A fortieth (2.5%); tap to copy</string>
     <string name="icon_shape">Icon shape</string>
     <string name="ambience_day">Wallpaper follows the day</string>
-    <string name="ambience_day_summary">Its light changes from Fajr to Isha with your prayer times</string>
+    <string name="ambience_day_summary">Its light changes with the hours, from dawn to night</string>
     <string name="ambience_weather">Weather on the wallpaper</string>
     <string name="ambience_weather_summary">Haze in dust storms, raindrops on the lock screen</string>
     <string name="ambience_occasions">Occasion decorations</string>
@@ -783,6 +784,7 @@
     <string name="locke_card_place">Card place</string>
     <string name="locke_line">Second line</string>
     <string name="locke_line_hint">Under the day and the Hijri date</string>
+    <string name="locke_line_hint_plain">Under the day and the date</string>
     <string name="locke_tools">Card tools</string>
     <string name="locke_tools_hint">Up to eight, in the order you pick: four show at a time and the pages take turns; one with nothing to show hides</string>
     <string name="locke_tools_full">Eight at most; remove one first</string>
@@ -806,8 +808,9 @@
     <string name="perm_open_settings">Open Settings</string>
     <string name="perm_why_calendar">Reading the calendar shows today\'s and tomorrow\'s events in Today, the cards and the lock screen.</string>
     <string name="perm_why_contacts">Reading contacts lets search find them by name or number.</string>
-    <string name="perm_why_location">Location sets prayer times, weather and the qibla to where you are.</string>
-    <string name="perm_why_notifications">Notifications are needed for prayer, match and weather alerts.</string>
+    <string name="perm_why_location">Location sets the weather and its alerts to where you are.</string>
+    <string name="perm_why_location_prayer">Location sets prayer times to where you are.</string>
+    <string name="perm_why_notifications">Notifications are needed for match, weather and reminder alerts.</string>
     <string name="app_state_paused">Paused</string>
     <string name="app_state_archived">Archived, tap to download</string>
     <string name="app_state_profile_off">Work apps paused</string>
@@ -843,6 +846,7 @@
     <string name="now_alarm">Alarm %1$s</string>
     <string name="now_bar">The “Now” bar</string>
     <string name="now_bar_summary">What’s going on, in one line: a call, directions, a timer, the torch, missed calls, an alarm soon and the coming prayer</string>
+    <string name="now_bar_summary_plain">What’s going on, in one line: a call, directions, a timer, the torch, missed calls and an alarm soon</string>
     <string name="shape_square">Square</string>
     <string name="shape_cookie4">Four-sided cookie</string>
     <string name="shape_cookie7">Seven-sided cookie</string>
@@ -929,10 +933,6 @@
     <string name="tv_all_apps">All apps</string>
     <string name="tv_favorite">Add to favourites</string>
     <string name="tv_unfavorite">Remove from favourites</string>
-    <string name="tv_mode">TV layout</string>
-    <string name="tv_mode_auto">Automatic (on TVs only)</string>
-    <string name="tv_mode_on">Always</string>
-    <string name="tv_mode_off">Never</string>
     <string name="cards_move">Move the cards</string>
     <string name="cards_swap">Swap the two rows</string>
     <string name="cards_move_hint">Drag the cards up or down</string>

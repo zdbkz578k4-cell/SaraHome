@@ -224,9 +224,9 @@ public class SettingsActivity extends Activity {
         row(look, getString(R.string.icon_shape), getString(IconShapes.name(shape)), null, v -> pickShape());
         if (!Wallpapers.DEVICE.equals(wallpaper) && !Wallpapers.PHOTO.equals(wallpaper)) {
             toggle(look, getString(R.string.ambience_day), getString(R.string.ambience_day_summary),
-                    prefs.getBoolean(Ambience.PREF_DAY, true), true, (button, on) -> ambience(Ambience.PREF_DAY, on));
+                    prefs.getBoolean(Ambience.PREF_DAY, false), true, (button, on) -> ambience(Ambience.PREF_DAY, on));
             toggle(look, getString(R.string.ambience_weather), getString(R.string.ambience_weather_summary),
-                    prefs.getBoolean(Ambience.PREF_WEATHER, true), true, (button, on) -> ambience(Ambience.PREF_WEATHER, on));
+                    prefs.getBoolean(Ambience.PREF_WEATHER, false), true, (button, on) -> ambience(Ambience.PREF_WEATHER, on));
         }
         toggle(look, getString(R.string.ambience_occasions), getString(R.string.ambience_occasions_summary),
                 prefs.getBoolean(Ambience.PREF_OCCASIONS, true), true, (button, on) -> ambience(Ambience.PREF_OCCASIONS, on));
@@ -278,7 +278,7 @@ public class SettingsActivity extends Activity {
         int watched = Breaker.apps(prefs).size();
         row(home, getString(R.string.breaker_title), watched == 0 ? getString(R.string.breaker_settings_none)
                 : getString(R.string.breaker_settings_some, localNumber(watched), localNumber(Breaker.minutes(prefs))), null, v -> pickBreakerMinutes());
-        toggle(home, getString(R.string.now_bar), getString(R.string.now_bar_summary),
+        toggle(home, getString(R.string.now_bar), getString(Prayers.shown(prefs) ? R.string.now_bar_summary : R.string.now_bar_summary_plain),
                 prefs.getBoolean("now_bar", true), true, (button, on) -> {
                     prefs.edit().putBoolean("now_bar", on).apply();
                     bumpStamp();
@@ -291,7 +291,7 @@ public class SettingsActivity extends Activity {
         row(home, getString(R.string.cards_settings), getString(R.string.cards_settings_summary), null, v -> homeAction("edit_cards"));
         row(home, getString(R.string.card_size), getString(HomeActivity.cardSizeName(prefs.getInt("card_size", 100))) + getString(R.string.list_separator)
                 + getString(R.string.card_size_hint), null, v -> pickCardSize());
-        toggle(home, getString(R.string.smart_stack), getString(R.string.smart_stack_summary),
+        toggle(home, getString(R.string.smart_stack), getString(Prayers.shown(prefs) ? R.string.smart_stack_summary : R.string.smart_stack_summary_plain),
                 prefs.getBoolean("smart_stack", true), true, (button, on) -> {
                     prefs.edit().putBoolean("smart_stack", on).apply();
                     bumpStamp();
@@ -306,9 +306,6 @@ public class SettingsActivity extends Activity {
                 prefs.getBoolean(Countdowns.PREF_SALARY_ON, true) ? getString(R.string.countdown_salary_day,
                         localNumber(Countdowns.salaryDay(prefs))) : getString(R.string.countdown_salary_off)), null, v -> homeAction("countdowns"));
         row(home, getString(R.string.kids_mode), getString(R.string.kids_mode_summary), null, v -> homeAction("kids"));
-        String tvMode = prefs.getString(TvHome.PREF, TvHome.AUTO);
-        row(home, getString(R.string.tv_mode), getString(TvHome.ON.equals(tvMode) ? R.string.tv_mode_on
-                : TvHome.OFF.equals(tvMode) ? R.string.tv_mode_off : R.string.tv_mode_auto), null, v -> pickTvMode());
         boolean isDefault = DefaultHome.isDefault(this);
         row(home, getString(R.string.set_default_home), getString(isDefault ? R.string.default_on : R.string.default_off), null,
                 v -> DefaultHome.ask(this));
@@ -679,22 +676,6 @@ public class SettingsActivity extends Activity {
                     String name = theme.name.isEmpty() ? getString(R.string.theme_imported) : theme.name;
                     ThemeStudio.save(prefs, name, theme.values);
                     applyTheme(new ThemeStudio.Theme(name, theme.values, false));
-                })
-                .setNegativeButton(getString(R.string.cancel), null)
-                .show();
-    }
-
-    private void pickTvMode() {
-        final String[] modes = {TvHome.AUTO, TvHome.ON, TvHome.OFF};
-        String[] names = {getString(R.string.tv_mode_auto), getString(R.string.tv_mode_on), getString(R.string.tv_mode_off)};
-        int selected = java.util.Arrays.asList(modes).indexOf(prefs.getString(TvHome.PREF, TvHome.AUTO));
-        new AlertDialog.Builder(this)
-                .setTitle(getString(R.string.tv_mode))
-                .setSingleChoiceItems(names, Math.max(0, selected), (dialog, which) -> {
-                    prefs.edit().putString(TvHome.PREF, modes[which]).apply();
-                    bumpStamp();
-                    dialog.dismiss();
-                    build();
                 })
                 .setNegativeButton(getString(R.string.cancel), null)
                 .show();

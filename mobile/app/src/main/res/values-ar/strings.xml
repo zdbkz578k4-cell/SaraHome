@@ -97,7 +97,7 @@
     <string name="occasions_title">المناسبات القادمة</string>
     <string name="open_calendar">فتح التقويم</string>
     <string name="close">إغلاق</string>
-    <string name="open_today_hint">اضغط لعرض مواقيت الصلاة والطقس والمناسبات</string>
+    <string name="open_today_hint">اضغط لفتح صفحة اليوم</string>
     <string name="prayer_times">مواقيت الصلاة</string>
     <string name="prayer_fajr">الفجر</string>
     <string name="prayer_sunrise">الشروق</string>
@@ -131,7 +131,6 @@
     <string name="wx_storm">عاصفة رعدية</string>
     <string name="wx_high_low">العظمى %1$s  الصغرى %2$s</string>
     <string name="section_today">اليوم</string>
-    <string name="prayer_toggle_summary">الصلاة القادمة في بطاقة التاريخ، والجدول كاملاً في صفحة اليوم</string>
     <string name="section_islamic">المواقيت والتاريخ الهجري والقبلة</string>
     <string name="show_prayer_times">إظهار مواقيت الصلاة</string>
     <string name="show_prayer_times_summary">بطاقة الصلوات، والصلاة القادمة في شريط الآن وشاشة القفل، وجدول صفحة اليوم، والتنبيه قبل كل صلاة</string>
@@ -143,7 +142,7 @@
     <string name="my_location">موقعي الحالي</string>
     <string name="locating">جارٍ تحديد موقعك…</string>
     <string name="use_my_location">استخدام موقعي</string>
-    <string name="location_denied">بدون إذن الموقع تُحسب المواقيت للمدينة التي تختارها.</string>
+    <string name="location_denied">بدون إذن الموقع تُستعمل المدينة التي تختارها.</string>
     <string name="calc_method">طريقة الحساب</string>
     <string name="method_umm_al_qura">أم القرى (السعودية)</string>
     <string name="method_mwl">رابطة العالم الإسلامي</string>
@@ -248,10 +247,10 @@
     <string name="hide_dock_apps_summary">حتى لا تتكرر. البحث يجدها دائمًا</string>
     <string name="section_lock">شاشة القفل</string>
     <string name="lock_wallpaper_name">سارة هوم لشاشة القفل</string>
-    <string name="lock_wallpaper_description">خلفية سارة هوم، ومعها على شاشة القفل التاريخ الهجري والصلاة القادمة والبطارية</string>
+    <string name="lock_wallpaper_description">خلفية سارة هوم، ومعها على شاشة القفل الساعة والتاريخ والأدوات التي تختارها</string>
     <string name="lock_wallpaper">خلفية سارة لشاشة القفل</string>
     <string name="lock_wallpaper_on">مطبّقة على شاشة القفل. القفل نفسه (البصمة والرمز) يبقى قفل الجوال الأصلي</string>
-    <string name="lock_wallpaper_off">تعرض التاريخ الهجري والصلاة القادمة والبطارية على شاشة القفل. اضغط لتطبيقها</string>
+    <string name="lock_wallpaper_off">تعرض على شاشة القفل البطاقة التي تصممها في «تخصيص شاشة القفل»: الساعة والتاريخ والأدوات التي تختارها. اضغط لتطبيقها</string>
     <string name="lock_info_position">موضع البطاقة على شاشة القفل</string>
     <string name="position_top">أعلى</string>
     <string name="position_middle">وسط</string>
@@ -551,6 +550,7 @@
     <string name="ramadan_iftar_now">حان الإفطار</string>
     <string name="smart_stack">البطاقات الذكية</string>
     <string name="smart_stack_summary">تنتقل البطاقة وحدها إلى الأهم: مباراة تبدأ، صلاة قريبة، بطارية ضعيفة، موعد قريب، أو غبار ومطر</string>
+    <string name="smart_stack_summary_plain">تنتقل البطاقة وحدها إلى الأهم: مباراة تبدأ، بطارية ضعيفة، موعد قريب، أو غبار ومطر</string>
     <string name="match_teams_from_ucl">أندية دوري أبطال أوروبا (من كل الدول)</string>
     <string name="match_teams_from_acl">أندية دوري أبطال آسيا (من كل الدول)</string>
     <string name="match_teams_national">المنتخبات (السعودية وكل منتخبات كأس آسيا)</string>
@@ -558,9 +558,10 @@
     <string name="font_naskh">النسخ العربي</string>
     <string name="font_system">خط الجوال</string>
     <string name="weather_gps">الطقس والقبلة حسب موقعي (GPS)</string>
+    <string name="weather_gps_plain">الطقس حسب موقعي (GPS)</string>
     <string name="weather_gps_now">الآن: %1$s، آخر تحديث %2$s</string>
     <string name="weather_gps_need">اسمح بالموقع ليتغير الطقس مع تنقّلك</string>
-    <string name="weather_gps_off">على مدينة مواقيت الصلاة: %1$s</string>
+    <string name="weather_gps_off">على المدينة المختارة: %1$s</string>
     <string name="weather_gps_denied">بقي الطقس على %1$s. يمكنك السماح بالموقع من الإعدادات ← اليوم</string>
     <string name="lock_wallpaper_home_only">مطبّقة على الشاشة الرئيسية فقط، وشاشة القفل عليها صورة أخرى. اضغط وطبّقها على شاشة القفل</string>
     <string name="lock_options_need_live">هذه الخيارات لخلفية سارة على شاشة القفل، وهي غير مطبّقة الآن، فلن يظهر أثرها. طبّقها أولًا ثم اختر.</string>
@@ -683,7 +684,7 @@
     <string name="zakat_hint">ربع العشر ٢٫٥٪، اضغط للنسخ</string>
     <string name="icon_shape">شكل الأيقونات</string>
     <string name="ambience_day">الخلفية مع أوقات اليوم</string>
-    <string name="ambience_day_summary">تتلون من الفجر إلى العشاء حسب مواقيت صلاتك</string>
+    <string name="ambience_day_summary">تتلون مع ساعات اليوم من الفجر إلى الليل</string>
     <string name="ambience_weather">الطقس على الخلفية</string>
     <string name="ambience_weather_summary">غبار عند العواصف الترابية، وقطرات مطر على شاشة القفل</string>
     <string name="ambience_occasions">زينة المناسبات</string>
@@ -787,6 +788,7 @@
     <string name="locke_card_place">مكان البطاقة</string>
     <string name="locke_line">السطر الثاني</string>
     <string name="locke_line_hint">تحت اليوم والتاريخ الهجري</string>
+    <string name="locke_line_hint_plain">تحت اليوم والتاريخ</string>
     <string name="locke_tools">أدوات البطاقة</string>
     <string name="locke_tools_hint">حتى ثماني أدوات بالترتيب الذي تختاره: تظهر أربع في كل مرة وتتناوب الصفحات وحدها، وتختفي الأداة التي ليس لديها ما تعرضه</string>
     <string name="locke_tools_full">ثماني أدوات على الأكثر؛ احذف واحدة أولًا</string>
@@ -810,8 +812,9 @@
     <string name="perm_open_settings">فتح الإعدادات</string>
     <string name="perm_why_calendar">قراءة التقويم تعرض مواعيد اليوم والغد في «اليوم» والبطاقات وشاشة القفل.</string>
     <string name="perm_why_contacts">قراءة جهات الاتصال تجعل البحث يجدها بالاسم أو الرقم.</string>
-    <string name="perm_why_location">الموقع يضبط مواقيت الصلاة والطقس والقبلة على مكانك.</string>
-    <string name="perm_why_notifications">الإشعارات لازمة لتنبيهات الصلاة والمباريات والطقس.</string>
+    <string name="perm_why_location">الموقع يضبط الطقس وتنبيهاته على مكانك.</string>
+    <string name="perm_why_location_prayer">الموقع يضبط مواقيت الصلاة على مكانك.</string>
+    <string name="perm_why_notifications">الإشعارات لازمة لتنبيهات المباريات والطقس والتذكيرات.</string>
     <string name="app_state_paused">متوقف مؤقتًا</string>
     <string name="app_state_archived">مؤرشف، اضغط لتنزيله</string>
     <string name="app_state_profile_off">تطبيقات العمل متوقفة</string>
@@ -847,6 +850,7 @@
     <string name="now_alarm">منبه %1$s</string>
     <string name="now_bar">شريط «الآن»</string>
     <string name="now_bar_summary">ما يجري الآن في سطر واحد: مكالمة، اتجاهات، مؤقت، الكشاف، مكالمات فائتة، منبه قريب، والصلاة القادمة</string>
+    <string name="now_bar_summary_plain">ما يجري الآن في سطر واحد: مكالمة، اتجاهات، مؤقت، الكشاف، مكالمات فائتة، ومنبه قريب</string>
     <string name="shape_square">مربع</string>
     <string name="shape_cookie4">كعكة رباعية</string>
     <string name="shape_cookie7">كعكة سباعية</string>
@@ -933,10 +937,6 @@
     <string name="tv_all_apps">كل التطبيقات</string>
     <string name="tv_favorite">أضف إلى المفضلة</string>
     <string name="tv_unfavorite">أزل من المفضلة</string>
-    <string name="tv_mode">واجهة التلفاز</string>
-    <string name="tv_mode_auto">تلقائي (على أجهزة التلفاز فقط)</string>
-    <string name="tv_mode_on">دائمًا</string>
-    <string name="tv_mode_off">أبدًا</string>
     <string name="cards_move">تحريك البطاقات</string>
     <string name="cards_swap">تبديل مكان الصفين</string>
     <string name="cards_move_hint">اسحب البطاقات لأعلى أو لأسفل</string>

@@ -29,20 +29,15 @@
   <uses-permission android:name="android.permission.WRITE_SETTINGS"/>
   <!-- The wallpaper chosen in Sara Home is set as the phone's wallpaper too (normal permission, no prompt). -->
   <uses-permission android:name="android.permission.SET_WALLPAPER"/>
-  <!-- Televisions: Sara runs on Android TV too (no touch screen needed, the remote is enough). -->
-  <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
-  <uses-feature android:name="android.software.leanback" android:required="false"/>
   <queries>
     <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent>
-    <!-- The apps made for TV, which a TV lists with this category instead. -->
-    <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LEANBACK_LAUNCHER"/></intent>
     <!-- Icon packs announce themselves with these (Nova, ADW, Apex, GO). -->
     <intent><action android:name="com.novalauncher.THEME"/></intent>
     <intent><action android:name="org.adw.launcher.THEMES"/></intent>
     <intent><action android:name="com.anddoes.launcher.THEME"/></intent>
     <intent><action android:name="com.gau.go.launcherex.theme"/></intent>
   </queries>
-  <application android:theme="@style/AppTheme" android:label="@string/app_name" android:icon="@drawable/launcher_icon" android:allowBackup="false" android:supportsRtl="true" android:banner="@drawable/tv_banner">
+  <application android:theme="@style/AppTheme" android:label="@string/app_name" android:icon="@drawable/launcher_icon" android:allowBackup="false" android:supportsRtl="true">
     <!-- Activity flags follow AOSP Launcher3: one home instance, never stacked, Home key brings it back clean. -->
     <activity android:name=".HomeActivity"
       android:exported="true"
@@ -55,8 +50,6 @@
       android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout|uiMode|density"
       android:screenOrientation="unspecified">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.HOME"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
-      <!-- On a TV it shows in the apps row too, with its banner. -->
-      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LEANBACK_LAUNCHER"/></intent-filter>
     </activity>
     <activity android:name=".SettingsActivity"
       android:exported="false"
@@ -84,7 +77,7 @@
       android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
       <intent-filter><action android:name="android.service.notification.NotificationListenerService"/></intent-filter>
     </service>
-    <!-- Live wallpaper: the home screen's wallpaper, with the Hijri date, next prayer and battery on the lock screen. -->
+    <!-- Live wallpaper: the home screen's wallpaper, with the clock, date and the chosen tools on the lock screen. -->
     <service android:name=".SaraWallpaper"
       android:label="@string/lock_wallpaper_name"
       android:exported="true"
