@@ -58,10 +58,14 @@ final class TvWidgets {
     static final String DEFAULT_PODS = "rss:https://files.hosting.thmanyah.com/podcasts/89/1713955813943-768/rss-feed.rss\n"
             + "yt:UCwjLh640nGXSGa9iHRS31ag\n"   // «إذاعة ثمانية» (@thmanyahPodcasts)
             + "yth:@mics";                       // Mics | مايكس
-    private static final String PREF_CACHE = "pod_cache";
+    // 4.11.2-tv: a new key, so the 4.11.0 list (three from one channel) is not shown again after the update.
+    private static final String PREF_CACHE = "pod_cache_v2";
     private static final String PREF_CACHE_AT = "pod_cache_at";
     private static final long POD_EVERY_MS = 2L * 3600_000L;
     private static final long TURN_MS = 20_000L;
+    /** 4.11.2-tv: the podcast card shows the next three episodes every half minute. */
+    private static final long POD_TURN_MS = 30_000L;
+    private static final int POD_POOL = 12;
     /** 4.11.1-tv: the row fills what the cards leave; this is the least it may have. */
     static final float MIN_HEIGHT = 112f;
 
@@ -99,6 +103,8 @@ final class TvWidgets {
     private final TextView podHead;
     final List<View> podTiles = new ArrayList<>();
     private final List<Episode> episodes = new ArrayList<>();
+    /** 4.11.2-tv: the first of the three episodes shown now (episodes holds up to POD_POOL). */
+    private int podStart;
     /** The row's focusables, in reading order (start → end). */
     final List<View> focusables = new ArrayList<>();
 
@@ -114,6 +120,17 @@ final class TvWidgets {
             showingVerse = !showingVerse;
             showWord(true);
             h.handlerPost(this, TURN_MS);
+        }
+    };
+
+    private final Runnable podTurn = new Runnable() {
+        @Override public void run() {
+            h.handlerPost(this, POD_TURN_MS);
+            // Not while the viewer is on an episode (it would change under the OK button) or one is playing.
+            View f = h.view == null ? null : h.view.findFocus();
+            if (episodes.size() <= 3 || podTiles.contains(f) || player != null) return;
+            podStart = podStart + 3 >= episodes.size() ? 0 : podStart + 3;
+            showEpisodes();
         }
     };
 
@@ -329,6 +346,8 @@ final class TvWidgets {
     void resume() {
         h.handlerRemove(turn);
         h.handlerPost(turn, TURN_MS);
+        h.handlerRemove(podTurn);
+        h.handlerPost(podTurn, POD_TURN_MS);
         final int day = DailyWord.today();
         if (DailyWord.needsFetch(h.home.prefs, day)) {
             Net.background("SaraDailyWord", () -> {
@@ -342,6 +361,7 @@ final class TvWidgets {
 
     void pause() {
         h.handlerRemove(turn);
+        h.handlerRemove(podTurn);
     }
 
     /** The podcast list changed in Settings: fetch again now. */
@@ -352,6 +372,7 @@ final class TvWidgets {
 
     void destroy() {
         h.handlerRemove(turn);
+        h.handlerRemove(podTurn);
         stopAudio();
     }
 
@@ -416,7 +437,8 @@ final class TvWidgets {
     private void showEpisodes() {
         for (int i = 0; i < podTiles.size(); i++) {
             View tile = podTiles.get(i);
-            Episode e = i < episodes.size() ? episodes.get(i) : null;
+            int at = podStart + i;
+            Episode e = at < episodes.size() ? episodes.get(at) : null;
             TextView title = tile.findViewWithTag("title");
             TextView show = tile.findViewWithTag("show");
             TextView badge = tile.findViewWithTag("badge");
@@ -450,6 +472,7 @@ final class TvWidgets {
     }
 
     private void openEpisode(int index) {
+        index += podStart;
         if (index >= episodes.size()) {
             if (!podLoading) refreshEpisodes();
             return;
@@ -458,20 +481,29 @@ final class TvWidgets {
         if (e.video != null && !e.video.isEmpty()) {
             stopAudio();
             if (h.quran != null && h.quran.isPlayingOrBuffering()) h.quran.pause();
-            String[][] tries = {{"vnd.youtube:" + e.video, "com.google.android.youtube.tv"},
-                    {"vnd.youtube:" + e.video, "com.google.android.youtube"},
-                    {"https://www.youtube.com/watch?v=" + e.video, null}};
+            // 4.11.2-tv: «لا يعمل» on the owner's TV. YouTube for TV answers the watch link (not always vnd.youtube:),
+            // so that is tried first, each intent only if an app on this TV takes it; then any app that opens YouTube
+            // links (SmartTube and the like), then the phone app. Every failure is logged under «SaraPodcasts».
+            String web = "https://www.youtube.com/watch?v=" + e.video;
+            String[][] tries = {{web, "com.google.android.youtube.tv"},
+                    {"vnd.youtube:" + e.video, "com.google.android.youtube.tv"},
+                    {web, "com.google.android.youtube.googletv"},
+                    {web, null},
+                    {"vnd.youtube:" + e.video, null},
+                    {web, "com.google.android.youtube"}};
+            android.content.pm.PackageManager pm = h.home.getPackageManager();
             for (String[] t : tries) {
                 try {
                     Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(t[0])).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     if (t[1] != null) i.setPackage(t[1]);
+                    if (i.resolveActivity(pm) == null) continue;
                     h.home.startActivity(i);
                     return;
-                } catch (Exception ignored) {
-                    // next
+                } catch (Exception err) {
+                    Net.warn("SaraPodcasts", "open " + t[0] + " in " + t[1], err);
                 }
             }
-            Toast.makeText(h.home, Lang.t("تعذّر فتح يوتيوب على هذا الجهاز"), Toast.LENGTH_SHORT).show();
+            Toast.makeText(h.home, Lang.t("تعذّر فتح يوتيوب على هذا الجهاز"), Toast.LENGTH_LONG).show();
             return;
         }
         if (e.audio == null || e.audio.isEmpty()) return;
@@ -575,29 +607,36 @@ final class TvWidgets {
                     Net.warn("SaraPodcasts", s, e);
                 }
             }
-            // 4.11.1-tv: the newest episode of each show first (the TV showed three from one channel), then the rest.
+            // 4.11.2-tv: in turns — the newest of each show, then the second of each, … (up to POD_POOL), so every
+            // page of three mixes the shows instead of three from one channel.
             Collections.sort(all, (a, b) -> Long.compare(b.at, a.at));
-            List<Episode> top = new ArrayList<>();
+            java.util.LinkedHashMap<String, List<Episode>> byShow = new java.util.LinkedHashMap<>();
             HashSet<String> seen = new HashSet<>();
-            HashSet<String> shows = new HashSet<>();
             for (Episode e : all) {
-                if (top.size() >= 3) break;
-                if (!shows.contains(e.show) && seen.add(e.title)) {
-                    shows.add(e.show);
-                    top.add(e);
+                if (!seen.add(e.title)) continue;
+                String key = e.show == null ? "" : e.show;
+                List<Episode> l = byShow.get(key);
+                if (l == null) byShow.put(key, l = new ArrayList<>());
+                l.add(e);
+            }
+            List<Episode> top = new ArrayList<>();
+            for (int round = 0; top.size() < POD_POOL; round++) {
+                boolean any = false;
+                for (List<Episode> l : byShow.values()) {
+                    if (round < l.size() && top.size() < POD_POOL) {
+                        top.add(l.get(round));
+                        any = true;
+                    }
                 }
+                if (!any) break;
             }
-            for (Episode e : all) {
-                if (top.size() >= 3) break;
-                if (seen.add(e.title)) top.add(e);
-            }
-            Collections.sort(top, (a, b) -> Long.compare(b.at, a.at));
             final List<Episode> result = top;
             h.home.runOnUiThread(() -> {
                 podLoading = false;
                 if (!result.isEmpty()) {
                     episodes.clear();
                     episodes.addAll(result);
+                    podStart = 0;
                     try {
                         JSONArray a = new JSONArray();
                         for (Episode e : result) a.put(e.json());

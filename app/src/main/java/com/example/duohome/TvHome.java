@@ -416,11 +416,13 @@ final class TvHome {
         widgets = new TvWidgets(this);
         // 4.11.1-tv: the row takes what is left of the screen (the column fills the viewport), never pushing it off the
         // bottom as the fixed 128 did on the owner's TV.
-        LinearLayout.LayoutParams wLp = new LinearLayout.LayoutParams(-1, 0, 1f);
+        // 4.11.2-tv: a weight cannot hold it inside a ScrollView (the row grew to its pictures' size and left the
+        // screen again), so its height is set from what the screen leaves, once the rest is laid out.
+        LinearLayout.LayoutParams wLp = new LinearLayout.LayoutParams(-1, M.px(TvWidgets.MIN_HEIGHT));
         wLp.topMargin = M.px(10);
         wLp.bottomMargin = M.px(2);
-        widgets.row.setMinimumHeight(M.px(TvWidgets.MIN_HEIGHT));
         column.addView(widgets.row, wLp);
+        scroll.addOnLayoutChangeListener((wv, wl, wt, wr, wb, wol, wot, wor, wob) -> fitWidgetsRow());
         widgets.row.setVisibility(TvWidgets.on(home.prefs) ? View.VISIBLE : View.GONE);
 
 
@@ -2905,6 +2907,23 @@ final class TvHome {
             widgets.podCard.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme, fill, rim, px(22)));
         }
         widgets.style(theme, fill);
+    }
+
+    /** 4.11.2-tv: the widgets row ends at the screen's bottom edge: its height is what the header and the cards leave. */
+    private void fitWidgetsRow() {
+        if (widgets == null || widgets.row.getVisibility() != View.VISIBLE || scroll.getHeight() == 0) return;
+        int used = column.getPaddingTop() + column.getPaddingBottom();
+        for (int i = 0; i < column.getChildCount(); i++) {
+            View c = column.getChildAt(i);
+            if (c == widgets.row || c.getVisibility() == View.GONE) continue;
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) c.getLayoutParams();
+            used += c.getHeight() + lp.topMargin + lp.bottomMargin;
+        }
+        LinearLayout.LayoutParams wLp = (LinearLayout.LayoutParams) widgets.row.getLayoutParams();
+        int want = Math.max(M.px(64), scroll.getHeight() - used - wLp.topMargin - wLp.bottomMargin);
+        if (Math.abs(wLp.height - want) <= 1) return;
+        wLp.height = want;
+        widgets.row.post(() -> widgets.row.setLayoutParams(wLp));
     }
 
     /** 4.11.1-tv: a one-line text shrinks (down to 60 %) to fit its width instead of being cut. */
