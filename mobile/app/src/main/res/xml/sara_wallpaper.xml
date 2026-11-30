@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sara Home's live wallpaper: the home screen's wallpaper, plus a card on the lock screen. -->
+<wallpaper xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/lock_wallpaper_description"
+    android:settingsActivity="com.example.duohome.LockWallpaperSettings" />

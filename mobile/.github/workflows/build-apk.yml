@@ -1,0 +1,38 @@
+name: Build SaraHome APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack zip if present
+        run: |
+          if [ -f SaraHome-source-v3.13.zip ]; then
+            unzip -qo SaraHome-source-v3.13.zip
+            cp -rf SaraHome-source/* .
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install SDK Platform 35 & Build Tools 35.0.0
+        run: |
+          SDK_MGR="$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")"
+          if [ ! -x "$SDK_MGR" ]; then
+            SDK_MGR="$(find /usr/local/lib/android/sdk/cmdline-tools -name sdkmanager -type f | head -n 1)"
+          fi
+          yes | "$SDK_MGR" --licenses > /dev/null || true
+          "$SDK_MGR" "platforms;android-35" "build-tools;35.0.0"
+      - name: Build APK
+        run: |
+          chmod +x build-apk.sh
+          ./build-apk.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SaraHome-3.13-apk
+          path: app/build/SaraHome-debug.apk
