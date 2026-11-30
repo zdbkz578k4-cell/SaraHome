@@ -49,6 +49,15 @@ jobs:
           fi
           chmod +x build-apk.sh
           ./build-apk.sh
+      # What Android will read from the APK: package, versions, SDKs, components, and the signer.
+      - name: Inspect APK
+        run: |
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          APK=$(ls app/build/SaraHome-*-phone.apk)
+          unzip -l "$APK" | tail -n 25
+          "$BT/aapt2" dump badging "$APK" | head -n 40
+          "$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK" | head -n 400
+          "$BT/apksigner" verify --print-certs -v "$APK" | grep -v '^WARNING' | head -n 20
       - uses: actions/upload-artifact@v4
         with:
           name: SaraHome-phone-apk
