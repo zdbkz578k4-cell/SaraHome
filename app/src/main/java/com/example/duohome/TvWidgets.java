@@ -59,7 +59,7 @@ final class TvWidgets {
             + "yt:UCwjLh640nGXSGa9iHRS31ag\n"   // «إذاعة ثمانية» (@thmanyahPodcasts)
             + "yth:@mics";                       // Mics | مايكس
     // 4.11.2-tv: a new key, so the 4.11.0 list (three from one channel) is not shown again after the update.
-    private static final String PREF_CACHE = "pod_cache_v2";
+    private static final String PREF_CACHE = "pod_cache_v3";
     private static final String PREF_CACHE_AT = "pod_cache_at";
     private static final long POD_EVERY_MS = 2L * 3600_000L;
     private static final long TURN_MS = 20_000L;
@@ -613,6 +613,7 @@ final class TvWidgets {
             java.util.LinkedHashMap<String, List<Episode>> byShow = new java.util.LinkedHashMap<>();
             HashSet<String> seen = new HashSet<>();
             for (Episode e : all) {
+                if (!arabic(e.title)) continue; // 4.11.3-tv: Arabic episodes only (Mics posts some in English)
                 if (!seen.add(e.title)) continue;
                 String key = e.show == null ? "" : e.show;
                 List<Episode> l = byShow.get(key);
@@ -650,6 +651,21 @@ final class TvWidgets {
         });
     }
 
+    /** 4.11.3-tv: a title is Arabic when most of its letters are Arabic («MICS - SAME DIFFERENT» is not). */
+    static boolean arabic(String title) {
+        if (title == null) return false;
+        int ar = 0, letters = 0;
+        for (int i = 0; i < title.length(); i++) {
+            char c = title.charAt(i);
+            if (!Character.isLetter(c)) continue;
+            letters++;
+            Character.UnicodeBlock b = Character.UnicodeBlock.of(c);
+            if (b == Character.UnicodeBlock.ARABIC || b == Character.UnicodeBlock.ARABIC_PRESENTATION_FORMS_A
+                    || b == Character.UnicodeBlock.ARABIC_PRESENTATION_FORMS_B) ar++;
+        }
+        return letters > 0 && ar * 2 > letters;
+    }
+
     /** Podcast RSS: the three newest items with an audio enclosure. */
     static List<Episode> fetchRss(String url) throws Exception {
         byte[] body = Net.get(url, 6_000_000, "application/rss+xml, application/xml, text/xml");
@@ -663,7 +679,7 @@ final class TvWidgets {
         boolean inImage = false;
         String badge = url.contains("thmanyah") ? Lang.t("ثمانية") : Lang.t("بودكاست");
         SimpleDateFormat rfc = new SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss Z", Locale.US);
-        for (int ev = p.getEventType(); ev != XmlPullParser.END_DOCUMENT && out.size() < 3; ev = p.next()) {
+        for (int ev = p.getEventType(); ev != XmlPullParser.END_DOCUMENT && out.size() < 6; ev = p.next()) {
             if (ev == XmlPullParser.START_TAG) {
                 tag = p.getName();
                 if ("item".equals(tag)) {
@@ -726,7 +742,7 @@ final class TvWidgets {
         String author = "";
         boolean inAuthor = false;
         SimpleDateFormat iso = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US);
-        for (int ev = p.getEventType(); ev != XmlPullParser.END_DOCUMENT && out.size() < 3; ev = p.next()) {
+        for (int ev = p.getEventType(); ev != XmlPullParser.END_DOCUMENT && out.size() < 6; ev = p.next()) {
             if (ev == XmlPullParser.START_TAG) {
                 tag = p.getName();
                 if ("entry".equals(tag)) {
