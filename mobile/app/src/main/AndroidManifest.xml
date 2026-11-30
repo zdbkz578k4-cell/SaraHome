@@ -74,7 +74,7 @@
       android:excludeFromRecents="true"/>
     <!-- The "Settings" button in the live wallpaper's system preview opens the lock screen editor. -->
     <activity-alias android:name=".LockWallpaperSettings"
-      android:targetActivity=".LockEditorActivity"
+      android:targetActivity="com.example.duohome.LockEditorActivity"
       android:exported="true"
       android:label="@string/section_lock"/>
     <!-- Reads notifications only to show dots on app icons; the user turns it on in system settings. -->

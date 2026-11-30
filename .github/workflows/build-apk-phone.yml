@@ -58,6 +58,11 @@ jobs:
           "$BT/aapt2" dump badging "$APK" | head -n 40
           "$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK" | head -n 400
           "$BT/apksigner" verify --print-certs -v "$APK" | grep -v '^WARNING' | head -n 20
+          # The package is renamed to .phone, so a short ".X" class name would point into a package
+          # that has no code and Android refuses to install. Every class name must be written in full.
+          if "$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK" | grep -E ':(name|targetActivity)\(0x[0-9a-f]+\)="\.' ; then
+            echo "::error::A short class name in the manifest would break installing the renamed package"; exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: SaraHome-phone-apk
