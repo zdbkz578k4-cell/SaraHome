@@ -2,6 +2,7 @@ name: Build SaraHome phone APK
 
 # The phone edition lives in mobile/ and is named "<version>-phone" (package com.example.duohome.phone),
 # so it never meets the car (-car) or TV (-tv) builds, tags or in-app updates.
+# It builds on any push that touches mobile/ (or this file), on -phone tags, and by hand.
 on:
   push:
     paths: [ 'mobile/**', '.github/workflows/build-apk-phone.yml' ]
