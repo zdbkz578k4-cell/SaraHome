@@ -5,6 +5,8 @@ name: Build SaraHome phone APK
 # It builds on any push that touches mobile/ (or this file), on -phone tags, and by hand.
 on:
   push:
+    # Listing tags alone would stop branch pushes from running it, so branches are named too.
+    branches: [ '**' ]
     paths: [ 'mobile/**', '.github/workflows/build-apk-phone.yml' ]
     tags: [ '*-phone*' ]
   workflow_dispatch:
