@@ -404,7 +404,7 @@ final class TvHome {
         SharedPreferences prefs = home.prefs;
         clock.setText(android.text.format.DateFormat.getTimeFormat(home).format(new Date(now)));
         String day = android.text.format.DateFormat.format("EEEE d MMMM", new Date(now)).toString();
-        String hijri = HijriEvents.hijriLabel(now);
+        String hijri = HijriEvents.dateShown(prefs) ? HijriEvents.hijriLabel(now) : "";
         date.setText(hijri.isEmpty() ? day : day + home.getString(R.string.list_separator) + hijri);
         Weather.Now now2 = Weather.cached(prefs);
         weather.setText(now2 == null ? "" : Weather.degrees(now2.temp));
@@ -416,7 +416,7 @@ final class TvHome {
             weather.setCompoundDrawablePadding(px(8));
             weather.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
         }
-        boolean prayerOn = prefs.getBoolean("prayer_on", true);
+        boolean prayerOn = Prayers.shown(prefs);
         prayer.setVisibility(prayerOn ? View.VISIBLE : View.GONE);
         prayers.setVisibility(prayerOn ? View.VISIBLE : View.GONE);
         if (prayerOn) {

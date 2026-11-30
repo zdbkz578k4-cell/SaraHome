@@ -356,7 +356,7 @@ final class NotificationPanel {
         home.shadowOnWallpaper(clock);
         texts.addView(clock);
         String day = android.text.format.DateFormat.format("EEEE d MMMM", new Date(now)).toString();
-        String hijri = HijriEvents.hijriLabel(now);
+        String hijri = HijriEvents.dateShown(home.prefs) ? HijriEvents.hijriLabel(now) : "";
         TextView date = home.label(hijri.isEmpty() ? day : day + home.getString(R.string.list_separator) + hijri, 13, home.textSecondary, 400);
         texts.addView(date);
         header.addView(texts, new LinearLayout.LayoutParams(0, -2, 1f));

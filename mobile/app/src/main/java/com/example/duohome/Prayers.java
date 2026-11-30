@@ -9,7 +9,15 @@ final class Prayers {
     static final int[] NAMES = {R.string.prayer_fajr, R.string.prayer_sunrise, R.string.prayer_dhuhr,
             R.string.prayer_asr, R.string.prayer_maghrib, R.string.prayer_isha};
 
+    /** Settings: show the prayer times (card, Now bar, lock screen, Today, alert). Off by default since 3.13.3. */
+    static final String PREF_SHOW = "prayer_on";
+
     private Prayers() {
+    }
+
+    /** Whether the prayer times are shown; Ramadan mode and Haram mode still compute them when this is off. */
+    static boolean shown(SharedPreferences prefs) {
+        return prefs.getBoolean(PREF_SHOW, false);
     }
 
     static long[] timesFor(SharedPreferences prefs, long day) {

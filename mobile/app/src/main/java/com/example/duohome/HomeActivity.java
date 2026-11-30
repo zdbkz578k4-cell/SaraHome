@@ -155,7 +155,7 @@ public class HomeActivity extends Activity {
     static final String[] CARD_TYPES = {"morning", "matches", "clock", "news", "weather", "prayers", "agenda", "battery", "table",
             "countdown", "khatma", "music", "messages"};
     /** The clock sits in the title row now, so the narrow card leads with the coming matches. */
-    private static final String[] CARD_DEFAULTS = {"matches,prayers,clock,music", "news,weather,morning,messages"};
+    private static final String[] CARD_DEFAULTS = {"matches,clock,music", "news,weather,morning,messages"};
     private static final int PLACE_GRID = 0;
     private static final int PLACE_DOCK = 1;
     private static final int PLACE_SUGGESTED = 2;
@@ -260,6 +260,8 @@ public class HomeActivity extends Activity {
     private TextView weatherTemp;
     private List<NewsSources.Source> sources = new ArrayList<>();
     private boolean prayerOn;
+    /** The Hijri date beside the Gregorian one (Settings, off by default). */
+    private boolean hijriOn;
     private boolean weatherOn;
     private final List<View> glassViews = new ArrayList<>();
 
@@ -464,8 +466,31 @@ public class HomeActivity extends Activity {
             }
             edit.apply();
         }
+        // 3.13.3: lighter on religious content. The prayers card leaves the stacks, and the prayer times,
+        // the Hijri date and the Qibla are hidden, once (each can be turned back on in Settings).
+        if (!prefs.getBoolean("cards_prayers_hidden", false)) {
+            SharedPreferences.Editor edit = prefs.edit().putBoolean("cards_prayers_hidden", true)
+                    .putBoolean(Prayers.PREF_SHOW, false)
+                    .putBoolean(HijriEvents.PREF_SHOW_DATE, false)
+                    .putBoolean(Qibla.PREF_SHOW, false);
+            for (int slot = 0; slot < 2; slot++) {
+                String saved = prefs.getString("cards_" + slot, null);
+                if (saved != null) {
+                    ArrayList<String> kept = new ArrayList<>();
+                    for (String part : saved.split(",")) {
+                        if (part.length() > 0 && !"prayers".equals(part)) {
+                            kept.add(part);
+                        }
+                    }
+                    edit.putString("cards_" + slot, TextUtils.join(",", kept));
+                }
+            }
+            edit.apply();
+            ReminderReceiver.schedulePrayer(this); // cancels a before-prayer alert already armed
+        }
         dotsEnabled = prefs.getBoolean("notification_dots", true);
-        prayerOn = prefs.getBoolean("prayer_on", true);
+        prayerOn = Prayers.shown(prefs);
+        hijriOn = HijriEvents.dateShown(prefs);
         // Unfolded foldables and tablets get Today as a permanent side pane.
         twoPane = getResources().getConfiguration().screenWidthDp >= 600;
         drawerMode = prefs.getBoolean("app_drawer", true);
@@ -3496,7 +3521,7 @@ public class HomeActivity extends Activity {
             titleDay.setTextColor(ink);
             setTitleDay(prayer, prayer);
             clockChip.setForeground(pill(withAlpha(ink, darkWallpaper ? 0.22f : 0.16f), 20));
-        } else if (prayerOn && ramadanLine(at) != null) {
+        } else if (ramadanLine(at) != null) { // Ramadan mode stays when the prayer times are hidden
             prayer = ramadanLine(at);
             titleClock.setTextColor(textPrimary);
             titleDay.setTextColor(accentOnWallpaper());
@@ -3509,7 +3534,7 @@ public class HomeActivity extends Activity {
             setTitleDay(twoLines, new SimpleDateFormat("EEEE", locale).format(now) + "\n" + new SimpleDateFormat("d", locale).format(now));
             clockChip.setForeground(null);
         }
-        String hijri = hijriText(now);
+        String hijri = hijriOn ? hijriText(now) : "";
         clockChip.setContentDescription(titleClock.getText() + "، " + (prayer != null ? prayer.replace('\n', ' ') + "، " : "") + full
                 + (hijri.length() == 0 ? "" : "، " + hijri) + ". " + getString(R.string.clock_chip_hint));
     }
@@ -3757,7 +3782,7 @@ public class HomeActivity extends Activity {
         ArrayList<String> list = new ArrayList<>();
         String raw = prefs.contains("cards_" + slot) ? prefs.getString("cards_" + slot, "") : CARD_DEFAULTS[slot];
         for (String part : raw.split(",")) {
-            if (part.length() > 0 && !list.contains(part) && isCardType(part)) {
+            if (part.length() > 0 && !list.contains(part) && isCardType(part) && (prayerOn || !"prayers".equals(part))) {
                 list.add(part);
             }
         }
@@ -7625,7 +7650,7 @@ public class HomeActivity extends Activity {
         final List<String> other = cardTypes(1 - slot);
         final ArrayList<String> entries = new ArrayList<>(mine);
         for (String type : CARD_TYPES) {
-            if (!entries.contains(type)) {
+            if (!entries.contains(type) && (prayerOn || !"prayers".equals(type))) {
                 entries.add(type);
             }
         }
@@ -8648,7 +8673,7 @@ public class HomeActivity extends Activity {
         String clockPattern = android.text.format.DateFormat.is24HourFormat(this) ? "H:mm" : "h:mm";
         clock.setText(new SimpleDateFormat(clockPattern, locale).format(now));
         dateLine.setText(new SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale).format(now));
-        String hijri = hijriText(now);
+        String hijri = hijriOn ? hijriText(now) : "";
         hijriDate.setText(hijri);
         String prayer = nextPrayerText(now.getTime());
         prayerLine.setText(prayer);
@@ -10625,7 +10650,7 @@ public class HomeActivity extends Activity {
             return;
         }
         if (!Places.permitted(this)) {
-            boolean wanted = (Places.weatherGps(prefs) && weatherOn) || (Places.prayerGps(prefs) && prayerOn);
+            boolean wanted = (Places.weatherGps(prefs) && weatherOn) || (Places.prayerGps(prefs) && (prayerOn || Haram.on(prefs)));
             if (wanted && !prefs.getBoolean("weather_gps_asked", false)) {
                 prefs.edit().putBoolean("weather_gps_asked", true).apply();
                 requestPermissions(new String[] {android.Manifest.permission.ACCESS_FINE_LOCATION,
@@ -10929,7 +10954,9 @@ public class HomeActivity extends Activity {
         hijri.setContentDescription(hijriText(date) + getString(R.string.list_separator) + getString(R.string.hijri_open));
         hijri.setOnClickListener(v -> HijriMonth.show(this));
         LinearLayout.LayoutParams hijriLine = new LinearLayout.LayoutParams(-2, -2);
-        hero.addView(hijri, hijriLine);
+        if (hijriOn) {
+            hero.addView(hijri, hijriLine);
+        }
         String greeting = Ambience.greeting(this, Ambience.occasion(now), now);
         if (greeting != null && prefs.getBoolean(Ambience.PREF_OCCASIONS, true)) {
             TextView festive = label(greeting, 14, Color.WHITE, 700);
@@ -11031,7 +11058,7 @@ public class HomeActivity extends Activity {
         addKhatmaCard();
         addCountdownCard();
 
-        if (prayerOn) {
+        if (Qibla.shown(prefs)) {
             addQiblaCard();
         }
 

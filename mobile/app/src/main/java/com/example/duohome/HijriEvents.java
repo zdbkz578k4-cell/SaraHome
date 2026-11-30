@@ -11,6 +11,16 @@ import java.util.List;
 
 /** Upcoming Islamic occasions on the Umm al-Qura calendar, with how many days remain. */
 final class HijriEvents {
+    /**
+     * Settings: show the Hijri date beside the Gregorian one, and the Hijri month. Off by default. The
+     * occasions (white days, Arafah, Ashura, Ramadan) keep using the Hijri date either way.
+     */
+    static final String PREF_SHOW_DATE = "hijri_on";
+
+    static boolean dateShown(android.content.SharedPreferences prefs) {
+        return prefs.getBoolean(PREF_SHOW_DATE, false);
+    }
+
     static final int NEW_YEAR = 0;
     static final int ASHURA = 1;
     static final int RAMADAN = 2;

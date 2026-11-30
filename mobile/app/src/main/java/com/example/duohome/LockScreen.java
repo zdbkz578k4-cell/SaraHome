@@ -204,7 +204,7 @@ final class LockScreen {
         String fallback = java.text.DateFormat.getDateInstance(java.text.DateFormat.LONG).format(new Date(now));
         switch (line(prefs)) {
             case "prayer":
-                return prefs.getBoolean("prayer_on", true) ? Prayers.nextText(context, prefs, now) : fallback;
+                return Prayers.shown(prefs) ? Prayers.nextText(context, prefs, now) : fallback;
             case "event": {
                 Agenda.Event event = nextEvent(context, now);
                 if (event == null) {
@@ -292,7 +292,7 @@ final class LockScreen {
                 return new Widget(key, new Weather.Icon(Weather.iconType(weather.code, weather.day), ink, px), Weather.degrees(weather.temp), sub);
             }
             case "prayer": {
-                if (!prefs.getBoolean("prayer_on", true)) {
+                if (!Prayers.shown(prefs)) {
                     return null;
                 }
                 long[] next = Prayers.next(prefs, now);
@@ -328,6 +328,9 @@ final class LockScreen {
                         android.text.format.DateFormat.format("d", new Date(now)).toString(),
                         android.text.format.DateFormat.format("MMMM", new Date(now)).toString());
             case "hijri": {
+                if (!HijriEvents.dateShown(prefs)) {
+                    return null;
+                }
                 String label = HijriEvents.hijriLabel(now);
                 if (label == null || label.trim().isEmpty()) {
                     return null;
@@ -468,7 +471,7 @@ final class LockScreen {
         boolean shadow = dark || style == CLEAR;
         long now = System.currentTimeMillis();
         String day = android.text.format.DateFormat.format("EEEE", new Date(now)).toString();
-        String hijri = HijriEvents.hijriLabel(now);
+        String hijri = HijriEvents.dateShown(prefs) ? HijriEvents.hijriLabel(now) : "";
         String first = hijri.length() > 0 ? day + " " + hijri : day;
         String second = secondLine(context, prefs, now);
 

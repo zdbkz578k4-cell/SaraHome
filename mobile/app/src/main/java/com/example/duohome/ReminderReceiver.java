@@ -60,7 +60,7 @@ public class ReminderReceiver extends BroadcastReceiver {
 
     /** Minutes before each prayer for the alert; 0 when it is off. */
     static int prayerAlertMinutes(SharedPreferences prefs) {
-        return prefs.getBoolean("prayer_on", true) ? prefs.getInt("prayer_alert_min", 0) : 0;
+        return Prayers.shown(prefs) ? prefs.getInt("prayer_alert_min", 0) : 0;
     }
 
     /** Arms one alarm a few minutes before the next prayer; each alert arms the next. */
@@ -509,7 +509,7 @@ public class ReminderReceiver extends BroadcastReceiver {
     }
 
     private static void notifyPrayer(Context context, int prayer, long at) {
-        if (prayer < 0 || at <= 0 || !canNotify(context)) {
+        if (prayer < 0 || at <= 0 || !canNotify(context) || !Prayers.shown(context.getSharedPreferences("duo_home", 0))) {
             return;
         }
         NotificationManager manager = context.getSystemService(NotificationManager.class);

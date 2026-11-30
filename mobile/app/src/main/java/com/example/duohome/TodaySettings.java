@@ -50,13 +50,33 @@ final class TodaySettings {
         prefs.edit().putInt("config_stamp", prefs.getInt("config_stamp", 0) + 1).apply();
     }
 
-    static void addSection(final Activity activity, final SharedPreferences prefs, LinearLayout content, final Ui ui) {
-        LinearLayout group = ui.group(activity.getString(R.string.section_today));
-        ui.toggle(group, activity.getString(R.string.prayer_times), activity.getString(R.string.prayer_toggle_summary),
-                prefs.getBoolean("prayer_on", true), (button, on) -> {
-                    prefs.edit().putBoolean("prayer_on", on).apply();
+    /**
+     * The prayer times, the Hijri date and the Qibla: each shown only when turned on here (off by default).
+     * Ramadan mode, the Hijri occasions and Haram mode don't depend on these.
+     */
+    private static void addIslamicSection(final Activity activity, final SharedPreferences prefs, final Ui ui) {
+        LinearLayout group = ui.group(activity.getString(R.string.section_islamic));
+        ui.toggle(group, activity.getString(R.string.show_prayer_times), activity.getString(R.string.show_prayer_times_summary),
+                Prayers.shown(prefs), (button, on) -> {
+                    prefs.edit().putBoolean(Prayers.PREF_SHOW, on).apply();
+                    bump(prefs);
+                    ReminderReceiver.schedulePrayer(activity); // arms or cancels the alert before each prayer
+                });
+        ui.toggle(group, activity.getString(R.string.show_hijri), activity.getString(R.string.show_hijri_summary),
+                HijriEvents.dateShown(prefs), (button, on) -> {
+                    prefs.edit().putBoolean(HijriEvents.PREF_SHOW_DATE, on).apply();
                     bump(prefs);
                 });
+        ui.toggle(group, activity.getString(R.string.show_qibla), activity.getString(R.string.show_qibla_summary),
+                Qibla.shown(prefs), (button, on) -> {
+                    prefs.edit().putBoolean(Qibla.PREF_SHOW, on).apply();
+                    bump(prefs);
+                });
+    }
+
+    static void addSection(final Activity activity, final SharedPreferences prefs, LinearLayout content, final Ui ui) {
+        addIslamicSection(activity, prefs, ui);
+        LinearLayout group = ui.group(activity.getString(R.string.section_today));
         boolean prayerGps = prefs.getBoolean(Places.PREF_PRAYER_GPS, true) && !Places.usesGps(prefs);
         String prayerWhere;
         if (!prayerGps) {

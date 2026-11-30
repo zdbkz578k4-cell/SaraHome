@@ -21,6 +21,13 @@ import android.view.WindowManager;
  * accent colour and the phone gives one light tap. The compass listens only while it is on screen.
  */
 final class Qibla {
+    /** Settings: show the Qibla compass on the Today page. Off by default. */
+    static final String PREF_SHOW = "qibla_on";
+
+    static boolean shown(android.content.SharedPreferences prefs) {
+        return prefs.getBoolean(PREF_SHOW, false);
+    }
+
     static final double KAABA_LAT = 21.422487;
     static final double KAABA_LNG = 39.826206;
 
