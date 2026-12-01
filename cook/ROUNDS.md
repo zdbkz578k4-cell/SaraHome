@@ -54,4 +54,35 @@ New gaps: match cards did not grow (empty band in the centre card); Quran card c
 ## Round 02
 
 Changes: prayer cells autosize to 70%; pills wrap their words (min 64); prayer title one line, clear of the speaker; "Latest news" one line; match titles two lines; disc row 216 units; match cards and the Quran disc row take the extra height.
-Stills: pending (run 46573995199).
+Stills: `cook/stills/r02/` (all seven, first complete round).
+
+Scores, eyeballed: 2 fresh critics (one same model, one sonnet), no calibration offset yet.
+
+| Shot | Layout | Type | Contrast | Color | Components |
+|---|---|---|---|---|---|
+| S01 | 6 | 5 | 5 | 6 | 5.5 |
+| S02 | 6 | 5.5 | 6 | 6 | 6 |
+| S03 | 6 | 5.5 | 6 | 6.5 | 6 |
+| S04 | 6 | 5.5 | 6.5 | 6.5 | 6 |
+| S05 | 5.5 | 4.5 | 5 | 6 | 5 |
+| S06 | 6 | 6.5 | 5.5 | 6 | 6 |
+| S07 | 6 | 6.5 | 7 | 6 | 6.5 |
+
+Weakest (both critics): typography and truncation on the prayer row and the media card; the warm editorial media card washed out.
+
+## Round 03
+
+Changes: titles and prayer cells autosize (maxLines 1, not singleLine); digits follow the app's language (`localDigits`); room between "آخر الأخبار" and the source chip.
+Stills: `cook/stills/r03/`. Arabic titles now whole. English prayer times fit only at an unreadable size.
+
+## Round 04
+
+Found the washed-out cards: a paint alpha leak. `MeshHeroDrawable` (bronze hero) and `ScenicDrawable` (night backdrops) leave their Paint at a low alpha after the rim or the stars, and every draw after the first laid the base down at that alpha. Pre-existing in 4.8.3, shown by any relayout. Fixed by resetting colour and alpha at the start of draw; drawable alpha kept in a field.
+Also: news headline autosizes 13.5 to 19 into its card; every prayer has a cell in all themes; English prayer cells show 4:58 without AM; LiquidGlassDrawable caches its sheen.
+Stills: `cook/stills/r04/`. Measured: hero top-left pixel r02 (184,178,170) grey, r04 bronze again; royal obsidian background r03 (149,150,155) grey, r04 deep navy.
+
+## Round 05
+
+Changes: drive mode's next prayer centred and larger; disc grows with a taller card (up to 1.3x); league pill drops the channel when it would be cut; news head and Quran title shrink before a cut.
+Stills: pending.
+
