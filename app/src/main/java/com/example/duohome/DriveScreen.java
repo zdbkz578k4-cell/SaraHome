@@ -288,7 +288,8 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         b.setOrientation(sideways ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
         b.setGravity(Gravity.CENTER);
         b.setPadding(bpx(window, 6), bpx(window, 4), bpx(window, 6), bpx(window, 4));
-        GradientDrawable face = tv.glassBox(gold ? 0xFFF0C66E : 0xE60E1424, gold ? 0xFFF0C66E : 0x66F0C66E, bpx(window, 18));
+        // 4.8.4-car: the dark tiles a shade lighter than the pane, with a firmer gold edge, so they read as buttons.
+        GradientDrawable face = tv.glassBox(gold ? 0xFFF0C66E : 0xF0182134, gold ? 0xFFF0C66E : 0x8CF0C66E, bpx(window, 18));
         b.setBackground(new RippleDrawable(ColorStateList.valueOf(gold ? 0x66FFFFFF : 0x55F0C66E), face, null));
         b.setClickable(true);
         b.setFocusable(true);
@@ -475,9 +476,10 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         pTime = tv.text("", 28f, tv.theme.textPrimary, 700);
         pTime.setGravity(Gravity.CENTER);
         pr.addView(pTime, new LinearLayout.LayoutParams(-1, -2));
-        pLeft = tv.text("", 16f, tv.theme.textPrimary, 700);
-        pLeft.setPadding(px(12), px(3), px(12), px(3));
-        pLeft.setBackground(tv.glassBox(0x26F0C66E, 0x66F0C66E, px(999)));
+        // 4.8.4-car: the time left is the second thing the driver wants: larger, on a firmer gold.
+        pLeft = tv.text("", 19f, tv.theme.textPrimary, 700);
+        pLeft.setPadding(px(14), px(4), px(14), px(4));
+        pLeft.setBackground(tv.glassBox(0x40F0C66E, 0x99F0C66E, px(999)));
         LinearLayout.LayoutParams lLp = new LinearLayout.LayoutParams(-2, -2);
         lLp.topMargin = px(6);
         pr.addView(pLeft, lLp);
