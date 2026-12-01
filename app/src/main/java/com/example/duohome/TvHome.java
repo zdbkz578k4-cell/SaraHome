@@ -3708,7 +3708,7 @@ final class TvHome {
             LinearLayout cell = new LinearLayout(home);
             cell.setOrientation(LinearLayout.VERTICAL);
             cell.setGravity(Gravity.CENTER);
-            cell.setPadding(px(5), px(4), px(5), px(4)); // 4.8.4-car: the times no longer touch the cell's edges
+            cell.setPadding(px(3), px(4), px(3), px(4)); // 4.8.4-car: a little room by the edges (was 2)
             if (ed()) {
                 if (coming) {
                     CarUi.TideDrawable tide = new CarUi.TideDrawable(0xFF070705, 0x47C6A36E, 0xFF070705, px(20), 1f);
@@ -3743,7 +3743,7 @@ final class TvHome {
             tm.setMaxLines(1);
             tm.setGravity(Gravity.CENTER);
             tm.setPadding(0, px(2), 0, 0);
-            fitCell(tm, 15f);
+            fitText(tm, 15f, 0.55f);
             cell.addView(tm, new LinearLayout.LayoutParams(-1, -2));
             LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, -1, 1f);
             if (k > 0) cLp.setMarginStart(px(3));
