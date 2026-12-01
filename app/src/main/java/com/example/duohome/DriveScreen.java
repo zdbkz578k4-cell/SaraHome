@@ -371,8 +371,7 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         qLabel = tv.text(L10n.t("القرآن الكريم"), 14f, goldInk(), 700);
         q.addView(qLabel);
         qTitle = tv.text("", 24f, tv.theme.textPrimary, 700);
-        qTitle.setSingleLine(true);
-        qTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        tv.fitText(qTitle, 24f, 0.7f); // 4.8.4-car: a long station name shrinks before it is cut
         qTitle.setGravity(Gravity.CENTER);
         q.addView(qTitle, new LinearLayout.LayoutParams(-1, -2));
         qSub = tv.text("", 15f, tv.theme.textSecondary, 500);
@@ -528,7 +527,7 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         qFavs.setVisibility(fm ? View.VISIBLE : View.GONE);
         if (fm) fillFavs();
         qTitle.setText(quran.currentTitle());
-        qSub.setText(quran.currentSubtitle());
+        qSub.setText(home.localDigits(quran.currentSubtitle())); // 4.8.4-car: «24 ساعة» in the digits of the rest
         boolean playing = quran.isPlayingOrBuffering();
         qPlay.setText(playing ? "❚❚" : "▶");
         int d = quran.durationMs();

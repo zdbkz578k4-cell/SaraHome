@@ -122,9 +122,6 @@ final class TvHome {
     final List<ImageView> luxuryQuranStepIcons = new ArrayList<>();
     final List<Integer> luxuryQuranStepGlyphs = new ArrayList<>();
     TvBackdrops.RosetteDiscView luxuryRosette;
-    /** The disc and its play button (4.8.4-car: grown with the card, see scaleDisc). */
-    private FrameLayout discStageView;
-    private float discScale = 1f;
     TvBackdrops.WaveView luxuryWave;
     ImageView luxuryStationLogo;
     /** In the Quran's place of the station logo: the door to the radio stations. */
@@ -581,33 +578,7 @@ final class TvHome {
         lp.height = want;
         heroFitted = want;
         heroRow.setLayoutParams(lp);
-        scaleDisc(Math.max(1f, Math.min(1.3f, want / (float) base)));
         refreshMatches(); // the match cards take the new height too
-    }
-
-    /** 4.8.4-car: the disc grows with a taller card (up to 30%), so it fills its row instead of floating in it. */
-    private void scaleDisc(float f) {
-        if (discStageView == null || luxuryRosette == null || luxuryQuranPlayBtn == null) return;
-        if (Math.abs(f - discScale) < 0.01f) return;
-        discScale = f;
-        ViewGroup.LayoutParams st = discStageView.getLayoutParams();
-        if (st != null) {
-            st.width = px(116 * f);
-            st.height = px(112 * f);
-            discStageView.setLayoutParams(st);
-        }
-        ViewGroup.LayoutParams ro = luxuryRosette.getLayoutParams();
-        if (ro != null) {
-            ro.width = px(108 * f);
-            ro.height = px(108 * f);
-            luxuryRosette.setLayoutParams(ro);
-        }
-        ViewGroup.LayoutParams pb = luxuryQuranPlayBtn.getLayoutParams();
-        if (pb != null) {
-            pb.width = px(50 * f);
-            pb.height = px(50 * f);
-            luxuryQuranPlayBtn.setLayoutParams(pb);
-        }
     }
 
     /** How much taller than its base the cards' row has become to fill the screen (0 before the first fit). */
@@ -2536,7 +2507,6 @@ final class TvHome {
         quranHits.add(qPrevBtn, dpReal(64), dpReal(64));
 
         FrameLayout discStage = new FrameLayout(home);
-        discStageView = discStage;
         discStage.setClipChildren(false);
         luxuryRosette = new TvBackdrops.RosetteDiscView(home);
         cardFmTexts = quran.mode() == QuranTvPlayer.MODE_FM;
@@ -3790,7 +3760,7 @@ final class TvHome {
      * 4.8.4-car: one line that shrinks (down to {@code floor} of its size) before it is cut. Autosize needs maxLines,
      * not singleLine, and a width that does not wrap its content.
      */
-    private void fitText(TextView t, float sizeDp, float floor) {
+    void fitText(TextView t, float sizeDp, float floor) {
         t.setMaxLines(1);
         t.setEllipsize(TextUtils.TruncateAt.END);
         float sp = scale * home.getResources().getDisplayMetrics().scaledDensity;
@@ -4018,10 +3988,10 @@ final class TvHome {
                 ? Matches.leagueShort(match.league) + " · " + ch
                 : Matches.leagueName(match.league);
         TextView league = text(leagueTxt, 10.5f, 0xFFFDFBF7, 700);
-        // 4.8.4-car: when the league and the channel do not fit the card («beIN SPOR...»), the league's name alone.
+        // 4.8.4-car: when the league and the channel do not fit the card («beIN SPOR...»), the league alone.
         int pillMax = Math.max(M.px(176), (Math.round((contentWidth - M.px(28)) * 0.44f) - px(26) - px(10)) / 2) - px(24);
         if (league.getPaint().measureText(leagueTxt) + px(20) > pillMax) {
-            leagueTxt = Matches.leagueName(match.league);
+            leagueTxt = Matches.leagueShort(match.league);
             league.setText(leagueTxt);
         }
         league.setSingleLine(true);
