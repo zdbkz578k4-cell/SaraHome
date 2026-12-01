@@ -127,7 +127,9 @@ final class Places {
     /** The fix's town from the phone's geocoder, else the nearest listed city within 30 km, else "موقعي الحالي". */
     static String fixName(Context context, SharedPreferences prefs) {
         String named = prefs.getString("loc_name", "");
-        if (named.length() > 0) {
+        String namedLang = prefs.getString("loc_name_lang", "");
+        // 4.8.4-car: a name from the geocoder in another language waits for the next fix; the listed city meanwhile.
+        if (named.length() > 0 && (namedLang.isEmpty() || namedLang.equals(L10n.dateLocale().getLanguage()))) {
             return named;
         }
         PrayerTimes.City near = nearestCity(prefs.getFloat("loc_lat", 0f), prefs.getFloat("loc_lng", 0f), 30.0);
@@ -268,7 +270,9 @@ final class Places {
     static void store(Context context, SharedPreferences prefs, double lat, double lng, Runnable onNamed) {
         SharedPreferences.Editor edit = prefs.edit().putFloat("loc_lat", (float) lat).putFloat("loc_lng", (float) lng)
                 .putLong("loc_time", System.currentTimeMillis());
+        // 4.8.4-car: a name in another language than the app's is asked for again («Riyadh» in the Arabic home).
         boolean named = prefs.contains("loc_name_lat")
+                && L10n.dateLocale().getLanguage().equals(prefs.getString("loc_name_lang", ""))
                 && distanceKm(lat, lng, prefs.getFloat("loc_name_lat", 0f), prefs.getFloat("loc_name_lng", 0f)) < MOVED_KM;
         if (!named) {
             edit.remove("loc_name");
@@ -279,15 +283,16 @@ final class Places {
         }
     }
 
-    /** Asks the phone's geocoder for the town's name, in the phone's language. Needs the internet. */
+    /** Asks the phone's geocoder for the town's name, in the app's language (4.8.4-car). Needs the internet. */
     private static void nameInBackground(final Context context, final SharedPreferences prefs, final double lat, final double lng, final Runnable onNamed) {
         if (context == null || !android.location.Geocoder.isPresent()) {
             return;
         }
         final Handler main = new Handler(Looper.getMainLooper());
+        final Locale lang = L10n.dateLocale();
         new Thread(() -> {
             try {
-                android.location.Geocoder geocoder = new android.location.Geocoder(context, Locale.getDefault());
+                android.location.Geocoder geocoder = new android.location.Geocoder(context, lang);
                 @SuppressWarnings("deprecation")
                 List<android.location.Address> found = geocoder.getFromLocation(lat, lng, 1);
                 if (found == null || found.isEmpty()) {
@@ -306,6 +311,7 @@ final class Places {
                     final String name = town;
                     main.post(() -> {
                         prefs.edit().putString("loc_name", name).putString("loc_country", country)
+                                .putString("loc_name_lang", lang.getLanguage())
                                 .putFloat("loc_name_lat", (float) lat).putFloat("loc_name_lng", (float) lng).apply();
                         if (onNamed != null) onNamed.run();
                     });
