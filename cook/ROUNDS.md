@@ -144,3 +144,31 @@ Scores, eyeballed: 2 fresh critics (same model, sonnet), no calibration offset.
 | S07 | 7.5 | 7 | 7 | 7.5 | 7 |
 
 S01 and S04 dropped from r09 because their match cards came out pastel in r14 (the leak fixed in r15). Gaps still named by both: small secondary text, the Quran card's empty band between the subtitle and the disc, English news content in Arabic (content, not UI), wide screen leaves room unused, the thin wave line of the night backdrop read as a glitch.
+
+## Rounds 16 to 18
+
+- 16: night backdrop's gold hairline 0x66 -> 0x38.
+- 17: prayer times fit their cells again (padding 3, shrink to 55%).
+- 18: the five prayer cells show «٤:٥٨» / «4:58» without ص/م or AM/PM: digits larger and one size.
+
+## Round 18 critics (S02 from r17)
+
+| Shot | Layout | Type | Contrast | Color | Components | vs r02 |
+|---|---|---|---|---|---|---|
+| S01 | 7 | 6 | 5.5 | 6.5 | 6.5 | +0.9 |
+| S02 | 7 | 6 | 7 | 7.5 | 7 | +1.3 |
+| S03 | 7 | 6 | 6 | 6.5 | 6.5 | +0.5 |
+| S04 | 7 | 6 | 6 | 6.5 | 6 | +0.3 |
+| S05 | 6.5 | 5.5 | 6 | 6.5 | 6 | +1.2 |
+| S06 | 7 | 6 | 6 | 6.5 | 6.5 | +0.4 |
+| S07 | 7 | 7 | 8 | 8 | 7 | +1.2 |
+
+Calibration offset: none (no estimate from the user yet). The bar (9) is not met in any dimension.
+Still below the bar, named by both critics:
+1. Match cards: empty band between crests and names in tall cards; letter crests («ك», «C») for clubs ESPN has no logo for; the bright diagonal crossing the badge on the wide screen.
+2. Secondary text size and the light-tan foot of the bronze card's controls in warm editorial; grey «سارة» half of the brand.
+3. 1920x720: the cards only stretch; no extra content uses the width.
+4. English UI shows Arabic news (content from Arabic feeds), the prayer title centred, not start-aligned.
+5. Drive mode: tiles flat, countdown pill small.
+
+Stop check: bar no | floor yes (8h at 08:13) | stills approved no | final not built -> gate: stills sent for approval.
