@@ -3504,7 +3504,7 @@ final class TvHome {
         if (luxurySaveBtn == null) return;
         boolean surah = quran.mode() == QuranTvPlayer.MODE_SURAH;
         luxurySaveBtn.setEnabled(surah);
-        luxurySaveBtn.setAlpha(surah ? 1f : 0.35f);
+        luxurySaveBtn.setAlpha(surah ? 1f : 0.5f); // 4.8.4-car: dimmed, still visible (0.35 read as missing)
         if (!surah) {
             luxurySaveRing.setState(-2);
             return;
@@ -3974,8 +3974,9 @@ final class TvHome {
         // Subtle bottom dark scrim so club names & kickoff time always have razor-sharp contrast
         View bottomScrim = new View(home);
         bottomScrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0x00000000, 0x55080C16, 0xCC070B14}));
-        card.addView(bottomScrim, new FrameLayout.LayoutParams(-1, px(84), Gravity.BOTTOM));
+                new int[]{0x00000000, 0x8C080C16, 0xD9070B14}));
+        // 4.8.4-car: tall enough for a two-line title and the time, so the names never sit on the bright stripe.
+        card.addView(bottomScrim, new FrameLayout.LayoutParams(-1, px(118) + heroExtra() / 2, Gravity.BOTTOM));
 
         LinearLayout col = new LinearLayout(home);
         col.setOrientation(LinearLayout.VERTICAL);
