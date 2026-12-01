@@ -73,6 +73,7 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
     private TextView qLabel;
     private TextView qFavLabel;
     private LinearLayout qFavs;
+    private View qTopGap, qBottomGap;
     private View qTimes;
     private TextView qSub;
     private TextView qPlay;
@@ -372,8 +373,11 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
 
         // The Quran: what plays, and three big controls.
         LinearLayout q = pane();
-        qLabel = tv.text(L10n.t("القرآن الكريم"), 14f, goldInk(), 700);
+        qLabel = tv.text(L10n.t("القرآن الكريم"), 15f, goldInk(), 700);
         q.addView(qLabel);
+        // 4.8.4-car: without the FM favourites, the player sits in the middle of its pane (it hung at the top).
+        qTopGap = new View(home);
+        q.addView(qTopGap, new LinearLayout.LayoutParams(1, 0, 1f));
         qTitle = tv.text("", 24f, tv.theme.textPrimary, 700);
         tv.fitText(qTitle, 24f, 0.7f); // 4.8.4-car: a long station name shrinks before it is cut
         qTitle.setGravity(Gravity.CENTER);
@@ -456,6 +460,8 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         LinearLayout.LayoutParams fLp = new LinearLayout.LayoutParams(-1, 0, 1f);
         fLp.topMargin = px(6);
         q.addView(qFavs, fLp);
+        qBottomGap = new View(home);
+        q.addView(qBottomGap, new LinearLayout.LayoutParams(1, 0, 1f));
         panel.addView(q, new LinearLayout.LayoutParams(0, -1, 0.38f));
 
         // The next prayer, large, and the nearest mosque.
@@ -529,6 +535,8 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         qNext.setVisibility(View.GONE);
         qFavLabel.setVisibility(fm ? View.VISIBLE : View.GONE);
         qFavs.setVisibility(fm ? View.VISIBLE : View.GONE);
+        qTopGap.setVisibility(fm ? View.GONE : View.VISIBLE);
+        qBottomGap.setVisibility(fm ? View.GONE : View.VISIBLE);
         if (fm) fillFavs();
         qTitle.setText(quran.currentTitle());
         qSub.setText(home.localDigits(quran.currentSubtitle())); // 4.8.4-car: «24 ساعة» in the digits of the rest
