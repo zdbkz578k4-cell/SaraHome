@@ -21,3 +21,37 @@ Best so far: round 0 (baseline)
 - 00:13 "نعم ارفق صور" | open: no images received yet.
 
 ---
+
+## Harness notes (00:20 to 04:30)
+
+The emulator harness took most of the first four hours. What broke and the fix, so nobody repeats it:
+- Artifacts are not downloadable here (blob host blocked): stills are committed back to the branch by the job.
+- `adb shell` inside `while read` swallowed the shot list: the list is read on fd 3.
+- Jumping the guest clock 8 h dropped adb: the clock is left alone (the shots show the real time).
+- Stopping the app while it is HOME made the system relaunch it, and stopping it twice dropped the emulator: it is launched as a plain activity.
+- The app's one-time migration `editorial_v470` resets the theme on a bare prefs file: a first run seeds the file, shots edit only their keys.
+- One emulator dies after a few shots on hosted runners: one emulator per group of two shots (matrix).
+- Stills of the cancelled/aborted runs show the theme reset to warm editorial for every shot (S02-S04 are not their themes in r00 and r01).
+
+---
+
+## Round 00 (baseline, 4.8.3-car code)
+
+Stills: `cook/stills/r00/` (S03-S05 readable), `cook/stills/r00-run3/` (with a system dialog over them).
+Own review (self-scored, no critics yet):
+1. 16:9 screens: the cards stop at 560 of 720 px; a quarter of the screen is empty under them (scale follows the width, row height fixed at 326 units).
+2. Arabic UI shows the date in English ("Tuesday، 1 December 2026") when the box's locale is English.
+3. English: prayer cells cut ("Maghr", "4:58 A"), "Quran radio" pill cut, prayer title runs under the speaker, "Latest news" wraps.
+4. Quran card prev/next rings cut by the card edge (disc row 224 units in a 220-unit card).
+5. Match titles cut to one line ("كاشيوا ريسول ضد كونغ آ...").
+
+## Round 01
+
+Changes: row of cards fills the free height (up to +35%), `fitHeroToScreen`; dates use `L10n.dateLocale()`.
+Result (r01 stills of the first, aborted run, theme reset): cards reach the bottom, Arabic date fixed.
+New gaps: match cards did not grow (empty band in the centre card); Quran card centred with a gap at its top.
+
+## Round 02
+
+Changes: prayer cells autosize to 70%; pills wrap their words (min 64); prayer title one line, clear of the speaker; "Latest news" one line; match titles two lines; disc row 216 units; match cards and the Quran disc row take the extra height.
+Stills: pending (run 46573995199).
