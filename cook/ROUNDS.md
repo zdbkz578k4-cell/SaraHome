@@ -172,3 +172,25 @@ Still below the bar, named by both critics:
 5. Drive mode: tiles flat, countdown pill small.
 
 Stop check: bar no | floor yes (8h at 08:13) | stills approved no | final not built -> gate: stills sent for approval.
+
+## Rounds 19 to 22 (after the user's «أكمل جولات», 11:40 UTC)
+
+User feedback inbox: "أكمل جولات" (continue rounds) | open.
+- 19: match cards: crests and names kept together (free room above the crests), balanced two-line names, kick-off 12; a real badge for clubs without a logo (club colour disc, white mark, fine ring; Latin initials «CA»).
+- 20: shots fell in live matches: a live score widened the centre and pushed the crests past the card's edges (in 4.8.3 too). Crests sized from the card's width.
+- 21: score reserve measured (54/42 units); drive countdown 19 on firmer gold; drive tiles a shade lighter with a firmer edge.
+- 22: news headline autosizes up to 23; drive «بث مباشر» centred; a bottom gutter under the cards (they touched the edge at 1920x720); match names 15.5, closer to the crests; kick-off 13.
+
+## Round 21 critics
+
+| Shot | r18 | r21 |
+|---|---|---|
+| S01 | 6.3 | 6.2 |
+| S02 | 6.9 | 6.7 |
+| S03 | 6.4 | 6.3 |
+| S04 | 6.3 | 6.2 |
+| S05 | 6.1 | 5.8 |
+| S06 | 6.4 | 6.0 |
+| S07 | 7.4 | 6.9 |
+
+Flat within critic spread (different critics each round; the r21 shots show live matches, a harder state). The remaining asks are no longer defects but redesign: tone the club colours to each theme, fill the wide screen with more content, move the Quran card's controls, a second headline. Those change the look the owner chose (4.7.0 editorial, the clash match card), so they wait for the owner's word, not a critic's.
