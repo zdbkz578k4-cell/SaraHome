@@ -14,13 +14,19 @@ adb shell settings put system accelerometer_rotation 0
 adb emu geo fix 46.6753 24.7136 >/dev/null 2>&1 || true
 timeout 180 adb install -r -g "$APK" || exit 1
 # Quiet system: the stock launcher ANRs on the emulator, and the immersive-mode hint covers the screen.
-adb shell am force-stop com.google.android.apps.nexuslauncher >/dev/null 2>&1
 echo "devices after setup: $(adb devices | tail -n +2 | tr '\n' ' ')"
 adb shell settings put secure immersive_mode_confirmations confirmed
 # Not set as HOME: the system relaunches HOME after every force-stop, and stopping it again drops the emulator.
 sleep 20  # let the stock launcher settle so it does not raise an ANR dialog over the shots
 adb shell appops set $PKG SCHEDULE_EXACT_ALARM allow >/dev/null 2>&1 || true
 log="$OUT/capture-${ONLY:-all}.log"; : > "$log"
+# One plain first run, so the app's own one-time migrations (editorial_v470 and the rest) have written their flags;
+# every shot then edits only its keys in that file. A bare file would be "migrated" back to the default theme.
+DATA=/data/data/$PKG/shared_prefs
+timeout 60 adb shell am start -W -n $PKG/.HomeActivity >/dev/null 2>&1
+sleep 12
+adb shell am force-stop $PKG
+adb shell "cp $DATA/duo_home.xml /data/local/tmp/base.xml" || echo "no base prefs" >>"$log"
 # The shot list is read on fd 3: every adb shell below would otherwise swallow the rest of it from stdin.
 while IFS=$'\t' read -r shot size lang theme drive note <&3; do
   case "$shot" in ''|'#'*) continue ;; esac
@@ -28,16 +34,12 @@ while IFS=$'\t' read -r shot size lang theme drive note <&3; do
   adb shell am force-stop $PKG
   adb shell wm size "$size"; adb shell wm density 160
   # The guest clock is left alone: a large jump drops the adb connection to the emulator (runs 4-6).
-  prefs="<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
-<map>
-    <string name=\"ui_language\">$lang</string>
+  keys="    <string name=\"ui_language\">$lang</string>
     <string name=\"tv_backdrop_id\">$theme</string>
     <string name=\"tv_day_night_mode\">manual</string>
-    <string name=\"drive_mode\">$drive</string>
-</map>"
-  # Fresh prefs every shot: a stale duo_home.xml.bak wins over the new file, so the whole folder goes.
-  adb shell "rm -rf /data/data/$PKG/shared_prefs; mkdir -p /data/data/$PKG/shared_prefs"
-  printf "%s\n" "$prefs" | timeout 30 adb shell "cat > /data/data/$PKG/shared_prefs/duo_home.xml"
+    <string name=\"drive_mode\">$drive</string>"
+  printf '%s\n' "$keys" | timeout 30 adb shell "cat > /data/local/tmp/keys.xml"
+  adb shell "rm -f $DATA/*.bak; grep -vE 'name=\"(ui_language|tv_backdrop_id|tv_day_night_mode|drive_mode)\"' /data/local/tmp/base.xml | grep -v '</map>' > $DATA/duo_home.xml; cat /data/local/tmp/keys.xml >> $DATA/duo_home.xml; echo '</map>' >> $DATA/duo_home.xml"
   owner="$(adb shell stat -c %u /data/data/$PKG | tr -d '\r')"
   adb shell "chown -R $owner:$owner /data/data/$PKG/shared_prefs; restorecon -R /data/data/$PKG/shared_prefs" >/dev/null 2>&1
   adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
