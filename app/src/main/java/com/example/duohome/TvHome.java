@@ -570,7 +570,8 @@ final class TvHome {
             }
         }
         int base = M.px(326);
-        int want = Math.max(base, Math.min(Math.round(base * 1.35f), vh - others));
+        // A bottom gutter like the sides' (the cards touched the screen's edge at 1920x720).
+        int want = Math.max(base, Math.min(Math.round(base * 1.35f), vh - others - padX / 2));
         if (Math.abs(want - lp.height) <= 2) {
             heroFitted = want;
             return;
@@ -4094,10 +4095,10 @@ final class TvHome {
         mid.addView(aWrap, new LinearLayout.LayoutParams(crest, crest));
 
         col.addView(mid, new LinearLayout.LayoutParams(-1, -2));
-        col.addView(new View(home), new LinearLayout.LayoutParams(1, 0, 0.55f));
+        col.addView(new View(home), new LinearLayout.LayoutParams(1, 0, 0.2f));
 
         // Bottom: Matchup title + kickoff / live minute / finished state
-        TextView title = text(homeName + L10n.t(" ضد ") + awayName, 14f, Color.WHITE, 700);
+        TextView title = text(homeName + L10n.t(" ضد ") + awayName, 15.5f, Color.WHITE, 700);
         // 4.8.4-car: two lines before any cut («كاشيوا ريسول ضد كونغ آ...» became «كاشيوا ريسول ضد» / «كونسادولي سابورو»).
         title.setMaxLines(2);
         title.setEllipsize(TextUtils.TruncateAt.END);
@@ -4121,7 +4122,7 @@ final class TvHome {
         } else {
             String when = home.matchDay(match.time, System.currentTimeMillis()) + " "
                     + home.localDigits(android.text.format.DateFormat.getTimeFormat(home).format(new Date(match.time)));
-            sub = text(when, 12f, 0xF2F2F4F8, 700); // 4.8.4-car: the kick-off, a little larger and brighter
+            sub = text(when, 13f, 0xF2F2F4F8, 700); // 4.8.4-car: the kick-off, larger and brighter
         }
         sub.setPadding(0, px(3), 0, 0);
         sub.setGravity(Gravity.CENTER);
