@@ -97,3 +97,27 @@ Decisions:
 - 06:10 Two shots per round came out as the stock launcher: ANR traces (harness now keeps them) show the main thread waiting in `RenderProxy::setStopped` with 0.2 s of CPU, the emulator's software renderer, not app code. Harness relaunches when the app is not in front.
 - 06:15 Thin dashed white lines near x=500 at the top and x=1050 at the bottom of the warm editorial backdrop: probably the emulator's software rasteriser on a soft gradient. Not measured on a device; left alone.
 
+
+## Round 09 critics (S01 from r08, S02-S07 from r09)
+
+Scores, eyeballed: 2 fresh critics (same model, sonnet), no calibration offset.
+
+| Shot | Layout | Type | Contrast | Color | Components | vs r02 |
+|---|---|---|---|---|---|---|
+| S01 | 6.5 | 6 | 5.5 | 6.5 | 6.5 | +0.8 |
+| S02 | 6.5 | 6 | 7 | 7.5 | 6.5 | +1.1 |
+| S03 | 6.5 | 6 | 7 | 6.5 | 6.5 | +0.6 |
+| S04 | 6.5 | 6.5 | 7 | 7 | 6.5 | +0.6 |
+| S05 | 6.5 | 6.5 | 5.5 | 6.5 | 6.5 | +1.3 |
+| S06 | 6 | 6 | 5.5 | 6.5 | 6 | 0 |
+| S07 | 6.5 | 7 | 8 | 7.5 | 7 | +0.9 |
+
+Still below the bar (9) everywhere. Shared gaps: prayer row text small and low contrast; white tools on the light foot of the bronze card; header date line grey; «۞» before the name read as a second gear; wide screen leaves the cards stretched with empty space; drive tiles flat.
+
+## Round 10
+
+Drive mode: the player centred in its pane when there are no FM favourites.
+
+## Round 11
+
+No ornament before the name (pulses back only for an update); an umber floor under the last third of the bronze card; prayer names 13.5 and times 15 (autosize), inactive times in full ink; Latin channel isolated (FSI/PDI) in the league pill; editorial date line darker.
