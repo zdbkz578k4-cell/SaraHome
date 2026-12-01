@@ -677,7 +677,7 @@ final class TvBackdrops {
         private final RectF rect = new RectF();
         private final float radius;
         private int lastW = -1, lastH = -1;
-        private Shader base, umber, amber, gold, champagne, sheen;
+        private Shader base, umber, amber, gold, champagne, sheen, floor;
         private int alpha = 255;
 
         MeshHeroDrawable(float radius) {
@@ -701,6 +701,9 @@ final class TvBackdrops {
             champagne = new RadialGradient(w * 1.0f, h * 1.0f, m * 0.42f,
                     new int[]{0xE6D6BF90, 0x00D6BF90}, null, Shader.TileMode.CLAMP);
             sheen = new LinearGradient(0, 0, 0, h * 0.45f, 0x1FFFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP);
+            // 4.8.4-car: the champagne corner lifted the card's foot so far that its white tools faded into it;
+            // a soft umber floor under the last third keeps them readable.
+            floor = new LinearGradient(0, h * 0.62f, 0, h, 0x00564940, 0x66564940, Shader.TileMode.CLAMP);
         }
 
         @Override
@@ -719,7 +722,7 @@ final class TvBackdrops {
             // bronze at a quarter of its strength (the hero card turned grey-beige after any relayout).
             paint.setColor(Color.BLACK);
             paint.setAlpha(alpha);
-            for (Shader sh : new Shader[]{base, umber, amber, gold, champagne, sheen}) {
+            for (Shader sh : new Shader[]{base, umber, amber, gold, champagne, sheen, floor}) {
                 paint.setShader(sh);
                 canvas.drawRoundRect(rect, radius, radius, paint);
             }

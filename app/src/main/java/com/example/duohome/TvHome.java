@@ -2396,7 +2396,7 @@ final class TvHome {
     private void buildLuxuryViewsIfNeeded() {
         if (luxuryQuranCard != null) return;
 
-        luxuryBrandTitle = text(L10n.t("۞  سارة هوم"), 22f, theme.textPrimary, 700);
+        luxuryBrandTitle = text(L10n.t("سارة هوم"), 22f, theme.textPrimary, 700);
         luxuryBrandTitle.setGravity(Gravity.CENTER_VERTICAL);
 
         luxuryCenterMeta = text("", 15f, theme.textPrimary, 700);
@@ -2910,7 +2910,7 @@ final class TvHome {
 
         brandEditorial = true;
         refreshUpdateStar();
-        luxuryCenterMeta.setTextColor(olive);
+        luxuryCenterMeta.setTextColor(0xFF3B3C37); // 4.8.4-car: darker than the olive, read at a glance
         luxuryMatchesHead.setTextColor(ink);
         luxuryPrayerTitle.setTextColor(ink);
         luxuryVDiv.setBackgroundColor(0x1A070705);
@@ -3041,7 +3041,9 @@ final class TvHome {
     void refreshUpdateStar() {
         if (luxuryBrandTitle == null) return;
         boolean alert = OtaUpdater.updateFoundNotReady(home);
-        CharSequence base = brandEditorial ? editorialBrand() : L10n.t("۞  سارة هوم");
+        // 4.8.4-car: no «۞» before the name: drawn in this font it read as a second settings gear. It comes back,
+        // pulsing, only to say an update is waiting.
+        CharSequence base = brandEditorial ? editorialBrand() : L10n.t("سارة هوم");
         if (!alert) {
             stopStarPulse();
             luxuryBrandTitle.setText(base);
@@ -3051,7 +3053,7 @@ final class TvHome {
             return;
         }
         android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder();
-        if (brandEditorial) sb.append("۞  ");
+        sb.append("۞  ");
         sb.append(base);
         int at = sb.toString().indexOf('۞');
         if (starSpan == null) starSpan = new PulseStarSpan();
@@ -3726,21 +3728,21 @@ final class TvHome {
             }
             int nameInk = ed() ? (coming ? 0xFFD6BF90 : 0xFF5F605B)
                     : (coming ? (theme.light ? 0xFFFFE599 : theme.gold) : theme.textPrimary);
-            TextView n = text(home.getString(Prayers.NAMES[idx]), 12.5f, nameInk, ed() ? 600 : 700);
+            TextView n = text(home.getString(Prayers.NAMES[idx]), 13.5f, nameInk, ed() ? 600 : 700);
             n.setMaxLines(1);
             n.setGravity(Gravity.CENTER);
-            fitCell(n, 12.5f);
+            fitCell(n, 13.5f);
             cell.addView(n, new LinearLayout.LayoutParams(-1, -2));
             String when = Prayers.timeText(home, home.prefs, times[idx]);
             // 4.8.4-car: English cells show «4:58», not «4:58 AM»: the prayer's name says the part of the day, and five
             // cells with the marker could only fit at a size too small to read in the car.
             if (L10n.isEnglish()) when = when.replaceAll("(?i)[\\s\\u00A0\\u202F]*[AP]\\.?M\\.?$", "").trim();
-            TextView tm = text(when, 13.5f,
-                    coming ? Color.WHITE : (ed() ? 0xFF020100 : theme.textSecondary), (coming || ed()) ? 700 : 600);
+            TextView tm = text(when, 15f,
+                    coming ? Color.WHITE : (ed() ? 0xFF020100 : theme.textPrimary), 700); // 4.8.4-car: full ink
             tm.setMaxLines(1);
             tm.setGravity(Gravity.CENTER);
             tm.setPadding(0, px(2), 0, 0);
-            fitCell(tm, 13.5f);
+            fitCell(tm, 15f);
             cell.addView(tm, new LinearLayout.LayoutParams(-1, -2));
             LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, -1, 1f);
             if (k > 0) cLp.setMarginStart(px(3));
@@ -3986,7 +3988,7 @@ final class TvHome {
         // Centered league + broadcast channel pill at top
         String ch = Matches.channel(match.league);
         String leagueTxt = (!ch.isEmpty() && !match.finished())
-                ? Matches.leagueShort(match.league) + " · " + ch
+                ? Matches.leagueShort(match.league) + " · " + "\u2068" + ch + "\u2069" // 4.8.4-car: the Latin channel isolated
                 : Matches.leagueName(match.league);
         TextView league = text(leagueTxt, 10.5f, 0xFFFDFBF7, 700);
         // 4.8.4-car: when the league and the channel do not fit the card («beIN SPOR...»), the league alone.
