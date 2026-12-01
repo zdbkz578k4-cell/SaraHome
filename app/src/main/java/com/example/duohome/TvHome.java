@@ -3809,7 +3809,7 @@ final class TvHome {
         Runnable fill = () -> {
             luxuryNewsChip.setVisibility(View.VISIBLE);
             luxuryNewsChip.setText(NewsSources.name(item.source));
-            luxuryNewsAge.setText(NewsFeed.age(home, item.time, System.currentTimeMillis()));
+            luxuryNewsAge.setText(home.localDigits(NewsFeed.age(home, item.time, System.currentTimeMillis()))); // 4.8.4-car: one digit set
             luxuryNewsBody.setText(home.localDigits(item.title));
             boolean reading = newsVoice != null && newsVoice.speaking();
             luxuryNewsBody.setTextColor(reading ? theme.gold : theme.textPrimary);

@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [ 'S01,S02', 'S03,S04', 'S05,S06', 'S07' ]
+        group: [ 'S01', 'S02', 'S03', 'S04', 'S05', 'S06', 'S07' ]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
