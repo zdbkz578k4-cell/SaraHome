@@ -5,7 +5,7 @@ Time: floor 8h | cap none
 Bar (0-10): layout 9 | typography 9 | contrast 9 | color 9 | components 9 | motion 9
 Calibration offset: none yet
 Usage: 5h window, about 20% per hour, never 100%
-Gate: stills approved no | final signed build not started
+Gate: stills approved yes (user: «موافق», after round 22) | final signed build done (run 46648207378)
 Best so far: round 0 (baseline)
 
 ## Decisions
@@ -194,3 +194,11 @@ User feedback inbox: "أكمل جولات" (continue rounds) | open.
 | S07 | 7.4 | 6.9 |
 
 Flat within critic spread (different critics each round; the r21 shots show live matches, a harder state). The remaining asks are no longer defects but redesign: tone the club colours to each theme, fill the wide screen with more content, move the Quran card's controls, a second headline. Those change the look the owner chose (4.7.0 editorial, the clash match card), so they wait for the owner's word, not a critic's.
+
+## Ship
+
+- User approved the stills: «موافق».
+- Pushed `release/4.8.4-car` (= claude/fervent-gates-v72alf at 6531877). Build SaraHome car APK, run 46648207378: success.
+- Checked in the job log: `SaraHome-4.8.4-car.apk (version 4.8.4-car, code 103)`, apksigner "Verifies", v2+v3, one signer CN=SaraHome Car 2026, SHA-256 71a87312...4f6, the same certificate as release/4.8.2-car and release/4.8.3-car, so it installs over the car's copy. Artifact SaraHome-car-apk, 1,986,617 bytes (zip).
+- Not done (needs the owner's word): tag v4.8.4-car / release, PR to main.
+- Not checked: the APK on the Ottocast box itself.
