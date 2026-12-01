@@ -1,0 +1,36 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1987
+WaitTime: 1989
+Complete
+S01 prefs after launch: name="drive_mode">off name="tv_backdrop_id">warm_editorial name="ui_language">ar 
+S01 Total frames rendered: 2
+S01 Janky frames: 2 (100.00%)
+S01 Janky frames (legacy): 2 (100.00%)
+S01 50th percentile: 4950ms
+S01 90th percentile: 4950ms
+S01 99th percentile: 4950ms
+S01 50th gpu percentile: 4950ms
+S01 90th gpu percentile: 4950ms
+S01 99th gpu percentile: 4950ms
+S01 1280x720 ar warm_editorial drive=off: 290476 bytes
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1590
+WaitTime: 1592
+Complete
+S02 prefs after launch: name="drive_mode">off name="tv_backdrop_id">royal_obsidian name="ui_language">ar 
+S02 Total frames rendered: 4
+S02 Janky frames: 4 (100.00%)
+S02 Janky frames (legacy): 4 (100.00%)
+S02 50th percentile: 3950ms
+S02 90th percentile: 4100ms
+S02 99th percentile: 4100ms
+S02 50th gpu percentile: 4950ms
+S02 90th gpu percentile: 4950ms
+S02 99th gpu percentile: 4950ms
+S02 1280x720 ar royal_obsidian drive=off: 391713 bytes
