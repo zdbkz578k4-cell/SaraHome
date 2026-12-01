@@ -2750,12 +2750,12 @@ final class TvHome {
         luxuryNewsBody = text(L10n.t("جارٍ تحميل الأخبار..."), 13.5f, theme.textPrimary, 700);
         luxuryNewsBody.setMaxLines(4);
         luxuryNewsBody.setLineSpacing(px(2), 1f);
-        // 4.8.4-car: the headline grows into the room the card has (up to 19) instead of leaving half of it empty.
+        // 4.8.4-car: the headline grows into the room the card has (up to 23) instead of leaving half of it empty.
         {
             float nsp = scale * home.getResources().getDisplayMetrics().scaledDensity;
             int nMin = Math.round(Fonts.size(13.5f) * nsp);
             luxuryNewsBody.setAutoSizeTextTypeUniformWithConfiguration(nMin,
-                    Math.max(nMin + 1, Math.round(Fonts.size(19f) * nsp)), 1, TypedValue.COMPLEX_UNIT_PX);
+                    Math.max(nMin + 1, Math.round(Fonts.size(23f) * nsp)), 1, TypedValue.COMPLEX_UNIT_PX);
         }
         luxuryNewsBody.setEllipsize(TextUtils.TruncateAt.END);
         luxuryNewsBody.setGravity(Gravity.TOP | Gravity.START);

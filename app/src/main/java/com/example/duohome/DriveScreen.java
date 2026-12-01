@@ -550,6 +550,9 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         qBar.setProgress(surah && d > 0 ? p / (float) d : (surah ? 0f : -1f));
         qElapsed.setText(surah && d > 0 ? home.localDigits(clock(p)) : "");
         qTotal.setText(surah && d > 0 ? home.localDigits(clock(d)) : (surah ? "" : L10n.t("بث مباشر")));
+        // 4.8.4-car: «بث مباشر» alone sits under the controls' centre (it hung in the end half of the row).
+        qElapsed.setVisibility(surah ? View.VISIBLE : View.GONE);
+        qTotal.setGravity(surah ? Gravity.END : Gravity.CENTER);
         qNext.setText(surah ? L10n.t("التالية: سورة ") + QuranTvPlayer.surah(quran.surahNumber() >= 114 ? 0 : quran.surahNumber()) : "");
         long now = System.currentTimeMillis();
         long[] next = Prayers.next(prefs, now);
