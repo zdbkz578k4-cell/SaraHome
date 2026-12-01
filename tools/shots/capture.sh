@@ -18,7 +18,8 @@ timeout 180 adb install -r -g "$APK" || exit 1
 adb shell am force-stop com.google.android.apps.nexuslauncher >/dev/null 2>&1
 echo "devices after setup: $(adb devices | tail -n +2 | tr '\n' ' ')"
 adb shell settings put secure immersive_mode_confirmations confirmed
-adb shell cmd package set-home-activity $PKG/.HomeActivity >/dev/null 2>&1 || true
+# Not set as HOME: the system relaunches HOME after every force-stop, and stopping it again drops the emulator.
+sleep 20  # let the stock launcher settle so it does not raise an ANR dialog over the shots
 adb shell appops set $PKG SCHEDULE_EXACT_ALARM allow >/dev/null 2>&1 || true
 log="$OUT/capture.log"; : > "$log"
 # The shot list is read on fd 3: every adb shell below would otherwise swallow the rest of it from stdin.
@@ -38,9 +39,6 @@ while IFS=$'\t' read -r shot size lang theme drive note <&3; do
   printf "%s\n" "$prefs" | timeout 30 adb shell "cat > /data/data/$PKG/shared_prefs/duo_home.xml"
   owner="$(adb shell stat -c %u /data/data/$PKG | tr -d '\r')"
   adb shell "chown -R $owner:$owner /data/data/$PKG/shared_prefs; restorecon -R /data/data/$PKG/shared_prefs" >/dev/null 2>&1
-  # The system restarts HOME (this app) right after a force-stop, before the new prefs are written: stop it again
-  # so the next launch reads them fresh.
-  adb shell am force-stop $PKG
   adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
   timeout 60 adb shell am start -W -n $PKG/.HomeActivity >>"$log" 2>&1
   sleep 14
