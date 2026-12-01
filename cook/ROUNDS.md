@@ -121,3 +121,26 @@ Drive mode: the player centred in its pane when there are no FM favourites.
 ## Round 11
 
 No ornament before the name (pulses back only for an update); an umber floor under the last third of the bronze card; prayer names 13.5 and times 15 (autosize), inactive times in full ink; Latin channel isolated (FSI/PDI) in the league pill; editorial date line darker.
+
+## Rounds 12 to 15
+
+- 12: the five prayer times share one size after autosize (names keep their own fit after r13).
+- 13: version 4.8.4-car (103) in the three places; what's new at the top of README_AR.
+- 14: larger secondary text (news source 11, age 11, "آخر الأخبار" 13, mode pills 12.5, Quran subtitle 13.5, date line 16 with autosize).
+- 15: third paint alpha leak, `MatchCardDrawable`: its border left the paint at 33%, so every redraw laid the club colours at a third (the "pastel" match cards critics flagged in light themes). Fixed like the other two; a wider scan of every draw/onDraw found no fourth. Prayer cells 5 units of inner padding.
+
+## Round 14 critics
+
+Scores, eyeballed: 2 fresh critics (same model, sonnet), no calibration offset.
+
+| Shot | Layout | Type | Contrast | Color | Components |
+|---|---|---|---|---|---|
+| S01 | 6.5 | 6 | 5 | 5.5 | 6 |
+| S02 | 6.5 | 6 | 7 | 7.5 | 7 |
+| S03 | 6.5 | 6 | 6 | 6.5 | 7 |
+| S04 | 6.5 | 6 | 5.5 | 6 | 6 |
+| S05 | 5.5 | 5.5 | 5.5 | 6.5 | 5.5 |
+| S06 | 5.5 | 6 | 6 | 6 | 6 |
+| S07 | 7.5 | 7 | 7 | 7.5 | 7 |
+
+S01 and S04 dropped from r09 because their match cards came out pastel in r14 (the leak fixed in r15). Gaps still named by both: small secondary text, the Quran card's empty band between the subtitle and the disc, English news content in Arabic (content, not UI), wide screen leaves room unused, the thin wave line of the night backdrop read as a glitch.
