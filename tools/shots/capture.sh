@@ -13,6 +13,10 @@ adb shell setprop persist.sys.timezone Asia/Riyadh
 adb shell settings put system accelerometer_rotation 0
 adb emu geo fix 46.6753 24.7136 >/dev/null 2>&1 || true
 timeout 180 adb install -r -g "$APK" || exit 1
+# Quiet system: the stock launcher ANRs on the emulator, and the immersive-mode hint covers the screen.
+for l in com.google.android.apps.nexuslauncher com.android.launcher3; do adb shell pm disable-user --user 0 $l >/dev/null 2>&1; done
+adb shell settings put secure immersive_mode_confirmations confirmed
+adb shell settings put global hide_error_dialogs 1
 adb shell cmd package set-home-activity $PKG/.HomeActivity >/dev/null 2>&1 || true
 adb shell appops set $PKG SCHEDULE_EXACT_ALARM allow >/dev/null 2>&1 || true
 log="$OUT/capture.log"; : > "$log"
@@ -34,8 +38,15 @@ while IFS=$'\t' read -r shot size lang theme drive note <&3; do
   printf "%s\n" "$prefs" | timeout 30 adb shell "cat > /data/data/$PKG/shared_prefs/duo_home.xml"
   owner="$(adb shell stat -c %u /data/data/$PKG | tr -d '\r')"
   adb shell "chown -R $owner:$owner /data/data/$PKG/shared_prefs; restorecon -R /data/data/$PKG/shared_prefs" >/dev/null 2>&1
+  # The system restarts HOME (this app) right after a force-stop, before the new prefs are written: stop it again
+  # so the next launch reads them fresh.
+  adb shell am force-stop $PKG
+  adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
   timeout 60 adb shell am start -W -n $PKG/.HomeActivity >>"$log" 2>&1
   sleep 14
+  adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
+  sleep 1
+  echo "$shot prefs after launch: $(adb shell cat /data/data/$PKG/shared_prefs/duo_home.xml | grep -oE 'name=\"(ui_language|tv_backdrop_id|drive_mode)\">[^<]*' | tr '\n' ' ')" >>"$log"
   timeout 60 adb exec-out screencap -p > "$OUT/$shot.png"
   # Frame-time sample for the shot (measured, not eyeballed).
   timeout 30 adb shell dumpsys gfxinfo $PKG | grep -E "Total frames|Janky|50th|90th|99th" | sed "s/^/$shot /" >>"$log"
