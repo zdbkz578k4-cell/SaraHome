@@ -84,5 +84,16 @@ Stills: `cook/stills/r04/`. Measured: hero top-left pixel r02 (184,178,170) grey
 ## Round 05
 
 Changes: drive mode's next prayer centred and larger; disc grows with a taller card (up to 1.3x); league pill drops the channel when it would be cut; news head and Quran title shrink before a cut.
-Stills: pending.
+Result: the larger disc pushed the prev/next rings out of the card (row 251 units in 220): reverted in round 06. The fallback pill used the long league name: changed to the short one.
+
+## Rounds 06 to 08
+
+- 06: disc back to its size; league pill falls back to the short name; drive title autosizes; drive subtitle in the app's digits.
+- 07: town name asked of the geocoder in the app's language (`loc_name_lang`), a stale-language name gives way to the listed city; news age in the app's digits; harness one emulator per shot.
+- 08: match names on a taller, darker scrim (118 units + half the extra height); the disabled save tool at 0.5 (0.35 read as missing).
+Stills `cook/stills/r08/`: "الرياض ٢١°", "قبل ١٦ دقيقة", "أبطال آسيا" pill whole.
+
+Decisions:
+- 06:10 Two shots per round came out as the stock launcher: ANR traces (harness now keeps them) show the main thread waiting in `RenderProxy::setStopped` with 0.2 s of CPU, the emulator's software renderer, not app code. Harness relaunches when the app is not in front.
+- 06:15 Thin dashed white lines near x=500 at the top and x=1050 at the bottom of the warm editorial backdrop: probably the emulator's software rasteriser on a soft gradient. Not measured on a device; left alone.
 
