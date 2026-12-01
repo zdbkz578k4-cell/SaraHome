@@ -4045,7 +4045,7 @@ final class TvHome {
         // The crests fit the card with the score between them: a live score («٥ - ٠») is wider than «VS», and two
         // 58-unit crests pushed out of a 1280-wide screen's card (cut at its edges, in 4.8.3 too).
         int cardInner = Math.max(M.px(176), (Math.round((contentWidth - M.px(28)) * 0.44f) - px(26) - px(10)) / 2) - px(20);
-        int crest = Math.max(px(40), Math.min(px(58), (cardInner - px(hasScore ? 74 : 52)) / 2));
+        int crest = Math.max(px(40), Math.min(px(58), (cardInner - px(hasScore ? 54 : 42)) / 2));
 
         // Symmetrical center row: Luminous circular medallion crests + RTL-safe score/VS badge
         LinearLayout mid = new LinearLayout(home);
