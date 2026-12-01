@@ -313,6 +313,10 @@ final class TvHome {
         column.setClipToPadding(false);
         scroll.addView(column, new FrameLayout.LayoutParams(-1, -2));
         view.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
+        // 4.8.4-car: the cards follow the screen's height (see fitHeroToScreen).
+        scroll.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (b - t != ob - ot || heroFitted == 0) v.post(this::fitHeroToScreen);
+        });
 
         // ---------------------------------------------------------------- Zone 1: Clean Minimal Header Bar
         LinearLayout top = new LinearLayout(home);
@@ -487,6 +491,8 @@ final class TvHome {
             hLp.topMargin = M.px(8);
             heroRow.setLayoutParams(hLp);
         }
+        heroFitted = 0;
+        scroll.post(this::fitHeroToScreen);
         heroRow.setGravity(Gravity.CENTER_VERTICAL);
 
         detach(luxuryQuranCard);
@@ -536,6 +542,42 @@ final class TvHome {
             heroRow.removeAllViews();
             heroRow.addView(drive.panel(), new LinearLayout.LayoutParams(-1, -1));
         }
+    }
+
+    /** The hero height last set by {@link #fitHeroToScreen} (0: not yet for this layout). */
+    private int heroFitted;
+
+    /**
+     * 4.8.4-car: the cards take the height the screen has. The scale follows the width on screens less wide than
+     * about 2.4:1 (16:9 and 5:3 boxes), which left a band of up to a quarter of the screen empty under the cards.
+     * The row grows into it, up to 35% taller; what the cards hold stays the same size and is spread over it.
+     * Runs after layout, and again only when the screen's height changes.
+     */
+    private void fitHeroToScreen() {
+        if (heroRow == null || column == null) return;
+        int vh = scroll.getHeight();
+        if (vh <= 0) return;
+        LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) heroRow.getLayoutParams();
+        if (lp == null) return;
+        int others = column.getPaddingTop() + column.getPaddingBottom() + lp.topMargin + lp.bottomMargin;
+        for (int i = 0; i < column.getChildCount(); i++) {
+            View c = column.getChildAt(i);
+            if (c == heroRow || c.getVisibility() == View.GONE) continue;
+            ViewGroup.LayoutParams clp = c.getLayoutParams();
+            others += c.getHeight();
+            if (clp instanceof ViewGroup.MarginLayoutParams) {
+                others += ((ViewGroup.MarginLayoutParams) clp).topMargin + ((ViewGroup.MarginLayoutParams) clp).bottomMargin;
+            }
+        }
+        int base = M.px(326);
+        int want = Math.max(base, Math.min(Math.round(base * 1.35f), vh - others));
+        if (Math.abs(want - lp.height) <= 2) {
+            heroFitted = want;
+            return;
+        }
+        lp.height = want;
+        heroFitted = want;
+        heroRow.setLayoutParams(lp);
     }
 
     /** The car started or stopped (or the setting changed): the stage is laid out again. */
@@ -2379,7 +2421,7 @@ final class TvHome {
         // Every row has a fixed height, so the card never changes shape when the state changes.
         luxuryQuranCard = new LinearLayout(home);
         luxuryQuranCard.setOrientation(LinearLayout.VERTICAL);
-        luxuryQuranCard.setGravity(Gravity.CENTER_HORIZONTAL);
+        luxuryQuranCard.setGravity(Gravity.CENTER); // 4.8.4-car: centred when the card is taller (fitHeroToScreen)
         luxuryQuranCard.setPadding(px(14), px(10), px(14), px(8));
         luxuryQuranCard.setClipChildren(false);
         quranHits = new CarUi.HitTargets(luxuryQuranCard);
@@ -3605,7 +3647,7 @@ final class TvHome {
         refreshLuxuryTopIcons();
         long now = System.currentTimeMillis();
         String timeStr = home.localDigits(android.text.format.DateFormat.getTimeFormat(home).format(new Date(now)));
-        String day = new SimpleDateFormat(L10n.t("EEEE، d MMMM yyyy"), Locale.getDefault()).format(new Date(now));
+        String day = new SimpleDateFormat(L10n.t("EEEE، d MMMM yyyy"), L10n.dateLocale()).format(new Date(now));
         String meta = day + "   ·   " + timeStr;
         if (home.prefs.getBoolean("prayer_on", true)) {
             // The time left to the next prayer ("العشاء بعد ٢٥ د"), kept from the TV layout that 4.5.14-car removed.
@@ -4551,7 +4593,7 @@ final class TvHome {
         String city = Places.hereName(home, home.prefs);
         Weather.Now w = Weather.cached(home.prefs);
         String hijri = HijriEvents.hijriLabel(now);
-        String greg = new SimpleDateFormat(L10n.t("EEEE، d MMMM yyyy"), Locale.getDefault()).format(new Date(now));
+        String greg = new SimpleDateFormat(L10n.t("EEEE، d MMMM yyyy"), L10n.dateLocale()).format(new Date(now));
 
         // Top Header: Title + City/Weather + Date
         LinearLayout header = new LinearLayout(home);

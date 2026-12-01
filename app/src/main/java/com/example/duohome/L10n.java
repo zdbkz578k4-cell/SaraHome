@@ -74,6 +74,16 @@ final class L10n {
         return english;
     }
 
+    /**
+     * 4.8.4-car: the locale for written dates. English: US. Arabic: the device's own if it is Arabic (its digits as
+     * before), else Arabic, so an Arabic home on a box set to English no longer shows «Tuesday، 1 December».
+     */
+    static Locale dateLocale() {
+        if (english) return Locale.US;
+        Locale d = deviceDefault != null ? deviceDefault : Locale.getDefault();
+        return AR.equals(d.getLanguage()) ? d : new Locale(AR);
+    }
+
     static Locale locale() {
         return english ? Locale.ENGLISH : new Locale(AR);
     }
