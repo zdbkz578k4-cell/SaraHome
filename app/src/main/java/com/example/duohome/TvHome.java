@@ -313,6 +313,10 @@ final class TvHome {
         column.setClipToPadding(false);
         scroll.addView(column, new FrameLayout.LayoutParams(-1, -2));
         view.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
+        // 4.8.4-car: the cards follow the screen's height (see fitHeroToScreen).
+        scroll.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (b - t != ob - ot || heroFitted == 0) v.post(this::fitHeroToScreen);
+        });
 
         // ---------------------------------------------------------------- Zone 1: Clean Minimal Header Bar
         LinearLayout top = new LinearLayout(home);
@@ -487,6 +491,8 @@ final class TvHome {
             hLp.topMargin = M.px(8);
             heroRow.setLayoutParams(hLp);
         }
+        heroFitted = 0;
+        scroll.post(this::fitHeroToScreen);
         heroRow.setGravity(Gravity.CENTER_VERTICAL);
 
         detach(luxuryQuranCard);
@@ -536,6 +542,49 @@ final class TvHome {
             heroRow.removeAllViews();
             heroRow.addView(drive.panel(), new LinearLayout.LayoutParams(-1, -1));
         }
+    }
+
+    /** The hero height last set by {@link #fitHeroToScreen} (0: not yet for this layout). */
+    private int heroFitted;
+
+    /**
+     * 4.8.4-car: the cards take the height the screen has. The scale follows the width on screens less wide than
+     * about 2.4:1 (16:9 and 5:3 boxes), which left a band of up to a quarter of the screen empty under the cards.
+     * The row grows into it, up to 35% taller; what the cards hold stays the same size and is spread over it.
+     * Runs after layout, and again only when the screen's height changes.
+     */
+    private void fitHeroToScreen() {
+        if (heroRow == null || column == null) return;
+        int vh = scroll.getHeight();
+        if (vh <= 0) return;
+        LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) heroRow.getLayoutParams();
+        if (lp == null) return;
+        int others = column.getPaddingTop() + column.getPaddingBottom() + lp.topMargin + lp.bottomMargin;
+        for (int i = 0; i < column.getChildCount(); i++) {
+            View c = column.getChildAt(i);
+            if (c == heroRow || c.getVisibility() == View.GONE) continue;
+            ViewGroup.LayoutParams clp = c.getLayoutParams();
+            others += c.getHeight();
+            if (clp instanceof ViewGroup.MarginLayoutParams) {
+                others += ((ViewGroup.MarginLayoutParams) clp).topMargin + ((ViewGroup.MarginLayoutParams) clp).bottomMargin;
+            }
+        }
+        int base = M.px(326);
+        // A bottom gutter like the sides' (the cards touched the screen's edge at 1920x720).
+        int want = Math.max(base, Math.min(Math.round(base * 1.35f), vh - others - padX / 2));
+        if (Math.abs(want - lp.height) <= 2) {
+            heroFitted = want;
+            return;
+        }
+        lp.height = want;
+        heroFitted = want;
+        heroRow.setLayoutParams(lp);
+        refreshMatches(); // the match cards take the new height too
+    }
+
+    /** How much taller than its base the cards' row has become to fill the screen (0 before the first fit). */
+    private int heroExtra() {
+        return heroFitted > 0 ? Math.max(0, heroFitted - M.px(326)) : 0;
     }
 
     /** The car started or stopped (or the setting changed): the stage is laid out again. */
@@ -596,6 +645,13 @@ final class TvHome {
             if (code == KeyEvent.KEYCODE_MEDIA_NEXT || code == KeyEvent.KEYCODE_MEDIA_PREVIOUS) {
                 stepQuran(code == KeyEvent.KEYCODE_MEDIA_NEXT);
                 return true;
+            }
+            // 4.8.2-car: the wheel's fast-forward / rewind move a surah by 10 s. Allowed while moving, unlike the
+            // on-screen bar and buttons: the hands stay on the wheel and the eyes on the road.
+            if (code == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD || code == KeyEvent.KEYCODE_MEDIA_SKIP_FORWARD
+                    || code == KeyEvent.KEYCODE_MEDIA_REWIND || code == KeyEvent.KEYCODE_MEDIA_SKIP_BACKWARD) {
+                boolean ahead = code == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD || code == KeyEvent.KEYCODE_MEDIA_SKIP_FORWARD;
+                if (seekQuranBy((ahead ? 1 : -1) * CarUi.RecitationBar.STEP_SECONDS)) return true;
             }
         }
 
@@ -1029,7 +1085,7 @@ final class TvHome {
             // 4.6.1-car «الرياضة اليوم»: no football today, so the day's other sport and the sports news.
             home.refreshSports(false);
             int centerW = Math.round((contentWidth - M.px(28)) * 0.44f) - px(26);
-            if (buildSportsDay(Math.max(M.px(176), (centerW - px(10)) / 2), M.px(262),
+            if (buildSportsDay(Math.max(M.px(176), (centerW - px(10)) / 2), M.px(262) + heroExtra(),
                     TextUtils.getLayoutDirectionFromLocale(Locale.getDefault()) == View.LAYOUT_DIRECTION_RTL)) {
                 sportsShown = true;
                 matchesEmpty.setVisibility(View.GONE);
@@ -1058,7 +1114,7 @@ final class TvHome {
         }
         int centerInnerW = Math.round((contentWidth - M.px(28)) * 0.44f) - px(26);
         int cardW = Math.max(M.px(176), (centerInnerW - px(10)) / 2);
-        int cardH = M.px(262);
+        int cardH = M.px(262) + heroExtra(); // 4.8.4-car: as tall as the row has become (fitHeroToScreen)
         boolean rtlMatches = TextUtils.getLayoutDirectionFromLocale(Locale.getDefault()) == View.LAYOUT_DIRECTION_RTL;
         if (matchesWorm != null) {
             matchesWorm.setColors(theme.gold, theme.light ? 0x33000000 : 0x44FFFFFF);
@@ -2341,10 +2397,11 @@ final class TvHome {
     private void buildLuxuryViewsIfNeeded() {
         if (luxuryQuranCard != null) return;
 
-        luxuryBrandTitle = text(L10n.t("۞  سارة هوم"), 22f, theme.textPrimary, 700);
+        luxuryBrandTitle = text(L10n.t("سارة هوم"), 22f, theme.textPrimary, 700);
         luxuryBrandTitle.setGravity(Gravity.CENTER_VERTICAL);
 
-        luxuryCenterMeta = text("", 15f, theme.textPrimary, 700);
+        luxuryCenterMeta = text("", 16f, theme.textPrimary, 700);
+        fitText(luxuryCenterMeta, 16f, 0.8f); // a long English line shrinks a little before it is cut
         luxuryCenterMeta.setGravity(Gravity.CENTER);
 
         luxuryTopCapsule = new LinearLayout(home);
@@ -2387,7 +2444,7 @@ final class TvHome {
         final String[] pillWords = {L10n.t("سور"), L10n.t("إذاعات"), "FM"};
         for (int i = 0; i < pillModes.length; i++) {
             final int m = pillModes[i];
-            TextView pill = text(pillWords[i], 11.5f, theme.textPrimary, 700);
+            TextView pill = text(pillWords[i], 12.5f, theme.textPrimary, 700);
             pill.setGravity(Gravity.CENTER);
             pill.setSingleLine(true);
             pill.setFocusable(true);
@@ -2398,7 +2455,10 @@ final class TvHome {
                 if (quran.mode() != m) quran.setMode(m, false);
                 updateLuxuryQuranCard();
             });
-            LinearLayout.LayoutParams pLp = new LinearLayout.LayoutParams(px(70), px(24));
+            // 4.8.4-car: as wide as the word needs (English «Quran radio» was cut), never narrower than 64.
+            pill.setMinWidth(px(64));
+            pill.setPadding(px(10), 0, px(10), 0);
+            LinearLayout.LayoutParams pLp = new LinearLayout.LayoutParams(-2, px(24));
             pLp.setMargins(px(3), 0, px(3), 0);
             pills.addView(pill, pLp);
             luxuryModePills.add(pill);
@@ -2409,15 +2469,14 @@ final class TvHome {
         // 2. Now playing: the reciter or the station, large; the surah, or «● مباشر», under it.
         luxuryQuranTitle = text(L10n.t("القرآن الكريم"), 18f, theme.textPrimary, 700);
         luxuryQuranTitle.setGravity(Gravity.CENTER);
-        luxuryQuranTitle.setSingleLine(true);
-        luxuryQuranTitle.setEllipsize(TextUtils.TruncateAt.END);
+        fitText(luxuryQuranTitle, 18f, 0.66f); // 4.8.4-car: long station names shrink before they are cut
         luxuryQuranTitle.setPadding(0, px(4), 0, 0);
         luxuryQuranCard.addView(luxuryQuranTitle, new LinearLayout.LayoutParams(-1, px(30)));
-        luxuryQuranSub = text(L10n.t("إذاعة القرآن الكريم"), 12.5f, theme.textSecondary, 700);
+        luxuryQuranSub = text(L10n.t("إذاعة القرآن الكريم"), 13.5f, theme.textSecondary, 700);
         luxuryQuranSub.setGravity(Gravity.CENTER);
         luxuryQuranSub.setSingleLine(true);
         luxuryQuranSub.setEllipsize(TextUtils.TruncateAt.END);
-        luxuryQuranCard.addView(luxuryQuranSub, new LinearLayout.LayoutParams(-1, px(20)));
+        luxuryQuranCard.addView(luxuryQuranSub, new LinearLayout.LayoutParams(-1, px(22)));
 
         // The station's own logo: on the disc while a radio plays (no longer in the title's corner).
         luxuryStationLogo = new ImageView(home);
@@ -2483,7 +2542,7 @@ final class TvHome {
         discStage.addView(luxuryStationLogo, new FrameLayout.LayoutParams(px(30), px(30), Gravity.TOP | Gravity.END));
         quranHits.add(luxuryQuranPlayBtn, dpReal(64), dpReal(64));
         LinearLayout.LayoutParams dsLp = new LinearLayout.LayoutParams(px(116), px(112));
-        dsLp.setMargins(px(10), 0, px(10), 0);
+        dsLp.setMargins(px(6), 0, px(6), 0); // 4.8.4-car: 216 units, inside the card's 220 (the rings were cut)
         discRow.addView(discStage, dsLp);
 
         View qNextBtn = makeQuranStepBtn(rtlRow ? Glyphs.PREV : Glyphs.NEXT, L10n.t("التالي"), v -> {
@@ -2493,7 +2552,10 @@ final class TvHome {
         discRow.addView(qNextBtn, new LinearLayout.LayoutParams(px(44), px(44)));
         quranHits.add(qNextBtn, dpReal(64), dpReal(64));
 
-        luxuryQuranCard.addView(discRow, new LinearLayout.LayoutParams(-1, px(112)));
+        // 4.8.4-car: the disc's row takes any extra height of the card (fitHeroToScreen), so the pills stay at the top
+        // and the tools at the bottom, and the disc sits between them.
+        discRow.setMinimumHeight(px(112));
+        luxuryQuranCard.addView(discRow, new LinearLayout.LayoutParams(-1, 0, 1f));
 
         // The sound wave: breathes while the Quran or a radio plays (still while driving).
         luxuryWave = new TvBackdrops.WaveView(home);
@@ -2515,7 +2577,10 @@ final class TvHome {
             int d = quran.durationMs();
             if (d > 0) quran.seekTo(Math.round(d * fraction));
         });
+        luxuryQuranBar.setOnStep(this::seekQuranBy);
         luxuryBarRow.addView(luxuryQuranBar, new LinearLayout.LayoutParams(0, px(22), 1f));
+        // The bar looks 22dp tall; a touch within 64 real dp of it still reaches it, at the place along it.
+        quranHits.addTrack(luxuryQuranBar, dpReal(64));
         luxuryRemain = text("", 10.5f, theme.textSecondary, 600);
         luxuryRemain.setGravity(Gravity.CENTER);
         luxuryRemain.setSingleLine(true);
@@ -2612,6 +2677,9 @@ final class TvHome {
         // The head: the title, and in the corner where the Quran card keeps its star, the speaker («اسمع الأخبار»).
         luxuryPrayerTitle = text(L10n.t("مواقيت الصلاة والأخبار"), 16.5f, theme.textPrimary, 700);
         luxuryPrayerTitle.setGravity(Gravity.CENTER);
+        // 4.8.4-car: one line, clear of the speaker in the corner (the English title ran under it).
+        luxuryPrayerTitle.setPadding(px(30), 0, px(30), 0);
+        fitText(luxuryPrayerTitle, 16.5f, 0.72f);
         FrameLayout pnHead = new FrameLayout(home);
         pnHead.addView(luxuryPrayerTitle, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
         luxuryNewsSpeaker = new ImageView(home);
@@ -2662,15 +2730,18 @@ final class TvHome {
         LinearLayout newsRow = new LinearLayout(home);
         newsRow.setOrientation(LinearLayout.HORIZONTAL);
         newsRow.setGravity(Gravity.CENTER_VERTICAL);
-        luxuryNewsHead = text(L10n.t("آخر الأخبار"), 12f, theme.gold, 700);
+        luxuryNewsHead = text(L10n.t("آخر الأخبار"), 13f, theme.gold, 700);
+        fitText(luxuryNewsHead, 13f, 0.75f);
         newsRow.addView(luxuryNewsHead, new LinearLayout.LayoutParams(0, -2, 1f));
-        luxuryNewsChip = text("", 9.5f, theme.textPrimary, 700);
+        luxuryNewsChip = text("", 11f, theme.textPrimary, 700); // 4.8.4-car: 9.5 was below a glance
         luxuryNewsChip.setSingleLine(true);
         luxuryNewsChip.setGravity(Gravity.CENTER);
         luxuryNewsChip.setPadding(px(8), px(1), px(8), px(1));
         luxuryNewsChip.setTextDirection(L10n.textDir());
-        newsRow.addView(luxuryNewsChip, new LinearLayout.LayoutParams(-2, -2));
-        luxuryNewsAge = text("", 9.5f, theme.textSecondary, 600);
+        LinearLayout.LayoutParams chipLp = new LinearLayout.LayoutParams(-2, -2);
+        chipLp.setMarginStart(px(8)); // 4.8.4-car: «آخر الأخبار» touched the source chip
+        newsRow.addView(luxuryNewsChip, chipLp);
+        luxuryNewsAge = text("", 11f, theme.textSecondary, 600);
         luxuryNewsAge.setSingleLine(true);
         LinearLayout.LayoutParams ageLp = new LinearLayout.LayoutParams(-2, -2);
         ageLp.setMarginStart(px(6));
@@ -2680,6 +2751,13 @@ final class TvHome {
         luxuryNewsBody = text(L10n.t("جارٍ تحميل الأخبار..."), 13.5f, theme.textPrimary, 700);
         luxuryNewsBody.setMaxLines(4);
         luxuryNewsBody.setLineSpacing(px(2), 1f);
+        // 4.8.4-car: the headline grows into the room the card has (up to 23) instead of leaving half of it empty.
+        {
+            float nsp = scale * home.getResources().getDisplayMetrics().scaledDensity;
+            int nMin = Math.round(Fonts.size(13.5f) * nsp);
+            luxuryNewsBody.setAutoSizeTextTypeUniformWithConfiguration(nMin,
+                    Math.max(nMin + 1, Math.round(Fonts.size(23f) * nsp)), 1, TypedValue.COMPLEX_UNIT_PX);
+        }
         luxuryNewsBody.setEllipsize(TextUtils.TruncateAt.END);
         luxuryNewsBody.setGravity(Gravity.TOP | Gravity.START);
         luxuryNewsBody.setPadding(0, px(6), 0, 0);
@@ -2813,7 +2891,7 @@ final class TvHome {
      */
     private void styleEditorialCards() {
         final int ink = 0xFF020100;
-        final int olive = 0xFF8A8B86;
+        final int olive = 0xFF5F605B;
         final int greige = 0xFFE4E5E0;
         final int onHero = 0xFFFFFFFF;
         final int onHeroSoft = 0xD9FFFFFF;
@@ -2834,7 +2912,7 @@ final class TvHome {
 
         brandEditorial = true;
         refreshUpdateStar();
-        luxuryCenterMeta.setTextColor(olive);
+        luxuryCenterMeta.setTextColor(0xFF3B3C37); // 4.8.4-car: darker than the olive, read at a glance
         luxuryMatchesHead.setTextColor(ink);
         luxuryPrayerTitle.setTextColor(ink);
         luxuryVDiv.setBackgroundColor(0x1A070705);
@@ -2861,7 +2939,7 @@ final class TvHome {
         luxuryWeatherFoot.setTextColor(olive);
         luxuryNewsChip.setTextColor(ink);
         luxuryNewsChip.setBackground(glassBox(greige, Color.TRANSPARENT, px(999)));
-        luxuryNewsAge.setTextColor(0xFF9D9D9D);
+        luxuryNewsAge.setTextColor(0xFF5F605B);
         for (FrameLayout ring : new FrameLayout[]{luxuryNewsPrev, luxuryNewsNext}) {
             ring.setBackground(glassBox(greige, Color.TRANSPARENT, px(13)));
             ((ImageView) ring.getChildAt(0)).setImageDrawable(new Glyphs(ring == luxuryNewsPrev ? Glyphs.CHEVRON_RIGHT : Glyphs.CHEVRON_LEFT,
@@ -2965,7 +3043,9 @@ final class TvHome {
     void refreshUpdateStar() {
         if (luxuryBrandTitle == null) return;
         boolean alert = OtaUpdater.updateFoundNotReady(home);
-        CharSequence base = brandEditorial ? editorialBrand() : L10n.t("۞  سارة هوم");
+        // 4.8.4-car: no «۞» before the name: drawn in this font it read as a second settings gear. It comes back,
+        // pulsing, only to say an update is waiting.
+        CharSequence base = brandEditorial ? editorialBrand() : L10n.t("سارة هوم");
         if (!alert) {
             stopStarPulse();
             luxuryBrandTitle.setText(base);
@@ -2975,7 +3055,7 @@ final class TvHome {
             return;
         }
         android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder();
-        if (brandEditorial) sb.append("۞  ");
+        sb.append("۞  ");
         sb.append(base);
         int at = sb.toString().indexOf('۞');
         if (starSpan == null) starSpan = new PulseStarSpan();
@@ -3123,6 +3203,14 @@ final class TvHome {
     }
 
     /** The bar while a surah plays or is held; otherwise the road wird's suggestion in its place. */
+    /** Moves the playing surah by whole seconds; false when there is nothing to move (a station, or no surah). */
+    boolean seekQuranBy(int seconds) {
+        if (!quran.stepBy(seconds)) return false;
+        updateRecitationBar();
+        if (drive != null) drive.update();
+        return true;
+    }
+
     private void updateRecitationBar() {
         if (luxuryQuranBar == null) return;
         if (newsPausedQuran && newsVoice != null && newsVoice.speaking()) {
@@ -3420,7 +3508,7 @@ final class TvHome {
         if (luxurySaveBtn == null) return;
         boolean surah = quran.mode() == QuranTvPlayer.MODE_SURAH;
         luxurySaveBtn.setEnabled(surah);
-        luxurySaveBtn.setAlpha(surah ? 1f : 0.35f);
+        luxurySaveBtn.setAlpha(surah ? 1f : 0.5f); // 4.8.4-car: dimmed, still visible (0.35 read as missing)
         if (!surah) {
             luxurySaveRing.setState(-2);
             return;
@@ -3587,7 +3675,7 @@ final class TvHome {
         refreshLuxuryTopIcons();
         long now = System.currentTimeMillis();
         String timeStr = home.localDigits(android.text.format.DateFormat.getTimeFormat(home).format(new Date(now)));
-        String day = new SimpleDateFormat(L10n.t("EEEE، d MMMM yyyy"), Locale.getDefault()).format(new Date(now));
+        String day = new SimpleDateFormat(L10n.t("EEEE، d MMMM yyyy"), L10n.dateLocale()).format(new Date(now));
         String meta = day + "   ·   " + timeStr;
         if (home.prefs.getBoolean("prayer_on", true)) {
             // The time left to the next prayer ("العشاء بعد ٢٥ د"), kept from the TV layout that 4.5.14-car removed.
@@ -3600,7 +3688,7 @@ final class TvHome {
         luxuryWeatherFoot.setTextColor(theme.textPrimary);
         if (w != null) {
             luxuryWeatherFoot.setText(city + "  " + home.localDigits((int) Math.round(w.temp)) + "°");
-            if (ed()) luxuryWeatherFoot.setTextColor(0xFF8A8B86);
+            if (ed()) luxuryWeatherFoot.setTextColor(0xFF5F605B);
             Drawable wIcon = new Weather.Icon(Weather.iconType(w.code, w.day), theme.gold, px(24));
             wIcon.setBounds(0, 0, px(24), px(24));
             luxuryWeatherFoot.setCompoundDrawablesRelative(wIcon, null, null, null);
@@ -3621,7 +3709,7 @@ final class TvHome {
             LinearLayout cell = new LinearLayout(home);
             cell.setOrientation(LinearLayout.VERTICAL);
             cell.setGravity(Gravity.CENTER);
-            cell.setPadding(px(2), px(4), px(2), px(4));
+            cell.setPadding(px(3), px(4), px(3), px(4)); // 4.8.4-car: a little room by the edges (was 2)
             if (ed()) {
                 if (coming) {
                     CarUi.TideDrawable tide = new CarUi.TideDrawable(0xFF070705, 0x47C6A36E, 0xFF070705, px(20), 1f);
@@ -3630,29 +3718,94 @@ final class TvHome {
                 } else {
                     cell.setBackground(glassBox(0xFFEBE9E5, Color.TRANSPARENT, px(20)));
                 }
-            } else if (coming) {
+            } else if (!coming) {
+                // 4.8.4-car: every prayer has its cell, as in the editorial theme (the names floated loose before).
+                cell.setBackground(glassBox(theme.light ? 0x12000000 : 0x14FFFFFF, Color.TRANSPARENT, px(11)));
+            } else {
                 // ٨ The gold rises in the coming prayer's cell with the time gone since the last prayer (redrawn each minute).
                 CarUi.TideDrawable tide = new CarUi.TideDrawable(theme.light ? 0xFF3E3328 : theme.activePrayerBg,
                         (theme.gold & 0x00FFFFFF) | 0x4D000000, theme.gold, px(11), Math.max(2, px(1.2f)));
                 tide.setLevelFraction(prayerElapsed(now, times, next));
                 cell.setBackground(tide);
             }
-            int nameInk = ed() ? (coming ? 0xFFD6BF90 : 0xFF8A8B86)
+            int nameInk = ed() ? (coming ? 0xFFD6BF90 : 0xFF5F605B)
                     : (coming ? (theme.light ? 0xFFFFE599 : theme.gold) : theme.textPrimary);
-            TextView n = text(home.getString(Prayers.NAMES[idx]), 12.5f, nameInk, ed() ? 600 : 700);
-            n.setSingleLine(true);
+            TextView n = text(home.getString(Prayers.NAMES[idx]), 13.5f, nameInk, ed() ? 600 : 700);
+            n.setMaxLines(1);
             n.setGravity(Gravity.CENTER);
-            cell.addView(n, new LinearLayout.LayoutParams(-2, -2));
-            TextView tm = text(Prayers.timeText(home, home.prefs, times[idx]), 11.5f,
-                    coming ? Color.WHITE : (ed() ? 0xFF020100 : theme.textSecondary), (coming || ed()) ? 700 : 600);
-            tm.setSingleLine(true);
+            fitCell(n, 13.5f);
+            cell.addView(n, new LinearLayout.LayoutParams(-1, -2));
+            String when = Prayers.timeText(home, home.prefs, times[idx]);
+            // 4.8.4-car: the cells show «4:58» / «٤:٥٨», not «4:58 AM» / «٤:٥٨ ص»: the prayer's name says the part of
+            // the day, and five cells with the marker could only fit at a size too small to read in the car.
+            if (L10n.isEnglish()) when = when.replaceAll("(?i)[\\s\\u00A0\\u202F]*[AP]\\.?M\\.?$", "").trim();
+            else when = when.replaceAll("[\\s\\u00A0\\u202F\\u200E\\u200F]*[صم][\\u200E\\u200F]*$", "").trim(); // the same in Arabic: «٤:٥٨»
+            TextView tm = text(when, 15f,
+                    coming ? Color.WHITE : (ed() ? 0xFF020100 : theme.textPrimary), 700); // 4.8.4-car: full ink
+            tm.setMaxLines(1);
             tm.setGravity(Gravity.CENTER);
             tm.setPadding(0, px(2), 0, 0);
-            cell.addView(tm, new LinearLayout.LayoutParams(-2, -2));
+            fitText(tm, 15f, 0.55f);
+            cell.addView(tm, new LinearLayout.LayoutParams(-1, -2));
             LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, -1, 1f);
             if (k > 0) cLp.setMarginStart(px(3));
             luxuryPrayersCol.addView(cell, cLp);
         }
+        // Once laid out (autosize has run by then), before the frame is drawn.
+        final View row = luxuryPrayersCol;
+        row.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+            @Override
+            public boolean onPreDraw() {
+                row.getViewTreeObserver().removeOnPreDrawListener(this);
+                evenPrayerCells();
+                return true;
+            }
+        });
+    }
+
+    /**
+     * 4.8.4-car: after autosize has fitted each cell, every time takes the smallest size the row needed, so the five
+     * times read as one row («٤:٥٨ ص» was smaller than «٢:٤٤ م»). The names keep their own fit: one long name
+     * («Maghrib») would otherwise shrink all five.
+     */
+    private void evenPrayerCells() {
+        if (luxuryPrayersCol == null) return;
+        float name = Float.MAX_VALUE, time = Float.MAX_VALUE;
+        for (int i = 0; i < luxuryPrayersCol.getChildCount(); i++) {
+            View c = luxuryPrayersCol.getChildAt(i);
+            if (!(c instanceof LinearLayout) || ((LinearLayout) c).getChildCount() < 2) return;
+            View n = ((LinearLayout) c).getChildAt(0), t = ((LinearLayout) c).getChildAt(1);
+            if (!(n instanceof TextView) || !(t instanceof TextView) || n.getWidth() == 0) return;
+            name = Math.min(name, ((TextView) n).getTextSize());
+            time = Math.min(time, ((TextView) t).getTextSize());
+        }
+        for (int i = 0; i < luxuryPrayersCol.getChildCount(); i++) {
+            LinearLayout c = (LinearLayout) luxuryPrayersCol.getChildAt(i);
+            TextView n = (TextView) c.getChildAt(0), t = (TextView) c.getChildAt(1);
+            t.setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE);
+            t.setTextSize(TypedValue.COMPLEX_UNIT_PX, time);
+        }
+    }
+
+    /**
+     * 4.8.4-car: a prayer cell's word or time shrinks (to 70%) to fit the cell rather than being cut
+     * («Maghr», «4:58 A» in English on a 16:9 screen). Arabic fits at full size and does not change.
+     */
+    private void fitCell(TextView t, float sizeDp) {
+        fitText(t, sizeDp, 0.62f);
+    }
+
+    /**
+     * 4.8.4-car: one line that shrinks (down to {@code floor} of its size) before it is cut. Autosize needs maxLines,
+     * not singleLine, and a width that does not wrap its content.
+     */
+    void fitText(TextView t, float sizeDp, float floor) {
+        t.setMaxLines(1);
+        t.setEllipsize(TextUtils.TruncateAt.END);
+        float sp = scale * home.getResources().getDisplayMetrics().scaledDensity;
+        int max = Math.round(Fonts.size(sizeDp) * sp);
+        int min = Math.max(1, Math.round(max * floor));
+        t.setAutoSizeTextTypeUniformWithConfiguration(min, Math.max(min + 1, max), 1, TypedValue.COMPLEX_UNIT_PX);
     }
 
     /** How much of the time between the last prayer and the next has gone, 0..1. */
@@ -3695,7 +3848,7 @@ final class TvHome {
         Runnable fill = () -> {
             luxuryNewsChip.setVisibility(View.VISIBLE);
             luxuryNewsChip.setText(NewsSources.name(item.source));
-            luxuryNewsAge.setText(NewsFeed.age(home, item.time, System.currentTimeMillis()));
+            luxuryNewsAge.setText(home.localDigits(NewsFeed.age(home, item.time, System.currentTimeMillis()))); // 4.8.4-car: one digit set
             luxuryNewsBody.setText(home.localDigits(item.title));
             boolean reading = newsVoice != null && newsVoice.speaking();
             luxuryNewsBody.setTextColor(reading ? theme.gold : theme.textPrimary);
@@ -3860,8 +4013,9 @@ final class TvHome {
         // Subtle bottom dark scrim so club names & kickoff time always have razor-sharp contrast
         View bottomScrim = new View(home);
         bottomScrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0x00000000, 0x55080C16, 0xCC070B14}));
-        card.addView(bottomScrim, new FrameLayout.LayoutParams(-1, px(84), Gravity.BOTTOM));
+                new int[]{0x00000000, 0x8C080C16, 0xD9070B14}));
+        // 4.8.4-car: tall enough for a two-line title and the time, so the names never sit on the bright stripe.
+        card.addView(bottomScrim, new FrameLayout.LayoutParams(-1, px(118) + heroExtra() / 2, Gravity.BOTTOM));
 
         LinearLayout col = new LinearLayout(home);
         col.setOrientation(LinearLayout.VERTICAL);
@@ -3871,15 +4025,28 @@ final class TvHome {
         // Centered league + broadcast channel pill at top
         String ch = Matches.channel(match.league);
         String leagueTxt = (!ch.isEmpty() && !match.finished())
-                ? Matches.leagueShort(match.league) + " · " + ch
+                ? Matches.leagueShort(match.league) + " · " + "\u2068" + ch + "\u2069" // 4.8.4-car: the Latin channel isolated
                 : Matches.leagueName(match.league);
         TextView league = text(leagueTxt, 10.5f, 0xFFFDFBF7, 700);
+        // 4.8.4-car: when the league and the channel do not fit the card («beIN SPOR...»), the league alone.
+        int pillMax = Math.max(M.px(176), (Math.round((contentWidth - M.px(28)) * 0.44f) - px(26) - px(10)) / 2) - px(24);
+        if (league.getPaint().measureText(leagueTxt) + px(20) > pillMax) {
+            leagueTxt = Matches.leagueShort(match.league);
+            league.setText(leagueTxt);
+        }
         league.setSingleLine(true);
         league.setEllipsize(TextUtils.TruncateAt.END);
         league.setGravity(Gravity.CENTER);
         league.setPadding(px(10), px(3), px(10), px(3));
         league.setBackground(glassBox(0x66090E1A, 0x38FFFFFF, px(999)));
         col.addView(league, new LinearLayout.LayoutParams(-2, -2));
+        // 4.8.4-car: in a tall card the crests and the names stay together: the free room goes above the crests,
+        // a little between them and the names, none in a dead band in the middle.
+        col.addView(new View(home), new LinearLayout.LayoutParams(1, 0, 1f));
+        // The crests fit the card with the score between them: a live score («٥ - ٠») is wider than «VS», and two
+        // 58-unit crests pushed out of a 1280-wide screen's card (cut at its edges, in 4.8.3 too).
+        int cardInner = Math.max(M.px(176), (Math.round((contentWidth - M.px(28)) * 0.44f) - px(26) - px(10)) / 2) - px(20);
+        int crest = Math.max(px(40), Math.min(px(58), (cardInner - px(hasScore ? 54 : 42)) / 2));
 
         // Symmetrical center row: Luminous circular medallion crests + RTL-safe score/VS badge
         LinearLayout mid = new LinearLayout(home);
@@ -3894,7 +4061,7 @@ final class TvHome {
         hCrest.setScaleType(ImageView.ScaleType.FIT_CENTER);
         hCrest.setImageDrawable(home.crestFor(match.homeId, homeName, px(44), homeCol));
         hWrap.addView(hCrest, new FrameLayout.LayoutParams(-1, -1));
-        mid.addView(hWrap, new LinearLayout.LayoutParams(px(58), px(58)));
+        mid.addView(hWrap, new LinearLayout.LayoutParams(crest, crest));
 
         // RTL-safe score pill: Home score stays next to Home crest, Away score stays next to Away crest
         LinearLayout scoreBox = new LinearLayout(home);
@@ -3925,15 +4092,20 @@ final class TvHome {
         aCrest.setScaleType(ImageView.ScaleType.FIT_CENTER);
         aCrest.setImageDrawable(home.crestFor(match.awayId, awayName, px(44), awayCol));
         aWrap.addView(aCrest, new FrameLayout.LayoutParams(-1, -1));
-        mid.addView(aWrap, new LinearLayout.LayoutParams(px(56), px(56)));
+        mid.addView(aWrap, new LinearLayout.LayoutParams(crest, crest));
 
-        col.addView(mid, new LinearLayout.LayoutParams(-1, 0, 1f));
+        col.addView(mid, new LinearLayout.LayoutParams(-1, -2));
+        col.addView(new View(home), new LinearLayout.LayoutParams(1, 0, 0.2f));
 
         // Bottom: Matchup title + kickoff / live minute / finished state
-        TextView title = text(homeName + L10n.t(" ضد ") + awayName, 13f, Color.WHITE, 700);
-        title.setSingleLine(true);
+        TextView title = text(homeName + L10n.t(" ضد ") + awayName, 15.5f, Color.WHITE, 700);
+        // 4.8.4-car: two lines before any cut («كاشيوا ريسول ضد كونغ آ...» became «كاشيوا ريسول ضد» / «كونسادولي سابورو»).
+        title.setMaxLines(2);
         title.setEllipsize(TextUtils.TruncateAt.END);
         title.setGravity(Gravity.CENTER);
+        title.setLineSpacing(0f, 0.92f);
+        // Two lines of about the same length, not a long one and an orphan («... ضد كونغ آن» / «هانوي»).
+        title.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_BALANCED);
         col.addView(title, new LinearLayout.LayoutParams(-1, -2));
 
         TextView sub;
@@ -3950,7 +4122,7 @@ final class TvHome {
         } else {
             String when = home.matchDay(match.time, System.currentTimeMillis()) + " "
                     + home.localDigits(android.text.format.DateFormat.getTimeFormat(home).format(new Date(match.time)));
-            sub = text(when, 11f, 0xE6F2F4F8, 600);
+            sub = text(when, 13f, 0xF2F2F4F8, 700); // 4.8.4-car: the kick-off, larger and brighter
         }
         sub.setPadding(0, px(3), 0, 0);
         sub.setGravity(Gravity.CENTER);
@@ -4533,7 +4705,7 @@ final class TvHome {
         String city = Places.hereName(home, home.prefs);
         Weather.Now w = Weather.cached(home.prefs);
         String hijri = HijriEvents.hijriLabel(now);
-        String greg = new SimpleDateFormat(L10n.t("EEEE، d MMMM yyyy"), Locale.getDefault()).format(new Date(now));
+        String greg = new SimpleDateFormat(L10n.t("EEEE، d MMMM yyyy"), L10n.dateLocale()).format(new Date(now));
 
         // Top Header: Title + City/Weather + Date
         LinearLayout header = new LinearLayout(home);

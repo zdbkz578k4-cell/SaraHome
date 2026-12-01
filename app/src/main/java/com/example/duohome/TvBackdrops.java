@@ -298,7 +298,7 @@ final class TvBackdrops {
                     new int[]{0xFFF1F2ED, 0xFFF1F2ED, 0xFFEFF0EB, 0xFFECEDE7},
                     0xFF867C78, 0x00F1F2ED, Color.TRANSPARENT,
                     Color.TRANSPARENT, Color.TRANSPARENT,
-                    0xFF020100, 0xFF8A8B86, 0xFF865D45,
+                    0xFF020100, 0xFF5F605B, 0xFF865D45,
                     0xFFFCFCFC, 0xFFFCFCFC, 0x12070705, 0xB8FCFCFC,
                     0xFFE4E5E0, 0x00000000, 0xFFEBE9E5,
                     0xFF070705, 0x1F070705,
@@ -496,6 +496,9 @@ final class TvBackdrops {
         private final android.graphics.Matrix matrix = new android.graphics.Matrix();
         private final android.graphics.BitmapShader shader;
         private int lastW = -1, lastH = -1;
+        private Shader sheen;
+        private float sheenTop = Float.NaN;
+        private int sheenH = -1;
 
         LiquidGlassDrawable(Bitmap baked, int tintFill, int strokeColor, float radius, boolean light) {
             this.baked = baked;
@@ -529,8 +532,14 @@ final class TvBackdrops {
             paint.setColor(tintFill);
             canvas.drawRoundRect(rect, radius, radius, paint);
 
-            paint.setShader(new LinearGradient(0, rect.top, 0, rect.top + h * 0.42f,
-                    light ? 0x48FFFFFF : 0x22FFFFFF, Color.TRANSPARENT, Shader.TileMode.CLAMP));
+            if (sheen == null || sheenTop != rect.top || sheenH != h) {
+                // 4.8.4-car: made when the size changes, not on every frame.
+                sheenTop = rect.top;
+                sheenH = h;
+                sheen = new LinearGradient(0, rect.top, 0, rect.top + h * 0.42f,
+                        light ? 0x48FFFFFF : 0x22FFFFFF, Color.TRANSPARENT, Shader.TileMode.CLAMP);
+            }
+            paint.setShader(sheen);
             canvas.drawRoundRect(rect, radius, radius, paint);
             paint.setShader(null);
 
@@ -668,7 +677,8 @@ final class TvBackdrops {
         private final RectF rect = new RectF();
         private final float radius;
         private int lastW = -1, lastH = -1;
-        private Shader base, umber, amber, gold, champagne, sheen;
+        private Shader base, umber, amber, gold, champagne, sheen, floor;
+        private int alpha = 255;
 
         MeshHeroDrawable(float radius) {
             this.radius = radius;
@@ -691,6 +701,9 @@ final class TvBackdrops {
             champagne = new RadialGradient(w * 1.0f, h * 1.0f, m * 0.42f,
                     new int[]{0xE6D6BF90, 0x00D6BF90}, null, Shader.TileMode.CLAMP);
             sheen = new LinearGradient(0, 0, 0, h * 0.45f, 0x1FFFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP);
+            // 4.8.4-car: the champagne corner lifted the card's foot so far that its white tools faded into it;
+            // a soft umber floor under the last third keeps them readable.
+            floor = new LinearGradient(0, h * 0.62f, 0, h, 0x00564940, 0x66564940, Shader.TileMode.CLAMP);
         }
 
         @Override
@@ -705,7 +718,11 @@ final class TvBackdrops {
             canvas.translate(b.left, b.top);
             rect.offsetTo(0, 0);
             paint.setStyle(Paint.Style.FILL);
-            for (Shader sh : new Shader[]{base, umber, amber, gold, champagne, sheen}) {
+            // 4.8.4-car: the rim below leaves the paint at 25% alpha; reset it, or every draw after the first showed the
+            // bronze at a quarter of its strength (the hero card turned grey-beige after any relayout).
+            paint.setColor(Color.BLACK);
+            paint.setAlpha(alpha);
+            for (Shader sh : new Shader[]{base, umber, amber, gold, champagne, sheen, floor}) {
                 paint.setShader(sh);
                 canvas.drawRoundRect(rect, radius, radius, paint);
             }
@@ -713,12 +730,13 @@ final class TvBackdrops {
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(1.5f);
             paint.setColor(0x40FFFFFF);
+            paint.setAlpha(Math.round(0x40 * alpha / 255f));
             rect.inset(0.75f, 0.75f);
             canvas.drawRoundRect(rect, radius, radius, paint);
             canvas.restoreToCount(save);
         }
 
-        @Override public void setAlpha(int alpha) { paint.setAlpha(alpha); }
+        @Override public void setAlpha(int alpha) { this.alpha = alpha; invalidateSelf(); }
         @Override public void setColorFilter(ColorFilter cf) { paint.setColorFilter(cf); }
         @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
@@ -736,6 +754,7 @@ final class TvBackdrops {
         private Shader glow1;
         private Shader glow2;
         private Shader ribbonShader;
+        private int baseAlpha = 255;
 
         private static final float[][] STARS = {
                 {0.07f, 0.10f, 1.5f, 0.70f}, {0.14f, 0.18f, 1.1f, 0.45f}, {0.21f, 0.08f, 1.8f, 0.80f},
@@ -795,6 +814,11 @@ final class TvBackdrops {
             if (w <= 0 || h <= 0) return;
             ensureShaders(w, h);
 
+            // 4.8.4-car: the scenes below leave the paint at a low alpha (stars, reflections); reset it, or every draw
+            // after the first laid the sky down at that alpha and the night themes turned grey.
+            paint.setColor(Color.BLACK);
+            paint.setAlpha(baseAlpha);
+            paint.setStyle(Paint.Style.FILL);
             // Base sky + ambient dual radial lighting
             paint.setShader(skyShader);
             canvas.drawRect(b, paint);
@@ -1017,7 +1041,8 @@ final class TvBackdrops {
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(Math.max(2f, h * 0.003f));
             paint.setShader(null);
-            paint.setColor(0x66F5D07A);
+            // 4.8.4-car: softer (was 0x66): the bright hairline crossing behind the cards read as a glitch.
+            paint.setColor(0x38F5D07A);
             p2.reset();
             p2.moveTo(0, h * 0.64f);
             p2.cubicTo(w * 0.25f, h * 0.40f, w * 0.60f, h * 0.76f, w, h * 0.38f);
@@ -1034,7 +1059,7 @@ final class TvBackdrops {
         }
 
         @Override
-        public void setAlpha(int alpha) { paint.setAlpha(alpha); }
+        public void setAlpha(int alpha) { baseAlpha = alpha; invalidateSelf(); }
         @Override
         public void setColorFilter(ColorFilter colorFilter) { paint.setColorFilter(colorFilter); }
         @Override
@@ -1084,6 +1109,7 @@ final class TvBackdrops {
         private final RectF rect = new RectF();
         private final Path clip = new Path();
         private final Path poly = new Path();
+        private int alpha = 255;
 
         MatchCardDrawable(String styleId, int homeCol, int awayCol, boolean live, boolean hilal, boolean rtl, float radius, int stroke) {
             this.styleId = styleId;
@@ -1109,6 +1135,10 @@ final class TvBackdrops {
 
             int rightCol = rtl ? homeCol : awayCol;
             int leftCol = rtl ? awayCol : homeCol;
+            // 4.8.4-car: the border below leaves the paint at 33% alpha; reset it, or every draw after the first laid
+            // the club colours down at a third of their strength (the pastel, washed-out match cards).
+            paint.setColor(Color.BLACK);
+            paint.setAlpha(alpha);
 
             canvas.save();
             canvas.clipPath(clip);
@@ -1225,7 +1255,7 @@ final class TvBackdrops {
         }
 
         @Override
-        public void setAlpha(int alpha) { paint.setAlpha(alpha); }
+        public void setAlpha(int alpha) { this.alpha = alpha; invalidateSelf(); }
         @Override
         public void setColorFilter(ColorFilter colorFilter) { paint.setColorFilter(colorFilter); }
         @Override
