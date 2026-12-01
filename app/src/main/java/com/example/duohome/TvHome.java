@@ -3732,12 +3732,16 @@ final class TvHome {
             n.setGravity(Gravity.CENTER);
             fitCell(n, 12.5f);
             cell.addView(n, new LinearLayout.LayoutParams(-1, -2));
-            TextView tm = text(Prayers.timeText(home, home.prefs, times[idx]), 12.5f,
+            String when = Prayers.timeText(home, home.prefs, times[idx]);
+            // 4.8.4-car: English cells show «4:58», not «4:58 AM»: the prayer's name says the part of the day, and five
+            // cells with the marker could only fit at a size too small to read in the car.
+            if (L10n.isEnglish()) when = when.replaceAll("(?i)[\\s\\u00A0\\u202F]*[AP]\\.?M\\.?$", "").trim();
+            TextView tm = text(when, 13.5f,
                     coming ? Color.WHITE : (ed() ? 0xFF020100 : theme.textSecondary), (coming || ed()) ? 700 : 600);
             tm.setMaxLines(1);
             tm.setGravity(Gravity.CENTER);
             tm.setPadding(0, px(2), 0, 0);
-            fitCell(tm, 12.5f);
+            fitCell(tm, 13.5f);
             cell.addView(tm, new LinearLayout.LayoutParams(-1, -2));
             LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, -1, 1f);
             if (k > 0) cLp.setMarginStart(px(3));
@@ -3750,7 +3754,7 @@ final class TvHome {
      * («Maghr», «4:58 A» in English on a 16:9 screen). Arabic fits at full size and does not change.
      */
     private void fitCell(TextView t, float sizeDp) {
-        fitText(t, sizeDp, 0.7f);
+        fitText(t, sizeDp, 0.62f);
     }
 
     /**

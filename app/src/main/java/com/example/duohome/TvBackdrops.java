@@ -751,6 +751,7 @@ final class TvBackdrops {
         private Shader glow1;
         private Shader glow2;
         private Shader ribbonShader;
+        private int baseAlpha = 255;
 
         private static final float[][] STARS = {
                 {0.07f, 0.10f, 1.5f, 0.70f}, {0.14f, 0.18f, 1.1f, 0.45f}, {0.21f, 0.08f, 1.8f, 0.80f},
@@ -810,6 +811,11 @@ final class TvBackdrops {
             if (w <= 0 || h <= 0) return;
             ensureShaders(w, h);
 
+            // 4.8.4-car: the scenes below leave the paint at a low alpha (stars, reflections); reset it, or every draw
+            // after the first laid the sky down at that alpha and the night themes turned grey.
+            paint.setColor(Color.BLACK);
+            paint.setAlpha(baseAlpha);
+            paint.setStyle(Paint.Style.FILL);
             // Base sky + ambient dual radial lighting
             paint.setShader(skyShader);
             canvas.drawRect(b, paint);
@@ -1049,7 +1055,7 @@ final class TvBackdrops {
         }
 
         @Override
-        public void setAlpha(int alpha) { paint.setAlpha(alpha); }
+        public void setAlpha(int alpha) { baseAlpha = alpha; invalidateSelf(); }
         @Override
         public void setColorFilter(ColorFilter colorFilter) { paint.setColorFilter(colorFilter); }
         @Override
