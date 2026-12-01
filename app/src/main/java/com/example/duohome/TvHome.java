@@ -122,6 +122,9 @@ final class TvHome {
     final List<ImageView> luxuryQuranStepIcons = new ArrayList<>();
     final List<Integer> luxuryQuranStepGlyphs = new ArrayList<>();
     TvBackdrops.RosetteDiscView luxuryRosette;
+    /** The disc and its play button (4.8.4-car: grown with the card, see scaleDisc). */
+    private FrameLayout discStageView;
+    private float discScale = 1f;
     TvBackdrops.WaveView luxuryWave;
     ImageView luxuryStationLogo;
     /** In the Quran's place of the station logo: the door to the radio stations. */
@@ -578,7 +581,33 @@ final class TvHome {
         lp.height = want;
         heroFitted = want;
         heroRow.setLayoutParams(lp);
+        scaleDisc(Math.max(1f, Math.min(1.3f, want / (float) base)));
         refreshMatches(); // the match cards take the new height too
+    }
+
+    /** 4.8.4-car: the disc grows with a taller card (up to 30%), so it fills its row instead of floating in it. */
+    private void scaleDisc(float f) {
+        if (discStageView == null || luxuryRosette == null || luxuryQuranPlayBtn == null) return;
+        if (Math.abs(f - discScale) < 0.01f) return;
+        discScale = f;
+        ViewGroup.LayoutParams st = discStageView.getLayoutParams();
+        if (st != null) {
+            st.width = px(116 * f);
+            st.height = px(112 * f);
+            discStageView.setLayoutParams(st);
+        }
+        ViewGroup.LayoutParams ro = luxuryRosette.getLayoutParams();
+        if (ro != null) {
+            ro.width = px(108 * f);
+            ro.height = px(108 * f);
+            luxuryRosette.setLayoutParams(ro);
+        }
+        ViewGroup.LayoutParams pb = luxuryQuranPlayBtn.getLayoutParams();
+        if (pb != null) {
+            pb.width = px(50 * f);
+            pb.height = px(50 * f);
+            luxuryQuranPlayBtn.setLayoutParams(pb);
+        }
     }
 
     /** How much taller than its base the cards' row has become to fill the screen (0 before the first fit). */
@@ -2467,7 +2496,7 @@ final class TvHome {
         // 2. Now playing: the reciter or the station, large; the surah, or «● مباشر», under it.
         luxuryQuranTitle = text(L10n.t("القرآن الكريم"), 18f, theme.textPrimary, 700);
         luxuryQuranTitle.setGravity(Gravity.CENTER);
-        fitText(luxuryQuranTitle, 18f, 0.75f); // 4.8.4-car: long station names shrink before they are cut
+        fitText(luxuryQuranTitle, 18f, 0.66f); // 4.8.4-car: long station names shrink before they are cut
         luxuryQuranTitle.setPadding(0, px(4), 0, 0);
         luxuryQuranCard.addView(luxuryQuranTitle, new LinearLayout.LayoutParams(-1, px(30)));
         luxuryQuranSub = text(L10n.t("إذاعة القرآن الكريم"), 12.5f, theme.textSecondary, 700);
@@ -2507,6 +2536,7 @@ final class TvHome {
         quranHits.add(qPrevBtn, dpReal(64), dpReal(64));
 
         FrameLayout discStage = new FrameLayout(home);
+        discStageView = discStage;
         discStage.setClipChildren(false);
         luxuryRosette = new TvBackdrops.RosetteDiscView(home);
         cardFmTexts = quran.mode() == QuranTvPlayer.MODE_FM;
@@ -2729,8 +2759,7 @@ final class TvHome {
         newsRow.setOrientation(LinearLayout.HORIZONTAL);
         newsRow.setGravity(Gravity.CENTER_VERTICAL);
         luxuryNewsHead = text(L10n.t("آخر الأخبار"), 12f, theme.gold, 700);
-        luxuryNewsHead.setSingleLine(true);
-        luxuryNewsHead.setEllipsize(TextUtils.TruncateAt.END);
+        fitText(luxuryNewsHead, 12f, 0.75f);
         newsRow.addView(luxuryNewsHead, new LinearLayout.LayoutParams(0, -2, 1f));
         luxuryNewsChip = text("", 9.5f, theme.textPrimary, 700);
         luxuryNewsChip.setSingleLine(true);
@@ -3989,6 +4018,12 @@ final class TvHome {
                 ? Matches.leagueShort(match.league) + " · " + ch
                 : Matches.leagueName(match.league);
         TextView league = text(leagueTxt, 10.5f, 0xFFFDFBF7, 700);
+        // 4.8.4-car: when the league and the channel do not fit the card («beIN SPOR...»), the league's name alone.
+        int pillMax = Math.max(M.px(176), (Math.round((contentWidth - M.px(28)) * 0.44f) - px(26) - px(10)) / 2) - px(24);
+        if (league.getPaint().measureText(leagueTxt) + px(20) > pillMax) {
+            leagueTxt = Matches.leagueName(match.league);
+            league.setText(leagueTxt);
+        }
         league.setSingleLine(true);
         league.setEllipsize(TextUtils.TruncateAt.END);
         league.setGravity(Gravity.CENTER);
