@@ -4042,8 +4042,10 @@ final class TvHome {
         // 4.8.4-car: in a tall card the crests and the names stay together: the free room goes above the crests,
         // a little between them and the names, none in a dead band in the middle.
         col.addView(new View(home), new LinearLayout.LayoutParams(1, 0, 1f));
-        // The crests grow a little with the card (up to 64), never wider than the card allows.
-        int crest = Math.min(px(64), px(58) + heroExtra() / 6);
+        // The crests fit the card with the score between them: a live score («٥ - ٠») is wider than «VS», and two
+        // 58-unit crests pushed out of a 1280-wide screen's card (cut at its edges, in 4.8.3 too).
+        int cardInner = Math.max(M.px(176), (Math.round((contentWidth - M.px(28)) * 0.44f) - px(26) - px(10)) / 2) - px(20);
+        int crest = Math.max(px(40), Math.min(px(58), (cardInner - px(hasScore ? 74 : 52)) / 2));
 
         // Symmetrical center row: Luminous circular medallion crests + RTL-safe score/VS badge
         LinearLayout mid = new LinearLayout(home);
