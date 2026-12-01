@@ -474,14 +474,18 @@ final class TvHome {
 
         detach(luxuryTopCapsule);
         luxuryTopCapsule.removeAllViews();
-        for (int i = 0; i < luxuryTopBtns.size(); i++) {
-            View b = luxuryTopBtns.get(i);
-            detach(b);
-            // Enlarged 44dp touch-friendly targets for driving
-            LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(px(44), px(44));
-            if (i > 0) bLp.setMarginStart(px(8));
-            luxuryTopCapsule.addView(b, bLp);
-        }
+        detach(topTabs);
+        luxuryTopCapsule.addView(topTabs, new LinearLayout.LayoutParams(-2, -2));
+        // The round button sits in a glass holder: its own background is its focus face.
+        View menuBtn = luxuryTopBtns.get(luxuryTopBtns.size() - 1);
+        detach(menuBtn);
+        if (topMenuHolder == null) topMenuHolder = new FrameLayout(home);
+        detach(topMenuHolder);
+        topMenuHolder.removeAllViews();
+        topMenuHolder.addView(menuBtn, new FrameLayout.LayoutParams(px(44), px(44), Gravity.CENTER));
+        LinearLayout.LayoutParams mLp = new LinearLayout.LayoutParams(px(54), px(54));
+        mLp.setMarginStart(px(8));
+        luxuryTopCapsule.addView(topMenuHolder, mLp);
         topBar.addView(luxuryTopCapsule, new LinearLayout.LayoutParams(-2, -2));
 
         // 2. Balanced 1694x596 3-Column Car Stage: 28% Quran (right) : 44% Matches (center) : 28% Prayer/News/Weather (left)
@@ -585,6 +589,69 @@ final class TvHome {
     /** How much taller than its base the cards' row has become to fill the screen (0 before the first fit). */
     private int heroExtra() {
         return heroFitted > 0 ? Math.max(0, heroFitted - M.px(326)) : 0;
+    }
+
+    /** 4.8.5-car: the top bar (الرئيسية · بحث · المكتبة) and the round menu button's glass holder. */
+    GlassTabBar topTabs;
+    private FrameLayout topMenuHolder;
+
+    /** The words over the sky: dark over a light top (morning haze, golden hour), light over a dark one. */
+    private boolean headerLight() {
+        if (theme.sky != null) return theme.sky.lightTop;
+        return theme.light;
+    }
+
+    /**
+     * The tab bar's glass and colours, and the round menu button beside it, after every restyle. Over «سماء اليوم»
+     * the brand and the date line take the ink of the sky's top (white over the blue noon, dark over the haze).
+     */
+    private void styleTopBar() {
+        if (topTabs == null) return;
+        boolean lightBar = headerLight();
+        if (luxuryTopCapsule != null) luxuryTopCapsule.setBackground(null);
+        topTabs.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme,
+                lightBar ? 0xA6FCFCFC : 0x6E101829, lightBar ? 0xCCFFFFFF : 0x3DFFFFFF, px(999)));
+        int accent = lightBar ? (ed() ? 0xFF8A5A2E : 0xFF9A6A1E) : theme.gold;
+        topTabs.setColors(!lightBar, lightBar ? 0xFF1C1B18 : 0xFFF5F7FF, accent);
+        if (topMenuHolder != null) {
+            topMenuHolder.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme,
+                    lightBar ? 0xA6FCFCFC : 0x6E101829, lightBar ? 0xCCFFFFFF : 0x3DFFFFFF, px(999)));
+        }
+        if (theme.sky != null) {
+            int ink = lightBar ? 0xFF1C1B18 : 0xFFFFFFFF;
+            if (!lightBar) {
+                brandEditorial = false;
+                refreshUpdateStar();
+            }
+            luxuryBrandTitle.setTextColor(ink);
+            luxuryCenterMeta.setTextColor(ink);
+        }
+    }
+
+    /** A tab was chosen. الرئيسية is this screen; بحث and المكتبة open, then the selection comes home. */
+    private void topTab(int index) {
+        if (index == 1) {
+            // Voice first (the car's way to search), then typed search, then the apps.
+            String[] actions = {"android.speech.action.WEB_SEARCH", Intent.ACTION_WEB_SEARCH};
+            boolean started = false;
+            for (String a : actions) {
+                try {
+                    Intent i = new Intent(a).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    if (i.resolveActivity(home.getPackageManager()) != null) {
+                        home.startActivity(i);
+                        started = true;
+                        break;
+                    }
+                } catch (Exception ignored) {
+                }
+            }
+            if (!started) openAllAppsModal(deduplicate(home.tvApps()));
+        } else if (index == 2) {
+            library.open(quran.mode() == QuranTvPlayer.MODE_RADIO ? QuranLibrary.TAB_RADIOS : QuranLibrary.TAB_RECITERS);
+        }
+        if (index != 0) view.postDelayed(() -> {
+            if (topTabs != null) topTabs.select(0, true);
+        }, 900);
     }
 
     /** The car started or stopped (or the setting changed): the stage is laid out again. */
@@ -876,6 +943,9 @@ final class TvHome {
         String cityName = Places.hereName(home, home.prefs);
         // 4.8.1: Sara Home's settings have their own icon on the top bar; the day/night switch is gone (one background).
         String[] items = {
+                L10n.t("إعدادات سارة هوم"),
+                L10n.t("الشبكة"),
+                L10n.t("التطبيقات"),
                 L10n.t("🗂️ التطبيقات الأخيرة"),
                 L10n.t("تغيير المدينة للطقس والصلاة (") + cityName + ")",
                 L10n.t("تغيير خلفية الشاشة (") + TvBackdrops.name(theme) + ")",
@@ -883,7 +953,19 @@ final class TvHome {
                 L10n.t("🕌 تجربة تنبيه وقت الصلاة"),
                 L10n.t("إعدادات الجهاز")
         };
-        showTvListDialog(L10n.t("القائمة السريعة"), items, -1, home.getString(R.string.cancel), null, which -> {
+        showTvListDialog(L10n.t("القائمة السريعة"), items, -1, home.getString(R.string.cancel), null, pick -> {
+            // 4.8.5-car: the three first rows came from the top bar's old buttons.
+            if (pick == 0) {
+                home.startActivity(new Intent(home, SettingsActivity.class));
+                return;
+            } else if (pick == 1) {
+                launchSystemIntent(Settings.ACTION_WIFI_SETTINGS, Settings.ACTION_SETTINGS);
+                return;
+            } else if (pick == 2) {
+                openAllAppsModal(deduplicate(home.tvApps()));
+                return;
+            }
+            int which = pick - 3;
             if (which == 0) {
                 openRecentAppsDialog();
             } else if (which == 1) {
@@ -973,7 +1055,7 @@ final class TvHome {
         for (int i = 0; i < TvBackdrops.THEMES.length; i++) {
             TvBackdrops.Theme t = TvBackdrops.THEMES[i];
             names[i] = TvBackdrops.name(t) + (t.light ? L10n.t(" (مشرق نهاري)") : L10n.t(" (مشرق متوازن)"));
-            if (t.id.equals(theme.id)) checked = i;
+            if (t.id.equals(TvBackdrops.chosenId(home.prefs))) checked = i;
         }
         showTvListDialog(L10n.t("اختر خلفية الشاشة (تكيّف تلقائي للنصوص)"), names, checked,
                 home.getString(R.string.cancel), null, which -> applyPickedBackdrop(TvBackdrops.THEMES[which]));
@@ -2407,19 +2489,34 @@ final class TvHome {
         luxuryTopCapsule = new LinearLayout(home);
         luxuryTopCapsule.setOrientation(LinearLayout.HORIZONTAL);
         luxuryTopCapsule.setGravity(Gravity.CENTER_VERTICAL);
-        luxuryTopCapsule.setPadding(px(6), px(3), px(6), px(3));
+        luxuryTopCapsule.setPadding(0, 0, 0, 0);
         luxuryTopCapsule.setClipChildren(false);
 
         luxuryTopBtns.clear();
         luxuryTopIcons.clear();
         luxuryTopGlyphIds.clear();
-        View luxWifi = makeLuxuryTopIcon(Glyphs.WIFI, L10n.t("الشبكة"), v -> launchSystemIntent(Settings.ACTION_WIFI_SETTINGS, Settings.ACTION_SETTINGS));
-        View luxSettings = makeLuxuryTopIcon(Glyphs.SETTINGS, L10n.t("إعدادات سارة هوم"), v -> home.startActivity(new Intent(home, SettingsActivity.class)));
+        // 4.8.5-car: the top bar is a Liquid Glass tab bar (الرئيسية · بحث · المكتبة) and, beside it, the round
+        // quick-menu button. The network and Sara Home's settings moved into the quick menu.
+        float tabText = Fonts.size(10.5f) * scale * home.getResources().getDisplayMetrics().scaledDensity;
+        topTabs = new GlassTabBar(home, px(24), px(16), px(4));
+        topTabs.setLayoutDirection(L10n.dir());
+        topTabs.addTab(GlassTabBar.ICON_HOME, L10n.t("الرئيسية"), px(62), px(46), px(22), tabText, home.font(700));
+        topTabs.addTab(GlassTabBar.ICON_SEARCH, L10n.t("بحث"), px(62), px(46), px(22), tabText, home.font(700));
+        topTabs.addTab(GlassTabBar.ICON_LIBRARY, L10n.t("المكتبة"), px(62), px(46), px(22), tabText, home.font(700));
+        topTabs.setContentDescription(L10n.t("الأقسام"));
+        topTabs.setOnTab(this::topTab);
         View luxMenu = makeLuxuryTopIcon(Glyphs.APPS, L10n.t("القائمة السريعة"), v -> openQuickMenu());
-        View luxApps = makeLuxuryTopIcon(Glyphs.ARRANGE, L10n.t("التطبيقات"), v -> openAllAppsModal(deduplicate(home.tvApps())));
-        luxuryTopBtns.add(luxApps);
-        luxuryTopBtns.add(luxWifi);
-        luxuryTopBtns.add(luxSettings);
+        for (View t : topTabs.tabViews()) {
+            t.setId(View.generateViewId());
+            t.setOnFocusChangeListener((v, focused) -> {
+                M.animateFocus(v, focused && !v.isInTouchMode() ? 1.1f : 1f, 0f);
+                if (focused) {
+                    lastFocusedId = v.getId();
+                    scroll.smoothScrollTo(0, 0);
+                }
+            });
+            luxuryTopBtns.add(t);
+        }
         luxuryTopBtns.add(luxMenu);
 
         // ---- Column 1: Classic Rotating Rosette Disc Quran Card (Wallpaper-Adaptive) ----
@@ -2871,6 +2968,7 @@ final class TvHome {
         styleNewsSpeaker();
         renderNews(false);
         refreshLuxuryTopIcons();
+        styleTopBar();
         if (luxuryRosette != null) luxuryRosette.setThemeColors(theme.light, theme.gold);
         if (luxuryWave != null) luxuryWave.setThemeColors(theme.light, theme.gold);
         if (luxuryQuranStar != null) luxuryQuranStar.setTextColor(theme.gold);
@@ -2951,6 +3049,7 @@ final class TvHome {
         updateLuxuryQuranCard();
         updateLuxuryInfoCard();
         renderNews(false);
+        styleTopBar();
     }
 
     /**
@@ -3307,6 +3406,7 @@ final class TvHome {
     }
 
     private int luxuryTopIconColor(int glyph, boolean focused) {
+        if (theme.sky != null && !focused) return headerLight() ? 0xFF1C1B18 : 0xFFF5F7FF; // 4.8.5-car: over the sky
         if (ed()) return focused ? 0xFFFFFFFF : 0xFF020100;
         if (focused) {
             return theme.light ? 0xFFFFE599 : 0xFF0E111C;

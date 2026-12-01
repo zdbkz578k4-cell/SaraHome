@@ -28,7 +28,7 @@ sleep 12
 adb shell am force-stop $PKG
 adb shell "cp $DATA/duo_home.xml /data/local/tmp/base.xml" || echo "no base prefs" >>"$log"
 # The shot list is read on fd 3: every adb shell below would otherwise swallow the rest of it from stdin.
-while IFS=$'\t' read -r shot size lang theme drive note <&3; do
+while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
   case "$shot" in ''|'#'*) continue ;; esac
   if [[ -n "$ONLY" && ",$ONLY," != *",$shot,"* ]]; then continue; fi
   adb shell am force-stop $PKG
@@ -38,8 +38,14 @@ while IFS=$'\t' read -r shot size lang theme drive note <&3; do
     <string name=\"tv_backdrop_id\">$theme</string>
     <string name=\"tv_day_night_mode\">manual</string>
     <string name=\"drive_mode\">$drive</string>"
+  # «سماء اليوم» at a set time of today in Riyadh (the harness cannot move the emulator's clock).
+  if [[ -n "${skyat:-}" ]]; then
+    ms="$(date -u -d "$(date -u +%F) ${skyat} +0300" +%s)000"
+    keys="$keys
+    <long name=\"sky_at\" value=\"$ms\" />"
+  fi
   printf '%s\n' "$keys" | timeout 30 adb shell "cat > /data/local/tmp/keys.xml"
-  adb shell "rm -f $DATA/*.bak; grep -vE 'name=\"(ui_language|tv_backdrop_id|tv_day_night_mode|drive_mode)\"' /data/local/tmp/base.xml | grep -v '</map>' > $DATA/duo_home.xml; cat /data/local/tmp/keys.xml >> $DATA/duo_home.xml; echo '</map>' >> $DATA/duo_home.xml"
+  adb shell "rm -f $DATA/*.bak; grep -vE 'name=\"(ui_language|tv_backdrop_id|tv_day_night_mode|drive_mode|sky_at)\"' /data/local/tmp/base.xml | grep -v '</map>' > $DATA/duo_home.xml; cat /data/local/tmp/keys.xml >> $DATA/duo_home.xml; echo '</map>' >> $DATA/duo_home.xml"
   owner="$(adb shell stat -c %u /data/data/$PKG | tr -d '\r')"
   adb shell "chown -R $owner:$owner /data/data/$PKG/shared_prefs; restorecon -R /data/data/$PKG/shared_prefs" >/dev/null 2>&1
   adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1

@@ -920,7 +920,7 @@ public class SettingsActivity extends Activity {
 
     /** TV-native dark glass gallery picker for TvBackdrops with live rendered previews and gold D-pad focus. */
     private void pickTvBackdrop() {
-        final String currentId = TvBackdrops.resolveThemeId(prefs, System.currentTimeMillis());
+        final String currentId = TvBackdrops.chosenId(prefs); // 4.8.5-car: «سماء اليوم» itself, not its step
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setLayoutDirection(L10n.dir());

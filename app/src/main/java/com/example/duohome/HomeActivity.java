@@ -125,6 +125,10 @@ public class HomeActivity extends Activity {
         prefs = getSharedPreferences(PREFS_NAME, 0);
         builtLanguage = L10n.language(prefs);
         // 4.8.1, once and before the home is built: auto day/night becomes manual, keeping the backdrop shown now.
+        // 4.8.5-car: a new install starts with «سماء اليوم» (read before the migrations below write their flags).
+        final boolean freshInstall = !prefs.contains("bg_manual_v481") && !prefs.contains("editorial_v470")
+                && !prefs.contains(TvBackdrops.PREF_TV_BG);
+        if (freshInstall) prefs.edit().putString(TvBackdrops.PREF_TV_BG, SkyDay.ID).putString(TvBackdrops.PREF_DAY_NIGHT_MODE, "manual").apply();
         TvBackdrops.migrateToManual(prefs, System.currentTimeMillis());
         getWindow().getDecorView().setLayoutDirection(L10n.dir());
         SaraMotion.watch(this); // 4.8.0: one motion level for the app (full / calm while driving / off)
@@ -165,6 +169,10 @@ public class HomeActivity extends Activity {
                     .putString(TvBackdrops.PREF_DAY_BG, TvBackdrops.EDITORIAL_ID)
                     .putString(TvBackdrops.PREF_TV_BG, TvBackdrops.EDITORIAL_ID)
                     .apply();
+        }
+        if (freshInstall) {
+            // The editorial migration above is for upgrades; a new install keeps «سماء اليوم».
+            prefs.edit().putString(TvBackdrops.PREF_TV_BG, SkyDay.ID).apply();
         }
         if (!prefs.getBoolean("car_gps_v463", false)) {
             // 4.6.3-car: a city chosen once (the first question, or «تغيير المدينة») had turned the GPS off for good;
