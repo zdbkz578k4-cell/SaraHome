@@ -2,6 +2,7 @@
 # Cook harness: installs a screenshot build on a running emulator and captures every shot in shots.tsv.
 # Usage: tools/shots/capture.sh <apk> <out-dir>. Needs a rootable emulator image (google_apis).
 set -uo pipefail
+export PS4='+ $(date +%T) '; set -x
 APK="$1"; OUT="$2"; HERE="$(cd "$(dirname "$0")" && pwd)"
 PKG=com.example.duohome
 mkdir -p "$OUT"
