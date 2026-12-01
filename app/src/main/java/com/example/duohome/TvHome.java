@@ -2399,7 +2399,8 @@ final class TvHome {
         luxuryBrandTitle = text(L10n.t("سارة هوم"), 22f, theme.textPrimary, 700);
         luxuryBrandTitle.setGravity(Gravity.CENTER_VERTICAL);
 
-        luxuryCenterMeta = text("", 15f, theme.textPrimary, 700);
+        luxuryCenterMeta = text("", 16f, theme.textPrimary, 700);
+        fitText(luxuryCenterMeta, 16f, 0.8f); // a long English line shrinks a little before it is cut
         luxuryCenterMeta.setGravity(Gravity.CENTER);
 
         luxuryTopCapsule = new LinearLayout(home);
@@ -2442,7 +2443,7 @@ final class TvHome {
         final String[] pillWords = {L10n.t("سور"), L10n.t("إذاعات"), "FM"};
         for (int i = 0; i < pillModes.length; i++) {
             final int m = pillModes[i];
-            TextView pill = text(pillWords[i], 11.5f, theme.textPrimary, 700);
+            TextView pill = text(pillWords[i], 12.5f, theme.textPrimary, 700);
             pill.setGravity(Gravity.CENTER);
             pill.setSingleLine(true);
             pill.setFocusable(true);
@@ -2470,11 +2471,11 @@ final class TvHome {
         fitText(luxuryQuranTitle, 18f, 0.66f); // 4.8.4-car: long station names shrink before they are cut
         luxuryQuranTitle.setPadding(0, px(4), 0, 0);
         luxuryQuranCard.addView(luxuryQuranTitle, new LinearLayout.LayoutParams(-1, px(30)));
-        luxuryQuranSub = text(L10n.t("إذاعة القرآن الكريم"), 12.5f, theme.textSecondary, 700);
+        luxuryQuranSub = text(L10n.t("إذاعة القرآن الكريم"), 13.5f, theme.textSecondary, 700);
         luxuryQuranSub.setGravity(Gravity.CENTER);
         luxuryQuranSub.setSingleLine(true);
         luxuryQuranSub.setEllipsize(TextUtils.TruncateAt.END);
-        luxuryQuranCard.addView(luxuryQuranSub, new LinearLayout.LayoutParams(-1, px(20)));
+        luxuryQuranCard.addView(luxuryQuranSub, new LinearLayout.LayoutParams(-1, px(22)));
 
         // The station's own logo: on the disc while a radio plays (no longer in the title's corner).
         luxuryStationLogo = new ImageView(home);
@@ -2728,10 +2729,10 @@ final class TvHome {
         LinearLayout newsRow = new LinearLayout(home);
         newsRow.setOrientation(LinearLayout.HORIZONTAL);
         newsRow.setGravity(Gravity.CENTER_VERTICAL);
-        luxuryNewsHead = text(L10n.t("آخر الأخبار"), 12f, theme.gold, 700);
-        fitText(luxuryNewsHead, 12f, 0.75f);
+        luxuryNewsHead = text(L10n.t("آخر الأخبار"), 13f, theme.gold, 700);
+        fitText(luxuryNewsHead, 13f, 0.75f);
         newsRow.addView(luxuryNewsHead, new LinearLayout.LayoutParams(0, -2, 1f));
-        luxuryNewsChip = text("", 9.5f, theme.textPrimary, 700);
+        luxuryNewsChip = text("", 11f, theme.textPrimary, 700); // 4.8.4-car: 9.5 was below a glance
         luxuryNewsChip.setSingleLine(true);
         luxuryNewsChip.setGravity(Gravity.CENTER);
         luxuryNewsChip.setPadding(px(8), px(1), px(8), px(1));
@@ -2739,7 +2740,7 @@ final class TvHome {
         LinearLayout.LayoutParams chipLp = new LinearLayout.LayoutParams(-2, -2);
         chipLp.setMarginStart(px(8)); // 4.8.4-car: «آخر الأخبار» touched the source chip
         newsRow.addView(luxuryNewsChip, chipLp);
-        luxuryNewsAge = text("", 9.5f, theme.textSecondary, 600);
+        luxuryNewsAge = text("", 11f, theme.textSecondary, 600);
         luxuryNewsAge.setSingleLine(true);
         LinearLayout.LayoutParams ageLp = new LinearLayout.LayoutParams(-2, -2);
         ageLp.setMarginStart(px(6));
