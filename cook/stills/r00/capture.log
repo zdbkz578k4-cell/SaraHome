@@ -1,4 +1,11 @@
-adb: device offline
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 0
+WaitTime: 15
+Complete
 S01 prefs after launch: 
 S01 1280x720 ar warm_editorial drive=off: 0 bytes
 adb: device 'emulator-5554' not found
