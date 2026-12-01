@@ -14,9 +14,14 @@ adb shell settings put system accelerometer_rotation 0
 adb emu geo fix 46.6753 24.7136 >/dev/null 2>&1 || true
 timeout 180 adb install -r -g "$APK" || exit 1
 # Quiet system: the stock launcher ANRs on the emulator, and the immersive-mode hint covers the screen.
-for l in com.google.android.apps.nexuslauncher com.android.launcher3; do adb shell pm disable-user --user 0 $l >/dev/null 2>&1; done
+adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher >/dev/null 2>&1
+# No display cutout: a car screen has none (the phone profile letterboxes a black band otherwise).
+for o in $(adb shell cmd overlay list | tr -d '\r' | grep -oE 'com\.android\.internal\.display\.cutout\.emulation\.[a-z_]+'); do
+  adb shell cmd overlay disable "$o" >/dev/null 2>&1
+done
+adb shell cmd overlay enable com.android.internal.display.cutout.emulation.noCutout >/dev/null 2>&1
+echo "devices after setup: $(adb devices | tail -n +2 | tr '\n' ' ')"
 adb shell settings put secure immersive_mode_confirmations confirmed
-adb shell settings put global hide_error_dialogs 1
 adb shell cmd package set-home-activity $PKG/.HomeActivity >/dev/null 2>&1 || true
 adb shell appops set $PKG SCHEDULE_EXACT_ALARM allow >/dev/null 2>&1 || true
 log="$OUT/capture.log"; : > "$log"
