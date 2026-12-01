@@ -1,8 +1,18 @@
-no base prefs
-adb: device offline
-S05 prefs after launch: 
-S05 not in front, relaunch 1
-adb: device 'emulator-5554' not found
-S05 not in front, relaunch 2
-adb: device 'emulator-5554' not found
-S05 1280x720 en warm_editorial drive=off: 0 bytes
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 2042
+WaitTime: 2074
+Complete
+S05 prefs after launch: name="drive_mode">off name="tv_backdrop_id">warm_editorial name="ui_language">en 
+S05 Total frames rendered: 4
+S05 Janky frames: 3 (75.00%)
+S05 Janky frames (legacy): 4 (100.00%)
+S05 50th percentile: 4050ms
+S05 90th percentile: 4200ms
+S05 99th percentile: 4200ms
+S05 50th gpu percentile: 4950ms
+S05 90th gpu percentile: 4950ms
+S05 99th gpu percentile: 4950ms
+S05 1280x720 en warm_editorial drive=off: 289750 bytes
