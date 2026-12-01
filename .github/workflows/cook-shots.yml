@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   shots:
@@ -52,8 +52,19 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: bash tools/shots/capture.sh /tmp/shots.apk shots-out
-      - uses: actions/upload-artifact@v4
+      # Artifacts cannot be downloaded from the cook container (blob storage is not reachable there), so the stills
+      # are committed back to this same branch under cook/stills/<round>/. GITHUB_TOKEN pushes start no new workflow.
+      - name: Commit stills to the branch
         if: always()
-        with:
-          name: cook-shots
-          path: shots-out/
+        run: |
+          round="$(tr -d ' \r\n' < tools/shots/ROUND 2>/dev/null || echo inbox)"
+          dest="cook/stills/$round"
+          rm -rf "$dest"; mkdir -p "$dest"; cp -r shots-out/. "$dest/" || true
+          git config user.name "cook-shots"; git config user.email "cook-shots@users.noreply.github.com"
+          git add "$dest"
+          git commit -m "cook: stills $round (run ${{ github.run_id }})" || exit 0
+          for i in 1 2 3 4; do
+            git pull --rebase --quiet origin "${GITHUB_REF_NAME}" && git push --quiet origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
