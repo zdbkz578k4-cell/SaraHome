@@ -482,8 +482,8 @@ final class TvHome {
         if (topMenuHolder == null) topMenuHolder = new FrameLayout(home);
         detach(topMenuHolder);
         topMenuHolder.removeAllViews();
-        topMenuHolder.addView(menuBtn, new FrameLayout.LayoutParams(px(44), px(44), Gravity.CENTER));
-        LinearLayout.LayoutParams mLp = new LinearLayout.LayoutParams(px(54), px(54));
+        topMenuHolder.addView(menuBtn, new FrameLayout.LayoutParams(-1, -1));
+        LinearLayout.LayoutParams mLp = new LinearLayout.LayoutParams(px(58), px(58));
         mLp.setMarginStart(px(8));
         luxuryTopCapsule.addView(topMenuHolder, mLp);
         topBar.addView(luxuryTopCapsule, new LinearLayout.LayoutParams(-2, -2));
@@ -2498,11 +2498,13 @@ final class TvHome {
         // 4.8.5-car: the top bar is a Liquid Glass tab bar (الرئيسية · بحث · المكتبة) and, beside it, the round
         // quick-menu button. The network and Sara Home's settings moved into the quick menu.
         float tabText = Fonts.size(10.5f) * scale * home.getResources().getDisplayMetrics().scaledDensity;
+        // 4.8.5-car: the car has no remote: touch alone, so each tab is at least 64 x 50 units (over 64 real dp on a
+        // 1280 x 720 screen), and the round menu button takes its whole 58-unit circle.
         topTabs = new GlassTabBar(home, px(24), px(16), px(4));
         topTabs.setLayoutDirection(L10n.dir());
-        topTabs.addTab(GlassTabBar.ICON_HOME, L10n.t("الرئيسية"), px(62), px(46), px(22), tabText, home.font(700));
-        topTabs.addTab(GlassTabBar.ICON_SEARCH, L10n.t("بحث"), px(62), px(46), px(22), tabText, home.font(700));
-        topTabs.addTab(GlassTabBar.ICON_LIBRARY, L10n.t("المكتبة"), px(62), px(46), px(22), tabText, home.font(700));
+        topTabs.addTab(GlassTabBar.ICON_HOME, L10n.t("الرئيسية"), px(64), px(50), px(24), tabText, home.font(700));
+        topTabs.addTab(GlassTabBar.ICON_SEARCH, L10n.t("بحث"), px(64), px(50), px(24), tabText, home.font(700));
+        topTabs.addTab(GlassTabBar.ICON_LIBRARY, L10n.t("المكتبة"), px(64), px(50), px(24), tabText, home.font(700));
         topTabs.setContentDescription(L10n.t("الأقسام"));
         topTabs.setOnTab(this::topTab);
         View luxMenu = makeLuxuryTopIcon(Glyphs.APPS, L10n.t("القائمة السريعة"), v -> openQuickMenu());
