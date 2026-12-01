@@ -48,6 +48,15 @@ while IFS=$'\t' read -r shot size lang theme drive note <&3; do
   adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
   sleep 1
   echo "$shot prefs after launch: $(adb shell cat /data/data/$PKG/shared_prefs/duo_home.xml | grep -oE 'name=\"(ui_language|tv_backdrop_id|drive_mode)\">[^<]*' | tr '\n' ' ')" >>"$log"
+  # The emulator's software renderer sometimes stalls the first frames (ANR in RenderProxy::setStopped, not app
+  # code): if the app is not in front, launch it again, up to twice.
+  for try in 1 2; do
+    adb shell dumpsys activity activities | grep -q "ResumedActivity.*$PKG" && break
+    echo "$shot not in front, relaunch $try" >>"$log"
+    adb shell am force-stop $PKG
+    timeout 60 adb shell am start -W -n $PKG/.HomeActivity >>"$log" 2>&1
+    sleep 14
+  done
   timeout 60 adb exec-out screencap -p > "$OUT/$shot.png"
   # Frame-time sample for the shot (measured, not eyeballed).
   timeout 30 adb shell dumpsys gfxinfo $PKG | grep -E "Total frames|Janky|50th|90th|99th" | sed "s/^/$shot /" >>"$log"

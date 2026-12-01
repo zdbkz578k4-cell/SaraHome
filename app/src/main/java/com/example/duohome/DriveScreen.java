@@ -295,12 +295,16 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         b.setOnClickListener(click);
         if (glyph >= 0) {
             ImageView icon = new ImageView(home);
-            icon.setImageDrawable(new Glyphs(glyph, gold ? 0xFF1B2233 : 0xFFF0C66E, bpx(window, sideways ? 22 : 28)));
-            LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(bpx(window, sideways ? 24 : 30), bpx(window, sideways ? 24 : 30));
+            // 4.8.4-car: the drive panel's tall tiles get a larger icon (28 read small in a tile this size).
+            float glyphDp = sideways ? 22 : (window ? 28 : 36);
+            float boxDp = sideways ? 24 : (window ? 30 : 40);
+            icon.setImageDrawable(new Glyphs(glyph, gold ? 0xFF1B2233 : 0xFFF0C66E, bpx(window, glyphDp)));
+            LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(bpx(window, boxDp), bpx(window, boxDp));
+            if (!sideways) il.bottomMargin = bpx(window, 4);
             if (sideways) il.setMarginEnd(bpx(window, 8));
             b.addView(icon, il);
         }
-        TextView t = btext(window, label, window ? 14f : 17f, gold ? 0xFF1B2233 : 0xFFF5F7FF, 700);
+        TextView t = btext(window, label, window ? 14f : (sideways ? 17f : 19f), gold ? 0xFF1B2233 : 0xFFF5F7FF, 700);
         t.setGravity(Gravity.CENTER);
         t.setSingleLine(true);
         b.addView(t, new LinearLayout.LayoutParams(-2, -2));
