@@ -578,6 +578,12 @@ final class TvHome {
         lp.height = want;
         heroFitted = want;
         heroRow.setLayoutParams(lp);
+        refreshMatches(); // the match cards take the new height too
+    }
+
+    /** How much taller than its base the cards' row has become to fill the screen (0 before the first fit). */
+    private int heroExtra() {
+        return heroFitted > 0 ? Math.max(0, heroFitted - M.px(326)) : 0;
     }
 
     /** The car started or stopped (or the setting changed): the stage is laid out again. */
@@ -1078,7 +1084,7 @@ final class TvHome {
             // 4.6.1-car «الرياضة اليوم»: no football today, so the day's other sport and the sports news.
             home.refreshSports(false);
             int centerW = Math.round((contentWidth - M.px(28)) * 0.44f) - px(26);
-            if (buildSportsDay(Math.max(M.px(176), (centerW - px(10)) / 2), M.px(262),
+            if (buildSportsDay(Math.max(M.px(176), (centerW - px(10)) / 2), M.px(262) + heroExtra(),
                     TextUtils.getLayoutDirectionFromLocale(Locale.getDefault()) == View.LAYOUT_DIRECTION_RTL)) {
                 sportsShown = true;
                 matchesEmpty.setVisibility(View.GONE);
@@ -1107,7 +1113,7 @@ final class TvHome {
         }
         int centerInnerW = Math.round((contentWidth - M.px(28)) * 0.44f) - px(26);
         int cardW = Math.max(M.px(176), (centerInnerW - px(10)) / 2);
-        int cardH = M.px(262);
+        int cardH = M.px(262) + heroExtra(); // 4.8.4-car: as tall as the row has become (fitHeroToScreen)
         boolean rtlMatches = TextUtils.getLayoutDirectionFromLocale(Locale.getDefault()) == View.LAYOUT_DIRECTION_RTL;
         if (matchesWorm != null) {
             matchesWorm.setColors(theme.gold, theme.light ? 0x33000000 : 0x44FFFFFF);
@@ -2421,7 +2427,7 @@ final class TvHome {
         // Every row has a fixed height, so the card never changes shape when the state changes.
         luxuryQuranCard = new LinearLayout(home);
         luxuryQuranCard.setOrientation(LinearLayout.VERTICAL);
-        luxuryQuranCard.setGravity(Gravity.CENTER); // 4.8.4-car: centred when the card is taller (fitHeroToScreen)
+        luxuryQuranCard.setGravity(Gravity.CENTER_HORIZONTAL);
         luxuryQuranCard.setPadding(px(14), px(10), px(14), px(8));
         luxuryQuranCard.setClipChildren(false);
         quranHits = new CarUi.HitTargets(luxuryQuranCard);
@@ -2545,7 +2551,10 @@ final class TvHome {
         discRow.addView(qNextBtn, new LinearLayout.LayoutParams(px(44), px(44)));
         quranHits.add(qNextBtn, dpReal(64), dpReal(64));
 
-        luxuryQuranCard.addView(discRow, new LinearLayout.LayoutParams(-1, px(112)));
+        // 4.8.4-car: the disc's row takes any extra height of the card (fitHeroToScreen), so the pills stay at the top
+        // and the tools at the bottom, and the disc sits between them.
+        discRow.setMinimumHeight(px(112));
+        luxuryQuranCard.addView(discRow, new LinearLayout.LayoutParams(-1, 0, 1f));
 
         // The sound wave: breathes while the Quran or a radio plays (still while driving).
         luxuryWave = new TvBackdrops.WaveView(home);
