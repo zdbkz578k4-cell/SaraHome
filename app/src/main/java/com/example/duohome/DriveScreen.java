@@ -457,11 +457,13 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
 
         // The next prayer, large, and the nearest mosque.
         LinearLayout pr = pane();
-        pr.addView(tv.text(L10n.t("الصلاة القادمة"), 14f, goldInk(), 700));
-        pName = tv.text("", 30f, goldInk(), 700);
+        pr.addView(tv.text(L10n.t("الصلاة القادمة"), 15f, goldInk(), 700));
+        // 4.8.4-car: the prayer sits in the middle of its pane, larger, rather than at the top over an empty half.
+        pr.addView(new View(home), new LinearLayout.LayoutParams(1, 0, 1f));
+        pName = tv.text("", 36f, goldInk(), 700);
         pName.setGravity(Gravity.CENTER);
         pr.addView(pName, new LinearLayout.LayoutParams(-1, -2));
-        pTime = tv.text("", 24f, tv.theme.textPrimary, 700);
+        pTime = tv.text("", 28f, tv.theme.textPrimary, 700);
         pTime.setGravity(Gravity.CENTER);
         pr.addView(pTime, new LinearLayout.LayoutParams(-1, -2));
         pLeft = tv.text("", 16f, tv.theme.textPrimary, 700);
