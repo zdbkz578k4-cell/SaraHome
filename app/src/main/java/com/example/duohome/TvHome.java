@@ -2750,6 +2750,13 @@ final class TvHome {
         luxuryNewsBody = text(L10n.t("جارٍ تحميل الأخبار..."), 13.5f, theme.textPrimary, 700);
         luxuryNewsBody.setMaxLines(4);
         luxuryNewsBody.setLineSpacing(px(2), 1f);
+        // 4.8.4-car: the headline grows into the room the card has (up to 19) instead of leaving half of it empty.
+        {
+            float nsp = scale * home.getResources().getDisplayMetrics().scaledDensity;
+            int nMin = Math.round(Fonts.size(13.5f) * nsp);
+            luxuryNewsBody.setAutoSizeTextTypeUniformWithConfiguration(nMin,
+                    Math.max(nMin + 1, Math.round(Fonts.size(19f) * nsp)), 1, TypedValue.COMPLEX_UNIT_PX);
+        }
         luxuryNewsBody.setEllipsize(TextUtils.TruncateAt.END);
         luxuryNewsBody.setGravity(Gravity.TOP | Gravity.START);
         luxuryNewsBody.setPadding(0, px(6), 0, 0);
@@ -3708,7 +3715,10 @@ final class TvHome {
                 } else {
                     cell.setBackground(glassBox(0xFFEBE9E5, Color.TRANSPARENT, px(20)));
                 }
-            } else if (coming) {
+            } else if (!coming) {
+                // 4.8.4-car: every prayer has its cell, as in the editorial theme (the names floated loose before).
+                cell.setBackground(glassBox(theme.light ? 0x12000000 : 0x14FFFFFF, Color.TRANSPARENT, px(11)));
+            } else {
                 // ٨ The gold rises in the coming prayer's cell with the time gone since the last prayer (redrawn each minute).
                 CarUi.TideDrawable tide = new CarUi.TideDrawable(theme.light ? 0xFF3E3328 : theme.activePrayerBg,
                         (theme.gold & 0x00FFFFFF) | 0x4D000000, theme.gold, px(11), Math.max(2, px(1.2f)));
@@ -3722,12 +3732,12 @@ final class TvHome {
             n.setGravity(Gravity.CENTER);
             fitCell(n, 12.5f);
             cell.addView(n, new LinearLayout.LayoutParams(-1, -2));
-            TextView tm = text(Prayers.timeText(home, home.prefs, times[idx]), 11.5f,
+            TextView tm = text(Prayers.timeText(home, home.prefs, times[idx]), 12.5f,
                     coming ? Color.WHITE : (ed() ? 0xFF020100 : theme.textSecondary), (coming || ed()) ? 700 : 600);
             tm.setMaxLines(1);
             tm.setGravity(Gravity.CENTER);
             tm.setPadding(0, px(2), 0, 0);
-            fitCell(tm, 11.5f);
+            fitCell(tm, 12.5f);
             cell.addView(tm, new LinearLayout.LayoutParams(-1, -2));
             LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, -1, 1f);
             if (k > 0) cLp.setMarginStart(px(3));

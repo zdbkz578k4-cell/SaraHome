@@ -496,6 +496,9 @@ final class TvBackdrops {
         private final android.graphics.Matrix matrix = new android.graphics.Matrix();
         private final android.graphics.BitmapShader shader;
         private int lastW = -1, lastH = -1;
+        private Shader sheen;
+        private float sheenTop = Float.NaN;
+        private int sheenH = -1;
 
         LiquidGlassDrawable(Bitmap baked, int tintFill, int strokeColor, float radius, boolean light) {
             this.baked = baked;
@@ -529,8 +532,14 @@ final class TvBackdrops {
             paint.setColor(tintFill);
             canvas.drawRoundRect(rect, radius, radius, paint);
 
-            paint.setShader(new LinearGradient(0, rect.top, 0, rect.top + h * 0.42f,
-                    light ? 0x48FFFFFF : 0x22FFFFFF, Color.TRANSPARENT, Shader.TileMode.CLAMP));
+            if (sheen == null || sheenTop != rect.top || sheenH != h) {
+                // 4.8.4-car: made when the size changes, not on every frame.
+                sheenTop = rect.top;
+                sheenH = h;
+                sheen = new LinearGradient(0, rect.top, 0, rect.top + h * 0.42f,
+                        light ? 0x48FFFFFF : 0x22FFFFFF, Color.TRANSPARENT, Shader.TileMode.CLAMP);
+            }
+            paint.setShader(sheen);
             canvas.drawRoundRect(rect, radius, radius, paint);
             paint.setShader(null);
 
@@ -669,6 +678,7 @@ final class TvBackdrops {
         private final float radius;
         private int lastW = -1, lastH = -1;
         private Shader base, umber, amber, gold, champagne, sheen;
+        private int alpha = 255;
 
         MeshHeroDrawable(float radius) {
             this.radius = radius;
@@ -705,6 +715,10 @@ final class TvBackdrops {
             canvas.translate(b.left, b.top);
             rect.offsetTo(0, 0);
             paint.setStyle(Paint.Style.FILL);
+            // 4.8.4-car: the rim below leaves the paint at 25% alpha; reset it, or every draw after the first showed the
+            // bronze at a quarter of its strength (the hero card turned grey-beige after any relayout).
+            paint.setColor(Color.BLACK);
+            paint.setAlpha(alpha);
             for (Shader sh : new Shader[]{base, umber, amber, gold, champagne, sheen}) {
                 paint.setShader(sh);
                 canvas.drawRoundRect(rect, radius, radius, paint);
@@ -713,12 +727,13 @@ final class TvBackdrops {
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(1.5f);
             paint.setColor(0x40FFFFFF);
+            paint.setAlpha(Math.round(0x40 * alpha / 255f));
             rect.inset(0.75f, 0.75f);
             canvas.drawRoundRect(rect, radius, radius, paint);
             canvas.restoreToCount(save);
         }
 
-        @Override public void setAlpha(int alpha) { paint.setAlpha(alpha); }
+        @Override public void setAlpha(int alpha) { this.alpha = alpha; invalidateSelf(); }
         @Override public void setColorFilter(ColorFilter cf) { paint.setColorFilter(cf); }
         @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
