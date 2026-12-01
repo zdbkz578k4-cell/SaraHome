@@ -561,6 +561,15 @@ final class QuranTvPlayer {
     }
 
     /** Moves within the surah (dragging the recitation bar, the car's media screen). */
+    /** Moves a playing or paused surah by whole seconds; false for a station or when nothing is loaded. */
+    boolean stepBy(int seconds) {
+        if (mode != MODE_SURAH || !(isPlayingOrBuffering() || isPaused())) return false;
+        int d = durationMs();
+        if (d <= 0) return false;
+        seekTo(Math.max(0, Math.min(d - 1000, positionMs() + seconds * 1000)));
+        return true;
+    }
+
     void seekTo(int ms) {
         if (mode != MODE_SURAH) return;
         int target = Math.max(0, ms);
@@ -1088,6 +1097,18 @@ final class QuranTvPlayer {
                     public void onSkipToPrevious() {
                         skip(false);
                     }
+
+                    // 4.8.2-car: the wheel's (or the car screen's) fast-forward / rewind move a surah by 10 s, also
+                    // while another app (the map) is in front.
+                    @Override
+                    public void onFastForward() {
+                        stepBy(CarUi.RecitationBar.STEP_SECONDS);
+                    }
+
+                    @Override
+                    public void onRewind() {
+                        stepBy(-CarUi.RecitationBar.STEP_SECONDS);
+                    }
                 }, main);
                 // Touching the now-playing on the car's screen opens the launcher.
                 Intent open = new Intent(appContext, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -1116,7 +1137,7 @@ final class QuranTvPlayer {
             boolean surah = mode == MODE_SURAH && (state == STATE_PLAYING || state == STATE_PAUSED);
             long actions = PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE
                     | PlaybackState.ACTION_STOP | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS
-                    | (surah ? PlaybackState.ACTION_SEEK_TO : 0);
+                    | (surah ? PlaybackState.ACTION_SEEK_TO | PlaybackState.ACTION_FAST_FORWARD | PlaybackState.ACTION_REWIND : 0);
             session.setPlaybackState(new PlaybackState.Builder()
                     .setActions(actions)
                     .setState(playback, surah ? positionMs() : PlaybackState.PLAYBACK_POSITION_UNKNOWN,
