@@ -1041,7 +1041,8 @@ final class TvBackdrops {
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(Math.max(2f, h * 0.003f));
             paint.setShader(null);
-            paint.setColor(0x66F5D07A);
+            // 4.8.4-car: softer (was 0x66): the bright hairline crossing behind the cards read as a glitch.
+            paint.setColor(0x38F5D07A);
             p2.reset();
             p2.moveTo(0, h * 0.64f);
             p2.cubicTo(w * 0.25f, h * 0.40f, w * 0.60f, h * 0.76f, w, h * 0.38f);
