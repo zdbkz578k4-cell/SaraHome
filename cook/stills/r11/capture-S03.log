@@ -1,0 +1,18 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 2010
+WaitTime: 2013
+Complete
+S03 prefs after launch: name="drive_mode">off name="tv_backdrop_id">sara_identity name="ui_language">ar 
+S03 Total frames rendered: 3
+S03 Janky frames: 3 (100.00%)
+S03 Janky frames (legacy): 3 (100.00%)
+S03 50th percentile: 3350ms
+S03 90th percentile: 3600ms
+S03 99th percentile: 3600ms
+S03 50th gpu percentile: 4950ms
+S03 90th gpu percentile: 4950ms
+S03 99th gpu percentile: 4950ms
+S03 1280x720 ar sara_identity drive=off: 336236 bytes
