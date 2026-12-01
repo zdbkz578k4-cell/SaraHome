@@ -2,35 +2,26 @@ Starting: Intent { cmp=com.example.duohome/.HomeActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.example.duohome/.HomeActivity
-TotalTime: 1976
-WaitTime: 1984
+TotalTime: 2052
+WaitTime: 2053
 Complete
 S05 prefs after launch: name="drive_mode">off name="tv_backdrop_id">warm_editorial name="ui_language">en 
-S05 Total frames rendered: 7
-S05 Janky frames: 7 (100.00%)
-S05 Janky frames (legacy): 6 (85.71%)
-S05 50th percentile: 1350ms
-S05 90th percentile: 4800ms
-S05 99th percentile: 4800ms
-S05 50th gpu percentile: 4950ms
-S05 90th gpu percentile: 4950ms
-S05 99th gpu percentile: 4950ms
-S05 1280x720 en warm_editorial drive=off: 258389 bytes
+S05 1280x720 en warm_editorial drive=off: 737352 bytes
 Starting: Intent { cmp=com.example.duohome/.HomeActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.example.duohome/.HomeActivity
-TotalTime: 1619
-WaitTime: 1623
+TotalTime: 1678
+WaitTime: 1681
 Complete
 S06 prefs after launch: name="drive_mode">off name="tv_backdrop_id">warm_editorial name="ui_language">ar 
 S06 Total frames rendered: 4
 S06 Janky frames: 4 (100.00%)
 S06 Janky frames (legacy): 4 (100.00%)
-S06 50th percentile: 3450ms
-S06 90th percentile: 3800ms
-S06 99th percentile: 3800ms
+S06 50th percentile: 4400ms
+S06 90th percentile: 4800ms
+S06 99th percentile: 4800ms
 S06 50th gpu percentile: 4950ms
 S06 90th gpu percentile: 4950ms
 S06 99th gpu percentile: 4950ms
-S06 1920x720 ar warm_editorial drive=off: 352205 bytes
+S06 1920x720 ar warm_editorial drive=off: 355126 bytes
