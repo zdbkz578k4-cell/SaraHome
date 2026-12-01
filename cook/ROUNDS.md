@@ -202,3 +202,5 @@ Flat within critic spread (different critics each round; the r21 shots show live
 - Checked in the job log: `SaraHome-4.8.4-car.apk (version 4.8.4-car, code 103)`, apksigner "Verifies", v2+v3, one signer CN=SaraHome Car 2026, SHA-256 71a87312...4f6, the same certificate as release/4.8.2-car and release/4.8.3-car, so it installs over the car's copy. Artifact SaraHome-car-apk, 1,986,617 bytes (zip).
 - Not done (needs the owner's word): tag v4.8.4-car / release, PR to main.
 - Not checked: the APK on the Ottocast box itself.
+- Published by the owner on github.com (tag v4.8.4-car on release/4.8.4-car, 6531877). Tag build run 46650246695: success, signature verified, same certificate (71a87312...4f6). Asset SaraHome-4.8.4-car.apk, 2,105,351 bytes, attached at 12:51 UTC.
+- The download link answers 401 from this container (release asset host), not tested from a browser here.
