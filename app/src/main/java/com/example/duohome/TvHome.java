@@ -2447,7 +2447,10 @@ final class TvHome {
                 if (quran.mode() != m) quran.setMode(m, false);
                 updateLuxuryQuranCard();
             });
-            LinearLayout.LayoutParams pLp = new LinearLayout.LayoutParams(px(70), px(24));
+            // 4.8.4-car: as wide as the word needs (English «Quran radio» was cut), never narrower than 64.
+            pill.setMinWidth(px(64));
+            pill.setPadding(px(10), 0, px(10), 0);
+            LinearLayout.LayoutParams pLp = new LinearLayout.LayoutParams(-2, px(24));
             pLp.setMargins(px(3), 0, px(3), 0);
             pills.addView(pill, pLp);
             luxuryModePills.add(pill);
@@ -2532,7 +2535,7 @@ final class TvHome {
         discStage.addView(luxuryStationLogo, new FrameLayout.LayoutParams(px(30), px(30), Gravity.TOP | Gravity.END));
         quranHits.add(luxuryQuranPlayBtn, dpReal(64), dpReal(64));
         LinearLayout.LayoutParams dsLp = new LinearLayout.LayoutParams(px(116), px(112));
-        dsLp.setMargins(px(10), 0, px(10), 0);
+        dsLp.setMargins(px(6), 0, px(6), 0); // 4.8.4-car: 216 units, inside the card's 220 (the rings were cut)
         discRow.addView(discStage, dsLp);
 
         View qNextBtn = makeQuranStepBtn(rtlRow ? Glyphs.PREV : Glyphs.NEXT, L10n.t("التالي"), v -> {
@@ -2664,6 +2667,10 @@ final class TvHome {
         // The head: the title, and in the corner where the Quran card keeps its star, the speaker («اسمع الأخبار»).
         luxuryPrayerTitle = text(L10n.t("مواقيت الصلاة والأخبار"), 16.5f, theme.textPrimary, 700);
         luxuryPrayerTitle.setGravity(Gravity.CENTER);
+        // 4.8.4-car: one line, clear of the speaker in the corner (the English title ran under it).
+        luxuryPrayerTitle.setSingleLine(true);
+        luxuryPrayerTitle.setEllipsize(TextUtils.TruncateAt.END);
+        luxuryPrayerTitle.setPadding(px(30), 0, px(30), 0);
         FrameLayout pnHead = new FrameLayout(home);
         pnHead.addView(luxuryPrayerTitle, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
         luxuryNewsSpeaker = new ImageView(home);
@@ -2715,6 +2722,8 @@ final class TvHome {
         newsRow.setOrientation(LinearLayout.HORIZONTAL);
         newsRow.setGravity(Gravity.CENTER_VERTICAL);
         luxuryNewsHead = text(L10n.t("آخر الأخبار"), 12f, theme.gold, 700);
+        luxuryNewsHead.setSingleLine(true);
+        luxuryNewsHead.setEllipsize(TextUtils.TruncateAt.END);
         newsRow.addView(luxuryNewsHead, new LinearLayout.LayoutParams(0, -2, 1f));
         luxuryNewsChip = text("", 9.5f, theme.textPrimary, 700);
         luxuryNewsChip.setSingleLine(true);
@@ -3702,17 +3711,30 @@ final class TvHome {
             TextView n = text(home.getString(Prayers.NAMES[idx]), 12.5f, nameInk, ed() ? 600 : 700);
             n.setSingleLine(true);
             n.setGravity(Gravity.CENTER);
-            cell.addView(n, new LinearLayout.LayoutParams(-2, -2));
+            fitCell(n, 12.5f);
+            cell.addView(n, new LinearLayout.LayoutParams(-1, -2));
             TextView tm = text(Prayers.timeText(home, home.prefs, times[idx]), 11.5f,
                     coming ? Color.WHITE : (ed() ? 0xFF020100 : theme.textSecondary), (coming || ed()) ? 700 : 600);
             tm.setSingleLine(true);
             tm.setGravity(Gravity.CENTER);
             tm.setPadding(0, px(2), 0, 0);
-            cell.addView(tm, new LinearLayout.LayoutParams(-2, -2));
+            fitCell(tm, 11.5f);
+            cell.addView(tm, new LinearLayout.LayoutParams(-1, -2));
             LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, -1, 1f);
             if (k > 0) cLp.setMarginStart(px(3));
             luxuryPrayersCol.addView(cell, cLp);
         }
+    }
+
+    /**
+     * 4.8.4-car: a prayer cell's word or time shrinks (to 70%) to fit the cell rather than being cut
+     * («Maghr», «4:58 A» in English on a 16:9 screen). Arabic fits at full size and does not change.
+     */
+    private void fitCell(TextView t, float sizeDp) {
+        float sp = scale * home.getResources().getDisplayMetrics().scaledDensity;
+        int max = Math.round(Fonts.size(sizeDp) * sp);
+        int min = Math.max(1, Math.round(max * 0.7f));
+        t.setAutoSizeTextTypeUniformWithConfiguration(min, Math.max(min + 1, max), 1, TypedValue.COMPLEX_UNIT_PX);
     }
 
     /** How much of the time between the last prayer and the next has gone, 0..1. */
@@ -3991,9 +4013,11 @@ final class TvHome {
 
         // Bottom: Matchup title + kickoff / live minute / finished state
         TextView title = text(homeName + L10n.t(" ضد ") + awayName, 13f, Color.WHITE, 700);
-        title.setSingleLine(true);
+        // 4.8.4-car: two lines before any cut («كاشيوا ريسول ضد كونغ آ...» became «كاشيوا ريسول ضد» / «كونسادولي سابورو»).
+        title.setMaxLines(2);
         title.setEllipsize(TextUtils.TruncateAt.END);
         title.setGravity(Gravity.CENTER);
+        title.setLineSpacing(0f, 0.92f);
         col.addView(title, new LinearLayout.LayoutParams(-1, -2));
 
         TextView sub;
