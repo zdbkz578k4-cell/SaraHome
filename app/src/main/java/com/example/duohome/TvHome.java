@@ -3748,6 +3748,41 @@ final class TvHome {
             if (k > 0) cLp.setMarginStart(px(3));
             luxuryPrayersCol.addView(cell, cLp);
         }
+        // Once laid out (autosize has run by then), before the frame is drawn.
+        final View row = luxuryPrayersCol;
+        row.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+            @Override
+            public boolean onPreDraw() {
+                row.getViewTreeObserver().removeOnPreDrawListener(this);
+                evenPrayerCells();
+                return true;
+            }
+        });
+    }
+
+    /**
+     * 4.8.4-car: after autosize has fitted each cell, every name and every time takes the smallest size its row
+     * needed, so the five cells read as one row («٤:٥٨ ص» was smaller than «٢:٤٤ م»).
+     */
+    private void evenPrayerCells() {
+        if (luxuryPrayersCol == null) return;
+        float name = Float.MAX_VALUE, time = Float.MAX_VALUE;
+        for (int i = 0; i < luxuryPrayersCol.getChildCount(); i++) {
+            View c = luxuryPrayersCol.getChildAt(i);
+            if (!(c instanceof LinearLayout) || ((LinearLayout) c).getChildCount() < 2) return;
+            View n = ((LinearLayout) c).getChildAt(0), t = ((LinearLayout) c).getChildAt(1);
+            if (!(n instanceof TextView) || !(t instanceof TextView) || n.getWidth() == 0) return;
+            name = Math.min(name, ((TextView) n).getTextSize());
+            time = Math.min(time, ((TextView) t).getTextSize());
+        }
+        for (int i = 0; i < luxuryPrayersCol.getChildCount(); i++) {
+            LinearLayout c = (LinearLayout) luxuryPrayersCol.getChildAt(i);
+            TextView n = (TextView) c.getChildAt(0), t = (TextView) c.getChildAt(1);
+            n.setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE);
+            t.setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE);
+            n.setTextSize(TypedValue.COMPLEX_UNIT_PX, name);
+            t.setTextSize(TypedValue.COMPLEX_UNIT_PX, time);
+        }
     }
 
     /**
