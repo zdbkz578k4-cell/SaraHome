@@ -204,3 +204,13 @@ Flat within critic spread (different critics each round; the r21 shots show live
 - Not checked: the APK on the Ottocast box itself.
 - Published by the owner on github.com (tag v4.8.4-car on release/4.8.4-car, 6531877). Tag build run 46650246695: success, signature verified, same certificate (71a87312...4f6). Asset SaraHome-4.8.4-car.apk, 2,105,351 bytes, attached at 12:51 UTC.
 - The download link answers 401 from this container (release asset host), not tested from a browser here.
+
+## 4.8.5-car: «سماء اليوم» and the glass tab bar (rounds 23 to 25)
+
+User asked for the X post «Sky Gradient Palettes» (ten skies by the sun's height) and the Glisse TabBar example. Mockups first (cook/mock/board1-4), then «نفّذ».
+- SkyDay.java: the ten skies (four stops each, from the post), sun height from the car's place and time, mixed between neighbours, baked every ten minutes; day cards at sun >= 3 deg. New installs only; picker entry «سماء اليوم».
+- GlassTabBar.java: الرئيسية · بحث (voice first) · المكتبة, well under the selection, lifted lens with rim and shadow, spring slide; round quick-menu button beside it. Settings, network and apps moved to the quick menu.
+- Harness: S08-S13 hold the sky at six Riyadh times through the harness-only pref `sky_at`.
+- r24: sun moved clear of the bar; gold selection on a dark bar. r25: touch-first sizes (user: «ليس هناك ريموت في السيارة»): tabs 64 x 50, menu circle 58.
+- User: «موافق». release/4.8.5-car pushed; build run 46742776066 success, apksigner Verifies, same certificate (71a87312...4f6), SaraHome-4.8.5-car.apk (4.8.5-car, 104). No tag, no release.
+- Not checked: touch on the box (lens lift, spring), real refraction (not implemented: the lens is lit glass, not a bend).
