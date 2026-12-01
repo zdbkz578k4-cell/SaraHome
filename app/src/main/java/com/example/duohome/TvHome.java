@@ -3735,9 +3735,10 @@ final class TvHome {
             fitCell(n, 13.5f);
             cell.addView(n, new LinearLayout.LayoutParams(-1, -2));
             String when = Prayers.timeText(home, home.prefs, times[idx]);
-            // 4.8.4-car: English cells show «4:58», not «4:58 AM»: the prayer's name says the part of the day, and five
-            // cells with the marker could only fit at a size too small to read in the car.
+            // 4.8.4-car: the cells show «4:58» / «٤:٥٨», not «4:58 AM» / «٤:٥٨ ص»: the prayer's name says the part of
+            // the day, and five cells with the marker could only fit at a size too small to read in the car.
             if (L10n.isEnglish()) when = when.replaceAll("(?i)[\\s\\u00A0\\u202F]*[AP]\\.?M\\.?$", "").trim();
+            else when = when.replaceAll("[\\s\\u00A0\\u202F\\u200E\\u200F]*[صم][\\u200E\\u200F]*$", "").trim(); // the same in Arabic: «٤:٥٨»
             TextView tm = text(when, 15f,
                     coming ? Color.WHITE : (ed() ? 0xFF020100 : theme.textPrimary), 700); // 4.8.4-car: full ink
             tm.setMaxLines(1);
