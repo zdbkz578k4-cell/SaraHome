@@ -29,6 +29,8 @@ final class RadioPage {
     private final HomeActivity home;
     private final QuranTvPlayer quran;
     private AlertDialog dialog;
+    /** 4.11.4-tv: the grid's tiles in order, so the remote keeps its place when the grid is rebuilt. */
+    private final List<View> gridTiles = new ArrayList<>();
     private int tab;
     private final List<TextView> tabViews = new ArrayList<>();
     private LinearLayout grid;
@@ -92,6 +94,8 @@ final class RadioPage {
             tabView.setPadding(px(10), px(6), px(10), px(8));
             tabView.setClickable(true);
             tabView.setFocusable(true);
+            // 4.11.4-tv: 4.7's page was made for touch and showed no ring; with the remote nothing showed where you were.
+            TvFocus.decorate(tabView, px(12), 1.04f, true);
             tabView.setOnClickListener(v -> {
                 tab = t;
                 fill();
@@ -120,7 +124,8 @@ final class RadioPage {
         hint.setSingleLine(true);
         hint.setEllipsize(TextUtils.TruncateAt.END);
         foot.addView(hint, new LinearLayout.LayoutParams(0, -2, 1f));
-        View close = tv.buttons.plainDialogButton(Lang.t("إغلاق"), v -> dialog.dismiss()); // 4.8.3-tv: the 4.7 button, no TV ring
+        View close = tv.buttons.plainDialogButton(Lang.t("إغلاق"), v -> dialog.dismiss()); // 4.8.3-tv: the 4.7 button
+        TvFocus.decorate(close, px(23), 1.04f, true); // 4.11.4-tv: with a ring, or the remote is lost on it
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(px(150), px(46));
         cl.setMarginStart(px(12));
         foot.addView(close, cl);
@@ -138,6 +143,15 @@ final class RadioPage {
         tv.radioPage = this;
         home.tvDialog = dialog;
         dialog.show();
+        // 4.11.4-tv: open on the station playing (or the first one), so the remote starts somewhere visible.
+        root.post(() -> {
+            View start = null;
+            for (View t : gridTiles) {
+                if (Boolean.TRUE.equals(t.getTag())) start = t;
+            }
+            if (start == null && !gridTiles.isEmpty()) start = gridTiles.get(0);
+            if (start != null) start.requestFocus();
+        });
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
             dialog.getWindow().setLayout(px(900), WindowManager.LayoutParams.WRAP_CONTENT);
@@ -198,6 +212,7 @@ final class RadioPage {
         nowFav.setBackground(tv.glassBox(0x00000000, 0x99F0C66E, px(16)));
         nowFav.setClickable(true);
         nowFav.setFocusable(true);
+        TvFocus.decorate(nowFav, px(16), 1.03f, true);
         nowFav.setOnClickListener(v -> {
             CarUi.squash(v);
             quran.toggleCurrentFavorite();
@@ -216,6 +231,7 @@ final class RadioPage {
         b.setBackground(tv.glassBox(gold ? 0xFFF0C66E : 0x1AFFFFFF, gold ? 0xFFF0C66E : 0x99F0C66E, size / 2));
         b.setClickable(true);
         b.setFocusable(true);
+        TvFocus.decorate(b, size / 2f, 1.08f, true);
         b.setOnClickListener(v -> {
             CarUi.squash(v);
             click.onClick(v);
@@ -283,7 +299,15 @@ final class RadioPage {
             t.setTextColor(on ? 0xFFF0C66E : 0xFFC3CAD6);
             t.setBackground(on ? underline() : null);
         }
+        // 4.11.4-tv: choosing a station rebuilds the grid (the playing one is marked); the focus stays on the same tile
+        // instead of falling to nowhere.
+        int keep = -1;
+        View had = grid.findFocus();
+        for (int i = 0; had != null && i < gridTiles.size(); i++) {
+            if (gridTiles.get(i) == had) keep = i;
+        }
         grid.removeAllViews();
+        gridTiles.clear();
         List<Entry> list = entries();
         if (list.isEmpty()) {
             TextView empty = tv.dtext(Lang.t("لا إذاعات في المفضلة بعد: المس النجمة في أي إذاعة لتضيفها."), 13f, 0xFFC3CAD6, 600);
@@ -303,8 +327,11 @@ final class RadioPage {
             }
             LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, -1, 1f);
             if (i % 3 != 0) tl.setMarginStart(px(8));
-            row.addView(tile(list.get(i)), tl);
+            View tileView = tile(list.get(i));
+            gridTiles.add(tileView);
+            row.addView(tileView, tl);
         }
+        if (keep >= 0 && !gridTiles.isEmpty()) gridTiles.get(Math.min(keep, gridTiles.size() - 1)).requestFocus();
         for (int i = list.size() % 3; i != 0 && i < 3; i++) {
             LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, -1, 1f);
             tl.setMarginStart(px(8));
@@ -330,6 +357,8 @@ final class RadioPage {
         box.setBackground(tv.glassBox(current ? 0x1FF0C66E : 0x0FFFFFFF, current ? 0xFFF0C66E : 0x22FFFFFF, px(16)));
         box.setClickable(true);
         box.setFocusable(true);
+        box.setTag(current);
+        TvFocus.decorate(box, px(16), 1.05f, true);
 
         LinearLayout col = new LinearLayout(home);
         col.setOrientation(LinearLayout.VERTICAL);

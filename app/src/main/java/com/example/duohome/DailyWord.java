@@ -88,7 +88,8 @@ final class DailyWord {
     static final String PREF_DAY = "dw_hadith_day";
     static final String PREF_TEXT = "dw_hadith_text";
     static final String PREF_SRC = "dw_hadith_src";
-    private static final int MAX_CHARS = 230;
+    /** 4.11.4-tv: «اجعله أقصر» — a hadith of one or two lines on the card. */
+    static final int MAX_CHARS = 90;
     private static final String API = "https://hadeethenc.com/api/v1/";
 
     private DailyWord() {
@@ -133,7 +134,10 @@ final class DailyWord {
     static Item hadith(SharedPreferences prefs, int day) {
         if (prefs.getInt(PREF_DAY, -1) == day) {
             String text = prefs.getString(PREF_TEXT, "");
-            if (!text.isEmpty()) return split(text, prefs.getString(PREF_SRC, ""));
+            if (!text.isEmpty()) {
+                Item kept = split(text, prefs.getString(PREF_SRC, ""));
+                if (kept.text.length() <= MAX_CHARS) return kept; // one kept by 4.11.x may be long
+            }
         }
         String[] h = HADITHS[Math.floorMod(day, HADITHS.length)];
         return new Item(h[0], null, h[1]);

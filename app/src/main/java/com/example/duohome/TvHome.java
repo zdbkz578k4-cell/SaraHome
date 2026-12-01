@@ -154,6 +154,8 @@ final class TvHome {
     View luxuryVDiv;
     final List<ImageView> luxuryTopIcons = new ArrayList<>();
     final List<Integer> luxuryTopGlyphIds = new ArrayList<>();
+    /** 4.11.4-tv: the word under each top button (the glass tab bar). */
+    final List<TextView> luxuryTopWords = new ArrayList<>();
     LinearLayout luxuryPrayerNewsCard;
     LinearLayout luxuryPrayersCol;
     TextView luxuryNewsHead;
@@ -282,7 +284,7 @@ final class TvHome {
         float safeY = Edition.TV_LOOK ? TV_SAFE_Y : 0f;
         // 4.11.0-tv: the widgets row under the cards adds its height; the cards keep 4.7's size on a 960x540 screen.
         float layoutHeight = Edition.TV_LOOK ? LAYOUT_HEIGHT
-                : (TvWidgets.on(home.prefs) ? LAYOUT_HEIGHT + 10f + TvWidgets.MIN_HEIGHT : LAYOUT_HEIGHT);
+                : (TvWidgets.on(home.prefs) ? LAYOUT_HEIGHT + 10f + TvWidgets.BUDGET : LAYOUT_HEIGHT);
         scale = Math.max(0.7f, Math.min(3f, Math.min((widthDp - 2 * safeX) / 960f, (heightDp - 2 * safeY) / layoutHeight)));
         M = new TvBackdrops.Metrics(home, scale);
         // The windows (lists, pages, «التطبيقات») keep the size they had with the dock: the larger home is for glancing,
@@ -495,8 +497,8 @@ final class TvHome {
             detach(b);
             // 4.8.1-tv: room for the word under each icon.
             LinearLayout.LayoutParams bLp = Edition.TV_LOOK
-                    ? new LinearLayout.LayoutParams(-2, px(52)) : new LinearLayout.LayoutParams(px(44), px(44));
-            if (i > 0) bLp.setMarginStart(px(8));
+                    ? new LinearLayout.LayoutParams(-2, px(52)) : new LinearLayout.LayoutParams(-2, px(50));
+            if (i > 0) bLp.setMarginStart(px(Edition.TV_LOOK ? 8 : 2));
             luxuryTopCapsule.addView(b, bLp);
         }
         topBar.addView(luxuryTopCapsule, new LinearLayout.LayoutParams(-2, -2));
@@ -504,7 +506,8 @@ final class TvHome {
         // 2. Balanced 1694x596 3-Column Car Stage: 28% Quran (right) : 44% Matches (center) : 28% Prayer/News/Weather (left)
         LinearLayout.LayoutParams hLp = (LinearLayout.LayoutParams) heroRow.getLayoutParams();
         if (hLp != null) {
-            hLp.height = M.px(HERO_HEIGHT);
+            // 4.11.4-tv: with the widgets row the cards are a little shorter (326 → 310), all they hold unchanged.
+            hLp.height = M.px(!Edition.TV_LOOK && widgets != null && TvWidgets.on(home.prefs) ? 310f : HERO_HEIGHT);
             hLp.topMargin = M.px(8);
             heroRow.setLayoutParams(hLp);
         }
@@ -2438,15 +2441,21 @@ final class TvHome {
         fit(luxuryCenterMeta);
         luxuryCenterMeta.setGravity(Gravity.CENTER);
 
-        luxuryTopCapsule = new LinearLayout(home);
+        // 4.11.4-tv: the glass tab bar (the owner's «TabBar»): a word under each icon and a glass lens on the button
+        // the remote is on. TV_LOOK keeps its own capsule.
+        luxuryTopCapsule = Edition.TV_LOOK ? new LinearLayout(home) : new GlassTabBar(home);
         luxuryTopCapsule.setOrientation(LinearLayout.HORIZONTAL);
         luxuryTopCapsule.setGravity(Gravity.CENTER_VERTICAL);
-        luxuryTopCapsule.setPadding(px(6), px(3), px(6), px(3));
+        luxuryTopCapsule.setPadding(px(Edition.TV_LOOK ? 6 : 5), px(Edition.TV_LOOK ? 3 : 4), px(Edition.TV_LOOK ? 6 : 5), px(Edition.TV_LOOK ? 3 : 4));
+        if (luxuryTopCapsule instanceof GlassTabBar) {
+            ((GlassTabBar) luxuryTopCapsule).setMoveMs(SaraTvMotion.reduceMotion(home) ? 0L : TvBackdrops.Metrics.FOCUS_ANIM_MS);
+        }
         luxuryTopCapsule.setClipChildren(false);
 
         luxuryTopBtns.clear();
         luxuryTopIcons.clear();
         luxuryTopGlyphIds.clear();
+        luxuryTopWords.clear();
         View luxDayNight = makeLuxuryTopIcon(Glyphs.SPARK, Lang.t("التبديل بين الوضع الليلي والنهاري"),
                 v -> CarUi.coinFlip(v, this::toggleDayNightQuick));
         luxDayNight.setOnLongClickListener(v -> {
@@ -3319,6 +3328,7 @@ final class TvHome {
     }
 
     private int luxuryTopIconColor(int glyph, boolean focused) {
+        if (!Edition.TV_LOOK) focused = false; // 4.11.4-tv: the lens shows the focus; the icon keeps its colour (Wi-Fi its state)
         if (ed() && !(glyph == Glyphs.WIFI && !focused)) return focused ? 0xFFFFFFFF : 0xFF020100;
         if (focused) {
             return theme.light ? 0xFFFFE599 : 0xFF0E111C;
@@ -3442,6 +3452,25 @@ final class TvHome {
             boolean focused = parent != null && parent.isFocused() && !parent.isInTouchMode();
             int rawGlyph = luxuryTopGlyphIds.get(i);
             luxuryTopIcons.get(i).setImageDrawable(new Glyphs(resolvedLuxuryGlyph(rawGlyph), luxuryTopIconColor(rawGlyph, focused), M.px(22)));
+            if (i < luxuryTopWords.size()) {
+                TextView w = luxuryTopWords.get(i);
+                w.setText(topWord(resolvedLuxuryGlyph(rawGlyph), w.getText().toString()));
+                int ink = ed() ? 0xFF020100 : theme.textPrimary;
+                w.setTextColor(focused ? ink : (ink & 0x00FFFFFF) | 0xA6000000);
+            }
+        }
+        styleTopLens();
+    }
+
+    /** 4.11.4-tv: the lens of the glass tab bar, to suit the bar's glass (light or dark). */
+    private void styleTopLens() {
+        if (!(luxuryTopCapsule instanceof GlassTabBar)) return;
+        boolean lightBar = ed() || theme.light;
+        int rim = Math.max(2, px(1.6f));
+        if (lightBar) {
+            ((GlassTabBar) luxuryTopCapsule).lensColors(0x40B8862B, 0x14B8862B, 0xE6B8862B, rim, 0x66FFFFFF);
+        } else {
+            ((GlassTabBar) luxuryTopCapsule).lensColors(0x5CFFFFFF, 0x1AFFFFFF, 0xE6FFD884, rim, 0x8CFFFFFF);
         }
     }
 
@@ -4329,6 +4358,10 @@ final class TvHome {
 
     /** 4.8.1-tv: the short word under a top button. */
     private static String topWord(int glyph, String desc) {
+        if (glyph == Glyphs.SUN) return Lang.t("النهار"); // 4.11.4-tv: the word says what the icon shows
+        if (glyph == Glyphs.MOON) return Lang.t("الليل");
+        if (glyph == Glyphs.INPUT) return Lang.t("المصادر");
+        if (glyph == Glyphs.APPS && !Edition.TV_LOOK) return Lang.t("المزيد");
         if (glyph == Glyphs.SPARK) return Lang.t("الوضع");
         if (glyph == Glyphs.WIFI) return Lang.t("الشبكة");
         if (glyph == Glyphs.SETTINGS) return Lang.t("الإعدادات");
@@ -4355,7 +4388,19 @@ final class TvHome {
             btn.setMinimumWidth(M.px(58));
             btn.setPadding(px(8), px(5), px(8), px(4));
         } else {
-            btn.addView(iv, new FrameLayout.LayoutParams(M.px(24), M.px(24), Gravity.CENTER)); // 4.7: the icon alone
+            // 4.11.4-tv: the glass tab bar — the icon and its word under it (4.7 had the icon alone).
+            FrameLayout.LayoutParams il = new FrameLayout.LayoutParams(M.px(22), M.px(22), Gravity.CENTER_HORIZONTAL | Gravity.TOP);
+            il.topMargin = px(5);
+            btn.addView(iv, il);
+            TextView word = text(topWord(resolvedLuxuryGlyph(glyph), desc), 10f, theme.textSecondary, 700);
+            word.setGravity(Gravity.CENTER);
+            word.setSingleLine(true);
+            FrameLayout.LayoutParams wl = new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM);
+            wl.bottomMargin = px(4);
+            btn.addView(word, wl);
+            btn.setMinimumWidth(px(58));
+            btn.setPadding(px(6), 0, px(6), 0);
+            luxuryTopWords.add(word);
         }
         luxuryTopIcons.add(iv);
         luxuryTopGlyphIds.add(glyph);
@@ -4363,12 +4408,19 @@ final class TvHome {
         btn.setOnClickListener(click);
         btn.setOnFocusChangeListener((v, focused) -> {
             boolean showFoc = focused && !v.isInTouchMode();
-            int fBg = ed() ? 0xFF070705 : (theme.light ? 0xFF3E3328 : 0xFFFFE08A);
-            v.setBackground(glassBox(showFoc ? fBg : Color.TRANSPARENT, showFoc ? fBg : Color.TRANSPARENT, px(22)));
+            if (luxuryTopCapsule instanceof GlassTabBar) {
+                // 4.11.4-tv: the lens moves to the button; the word under it brightens.
+                ((GlassTabBar) luxuryTopCapsule).focusOn(showFoc ? v : null);
+                refreshLuxuryTopIcons();
+            } else {
+                int fBg = ed() ? 0xFF070705 : (theme.light ? 0xFF3E3328 : 0xFFFFE08A);
+                v.setBackground(glassBox(showFoc ? fBg : Color.TRANSPARENT, showFoc ? fBg : Color.TRANSPARENT, px(22)));
+            }
             iv.setImageDrawable(new Glyphs(resolvedLuxuryGlyph(glyph), luxuryTopIconColor(glyph, showFoc), M.px(22)));
             // 4.9.1-tv: the circle stays inside the capsule (the owner's photo showed it bigger than the capsule); the
             // icon in it pops instead, with 4.7's timing.
-            iv.animate().scaleX(focused ? 1.16f : 1f).scaleY(focused ? 1.16f : 1f)
+            float pop = Edition.TV_LOOK ? 1.16f : 1.1f;
+            iv.animate().scaleX(focused ? pop : 1f).scaleY(focused ? pop : 1f)
                     .setDuration(SaraTvMotion.reduceMotion(home) ? 0L : TvBackdrops.Metrics.FOCUS_ANIM_MS)
                     .setInterpolator(TvBackdrops.Metrics.FOCUS_EASE).start();
             if (focused) {

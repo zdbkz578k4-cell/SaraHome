@@ -66,8 +66,12 @@ final class TvWidgets {
     /** 4.11.2-tv: the podcast card shows the next three episodes every half minute. */
     private static final long POD_TURN_MS = 30_000L;
     private static final int POD_POOL = 12;
+    /** 4.11.4-tv: four episodes at a time. */
+    static final int PER_PAGE = 4;
     /** 4.11.1-tv: the row fills what the cards leave; this is the least it may have. */
     static final float MIN_HEIGHT = 112f;
+    /** 4.11.4-tv: the height the home's scale leaves for the row (the owner's TV gave it too little at 112). */
+    static final float BUDGET = 150f;
 
     static final class Episode {
         String badge, show, title, thumb, audio, video;
@@ -128,8 +132,8 @@ final class TvWidgets {
             h.handlerPost(this, POD_TURN_MS);
             // Not while the viewer is on an episode (it would change under the OK button) or one is playing.
             View f = h.view == null ? null : h.view.findFocus();
-            if (episodes.size() <= 3 || podTiles.contains(f) || player != null) return;
-            podStart = podStart + 3 >= episodes.size() ? 0 : podStart + 3;
+            if (episodes.size() <= PER_PAGE || podTiles.contains(f) || player != null) return;
+            podStart = podStart + PER_PAGE >= episodes.size() ? 0 : podStart + PER_PAGE;
             showEpisodes();
         }
     };
@@ -164,7 +168,7 @@ final class TvWidgets {
         hadithText = h.text("", 15f, Color.WHITE, 700);
         hadithText.setLineSpacing(0f, 1.08f);
         hadithText.setTextDirection(View.TEXT_DIRECTION_RTL);
-        hadithText.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        hadithText.setGravity(Gravity.CENTER); // 4.11.4-tv: centred; a verse's two halves one above the other
         if (android.os.Build.VERSION.SDK_INT >= 26) {
             int max = Math.round(hadithText.getTextSize());
             hadithText.setAutoSizeTextTypeUniformWithConfiguration(Math.max(1, Math.round(max * 0.55f)), max, 1,
@@ -175,12 +179,13 @@ final class TvWidgets {
         inner.addView(hadithText, tl);
         hadithSecond = h.text("", 15f, Color.WHITE, 700);
         hadithSecond.setSingleLine(true);
-        hadithSecond.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
+        hadithSecond.setGravity(Gravity.CENTER);
         hadithSecond.setTextDirection(View.TEXT_DIRECTION_RTL);
         TvHome.fit(hadithSecond);
         inner.addView(hadithSecond, new LinearLayout.LayoutParams(-1, 0, 1f));
         hadithSource = h.text("", 10.5f, Color.WHITE, 400);
         hadithSource.setSingleLine(true);
+        hadithSource.setGravity(Gravity.CENTER);
         hadithSource.setEllipsize(TextUtils.TruncateAt.END);
         hadithSource.setTextDirection(View.TEXT_DIRECTION_RTL);
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, -2);
@@ -196,7 +201,7 @@ final class TvWidgets {
             h.handlerPost(turn, TURN_MS);
         });
         TvFocus.decorate(hadithCard, h.px(22), 1.03f);
-        row.addView(hadithCard, new LinearLayout.LayoutParams(0, -1, 1f));
+        row.addView(hadithCard, new LinearLayout.LayoutParams(0, -1, 0.58f)); // 4.11.4-tv: narrower; the podcasts get four
         focusables.add(hadithCard);
 
         // ---- «البودكاست»
@@ -213,7 +218,7 @@ final class TvWidgets {
         LinearLayout.LayoutParams tsl = new LinearLayout.LayoutParams(-1, 0, 1f);
         tsl.topMargin = h.px(6);
         podCard.addView(tiles, tsl);
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < PER_PAGE; i++) {
             View tile = makeTile(c, i);
             LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(0, -1, 1f);
             if (i > 0) l.setMarginStart(h.px(10));
@@ -303,7 +308,11 @@ final class TvWidgets {
             boolean quoted = item.text.contains("«");
             hadithText.setText(item.verse() || quoted ? item.text : "«" + item.text + "»");
             hadithText.setTextColor(color);
-            hadithText.setMaxLines(item.verse() ? 1 : 4);
+            hadithText.setMaxLines(item.verse() ? 1 : 3);
+            // A verse: the first half sits just above the middle and the second just below it.
+            hadithText.setGravity(item.verse() ? Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM : Gravity.CENTER);
+            hadithSecond.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.TOP);
+            hadithSecond.setPadding(0, item.verse() ? h.px(3) : 0, 0, 0);
             hadithSecond.setVisibility(item.verse() ? View.VISIBLE : View.GONE);
             hadithSecond.setText(item.verse() ? item.second : "");
             hadithSecond.setTextColor(color);

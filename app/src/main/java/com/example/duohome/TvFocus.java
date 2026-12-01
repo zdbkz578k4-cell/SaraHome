@@ -30,12 +30,17 @@ final class TvFocus {
      * the corner radius. TV_LOOK: a cobalt glow band outside and a coral line on the edge.
      */
     static Drawable ring(View v, float radiusPx) {
+        return ring(v, radiusPx, false);
+    }
+
+    /** 4.11.4-tv: {@code onDark} — a window that stays dark whatever the home's theme (the radio page) wears the bright gold. */
+    static Drawable ring(View v, float radiusPx, boolean onDark) {
         float d = v.getResources().getDisplayMetrics().density;
         if (!Edition.TV_LOOK) {
             GradientDrawable gold = new GradientDrawable();
-            gold.setColor(Color.TRANSPARENT);
+            gold.setColor(onDark ? 0x1AFFD884 : Color.TRANSPARENT);
             gold.setCornerRadius(radiusPx);
-            gold.setStroke(Math.max(2, Math.round(2.5f * d)), lightTheme ? 0xFFB8862B : 0xFFFFD884);
+            gold.setStroke(Math.max(2, Math.round(2.5f * d)), lightTheme && !onDark ? 0xFFB8862B : 0xFFFFD884);
             return gold;
         }
         GradientDrawable glow = new GradientDrawable();
@@ -57,6 +62,10 @@ final class TvFocus {
      * Touch mode (a mouse or a touch screen) shows no ring, as Android does.
      */
     static void decorate(final View v, final float radiusPx, final float scale) {
+        decorate(v, radiusPx, scale, false);
+    }
+
+    static void decorate(final View v, final float radiusPx, final float scale, final boolean onDark) {
         v.setFocusable(true);
         final float grown = Math.max(1f, Math.min(SCALE_MAX, scale));
         final View.OnFocusChangeListener before = v.getOnFocusChangeListener();
@@ -69,7 +78,7 @@ final class TvFocus {
                     .setInterpolator(TvBackdrops.Metrics.FOCUS_EASE);
             a.start();
             // The ring is made at focus time, so it follows a day/night switch.
-            view.setForeground(show ? ring(view, radiusPx) : null);
+            view.setForeground(show ? ring(view, radiusPx, onDark) : null);
             if (Edition.TV_LOOK) view.setTranslationZ(show ? 6f * view.getResources().getDisplayMetrics().density : 0f);
         });
     }
