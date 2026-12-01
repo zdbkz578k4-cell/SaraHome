@@ -1108,6 +1108,7 @@ final class TvBackdrops {
         private final RectF rect = new RectF();
         private final Path clip = new Path();
         private final Path poly = new Path();
+        private int alpha = 255;
 
         MatchCardDrawable(String styleId, int homeCol, int awayCol, boolean live, boolean hilal, boolean rtl, float radius, int stroke) {
             this.styleId = styleId;
@@ -1133,6 +1134,10 @@ final class TvBackdrops {
 
             int rightCol = rtl ? homeCol : awayCol;
             int leftCol = rtl ? awayCol : homeCol;
+            // 4.8.4-car: the border below leaves the paint at 33% alpha; reset it, or every draw after the first laid
+            // the club colours down at a third of their strength (the pastel, washed-out match cards).
+            paint.setColor(Color.BLACK);
+            paint.setAlpha(alpha);
 
             canvas.save();
             canvas.clipPath(clip);
@@ -1249,7 +1254,7 @@ final class TvBackdrops {
         }
 
         @Override
-        public void setAlpha(int alpha) { paint.setAlpha(alpha); }
+        public void setAlpha(int alpha) { this.alpha = alpha; invalidateSelf(); }
         @Override
         public void setColorFilter(ColorFilter colorFilter) { paint.setColorFilter(colorFilter); }
         @Override
