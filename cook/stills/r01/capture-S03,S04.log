@@ -2,35 +2,35 @@ Starting: Intent { cmp=com.example.duohome/.HomeActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.example.duohome/.HomeActivity
-TotalTime: 1723
-WaitTime: 1724
+TotalTime: 2676
+WaitTime: 2680
 Complete
-S03 prefs after launch: name="drive_mode">off name="tv_backdrop_id">warm_editorial name="ui_language">ar 
-S03 Total frames rendered: 12
-S03 Janky frames: 11 (91.67%)
-S03 Janky frames (legacy): 12 (100.00%)
-S03 50th percentile: 81ms
-S03 90th percentile: 3050ms
-S03 99th percentile: 3150ms
+S03 prefs after launch: name="drive_mode">off name="tv_backdrop_id">sara_identity name="ui_language">ar 
+S03 Total frames rendered: 4
+S03 Janky frames: 4 (100.00%)
+S03 Janky frames (legacy): 4 (100.00%)
+S03 50th percentile: 4050ms
+S03 90th percentile: 4150ms
+S03 99th percentile: 4150ms
 S03 50th gpu percentile: 4950ms
 S03 90th gpu percentile: 4950ms
 S03 99th gpu percentile: 4950ms
-S03 1280x720 ar sara_identity drive=off: 253120 bytes
+S03 1280x720 ar sara_identity drive=off: 336386 bytes
 Starting: Intent { cmp=com.example.duohome/.HomeActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.example.duohome/.HomeActivity
-TotalTime: 1559
-WaitTime: 1561
+TotalTime: 1701
+WaitTime: 1704
 Complete
-S04 prefs after launch: name="drive_mode">off name="tv_backdrop_id">warm_editorial name="ui_language">ar 
-S04 Total frames rendered: 4
-S04 Janky frames: 4 (100.00%)
-S04 Janky frames (legacy): 4 (100.00%)
-S04 50th percentile: 3000ms
-S04 90th percentile: 3250ms
-S04 99th percentile: 3250ms
+S04 prefs after launch: name="drive_mode">off name="tv_backdrop_id">cream_silk name="ui_language">ar 
+S04 Total frames rendered: 6
+S04 Janky frames: 5 (83.33%)
+S04 Janky frames (legacy): 6 (100.00%)
+S04 50th percentile: 150ms
+S04 90th percentile: 3700ms
+S04 99th percentile: 3700ms
 S04 50th gpu percentile: 4950ms
 S04 90th gpu percentile: 4950ms
 S04 99th gpu percentile: 4950ms
-S04 1280x720 ar cream_silk drive=off: 253115 bytes
+S04 1280x720 ar cream_silk drive=off: 273312 bytes
