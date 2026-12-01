@@ -2,7 +2,118 @@ Starting: Intent { cmp=com.example.duohome/.HomeActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.example.duohome/.HomeActivity
-TotalTime: 3801
-WaitTime: 3806
+TotalTime: 3921
+WaitTime: 4250
 Complete
-S01 1280x720 ar warm_editorial drive=off: 0 bytes
+S01 Total frames rendered: 7
+S01 Janky frames: 6 (85.71%)
+S01 Janky frames (legacy): 7 (100.00%)
+S01 50th percentile: 850ms
+S01 90th percentile: 4950ms
+S01 99th percentile: 4950ms
+S01 50th gpu percentile: 4950ms
+S01 90th gpu percentile: 4950ms
+S01 99th gpu percentile: 4950ms
+S01 1280x720 ar warm_editorial drive=off: 116774 bytes
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 2284
+WaitTime: 2287
+Complete
+S02 Total frames rendered: 4
+S02 Janky frames: 4 (100.00%)
+S02 Janky frames (legacy): 4 (100.00%)
+S02 50th percentile: 3150ms
+S02 90th percentile: 3150ms
+S02 99th percentile: 3150ms
+S02 50th gpu percentile: 4950ms
+S02 90th gpu percentile: 4950ms
+S02 99th gpu percentile: 4950ms
+S02 1280x720 ar royal_obsidian drive=off: 118473 bytes
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 2324
+WaitTime: 2329
+Complete
+S03 Total frames rendered: 4
+S03 Janky frames: 4 (100.00%)
+S03 Janky frames (legacy): 4 (100.00%)
+S03 50th percentile: 3500ms
+S03 90th percentile: 3500ms
+S03 99th percentile: 3500ms
+S03 50th gpu percentile: 4950ms
+S03 90th gpu percentile: 4950ms
+S03 99th gpu percentile: 4950ms
+S03 1280x720 ar sara_identity drive=off: 118474 bytes
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 2034
+WaitTime: 2039
+Complete
+S04 Total frames rendered: 4
+S04 Janky frames: 4 (100.00%)
+S04 Janky frames (legacy): 4 (100.00%)
+S04 50th percentile: 4350ms
+S04 90th percentile: 4400ms
+S04 99th percentile: 4400ms
+S04 50th gpu percentile: 4950ms
+S04 90th gpu percentile: 4950ms
+S04 99th gpu percentile: 4950ms
+S04 1280x720 ar cream_silk drive=off: 117577 bytes
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1816
+WaitTime: 1822
+Complete
+S05 Total frames rendered: 4
+S05 Janky frames: 3 (75.00%)
+S05 Janky frames (legacy): 4 (100.00%)
+S05 50th percentile: 3650ms
+S05 90th percentile: 3650ms
+S05 99th percentile: 3650ms
+S05 50th gpu percentile: 4950ms
+S05 90th gpu percentile: 4950ms
+S05 99th gpu percentile: 4950ms
+S05 1280x720 en warm_editorial drive=off: 117966 bytes
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 2021
+WaitTime: 2085
+Complete
+S06 Total frames rendered: 4
+S06 Janky frames: 4 (100.00%)
+S06 Janky frames (legacy): 4 (100.00%)
+S06 50th percentile: 2650ms
+S06 90th percentile: 2650ms
+S06 99th percentile: 2650ms
+S06 50th gpu percentile: 4950ms
+S06 90th gpu percentile: 4950ms
+S06 99th gpu percentile: 4950ms
+S06 1920x720 ar warm_editorial drive=off: 170142 bytes
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1840
+WaitTime: 1844
+Complete
+S07 Total frames rendered: 3
+S07 Janky frames: 3 (100.00%)
+S07 Janky frames (legacy): 3 (100.00%)
+S07 50th percentile: 1850ms
+S07 90th percentile: 1850ms
+S07 99th percentile: 1850ms
+S07 50th gpu percentile: 4950ms
+S07 90th gpu percentile: 4950ms
+S07 99th gpu percentile: 4950ms
+S07 1280x720 ar royal_obsidian drive=always: 72684 bytes
