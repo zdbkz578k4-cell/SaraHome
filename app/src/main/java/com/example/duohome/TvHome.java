@@ -3761,8 +3761,9 @@ final class TvHome {
     }
 
     /**
-     * 4.8.4-car: after autosize has fitted each cell, every name and every time takes the smallest size its row
-     * needed, so the five cells read as one row («٤:٥٨ ص» was smaller than «٢:٤٤ م»).
+     * 4.8.4-car: after autosize has fitted each cell, every time takes the smallest size the row needed, so the five
+     * times read as one row («٤:٥٨ ص» was smaller than «٢:٤٤ م»). The names keep their own fit: one long name
+     * («Maghrib») would otherwise shrink all five.
      */
     private void evenPrayerCells() {
         if (luxuryPrayersCol == null) return;
@@ -3778,9 +3779,7 @@ final class TvHome {
         for (int i = 0; i < luxuryPrayersCol.getChildCount(); i++) {
             LinearLayout c = (LinearLayout) luxuryPrayersCol.getChildAt(i);
             TextView n = (TextView) c.getChildAt(0), t = (TextView) c.getChildAt(1);
-            n.setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE);
             t.setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE);
-            n.setTextSize(TypedValue.COMPLEX_UNIT_PX, name);
             t.setTextSize(TypedValue.COMPLEX_UNIT_PX, time);
         }
     }
