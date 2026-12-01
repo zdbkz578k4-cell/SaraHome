@@ -54,4 +54,8 @@ while IFS=$'\t' read -r shot size lang theme drive note <&3; do
   echo "$shot $size $lang $theme drive=$drive: $(stat -c %s "$OUT/$shot.png") bytes" | tee -a "$log"
 done 3< "$HERE/shots.tsv"
 adb logcat -d -b crash > "$OUT/crash-${ONLY:-all}.log" 2>/dev/null || true
+# Where the main thread was when an ANR fired (the app's own thread "main" only; measured, not guessed).
+for f in $(adb shell ls /data/anr 2>/dev/null | tr -d '\r'); do
+  adb shell cat "/data/anr/$f" 2>/dev/null | awk '/^Cmd line: com.example.duohome/{p=1} p&&/^"main"/{m=1} m{print} m&&/^$/{exit}' >> "$OUT/anr-${ONLY:-all}.txt"
+done
 adb logcat -d | grep -iE "duohome|AndroidRuntime" | tail -400 > "$OUT/logcat-${ONLY:-all}.txt" 2>/dev/null || true
