@@ -223,7 +223,7 @@ final class SkyDay {
             c.drawRect(0, 0, w, h, p);
             p.setShader(null);
             // The sun high and bright by day, low and warm near the horizon; the moon small and pale at night.
-            float cx = w * 0.705f;
+            float cx = w * 0.655f; // between the date line and the tab bar, where the cards leave the sky open
             boolean moon = look.sun < -6;
             boolean low = !moon && look.sun < 10;
             float r = h * (moon ? 0.022f : 0.03f);

@@ -611,7 +611,7 @@ final class TvHome {
         if (luxuryTopCapsule != null) luxuryTopCapsule.setBackground(null);
         topTabs.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme,
                 lightBar ? 0xA6FCFCFC : 0x6E101829, lightBar ? 0xCCFFFFFF : 0x3DFFFFFF, px(999)));
-        int accent = lightBar ? (ed() ? 0xFF8A5A2E : 0xFF9A6A1E) : theme.gold;
+        int accent = lightBar ? (ed() ? 0xFF8A5A2E : 0xFF9A6A1E) : (theme.sky != null || ed() ? 0xFFF5D07A : theme.gold);
         topTabs.setColors(!lightBar, lightBar ? 0xFF1C1B18 : 0xFFF5F7FF, accent);
         if (topMenuHolder != null) {
             topMenuHolder.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme,
