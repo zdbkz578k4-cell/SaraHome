@@ -2467,8 +2467,7 @@ final class TvHome {
         // 2. Now playing: the reciter or the station, large; the surah, or «● مباشر», under it.
         luxuryQuranTitle = text(L10n.t("القرآن الكريم"), 18f, theme.textPrimary, 700);
         luxuryQuranTitle.setGravity(Gravity.CENTER);
-        luxuryQuranTitle.setSingleLine(true);
-        luxuryQuranTitle.setEllipsize(TextUtils.TruncateAt.END);
+        fitText(luxuryQuranTitle, 18f, 0.75f); // 4.8.4-car: long station names shrink before they are cut
         luxuryQuranTitle.setPadding(0, px(4), 0, 0);
         luxuryQuranCard.addView(luxuryQuranTitle, new LinearLayout.LayoutParams(-1, px(30)));
         luxuryQuranSub = text(L10n.t("إذاعة القرآن الكريم"), 12.5f, theme.textSecondary, 700);
@@ -2677,9 +2676,8 @@ final class TvHome {
         luxuryPrayerTitle = text(L10n.t("مواقيت الصلاة والأخبار"), 16.5f, theme.textPrimary, 700);
         luxuryPrayerTitle.setGravity(Gravity.CENTER);
         // 4.8.4-car: one line, clear of the speaker in the corner (the English title ran under it).
-        luxuryPrayerTitle.setSingleLine(true);
-        luxuryPrayerTitle.setEllipsize(TextUtils.TruncateAt.END);
         luxuryPrayerTitle.setPadding(px(30), 0, px(30), 0);
+        fitText(luxuryPrayerTitle, 16.5f, 0.72f);
         FrameLayout pnHead = new FrameLayout(home);
         pnHead.addView(luxuryPrayerTitle, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
         luxuryNewsSpeaker = new ImageView(home);
@@ -2739,7 +2737,9 @@ final class TvHome {
         luxuryNewsChip.setGravity(Gravity.CENTER);
         luxuryNewsChip.setPadding(px(8), px(1), px(8), px(1));
         luxuryNewsChip.setTextDirection(L10n.textDir());
-        newsRow.addView(luxuryNewsChip, new LinearLayout.LayoutParams(-2, -2));
+        LinearLayout.LayoutParams chipLp = new LinearLayout.LayoutParams(-2, -2);
+        chipLp.setMarginStart(px(8)); // 4.8.4-car: «آخر الأخبار» touched the source chip
+        newsRow.addView(luxuryNewsChip, chipLp);
         luxuryNewsAge = text("", 9.5f, theme.textSecondary, 600);
         luxuryNewsAge.setSingleLine(true);
         LinearLayout.LayoutParams ageLp = new LinearLayout.LayoutParams(-2, -2);
@@ -3718,13 +3718,13 @@ final class TvHome {
             int nameInk = ed() ? (coming ? 0xFFD6BF90 : 0xFF5F605B)
                     : (coming ? (theme.light ? 0xFFFFE599 : theme.gold) : theme.textPrimary);
             TextView n = text(home.getString(Prayers.NAMES[idx]), 12.5f, nameInk, ed() ? 600 : 700);
-            n.setSingleLine(true);
+            n.setMaxLines(1);
             n.setGravity(Gravity.CENTER);
             fitCell(n, 12.5f);
             cell.addView(n, new LinearLayout.LayoutParams(-1, -2));
             TextView tm = text(Prayers.timeText(home, home.prefs, times[idx]), 11.5f,
                     coming ? Color.WHITE : (ed() ? 0xFF020100 : theme.textSecondary), (coming || ed()) ? 700 : 600);
-            tm.setSingleLine(true);
+            tm.setMaxLines(1);
             tm.setGravity(Gravity.CENTER);
             tm.setPadding(0, px(2), 0, 0);
             fitCell(tm, 11.5f);
@@ -3740,9 +3740,19 @@ final class TvHome {
      * («Maghr», «4:58 A» in English on a 16:9 screen). Arabic fits at full size and does not change.
      */
     private void fitCell(TextView t, float sizeDp) {
+        fitText(t, sizeDp, 0.7f);
+    }
+
+    /**
+     * 4.8.4-car: one line that shrinks (down to {@code floor} of its size) before it is cut. Autosize needs maxLines,
+     * not singleLine, and a width that does not wrap its content.
+     */
+    private void fitText(TextView t, float sizeDp, float floor) {
+        t.setMaxLines(1);
+        t.setEllipsize(TextUtils.TruncateAt.END);
         float sp = scale * home.getResources().getDisplayMetrics().scaledDensity;
         int max = Math.round(Fonts.size(sizeDp) * sp);
-        int min = Math.max(1, Math.round(max * 0.7f));
+        int min = Math.max(1, Math.round(max * floor));
         t.setAutoSizeTextTypeUniformWithConfiguration(min, Math.max(min + 1, max), 1, TypedValue.COMPLEX_UNIT_PX);
     }
 

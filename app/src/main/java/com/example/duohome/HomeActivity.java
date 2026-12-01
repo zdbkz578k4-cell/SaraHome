@@ -873,7 +873,9 @@ public class HomeActivity extends Activity {
 
     String localDigits(String value) {
         if (value == null) return "";
-        if (!"ar".equals(Locale.getDefault().getLanguage())) return value;
+        // 4.8.4-car: follows the app's language, not the box's: an Arabic home on a box set to English showed
+        // «بعد 4 س 25 د» next to «١١:٤٢ ص».
+        if (!"ar".equals(L10n.dateLocale().getLanguage())) return value;
         StringBuilder out = new StringBuilder(value.length());
         for (int i = 0; i < value.length(); i++) {
             char c = value.charAt(i);
