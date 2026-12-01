@@ -2,8 +2,7 @@
 # Cook harness: installs a screenshot build on a running emulator and captures every shot in shots.tsv.
 # Usage: tools/shots/capture.sh <apk> <out-dir>. Needs a rootable emulator image (google_apis).
 set -uo pipefail
-export PS4='+ $(date +%T) '; set -x
-APK="$1"; OUT="$2"; HERE="$(cd "$(dirname "$0")" && pwd)"
+APK="$1"; OUT="$2"; ONLY="${3:-}"; HERE="$(cd "$(dirname "$0")" && pwd)"
 PKG=com.example.duohome
 mkdir -p "$OUT"
 adb root >/dev/null 2>&1; sleep 3; adb wait-for-device
@@ -21,10 +20,11 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 # Not set as HOME: the system relaunches HOME after every force-stop, and stopping it again drops the emulator.
 sleep 20  # let the stock launcher settle so it does not raise an ANR dialog over the shots
 adb shell appops set $PKG SCHEDULE_EXACT_ALARM allow >/dev/null 2>&1 || true
-log="$OUT/capture.log"; : > "$log"
+log="$OUT/capture-${ONLY:-all}.log"; : > "$log"
 # The shot list is read on fd 3: every adb shell below would otherwise swallow the rest of it from stdin.
 while IFS=$'\t' read -r shot size lang theme drive note <&3; do
   case "$shot" in ''|'#'*) continue ;; esac
+  if [[ -n "$ONLY" && ",$ONLY," != *",$shot,"* ]]; then continue; fi
   adb shell am force-stop $PKG
   adb shell wm size "$size"; adb shell wm density 160
   # The guest clock is left alone: a large jump drops the adb connection to the emulator (runs 4-6).
@@ -35,7 +35,8 @@ while IFS=$'\t' read -r shot size lang theme drive note <&3; do
     <string name=\"tv_day_night_mode\">manual</string>
     <string name=\"drive_mode\">$drive</string>
 </map>"
-  adb shell "mkdir -p /data/data/$PKG/shared_prefs"
+  # Fresh prefs every shot: a stale duo_home.xml.bak wins over the new file, so the whole folder goes.
+  adb shell "rm -rf /data/data/$PKG/shared_prefs; mkdir -p /data/data/$PKG/shared_prefs"
   printf "%s\n" "$prefs" | timeout 30 adb shell "cat > /data/data/$PKG/shared_prefs/duo_home.xml"
   owner="$(adb shell stat -c %u /data/data/$PKG | tr -d '\r')"
   adb shell "chown -R $owner:$owner /data/data/$PKG/shared_prefs; restorecon -R /data/data/$PKG/shared_prefs" >/dev/null 2>&1
@@ -50,5 +51,5 @@ while IFS=$'\t' read -r shot size lang theme drive note <&3; do
   timeout 30 adb shell dumpsys gfxinfo $PKG | grep -E "Total frames|Janky|50th|90th|99th" | sed "s/^/$shot /" >>"$log"
   echo "$shot $size $lang $theme drive=$drive: $(stat -c %s "$OUT/$shot.png") bytes" | tee -a "$log"
 done 3< "$HERE/shots.tsv"
-adb logcat -d -b crash > "$OUT/crash.log" 2>/dev/null || true
-adb logcat -d | grep -iE "duohome|AndroidRuntime" | tail -400 > "$OUT/logcat.txt" 2>/dev/null || true
+adb logcat -d -b crash > "$OUT/crash-${ONLY:-all}.log" 2>/dev/null || true
+adb logcat -d | grep -iE "duohome|AndroidRuntime" | tail -400 > "$OUT/logcat-${ONLY:-all}.txt" 2>/dev/null || true
