@@ -785,9 +785,21 @@ public class HomeActivity extends Activity {
             return new BitmapDrawable(getResources(), bitmap);
         }
         String trimmed = name == null ? "" : name.replaceFirst("^ال", "").trim();
-        final String letter = trimmed.isEmpty() ? (name == null || name.isEmpty() ? L10n.t("؟") : name.substring(0, 1)) : trimmed.substring(0, 1);
-        final int ink = fallbackColor == 0 ? 0xFF1A2233 : fallbackColor;
-        final int ring = withAlpha(ink, 0.14f);
+        String mark = trimmed.isEmpty() ? (name == null || name.isEmpty() ? L10n.t("؟") : name.substring(0, 1)) : trimmed.substring(0, 1);
+        // 4.8.4-car: a Latin name gets the initials of its first two words («Cong An Ha Noi» → «CA»).
+        String[] words = trimmed.split("\\s+");
+        if (words.length > 1 && !ArabicText.hasArabic(trimmed) && !words[1].isEmpty()) {
+            mark = (words[0].substring(0, 1) + words[1].substring(0, 1)).toUpperCase(Locale.ROOT);
+        }
+        final String letter = mark;
+        int base = fallbackColor == 0 ? 0xFF1A2233 : fallbackColor;
+        // 4.8.4-car: a club with no logo gets a badge of its own (its colour, a white mark, a fine ring) instead of
+        // a pale circle with a letter, which read as a crest that failed to load. Too light a colour is deepened.
+        float[] hsv = new float[3];
+        Color.colorToHSV(base, hsv);
+        if (hsv[2] > 0.72f) hsv[2] = 0.72f;
+        if (hsv[1] < 0.25f && hsv[2] > 0.45f) hsv[2] = 0.45f;
+        final int disc = Color.HSVToColor(0xFF, hsv);
         return new Drawable() {
             private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
@@ -795,15 +807,23 @@ public class HomeActivity extends Activity {
             public void draw(Canvas canvas) {
                 Rect b = getBounds();
                 float r = Math.min(b.width(), b.height()) / 2f;
+                float cx = b.exactCenterX(), cy = b.exactCenterY();
+                paint.setShader(null);
+                paint.setAlpha(255);
                 paint.setStyle(Paint.Style.FILL);
-                paint.setColor(ring);
-                canvas.drawCircle(b.exactCenterX(), b.exactCenterY(), r, paint);
-                paint.setColor(ink);
+                paint.setColor(disc);
+                canvas.drawCircle(cx, cy, r, paint);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(Math.max(1.5f, r * 0.06f));
+                paint.setColor(0x8CFFFFFF);
+                canvas.drawCircle(cx, cy, r * 0.84f, paint);
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(0xFFFFFFFF);
                 paint.setTextAlign(Paint.Align.CENTER);
-                paint.setTextSize(r * 0.95f);
+                paint.setTextSize(r * (letter.length() > 1 ? 0.72f : 0.95f));
                 paint.setTypeface(font(700));
                 Paint.FontMetrics metrics = paint.getFontMetrics();
-                canvas.drawText(letter, b.exactCenterX(), b.exactCenterY() - (metrics.ascent + metrics.descent) / 2f, paint);
+                canvas.drawText(letter, cx, cy - (metrics.ascent + metrics.descent) / 2f, paint);
             }
 
             @Override public void setAlpha(int alpha) { paint.setAlpha(alpha); }
