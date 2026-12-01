@@ -25,8 +25,7 @@ while IFS=$'\t' read -r shot size lang theme drive note <&3; do
   case "$shot" in ''|'#'*) continue ;; esac
   adb shell am force-stop $PKG
   adb shell wm size "$size"; adb shell wm density 160
-  # Fixed clock so every round shows the same time: 2026-12-01 10:30 Riyadh.
-  adb shell "date 120110302026.00" >/dev/null 2>&1 || adb shell "toybox date 120110302026.00" >/dev/null 2>&1
+  # The guest clock is left alone: a large jump drops the adb connection to the emulator (runs 4-6).
   prefs="<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
 <map>
     <string name=\"ui_language\">$lang</string>
