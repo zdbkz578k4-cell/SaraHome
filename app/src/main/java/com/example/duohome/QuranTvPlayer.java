@@ -284,7 +284,7 @@ final class QuranTvPlayer {
         reciters.add(new Reciter("عبدالباسط عبدالصمد", "https://server7.mp3quran.net/basit/", 53));
         reciters.add(new Reciter("محمد صديق المنشاوي", "https://server10.mp3quran.net/minsh/", 112));
         reciters.add(new Reciter("محمود خليل الحصري", "https://server13.mp3quran.net/husr/", 118));
-        reciters.add(new Reciter("بندر بليلة", "https://server6.mp3quran.net/balilah/", 0));
+        reciters.add(new Reciter("بندر بليلة", "https://server6.mp3quran.net/balilah/", 217));
         reciters.add(new Reciter("أحمد العجمي", "https://server10.mp3quran.net/ajm/", 5));
         reciters.add(new Reciter("إدريس أبكر", "https://server6.mp3quran.net/abkr/", 12));
         reciters.add(new Reciter("عبدالله عواد الجهني", "https://server13.mp3quran.net/jhn/", 62));

@@ -254,7 +254,21 @@ final class TvBackdrops {
             waveLight("b_morning", Lang.t("صباح قوقل (فاتح)"), "tv_bg/b_morning.jpg",
                     new int[]{0xFFF7F8FB, 0xFFF0F2F7, 0xFFE9EDF4, 0xFFE4E9F1}, 0xFF1A73E8),
             waveLight("b_sand", Lang.t("رمل الصباح (فاتح)"), "tv_bg/b_sand.jpg",
-                    new int[]{0xFFF8F3EA, 0xFFF2EADD, 0xFFECE2D1, 0xFFE6DAC6}, 0xFFB06000)
+                    new int[]{0xFFF8F3EA, 0xFFF2EADD, 0xFFECE2D1, 0xFFE6DAC6}, 0xFFB06000),
+            // Photographs (Unsplash License: free to use, no attribution needed), cropped to 1920x1080. Some are light
+            // above and dark below; WallTone gives each part of the home the words its own patch of the photo needs.
+            wave("p_peaks_stars", Lang.t("قمم تحت النجوم"), "tv_bg/p_peaks_stars.jpg",
+                    new int[]{0xFF203C69, 0xFF7877A5, 0xFF626D85, 0xFF0C1A27}, 0xFFC58AF9),
+            wave("p_earth_night", Lang.t("الأرض ليلًا"), "tv_bg/p_earth_night.jpg",
+                    new int[]{0xFF010101, 0xFF1C222E, 0xFF282B35, 0xFF0D1522}, 0xFF8AB4F8),
+            wave("p_red_ridges", Lang.t("جبال الغروب"), "tv_bg/p_red_ridges.jpg",
+                    new int[]{0xFF445169, 0xFF1E192B, 0xFF161224, 0xFF040810}, 0xFFF28B82),
+            waveLight("p_dunes", Lang.t("كثبان الصحراء"), "tv_bg/p_dunes.jpg",
+                    new int[]{0xFF91969E, 0xFFC7C5B7, 0xFFA87E5F, 0xFFA67450}, 0xFFB06000),
+            waveLight("p_misty_valley", Lang.t("وادي الضباب"), "tv_bg/p_misty_valley.jpg",
+                    new int[]{0xFFCCD5DA, 0xFF92A7B4, 0xFF47626F, 0xFF636C6D}, 0xFF1E8E3E),
+            waveLight("p_sunrise_beach", Lang.t("شاطئ الشروق"), "tv_bg/p_sunrise_beach.jpg",
+                    new int[]{0xFFBBC6C4, 0xFFBCBBB1, 0xFFA7AFA7, 0xFFC8B8AF}, 0xFF1A73E8)
     };
 
     private static final Theme CUSTOM_THEME = wave(CUSTOM_BG_ID, Lang.t("خلفية مخصصة"), null,

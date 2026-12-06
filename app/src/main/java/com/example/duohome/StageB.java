@@ -13,6 +13,7 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.SweepGradient;
+import android.content.Context;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
@@ -164,6 +165,7 @@ final class StageB {
     };
 
     StageB(TvHome tv) {
+        Icon.init(tv.home);
         this.tv = tv;
         this.home = tv.home;
 
@@ -765,7 +767,7 @@ final class StageB {
             chipSubs[2].setText(Lang.t("ارجع إلى ما كنت تشاهده"));
             chipActions[2] = tv::openRecentAppsDialog;
         } else {
-            chipIcons[2].setImageDrawable(new Icon(Icon.PLAY, chipGold, u(22)));
+            chipIcons[2].setImageDrawable(new Icon(Icon.RADIO, chipGold, u(24)));
             chipTitles[2].setText(tv.quran.currentTitle());
             chipSubs[2].setText((tv.quran.mode() == QuranTvPlayer.MODE_SURAH ? tv.quran.currentReciter().name : Lang.t("مباشر"))
                     + Lang.t(" · السور والإذاعات"));
@@ -1721,7 +1723,25 @@ final class StageB {
     /** Small filled drawings for the stage (no emoji: a TV's emoji font differs from the mockup). */
     static final class Icon extends Drawable {
         static final int PLAY = 0, PAUSE = 1, NEXT = 2, PREV = 3, REPEAT = 4, LIST = 5, POWER = 6, BELL = 7,
-                MOSQUE = 8, BALL = 9, CHECK = 10, PIN = 11, APPS = 12;
+                MOSQUE = 8, BALL = 9, CHECK = 10, PIN = 11, APPS = 12, RADIO = 13;
+        /** Google's Material Symbols (Rounded, filled, weight 500; Apache 2.0), subset to these glyphs (5 KB):
+         *  assets/fonts/symbols.ttf. Indexed by type; CHECK is the "reminder on" bell. Hand-drawn shapes stay
+         *  as the fallback if the font cannot load. */
+        private static final char[] GLYPH = {'\ue037', '\ue034', '\ue044', '\ue045', '\ue040', '\ue030', '\uf159',
+                '\ue7f5', '\ueab2', '\uea2f', '\ue7f7', '\uf1db', '\ue5c3', '\ue03e'};
+        private static Typeface symbols;
+        private static boolean symbolsTried;
+
+        static void init(Context c) {
+            if (symbolsTried) return;
+            symbolsTried = true;
+            try {
+                symbols = Typeface.createFromAsset(c.getAssets(), "fonts/symbols.ttf");
+            } catch (Exception e) {
+                symbols = null;
+            }
+        }
+
         private final int type;
         private final int size;
         private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -1743,12 +1763,22 @@ final class StageB {
         @Override public void draw(Canvas c) {
             Rect b = getBounds();
             float s = Math.min(b.width(), b.height());
+            if (symbols != null && type >= 0 && type < GLYPH.length) {
+                fill.setTypeface(symbols);
+                fill.setTextSize(s);
+                fill.setTextAlign(Paint.Align.CENTER);
+                // Material Symbols draw in a 960-unit square whose centre sits half an em above the baseline.
+                c.drawText(String.valueOf(GLYPH[type]), b.exactCenterX(), b.exactCenterY() + s / 2f, fill);
+                return;
+            }
+
             float u = s / 24f;
             c.save();
             c.translate(b.left + (b.width() - s) / 2f, b.top + (b.height() - s) / 2f);
             p.reset();
             switch (type) {
                 case PLAY:
+                case RADIO: // fallback for the radio glyph: the play triangle
                     p.moveTo(7 * u, 4.5f * u);
                     p.lineTo(19.5f * u, 12 * u);
                     p.lineTo(7 * u, 19.5f * u);
@@ -1889,7 +1919,7 @@ final class StageB {
             Net.background("SaraAyat", () -> {
                 int[][] t = null;
                 try {
-                    String body = Net.getText("https://mp3quran.net/api/v3/ayat_timing?surah=" + surah + "&read=" + read,
+                    String body = Net.getText("https://www.mp3quran.net/api/v3/ayat_timing?surah=" + surah + "&read=" + read,
                             512 * 1024, "application/json");
                     t = parse(body);
                 } catch (Exception e) {

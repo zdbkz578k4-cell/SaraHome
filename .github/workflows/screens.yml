@@ -1,0 +1,86 @@
+name: TV screenshots (emulator)
+
+# Real screenshots of the home screen from the app's own code, on an Android emulator shaped like a 1080p TV:
+# every wallpaper, a remote-control focus walk on a dark and a light wallpaper, and the Quran player playing.
+# The APK here is a debuggable check build signed with a throwaway key made for this run: never the TV key,
+# and never published. The screenshots are uploaded as an artifact and also printed (base64 JPEG) in the log.
+on:
+  push:
+    branches: [ 'release/**' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install SDK Platform 37.2 & Build Tools 37.0.0
+        run: |
+          SDK_MGR="$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")"
+          if [ ! -x "$SDK_MGR" ]; then
+            SDK_MGR="$(find /usr/local/lib/android/sdk/cmdline-tools -name sdkmanager -type f | head -n 1)"
+          fi
+          yes | "$SDK_MGR" --licenses > /dev/null || true
+          "$SDK_MGR" "platforms;android-37.2" "build-tools;37.0.0"
+      - name: Build a debuggable check APK and sign it with a throwaway key
+        run: |
+          chmod +x build-apk.sh tools/screens.sh
+          ./build-apk.sh --unsigned --debuggable
+          KS="$RUNNER_TEMP/throwaway.keystore"
+          PW="$(openssl rand -hex 16)"
+          keytool -genkeypair -keystore "$KS" -storepass "$PW" -keypass "$PW" -alias screens -keyalg RSA \
+            -keysize 2048 -validity 2 -dname "CN=SaraHome screenshots only" > /dev/null 2>&1
+          BT="$ANDROID_HOME/build-tools/37.0.0"
+          "$BT/apksigner" sign --ks "$KS" --ks-pass "pass:$PW" --out app/build/screens.apk \
+            app/build/SaraHome-*-UNSIGNED.apk
+          rm -f "$KS"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Screenshots on a 1080p TV-shaped emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: tv_1080p
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash tools/screens.sh app/build/screens.apk shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SaraHome-tv-screens
+          path: shots/
+      - name: Print the screenshots into the log (base64 JPEG)
+        if: always()
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          import base64, glob, io, os
+          from PIL import Image
+          for p in sorted(glob.glob("shots/*.png")):
+              try:
+                  im = Image.open(p).convert("RGB")
+              except Exception as e:
+                  print("SHOT-ERROR", p, e); continue
+              buf = io.BytesIO(); im.save(buf, "JPEG", quality=88)
+              data = base64.b64encode(buf.getvalue()).decode()
+              print("SHOT-BEGIN", os.path.basename(p), im.size[0], im.size[1])
+              for i in range(0, len(data), 4000):
+                  print("SHOT-DATA", data[i:i + 4000])
+              print("SHOT-END", os.path.basename(p))
+          for t in ("shots/crashes.txt", "shots/app-warnings.txt"):
+              if os.path.exists(t):
+                  print("=====", t); print(open(t, encoding="utf-8", errors="replace").read())
+          PY

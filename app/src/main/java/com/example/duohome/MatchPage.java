@@ -240,7 +240,7 @@ final class MatchPage {
                 String mark = event.kind.equals("yellow") ? "🟨" : event.kind.equals("red") ? "🟥" : "⚽";
                 String note = event.kind.equals("own") ? " " + home.getString(R.string.match_own_goal)
                         : event.kind.equals("penalty") ? " " + home.getString(R.string.match_penalty) : "";
-                TextView minute = home.label("⁦" + home.localDigits(event.minute) + "⁩", 12, soft, 700);
+                TextView minute = home.label("\u2066" + home.localDigits(event.minute) + "\u2069", 12, soft, 700);
                 TextView text = home.label(mark + " " + event.player + note, 14, ink, event.kind.startsWith("goal") || event.kind.equals("penalty") ? 600 : 400);
                 if (event.home) {
                     line.addView(minute);
@@ -389,7 +389,7 @@ final class MatchPage {
         for (Standings.Row row : rows) {
             boolean mine = favourites.contains(row.teamId);
             View line = tableRow(home, home.localDigits(String.valueOf(row.rank)), row, Matches.arabic(row.name),
-                    home.localDigits(String.valueOf(row.played)), "⁦" + home.localDigits(row.difference) + "⁩",
+                    home.localDigits(String.valueOf(row.played)), "\u2066" + home.localDigits(row.difference) + "\u2069",
                     home.localDigits(String.valueOf(row.points)), ink, mine, mine ? 700 : 500);
             box.addView(line);
         }

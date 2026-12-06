@@ -25,8 +25,8 @@ ECJ_VERSION=3.46.100
 MIN_SDK=26
 TARGET_SDK=37
 # versionCode / versionName / package: keep equal to BUILD_VERSION.txt and app/build.gradle (checked below).
-VERSION_CODE=115
-VERSION_NAME=4.13.0-tv
+VERSION_CODE=116
+VERSION_NAME=4.13.1-tv
 APPLICATION_ID=com.example.duohome.tv
 JAVA_NAMESPACE=com.example.duohome
 
@@ -37,13 +37,22 @@ GRADLE_FILE="$ROOT/app/build.gradle"
 PROPS="$ROOT/keystore.properties"
 
 UNSIGNED=0
+DEBUGGABLE=0
 for arg in "$@"; do
   case "$arg" in
     --unsigned) UNSIGNED=1 ;;
+    # --debuggable: for the screenshot job only (lets adb run-as switch wallpapers); never with a signed build.
+    --debuggable) DEBUGGABLE=1 ;;
     --direct) ;;
     *) echo "Unknown option: $arg" >&2; exit 2 ;;
   esac
 done
+if [[ $DEBUGGABLE -eq 1 && $UNSIGNED -eq 0 ]]; then
+  echo "--debuggable is only allowed with --unsigned (a release must never be debuggable)." >&2
+  exit 2
+fi
+DEBUG_FLAG=()
+[[ $DEBUGGABLE -eq 1 ]] && DEBUG_FLAG=(--debug-mode)
 
 # 1. The version and the package must be the same in all places, or the device won't see the APK as an update.
 case "$VERSION_NAME" in
@@ -154,7 +163,7 @@ mkdir -p "$OUT/classes" "$OUT/generated" "$OUT/dex"
   -A "$ROOT/app/src/main/assets" \
   --min-sdk-version "$MIN_SDK" --target-sdk-version "$TARGET_SDK" \
   --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" --replace-version \
-  "$OUT/resources.zip"
+  "${DEBUG_FLAG[@]}" "$OUT/resources.zip"
 
 find "$ROOT/app/src/main/java" "$OUT/generated" -name '*.java' | sort > "$OUT/sources.txt"
 # core-lambda-stubs.jar supplies java.lang.invoke for lambdas (Gradle adds it the same way); d8 desugars them.
