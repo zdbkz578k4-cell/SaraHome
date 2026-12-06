@@ -825,7 +825,7 @@ final class TvHome {
         android.util.DisplayMetrics dm = home.getResources().getDisplayMetrics();
         int panelW = twoCols ? Math.min(dpx(820), Math.round(dm.widthPixels * 0.86f))
                 : Math.min(dpx(520), Math.round(dm.widthPixels * 0.62f));
-        final int maxListH = Math.round(dm.heightPixels * 0.62f);
+        final int maxListH = Math.round(dm.heightPixels * 0.70f); // ten rows in two columns show whole on 1280 x 720
 
         LinearLayout root = new LinearLayout(home);
         root.setOrientation(LinearLayout.VERTICAL);
