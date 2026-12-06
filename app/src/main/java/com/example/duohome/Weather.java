@@ -44,6 +44,14 @@ final class Weather {
         double wind = -1;
         /** 4.12.1-tv: the day's highest chance of rain in percent, -1 when not known. */
         int rainToday = -1;
+        /** 4.12.1-tv: how warm it feels (apparent temperature), NaN when not known. */
+        double feels = Double.NaN;
+        /** 4.12.1-tv: where the wind comes from, degrees (0 north, 90 east), -1 when not known. */
+        int windFrom = -1;
+        /** 4.12.1-tv: the European air-quality index now (0 good … 100+ very poor), -1 when not known. */
+        int aqi = -1;
+        /** 4.12.1-tv: dust now, µg/m³, -1 when not known. */
+        double dust = -1;
 
         Now(double temp, double max, double min, int code, boolean day, long time) {
             this.temp = temp;
@@ -193,6 +201,53 @@ final class Weather {
         return alert.from <= now ? context.getString(R.string.wx_alert_rain_now, until) : context.getString(R.string.wx_alert_rain_at, from);
     }
 
+    /** 4.12.1-tv: the air now — {European AQI, dust µg/m³}; -1 for a value not given. Network. */
+    static double[] fetchAir(double lat, double lng) throws Exception {
+        String url = String.format(Locale.US,
+                "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=%.4f&longitude=%.4f&current=european_aqi,dust&timezone=auto",
+                lat, lng);
+        JSONObject current = new JSONObject(download(url)).optJSONObject("current");
+        if (current == null) return new double[]{-1, -1};
+        double aqi = current.isNull("european_aqi") ? -1 : current.optDouble("european_aqi", -1);
+        double dust = current.isNull("dust") ? -1 : current.optDouble("dust", -1);
+        return new double[]{Double.isNaN(aqi) ? -1 : aqi, Double.isNaN(dust) ? -1 : dust};
+    }
+
+    static void storeAir(SharedPreferences prefs, double[] air) {
+        prefs.edit().putInt("wx_aqi", (int) Math.round(air[0])).putFloat("wx_dust", (float) air[1]).apply();
+    }
+
+    /** 4.12.1-tv: the air's grade in words (European AQI bands). */
+    static String airText(int aqi) {
+        if (aqi < 0) return "";
+        if (aqi <= 20) return Lang.t("جيدة جدًا");
+        if (aqi <= 40) return Lang.t("جيدة");
+        if (aqi <= 60) return Lang.t("متوسطة");
+        if (aqi <= 80) return Lang.t("ضعيفة");
+        if (aqi <= 100) return Lang.t("سيئة");
+        return Lang.t("سيئة جدًا");
+    }
+
+    /** 4.12.1-tv: where the wind comes from, as one of eight Arabic names. */
+    static String windFromText(int degrees) {
+        if (degrees < 0) return "";
+        String[] names = {Lang.t("شمالية"), Lang.t("شمالية شرقية"), Lang.t("شرقية"), Lang.t("جنوبية شرقية"),
+                Lang.t("جنوبية"), Lang.t("جنوبية غربية"), Lang.t("غربية"), Lang.t("شمالية غربية")};
+        return names[(int) Math.round(degrees / 45.0) % 8];
+    }
+
+    /** 4.12.1-tv: the sky in a word or two, from the WMO weather code. */
+    static String skyText(int code) {
+        if (code == 0) return Lang.t("صافٍ");
+        if (code <= 2) return Lang.t("غائم جزئيًا");
+        if (code == 3) return Lang.t("غائم");
+        if (code == 45 || code == 48) return Lang.t("ضباب");
+        if (code >= 95) return Lang.t("عواصف رعدية");
+        if (code >= 71 && code <= 86 && !(code >= 80 && code <= 82)) return Lang.t("ثلج");
+        if (code >= 51) return Lang.t("ممطر");
+        return "";
+    }
+
     /** Hourly dust and PM10 from Open-Meteo's air-quality forecast: rows of {time, pm10, dust}. Network. */
     static List<double[]> fetchDust(double lat, double lng) throws Exception {
         String url = String.format(Locale.US,
@@ -257,6 +312,10 @@ final class Weather {
         now.humidity = prefs.getInt("wx_hum", -1);
         now.wind = prefs.getFloat("wx_wind", -1f);
         now.rainToday = prefs.getInt("wx_rain_day", -1);
+        now.feels = prefs.contains("wx_feels") ? prefs.getFloat("wx_feels", 0f) : Double.NaN;
+        now.windFrom = prefs.getInt("wx_wind_from", -1);
+        now.aqi = prefs.getInt("wx_aqi", -1);
+        now.dust = prefs.getFloat("wx_dust", -1f);
         for (String part : prefs.getString("wx_hours", "").split(";")) {
             String[] f = part.split(",");
             if (f.length == 4 || f.length == 5) {
@@ -286,7 +345,10 @@ final class Weather {
         prefs.edit().putFloat("wx_temp", (float) now.temp).putFloat("wx_max", (float) now.max).putFloat("wx_min", (float) now.min)
                 .putInt("wx_code", now.code).putBoolean("wx_day", now.day).putLong("wx_time", now.time)
                 .putString("wx_hours", hoursText(now.hours)).putInt("wx_hum", now.humidity)
-                .putFloat("wx_wind", (float) now.wind).putInt("wx_rain_day", now.rainToday).apply();
+                .putFloat("wx_wind", (float) now.wind).putInt("wx_rain_day", now.rainToday)
+                .putInt("wx_wind_from", now.windFrom).apply();
+        if (Double.isNaN(now.feels)) prefs.edit().remove("wx_feels").apply();
+        else prefs.edit().putFloat("wx_feels", (float) now.feels).apply();
     }
 
     private static String hoursText(List<Hour> hours) {
@@ -304,7 +366,7 @@ final class Weather {
     /** Network call; run it off the main thread. */
     static Now fetch(double lat, double lng) throws Exception {
         String url = String.format(Locale.US,
-                "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,is_day"
+                "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,weather_code,is_day"
                         + "&hourly=temperature_2m,weather_code,is_day,precipitation_probability&forecast_hours=12"
                         + "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&wind_speed_unit=kmh&timezone=auto&forecast_days=1", lat, lng);
         return parse(download(url), System.currentTimeMillis());
@@ -324,6 +386,12 @@ final class Weather {
         }
         if (current.has("wind_speed_10m") && !current.isNull("wind_speed_10m")) {
             now.wind = current.getDouble("wind_speed_10m");
+        }
+        if (current.has("apparent_temperature") && !current.isNull("apparent_temperature")) {
+            now.feels = current.getDouble("apparent_temperature");
+        }
+        if (current.has("wind_direction_10m") && !current.isNull("wind_direction_10m")) {
+            now.windFrom = (int) Math.round(current.getDouble("wind_direction_10m")) % 360;
         }
         JSONArray rainMax = daily.optJSONArray("precipitation_probability_max");
         if (rainMax != null && rainMax.length() > 0 && !rainMax.isNull(0)) {

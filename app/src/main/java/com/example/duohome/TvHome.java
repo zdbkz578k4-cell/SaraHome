@@ -244,6 +244,8 @@ final class TvHome {
         @Override
         public void run() {
             refreshInfo();
+            calm.minute();
+            if (smartDockStale()) appsChanged(); // 4.12.1-tv: a new part of the day, or «تابع» expired
             home.refreshDeviceLocation(false); // 4.12.1-tv: the place every ten minutes (throttled in TvLocation)
             home.refreshWeather(false);
             home.refreshMatches(false);
@@ -591,7 +593,16 @@ final class TvHome {
 
     // ---------------------------------------------------------------- Keys: the TV remote (D-pad, OK, BACK, MENU, media keys)
 
+    /** 4.12.1-tv «وضع الهدوء». */
+    final CalmMode calm = new CalmMode(this);
+
+    boolean isMovingApp() {
+        return movingAppKey != null;
+    }
+
     boolean dispatchKeyEvent(KeyEvent e) {
+        // 4.12.1-tv: every key resets the calm screen's wait; while it shows, the first key only closes it.
+        if (calm.key(e)) return true;
         int code = e.getKeyCode();
         int action = e.getAction();
         int repeat = e.getRepeatCount();
@@ -1746,8 +1757,18 @@ final class TvHome {
             if (folderedKeys.contains(entry.key)) continue;
             visibleApps.add(entry);
         }
-        for (int i = 0; i < visibleApps.size() && index < maxDockApps; i++) {
-            View tile = tile(visibleApps.get(i), "app:");
+        // 4.12.1-tv «الدوك الذكي»: the app to continue first, then this time of day's apps (unless ordered by hand).
+        List<HomeActivity.AppEntry> dockApps = visibleApps;
+        dockContinueKey = null;
+        if (SmartDock.on(home.prefs) && movingAppKey == null) {
+            long nowMs = System.currentTimeMillis();
+            String manual = home.prefs.getString(PREF_APP_ORDER, "");
+            dockApps = SmartDock.order(home.prefs, visibleApps, nowMs, manual == null || manual.isEmpty());
+            dockContinueKey = SmartDock.continueKey(home.prefs, nowMs);
+            dockPart = SmartDock.part(nowMs);
+        }
+        for (int i = 0; i < dockApps.size() && index < maxDockApps; i++) {
+            View tile = tile(dockApps.get(i), "app:");
             addGridTile(tile, index++, cols, gap);
         }
         // Dedicated 'كل التطبيقات' drawer tile at the end of the dock row
@@ -1836,6 +1857,7 @@ final class TvHome {
         tile.addView(art, new FrameLayout.LayoutParams(-1, -1));
 
         tile.setContentDescription(entry.label);
+        if ("app:".equals(place) && SmartDock.on(home.prefs)) smartBadges(tile, entry);
         // Car edition: the Quran keeps playing when an app opens (maps over the radio). An app that plays sound
         // of its own takes the audio focus, and the player stops by itself then.
         tile.setOnClickListener(v -> {
@@ -1863,6 +1885,45 @@ final class TvHome {
         tiles.add(tile);
         tileEntries.add(entry);
         return tile;
+    }
+
+    /** 4.12.1-tv: the key of the dock's «تابع» app at the last build, or null. */
+    private String dockContinueKey;
+    /** 4.12.1-tv: the part of the day the dock was ordered for (-1 before the first build). */
+    private int dockPart = -1;
+
+    /** True when the smart dock would look different now: another app to continue, or another part of the day. */
+    private boolean smartDockStale() {
+        if (!DOCK_ROW || !SmartDock.on(home.prefs) || movingAppKey != null) return false;
+        long now = System.currentTimeMillis();
+        String go = SmartDock.continueKey(home.prefs, now);
+        boolean sameGo = go == null ? dockContinueKey == null : go.equals(dockContinueKey);
+        return !sameGo || SmartDock.part(now) != dockPart;
+    }
+
+    /** 4.12.1-tv: «تابع» on the app opened last, a green dot on an app installed or updated in the last three days. */
+    private void smartBadges(FrameLayout tile, HomeActivity.AppEntry entry) {
+        boolean go = dockContinueKey != null && (dockContinueKey.equals(entry.key) || dockContinueKey.equals(entry.pkg));
+        if (go) {
+            TextView chip = text(Lang.t("تابع"), 10.5f, Color.WHITE, 700);
+            chip.setPadding(px(8), px(1), px(8), px(2));
+            chip.setBackground(glassBox(0xE6865D45, 0x66FFFFFF, px(9)));
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT);
+            lp.setMargins(0, px(5), px(5), 0);
+            tile.addView(chip, lp);
+            tile.setContentDescription(Lang.t("تابع") + ": " + entry.label);
+        }
+        if (SmartDock.fresh(entry, System.currentTimeMillis())) {
+            View dot = new View(home);
+            GradientDrawable g = new GradientDrawable();
+            g.setShape(GradientDrawable.OVAL);
+            g.setColor(0xFF2ECC71);
+            g.setStroke(Math.max(1, px(1.5f)), Color.WHITE);
+            dot.setBackground(g);
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(px(10), px(10), Gravity.TOP | Gravity.LEFT);
+            lp.setMargins(px(7), px(7), 0, 0);
+            tile.addView(dot, lp);
+        }
     }
 
     private void focusGrow(final View target, final float grown, final int cornerRadiusPx, final boolean isGridTile) {
@@ -2012,9 +2073,10 @@ final class TvHome {
             applyBackdropTheme();
             appsChanged();
         }
-        if (lastColumns != columns()) {
+        if (lastColumns != columns() || smartDockStale()) {
             appsChanged();
         }
+        calm.resume();
         refreshInfo();
         watchNetwork();
         refreshUpdateStar();
@@ -2047,6 +2109,7 @@ final class TvHome {
     }
 
     void pause() {
+        calm.pause();
         handler.removeCallbacks(tick);
         handler.removeCallbacks(newsTurn);
         if (newsVoice != null) newsVoice.stop();
@@ -2062,7 +2125,9 @@ final class TvHome {
 
     /** Back from OnBackInvokedCallback (Android 16+), where the Back key is no longer sent as a key. */
     void handleBack() {
-        if (library.radialOpen()) {
+        if (calm.showing()) {
+            calm.hide();
+        } else if (library.radialOpen()) {
             library.closeRadial();
         } else if (movingAppKey != null) {
             finishMoveMode(false);
@@ -2080,6 +2145,10 @@ final class TvHome {
     }
 
     boolean back() {
+        if (calm.showing()) {
+            calm.hide();
+            return true;
+        }
         if (library.radialOpen()) {
             library.closeRadial();
             return true;
@@ -5166,6 +5235,110 @@ final class TvHome {
     }
 
     /** Expanded Liquid Glass Prayer Times, Weather & Full Arabic News Modal (opened by clicking Prayer/News card). */
+    /**
+     * 4.12.1-tv: today's weather in the prayer window — now (sky, temperature, feels-like, high and low), the rain,
+     * the wind with where it comes from and the humidity, the coming hours with their rain, and the air.
+     */
+    private void addWeatherSection(LinearLayout root) {
+        Weather.Now w = Weather.cached(home.prefs);
+        long now = System.currentTimeMillis();
+        TextView head = dtext(Lang.t("الطقس الآن والساعات القادمة"), 15f, theme.gold, 700);
+        head.setPadding(0, dpx(14), 0, dpx(6));
+        root.addView(head);
+        if (w == null) {
+            root.addView(dtext(Lang.t("جارٍ تحميل الطقس..."), 13f, theme.textSecondary, 500));
+            return;
+        }
+        int cellFill = theme.light ? 0x148A5B14 : 0x1AFFFFFF;
+
+        // Now: icon, temperature, the sky and feels-like · high · low; then rain, wind, humidity.
+        LinearLayout nowRow = new LinearLayout(home);
+        nowRow.setOrientation(LinearLayout.HORIZONTAL);
+        nowRow.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView icon = new ImageView(home);
+        icon.setImageDrawable(new Weather.Icon(Weather.iconType(w.code, w.day), theme.gold, dpx(40)));
+        nowRow.addView(icon, new LinearLayout.LayoutParams(dpx(44), dpx(44)));
+        TextView temp = dtext(home.localDigits((int) Math.round(w.temp)) + "°", 34f, theme.textPrimary, 700);
+        temp.setPadding(dpx(10), 0, dpx(12), 0);
+        nowRow.addView(temp);
+        LinearLayout sky = new LinearLayout(home);
+        sky.setOrientation(LinearLayout.VERTICAL);
+        sky.addView(dtext(Weather.skyText(w.code), 14.5f, theme.textPrimary, 700));
+        String more = Lang.t("العظمى") + " " + home.localDigits((int) Math.round(w.max)) + "°  ·  "
+                + Lang.t("الصغرى") + " " + home.localDigits((int) Math.round(w.min)) + "°";
+        if (!Double.isNaN(w.feels)) more += "  ·  " + Lang.t("الإحساس") + " " + home.localDigits((int) Math.round(w.feels)) + "°";
+        sky.addView(dtext(more, 12f, theme.textSecondary, 600));
+        nowRow.addView(sky, new LinearLayout.LayoutParams(0, -2, 1f));
+        String[][] stats = {
+                {w.rainToday >= 0 ? home.localDigits(w.rainToday) + "٪" : "—", Lang.t("المطر اليوم")},
+                {w.wind >= 0 ? home.localDigits((int) Math.round(w.wind)) + " " + Lang.t("كم/س") : "—",
+                        Lang.t("الرياح") + (w.windFrom >= 0 ? " · " + Weather.windFromText(w.windFrom) : "")},
+                {w.humidity >= 0 ? home.localDigits(w.humidity) + "٪" : "—", Lang.t("الرطوبة")}};
+        for (String[] st : stats) {
+            LinearLayout c = new LinearLayout(home);
+            c.setOrientation(LinearLayout.VERTICAL);
+            c.setGravity(Gravity.CENTER);
+            c.setPadding(dpx(12), dpx(6), dpx(12), dpx(6));
+            c.setBackground(glassBox(cellFill, Color.TRANSPARENT, dpx(12)));
+            c.addView(dtext(st[0], 14f, theme.textPrimary, 700));
+            c.addView(dtext(st[1], 11f, theme.textSecondary, 600));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+            lp.setMarginStart(dpx(8));
+            nowRow.addView(c, lp);
+        }
+        root.addView(nowRow, new LinearLayout.LayoutParams(-1, -2));
+
+        // The coming hours: time, sky, temperature, a bar and the chance of rain.
+        List<Weather.Hour> hours = Weather.upcoming(w, now - 3600000L, 9);
+        if (!hours.isEmpty()) {
+            LinearLayout strip = new LinearLayout(home);
+            strip.setOrientation(LinearLayout.HORIZONTAL);
+            java.text.SimpleDateFormat hf = new java.text.SimpleDateFormat("h a", Lang.locale());
+            hf.setTimeZone(Places.zone(home.prefs));
+            for (int i = 0; i < hours.size(); i++) {
+                Weather.Hour hr = hours.get(i);
+                boolean current = hr.time <= now;
+                LinearLayout c = new LinearLayout(home);
+                c.setOrientation(LinearLayout.VERTICAL);
+                c.setGravity(Gravity.CENTER_HORIZONTAL);
+                c.setPadding(0, dpx(6), 0, dpx(6));
+                c.setBackground(glassBox(current ? (theme.light ? 0xFF3E3328 : theme.activePrayerBg) : cellFill,
+                        current ? theme.gold : Color.TRANSPARENT, dpx(12)));
+                c.addView(dtext(current ? Lang.t("الآن") : home.localDigits(hf.format(new java.util.Date(hr.time))), 11.5f,
+                        current ? 0xFFFFE599 : theme.textSecondary, 600));
+                ImageView hi = new ImageView(home);
+                hi.setImageDrawable(new Weather.Icon(Weather.iconType(hr.code, hr.day), current ? 0xFFFFE599 : theme.gold, dpx(20)));
+                LinearLayout.LayoutParams hiLp = new LinearLayout.LayoutParams(dpx(22), dpx(22));
+                hiLp.topMargin = dpx(3);
+                c.addView(hi, hiLp);
+                c.addView(dtext(home.localDigits((int) Math.round(hr.temp)) + "°", 13.5f, current ? Color.WHITE : theme.textPrimary, 700));
+                int chance = Math.max(0, hr.rain);
+                View bar = new View(home);
+                bar.setBackground(glassBox(0xFF4A8FD6, Color.TRANSPARENT, dpx(3)));
+                LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(dpx(10), Math.max(dpx(2), dpx(22) * chance / 100));
+                bLp.topMargin = dpx(22) - bLp.height + dpx(3);
+                c.addView(bar, bLp);
+                c.addView(dtext(hr.rain >= 0 ? home.localDigits(chance) + "٪" : "—", 11f, current ? 0xFFB9D8FF : 0xFF2F6FAE, 700));
+                LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, -2, 1f);
+                if (i > 0) cLp.setMarginStart(dpx(6));
+                strip.addView(c, cLp);
+            }
+            LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(-1, -2);
+            sLp.topMargin = dpx(10);
+            root.addView(strip, sLp);
+        }
+
+        // The air: its grade and the dust, when the air-quality server answered.
+        if (w.aqi >= 0) {
+            String air = Lang.t("جودة الهواء:") + " " + Weather.airText(w.aqi);
+            if (w.dust >= 0) air += "  ·  " + Lang.t("الغبار") + " " + home.localDigits((int) Math.round(w.dust)) + " " + Lang.t("ميكروغرام/م³");
+            int ink = w.aqi <= 40 ? 0xFF2E9D5B : w.aqi <= 60 ? 0xFFB7791F : 0xFFC0392B;
+            TextView airLine = dtext(air, 12.5f, ink, 700);
+            airLine.setPadding(0, dpx(8), 0, 0);
+            root.addView(airLine);
+        }
+    }
+
     void openPrayerNewsModal() {
         home.refreshNews(true);
         LinearLayout root = new LinearLayout(home);
@@ -5187,7 +5360,7 @@ final class TvHome {
         header.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout hLeft = new LinearLayout(home);
         hLeft.setOrientation(LinearLayout.VERTICAL);
-        hLeft.addView(dtext(NEWS_ON ? Lang.t("🕌 مواقيت الصلاة وآخر الأخبار") : Lang.t("🕌 مواقيت الصلاة"), 21f, theme.gold, 700));
+        hLeft.addView(dtext(NEWS_ON ? Lang.t("🕌 مواقيت الصلاة وآخر الأخبار") : Lang.t("🕌 مواقيت الصلاة وطقس اليوم"), 21f, theme.gold, 700));
         hLeft.addView(dtext(greg + (hijri.isEmpty() ? "" : "  ·  " + hijri), 12.5f, theme.textSecondary, 500));
         header.addView(hLeft, new LinearLayout.LayoutParams(0, -2, 1f));
 
@@ -5271,6 +5444,8 @@ final class TvHome {
             root.addView(newsList);
         }
 
+        if (!NEWS_ON) addWeatherSection(root);
+
         // Action Buttons Row: Change City · Refresh · Close
         final AlertDialog[] holder = new AlertDialog[1];
         LinearLayout actions = new LinearLayout(home);
@@ -5306,7 +5481,11 @@ final class TvHome {
         actions.addView(closeBtn);
         root.addView(actions, aLp);
 
-        AlertDialog dialog = new AlertDialog.Builder(home).setView(root).create();
+        // 4.12.1-tv: with the weather the window can be taller than a small screen: it scrolls then.
+        ScrollView frame = new ScrollView(home);
+        frame.setFillViewport(true);
+        frame.addView(root, new ScrollView.LayoutParams(-1, -2));
+        AlertDialog dialog = new AlertDialog.Builder(home).setView(frame).create();
         holder[0] = dialog;
         if (home.tvDialog != null && home.tvDialog.isShowing()) {
             try { home.tvDialog.dismiss(); } catch (Exception ignored) {}

@@ -206,6 +206,17 @@ public class SettingsActivity extends Activity {
                     bumpStamp();
                 });
         row(today, Lang.t("المدينة الاحتياطية"), Places.city(prefs).name, null, v -> pickTvCity());
+        // 4.12.1-tv: the smart dock and the calm screen.
+        toggle(today, Lang.t("الدوك الذكي"), Lang.t("«تابع» لآخر تطبيق، وترتيب التطبيقات حسب وقت اليوم ما لم ترتّبها بنفسك، ونقطة خضراء على التطبيق المحدَّث"),
+                SmartDock.on(prefs), true, (button, on) -> {
+                    prefs.edit().putBoolean(SmartDock.PREF_ON, on).apply();
+                    bumpStamp();
+                });
+        toggle(today, Lang.t("وضع الهدوء"), Lang.t("بعد ") + CalmMode.minutes(prefs) + Lang.t(" دقائق بلا استعمال: ساعة كبيرة والطقس والمباراة فوق الخلفية؛ أي زر يعيد الرئيسية"),
+                CalmMode.on(prefs), true, (button, on) -> {
+                    prefs.edit().putBoolean(CalmMode.PREF_ON, on).apply();
+                    bumpStamp();
+                });
         // 4.8.1-tv: what a Roshn League match card opens.
         toggle(today, Lang.t("مباريات روشن تفتح ثمانية"), Lang.t("الضغط على بطاقة مباراة من دوري روشن يفتح تطبيق ثمانية؛ أطفئه لتفتح صفحة التفاصيل"),
                 !"details".equals(prefs.getString(MatchApp.PREF, "thmanyah")), true, (button, on) -> {

@@ -517,6 +517,7 @@ public class HomeActivity extends Activity {
     void launch(AppEntry entry, View source) {
         if (entry == null) return;
         recordRecentApp(entry.key);
+        SmartDock.record(prefs, entry.key, System.currentTimeMillis()); // 4.12.1-tv
         try {
             Intent intent = new Intent(Intent.ACTION_MAIN);
             intent.addCategory(Intent.CATEGORY_LAUNCHER);
@@ -586,12 +587,13 @@ public class HomeActivity extends Activity {
         long last = prefs.getLong("news_time", 0L);
         if (newsLoading || (!force && last != 0L && now - last < 15 * 60000L)) return;
         newsLoading = true;
-        final List<NewsSources.Source> sources = NewsSources.enabled(prefs);
+        // 4.12.1-tv: the home shows no general news any more, so only the sports feeds («الرياضة اليوم») are fetched.
+        final List<NewsSources.Source> sources = TvHome.NEWS_ON ? NewsSources.enabled(prefs) : new ArrayList<>();
         executor.execute(() -> {
             // 4.6.1-car: each headline with its time, summary and picture, and each source's health; then the sports feeds.
-            boolean any = NewsFeed.refresh(prefs, sources);
+            boolean any = !sources.isEmpty() && NewsFeed.refresh(prefs, sources);
             boolean sport = NewsFeed.refresh(prefs, NewsSources.sport());
-            if (any) prefs.edit().putLong("news_time", System.currentTimeMillis()).apply();
+            if (any || (!TvHome.NEWS_ON && sport)) prefs.edit().putLong("news_time", System.currentTimeMillis()).apply();
             newsLoading = false;
             if (any || sport) {
                 mainHandler.post(() -> {
@@ -652,12 +654,19 @@ public class HomeActivity extends Activity {
                 Weather.Now fresh = Weather.fetch(place[0], place[1]);
                 Weather.store(prefs, fresh);
                 Weather.storePlace(prefs, place[0], place[1]);
+                try {
+                    // 4.12.1-tv: the air quality and the dust now, for the weather window (its own server).
+                    Weather.storeAir(prefs, Weather.fetchAir(place[0], place[1]));
+                } catch (Exception e) {
+                    Net.warn("SaraWeather", "air", e);
+                }
                 mainHandler.post(() -> {
                     if (!isDestroyed() && tv != null) {
                         tv.refreshInfo();
                     }
                 });
-            } catch (Exception ignored) {
+            } catch (Exception e) {
+                Net.warn("SaraWeather", "forecast", e); // 4.12.1-tv: no longer silent
             }
         });
     }
@@ -729,8 +738,19 @@ public class HomeActivity extends Activity {
         }
     }
 
+    /** 4.12.1-tv: a club's colour is worked out once (it was sampled again at every redraw of the matches). */
+    private final java.util.HashMap<String, Integer> crestColors = new java.util.HashMap<>();
+
     int crestDominantColor(String teamId, int fallback) {
         if (teamId == null || teamId.isEmpty()) return fallback;
+        Integer known = crestColors.get(teamId);
+        if (known != null) return known == Integer.MIN_VALUE ? fallback : known;
+        int found = crestColorOf(teamId, Integer.MIN_VALUE);
+        if (found != Integer.MIN_VALUE || crests.get(teamId) != null) crestColors.put(teamId, found);
+        return found == Integer.MIN_VALUE ? fallback : found;
+    }
+
+    private int crestColorOf(String teamId, int fallback) {
         Bitmap bmp = crests.get(teamId);
         if (bmp == null) {
             File file = Matches.crestFile(this, teamId);

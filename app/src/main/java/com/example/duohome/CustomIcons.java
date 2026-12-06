@@ -53,13 +53,26 @@ final class CustomIcons {
         return keys(prefs).contains(key);
     }
 
+    /** 4.12.1-tv: the decoded icons, by file and its time, so a folder's preview does not read its files at each redraw. */
+    private static final android.util.LruCache<String, Bitmap> DECODED = new android.util.LruCache<String, Bitmap>(4 * 1024 * 1024) {
+        @Override
+        protected int sizeOf(String key, Bitmap value) {
+            return value.getByteCount();
+        }
+    };
+
     /** The saved icon, or null. */
     static Drawable load(Context context, String key) {
         File file = file(context, key);
         if (!file.exists()) {
             return null;
         }
-        Bitmap bitmap = BitmapFactory.decodeFile(file.getAbsolutePath());
+        String cacheKey = file.getAbsolutePath() + "@" + file.lastModified();
+        Bitmap bitmap = DECODED.get(cacheKey);
+        if (bitmap == null || bitmap.isRecycled()) {
+            bitmap = BitmapFactory.decodeFile(file.getAbsolutePath());
+            if (bitmap != null) DECODED.put(cacheKey, bitmap);
+        }
         return bitmap == null ? null : new BitmapDrawable(context.getResources(), bitmap);
     }
 
