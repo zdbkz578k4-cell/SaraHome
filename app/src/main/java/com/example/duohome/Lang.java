@@ -556,6 +556,7 @@ final class Lang {
                 "صباح قوقل (فاتح)", "Google morning (light)",
                 "رمل الصباح (فاتح)", "Morning sand (light)",
                 "مواقيت الصلاة والطقس", "Prayer times and weather",
+                "الإصدار", "Version",
                 "الصلاة القادمة", "Next prayer",
                 "تغيير", "Change",
                 "جارٍ حساب المواقيت…", "Working out the prayer times…",

@@ -67,22 +67,29 @@ public class SettingsActivity extends Activity {
         super.onCreate(bundle);
         HomeActivity.ensureVersion(this);
         prefs = getSharedPreferences("duo_home", 0);
-        boolean isTv = Edition.TV_LOOK; // 4.8 TV look: always dark; off (4.9.0): 4.7's settings look
+        // 4.13.1-tv: always dark on the TV, in design B's colours. It followed TV_LOOK (off since 4.9.0), so on a TV whose
+        // system is in day mode the page went light while its gold and white words stayed: all but unreadable
+        // (the owner's photo).
+        boolean isTv = Edition.IS_TV;
         night = isTv || (Build.VERSION.SDK_INT >= 29
                 && (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES);
-        background = isTv ? 0xFF0D1322 : (night ? 0xFF000000 : 0xFFF2F2F5);
-        surface = isTv ? 0xFF182238 : (night ? 0xFF1C1C1F : 0xFFFFFFFF);
-        text = night ? 0xFFF5F7FF : 0xFF111114;
-        subtext = isTv ? 0xFFB0BDD6 : (night ? 0xFF9C9CA3 : 0xFF6E6E76);
-        divider = night ? 0x22FFFFFF : 0x14000000;
+        background = isTv ? 0xFF0A0E18 : (night ? 0xFF000000 : 0xFFF2F2F5);
+        surface = isTv ? 0xFF141B2A : (night ? 0xFF1C1C1F : 0xFFFFFFFF);
+        text = night ? 0xFFF3F5FA : 0xFF111114;
+        subtext = isTv ? 0xFFA9B3C6 : (night ? 0xFF9C9CA3 : 0xFF6E6E76);
+        divider = night ? 0x14FFFFFF : 0x14000000;
         ScrollView scroll = new ScrollView(this);
         settingsScroll = scroll;
-        scroll.setBackgroundColor(background);
+        if (isTv) {
+            scroll.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF101830, background, 0xFF070A12}));
+        } else {
+            scroll.setBackgroundColor(background);
+        }
         scroll.setFillViewport(true);
         content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
         // TV: overscan-safe margins (about 5% across, 27dp down), as the TV design guidelines ask.
-        content.setPaddingRelative(dp(Edition.TV_LOOK ? 48 : 16), dp(Edition.TV_LOOK ? 27 : 0), dp(Edition.TV_LOOK ? 48 : 16), dp(Edition.TV_LOOK ? 27 : 24));
+        content.setPaddingRelative(dp(Edition.IS_TV ? 48 : 16), dp(Edition.IS_TV ? 27 : 0), dp(Edition.IS_TV ? 48 : 16), dp(Edition.IS_TV ? 27 : 24));
         // A tablet or an open foldable: the settings in a column of a comfortable width in the middle.
         int widthDp = getResources().getConfiguration().screenWidthDp;
         FrameLayout.LayoutParams contentParams = new FrameLayout.LayoutParams(widthDp > 720 ? dp(680) : -1, -2,
@@ -145,10 +152,20 @@ public class SettingsActivity extends Activity {
     }
 
     private void buildTv() {
-        TextView title = label(Lang.t("إعدادات سارة هوم للتلفاز"), 28, 0xFFFFD27A, 700);
-        title.setGravity(Gravity.BOTTOM | Gravity.START);
-        title.setPadding(dp(12), 0, dp(12), dp(14));
-        content.addView(title, new LinearLayout.LayoutParams(-1, dp(86)));
+        // 4.13.1-tv: design B's head: the colour line, the title in white, the version below it.
+        View colours = new View(this);
+        colours.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{0xFF4285F4, 0xFFEA4335, 0xFFFBBC05, 0xFF34A853}));
+        LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(dp(96), dp(3));
+        cLp.setMarginStart(dp(14));
+        cLp.topMargin = dp(18);
+        content.addView(colours, cLp);
+        TextView title = label(Lang.t("إعدادات سارة هوم للتلفاز"), 28, text, 700);
+        title.setPadding(dp(12), dp(10), dp(12), 0);
+        content.addView(title, new LinearLayout.LayoutParams(-1, -2));
+        TextView version = label(Lang.t("الإصدار") + " \u2066" + HomeActivity.VERSION_NAME + "\u2069", 13, subtext, 500);
+        version.setPadding(dp(14), dp(4), dp(14), dp(6));
+        content.addView(version, new LinearLayout.LayoutParams(-1, -2));
 
         // 1. المظهر والتصاميم (الترتيب أ/ب + خلفيات كريمية وسعودية + 5 مشغلات + 5 بطاقات مباريات)
         LinearLayout look = group(Lang.t("المظهر والتصاميم"));
@@ -1129,7 +1146,7 @@ public class SettingsActivity extends Activity {
 
     LinearLayout group(String title) {
         if (!TextUtils.isEmpty(title)) {
-            TextView header = label(title, 14, accent, 600);
+            TextView header = label(title, 14, Edition.IS_TV ? 0xFF8AB4F8 : accent, 700);
             header.setPadding(dp(14), dp(18), dp(14), dp(8));
             content.addView(header);
         }
@@ -1138,6 +1155,7 @@ public class SettingsActivity extends Activity {
         GradientDrawable shape = new GradientDrawable();
         shape.setColor(surface);
         shape.setCornerRadius(dp(24));
+        if (Edition.IS_TV) shape.setStroke(Math.max(1, dp(1)), 0x14FFFFFF);
         group.setBackground(shape);
         group.setClipToOutline(true);
         content.addView(group, new LinearLayout.LayoutParams(-1, -2));
@@ -1159,10 +1177,12 @@ public class SettingsActivity extends Activity {
         row.setPadding(dp(20), dp(12), dp(16), dp(12));
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);
-        final TextView titleView = label(title, 17, text, 500);
+        final TextView titleView = label(title, 17, text, 600);
+        TextView sub = null;
         texts.addView(titleView);
         if (!TextUtils.isEmpty(summary)) {
-            TextView sub = label(summary, 13, end == null && click != null ? (true ? 0xFFFFD27A : accent) : subtext, 400);
+            final int subColor = end == null && click != null ? (Edition.IS_TV ? 0xFF8AB4F8 : accent) : subtext;
+            sub = label(summary, 13, subColor, 500);
             sub.setPadding(0, dp(2), 0, 0);
             texts.addView(sub);
         }
@@ -1173,18 +1193,19 @@ public class SettingsActivity extends Activity {
         if (click != null) {
             final Drawable idleBg = new RippleDrawable(ColorStateList.valueOf(night ? 0x22FFFFFF : 0x14000000), null, null);
             final GradientDrawable focusedBg = new GradientDrawable();
-            focusedBg.setColor(true ? 0x3DFFD27A : (night ? 0x38FFFFFF : 0x22000000));
+            // 4.13.1-tv: design B's focus: the row turns white, its words ink.
+            focusedBg.setColor(0xFFF3F5FA);
             focusedBg.setCornerRadius(dp(16));
-            focusedBg.setStroke(dp(3), true ? 0xFFFFD27A : accent);
+            final TextView subView = sub;
+            final int subIdle = sub == null ? 0 : sub.getCurrentTextColor();
             row.setBackground(idleBg);
             row.setFocusable(true);
             row.setClickable(true);
             row.setOnClickListener(click);
             row.setOnFocusChangeListener((v, focused) -> {
                 v.setBackground(focused ? focusedBg : idleBg);
-                titleView.setTextColor(focused && true ? 0xFFFFE7A8 : text);
-                v.setScaleX(focused ? 1.015f : 1f);
-                v.setScaleY(focused ? 1.015f : 1f);
+                titleView.setTextColor(focused ? 0xFF0C0F17 : text);
+                if (subView != null) subView.setTextColor(focused ? 0xFF3C4043 : subIdle);
                 if (focused && settingsScroll != null) {
                     settingsScroll.post(() -> {
                         int topY = ((View) v.getParent()).getTop() + v.getTop();
