@@ -1,0 +1,19 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 2137
+WaitTime: 2248
+Complete
+S01 prefs after launch: name="drive_mode">off name="tv_backdrop_id">warm_editorial name="ui_language">ar 
+S01 not in front, relaunch 1
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1519
+WaitTime: 1528
+Complete
+S01 not in front, relaunch 2
+adb: device offline
+S01 1280x720 ar warm_editorial drive=off: 0 bytes
