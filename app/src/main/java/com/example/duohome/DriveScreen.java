@@ -123,6 +123,12 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         return driving;
     }
 
+    /** 4.8.7-car: the last speed read, in km/h (0 without a fix in the last ten seconds). */
+    float kmh() {
+        if (last == null || System.currentTimeMillis() - last.getTime() > 10000L) return 0f;
+        return lastKmh;
+    }
+
     /** The drive safety lock: on by the setting and the car moving. */
     boolean locked() {
         return driving && prefs.getBoolean(PREF_SAFETY, true);
@@ -660,12 +666,12 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
                 Uri.encode(name)))), L10n.t("لا يوجد تطبيق خرائط في العلبة"));
     }
 
-    private void openMaps() {
+    void openMaps() {
         Intent maps = home.getPackageManager().getLaunchIntentForPackage("com.google.android.apps.maps");
         start(maps != null ? maps : new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0")), L10n.t("لا يوجد تطبيق خرائط في العلبة"));
     }
 
-    private void openPhone() {
+    void openPhone() {
         start(new Intent(Intent.ACTION_DIAL), L10n.t("لا يوجد تطبيق هاتف في العلبة"));
     }
 

@@ -432,9 +432,15 @@ final class CarHome {
 
         quran.setListener(() -> {
             updateLuxuryQuranCard();
+            if (deck != null) deck.mediaChanged();
         });
 
         applyLayoutMode();
+        // 4.8.7-car: the redesigned home (HomeDeck) over the backdrop, above the classic stage; the classic one stays
+        // built underneath (its players, news and matches keep working) and returns from the settings.
+        deck = new HomeDeck(this);
+        view.addView(deck.view, 1, new FrameLayout.LayoutParams(-1, -1));
+        applyDeckChoice();
         applyBackdropTheme();
         // 4.6.1-car: the Arabic voice for «اسمع الأخبار»; the speaker shows only once the box says it has one.
         newsVoice = new NewsVoice(home, this::styleNewsSpeaker);
@@ -665,6 +671,28 @@ final class CarHome {
     void driveModeChanged() {
         applyLayoutMode();
         updateLuxuryQuranCard();
+        if (deck != null && deck.view.getVisibility() == View.VISIBLE) deck.restyle();
+    }
+
+    /** 4.8.7-car: the redesigned home; null until the constructor makes it. */
+    HomeDeck deck;
+
+    /** Shows the redesigned home or the classic one, as chosen in the settings («الواجهة الجديدة»). */
+    private void applyDeckChoice() {
+        boolean on = HomeDeck.enabled(home.prefs);
+        deck.view.setVisibility(on ? View.VISIBLE : View.GONE);
+        scroll.setVisibility(on ? View.GONE : View.VISIBLE);
+    }
+
+    /** «التطبيقات»: every app on the box. */
+    void openAllApps() {
+        openAllAppsModal(deduplicate(home.tvApps()));
+    }
+
+    /** The headline the news card shows now, or null. */
+    NewsFeed.Item currentNews() {
+        if (newsItems.isEmpty()) return null;
+        return newsItems.get(Math.max(0, Math.min(newsItems.size() - 1, newsIndex)));
     }
 
     // ---------------------------------------------------------------- Keys: the steering wheel's media keys
@@ -901,7 +929,7 @@ final class CarHome {
         quran.skip(next);
     }
 
-    private void openQuickMenu() {
+    void openQuickMenu() {
         final String cityName = Places.hereName(home, home.prefs);
         // 4.8.6-car: each row carries its own action, so adding or moving a row can never open the wrong thing.
         final List<String> rows = new ArrayList<>();
@@ -942,7 +970,7 @@ final class CarHome {
                 });
     }
 
-    private void openWifi() {
+    void openWifi() {
         launchSystemIntent(Settings.ACTION_WIFI_SETTINGS, Settings.ACTION_SETTINGS);
     }
 
@@ -951,7 +979,7 @@ final class CarHome {
      * a light one is kept as the day backdrop and the night one comes (royal obsidian until another is chosen), and
      * back. It stays a manual choice: nothing changes by itself at sunset.
      */
-    private void toggleDayNight() {
+    void toggleDayNight() {
         android.content.SharedPreferences p = home.prefs;
         long now = System.currentTimeMillis();
         String cur = CarBackdrops.chosenId(p);
@@ -1078,6 +1106,7 @@ final class CarHome {
 
         updateLuxuryQuranCard();
         styleLuxuryCards();
+        if (deck != null) deck.restyle();
     }
 
     // ---------------------------------------------------------------- Quran Player UI, Living Wave, Favorites & Timer
@@ -1157,6 +1186,7 @@ final class CarHome {
     // ---------------------------------------------------------------- Live & Upcoming Matches Row
 
     void refreshMatches() {
+        if (deck != null) handler.post(deck::refresh);
         matchesRow.removeAllViews();
         matchCards.clear();
 
@@ -1513,7 +1543,7 @@ final class CarHome {
             0xFF6D28D9, 0xFF0284C7, 0xFFBE123C, 0xFF0F766E
     };
 
-    private int teamColor(String teamId, String raw) {
+    int teamColor(String teamId, String raw) {
         int known = knownTeamColor(raw);
         if (known != 0) return known;
         int fallback = (raw == null || raw.isEmpty()) ? 0xFF1E3A5F
@@ -1922,11 +1952,13 @@ final class CarHome {
     /** New news fetched: the card, and the centre column when it shows the day's sport. */
     void newsArrived() {
         renderNews(false);
+        if (deck != null) deck.refresh();
         if (sportsShown) refreshMatches();
     }
 
     void resume() {
         if (nowPlaying != null) nowPlaying.resume();
+        applyDeckChoice();
         try {
             MaintenancePage.remindOnce(home, home.prefs); // 4.8.6-car: once a day, only when something is near
         } catch (Exception e) {
@@ -1950,6 +1982,7 @@ final class CarHome {
         }
         drive.start();
         rear.start();
+        if (deck.view.getVisibility() == View.VISIBLE) deck.resume();
         refreshInfo();
         refreshMatches();
         home.refreshMatches(Matches.cached(home.prefs).isEmpty());
@@ -1976,6 +2009,7 @@ final class CarHome {
 
     void pause() {
         if (nowPlaying != null) nowPlaying.pause();
+        if (deck != null) deck.pause();
         stopStarPulse(); // no pulse behind another app; it starts again on resume
         handler.removeCallbacks(tick);
         handler.removeCallbacks(newsTurn);
@@ -3266,7 +3300,7 @@ final class CarHome {
         }
     }
 
-    private boolean isWifiConnected() {
+    boolean isWifiConnected() {
         try {
             android.net.ConnectivityManager cm = (android.net.ConnectivityManager) home.getSystemService(Context.CONNECTIVITY_SERVICE);
             if (cm == null) return false;
@@ -3847,7 +3881,7 @@ final class CarHome {
     }
 
     /** A touch on the headline: its page while the car stands; read aloud while driving (when there is an Arabic voice). */
-    private void newsTapped() {
+    void newsTapped() {
         if (newsItems.isEmpty()) return;
         if (drive.moving()) {
             if (newsVoice != null && newsVoice.available()) readNews(newsIndex, 1);

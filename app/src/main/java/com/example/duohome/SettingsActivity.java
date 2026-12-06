@@ -155,6 +155,10 @@ public class SettingsActivity extends Activity {
         // 4.8.1 (owner's decision): one chosen background, applied at once; no day/night switch in the settings.
         String tvBgName = CarBackdrops.name(CarBackdrops.byId(CarBackdrops.resolveThemeId(prefs, System.currentTimeMillis())));
         row(look, L10n.t("الخلفيات"), tvBgName, null, v -> pickBackdrop());
+        // 4.8.7-car: the redesigned home (on by default); off brings back the classic one with its three cards.
+        toggle(look, L10n.t("الواجهة الجديدة"), L10n.t("الساعة والصلاة، وما يُشغَّل، وإلى أين، والمباراة القادمة، وأزرار ثابتة في الأسفل"),
+                prefs.getBoolean(HomeDeck.PREF_ON, true), true,
+                (button, on) -> prefs.edit().putBoolean(HomeDeck.PREF_ON, on).apply());
         int cols = Math.max(4, Math.min(6, prefs.getInt(CarBackdrops.PREF_COLUMNS, 5)));
         row(look, L10n.t("عدد أعمدة التطبيقات"), cols + L10n.t(" أعمدة في الصف (4 / 5 / 6)"), null, v -> pickColumns());
 
