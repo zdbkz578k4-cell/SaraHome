@@ -1,0 +1,26 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 2320
+WaitTime: 2439
+Complete
+S19 prefs after launch: name="drive_mode">off name="tv_backdrop_id">warm_editorial name="ui_language">ar 
+S19 not in front, relaunch 1
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1553
+WaitTime: 1555
+Complete
+S19 Total frames rendered: 40
+S19 Janky frames: 22 (55.00%)
+S19 Janky frames (legacy): 38 (95.00%)
+S19 50th percentile: 48ms
+S19 90th percentile: 200ms
+S19 99th percentile: 4950ms
+S19 50th gpu percentile: 4950ms
+S19 90th gpu percentile: 4950ms
+S19 99th gpu percentile: 4950ms
+S19 1280x720 ar royal_obsidian drive=off: 153606 bytes
