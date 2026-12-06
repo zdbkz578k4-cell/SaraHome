@@ -2,24 +2,13 @@ Starting: Intent { cmp=com.example.duohome/.HomeActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.example.duohome/.HomeActivity
-TotalTime: 2036
-WaitTime: 2038
+TotalTime: 1774
+WaitTime: 1783
 Complete
-S16 prefs after launch: name="drive_mode">off name="tv_backdrop_id">warm_editorial name="ui_language">ar 
-Starting: Intent { cmp=com.example.duohome/.SettingsActivity }
-Status: ok
-LaunchState: WARM
-Activity: com.example.duohome/.SettingsActivity
-TotalTime: 425
-WaitTime: 428
-Complete
-S16 Total frames rendered: 26
-S16 Janky frames: 10 (38.46%)
-S16 Janky frames (legacy): 15 (57.69%)
-S16 50th percentile: 24ms
-S16 90th percentile: 250ms
-S16 99th percentile: 3600ms
-S16 50th gpu percentile: 21ms
-S16 90th gpu percentile: 4950ms
-S16 99th gpu percentile: 4950ms
-S16 1280x720 ar warm_editorial drive=off: 53083 bytes
+S16 prefs after launch: 
+S16 not in front, relaunch 1
+adb: device 'emulator-5554' not found
+S16 not in front, relaunch 2
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+S16 1280x720 ar warm_editorial drive=off: 0 bytes

@@ -1,11 +1,18 @@
-cmd: Can't find service: activity
-S03 prefs after launch: name="ui_language">ar name="tv_backdrop_id">sara_identity name="drive_mode">off 
-S03 not in front, relaunch 1
 Starting: Intent { cmp=com.example.duohome/.HomeActivity }
-Error type 3
-Error: Activity class {com.example.duohome/com.example.duohome.HomeActivity} does not exist.
-S03 not in front, relaunch 2
-Starting: Intent { cmp=com.example.duohome/.HomeActivity }
-Error type 3
-Error: Activity class {com.example.duohome/com.example.duohome.HomeActivity} does not exist.
-S03 1280x720 ar sara_identity drive=off: 5336 bytes
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 2028
+WaitTime: 2046
+Complete
+S03 prefs after launch: name="drive_mode">off name="tv_backdrop_id">sara_identity name="ui_language">ar 
+S03 Total frames rendered: 3
+S03 Janky frames: 3 (100.00%)
+S03 Janky frames (legacy): 3 (100.00%)
+S03 50th percentile: 4950ms
+S03 90th percentile: 4950ms
+S03 99th percentile: 4950ms
+S03 50th gpu percentile: 4950ms
+S03 90th gpu percentile: 4950ms
+S03 99th gpu percentile: 4950ms
+S03 1280x720 ar sara_identity drive=off: 353642 bytes
