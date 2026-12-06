@@ -87,8 +87,6 @@ final class TvHome {
     final LinearLayout moveBanner;
     final TextView moveBannerText;
     final FrameLayout appsTray;
-    /** 4.11.0-tv: the widgets row (hadith of the day · podcasts). */
-    TvWidgets widgets;
     /** The height of the home in design units, without the dock row it had before 4.6.3-car (540 with it). */
     static final float LAYOUT_HEIGHT = Edition.TV_LOOK ? 520f : 392f;
     /** TV overscan-safe margins (dp): about 5% of a 960dp-wide screen across, 27dp down (Android TV guidelines). */
@@ -308,9 +306,7 @@ final class TvHome {
         // TV: the apps row is back (LAYOUT_HEIGHT) and the scale fits inside the overscan-safe margins of a 16:9 screen.
         float safeX = Edition.TV_LOOK ? TV_SAFE_X : 0f;
         float safeY = Edition.TV_LOOK ? TV_SAFE_Y : 0f;
-        // 4.11.0-tv: the widgets row under the cards adds its height; the cards keep 4.7's size on a 960x540 screen.
-        float layoutHeight = Edition.TV_LOOK ? LAYOUT_HEIGHT
-                : (TvWidgets.on(home.prefs) ? LAYOUT_HEIGHT + 10f + TvWidgets.BUDGET : LAYOUT_HEIGHT);
+        float layoutHeight = LAYOUT_HEIGHT;
         scale = Math.max(0.7f, Math.min(3f, Math.min((widthDp - 2 * safeX) / 960f, (heightDp - 2 * safeY) / layoutHeight)));
         M = new TvBackdrops.Metrics(home, scale);
         // The windows (lists, pages, «التطبيقات») keep the size they had with the dock: the larger home is for glancing,
@@ -440,18 +436,7 @@ final class TvHome {
         // launcher and the D-pad's home position, so it is shown again.
         appsTray.setVisibility(Edition.IS_TV && DOCK_ROW ? View.VISIBLE : View.GONE);
 
-        // ---------------------------------------------------------------- Zone 4 (4.11.0-tv): «حديث اليوم» · «البودكاست»
-        widgets = new TvWidgets(this);
-        // 4.11.1-tv: the row takes what is left of the screen (the column fills the viewport), never pushing it off the
-        // bottom as the fixed 128 did on the owner's TV.
-        // 4.11.2-tv: a weight cannot hold it inside a ScrollView (the row grew to its pictures' size and left the
-        // screen again), so its height is set from what the screen leaves, once the rest is laid out.
-        LinearLayout.LayoutParams wLp = new LinearLayout.LayoutParams(-1, M.px(TvWidgets.MIN_HEIGHT));
-        wLp.topMargin = M.px(10);
-        wLp.bottomMargin = M.px(2);
-        column.addView(widgets.row, wLp);
-        scroll.addOnLayoutChangeListener((wv, wl, wt, wr, wb, wol, wot, wor, wob) -> fitWidgetsRow());
-        widgets.row.setVisibility(TvWidgets.on(home.prefs) ? View.VISIBLE : View.GONE);
+        // 4.12.1-tv: the widgets row («حديث اليوم» · «البودكاست») is removed.
 
 
         // Gentle Floating Prayer-Time Alert Banner (non-focusable, slides down for 12s)
@@ -532,8 +517,7 @@ final class TvHome {
         // 2. Balanced 1694x596 3-Column Car Stage: 28% Quran (right) : 44% Matches (center) : 28% Prayer/News/Weather (left)
         LinearLayout.LayoutParams hLp = (LinearLayout.LayoutParams) heroRow.getLayoutParams();
         if (hLp != null) {
-            // 4.11.4-tv: with the widgets row the cards are a little shorter (326 → 310), all they hold unchanged.
-            hLp.height = M.px(!Edition.TV_LOOK && widgets != null && TvWidgets.on(home.prefs) ? 310f : HERO_HEIGHT);
+            hLp.height = M.px(HERO_HEIGHT);
             hLp.topMargin = M.px(8);
             heroRow.setLayoutParams(hLp);
         }
@@ -717,8 +701,7 @@ final class TvHome {
     private boolean isManagedFocusable(View v) {
         return luxuryTopBtns.contains(v) || luxuryMidRail.contains(v) || v == luxuryPrayerNewsCard
                 || (v != null && v == luxuryUpdateStar)
-                || matchCards.contains(v) || tiles.contains(v) || cardControls.contains(v)
-                || (widgets != null && widgets.focusables.contains(v));
+                || matchCards.contains(v) || tiles.contains(v) || cardControls.contains(v);
     }
 
     /** The small controls inside the cards (Quran prev/next, star, radio door, wird chip; news speaker and arrows). */
@@ -2023,7 +2006,6 @@ final class TvHome {
         refreshInfo();
         watchNetwork();
         refreshUpdateStar();
-        if (widgets != null && widgets.row.getVisibility() == View.VISIBLE) widgets.resume();
         TvUpdater.peek(home, this::refreshUpdateStar); // 4.9.0: is a newer version published? (every few hours)
         refreshMatches();
         home.refreshMatches(Matches.cached(home.prefs).isEmpty());
@@ -2059,7 +2041,6 @@ final class TvHome {
         library.closeRadial();
         stopStarPulse();
         unwatchNetwork();
-        if (widgets != null) widgets.pause();
     }
 
     void home() {
@@ -2083,7 +2064,6 @@ final class TvHome {
         pause();
         handler.removeCallbacksAndMessages(null);
         if (newsVoice != null) newsVoice.shutdown();
-        if (widgets != null) widgets.destroy();
         quran.destroy();
     }
 
@@ -2966,41 +2946,6 @@ final class TvHome {
         styleSplitPanels(); // 4.8.1-tv
         TvFocus.lightTheme = theme.light;
         refreshUpdateStar();
-        styleWidgets();
-    }
-
-    /** 4.11.0-tv: the widgets' cards wear the same surface as the prayer & news card. */
-    private void styleWidgets() {
-        if (widgets == null) return;
-        int fill;
-        if (ed()) {
-            porcelain(widgets.hadithCard, 28);
-            porcelain(widgets.podCard, 28);
-            fill = 0xFFFCFCFC;
-        } else {
-            fill = theme.light ? 0xD8FFFDF8 : theme.glassBgStrong;
-            int rim = theme.light ? 0xE6FFFFFF : theme.glassBorder;
-            widgets.hadithCard.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme, fill, rim, px(22)));
-            widgets.podCard.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme, fill, rim, px(22)));
-        }
-        widgets.style(theme, fill);
-    }
-
-    /** 4.11.2-tv: the widgets row ends at the screen's bottom edge: its height is what the header and the cards leave. */
-    private void fitWidgetsRow() {
-        if (widgets == null || widgets.row.getVisibility() != View.VISIBLE || scroll.getHeight() == 0) return;
-        int used = column.getPaddingTop() + column.getPaddingBottom();
-        for (int i = 0; i < column.getChildCount(); i++) {
-            View c = column.getChildAt(i);
-            if (c == widgets.row || c.getVisibility() == View.GONE) continue;
-            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) c.getLayoutParams();
-            used += c.getHeight() + lp.topMargin + lp.bottomMargin;
-        }
-        LinearLayout.LayoutParams wLp = (LinearLayout.LayoutParams) widgets.row.getLayoutParams();
-        int want = Math.max(M.px(64), scroll.getHeight() - used - wLp.topMargin - wLp.bottomMargin);
-        if (Math.abs(wLp.height - want) <= 1) return;
-        wLp.height = want;
-        widgets.row.post(() -> widgets.row.setLayoutParams(wLp));
     }
 
     /** 4.11.1-tv: a one-line text shrinks (down to 60 %) to fit its width instead of being cut. */
@@ -4924,17 +4869,10 @@ final class TvHome {
         return luxuryTopBtns.isEmpty() ? null : luxuryTopBtns.get(luxuryTopBtns.size() - 1);
     }
 
-    /** 4.11.0-tv: what is under a card — the apps row if shown, else the widgets row (0 start, 1 middle, 2 end). */
+    /** 4.11.0-tv: what is under a card — the apps row if shown (0 start, 1 middle, 2 end). */
     private View below(int where) {
         if (!tiles.isEmpty()) return tileAt(where == 0 ? 0 : where == 2 ? columns() - 1 : Math.min(columns() - 1, 1));
-        if (widgets == null || widgets.row.getVisibility() != View.VISIBLE) return null;
-        List<View> w = widgets.focusables;
-        if (where == 0) return firstUsable(w.get(0));
-        if (where == 2) {
-            for (int k = w.size() - 1; k >= 0; k--) if (usable(w.get(k))) return w.get(k);
-            return null;
-        }
-        return firstUsable(w.size() > 1 ? w.get(1) : null, w.get(0));
+        return null;
     }
 
     private View tileAt(int index) {
@@ -5053,19 +4991,6 @@ final class TvHome {
             else if (isPrev && back) target = firstUsable(lastMatch(), luxuryQuranPlayBtn);
             else if (up) target = luxuryPrayerNewsCard;
             else if (down) target = below(2);
-        } else if (widgets != null && widgets.focusables.contains(cur)) {
-            // 7. (4.11.0-tv) The widgets row: «حديث اليوم» then the three podcast episodes
-            List<View> w = widgets.focusables;
-            int wIdx = w.indexOf(cur);
-            if (fwd) {
-                for (int k = wIdx + 1; k < w.size() && target == null; k++) target = firstUsable(w.get(k));
-            } else if (back) {
-                for (int k = wIdx - 1; k >= 0 && target == null; k--) target = firstUsable(w.get(k));
-            } else if (up) {
-                if (wIdx == 0) target = firstUsable(luxuryQuranSwitchBtn, luxuryQuranPlayBtn);
-                else if (wIdx >= w.size() - 1) target = firstUsable(luxuryNewsNext, luxuryNewsPrev, luxuryPrayerNewsCard);
-                else target = firstUsable(lastMatch(), firstMatch(), luxuryPrayerNewsCard);
-            }
         } else if (tIdx >= 0) {
             // 6. The apps row (one row on the home; the rest is in «كل التطبيقات»)
             int r = tIdx / cols;

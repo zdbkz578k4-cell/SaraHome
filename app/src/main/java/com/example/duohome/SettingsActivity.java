@@ -206,13 +206,6 @@ public class SettingsActivity extends Activity {
                     bumpStamp();
                 });
         row(today, Lang.t("المدينة الاحتياطية"), Places.city(prefs).name, null, v -> pickTvCity());
-        // 4.11.0-tv: the widgets row under the home's cards, and where its podcasts come from.
-        toggle(today, Lang.t("صف الأدوات في الرئيسية"), Lang.t("حديث اليوم وبيت الشعر، وأحدث حلقات البودكاست"),
-                TvWidgets.on(prefs), true, (button, on) -> {
-                    prefs.edit().putBoolean(TvWidgets.PREF_ON, on).apply();
-                    bumpStamp();
-                });
-        row(today, Lang.t("مصادر البودكاست"), podSourcesSummary(), null, v -> pickPodSources());
         // 4.8.1-tv: what a Roshn League match card opens.
         toggle(today, Lang.t("مباريات روشن تفتح ثمانية"), Lang.t("الضغط على بطاقة مباراة من دوري روشن يفتح تطبيق ثمانية؛ أطفئه لتفتح صفحة التفاصيل"),
                 !"details".equals(prefs.getString(MatchApp.PREF, "thmanyah")), true, (button, on) -> {
@@ -431,87 +424,6 @@ public class SettingsActivity extends Activity {
             Toast.makeText(this, Lang.t("تم تحديث التطبيقات المخفية"), Toast.LENGTH_SHORT).show();
             build();
         });
-    }
-
-    // ---------------------------------------------------------------- 4.11.0-tv: «مصادر البودكاست»
-
-    private java.util.List<String> podSources() {
-        java.util.List<String> out = new java.util.ArrayList<>();
-        for (String line : prefs.getString(TvWidgets.PREF_PODS, TvWidgets.DEFAULT_PODS).split("\n")) {
-            if (!line.trim().isEmpty()) out.add(line.trim());
-        }
-        return out;
-    }
-
-    private static String podLabel(String src) {
-        if (src.startsWith("yth:")) return "YouTube · " + src.substring(4);
-        if (src.equals("yt:UCwjLh640nGXSGa9iHRS31ag")) return Lang.t("YouTube · إذاعة ثمانية");
-        if (src.startsWith("yt:")) return "YouTube · " + src.substring(3);
-        if (src.contains("1713955813943-768")) return Lang.t("ثمانية · فنجان (صوت)");
-        String url = src.startsWith("rss:") ? src.substring(4) : src;
-        try {
-            return "RSS · " + android.net.Uri.parse(url).getHost();
-        } catch (Exception e) {
-            return url;
-        }
-    }
-
-    private String podSourcesSummary() {
-        int n = podSources().size();
-        return n + " " + Lang.t("مصادر") + " · " + Lang.t("ثمانية ويوتيوب وأي رابط RSS");
-    }
-
-    private void savePodSources(java.util.List<String> list) {
-        prefs.edit().putString(TvWidgets.PREF_PODS, android.text.TextUtils.join("\n", list)).remove("pod_cache_at").apply();
-        bumpStamp();
-    }
-
-    private void pickPodSources() {
-        final java.util.List<String> list = podSources();
-        String[] items = new String[list.size() + 2];
-        for (int i = 0; i < list.size(); i++) items[i] = "✕  " + podLabel(list.get(i));
-        items[list.size()] = Lang.t("➕ إضافة قناة يوتيوب أو رابط RSS");
-        items[list.size() + 1] = Lang.t("↺ المصادر الافتراضية");
-        showTvMenuDialog(Lang.t("مصادر البودكاست (اختر مصدرًا لحذفه)"), items, which -> {
-            if (which < list.size()) {
-                String gone = podLabel(list.remove(which));
-                savePodSources(list);
-                Toast.makeText(this, Lang.t("حُذف:") + " " + gone, Toast.LENGTH_SHORT).show();
-                build();
-            } else if (which == list.size()) {
-                addPodSource();
-            } else {
-                prefs.edit().remove(TvWidgets.PREF_PODS).remove("pod_cache_at").apply();
-                bumpStamp();
-                build();
-            }
-        });
-    }
-
-    private void addPodSource() {
-        final android.widget.EditText input = new android.widget.EditText(this);
-        input.setSingleLine(true);
-        input.setHint("youtube.com/@channel  ·  @handle  ·  https://…/feed.rss");
-        input.setTextDirection(android.view.View.TEXT_DIRECTION_LTR);
-        input.setPadding(dp(18), dp(14), dp(18), dp(14));
-        new AlertDialog.Builder(this)
-                .setTitle(Lang.t("إضافة مصدر بودكاست"))
-                .setMessage(Lang.t("رابط قناة يوتيوب أو اسمها بعد @، أو رابط RSS لبودكاست عربي"))
-                .setView(input)
-                .setPositiveButton(Lang.t("إضافة"), (d, w) -> {
-                    String src = TvWidgets.sourceFrom(input.getText().toString());
-                    if (src == null) {
-                        Toast.makeText(this, Lang.t("الرابط غير مفهوم"), Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                    java.util.List<String> list = podSources();
-                    if (!list.contains(src)) list.add(src);
-                    savePodSources(list);
-                    Toast.makeText(this, Lang.t("أُضيف:") + " " + podLabel(src), Toast.LENGTH_SHORT).show();
-                    build();
-                })
-                .setNegativeButton(Lang.t("إلغاء"), null)
-                .show();
     }
 
     /** 4.10.0-tv: «اللغة · Language». */
