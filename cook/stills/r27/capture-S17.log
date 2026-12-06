@@ -1,25 +1,27 @@
+cmd: Can't find service: activity
+S17 prefs after launch: name="ui_language">ar name="tv_backdrop_id">royal_obsidian name="drive_mode">off 
+S17 not in front, relaunch 1
 Starting: Intent { cmp=com.example.duohome/.HomeActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.example.duohome/.HomeActivity
-TotalTime: 1892
-WaitTime: 1893
+TotalTime: 1722
+WaitTime: 1727
 Complete
-S17 prefs after launch: name="drive_mode">off name="tv_backdrop_id">royal_obsidian name="ui_language">ar 
 Starting: Intent { cmp=com.example.duohome/.SettingsActivity }
 Status: ok
 LaunchState: WARM
 Activity: com.example.duohome/.SettingsActivity
-TotalTime: 558
-WaitTime: 560
+TotalTime: 345
+WaitTime: 353
 Complete
-S17 Total frames rendered: 26
-S17 Janky frames: 10 (38.46%)
-S17 Janky frames (legacy): 19 (73.08%)
-S17 50th percentile: 27ms
-S17 90th percentile: 400ms
-S17 99th percentile: 4300ms
-S17 50th gpu percentile: 21ms
+S17 Total frames rendered: 29
+S17 Janky frames: 11 (37.93%)
+S17 Janky frames (legacy): 12 (41.38%)
+S17 50th percentile: 16ms
+S17 90th percentile: 250ms
+S17 99th percentile: 3000ms
+S17 50th gpu percentile: 12ms
 S17 90th gpu percentile: 4950ms
 S17 99th gpu percentile: 4950ms
-S17 1280x720 ar royal_obsidian drive=off: 53557 bytes
+S17 1280x720 ar royal_obsidian drive=off: 54695 bytes
