@@ -196,8 +196,9 @@ final class TripBoardPage implements TripService.Listener {
         int avg = Math.round(p.averageKmh());
         values[2].setText(avg > 0 ? L10n.local(String.valueOf(avg)) + " " + L10n.t("كم/س") : "—");
         values[3].setText(p.maxKmh > 0 ? L10n.local(String.valueOf(Math.round(p.maxKmh))) + " " + L10n.t("كم/س") : "—");
+        // «وقفتان، ٢٥ د»: words between the two numbers, so the bidi order cannot swap them («٢٥ · ٢ د» in r31).
         values[4].setText(p.stops == 0 ? L10n.t("لا وقفات")
-                : L10n.local(String.valueOf(p.stops)) + " · " + L10n.local(String.valueOf(p.stoppedMs / 60_000L)) + " " + L10n.t("د"));
+                : stops(p.stops) + L10n.t("، ") + L10n.local(String.valueOf(p.stoppedMs / 60_000L)) + " " + L10n.t("د"));
         values[5].setText(p.startedAt > 0 && p.km > 0.01 ? clock(p.startedAt, period == 2) : "—");
 
         for (int i = 0; i < 3; i++) {
@@ -210,7 +211,13 @@ final class TripBoardPage implements TripService.Listener {
                 : L10n.t("تنبيه السرعة عند ") + L10n.local(String.valueOf(limit)) + " " + L10n.t("كم/س"));
     }
 
-    private static String hours(long ms) {
+    private static String stops(int n) {
+        if (n == 1) return L10n.t("وقفة");
+        if (n == 2) return L10n.t("وقفتان");
+        return L10n.local(String.valueOf(n)) + " " + (n <= 10 ? L10n.t("وقفات") : L10n.t("وقفة"));
+    }
+
+        private static String hours(long ms) {
         long m = ms / 60_000L;
         if (m < 60) return L10n.local(String.valueOf(m)) + " " + L10n.t("د");
         return L10n.local(String.format(Locale.US, "%d:%02d", m / 60, m % 60)) + " " + L10n.t("س");
