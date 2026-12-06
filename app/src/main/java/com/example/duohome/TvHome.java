@@ -55,9 +55,10 @@ final class TvHome {
     static final int DEFAULT_COLUMNS = 8;
 
     private int columns() {
-        if (Edition.TV_LOOK) {
+        if (Edition.TV_LOOK || (StageB.ON && Edition.IS_TV)) {
             // TV: the apps row is on the home screen again; its width is the settings' «عدد أعمدة التطبيقات».
-            return Math.max(4, Math.min(6, home.prefs.getInt(TvBackdrops.PREF_TV_COLUMNS, 5)));
+            // 4.13.0-tv (design B): seven banners in the glass dock by default, «كل التطبيقات» the last.
+            return Math.max(5, Math.min(7, home.prefs.getInt(TvBackdrops.PREF_TV_COLUMNS, 7)));
         }
         return DEFAULT_COLUMNS;
     }
@@ -245,6 +246,7 @@ final class TvHome {
         public void run() {
             refreshInfo();
             calm.minute();
+            if (stage != null) stage.minute();
             if (smartDockStale()) appsChanged(); // 4.12.1-tv: a new part of the day, or «تابع» expired
             home.refreshDeviceLocation(false); // 4.12.1-tv: the place every ten minutes (throttled in TvLocation)
             home.refreshWeather(false);
@@ -317,14 +319,19 @@ final class TvHome {
         float safeX = Edition.TV_LOOK ? TV_SAFE_X : 0f;
         float safeY = Edition.TV_LOOK ? TV_SAFE_Y : 0f;
         float layoutHeight = LAYOUT_HEIGHT + (Edition.IS_TV && DOCK_ROW ? DOCK_BUDGET : 0f);
-        scale = Math.max(0.7f, Math.min(3f, Math.min((widthDp - 2 * safeX) / 960f, (heightDp - 2 * safeY) / layoutHeight)));
+        scale = StageB.ON && Edition.IS_TV
+                // 4.13.0-tv (design B): the mockup's 960×540 units across the whole screen, its margins included.
+                ? Math.max(0.7f, Math.min(3f, Math.min(widthDp / 960f, heightDp / 540f)))
+                : Math.max(0.7f, Math.min(3f, Math.min((widthDp - 2 * safeX) / 960f, (heightDp - 2 * safeY) / layoutHeight)));
         M = new TvBackdrops.Metrics(home, scale);
         // The windows (lists, pages, «التطبيقات») keep the size they had with the dock: the larger home is for glancing,
         // and a window drawn a third larger would no longer fit the car's low screen.
         dialogScale = Math.max(0.7f, Math.min(3f, Math.min(widthDp / 960f, heightDp / 540f)));
         float density = home.getResources().getDisplayMetrics().density;
-        padX = Edition.TV_LOOK ? Math.round(TV_SAFE_X * density) : Math.round(widthDp * 0.024f * density);
-        padY = Edition.TV_LOOK ? Math.round(TV_SAFE_Y * density) : Math.round(heightDp * 0.016f * density);
+        padX = StageB.ON && Edition.IS_TV ? Math.round(48f * scale * density)
+                : Edition.TV_LOOK ? Math.round(TV_SAFE_X * density) : Math.round(widthDp * 0.024f * density);
+        padY = StageB.ON && Edition.IS_TV ? Math.round(22f * scale * density)
+                : Edition.TV_LOOK ? Math.round(TV_SAFE_Y * density) : Math.round(heightDp * 0.016f * density);
         contentWidth = Math.round(widthDp * density) - 2 * padX;
 
         view = new FrameLayout(home);
@@ -440,7 +447,7 @@ final class TvHome {
         appsTray.addView(grid, new FrameLayout.LayoutParams(-1, -2));
 
         LinearLayout.LayoutParams trayParams = new LinearLayout.LayoutParams(-1, -2);
-        trayParams.topMargin = M.px(12);
+        trayParams.topMargin = M.px(StageB.ON && Edition.IS_TV ? 22 : 12);
         column.addView(appsTray, trayParams);
         // The glass draws the wallpaper that is under it: draw again when the dock moves.
         scroll.getViewTreeObserver().addOnScrollChangedListener(appsTray::invalidate);
@@ -477,6 +484,7 @@ final class TvHome {
 
         quran.setListener(() -> {
             updateLuxuryQuranCard();
+            if (stage != null) stage.player();
             wireFocus();
         });
 
@@ -503,6 +511,14 @@ final class TvHome {
         detach(matchesScroll);
 
         buildLuxuryViewsIfNeeded();
+        if (StageB.ON && Edition.IS_TV) {
+            // 4.13.0-tv: design B — the brand, three words and the clock; the hero and its chips; the glass dock.
+            detach(matchesEmpty);
+            if (stage == null) stage = new StageB(this);
+            stage.layout(topBar, heroRow);
+            styleLuxuryCards();
+            return;
+        }
         // 1. Balanced 3-Zone Editorial Top Bar (Brand right · Serene Date/Clock center · Unified Frosted Capsule left)
         topBar.setGravity(Gravity.CENTER_VERTICAL);
         detach(luxuryUpdateStar);
@@ -595,6 +611,9 @@ final class TvHome {
 
     /** 4.12.1-tv «وضع الهدوء». */
     final CalmMode calm = new CalmMode(this);
+
+    /** 4.13.0-tv: design B's stage (the hero, its chips and the top bar's words); null in the old layout. */
+    StageB stage;
 
     boolean isMovingApp() {
         return movingAppKey != null;
@@ -723,7 +742,8 @@ final class TvHome {
     }
 
     private boolean isManagedFocusable(View v) {
-        return luxuryTopBtns.contains(v) || luxuryMidRail.contains(v) || v == luxuryPrayerNewsCard
+        return (stage != null && stage.owns(v))
+                || luxuryTopBtns.contains(v) || luxuryMidRail.contains(v) || v == luxuryPrayerNewsCard
                 || (v != null && v == luxuryUpdateStar)
                 || matchCards.contains(v) || tiles.contains(v) || cardControls.contains(v);
     }
@@ -774,11 +794,11 @@ final class TvHome {
         });
     }
 
-    private interface IntPick {
+    interface IntPick {
         void pick(int index);
     }
 
-    private void showTvListDialog(String dialogTitle, String[] items, int checkedIndex,
+    void showTvListDialog(String dialogTitle, String[] items, int checkedIndex,
                                   String cancelLabel, final Runnable onCancel, final IntPick onPick) {
         if (home.tvDialog != null && home.tvDialog.isShowing()) {
             try { home.tvDialog.dismiss(); } catch (Exception ignored) {}
@@ -926,7 +946,7 @@ final class TvHome {
         String cityName = Places.hereName(home, home.prefs);
         String[] items = {
                 Lang.t("🗂️ التطبيقات الأخيرة"),
-                Lang.t("🌙 التبديل بين الوضع الليلي والنهاري"),
+                Lang.t("📶 الشبكة"), // 4.13.0-tv: the Wi-Fi button left the top bar (design B)
                 Lang.t("تغيير المدينة للطقس والصلاة (") + cityName + ")",
                 Lang.t("تغيير خلفية الشاشة (") + theme.arabicName + ")",
                 Lang.t("🕌 تجربة تنبيه وقت الصلاة"),
@@ -938,7 +958,7 @@ final class TvHome {
             if (which == 0) {
                 openRecentAppsDialog();
             } else if (which == 1) {
-                toggleDayNightQuick();
+                launchSystemIntent(Settings.ACTION_WIFI_SETTINGS, Settings.ACTION_SETTINGS);
             } else if (which == 2) {
                 openCityPicker(false);
             } else if (which == 3) {
@@ -1006,7 +1026,6 @@ final class TvHome {
         int checked = 0;
         for (int i = 0; i < TvBackdrops.THEMES.length; i++) {
             TvBackdrops.Theme t = TvBackdrops.THEMES[i];
-            names[i] = t.arabicName + (t.light ? Lang.t(" (مشرق نهاري)") : Lang.t(" (مشرق متوازن)"));
             if (t.id.equals(theme.id)) checked = i;
             names[i] = t.arabicName;
         }
@@ -1027,16 +1046,17 @@ final class TvHome {
         view.setBackground(TvBackdrops.createDrawable(home, theme, false));
 
         // 4.12.1-tv: transparent liquid glass (the wallpaper under the dock, blurred and bent at the rim).
-        appsTray.setBackground(SaraLiquidGlass.dock(home, theme, appsTray, view, M.px(26)));
+        appsTray.setBackground(SaraLiquidGlass.dock(home, theme, appsTray, view, M.px(StageB.ON && Edition.IS_TV ? 24 : 26)));
         matchesEmpty.setTextColor(theme.textSecondary);
 
         updateLuxuryQuranCard();
         styleLuxuryCards();
+        if (stage != null) stage.theme();
     }
 
     // ---------------------------------------------------------------- Quran Player UI, Living Wave, Favorites & Timer
 
-    private static void detach(View v) {
+    static void detach(View v) {
         if (v != null && v.getParent() instanceof ViewGroup) {
             ((ViewGroup) v.getParent()).removeView(v);
         }
@@ -1093,7 +1113,7 @@ final class TvHome {
     }
 
     int tileWidth() {
-        int gap = M.px(14);
+        int gap = M.px(StageB.ON && Edition.IS_TV ? 11 : 14); // 4.13.0-tv: design B's dock gap
         int innerWidth = contentWidth - M.px(28);
         return (innerWidth - gap * (columns() - 1)) / columns();
     }
@@ -1114,6 +1134,13 @@ final class TvHome {
         long now = System.currentTimeMillis();
         List<Matches.Match> cached = Matches.cached(home.prefs);
         List<Matches.Match> shown = Matches.upcoming(home.prefs, cached, now, 10);
+        if (stage != null) {
+            // 4.13.0-tv: the hero's pages; the old cards are not built.
+            sportsShown = false;
+            stage.matches(shown);
+            wireFocus();
+            return;
+        }
 
         sportsShown = false;
         if (shown.isEmpty() && home.prefs.getLong("matches_time", 0L) != 0L) {
@@ -1480,7 +1507,7 @@ final class TvHome {
             0xFF6D28D9, 0xFF0284C7, 0xFFBE123C, 0xFF0F766E
     };
 
-    private int teamColor(String teamId, String raw) {
+    int teamColor(String teamId, String raw) {
         int known = knownTeamColor(raw);
         if (known != 0) return known;
         int fallback = (raw == null || raw.isEmpty()) ? 0xFF1E3A5F
@@ -1558,7 +1585,7 @@ final class TvHome {
         return e.system ? 18 : 12;
     }
 
-    private List<HomeActivity.AppEntry> deduplicate(List<HomeActivity.AppEntry> raw) {
+    List<HomeActivity.AppEntry> deduplicate(List<HomeActivity.AppEntry> raw) {
         String selfPkg = home.getPackageName();
         LinkedHashMap<String, HomeActivity.AppEntry> byPkg = new LinkedHashMap<>();
         for (HomeActivity.AppEntry entry : raw) {
@@ -1723,7 +1750,7 @@ final class TvHome {
             return;
         }
 
-        int gap = M.px(14);
+        int gap = M.px(StageB.ON && Edition.IS_TV ? 11 : 14); // 4.13.0-tv: design B's dock gap
         int index = 0;
         List<HomeActivity.AppEntry> allApps = deduplicate(home.tvApps());
         java.util.HashMap<String, HomeActivity.AppEntry> byKey = new java.util.HashMap<>();
@@ -2022,9 +2049,14 @@ final class TvHome {
     }
 
     void showPrayerBanner(String prayerName, String cityName) {
-        if (prayerBanner == null || prayerBannerText == null) return;
         String loc = (cityName == null || cityName.isEmpty()) ? "" : "  ·  " + cityName;
-        prayerBannerText.setText(Lang.t("🕌  حان الآن وقت صلاة ") + prayerName + loc);
+        showBanner(Lang.t("🕌  حان الآن وقت صلاة ") + prayerName + loc);
+    }
+
+    /** The floating banner at the top for twelve seconds (the prayer's time; 4.13.0-tv a match reminded of). */
+    void showBanner(String words) {
+        if (prayerBanner == null || prayerBannerText == null) return;
+        prayerBannerText.setText(words);
         handler.removeCallbacks(hidePrayerBanner);
         prayerBanner.animate().cancel();
         prayerBanner.setAlpha(0f);
@@ -2077,6 +2109,7 @@ final class TvHome {
             appsChanged();
         }
         calm.resume();
+        if (stage != null) stage.resume();
         refreshInfo();
         watchNetwork();
         refreshUpdateStar();
@@ -2110,6 +2143,7 @@ final class TvHome {
 
     void pause() {
         calm.pause();
+        if (stage != null) stage.pause();
         handler.removeCallbacks(tick);
         handler.removeCallbacks(newsTurn);
         if (newsVoice != null) newsVoice.stop();
@@ -2175,7 +2209,8 @@ final class TvHome {
             wrap.setGravity(Gravity.CENTER_HORIZONTAL);
             wrap.setClipChildren(false);
             wrap.addView(tile, new LinearLayout.LayoutParams(tw, th));
-            TextView cap = text(tile.getContentDescription().toString(), 13f, theme.textPrimary, 700);
+            boolean b = StageB.ON && Edition.IS_TV;
+            TextView cap = text(tile.getContentDescription().toString(), b ? 12f : 13f, b ? 0xD9FFFFFF : theme.textPrimary, 700);
             cap.setSingleLine(true);
             cap.setEllipsize(TextUtils.TruncateAt.END);
             cap.setGravity(Gravity.CENTER);
@@ -3678,7 +3713,7 @@ final class TvHome {
         }
     };
 
-    private void openSleepTimer() {
+    void openSleepTimer() {
         boolean on = sleepAt > 0 || sleepEndOfSurah;
         boolean surah = quran.mode() == QuranTvPlayer.MODE_SURAH;
         final List<String> items = new ArrayList<>();
@@ -3716,6 +3751,15 @@ final class TvHome {
                 });
     }
 
+    /** 4.13.0-tv: the sleep timer in words for design B's pill («إيقاف بعد ٣٠ د»), or null when it is off. */
+    String sleepWord() {
+        if (sleepAt > 0) {
+            long mins = Math.max(1L, (sleepAt - System.currentTimeMillis() + 59999L) / 60000L);
+            return Lang.t("إيقاف بعد ") + home.localDigits(String.valueOf(mins)) + Lang.t(" د");
+        }
+        return sleepEndOfSurah ? Lang.t("إيقاف عند نهاية السورة") : null;
+    }
+
     private void sleepFire() {
         handler.removeCallbacks(sleepTick);
         sleepAt = 0;
@@ -3738,6 +3782,7 @@ final class TvHome {
     }
 
     private void updateSleepBadge() {
+        if (stage != null) stage.minute();
         if (luxurySleepBadge == null) return;
         boolean was = luxurySleepBadge.getVisibility() == View.VISIBLE;
         if (sleepAt > 0) {
@@ -3911,7 +3956,7 @@ final class TvHome {
 
     // ---------------------------------------------------------------- «مصادر التلفاز» (4.9.1-tv)
 
-    private void openSourcesDialog() {
+    void openSourcesDialog() {
         final List<TvSources.Source> sources = TvSources.list(home);
         final boolean live = TvSources.liveTvLaunch(home) != null;
         final List<String> items = new ArrayList<>();
@@ -4002,7 +4047,7 @@ final class TvHome {
         return tile;
     }
 
-    private void openAllAppsModal(final List<HomeActivity.AppEntry> allApps) {
+    void openAllAppsModal(final List<HomeActivity.AppEntry> allApps) {
         LinearLayout root = new LinearLayout(home);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setLayoutDirection(Lang.dir());
@@ -4101,6 +4146,7 @@ final class TvHome {
     }
 
     private void updateLuxuryInfoCard() {
+        if (stage != null) stage.info();
         if (luxuryPrayersCol == null) return;
         refreshLuxuryTopIcons();
         long now = System.currentTimeMillis();
@@ -4233,14 +4279,9 @@ final class TvHome {
         return span <= 0 ? 0f : Math.max(0f, Math.min(1f, (now - prev) / (float) span));
     }
 
+    /** 4.13.0-tv: no day/night switch any more (design B's wallpapers are dark); the button opens the wallpapers. */
     private void toggleDayNightQuick() {
-        boolean toNight = theme.light;
-        home.prefs.edit().putString(TvBackdrops.PREF_DAY_NIGHT_MODE, toNight ? "night" : "day").apply();
-        theme = TvBackdrops.byId(TvBackdrops.resolveThemeId(home.prefs, System.currentTimeMillis()));
-        applyBackdropTheme();
-        refreshMatches();
-        appsChanged();
-        Toast.makeText(home, toNight ? Lang.t("الوضع الليلي الداكن (اضغط مطولاً للتلقائي)") : Lang.t("الوضع النهاري الكريمي (اضغط مطولاً للتلقائي)"), Toast.LENGTH_SHORT).show();
+        openBackdropPicker();
     }
 
     private void renderNews(boolean animate) {
@@ -4391,7 +4432,7 @@ final class TvHome {
     }
 
     /** Guarantees clear diagonal color separation when both clubs share a similar primary kit color. */
-    private static int resolveAwayColor(int homeCol, int awayCol) {
+    static int resolveAwayColor(int homeCol, int awayCol) {
         float[] hHsv = new float[3];
         float[] aHsv = new float[3];
         Color.colorToHSV(homeCol, hHsv);
@@ -4726,7 +4767,7 @@ final class TvHome {
     }
 
     /** White behind a crest, or a soft grey behind one drawn mostly in white so its shape still shows. */
-    private int medallionFill(String teamId) {
+    int medallionFill(String teamId) {
         return home.crestIsLight(teamId) ? 0xFFD9DFE8 : 0xFAFFFFFF;
     }
 
@@ -5055,6 +5096,20 @@ final class TvHome {
         View cur = view.findFocus();
         if (cur == null || !isManagedFocusable(cur)) {
             restoreFocus();
+            return;
+        }
+        if (stage != null) {
+            // 4.13.0-tv: design B's rows (top bar · hero · chips · dock).
+            View to = stage.dpad(cur, code, tiles);
+            if (to == cur) {
+                playNavSound(code, true); // the hero turned a match page
+            } else if (to != null && usable(to)) {
+                to.requestFocus();
+                playNavSound(code, true);
+            } else {
+                bounceEdge(cur, code);
+                playNavSound(code, false);
+            }
             return;
         }
         boolean rtl = isRtl();

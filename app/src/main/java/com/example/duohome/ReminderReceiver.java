@@ -127,7 +127,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         }
         int minutes = Matches.alertMinutes(prefs);
         prefs.edit().remove("match_alert_next").apply();
-        if (minutes <= 0 || Matches.teamIds(prefs).isEmpty()) {
+        if (minutes <= 0 || (Matches.teamIds(prefs).isEmpty() && Matches.reminders(prefs).isEmpty())) {
             return;
         }
         long now = System.currentTimeMillis();
@@ -429,6 +429,13 @@ public class ReminderReceiver extends BroadcastReceiver {
         long at = intent.getLongExtra("at", 0L);
         String home = intent.getStringExtra("home");
         String away = intent.getStringExtra("away");
+        if (at > 0 && home != null && away != null
+                && Matches.reminded(context.getSharedPreferences("duo_home", 0), intent.getStringExtra("id"))) {
+            // 4.13.0-tv «ذكّرني قبل المباراة»: a TV may not show notifications over the app in front; a toast shows.
+            android.widget.Toast.makeText(context.getApplicationContext(), "🔔 " + Matches.arabic(home) + " × "
+                    + Matches.arabic(away) + " " + Prayers.countdown(context, Math.max(60000L, at - System.currentTimeMillis())),
+                    android.widget.Toast.LENGTH_LONG).show();
+        }
         if (at <= 0 || home == null || away == null || !canNotify(context)) {
             return;
         }

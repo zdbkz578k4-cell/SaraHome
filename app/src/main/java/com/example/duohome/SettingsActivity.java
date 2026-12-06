@@ -158,17 +158,13 @@ public class SettingsActivity extends Activity {
         // 4.10.1-tv: one gallery; the background chosen shows at once and stays.
         row(look, Lang.t("الخلفيات"), TvBackdrops.byId(TvBackdrops.resolveThemeId(prefs, System.currentTimeMillis())).arabicName,
                 null, v -> pickTvBackdrop());
-        int cols = Math.max(4, Math.min(6, prefs.getInt(TvBackdrops.PREF_TV_COLUMNS, 5)));
+        int cols = Math.max(5, Math.min(7, prefs.getInt(TvBackdrops.PREF_TV_COLUMNS, 7)));
         String packName = "";
         for (String[] pk : IconPacks.choices(this)) if (pk[0].equals(IconPacks.current(this))) packName = pk[1];
         row(look, Lang.t("حزمة الأيقونات"), packName.isEmpty() ? Lang.t("أيقونات التطبيقات الأصلية") : packName, null, v -> pickIconPack());
         // 4.8.1-tv: the columns count is for «التطبيقات» (the dock row is gone).
-        row(look, Lang.t("عدد أعمدة «التطبيقات»"), cols + Lang.t(" أعمدة في الصف (4 / 5 / 6)"), null, v -> pickTvColumns());
-        String dnMode = prefs.getString(TvBackdrops.PREF_DAY_NIGHT_MODE, "manual");
-        String dnLabel = "auto".equals(dnMode) ? Lang.t("تلقائي حسب الفجر والمغرب")
-                : "day".equals(dnMode) ? Lang.t("نهاري كريمي دائماً")
-                : "night".equals(dnMode) ? Lang.t("ليلي هادئ دائماً") : Lang.t("يدوي (حسب اختيارك)");
-        row(look, Lang.t("التبديل التلقائي (كريمي نهاراً / ليلي بعد المغرب)"), dnLabel, null, v -> pickTvDayNightMode());
+        row(look, Lang.t("عدد تطبيقات الدوك"), cols + Lang.t(" في الدوك (5 / 6 / 7)"), null, v -> pickTvColumns());
+        // 4.13.0-tv: no day/night switch (design B's wallpapers are all dark).
 
         // 2. التطبيقات والمباريات
         LinearLayout apps = group(Lang.t("التطبيقات والمباريات"));
@@ -295,22 +291,6 @@ public class SettingsActivity extends Activity {
         return keys;
     }
 
-    private void pickTvDayNightMode() {
-        String[] items = {
-                Lang.t("يدوي (حسب اختيارك من الخلفيات)"),
-                Lang.t("تلقائي: كريمي بعد الفجر · ليلي بعد المغرب"),
-                Lang.t("نهاري كريمي دائماً (الحرير الكريمي)"),
-                Lang.t("ليلي هادئ دائماً (ليلة نجوم نيوم)")
-        };
-        final String[] vals = {"manual", "auto", "day", "night"};
-        showTvMenuDialog(Lang.t("التبديل التلقائي بين النهاري والليلي"), items, which -> {
-            prefs.edit().putString(TvBackdrops.PREF_DAY_NIGHT_MODE, vals[which]).apply();
-            bumpStamp();
-            Toast.makeText(this, Lang.t("تم الحفظ: ") + items[which], Toast.LENGTH_SHORT).show();
-            build();
-        });
-    }
-
     private void pickTvBackupMenu() {
         final java.io.File localBackup = new java.io.File(getFilesDir(), "SaraHome-LocalBackup.json");
         String[] items = {
@@ -394,12 +374,12 @@ public class SettingsActivity extends Activity {
     }
 
     private void pickTvColumns() {
-        String[] items = {Lang.t("4 أعمدة (بطاقات أكبر)"), Lang.t("5 أعمدة (متوازن — افتراضي)"), Lang.t("6 أعمدة (عرض مكثّف)")};
-        final int[] vals = {4, 5, 6};
-        showTvMenuDialog(Lang.t("اختر عدد أعمدة التطبيقات"), items, which -> {
+        String[] items = {Lang.t("5 (بطاقات أكبر)"), Lang.t("6"), Lang.t("7 (كما في التصميم ب — افتراضي)")};
+        final int[] vals = {5, 6, 7};
+        showTvMenuDialog(Lang.t("عدد تطبيقات الدوك"), items, which -> {
             prefs.edit().putInt(TvBackdrops.PREF_TV_COLUMNS, vals[which]).apply();
             bumpStamp();
-            Toast.makeText(this, Lang.t("تم التبديل إلى ") + vals[which] + Lang.t(" أعمدة"), Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Lang.t("تطبيقات الدوك: ") + vals[which], Toast.LENGTH_SHORT).show();
             build();
         });
     }

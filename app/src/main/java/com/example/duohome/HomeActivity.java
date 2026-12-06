@@ -146,38 +146,19 @@ public class HomeActivity extends Activity {
                     .putBoolean("tv_init_v470", true)
                     .putBoolean(Places.PREF_PRAYER_GPS, false)
                     .putBoolean(Places.PREF_WEATHER_GPS, false)
-                    .putString(TvBackdrops.PREF_DAY_NIGHT_MODE, "auto")
-                    .putString(TvBackdrops.PREF_NIGHT_BG, TvBackdrops.IDENTITY_ID)
                     .apply();
         }
-        if (!prefs.getBoolean("identity_v480", false)) {
-            // 4.8.0-tv: the Sara identity (purple, coral and cobalt) is the TV's day and night theme, once.
-            // Any other theme can still be chosen in the settings.
-            prefs.edit().putBoolean("identity_v480", true).putBoolean("editorial_v470", true)
-                    .putString(TvBackdrops.PREF_DAY_BG, TvBackdrops.IDENTITY_ID)
-                    .putString(TvBackdrops.PREF_NIGHT_BG, TvBackdrops.IDENTITY_ID)
-                    .putString(TvBackdrops.PREF_TV_BG, TvBackdrops.IDENTITY_ID)
-                    .apply();
-        }
-        if (!prefs.getBoolean("daynight_v481", false)) {
-            // 4.8.1-tv (owner's note: «only night shows»): 4.8.0 set the purple identity for the day too, so day and
-            // night looked the same and the day/night button did nothing. Day is a light theme again, night the
-            // identity, switching by itself at Fajr and Maghrib. A day theme the owner chose himself is kept.
-            String day = prefs.getString(TvBackdrops.PREF_DAY_BG, TvBackdrops.IDENTITY_ID);
-            SharedPreferences.Editor e = prefs.edit().putBoolean("daynight_v481", true)
-                    .putString(TvBackdrops.PREF_DAY_NIGHT_MODE, "auto");
-            if (TvBackdrops.IDENTITY_ID.equals(day) || !TvBackdrops.byId(day).light) {
-                e.putString(TvBackdrops.PREF_DAY_BG, TvBackdrops.EDITORIAL_ID);
+        if (!prefs.getBoolean("design_b_v4130", false)) {
+            // 4.13.0-tv: design B's wallpapers replace the old ones (photos, patterns, the light and drawn themes) and
+            // the day/night switch: the default wave once; a picture of the owner's own phone is kept.
+            SharedPreferences.Editor e = prefs.edit().putBoolean("design_b_v4130", true)
+                    .putString(TvBackdrops.PREF_DAY_NIGHT_MODE, "manual")
+                    .remove(TvBackdrops.PREF_DAY_BG).remove(TvBackdrops.PREF_NIGHT_BG)
+                    .putInt(TvBackdrops.PREF_TV_COLUMNS, 7);
+            if (!TvBackdrops.CUSTOM_BG_ID.equals(prefs.getString(TvBackdrops.PREF_TV_BG, ""))) {
+                e.putString(TvBackdrops.PREF_TV_BG, TvBackdrops.DEFAULT_ID);
             }
             e.apply();
-        }
-        if (!prefs.getBoolean("editorial_v470", false)) {
-            // 4.7.0-car: the warm editorial theme becomes the day theme (and the chosen one in manual mode), once.
-            // The night theme stays as it is; another theme can be chosen again in the settings.
-            prefs.edit().putBoolean("editorial_v470", true)
-                    .putString(TvBackdrops.PREF_DAY_BG, TvBackdrops.EDITORIAL_ID)
-                    .putString(TvBackdrops.PREF_TV_BG, TvBackdrops.EDITORIAL_ID)
-                    .apply();
         }
         reloadAppsAsync();
         requestStartupPermissions();

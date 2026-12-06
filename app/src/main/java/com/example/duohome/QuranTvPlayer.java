@@ -107,6 +107,8 @@ final class QuranTvPlayer {
     private static final String PREF_FAV_RECITERS = "tv_quran_fav_reciters";
     private static final String PREF_FM_ID = "radio_fm_id";
     private static final String PREF_FM_FAVS = "radio_fm_favs";
+    /** 4.13.0-tv: «تكرار السورة» — a surah that ends starts again instead of the next one. */
+    private static final String PREF_REPEAT = "tv_quran_repeat";
 
     private static final String FALLBACK_RADIO_URL = "https://backup.qurango.net/radio/mix";
     /** A pause longer than this frees the player (memory, connection); the place stays for the resume. */
@@ -438,6 +440,14 @@ final class QuranTvPlayer {
     int radioIndex() { return radioIndex; }
     int reciterIndex() { return reciterIndex; }
     int surahNumber() { return surahNumber; }
+
+    /** 4.13.0-tv: whether the surah playing starts again when it ends («تكرار السورة»). */
+    boolean repeatSurah() { return prefs.getBoolean(PREF_REPEAT, false); }
+
+    void setRepeatSurah(boolean on) {
+        prefs.edit().putBoolean(PREF_REPEAT, on).apply();
+        notifyChanged();
+    }
 
     String currentTitle() {
         if (mode == MODE_FM) return fmStation().name;
@@ -903,7 +913,10 @@ final class QuranTvPlayer {
             });
             mp.setOnCompletionListener(p -> {
                 if (p != player) return;
-                if (mode == MODE_SURAH) {
+                if (mode == MODE_SURAH && repeatSurah()) {
+                    // 4.13.0-tv: «تكرار السورة» — the same surah from its start.
+                    playCurrent();
+                } else if (mode == MODE_SURAH) {
                     onSurahHeard(surahNumber);
                     int next = surahNumber >= 114 ? 1 : surahNumber + 1;
                     mode = MODE_SURAH;

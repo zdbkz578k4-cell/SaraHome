@@ -33,6 +33,29 @@ final class Matches {
     static int alertMinutes(SharedPreferences prefs) {
         return prefs.getInt(PREF_ALERT, 15);
     }
+
+    /** 4.13.0-tv: the matches the owner asked to be reminded of («ذكّرني قبل المباراة»), by id. */
+    static final String PREF_REMIND = "match_remind_ids";
+
+    static Set<String> reminders(SharedPreferences prefs) {
+        return new LinkedHashSet<>(prefs.getStringSet(PREF_REMIND, new LinkedHashSet<>()));
+    }
+
+    static boolean reminded(SharedPreferences prefs, String id) {
+        return id != null && reminders(prefs).contains(id);
+    }
+
+    /** Turns the reminder of one match on or off; ids of matches no longer known are dropped on the way. */
+    static boolean toggleReminder(SharedPreferences prefs, Match match) {
+        Set<String> ids = reminders(prefs);
+        Set<String> known = new LinkedHashSet<>();
+        for (Match m : cached(prefs)) known.add(m.id);
+        ids.retainAll(known);
+        boolean on = !ids.remove(match.id);
+        if (on) ids.add(match.id);
+        prefs.edit().putStringSet(PREF_REMIND, ids).apply();
+        return on;
+    }
     private static final String BASE = "https://site.api.espn.com/apis/site/v2/sports/soccer/";
 
     /**
@@ -534,9 +557,10 @@ final class Matches {
     /** The next match of a favourite club that hasn't started, or null. */
     static Match nextFavourite(SharedPreferences prefs, long after) {
         Set<String> favourites = teamIds(prefs);
+        Set<String> asked = reminders(prefs);
         Match best = null;
         for (Match match : cached(prefs)) {
-            if ("pre".equals(match.state) && match.time > after && match.involves(favourites)
+            if ("pre".equals(match.state) && match.time > after && (match.involves(favourites) || asked.contains(match.id))
                     && (best == null || match.time < best.time)) {
                 best = match;
             }
