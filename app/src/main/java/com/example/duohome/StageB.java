@@ -416,7 +416,8 @@ final class StageB {
             brand = tv.text(Lang.t("سارة هوم"), 17f, GOLD, 700);
             clock = tv.text("", 30f, Color.WHITE, 700);
             clock.setSingleLine(true);
-            String[] words = {Lang.t("التطبيقات"), Lang.t("المصادر"), Lang.t("الإعدادات")};
+            // 4.13.1-tv: «التطبيقات» left the top bar: it opened the same list as the dock's «كل التطبيقات» tile.
+            String[] words = {Lang.t("المصادر"), Lang.t("الإعدادات")};
             for (int i = 0; i < words.length; i++) {
                 final int k = i;
                 TextView pill = tv.text(words[i], 12.5f, Color.WHITE, 700);
@@ -427,8 +428,7 @@ final class StageB {
                 pill.setClickable(true);
                 pill.setOnFocusChangeListener((v, f) -> styleNav((TextView) v, f && !v.isInTouchMode()));
                 pill.setOnClickListener(v -> {
-                    if (k == 0) tv.openAllAppsModal(tv.deduplicate(home.tvApps()));
-                    else if (k == 1) tv.openSourcesDialog();
+                    if (k == 0) tv.openSourcesDialog();
                     else home.startActivity(new android.content.Intent(home, SettingsActivity.class));
                 });
                 navPills.add(pill);
