@@ -476,16 +476,20 @@ final class TvHome {
         luxuryTopCapsule.removeAllViews();
         detach(topTabs);
         luxuryTopCapsule.addView(topTabs, new LinearLayout.LayoutParams(-2, -2));
-        // The round button sits in a glass holder: its own background is its focus face.
-        View menuBtn = luxuryTopBtns.get(luxuryTopBtns.size() - 1);
-        detach(menuBtn);
-        if (topMenuHolder == null) topMenuHolder = new FrameLayout(home);
-        detach(topMenuHolder);
-        topMenuHolder.removeAllViews();
-        topMenuHolder.addView(menuBtn, new FrameLayout.LayoutParams(-1, -1));
-        LinearLayout.LayoutParams mLp = new LinearLayout.LayoutParams(px(58), px(58));
-        mLp.setMarginStart(px(8));
-        luxuryTopCapsule.addView(topMenuHolder, mLp);
+        // The round buttons (4.8.6-car: Wi-Fi and day/night are back beside the menu) each sit in a glass holder:
+        // their own background is their focus face.
+        View[] round = {luxWifiBtn, luxNightBtn, luxMenuBtn};
+        for (int i = 0; i < round.length; i++) {
+            if (topRoundHolders[i] == null) topRoundHolders[i] = new FrameLayout(home);
+            FrameLayout holder = topRoundHolders[i];
+            detach(round[i]);
+            detach(holder);
+            holder.removeAllViews();
+            holder.addView(round[i], new FrameLayout.LayoutParams(-1, -1));
+            LinearLayout.LayoutParams mLp = new LinearLayout.LayoutParams(px(58), px(58));
+            mLp.setMarginStart(px(8));
+            luxuryTopCapsule.addView(holder, mLp);
+        }
         topBar.addView(luxuryTopCapsule, new LinearLayout.LayoutParams(-2, -2));
 
         // 2. Balanced 1694x596 3-Column Car Stage: 28% Quran (right) : 44% Matches (center) : 28% Prayer/News/Weather (left)
@@ -591,9 +595,10 @@ final class TvHome {
         return heroFitted > 0 ? Math.max(0, heroFitted - M.px(326)) : 0;
     }
 
-    /** 4.8.5-car: the top bar (الرئيسية · بحث · المكتبة) and the round menu button's glass holder. */
+    /** 4.8.5-car: the top bar (الرئيسية · بحث · المكتبة); 4.8.6-car: Wi-Fi, day/night and menu, each in a glass holder. */
     GlassTabBar topTabs;
-    private FrameLayout topMenuHolder;
+    private final FrameLayout[] topRoundHolders = new FrameLayout[3];
+    private View luxWifiBtn, luxNightBtn, luxMenuBtn;
 
     /** The words over the sky: dark over a light top (morning haze, golden hour), light over a dark one. */
     private boolean headerLight() {
@@ -613,8 +618,9 @@ final class TvHome {
                 lightBar ? 0xA6FCFCFC : 0x6E101829, lightBar ? 0xCCFFFFFF : 0x3DFFFFFF, px(999)));
         int accent = lightBar ? (ed() ? 0xFF8A5A2E : 0xFF9A6A1E) : (theme.sky != null || ed() ? 0xFFF5D07A : theme.gold);
         topTabs.setColors(!lightBar, lightBar ? 0xFF1C1B18 : 0xFFF5F7FF, accent);
-        if (topMenuHolder != null) {
-            topMenuHolder.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme,
+        for (FrameLayout holder : topRoundHolders) {
+            if (holder == null) continue;
+            holder.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme,
                     lightBar ? 0xA6FCFCFC : 0x6E101829, lightBar ? 0xCCFFFFFF : 0x3DFFFFFF, px(999)));
         }
         if (theme.sky != null) {
@@ -940,48 +946,69 @@ final class TvHome {
     }
 
     private void openQuickMenu() {
-        String cityName = Places.hereName(home, home.prefs);
-        // 4.8.1: Sara Home's settings have their own icon on the top bar; the day/night switch is gone (one background).
-        String[] items = {
-                L10n.t("إعدادات سارة هوم"),
-                L10n.t("الشبكة"),
-                L10n.t("التطبيقات"),
-                L10n.t("🗂️ التطبيقات الأخيرة"),
-                L10n.t("تغيير المدينة للطقس والصلاة (") + cityName + ")",
-                L10n.t("تغيير خلفية الشاشة (") + TvBackdrops.name(theme) + ")",
-                L10n.t("📍 إلى أين؟ (وجهاتي والأقرب إليك)"),
-                L10n.t("🕌 تجربة تنبيه وقت الصلاة"),
-                L10n.t("إعدادات الجهاز")
-        };
-        showTvListDialog(L10n.t("القائمة السريعة"), items, -1, home.getString(R.string.cancel), null, pick -> {
-            // 4.8.5-car: the three first rows came from the top bar's old buttons.
-            if (pick == 0) {
-                home.startActivity(new Intent(home, SettingsActivity.class));
-                return;
-            } else if (pick == 1) {
-                launchSystemIntent(Settings.ACTION_WIFI_SETTINGS, Settings.ACTION_SETTINGS);
-                return;
-            } else if (pick == 2) {
-                openAllAppsModal(deduplicate(home.tvApps()));
-                return;
-            }
-            int which = pick - 3;
-            if (which == 0) {
-                openRecentAppsDialog();
-            } else if (which == 1) {
-                openCityPicker(false);
-            } else if (which == 2) {
-                openBackdropPicker();
-            } else if (which == 3) {
-                drive.openDestinations();
-            } else if (which == 4) {
-                long[] next = Prayers.next(home.prefs, System.currentTimeMillis());
-                int idx = (int) Math.max(0, Math.min(Prayers.NAMES.length - 1, next[0]));
-                showPrayerBanner(home.getString(Prayers.NAMES[idx]), cityName);
-            } else if (which == 5) {
-                launchSystemIntent(Settings.ACTION_SETTINGS, Settings.ACTION_SETTINGS);
-            }
+        final String cityName = Places.hereName(home, home.prefs);
+        // 4.8.6-car: each row carries its own action, so adding or moving a row can never open the wrong thing.
+        final List<String> rows = new ArrayList<>();
+        final List<Runnable> acts = new ArrayList<>();
+        rows.add(L10n.t("إعدادات سارة هوم"));
+        acts.add(() -> home.startActivity(new Intent(home, SettingsActivity.class)));
+        rows.add(L10n.t("الشبكة (واي فاي)"));
+        acts.add(this::openWifi);
+        rows.add(theme.light ? L10n.t("الوضع الليلي") : L10n.t("الوضع النهاري"));
+        acts.add(this::toggleDayNight);
+        rows.add(L10n.t("تغيير خلفية الشاشة (") + TvBackdrops.name(theme) + ")");
+        acts.add(this::openBackdropPicker);
+        rows.add(L10n.t("التطبيقات"));
+        acts.add(() -> openAllAppsModal(deduplicate(home.tvApps())));
+        rows.add(L10n.t("التطبيقات الأخيرة"));
+        acts.add(this::openRecentAppsDialog);
+        rows.add(L10n.t("إلى أين؟ (وجهاتي والأقرب إليك)"));
+        acts.add(() -> drive.openDestinations());
+        rows.add(L10n.t("تغيير المدينة للطقس والصلاة (") + cityName + ")");
+        acts.add(() -> openCityPicker(false));
+        rows.add(L10n.t("تجربة تنبيه وقت الصلاة"));
+        acts.add(() -> {
+            long[] next = Prayers.next(home.prefs, System.currentTimeMillis());
+            int idx = (int) Math.max(0, Math.min(Prayers.NAMES.length - 1, next[0]));
+            showPrayerBanner(home.getString(Prayers.NAMES[idx]), cityName);
         });
+        rows.add(L10n.t("إعدادات الجهاز"));
+        acts.add(() -> launchSystemIntent(Settings.ACTION_SETTINGS, Settings.ACTION_SETTINGS));
+        showTvListDialog(L10n.t("القائمة السريعة"), rows.toArray(new String[0]), -1, home.getString(R.string.cancel), null,
+                pick -> {
+                    if (pick >= 0 && pick < acts.size()) acts.get(pick).run();
+                });
+    }
+
+    private void openWifi() {
+        launchSystemIntent(Settings.ACTION_WIFI_SETTINGS, Settings.ACTION_SETTINGS);
+    }
+
+    /**
+     * 4.8.6-car: the day/night switch is back (it left in 4.8.1). One tap swaps the backdrop shown for its partner:
+     * a light one is kept as the day backdrop and the night one comes (royal obsidian until another is chosen), and
+     * back. It stays a manual choice: nothing changes by itself at sunset.
+     */
+    private void toggleDayNight() {
+        android.content.SharedPreferences p = home.prefs;
+        long now = System.currentTimeMillis();
+        String cur = TvBackdrops.chosenId(p);
+        boolean toNight = theme.light;
+        String target;
+        if (toNight) {
+            p.edit().putString(TvBackdrops.PREF_DAY_BG, cur).apply();
+            target = p.getString(TvBackdrops.PREF_NIGHT_BG, TvBackdrops.NIGHT_DEFAULT_ID);
+            if (target.equals(cur) || isLightBackdrop(target, now)) target = TvBackdrops.NIGHT_DEFAULT_ID;
+        } else {
+            p.edit().putString(TvBackdrops.PREF_NIGHT_BG, cur).apply();
+            target = p.getString(TvBackdrops.PREF_DAY_BG, TvBackdrops.EDITORIAL_ID);
+            if (target.equals(cur) || !isLightBackdrop(target, now)) target = TvBackdrops.EDITORIAL_ID;
+        }
+        applyBackdropId(target, toNight ? L10n.t("الوضع الليلي") : L10n.t("الوضع النهاري"));
+    }
+
+    private static boolean isLightBackdrop(String id, long now) {
+        return TvBackdrops.byId(SkyDay.isSky(id) ? SkyDay.resolve(now) : id).light;
     }
 
     // ---------------------------------------------------------------- Interactive City Picker (Prayer Times + Weather)
@@ -1063,14 +1090,19 @@ final class TvHome {
 
     /** 4.8.1: the choice applies at once and stays (manual mode: no day/night split). */
     private void applyPickedBackdrop(TvBackdrops.Theme picked) {
-        TvBackdrops.choose(home.prefs, picked.id, TvBackdrops.SLOT_ALWAYS);
+        applyBackdropId(picked.id, L10n.t("تم التبديل إلى: ") + TvBackdrops.name(picked));
+    }
+
+    private void applyBackdropId(String id, String toast) {
+        TvBackdrops.choose(home.prefs, id, TvBackdrops.SLOT_ALWAYS);
         lastBgStamp = home.prefs.getInt(TvBackdrops.PREF_BG_STAMP, 0);
         theme = TvBackdrops.byId(TvBackdrops.resolveThemeId(home.prefs, System.currentTimeMillis()));
         applyBackdropTheme();
         refreshInfo();
         refreshMatches();
         appsChanged();
-        L10n.toast(home, L10n.t("تم التبديل إلى: ") + TvBackdrops.name(picked), Toast.LENGTH_SHORT).show();
+        refreshLuxuryTopIcons();
+        L10n.toast(home, toast, Toast.LENGTH_SHORT).show();
     }
 
     private void applyBackdropTheme() {
@@ -2507,7 +2539,10 @@ final class TvHome {
         topTabs.addTab(GlassTabBar.ICON_LIBRARY, L10n.t("المكتبة"), px(64), px(50), px(24), tabText, home.font(700));
         topTabs.setContentDescription(L10n.t("الأقسام"));
         topTabs.setOnTab(this::topTab);
-        View luxMenu = makeLuxuryTopIcon(Glyphs.APPS, L10n.t("القائمة السريعة"), v -> openQuickMenu());
+        luxWifiBtn = makeLuxuryTopIcon(Glyphs.WIFI, L10n.t("الشبكة"), v -> openWifi());
+        luxNightBtn = makeLuxuryTopIcon(Glyphs.SPARK, L10n.t("التبديل بين الوضع الليلي والنهاري"),
+                v -> CarUi.coinFlip(v, this::toggleDayNight));
+        luxMenuBtn = makeLuxuryTopIcon(Glyphs.APPS, L10n.t("القائمة السريعة"), v -> openQuickMenu());
         for (View t : topTabs.tabViews()) {
             t.setId(View.generateViewId());
             t.setOnFocusChangeListener((v, focused) -> {
@@ -2519,7 +2554,9 @@ final class TvHome {
             });
             luxuryTopBtns.add(t);
         }
-        luxuryTopBtns.add(luxMenu);
+        luxuryTopBtns.add(luxWifiBtn);
+        luxuryTopBtns.add(luxNightBtn);
+        luxuryTopBtns.add(luxMenuBtn);
 
         // ---- Column 1: Classic Rotating Rosette Disc Quran Card (Wallpaper-Adaptive) ----
         // 4.8.1-car, top to bottom: the mode pills «سور | إذاعات | FM»; what plays now (name large, surah or «● مباشر»
@@ -4646,7 +4683,7 @@ final class TvHome {
 
         View target = null;
 
-        // 1. Top Bar (WiFi, Settings, Quick Menu)
+        // 1. Top Bar (tabs, Wi-Fi, day/night, quick menu)
         int topIdx = luxuryTopBtns.indexOf(cur);
         if (topIdx >= 0) {
             if (isForward && topIdx + 1 < luxuryTopBtns.size()) {
