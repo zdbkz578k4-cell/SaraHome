@@ -115,7 +115,7 @@ final class OtaUpdater {
     static Release fetchLatest(Context c) throws Exception {
         HomeActivity.ensureVersion(c);
         boolean beta = prefs(c).getBoolean(PREF_BETA, false);
-        URL url = new URL("https://api.github.com/repos/" + TvUpdater.REPO + "/releases?per_page=30");
+        URL url = new URL("https://api.github.com/repos/" + CarUpdater.REPO + "/releases?per_page=30");
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
         conn.setConnectTimeout(8000);
         conn.setReadTimeout(8000);
@@ -140,7 +140,7 @@ final class OtaUpdater {
             if (!r.optString("tag_name", "").toLowerCase(Locale.ROOT).contains(EDITION)) continue;
             Release out = new Release();
             out.tag = r.optString("tag_name", "").replaceFirst("^[vV]", "");
-            out.htmlUrl = r.optString("html_url", "https://github.com/" + TvUpdater.REPO + "/releases");
+            out.htmlUrl = r.optString("html_url", "https://github.com/" + CarUpdater.REPO + "/releases");
             out.notes = r.optString("body", "");
             out.prerelease = r.optBoolean("prerelease");
             JSONArray assets = r.optJSONArray("assets");
@@ -478,7 +478,6 @@ final class OtaUpdater {
         chip.setText(L10n.t("⬇ تحديث جاهز") + (tag.isEmpty() ? "" : " v" + tag) + L10n.t(" · ثبّت الآن"));
         chip.setContentDescription(L10n.t("تثبيت التحديث الجاهز"));
         chip.setClickable(true);
-        chip.setFocusable(true);
         chip.setOnClickListener(v -> installReady(home, true));
         if (prefs(home).getBoolean(PREF_AUTO, false) && !installing) installReady(home, false);
     }
@@ -626,6 +625,6 @@ final class OtaUpdater {
     }
 
     static boolean isNewerVersion(String remote, String local) {
-        return TvUpdater.isNewerVersion(remote, local);
+        return CarUpdater.isNewerVersion(remote, local);
     }
 }

@@ -1,6 +1,5 @@
 package com.example.duohome;
 
-import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -20,8 +19,6 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import java.io.InputStream;
 import android.view.View;
-import android.view.animation.DecelerateInterpolator;
-import android.view.animation.Interpolator;
 
 /**
  * Design system of the car home (it began as the TV edition's):
@@ -29,9 +26,9 @@ import android.view.animation.Interpolator;
  * 2. Backdrops: procedural scenes (ScenicDrawable) and photos, each with matching ink and glass colours.
  * 3. The Quran card's disc and wave, and the match cards' backgrounds.
  */
-final class TvBackdrops {
-    static final String PREF_TV_BG = "tv_backdrop_id";
-    static final String PREF_TV_COLUMNS = "tv_grid_columns";
+final class CarBackdrops {
+    static final String PREF_BG = "tv_backdrop_id";
+    static final String PREF_COLUMNS = "tv_grid_columns";
     static final String CUSTOM_BG_ID = "custom_phone_bg";
     static final String CUSTOM_BG_FILE = "tv_custom_bg.jpg";
     static final String PREF_DAY_NIGHT_MODE = "tv_day_night_mode"; // manual | auto | day | night
@@ -81,11 +78,11 @@ final class TvBackdrops {
     static String slotId(android.content.SharedPreferences prefs, int slot) {
         if (slot == SLOT_DAY) return prefs.getString(PREF_DAY_BG, EDITORIAL_ID);
         if (slot == SLOT_NIGHT) return prefs.getString(PREF_NIGHT_BG, NIGHT_DEFAULT_ID);
-        return prefs.getString(PREF_TV_BG, THEMES[0].id);
+        return prefs.getString(PREF_BG, THEMES[0].id);
     }
 
     /**
-     * 4.8.1: saves a chosen backdrop where it will be seen. Until now the pickers wrote only PREF_TV_BG, which
+     * 4.8.1: saves a chosen backdrop where it will be seen. Until now the pickers wrote only PREF_BG, which
      * resolveThemeId() read in manual mode alone, and the car starts in auto mode: a choice did nothing.
      * The pickers use SLOT_ALWAYS, which also sets manual mode (the day/night slots stay for the quick toggle).
      */
@@ -96,7 +93,7 @@ final class TvBackdrops {
         } else if (slot == SLOT_NIGHT) {
             e.putString(PREF_NIGHT_BG, id);
         } else {
-            e.putString(PREF_TV_BG, id).putString(PREF_DAY_NIGHT_MODE, "manual");
+            e.putString(PREF_BG, id).putString(PREF_DAY_NIGHT_MODE, "manual");
         }
         e.putInt(PREF_BG_STAMP, prefs.getInt(PREF_BG_STAMP, 0) + 1).apply();
         invalidateGlassCache();
@@ -109,13 +106,13 @@ final class TvBackdrops {
     }
 
     /**
-     * The backdrop shown: the one chosen (PREF_TV_BG), always. 4.8.1 (owner's decision): no day/night split; a choice
+     * The backdrop shown: the one chosen (PREF_BG), always. 4.8.1 (owner's decision): no day/night split; a choice
      * applies at once and stays. Old installs in auto mode are moved once to manual with the backdrop they showed
      * ({@link #migrateToManual}), so nothing changes on upgrade.
      */
     static String resolveThemeId(android.content.SharedPreferences prefs, long nowMs) {
         skyPrefs = prefs;
-        String id = prefs.getString(PREF_TV_BG, THEMES[0].id);
+        String id = prefs.getString(PREF_BG, THEMES[0].id);
         // 4.8.5-car: «سماء اليوم» resolves to the ten-minute step, so the home redraws as the sun moves.
         // «sky_at» (a time in ms) holds the sky at one moment: for the screenshot harness only, never set by the app.
         long at = prefs.getLong("sky_at", 0L);
@@ -124,7 +121,7 @@ final class TvBackdrops {
 
     /** The backdrop chosen in the pickers (not the resolved step of «سماء اليوم»). */
     static String chosenId(android.content.SharedPreferences prefs) {
-        String id = prefs.getString(PREF_TV_BG, THEMES[0].id);
+        String id = prefs.getString(PREF_BG, THEMES[0].id);
         return SkyDay.isSky(id) ? SkyDay.ID : id;
     }
 
@@ -160,7 +157,7 @@ final class TvBackdrops {
         if (prefs.getBoolean("bg_manual_v481", false)) return;
         android.content.SharedPreferences.Editor e = prefs.edit().putBoolean("bg_manual_v481", true);
         if (!"manual".equals(mode(prefs))) {
-            e.putString(PREF_TV_BG, slotId(prefs, activeSlot(prefs, nowMs)));
+            e.putString(PREF_BG, slotId(prefs, activeSlot(prefs, nowMs)));
         }
         e.putString(PREF_DAY_NIGHT_MODE, "manual").apply();
     }
@@ -187,12 +184,6 @@ final class TvBackdrops {
         static final float R_PILL = 12f;
 
         static final float STROKE_HAIRLINE = 1f;
-        static final float STROKE_FOCUS = 2.5f;
-        static final float SCALE_TILE = 1.055f;
-        static final float SCALE_CARD = 1.045f;
-        static final long FOCUS_ANIM_MS = 150L;
-
-        static final Interpolator FOCUS_EASE = new DecelerateInterpolator(1.6f);
 
         private final float unitPx;
 
@@ -209,10 +200,6 @@ final class TvBackdrops {
             return Math.max(1, px(STROKE_HAIRLINE));
         }
 
-        int focusStroke() {
-            return Math.max(2, px(STROKE_FOCUS));
-        }
-
         GradientDrawable surface(int fill, int stroke, float radiusDp) {
             GradientDrawable d = new GradientDrawable();
             d.setColor(fill);
@@ -221,17 +208,6 @@ final class TvBackdrops {
                 d.setStroke(hairline(), stroke);
             }
             return d;
-        }
-
-        void animateFocus(View v, float targetScale, float elevationDp) {
-            ObjectAnimator sx = ObjectAnimator.ofFloat(v, "scaleX", targetScale);
-            ObjectAnimator sy = ObjectAnimator.ofFloat(v, "scaleY", targetScale);
-            AnimatorSet set = new AnimatorSet();
-            set.playTogether(sx, sy);
-            set.setDuration(FOCUS_ANIM_MS);
-            set.setInterpolator(FOCUS_EASE);
-            set.start();
-            v.setElevation(px(elevationDp));
         }
     }
 
@@ -499,7 +475,7 @@ final class TvBackdrops {
     }
 
     /**
-     * Pre-Baked Liquid Glass (Aerial TV technique):
+     * Pre-Baked Liquid Glass (the Aerial technique):
      * Renders the active backdrop once into a 320x180 bitmap, applies a fast 2-pass box blur (~4ms),
      * and caches it statically (~230 KB RAM) so every glass card draws via BitmapShader at 60fps.
      */

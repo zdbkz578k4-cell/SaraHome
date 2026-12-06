@@ -26,13 +26,13 @@ import java.util.List;
 final class RadioPage {
     private final CarHome tv;
     private final HomeActivity home;
-    private final QuranTvPlayer quran;
+    private final QuranPlayer quran;
     private AlertDialog dialog;
     private int tab;
     private final List<TextView> tabViews = new ArrayList<>();
     private LinearLayout grid;
     private ScrollView gridScroll;
-    private TvBackdrops.RosetteDiscView dial;
+    private CarBackdrops.RosetteDiscView dial;
     private ImageView nowLogo;
     private TextView nowName;
     private TextView nowNote;
@@ -48,10 +48,10 @@ final class RadioPage {
     /** Opens on the favourites, or on the group of the station heard now when it is not among them. */
     static void open(CarHome tv) {
         RadioPage page = new RadioPage(tv);
-        QuranTvPlayer q = tv.quran;
-        if (q.mode() == QuranTvPlayer.MODE_FM && !q.isFmFavorite(q.fmId())) {
+        QuranPlayer q = tv.quran;
+        if (q.mode() == QuranPlayer.MODE_FM && !q.isFmFavorite(q.fmId())) {
             page.tab = q.fmStation().tab;
-        } else if (q.mode() == QuranTvPlayer.MODE_RADIO) {
+        } else if (q.mode() == QuranPlayer.MODE_RADIO) {
             page.tab = RadioStations.TAB_QURAN;
         } else {
             page.tab = q.fmFavorites().isEmpty() ? RadioStations.TAB_KSA : RadioStations.TAB_FAV;
@@ -91,7 +91,6 @@ final class RadioPage {
             TextView tabView = tv.dtext(RadioStations.TABS[i], 13.5f, MenuStyle.c(0xFFC3CAD6), 700);
             tabView.setPadding(px(10), px(6), px(10), px(8));
             tabView.setClickable(true);
-            tabView.setFocusable(true);
             tabView.setOnClickListener(v -> {
                 tab = t;
                 fill();
@@ -157,7 +156,7 @@ final class RadioPage {
 
         FrameLayout stage = new FrameLayout(home);
         stage.setClipChildren(false);
-        dial = new TvBackdrops.RosetteDiscView(home);
+        dial = new CarBackdrops.RosetteDiscView(home);
         dial.setThemeColors(false, MenuStyle.c(0xFFF0C66E));
         stage.addView(dial, new FrameLayout.LayoutParams(px(118), px(118), Gravity.CENTER));
         nowLogo = new ImageView(home);
@@ -197,7 +196,6 @@ final class RadioPage {
         nowFav.setGravity(Gravity.CENTER);
         nowFav.setBackground(tv.glassBox(0x00000000, MenuStyle.c(0x99F0C66E), px(16)));
         nowFav.setClickable(true);
-        nowFav.setFocusable(true);
         nowFav.setOnClickListener(v -> {
             CarUi.squash(v);
             quran.toggleCurrentFavorite();
@@ -215,7 +213,6 @@ final class RadioPage {
         b.setGravity(Gravity.CENTER);
         b.setBackground(tv.glassBox(gold ? MenuStyle.c(0xFFF0C66E) : MenuStyle.c(0x1AFFFFFF), gold ? MenuStyle.c(0xFFF0C66E) : MenuStyle.c(0x99F0C66E), size / 2));
         b.setClickable(true);
-        b.setFocusable(true);
         b.setOnClickListener(v -> {
             CarUi.squash(v);
             click.onClick(v);
@@ -225,10 +222,10 @@ final class RadioPage {
 
     /** Follows the player: called by the home on every change of what plays. */
     void refresh() {
-        boolean fm = quran.mode() == QuranTvPlayer.MODE_FM;
+        boolean fm = quran.mode() == QuranPlayer.MODE_FM;
         boolean playing = quran.isPlayingOrBuffering();
         dial.setMorph(fm ? 1f : 0f);
-        dial.setSpinning(quran.state() == QuranTvPlayer.STATE_PLAYING);
+        dial.setSpinning(quran.state() == QuranPlayer.STATE_PLAYING);
         nowName.setText(quran.currentTitle());
         nowNote.setText(fm ? quran.fmStation().note + L10n.t(" · بث مباشر") : quran.currentSubtitle());
         nowPlay.setText(playing ? "❚❚" : "▶");
@@ -323,13 +320,12 @@ final class RadioPage {
     private View tile(Entry e) {
         boolean fmEntry = e.station != null;
         final boolean current = fmEntry
-                ? quran.mode() == QuranTvPlayer.MODE_FM && e.station.id.equals(quran.fmId())
-                : quran.mode() == QuranTvPlayer.MODE_RADIO && quran.radioIndex() == e.quranRadio;
+                ? quran.mode() == QuranPlayer.MODE_FM && e.station.id.equals(quran.fmId())
+                : quran.mode() == QuranPlayer.MODE_RADIO && quran.radioIndex() == e.quranRadio;
         final boolean fav = fmEntry ? quran.isFmFavorite(e.station.id) : quran.isRadioFavorite(quran.radios().get(e.quranRadio));
         FrameLayout box = new FrameLayout(home);
         box.setBackground(tv.glassBox(current ? MenuStyle.c(0x1FF0C66E) : MenuStyle.c(0x0FFFFFFF), current ? MenuStyle.c(0xFFF0C66E) : MenuStyle.c(0x22FFFFFF), px(16)));
         box.setClickable(true);
-        box.setFocusable(true);
 
         LinearLayout col = new LinearLayout(home);
         col.setOrientation(LinearLayout.VERTICAL);

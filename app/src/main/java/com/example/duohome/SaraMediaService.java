@@ -25,7 +25,7 @@ import android.os.Looper;
  * a navigation prompt, or reconnecting after a tunnel. A pause by the driver, a permanent focus loss or the end of
  * playback stops it.
  *
- * It holds no player: {@link QuranTvPlayer} keeps the MediaPlayer and the {@link MediaSession}; this class only shows
+ * It holds no player: {@link QuranPlayer} keeps the MediaPlayer and the {@link MediaSession}; this class only shows
  * the media notification tied to that session (the system's media controls and the car's now-playing come from the
  * session itself). It is never stopped with stopService(): it stops itself after startForeground(), so a quick
  * play-then-stop cannot trip the "did not call startForeground in time" rule.

@@ -69,13 +69,12 @@ public class SettingsActivity extends Activity {
         HomeActivity.ensureVersion(this);
         prefs = getSharedPreferences("duo_home", 0);
         MenuStyle.refresh(this); // 4.8.6-car: the settings follow the backdrop like every menu
-        boolean isTv = true; // car edition: always the dark look, readable on the car screen
-        night = isTv || (Build.VERSION.SDK_INT >= 29
+        night = true || (Build.VERSION.SDK_INT >= 29
                 && (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES);
-        background = isTv ? MenuStyle.c(0xFF0D1322) : (night ? 0xFF000000 : 0xFFF2F2F5);
-        surface = isTv ? MenuStyle.c(0xFF182238) : (night ? 0xFF1C1C1F : 0xFFFFFFFF);
+        background = MenuStyle.c(0xFF0D1322);
+        surface = MenuStyle.c(0xFF182238);
         text = night ? MenuStyle.c(0xFFF5F7FF) : 0xFF111114;
-        subtext = isTv ? MenuStyle.c(0xFFB0BDD6) : (night ? MenuStyle.c(0xFF9C9CA3) : 0xFF6E6E76);
+        subtext = MenuStyle.c(0xFFB0BDD6);
         divider = night ? MenuStyle.c(0x22FFFFFF) : 0x14000000;
         ScrollView scroll = new ScrollView(this);
         settingsScroll = scroll;
@@ -124,13 +123,11 @@ public class SettingsActivity extends Activity {
     }
 
     private ScrollView settingsScroll;
-    private View firstFocusableRow;
 
     private void build() {
         accent = 0xFFD4A853;
-        firstFocusableRow = null;
         content.removeAllViews();
-        buildTv();
+        buildPage();
     }
 
     private void bumpStamp() {
@@ -145,7 +142,7 @@ public class SettingsActivity extends Activity {
         return R.string.method_umm_al_qura;
     }
 
-    private void buildTv() {
+    private void buildPage() {
         TextView title = label(L10n.t("إعدادات سارة هوم للسيارة"), 28, MenuStyle.c(0xFFFFD27A), 700);
         title.setGravity(Gravity.BOTTOM | Gravity.START);
         title.setPadding(dp(12), 0, dp(12), dp(14));
@@ -156,31 +153,31 @@ public class SettingsActivity extends Activity {
         // 4.8.1: the whole launcher in Arabic (default) or English; both names are shown in both languages.
         row(look, L10n.t("اللغة / Language"), L10n.EN.equals(L10n.language(prefs)) ? "English" : L10n.t("العربية"), null, v -> pickLanguage());
         // 4.8.1 (owner's decision): one chosen background, applied at once; no day/night switch in the settings.
-        String tvBgName = TvBackdrops.name(TvBackdrops.byId(TvBackdrops.resolveThemeId(prefs, System.currentTimeMillis())));
-        row(look, L10n.t("الخلفيات"), tvBgName, null, v -> pickTvBackdrop());
-        int cols = Math.max(4, Math.min(6, prefs.getInt(TvBackdrops.PREF_TV_COLUMNS, 5)));
-        row(look, L10n.t("عدد أعمدة التطبيقات"), cols + L10n.t(" أعمدة في الصف (4 / 5 / 6)"), null, v -> pickTvColumns());
+        String tvBgName = CarBackdrops.name(CarBackdrops.byId(CarBackdrops.resolveThemeId(prefs, System.currentTimeMillis())));
+        row(look, L10n.t("الخلفيات"), tvBgName, null, v -> pickBackdrop());
+        int cols = Math.max(4, Math.min(6, prefs.getInt(CarBackdrops.PREF_COLUMNS, 5)));
+        row(look, L10n.t("عدد أعمدة التطبيقات"), cols + L10n.t(" أعمدة في الصف (4 / 5 / 6)"), null, v -> pickColumns());
 
         // 2. التطبيقات والمباريات
         LinearLayout apps = group(L10n.t("التطبيقات والمباريات"));
         java.util.Set<String> pickedLeagues = Matches.leagues(prefs);
         java.util.List<Matches.Team> pickedTeams = Matches.teams(prefs);
         String matchSub = pickedLeagues.size() + L10n.t(" دوري · ") + pickedTeams.size() + L10n.t(" نادي مفضّل");
-        row(apps, getString(R.string.card_matches), matchSub, null, v -> pickTvMatchMenu());
+        row(apps, getString(R.string.card_matches), matchSub, null, v -> pickMatchMenu());
         int hiddenCount = tvHiddenKeys().size();
         row(apps, getString(R.string.hidden_apps),
                 hiddenCount == 0 ? L10n.t("لا توجد تطبيقات مخفية") : hiddenCount + L10n.t(" تطبيق مخفي (اضغط لإظهاره)"),
-                null, v -> pickTvHiddenApps());
+                null, v -> pickHiddenApps());
         boolean isDefault = DefaultHome.isDefault(this);
-        row(apps, L10n.t("النسخ الاحتياطي والاستعادة (JSON)"), L10n.t("حفظ واستعادة كل إعداداتك"), null, v -> pickTvBackupMenu());
+        row(apps, L10n.t("النسخ الاحتياطي والاستعادة (JSON)"), L10n.t("حفظ واستعادة كل إعداداتك"), null, v -> pickBackupMenu());
         row(apps, getString(R.string.set_default_home), getString(isDefault ? R.string.default_on : R.string.default_off), null,
                 v -> DefaultHome.ask(this));
 
-        // 3. الصلاة والطقس والأخبار (نوافذ داكنة مخصصة للتلفاز بدون GPS)
+        // 3. الصلاة والطقس والأخبار (نوافذ داكنة، تعمل بلا GPS)
         LinearLayout today = group(L10n.t("الصلاة والطقس والأخبار"));
         row(today, L10n.t("الموقع للمواقيت والطقس"), Places.followsCar(prefs)
                 ? L10n.t("موقع السيارة (GPS)") + (Places.hasFix(prefs) ? " · " + Places.fixName(this, prefs) : L10n.t(" · يحدد الموقع…"))
-                : L10n.t("مدينة ثابتة: ") + Places.city(prefs).name, null, v -> pickTvCity());
+                : L10n.t("مدينة ثابتة: ") + Places.city(prefs).name, null, v -> pickCity());
         toggle(today, getString(R.string.prayer_times), getString(R.string.prayer_toggle_summary),
                 prefs.getBoolean("prayer_on", true), true, (button, on) -> {
                     prefs.edit().putBoolean("prayer_on", on).apply();
@@ -207,12 +204,12 @@ public class SettingsActivity extends Activity {
                     prefs.edit().putBoolean("weather_on", on).apply();
                     bumpStamp();
                 });
-        row(today, getString(R.string.news_sources), NewsSources.summary(prefs), null, v -> pickTvNewsSources());
+        row(today, getString(R.string.news_sources), NewsSources.summary(prefs), null, v -> pickNewsSources());
         String method = prefs.getString("prayer_method", "auto");
         String methodText = "auto".equals(method)
                 ? getString(R.string.method_auto_now, getString(methodName(Prayers.method(prefs))))
                 : getString(methodName(method));
-        row(today, getString(R.string.calc_method), methodText, null, v -> pickTvPrayerMethod());
+        row(today, getString(R.string.calc_method), methodText, null, v -> pickPrayerMethod());
 
         // القيادة والطريق
         LinearLayout road = group(L10n.t("القيادة والطريق"));
@@ -223,7 +220,7 @@ public class SettingsActivity extends Activity {
         boolean located = checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
                 || checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED;
         row(road, L10n.t("وضع القيادة"), driveNames[modeIdx] + (located || modeIdx != 0 ? "" : L10n.t(" · يحتاج إذن الموقع")), null,
-                v -> showTvMenuDialog(L10n.t("وضع القيادة: أزرار كبيرة فقط أثناء السير"), driveNames, which -> {
+                v -> showMenuDialog(L10n.t("وضع القيادة: أزرار كبيرة فقط أثناء السير"), driveNames, which -> {
                     prefs.edit().putString(DriveScreen.PREF_MODE, driveModes[which]).apply();
                     recreate();
                 }));
@@ -272,8 +269,8 @@ public class SettingsActivity extends Activity {
         // 4. حول التطبيق
         LinearLayout about = group(getString(R.string.about));
         row(about, getString(R.string.app_name), getString(R.string.version_label, HomeActivity.VERSION_NAME), null, null);
-        row(about, L10n.t("فحص التحديثات المباشرة (GitHub Releases)"), L10n.t("التحقق من وجود إصدار أحدث لنسخة السيارة على ") + TvUpdater.REPO,
-                null, v -> TvUpdater.checkNow(this, prefs));
+        row(about, L10n.t("فحص التحديثات المباشرة (GitHub Releases)"), L10n.t("التحقق من وجود إصدار أحدث لنسخة السيارة على ") + CarUpdater.REPO,
+                null, v -> CarUpdater.checkNow(this, prefs));
         // [agent-car-features] hook: OTA settings (automatic is off by default until the signing key is rotated)
         toggle(about, L10n.t("التحديث التلقائي"), L10n.t("فحص يومي على شبكة غير محدودة، وتثبيت بعد التحقق من البصمة والتوقيع، والسيارة متوقفة فقط"),
                 prefs.getBoolean(OtaUpdater.PREF_AUTO, false), true,
@@ -282,14 +279,6 @@ public class SettingsActivity extends Activity {
                 prefs.getBoolean(OtaUpdater.PREF_BETA, false), true,
                 (button, on) -> prefs.edit().putBoolean(OtaUpdater.PREF_BETA, on).apply());
 
-        if (firstFocusableRow != null) {
-            final View first = firstFocusableRow;
-            content.post(() -> {
-                if (getCurrentFocus() == null) {
-                    first.requestFocus();
-                }
-            });
-        }
     }
 
     private java.util.Set<String> tvHiddenKeys() {
@@ -306,7 +295,7 @@ public class SettingsActivity extends Activity {
         String current = L10n.language(prefs);
         String[] items = {(L10n.AR.equals(current) ? "✓ " : "") + L10n.t("العربية"),
                 (L10n.EN.equals(current) ? "✓ " : "") + "English"};
-        showTvMenuDialog(L10n.t("اللغة / Language"), items, which -> {
+        showMenuDialog(L10n.t("اللغة / Language"), items, which -> {
             if (codes[which].equals(L10n.language(prefs))) return;
             L10n.setLanguage(this, codes[which]);
             bumpStamp();
@@ -314,7 +303,7 @@ public class SettingsActivity extends Activity {
         });
     }
 
-    private void pickTvBackupMenu() {
+    private void pickBackupMenu() {
         final java.io.File localBackup = new java.io.File(getFilesDir(), "SaraHome-LocalBackup.json");
         String[] items = {
                 L10n.t("💾 حفظ نسخة احتياطية محلية الآن (JSON)"),
@@ -322,7 +311,7 @@ public class SettingsActivity extends Activity {
                 L10n.t("📁 حفظ نسخة في ملف تختاره (ذاكرة الجهاز أو USB)"),
                 L10n.t("📂 استعادة نسخة من ملف")
         };
-        showTvMenuDialog(L10n.t("النسخ الاحتياطي والاستعادة (JSON)"), items, which -> {
+        showMenuDialog(L10n.t("النسخ الاحتياطي والاستعادة (JSON)"), items, which -> {
             if (which == 0) {
                 L10n.toast(this, L10n.t("جارٍ حفظ النسخة الاحتياطية..."), Toast.LENGTH_SHORT).show();
                 inBackground(() -> {
@@ -386,7 +375,7 @@ public class SettingsActivity extends Activity {
     }
 
     private void afterRestore() {
-        TvBackdrops.touch(prefs); // the restored photo keeps its id: the home must still draw it anew
+        CarBackdrops.touch(prefs); // the restored photo keeps its id: the home must still draw it anew
         bumpStamp();
         try {
             ReminderReceiver.schedule(this);
@@ -396,18 +385,18 @@ public class SettingsActivity extends Activity {
         build();
     }
 
-    private void pickTvColumns() {
+    private void pickColumns() {
         String[] items = {L10n.t("4 أعمدة (بطاقات أكبر)"), L10n.t("5 أعمدة (متوازن — افتراضي)"), L10n.t("6 أعمدة (عرض مكثّف)")};
         final int[] vals = {4, 5, 6};
-        showTvMenuDialog(L10n.t("اختر عدد أعمدة التطبيقات"), items, which -> {
-            prefs.edit().putInt(TvBackdrops.PREF_TV_COLUMNS, vals[which]).apply();
+        showMenuDialog(L10n.t("اختر عدد أعمدة التطبيقات"), items, which -> {
+            prefs.edit().putInt(CarBackdrops.PREF_COLUMNS, vals[which]).apply();
             bumpStamp();
             L10n.toast(this, L10n.t("تم التبديل إلى ") + vals[which] + L10n.t(" أعمدة"), Toast.LENGTH_SHORT).show();
             build();
         });
     }
 
-    private void pickTvHiddenApps() {
+    private void pickHiddenApps() {
         final java.util.ArrayList<String> keys = new java.util.ArrayList<>(tvHiddenKeys());
         if (keys.isEmpty()) {
             L10n.toast(this, L10n.t("لا توجد تطبيقات مخفية حالياً"), Toast.LENGTH_SHORT).show();
@@ -428,7 +417,7 @@ public class SettingsActivity extends Activity {
             labels[i] = lbl;
             checked[i] = true; // checked = stays hidden; uncheck to restore
         }
-        showTvMultiCheckDialog(L10n.t("التطبيقات المخفية (أزل التحديد لإظهار التطبيق)"), labels, checked, () -> {
+        showMultiCheckDialog(L10n.t("التطبيقات المخفية (أزل التحديد لإظهار التطبيق)"), labels, checked, () -> {
             java.util.ArrayList<String> remaining = new java.util.ArrayList<>();
             for (int i = 0; i < keys.size(); i++) {
                 if (checked[i]) remaining.add(keys.get(i));
@@ -440,7 +429,7 @@ public class SettingsActivity extends Activity {
         });
     }
 
-    private void pickTvCity() {
+    private void pickCity() {
         final PrayerTimes.City[] cities = PrayerTimes.CITIES;
         String currentId = prefs.getString("prayer_city", "riyadh");
         boolean car = Places.followsCar(prefs);
@@ -449,7 +438,7 @@ public class SettingsActivity extends Activity {
         for (int i = 0; i < cities.length; i++) {
             names[i + 1] = (!car && cities[i].id.equals(currentId) ? "✓ " : "") + cities[i].name;
         }
-        showTvMenuDialog(L10n.t("مواقيت الصلاة والطقس: موقع السيارة أو مدينة"), names, which -> {
+        showMenuDialog(L10n.t("مواقيت الصلاة والطقس: موقع السيارة أو مدينة"), names, which -> {
             if (which == 0) {
                 Places.followCar(prefs);
                 prefs.edit().putBoolean(CarHome.PREF_CITY_CHOSEN, true).apply();
@@ -480,7 +469,7 @@ public class SettingsActivity extends Activity {
      * 4.6.1-car: the news sources, each with its state beside its name — when it last answered and how new its newest
      * item is, or why it fails — and «جرّب المصادر الآن» to fetch from all of them at once, even those switched off.
      */
-    private void pickTvNewsSources() {
+    private void pickNewsSources() {
         final NewsSources.Source[] all = NewsSources.ALL;
         java.util.Set<String> enabled = NewsSources.enabledIds(prefs);
         final boolean[] checked = new boolean[all.length];
@@ -520,14 +509,12 @@ public class SettingsActivity extends Activity {
                 states[i].setTextColor(c);
             }
         };
-        View first = null;
         for (int i = 0; i < all.length; i++) {
             final int idx = i;
             final LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(dp(14), dp(10), dp(14), dp(10));
-            row.setFocusable(true);
             row.setClickable(true);
             names[i] = label("", 14, MenuStyle.c(0xFFF5F7FF), 600);
             // Right to left whatever the first letter: «BBC» stood on the left before.
@@ -543,17 +530,16 @@ public class SettingsActivity extends Activity {
             row.addView(states[i], sl);
             restyle[i] = () -> {
                 boolean sel = checked[idx];
-                boolean foc = row.isFocused();
                 names[idx].setText((sel ? "☑  " : "☐  ") + all[idx].name);
-                names[idx].setTextColor(foc ? MenuStyle.c(0xFFFFF0C2) : (sel ? MenuStyle.c(0xFFFFD27A) : MenuStyle.c(0xFFF5F7FF)));
+                names[idx].setTextColor(sel ? MenuStyle.c(0xFFFFD27A) : MenuStyle.c(0xFFF5F7FF));
                 GradientDrawable bg = new GradientDrawable();
-                bg.setColor(foc ? MenuStyle.c(0x3DFFD27A) : (sel ? MenuStyle.c(0x1EFFD27A) : MenuStyle.c(0x10FFFFFF)));
+                bg.setColor(sel ? MenuStyle.c(0x1EFFD27A) : MenuStyle.c(0x10FFFFFF));
                 bg.setCornerRadius(dp(12));
-                bg.setStroke(dp(foc ? 3 : 1), foc ? MenuStyle.c(0xFFFFD27A) : (sel ? MenuStyle.c(0x55FFD27A) : MenuStyle.c(0x18FFFFFF)));
+                bg.setStroke(dp(1), sel ? MenuStyle.c(0x55FFD27A) : MenuStyle.c(0x18FFFFFF));
                 row.setBackground(bg);
             };
             restyle[i].run();
-            row.setOnFocusChangeListener((v, focused) -> restyle[idx].run());
+            CarUi.pressable(row, dp(12));
             row.setOnClickListener(v -> {
                 checked[idx] = !checked[idx];
                 restyle[idx].run();
@@ -562,7 +548,6 @@ public class SettingsActivity extends Activity {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
             lp.bottomMargin = dp(6);
             box.addView(row, lp);
-            if (first == null) first = row;
         }
         showStates.run();
         root.addView(sc, new LinearLayout.LayoutParams(-1, dp(330)));
@@ -577,12 +562,12 @@ public class SettingsActivity extends Activity {
         final TextView saveBtn = label(L10n.t("حفظ"), 15, MenuStyle.c(0xFF0E111C), 700);
         saveBtn.setGravity(Gravity.CENTER);
         saveBtn.setPadding(dp(28), dp(10), dp(28), dp(10));
-        saveBtn.setFocusable(true);
         saveBtn.setClickable(true);
         GradientDrawable sIdle = new GradientDrawable();
         sIdle.setColor(MenuStyle.c(0xFFFFD27A));
         sIdle.setCornerRadius(dp(14));
         saveBtn.setBackground(sIdle);
+        CarUi.pressable(saveBtn, dp(14));
         saveBtn.setOnClickListener(v -> {
             java.util.HashSet<String> ids = new java.util.HashSet<>();
             for (int i = 0; i < all.length; i++) {
@@ -603,13 +588,13 @@ public class SettingsActivity extends Activity {
         final TextView tryBtn = label(L10n.t("جرّب المصادر الآن"), 14, MenuStyle.c(0xFFFFD27A), 700);
         tryBtn.setGravity(Gravity.CENTER);
         tryBtn.setPadding(dp(20), dp(10), dp(20), dp(10));
-        tryBtn.setFocusable(true);
         tryBtn.setClickable(true);
         GradientDrawable tIdle = new GradientDrawable();
         tIdle.setColor(0x00000000);
         tIdle.setCornerRadius(dp(14));
         tIdle.setStroke(dp(1), MenuStyle.c(0xAAFFD27A));
         tryBtn.setBackground(tIdle);
+        CarUi.pressable(tryBtn, dp(14));
         tryBtn.setOnClickListener(v -> {
             tryBtn.setEnabled(false);
             tryBtn.setText(L10n.t("جارٍ التجريب…"));
@@ -631,13 +616,9 @@ public class SettingsActivity extends Activity {
             dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
             dialog.getWindow().setLayout(dp(620), android.view.WindowManager.LayoutParams.WRAP_CONTENT);
         }
-        if (first != null) {
-            final View f = first;
-            root.post(f::requestFocus);
-        }
     }
 
-    private void pickTvPrayerMethod() {
+    private void pickPrayerMethod() {
         final String[] methods = new String[PrayerTimes.METHODS.length + 1];
         methods[0] = "auto";
         System.arraycopy(PrayerTimes.METHODS, 0, methods, 1, PrayerTimes.METHODS.length);
@@ -647,7 +628,7 @@ public class SettingsActivity extends Activity {
             String base = i == 0 ? getString(R.string.method_auto) : getString(methodName(methods[i]));
             names[i] = (methods[i].equals(current) ? "✓ " : "") + base;
         }
-        showTvMenuDialog(getString(R.string.calc_method), names, which -> {
+        showMenuDialog(getString(R.string.calc_method), names, which -> {
             prefs.edit().putString("prayer_method", methods[which]).apply();
             bumpStamp();
             L10n.toast(this, L10n.t("تم تحديث طريقة حساب الصلاة"), Toast.LENGTH_SHORT).show();
@@ -655,23 +636,23 @@ public class SettingsActivity extends Activity {
         });
     }
 
-    private void pickTvMatchMenu() {
+    private void pickMatchMenu() {
         java.util.Set<String> leagues = Matches.leagues(prefs);
         java.util.List<Matches.Team> teams = Matches.teams(prefs);
         String[] items = {
                 L10n.t("اختيار الدوريات (") + leagues.size() + L10n.t(" مفعّل)"),
                 L10n.t("اختيار الأندية المفضّلة (") + teams.size() + L10n.t(" نادي)")
         };
-        showTvMenuDialog(L10n.t("الدوريات والأندية المفضّلة"), items, which -> {
+        showMenuDialog(L10n.t("الدوريات والأندية المفضّلة"), items, which -> {
             if (which == 0) {
-                pickTvLeagues();
+                pickLeagues();
             } else {
-                pickTvTeamsLeague();
+                pickTeamsLeague();
             }
         });
     }
 
-    private void pickTvLeagues() {
+    private void pickLeagues() {
         final java.util.Set<String> enabled = new java.util.LinkedHashSet<>(Matches.leagues(prefs));
         final String[] names = new String[Matches.LEAGUES.length];
         final boolean[] checked = new boolean[Matches.LEAGUES.length];
@@ -680,7 +661,7 @@ public class SettingsActivity extends Activity {
             names[i] = Matches.LEAGUES[i][1] + (ch.isEmpty() ? "" : " · " + ch);
             checked[i] = enabled.contains(Matches.LEAGUES[i][0]);
         }
-        showTvMultiCheckDialog(L10n.t("اختر الدوريات"), names, checked, () -> {
+        showMultiCheckDialog(L10n.t("اختر الدوريات"), names, checked, () -> {
             java.util.LinkedHashSet<String> next = new java.util.LinkedHashSet<>();
             for (int i = 0; i < Matches.LEAGUES.length; i++) {
                 if (checked[i]) next.add(Matches.LEAGUES[i][0]);
@@ -696,12 +677,12 @@ public class SettingsActivity extends Activity {
         });
     }
 
-    private void pickTvTeamsLeague() {
+    private void pickTeamsLeague() {
         String[] names = new String[Matches.TEAM_SOURCES.length];
         for (int i = 0; i < Matches.TEAM_SOURCES.length; i++) {
             names[i] = Matches.leagueName(Matches.TEAM_SOURCES[i]);
         }
-        showTvMenuDialog(L10n.t("اختر الدوري لعرض أنديته"), names, which -> {
+        showMenuDialog(L10n.t("اختر الدوري لعرض أنديته"), names, which -> {
             final String slug = Matches.TEAM_SOURCES[which];
             L10n.toast(this, L10n.t("جارٍ تحميل أندية ") + Matches.leagueName(slug) + "...", Toast.LENGTH_SHORT).show();
             new Thread(() -> {
@@ -713,7 +694,7 @@ public class SettingsActivity extends Activity {
                             L10n.toast(this, L10n.t("لم يتم العثور على أندية"), Toast.LENGTH_SHORT).show();
                             return;
                         }
-                        pickTvTeamsFromList(slug, fetched);
+                        pickTeamsFromList(slug, fetched);
                     });
                 } catch (Exception e) {
                     runOnUiThread(() -> {
@@ -726,7 +707,7 @@ public class SettingsActivity extends Activity {
         });
     }
 
-    private void pickTvTeamsFromList(final String slug, final java.util.List<String[]> fetched) {
+    private void pickTeamsFromList(final String slug, final java.util.List<String[]> fetched) {
         final java.util.List<Matches.Team> saved = new java.util.ArrayList<>(Matches.teams(prefs));
         java.util.Set<String> savedIds = Matches.teamIds(prefs);
         String[] names = new String[fetched.size()];
@@ -735,7 +716,7 @@ public class SettingsActivity extends Activity {
             names[i] = Matches.arabic(fetched.get(i)[1]);
             checked[i] = savedIds.contains(fetched.get(i)[0]);
         }
-        showTvMultiCheckDialog(L10n.t("أندية ") + Matches.leagueName(slug), names, checked, () -> {
+        showMultiCheckDialog(L10n.t("أندية ") + Matches.leagueName(slug), names, checked, () -> {
             java.util.HashSet<String> inThisLeague = new java.util.HashSet<>();
             for (String[] t : fetched) inThisLeague.add(t[0]);
             java.util.ArrayList<Matches.Team> next = new java.util.ArrayList<>();
@@ -754,7 +735,7 @@ public class SettingsActivity extends Activity {
         });
     }
 
-    private interface TvIntPick { void pick(int index); }
+    private interface MenuPick { void pick(int index); }
 
     private void showAudioCaps() {
         final AlertDialog[] shown = new AlertDialog[1];
@@ -770,7 +751,7 @@ public class SettingsActivity extends Activity {
         });
     }
 
-    private void showTvMenuDialog(String dialogTitle, String[] items, final TvIntPick onPick) {
+    private void showMenuDialog(String dialogTitle, String[] items, final MenuPick onPick) {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setLayoutDirection(L10n.dir());
@@ -791,27 +772,18 @@ public class SettingsActivity extends Activity {
         sc.addView(box, new FrameLayout.LayoutParams(-1, -2));
 
         final AlertDialog dialog = new AlertDialog.Builder(this).setView(root).create();
-        View first = null;
         for (int i = 0; i < items.length; i++) {
             final int idx = i;
             final TextView tv = label(items[i], 15, MenuStyle.c(0xFFF5F7FF), 600);
             tv.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
             tv.setPadding(dp(16), dp(13), dp(16), dp(13));
-            tv.setFocusable(true);
             tv.setClickable(true);
             final GradientDrawable idle = new GradientDrawable();
             idle.setColor(MenuStyle.c(0x12FFFFFF));
             idle.setCornerRadius(dp(14));
             idle.setStroke(dp(1), MenuStyle.c(0x1AFFFFFF));
-            final GradientDrawable foc = new GradientDrawable();
-            foc.setColor(MenuStyle.c(0x3DFFD27A));
-            foc.setCornerRadius(dp(14));
-            foc.setStroke(dp(3), MenuStyle.c(0xFFFFD27A));
             tv.setBackground(idle);
-            tv.setOnFocusChangeListener((v, focused) -> {
-                v.setBackground(focused ? foc : idle);
-                tv.setTextColor(focused ? MenuStyle.c(0xFFFFF0C2) : MenuStyle.c(0xFFF5F7FF));
-            });
+            CarUi.pressable(tv, dp(14));
             tv.setOnClickListener(v -> {
                 dialog.dismiss();
                 onPick.pick(idx);
@@ -819,7 +791,6 @@ public class SettingsActivity extends Activity {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
             lp.bottomMargin = dp(8);
             box.addView(tv, lp);
-            if (first == null) first = tv;
         }
         root.addView(sc, new LinearLayout.LayoutParams(-1, items.length > 7 ? dp(330) : -2));
         dialog.show();
@@ -827,13 +798,9 @@ public class SettingsActivity extends Activity {
             dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
             dialog.getWindow().setLayout(dp(500), android.view.WindowManager.LayoutParams.WRAP_CONTENT);
         }
-        if (first != null) {
-            final View f = first;
-            root.post(f::requestFocus);
-        }
     }
 
-    private void showTvMultiCheckDialog(String dialogTitle, final String[] items, final boolean[] checked, final Runnable onSave) {
+    private void showMultiCheckDialog(String dialogTitle, final String[] items, final boolean[] checked, final Runnable onSave) {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setLayoutDirection(L10n.dir());
@@ -854,41 +821,24 @@ public class SettingsActivity extends Activity {
         sc.addView(box, new FrameLayout.LayoutParams(-1, -2));
 
         final AlertDialog dialog = new AlertDialog.Builder(this).setView(root).create();
-        View first = null;
         for (int i = 0; i < items.length; i++) {
             final int idx = i;
             final TextView rowTv = label((checked[i] ? "☑  " : "☐  ") + items[i], 14, checked[i] ? MenuStyle.c(0xFFFFD27A) : MenuStyle.c(0xFFF5F7FF), 600);
             rowTv.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
             rowTv.setPadding(dp(14), dp(11), dp(14), dp(11));
-            rowTv.setFocusable(true);
             rowTv.setClickable(true);
             final Runnable refreshStyle = () -> {
                 boolean sel = checked[idx];
-                boolean foc = rowTv.isFocused();
                 rowTv.setText((sel ? "☑  " : "☐  ") + items[idx]);
                 GradientDrawable bg = new GradientDrawable();
-                bg.setColor(foc ? MenuStyle.c(0x3DFFD27A) : (sel ? MenuStyle.c(0x1EFFD27A) : MenuStyle.c(0x10FFFFFF)));
+                bg.setColor(sel ? MenuStyle.c(0x1EFFD27A) : MenuStyle.c(0x10FFFFFF));
                 bg.setCornerRadius(dp(12));
-                bg.setStroke(dp(foc ? 3 : 1), foc ? MenuStyle.c(0xFFFFD27A) : (sel ? MenuStyle.c(0x55FFD27A) : MenuStyle.c(0x18FFFFFF)));
+                bg.setStroke(dp(1), sel ? MenuStyle.c(0x55FFD27A) : MenuStyle.c(0x18FFFFFF));
                 rowTv.setBackground(bg);
-                rowTv.setTextColor(foc ? MenuStyle.c(0xFFFFF0C2) : (sel ? MenuStyle.c(0xFFFFD27A) : MenuStyle.c(0xFFF5F7FF)));
+                rowTv.setTextColor(sel ? MenuStyle.c(0xFFFFD27A) : MenuStyle.c(0xFFF5F7FF));
             };
             refreshStyle.run();
-            rowTv.setOnFocusChangeListener((v, focused) -> {
-                refreshStyle.run();
-                if (focused) {
-                    sc.post(() -> {
-                        int topY = v.getTop();
-                        int botY = v.getBottom();
-                        int h = sc.getHeight();
-                        if (h > 0) {
-                            int curY = sc.getScrollY();
-                            if (topY - dp(12) < curY) sc.smoothScrollTo(0, Math.max(0, topY - dp(12)));
-                            else if (botY + dp(12) > curY + h) sc.smoothScrollTo(0, Math.max(0, botY + dp(12) - h));
-                        }
-                    });
-                }
-            });
+            CarUi.pressable(rowTv, dp(12));
             rowTv.setOnClickListener(v -> {
                 checked[idx] = !checked[idx];
                 refreshStyle.run();
@@ -896,7 +846,6 @@ public class SettingsActivity extends Activity {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
             lp.bottomMargin = dp(6);
             box.addView(rowTv, lp);
-            if (first == null) first = rowTv;
         }
         root.addView(sc, new LinearLayout.LayoutParams(-1, dp(310)));
 
@@ -910,17 +859,12 @@ public class SettingsActivity extends Activity {
         final TextView saveBtn = label(L10n.t("حفظ"), 15, MenuStyle.c(0xFF0E111C), 700);
         saveBtn.setGravity(Gravity.CENTER);
         saveBtn.setPadding(dp(28), dp(10), dp(28), dp(10));
-        saveBtn.setFocusable(true);
         saveBtn.setClickable(true);
         final GradientDrawable sIdle = new GradientDrawable();
         sIdle.setColor(MenuStyle.c(0xFFFFD27A));
         sIdle.setCornerRadius(dp(14));
-        final GradientDrawable sFoc = new GradientDrawable();
-        sFoc.setColor(Color.WHITE);
-        sFoc.setCornerRadius(dp(14));
-        sFoc.setStroke(dp(3), MenuStyle.c(0xFFFFD27A));
         saveBtn.setBackground(sIdle);
-        saveBtn.setOnFocusChangeListener((v, foc) -> v.setBackground(foc ? sFoc : sIdle));
+        CarUi.pressable(saveBtn, dp(14));
         saveBtn.setOnClickListener(v -> {
             dialog.dismiss();
             onSave.run();
@@ -932,15 +876,11 @@ public class SettingsActivity extends Activity {
             dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
             dialog.getWindow().setLayout(dp(540), android.view.WindowManager.LayoutParams.WRAP_CONTENT);
         }
-        if (first != null) {
-            final View f = first;
-            root.post(f::requestFocus);
-        }
     }
 
-    /** TV-native dark glass gallery picker for TvBackdrops with live rendered previews and gold D-pad focus. */
-    private void pickTvBackdrop() {
-        final String currentId = TvBackdrops.chosenId(prefs); // 4.8.5-car: «سماء اليوم» itself, not its step
+    /** The dark glass gallery of the backdrops, each with a live rendered preview. */
+    private void pickBackdrop() {
+        final String currentId = CarBackdrops.chosenId(prefs); // 4.8.5-car: «سماء اليوم» itself, not its step
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setLayoutDirection(L10n.dir());
@@ -967,14 +907,13 @@ public class SettingsActivity extends Activity {
         gridScroll.addView(grid, new FrameLayout.LayoutParams(-1, -2));
         root.addView(gridScroll, new LinearLayout.LayoutParams(-1, -2));
 
-        final java.util.List<TvBackdrops.Theme> list = new java.util.ArrayList<>(java.util.Arrays.asList(TvBackdrops.THEMES));
-        final boolean hasPhoto = TvBackdrops.hasCustomPhoto(this);
-        if (hasPhoto) list.add(TvBackdrops.customTheme());
+        final java.util.List<CarBackdrops.Theme> list = new java.util.ArrayList<>(java.util.Arrays.asList(CarBackdrops.THEMES));
+        final boolean hasPhoto = CarBackdrops.hasCustomPhoto(this);
+        if (hasPhoto) list.add(CarBackdrops.customTheme());
         final int total = list.size() + 1; // the last card picks a photo from the box
 
         final AlertDialog dialog = new AlertDialog.Builder(this).setView(root).create();
         LinearLayout row = null;
-        View initialFocus = null;
         for (int i = 0; i < total; i++) {
             if (i % 3 == 0) {
                 row = new LinearLayout(this);
@@ -985,13 +924,12 @@ public class SettingsActivity extends Activity {
                 grid.addView(row, rLp);
             }
             final boolean photoCard = i == list.size();
-            final TvBackdrops.Theme t = photoCard ? null : list.get(i);
+            final CarBackdrops.Theme t = photoCard ? null : list.get(i);
             final boolean chosen = t != null && t.id.equals(currentId);
             LinearLayout card = new LinearLayout(this);
             card.setOrientation(LinearLayout.VERTICAL);
             card.setGravity(Gravity.CENTER_HORIZONTAL);
             card.setPadding(dp(8), dp(8), dp(8), dp(8));
-            card.setFocusable(true);
             card.setClickable(true);
 
             final GradientDrawable idleCard = new GradientDrawable();
@@ -999,11 +937,8 @@ public class SettingsActivity extends Activity {
             idleCard.setCornerRadius(dp(14));
             idleCard.setStroke(dp(chosen ? 2 : 1), chosen ? MenuStyle.c(0xAAFFD27A) : MenuStyle.c(0x22FFFFFF));
 
-            final GradientDrawable focusCard = new GradientDrawable();
-            focusCard.setColor(MenuStyle.c(0x40FFD27A));
-            focusCard.setCornerRadius(dp(14));
-            focusCard.setStroke(dp(3), MenuStyle.c(0xFFFFD27A));
             card.setBackground(idleCard);
+            CarUi.pressable(card, dp(14));
 
             View preview;
             if (photoCard) {
@@ -1017,7 +952,7 @@ public class SettingsActivity extends Activity {
                 preview = plus;
             } else {
                 preview = new View(this);
-                preview.setBackground(TvBackdrops.createDrawable(this, t, true));
+                preview.setBackground(CarBackdrops.createDrawable(this, t, true));
             }
             preview.setClipToOutline(true);
             preview.setOutlineProvider(new android.view.ViewOutlineProvider() {
@@ -1028,18 +963,12 @@ public class SettingsActivity extends Activity {
             });
             card.addView(preview, new LinearLayout.LayoutParams(-1, dp(88)));
 
-            String title = photoCard ? (hasPhoto ? L10n.t("صورة أخرى من الجهاز") : L10n.t("صورة من الجهاز")) : TvBackdrops.name(t);
+            String title = photoCard ? (hasPhoto ? L10n.t("صورة أخرى من الجهاز") : L10n.t("صورة من الجهاز")) : CarBackdrops.name(t);
             final TextView name = label((chosen ? "✓ " : "") + title, 13, chosen ? MenuStyle.c(0xFFFFD27A) : MenuStyle.c(0xFFF5F7FF), 600);
             name.setGravity(Gravity.CENTER);
             name.setPadding(0, dp(8), 0, 0);
             card.addView(name, new LinearLayout.LayoutParams(-1, -2));
 
-            card.setOnFocusChangeListener((v, focused) -> {
-                v.setBackground(focused ? focusCard : idleCard);
-                v.setScaleX(focused ? 1.04f : 1f);
-                v.setScaleY(focused ? 1.04f : 1f);
-                name.setTextColor(focused ? MenuStyle.c(0xFFFFF0C2) : (chosen ? MenuStyle.c(0xFFFFD27A) : MenuStyle.c(0xFFF5F7FF)));
-            });
             card.setOnClickListener(v -> {
                 dialog.dismiss();
                 if (photoCard) {
@@ -1051,9 +980,6 @@ public class SettingsActivity extends Activity {
             LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, -2, 1f);
             cLp.setMargins(dp(5), 0, dp(5), 0);
             row.addView(card, cLp);
-            if (chosen || (initialFocus == null && i == 0)) {
-                initialFocus = card;
-            }
         }
         // Keep the last row's cards at a third of the width each.
         if (row != null) {
@@ -1069,17 +995,13 @@ public class SettingsActivity extends Activity {
             dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
             dialog.getWindow().setLayout(dp(640), android.view.WindowManager.LayoutParams.WRAP_CONTENT);
         }
-        if (initialFocus != null) {
-            final View f = initialFocus;
-            root.post(f::requestFocus);
-        }
     }
 
     /** Applies at once and stays (manual mode); the home redraws when it comes back (PREF_BG_STAMP). */
-    private void applyBackdrop(TvBackdrops.Theme t) {
-        TvBackdrops.choose(prefs, t.id, TvBackdrops.SLOT_ALWAYS);
+    private void applyBackdrop(CarBackdrops.Theme t) {
+        CarBackdrops.choose(prefs, t.id, CarBackdrops.SLOT_ALWAYS);
         bumpStamp();
-        L10n.toast(this, L10n.t("تم تغيير الخلفية إلى: ") + TvBackdrops.name(t), Toast.LENGTH_SHORT).show();
+        L10n.toast(this, L10n.t("تم تغيير الخلفية إلى: ") + CarBackdrops.name(t), Toast.LENGTH_SHORT).show();
         build();
     }
 
@@ -1114,20 +1036,20 @@ public class SettingsActivity extends Activity {
                 bmp = android.graphics.BitmapFactory.decodeStream(in, null, opts);
             }
             if (bmp == null) throw new java.io.IOException("decode failed");
-            java.io.File tmp = new java.io.File(getFilesDir(), TvBackdrops.CUSTOM_BG_FILE + ".tmp");
+            java.io.File tmp = new java.io.File(getFilesDir(), CarBackdrops.CUSTOM_BG_FILE + ".tmp");
             try (java.io.FileOutputStream out = new java.io.FileOutputStream(tmp)) {
                 bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 88, out);
             } finally {
                 bmp.recycle();
             }
-            java.io.File dest = new java.io.File(getFilesDir(), TvBackdrops.CUSTOM_BG_FILE);
+            java.io.File dest = new java.io.File(getFilesDir(), CarBackdrops.CUSTOM_BG_FILE);
             if (!tmp.renameTo(dest)) throw new java.io.IOException("rename failed");
         }, ok -> {
             if (!ok) {
                 L10n.toast(this, L10n.t("تعذّر استعمال هذه الصورة"), Toast.LENGTH_LONG).show();
                 return;
             }
-            applyBackdrop(TvBackdrops.customTheme());
+            applyBackdrop(CarBackdrops.customTheme());
         });
     }
 
@@ -1267,30 +1189,9 @@ public class SettingsActivity extends Activity {
         }
         if (click != null) {
             final Drawable idleBg = new RippleDrawable(ColorStateList.valueOf(night ? MenuStyle.c(0x22FFFFFF) : 0x14000000), null, null);
-            final GradientDrawable focusedBg = new GradientDrawable();
-            focusedBg.setColor(true ? MenuStyle.c(0x3DFFD27A) : (night ? MenuStyle.c(0x38FFFFFF) : 0x22000000));
-            focusedBg.setCornerRadius(dp(16));
-            focusedBg.setStroke(dp(3), true ? MenuStyle.c(0xFFFFD27A) : accent);
             row.setBackground(idleBg);
-            row.setFocusable(true);
             row.setClickable(true);
             row.setOnClickListener(click);
-            row.setOnFocusChangeListener((v, focused) -> {
-                v.setBackground(focused ? focusedBg : idleBg);
-                titleView.setTextColor(focused && true ? MenuStyle.c(0xFFFFE7A8) : text);
-                v.setScaleX(focused ? 1.015f : 1f);
-                v.setScaleY(focused ? 1.015f : 1f);
-                if (focused && settingsScroll != null) {
-                    settingsScroll.post(() -> {
-                        int topY = ((View) v.getParent()).getTop() + v.getTop();
-                        int target = Math.max(0, topY - settingsScroll.getHeight() / 3);
-                        settingsScroll.smoothScrollTo(0, target);
-                    });
-                }
-            });
-            if (firstFocusableRow == null) {
-                firstFocusableRow = row;
-            }
         }
         group.addView(row, new LinearLayout.LayoutParams(-1, -2));
         return row;

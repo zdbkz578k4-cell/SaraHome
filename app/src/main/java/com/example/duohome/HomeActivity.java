@@ -127,9 +127,9 @@ public class HomeActivity extends Activity {
         // 4.8.1, once and before the home is built: auto day/night becomes manual, keeping the backdrop shown now.
         // 4.8.5-car: a new install starts with «سماء اليوم» (read before the migrations below write their flags).
         final boolean freshInstall = !prefs.contains("bg_manual_v481") && !prefs.contains("editorial_v470")
-                && !prefs.contains(TvBackdrops.PREF_TV_BG);
-        if (freshInstall) prefs.edit().putString(TvBackdrops.PREF_TV_BG, SkyDay.ID).putString(TvBackdrops.PREF_DAY_NIGHT_MODE, "manual").apply();
-        TvBackdrops.migrateToManual(prefs, System.currentTimeMillis());
+                && !prefs.contains(CarBackdrops.PREF_BG);
+        if (freshInstall) prefs.edit().putString(CarBackdrops.PREF_BG, SkyDay.ID).putString(CarBackdrops.PREF_DAY_NIGHT_MODE, "manual").apply();
+        CarBackdrops.migrateToManual(prefs, System.currentTimeMillis());
         getWindow().getDecorView().setLayoutDirection(L10n.dir());
         SaraMotion.watch(this); // 4.8.0: one motion level for the app (full / calm while driving / off)
 
@@ -158,21 +158,21 @@ public class HomeActivity extends Activity {
                     .putBoolean("car_gps_init_v457", true)
                     .putBoolean(Places.PREF_PRAYER_GPS, true)
                     .putBoolean(Places.PREF_WEATHER_GPS, true)
-                    .putString(TvBackdrops.PREF_DAY_NIGHT_MODE, "manual") // 4.8.1: no day/night split
-                    .putString(TvBackdrops.PREF_NIGHT_BG, "royal_obsidian")
+                    .putString(CarBackdrops.PREF_DAY_NIGHT_MODE, "manual") // 4.8.1: no day/night split
+                    .putString(CarBackdrops.PREF_NIGHT_BG, "royal_obsidian")
                     .apply();
         }
         if (!prefs.getBoolean("editorial_v470", false)) {
             // 4.7.0-car: the warm editorial theme becomes the day theme (and the chosen one in manual mode), once.
             // The night theme stays as it is; another theme can be chosen again in the settings.
             prefs.edit().putBoolean("editorial_v470", true)
-                    .putString(TvBackdrops.PREF_DAY_BG, TvBackdrops.EDITORIAL_ID)
-                    .putString(TvBackdrops.PREF_TV_BG, TvBackdrops.EDITORIAL_ID)
+                    .putString(CarBackdrops.PREF_DAY_BG, CarBackdrops.EDITORIAL_ID)
+                    .putString(CarBackdrops.PREF_BG, CarBackdrops.EDITORIAL_ID)
                     .apply();
         }
         if (freshInstall) {
             // The editorial migration above is for upgrades; a new install keeps «سماء اليوم».
-            prefs.edit().putString(TvBackdrops.PREF_TV_BG, SkyDay.ID).apply();
+            prefs.edit().putString(CarBackdrops.PREF_BG, SkyDay.ID).apply();
         }
         if (!prefs.getBoolean("car_gps_v463", false)) {
             // 4.6.3-car: a city chosen once (the first question, or «تغيير المدينة») had turned the GPS off for good;
@@ -389,7 +389,7 @@ public class HomeActivity extends Activity {
         final int seq = ++reloadSeq;
         final boolean light = tv != null && tv.theme != null && tv.theme.light;
         executor.execute(() -> {
-            List<AppEntry> loaded = loadInstalledTvApps();
+            List<AppEntry> loaded = loadInstalledApps();
             mainHandler.post(() -> {
                 // A newer reload was started meanwhile: its list wins, whatever order they finish in.
                 if (isDestroyed() || seq != reloadSeq) return;
@@ -404,7 +404,7 @@ public class HomeActivity extends Activity {
         });
     }
 
-    private List<AppEntry> loadInstalledTvApps() {
+    private List<AppEntry> loadInstalledApps() {
         PackageManager pm = getPackageManager();
         String selfPkg = getPackageName();
         LinkedHashMap<String, AppEntry> map = new LinkedHashMap<>();

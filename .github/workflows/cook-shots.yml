@@ -95,8 +95,9 @@ jobs:
           git config user.name "cook-shots"; git config user.email "cook-shots@users.noreply.github.com"
           git add "$dest"
           git commit -m "cook: stills $round ${{ matrix.group }} (run ${{ github.run_id }})" || exit 0
-          for i in 1 2 3 4; do
+          # 27 groups push to one branch at once: retry with a random wait so they stop colliding.
+          for i in $(seq 1 12); do
             git pull --rebase -X theirs --quiet origin "${GITHUB_REF_NAME}" && git push --quiet origin "HEAD:${GITHUB_REF_NAME}" && exit 0
-            sleep $((i * 5))
+            sleep $(( (RANDOM % 20) + i * 2 ))
           done
           exit 1

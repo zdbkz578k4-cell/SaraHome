@@ -28,7 +28,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  *
  * <p>Three motion levels:
  * <ul>
- * <li>{@link #FULL}: parked / TV. Material 3 Expressive springs (small overshoot), ambient loops allowed.</li>
+ * <li>{@link #FULL}: parked. Material 3 Expressive springs (small overshoot), ambient loops allowed.</li>
  * <li>{@link #CALM}: the car is moving. Critically damped (no overshoot), every motion capped at {@link #CALM_MAX_MS},
  *     no looping or decorative motion (Android for Cars: "motion should be used sparingly"; car app quality SA-1).</li>
  * <li>{@link #OFF}: the user removed animations (Settings.Global.ANIMATOR_DURATION_SCALE == 0) — end states only.</li>

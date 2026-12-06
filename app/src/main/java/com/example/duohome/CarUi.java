@@ -29,6 +29,44 @@ final class CarUi {
         return SaraMotion.level() == SaraMotion.OFF;
     }
 
+    /**
+     * 4.8.6-car: the touch feedback of everything that can be tapped (it replaces the TV edition's remote focus ring,
+     * which never showed on a touch screen). While pressed the view dims a little and, parked, shrinks to 97%; while
+     * driving it only dims, so nothing moves on the screen. One place for all the cards, buttons and rows.
+     */
+    static void pressable(View v, float cornerRadiusPx) {
+        android.animation.StateListAnimator sla = new android.animation.StateListAnimator();
+        sla.addState(new int[]{android.R.attr.state_pressed}, pressTo(v, true));
+        sla.addState(new int[0], pressTo(v, false));
+        v.setStateListAnimator(sla);
+        android.graphics.drawable.GradientDrawable dim = new android.graphics.drawable.GradientDrawable();
+        dim.setColor(0x1F000000);
+        dim.setCornerRadius(cornerRadiusPx);
+        android.graphics.drawable.StateListDrawable fg = new android.graphics.drawable.StateListDrawable();
+        fg.addState(new int[]{android.R.attr.state_pressed}, dim);
+        if (v.getForeground() == null) v.setForeground(fg);
+    }
+
+    private static android.animation.Animator pressTo(final View v, final boolean down) {
+        final ValueAnimator a = ValueAnimator.ofFloat(0f, 1f);
+        a.setDuration(down ? 90L : 200L);
+        a.setInterpolator(new DecelerateInterpolator());
+        final float[] from = {1f};
+        a.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationStart(android.animation.Animator animation) {
+                from[0] = v.getScaleX();
+            }
+        });
+        a.addUpdateListener(x -> {
+            float to = down && SaraMotion.level() == SaraMotion.FULL ? 0.97f : 1f;
+            float s = from[0] + (to - from[0]) * x.getAnimatedFraction();
+            v.setScaleX(s);
+            v.setScaleY(s);
+        });
+        return a;
+    }
+
     /** 4.8.0: an M3-style spring when parked; while driving SaraMotion swaps it for a short, overshoot-free one. */
     private static android.view.ViewPropertyAnimator spring(android.view.ViewPropertyAnimator a, SaraMotion.Spring wanted) {
         SaraMotion.Spring s = SaraMotion.spatial(wanted);
@@ -151,7 +189,6 @@ final class CarUi {
         RecitationBar(Context context) {
             super(context);
             shapeFor(1);
-            setFocusable(true);
             setContentDescription(L10n.t("موضع التلاوة"));
         }
 
@@ -171,22 +208,7 @@ final class CarUi {
             return true;
         }
 
-        @Override
-        public boolean onKeyDown(int keyCode, android.view.KeyEvent event) {
-            // The arrows move along the reading: toward its end is left in Arabic, right in English.
-            if (keyCode == android.view.KeyEvent.KEYCODE_DPAD_LEFT) {
-                if (step(rtl(this) ? 1 : -1)) return true;
-            } else if (keyCode == android.view.KeyEvent.KEYCODE_DPAD_RIGHT) {
-                if (step(rtl(this) ? -1 : 1)) return true;
-            }
-            return super.onKeyDown(keyCode, event);
-        }
 
-        @Override
-        protected void onFocusChanged(boolean gainFocus, int direction, Rect previouslyFocusedRect) {
-            super.onFocusChanged(gainFocus, direction, previouslyFocusedRect);
-            invalidate();
-        }
 
         @Override
         public CharSequence getAccessibilityClassName() {
@@ -301,22 +323,9 @@ final class CarUi {
                 canvas.drawCircle(x, h / 2f, h * 0.36f, paint);
             }
             canvas.restore();
-            if (isFocused()) drawFocusRing(canvas, this, gold, 8f);
         }
     }
 
-    /** The focus ring of the drawn controls: a gold outline just inside the view, so the remote shows where it is. */
-    static void drawFocusRing(Canvas canvas, View v, int color, float radiusDp) {
-        float d = v.getResources().getDisplayMetrics().density;
-        float stroke = Math.max(2f, 2.5f * d);
-        Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
-        ring.setStyle(Paint.Style.STROKE);
-        ring.setStrokeWidth(stroke);
-        ring.setColor(color | 0xFF000000);
-        float in = stroke / 2f;
-        float r = Math.min(radiusDp * d, (v.getHeight() - stroke) / 2f);
-        canvas.drawRoundRect(in, in, v.getWidth() - in, v.getHeight() - in, r, r, ring);
-    }
 
     // ================================================================ ١٠ صفحات المباريات
 
@@ -397,27 +406,7 @@ final class CarUi {
         private float downX;
         private float downProgress;
         private int accent = 0xFFF0C66E;
-        /** Holding OK fills the slider in this time, like dragging it; letting go before the end slides it back. */
-        static final long HOLD_MS = 1500;
-        private long holdStart = -1;
-        private float holdFrom;
         private ValueAnimator back;
-        private final Runnable holdTick = new Runnable() {
-            @Override
-            public void run() {
-                if (holdStart < 0 || done) return;
-                // Counted by the clock, not by an animator: with Android's animations off the hold still takes its time.
-                float p = holdFrom + (android.os.SystemClock.uptimeMillis() - holdStart) / (float) HOLD_MS;
-                if (p >= 1f) {
-                    holdStart = -1;
-                    confirm();
-                    return;
-                }
-                progress = p;
-                invalidate();
-                postOnAnimation(this);
-            }
-        };
 
         SwipeConfirm(Context context, String label, android.graphics.Typeface face, Runnable onConfirm) {
             super(context);
@@ -425,7 +414,6 @@ final class CarUi {
             this.onConfirm = onConfirm;
             ink.setTextAlign(Paint.Align.CENTER);
             if (face != null) ink.setTypeface(face);
-            setFocusable(true);
             setContentDescription(label);
         }
 
@@ -438,51 +426,10 @@ final class CarUi {
             postDelayed(onConfirm, 180);
         }
 
-        private static boolean okKey(int keyCode) {
-            return keyCode == android.view.KeyEvent.KEYCODE_DPAD_CENTER || keyCode == android.view.KeyEvent.KEYCODE_ENTER
-                    || keyCode == android.view.KeyEvent.KEYCODE_NUMPAD_ENTER || keyCode == android.view.KeyEvent.KEYCODE_BUTTON_A;
-        }
 
-        @Override
-        public boolean onKeyDown(int keyCode, android.view.KeyEvent event) {
-            if (!okKey(keyCode)) return super.onKeyDown(keyCode, event);
-            if (done) return true;
-            if (event.getRepeatCount() == 0 && holdStart < 0) {
-                if (back != null) back.cancel();
-                holdFrom = progress;
-                holdStart = android.os.SystemClock.uptimeMillis();
-                postOnAnimation(holdTick);
-            }
-            return true;
-        }
 
-        @Override
-        public boolean onKeyUp(int keyCode, android.view.KeyEvent event) {
-            if (!okKey(keyCode)) return super.onKeyUp(keyCode, event);
-            stopHold();
-            return true;
-        }
 
-        private void stopHold() {
-            if (holdStart < 0) return;
-            holdStart = -1;
-            removeCallbacks(holdTick);
-            if (!done) slideBack();
-        }
 
-        @Override
-        protected void onFocusChanged(boolean gainFocus, int direction, Rect previouslyFocusedRect) {
-            super.onFocusChanged(gainFocus, direction, previouslyFocusedRect);
-            if (!gainFocus) stopHold();
-            invalidate();
-        }
-
-        @Override
-        protected void onDetachedFromWindow() {
-            super.onDetachedFromWindow();
-            holdStart = -1;
-            removeCallbacks(holdTick);
-        }
 
         @Override
         public void onInitializeAccessibilityNodeInfo(android.view.accessibility.AccessibilityNodeInfo info) {
@@ -553,7 +500,6 @@ final class CarUi {
         protected void onDraw(Canvas canvas) {
             // The track sits a little inside the view, leaving room for the focus ring around it.
             float inset = 5f * getResources().getDisplayMetrics().density;
-            if (isFocused()) drawFocusRing(canvas, this, accent, 999f);
             canvas.save();
             canvas.translate(inset, inset);
             float w = getWidth() - 2f * inset;
@@ -624,17 +570,6 @@ final class CarUi {
         // 66dp: the 56dp track and the room for its focus ring around it.
         root.addView(swipe, new android.widget.LinearLayout.LayoutParams(-1, Math.round(66 * d)));
         // Shown while the remote is on the slider (not in touch mode): how to confirm without dragging.
-        final TextView hint = new TextView(activity);
-        hint.setText(L10n.t("اضغط مطولًا على OK أو اسحب حتى النهاية"));
-        hint.setTextSize(Fonts.size(13));
-        hint.setTextColor(MenuStyle.c(0xFFFFF0C2));
-        hint.setTypeface(MenuStyle.font(activity, 500));
-        hint.setGravity(android.view.Gravity.CENTER);
-        hint.setPadding(0, Math.round(6 * d), 0, 0);
-        hint.setVisibility(View.GONE);
-        root.addView(hint, new android.widget.LinearLayout.LayoutParams(-1, -2));
-        swipe.setOnFocusChangeListener((v, has) ->
-                hint.setVisibility(has && !v.isInTouchMode() ? View.VISIBLE : View.GONE));
         TextView cancel = new TextView(activity);
         cancel.setText(L10n.t("إلغاء"));
         cancel.setTextSize(Fonts.size(14));
@@ -643,7 +578,6 @@ final class CarUi {
         cancel.setGravity(android.view.Gravity.CENTER);
         cancel.setPadding(Math.round(22 * d), Math.round(10 * d), Math.round(22 * d), Math.round(10 * d));
         cancel.setClickable(true);
-        cancel.setFocusable(true);
         cancel.setOnClickListener(v -> dialog.dismiss());
         android.widget.LinearLayout.LayoutParams clp = new android.widget.LinearLayout.LayoutParams(-2, -2);
         clp.topMargin = Math.round(10 * d);

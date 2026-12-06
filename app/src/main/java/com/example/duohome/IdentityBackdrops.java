@@ -43,7 +43,7 @@ final class IdentityBackdrops {
         return style >= STYLE_SARA && style <= STYLE_GIRIH;
     }
 
-    static Drawable create(TvBackdrops.Theme t) {
+    static Drawable create(CarBackdrops.Theme t) {
         return new Baked(t);
     }
 
@@ -59,7 +59,7 @@ final class IdentityBackdrops {
         CACHE.evictAll();
     }
 
-    static Bitmap bake(TvBackdrops.Theme t, int w, int h) {
+    static Bitmap bake(CarBackdrops.Theme t, int w, int h) {
         String key = t.id + ":" + w + "x" + h;
         Bitmap bmp = CACHE.get(key);
         if (bmp != null && !bmp.isRecycled()) return bmp;
@@ -74,11 +74,11 @@ final class IdentityBackdrops {
     }
 
     private static final class Baked extends Drawable {
-        private final TvBackdrops.Theme theme;
+        private final CarBackdrops.Theme theme;
         private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
         private Bitmap bmp;
 
-        Baked(TvBackdrops.Theme theme) {
+        Baked(CarBackdrops.Theme theme) {
             this.theme = theme;
         }
 
@@ -108,7 +108,7 @@ final class IdentityBackdrops {
 
     // ---------------------------------------------------------------- painting (runs once per size)
 
-    private static void paint(TvBackdrops.Theme t, Canvas c, int w, int h) {
+    private static void paint(CarBackdrops.Theme t, Canvas c, int w, int h) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         float m = Math.max(w, h);
         // 1. The base: a gentle diagonal through the theme's four colours.

@@ -1,15 +1,15 @@
 # تقرير الوكيل car-platform — نسخة السيارة (الفرع `platform`)
 
 ## ما حُلِّل
-`app/build.gradle`، `build-apk.sh`، `.github/workflows/build-apk.yml`، `.gitignore`، `AndroidManifest.xml`، `res/xml/network_security_config.xml`، `QuranTvPlayer.java` (المشغل + جلسة الوسائط + تركيز الصوت)، `RadioPage.java`، `AudioCaps.java`، `ReminderReceiver.java` (قراءة فقط)، ومطابقة سلوك Android 14–17 لتطبيق Home.
+`app/build.gradle`، `build-apk.sh`، `.github/workflows/build-apk.yml`، `.gitignore`، `AndroidManifest.xml`، `res/xml/network_security_config.xml`، `QuranPlayer.java` (المشغل + جلسة الوسائط + تركيز الصوت)، `RadioPage.java`، `AudioCaps.java`، `ReminderReceiver.java` (قراءة فقط)، ومطابقة سلوك Android 14–17 لتطبيق Home.
 
 ## المشاكل التي وُجدت
 1. **حرِج — كلمة مرور المفتاح صريحة**: `app/build.gradle:18,20` (storePassword/keyPassword)، و`build-apk.sh` يقرؤها من هناك؛ والمفتاح `app/sara-car.keystore` متتبَّع في git وموجود في المصدر المضغوط.
 2. **حرِج على Android 17 — الصوت خلف الخريطة**: لا foreground service. «تقوية الصوت في الخلفية» في Android 17 تُسكت التشغيل وترفض `requestAudioFocus` لتطبيق بلا نشاط ظاهر ولا FGS، ولمن يستهدف API 37 (نحن) يجب أن يكون الـ FGS بقدرة while-in-use. النتيجة المتوقعة: القرآن/الإذاعة يصمتان حين تكون الخريطة أمام اللانشر، والانتقال للسورة التالية في الخلفية يفشل.
-3. `QuranTvPlayer.handleStreamFailure` كان يستدعي `notifyChanged()` قبل `scheduleReconnect()`، فلا تعرف الجلسة أن محاولة إعادة اتصال قادمة (أول انقطاع في نفق يظهر «متوقف»).
+3. `QuranPlayer.handleStreamFailure` كان يستدعي `notifyChanged()` قبل `scheduleReconnect()`، فلا تعرف الجلسة أن محاولة إعادة اتصال قادمة (أول انقطاع في نفق يظهر «متوقف»).
 4. خفض الصوت (duck): `setVolume(0.2)` يدويًا لكل الأوضاع، بينما النظام (8+) يخفض الموسيقى (FM) تلقائيًا ⇒ خفض مزدوج للإذاعة. (الكلام CONTENT_TYPE_SPEECH لا يخفضه النظام، فالخفض اليدوي صحيح للقرآن.)
 5. بيانات «يعمل الآن»: الفنان كان «القارئ: …» / «المفضلة ٢ من ٥» بدل اسم القارئ/بلد المحطة؛ لا `setSessionActivity`.
-6. مستقبل `AUDIO_BECOMING_NOISY` يُسجَّل بلا علم تصدير (`QuranTvPlayer` registerNoisy).
+6. مستقبل `AUDIO_BECOMING_NOISY` يُسجَّل بلا علم تصدير (`QuranPlayer` registerNoisy).
 7. المنبّهات الدقيقة: `SCHEDULE_EXACT_ALARM` مرفوض افتراضيًا على Android 14+ للتثبيت الجديد، ولا مسار لطلبه ⇒ تنبيهات الصلاة تنزل إلى `setAndAllowWhileIdle` غير الدقيق؛ ولا إعادة جدولة حين يمنح المستخدم الإذن.
 8. إذن `ACCESS_WIFI_STATE` غير مستعمل (فحص الواي فاي في `TvHome.isWifiConnected` عبر ConnectivityManager).
 

@@ -48,7 +48,7 @@ final class MenuStyle {
         checkedAt = now;
         try {
             SharedPreferences prefs = context.getSharedPreferences("duo_home", 0);
-            dark = !TvBackdrops.byId(TvBackdrops.resolveThemeId(prefs, now)).light;
+            dark = !CarBackdrops.byId(CarBackdrops.resolveThemeId(prefs, now)).light;
         } catch (Exception e) {
             dark = true;
         }

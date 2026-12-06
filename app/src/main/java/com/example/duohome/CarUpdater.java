@@ -10,16 +10,16 @@ import android.os.Looper;
 import android.widget.Toast;
 
 /**
- * TvUpdater — checks GitHub Releases of the SaraHome repository for a newer car edition.
+ * CarUpdater — checks GitHub Releases of the SaraHome repository for a newer car edition.
  * Only releases whose tag carries "-car" count, so the phone edition (same package, same repository) is never
  * offered to the car. The repository is fixed in the code: it can no longer be changed by a setting or a backup.
  */
-final class TvUpdater {
+final class CarUpdater {
     /** Kept only so that backups made by older versions drop this setting when restored. */
     static final String PREF_UPDATE_REPO = "tv_update_repo";
     static final String REPO = "zdbkz578k4-cell/SaraHome";
 
-    private TvUpdater() {
+    private CarUpdater() {
     }
 
     static void checkNow(final Activity activity, final SharedPreferences prefs) {
@@ -78,7 +78,7 @@ final class TvUpdater {
             } catch (Exception e) {
                 main.post(() -> L10n.toast(activity, L10n.t("تعذر فحص التحديثات حالياً"), Toast.LENGTH_SHORT).show());
             }
-        }, "TvUpdater").start();
+        }, "CarUpdater").start();
     }
 
     private static void open(Activity activity, String link) {

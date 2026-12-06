@@ -79,7 +79,6 @@ final class GlassTabBar extends LinearLayout {
         LinearLayout t = new LinearLayout(getContext());
         t.setOrientation(VERTICAL);
         t.setGravity(Gravity.CENTER);
-        t.setFocusable(true);
         t.setClickable(true);
         t.setContentDescription(word);
         ImageView icon = new ImageView(getContext());

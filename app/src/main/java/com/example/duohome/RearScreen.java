@@ -35,7 +35,7 @@ final class RearScreen implements DisplayManager.DisplayListener {
     static final String PREF = "rear_screen_on";
 
     private final HomeActivity home;
-    private final QuranTvPlayer quran;
+    private final QuranPlayer quran;
     private final Handler main = new Handler(Looper.getMainLooper());
     private Stage stage;
     private boolean listening;
@@ -46,7 +46,7 @@ final class RearScreen implements DisplayManager.DisplayListener {
     private final Runnable tick = new Runnable() {
         @Override public void run() {
             update();
-            if (stage != null && quran.state() == QuranTvPlayer.STATE_PLAYING) main.postDelayed(this, 1000L);
+            if (stage != null && quran.state() == QuranPlayer.STATE_PLAYING) main.postDelayed(this, 1000L);
         }
     };
 
@@ -115,7 +115,7 @@ final class RearScreen implements DisplayManager.DisplayListener {
         }
         update();
         main.removeCallbacks(tick);
-        if (quran.state() == QuranTvPlayer.STATE_PLAYING) main.postDelayed(tick, 1000L);
+        if (quran.state() == QuranPlayer.STATE_PLAYING) main.postDelayed(tick, 1000L);
     }
 
     private void dismiss() {
@@ -127,13 +127,13 @@ final class RearScreen implements DisplayManager.DisplayListener {
 
     private void update() {
         if (stage == null) return;
-        if (quran.mode() != QuranTvPlayer.MODE_SURAH) {
+        if (quran.mode() != QuranPlayer.MODE_SURAH) {
             stage.set(L10n.t("إذاعة القرآن الكريم"), quran.currentTitle(), "", "");
             return;
         }
         int surah = quran.surahNumber();
-        QuranTvPlayer.Reciter reciter = quran.currentReciter();
-        String head = L10n.t("سورة ") + QuranTvPlayer.surah(surah - 1);
+        QuranPlayer.Reciter reciter = quran.currentReciter();
+        String head = L10n.t("سورة ") + QuranPlayer.surah(surah - 1);
         String key = reciter.timingRead + ":" + surah;
         if (!key.equals(loadedKey)) {
             loadedKey = key;

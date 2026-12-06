@@ -207,7 +207,7 @@ final class MaintenancePage {
             });
         }
         tv.listBack = this::show;
-        tv.showTvListDialog(L10n.t(it.name), rows.toArray(new String[0]), -1, L10n.t("إغلاق"), null,
+        tv.showListDialog(L10n.t(it.name), rows.toArray(new String[0]), -1, L10n.t("إغلاق"), null,
                 which -> acts.get(which).run());
     }
 
@@ -219,7 +219,7 @@ final class MaintenancePage {
             if (EVERY[i] == Maintenance.everyKm(prefs, it)) checked = i;
         }
         tv.listBack = this::show;
-        tv.showTvListDialog(L10n.t(it.name), rows, checked, L10n.t("إغلاق"), null, which -> {
+        tv.showListDialog(L10n.t(it.name), rows, checked, L10n.t("إغلاق"), null, which -> {
             Maintenance.setEveryKm(prefs, it, EVERY[which]);
             show();
         });

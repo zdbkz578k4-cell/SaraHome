@@ -45,7 +45,7 @@ final class Backup {
                 || key.equals("usage_places") || key.equals("audio_devices_seen")
                 // where the car was last (privacy; the new device finds its own), the update source (fixed in the
                 // code since 4.5.12-car), and the flag of the removed phone manager
-                || key.startsWith("loc_") || key.equals(TvUpdater.PREF_UPDATE_REPO) || key.equals("tv_open_phone_qr")
+                || key.startsWith("loc_") || key.equals(CarUpdater.PREF_UPDATE_REPO) || key.equals("tv_open_phone_qr")
                 // the journey of the day (where it started, the road so far) and the clubs' standing kept for the
                 // wide match card; the saved destinations («وجهاتي») are kept
                 || key.startsWith("trip_") || key.startsWith("standing_") || key.startsWith("home_league_")

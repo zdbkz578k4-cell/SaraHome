@@ -19,7 +19,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * TileArt — 16:9 TV app tile unification engine with disk caching (cache/tiles/).
+ * TileArt — 16:9 app tile unification engine with disk caching (cache/tiles/).
  *
  * - Every app gets the same icon-based tile: a 320x180 glass surface with the app's square icon centred, cached on disk.
  * - App banners are never drawn: they are usually English artwork (e.g. a system app's "SYSTEM TRACING" banner) that
@@ -130,7 +130,7 @@ final class TileArt {
         }
     }
 
-    /** Wider than tall by more than a third: a TV banner or a wordmark, not an icon. */
+    /** Wider than tall by more than a third: a banner or a wordmark, not an icon. */
     static boolean bannerShaped(Drawable d) {
         if (d == null) return false;
         int w = d.getIntrinsicWidth();

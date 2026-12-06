@@ -265,7 +265,7 @@ final class NowPlayingCard implements NowPlaying.Listener {
 
     /** Colours after the backdrop changed (the card follows the home's theme like the news it replaces). */
     void restyle() {
-        TvBackdrops.Theme t = home.theme;
+        CarBackdrops.Theme t = home.theme;
         head.setTextColor(t.gold);
         title.setTextColor(t.textPrimary);
         artist.setTextColor(t.textSecondary);
@@ -421,7 +421,7 @@ final class NowPlayingCard implements NowPlaying.Listener {
         }
         rows.add(L10n.t("بلوتوث: صِل جوالك"));
         acts.add(() -> player.openSource("com.android.bluetooth"));
-        home.showTvListDialog(L10n.t("المصادر"), rows.toArray(new String[0]), checked,
+        home.showListDialog(L10n.t("المصادر"), rows.toArray(new String[0]), checked,
                 home.home.getString(R.string.cancel), null, pick -> {
                     if (pick >= 0 && pick < acts.size()) acts.get(pick).run();
                 });

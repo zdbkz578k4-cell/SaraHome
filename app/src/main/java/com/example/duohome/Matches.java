@@ -558,7 +558,7 @@ final class Matches {
         return file.exists() && System.currentTimeMillis() - file.lastModified() < 30L * 86400000L;
     }
 
-    /** ESPN's crests are 500 pixels; its image service gives them at crisp 128px TV medallion size. */
+    /** ESPN's crests are 500 pixels; its image service gives them at a crisp 128px medallion size. */
     static String smallLogo(String url) {
         String host = "https://a.espncdn.com";
         if (url.startsWith(host + "/i/teamlogos/")) {

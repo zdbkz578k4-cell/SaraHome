@@ -38,7 +38,7 @@ import java.util.concurrent.Executors;
  * - The car khatma: surahs in order, trip after trip, and the place where the last recitation stopped
  * The place and the khatma are kept in a small file of their own ("quran_state"), not in the launcher's settings.
  */
-final class QuranTvPlayer {
+final class QuranPlayer {
     static final int MODE_RADIO = 0;
     static final int MODE_SURAH = 1;
     /** 4.6.2-car: one of the Arab radio stations ({@link RadioStations}); live, like the Quran radios. */
@@ -264,7 +264,7 @@ final class QuranTvPlayer {
         }
     };
 
-    QuranTvPlayer(Context context, SharedPreferences prefs) {
+    QuranPlayer(Context context, SharedPreferences prefs) {
         this.appContext = context.getApplicationContext();
         this.prefs = prefs;
         this.place = appContext.getSharedPreferences("quran_state", Context.MODE_PRIVATE);

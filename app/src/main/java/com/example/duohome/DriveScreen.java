@@ -56,7 +56,7 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
 
     private final CarHome tv;
     private final HomeActivity home;
-    private final QuranTvPlayer quran;
+    private final QuranPlayer quran;
     private final SharedPreferences prefs;
     final TripTracker trip;
     private boolean listening;
@@ -295,7 +295,6 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         GradientDrawable face = tv.glassBox(gold ? 0xFFF0C66E : 0xF0182134, gold ? 0xFFF0C66E : 0x8CF0C66E, bpx(window, 18));
         b.setBackground(new RippleDrawable(ColorStateList.valueOf(gold ? 0x66FFFFFF : 0x55F0C66E), face, null));
         b.setClickable(true);
-        b.setFocusable(true);
         b.setContentDescription(label);
         b.setOnClickListener(click);
         if (glyph >= 0) {
@@ -324,7 +323,6 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         GradientDrawable face = tv.glassBox(faceColor, gold ? 0xFFF0C66E : (tv.theme.light ? 0x66F0C66E : 0x99F0C66E), size / 2);
         b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x66FFFFFF), face, null));
         b.setClickable(true);
-        b.setFocusable(true);
         b.setOnClickListener(v -> {
             CarUi.squash(v);
             click.onClick(v);
@@ -358,7 +356,6 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         GradientDrawable face = tv.glassBox(0xE60E1424, 0x66F0C66E, px(18));
         b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x55F0C66E), face, null));
         b.setClickable(true);
-        b.setFocusable(true);
         b.setContentDescription(label.replace('\n', ' '));
         b.setOnClickListener(v -> {
             CarUi.squash(v);
@@ -527,8 +524,8 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
     /** Fills the panel from the player and the prayer times; called on every change and once a minute. */
     void update() {
         if (panel == null) return;
-        boolean surah = quran.mode() == QuranTvPlayer.MODE_SURAH;
-        boolean fm = quran.mode() == QuranTvPlayer.MODE_FM;
+        boolean surah = quran.mode() == QuranPlayer.MODE_SURAH;
+        boolean fm = quran.mode() == QuranPlayer.MODE_FM;
         qLabel.setText(fm ? L10n.t("الإذاعات") : L10n.t("القرآن الكريم"));
         qBarRow.setVisibility(fm ? View.GONE : View.VISIBLE);
         // The buttons only for a surah; with a station they keep their place, so the bar doesn't jump.
@@ -556,7 +553,7 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         // 4.8.4-car: «بث مباشر» alone sits under the controls' centre (it hung in the end half of the row).
         qElapsed.setVisibility(surah ? View.VISIBLE : View.GONE);
         qTotal.setGravity(surah ? Gravity.END : Gravity.CENTER);
-        qNext.setText(surah ? L10n.t("التالية: سورة ") + QuranTvPlayer.surah(quran.surahNumber() >= 114 ? 0 : quran.surahNumber()) : "");
+        qNext.setText(surah ? L10n.t("التالية: سورة ") + QuranPlayer.surah(quran.surahNumber() >= 114 ? 0 : quran.surahNumber()) : "");
         long now = System.currentTimeMillis();
         long[] next = Prayers.next(prefs, now);
         pName.setText(home.getString(Prayers.NAMES[(int) next[0]]));
@@ -592,7 +589,6 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
                     : tv.glassBox(on ? 0x24F0C66E : 0x12FFFFFF, on ? 0xFFF0C66E : 0x22FFFFFF, px(16)));
             b.setMinimumHeight(touch(64));
             b.setClickable(true);
-            b.setFocusable(true);
             b.setOnClickListener(v -> {
                 CarUi.squash(v);
                 quran.selectFm(st.id, true);
@@ -750,7 +746,6 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
             card.setGravity(Gravity.CENTER);
             card.setBackground(new RippleDrawable(ColorStateList.valueOf(MenuStyle.c(0x55F0C66E)), tv.glassBox(MenuStyle.c(0x14FFFFFF), MenuStyle.c(0x33F0C66E), px(16)), null));
             card.setClickable(true);
-            card.setFocusable(true);
             TextView n = tv.mtext(d.name, 15f, MenuStyle.c(0xFFF5F7FF), 700);
             n.setSingleLine(true);
             n.setGravity(Gravity.CENTER);
@@ -991,7 +986,7 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
 
     /** The two ayahs of the supplication in the voice of the reciter chosen (Mishary Alafasy when that one has none). */
     private void playDua() {
-        final boolean wasPlaying = quran.state() == QuranTvPlayer.STATE_PLAYING && quran.mode() == QuranTvPlayer.MODE_SURAH;
+        final boolean wasPlaying = quran.state() == QuranPlayer.STATE_PLAYING && quran.mode() == QuranPlayer.MODE_SURAH;
         if (quran.isPlayingOrBuffering()) {
             if (wasPlaying) quran.pause(); else quran.stop();
         }
