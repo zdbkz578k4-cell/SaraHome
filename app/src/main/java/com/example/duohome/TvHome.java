@@ -5404,6 +5404,10 @@ final class TvHome {
     }
 
     void openPrayerNewsModal() {
+        if (StageB.ON && Edition.IS_TV && !NEWS_ON) { // 4.13.1-tv: design B's sheet (fits the screen, no scrolling)
+            PrayerWeatherB.show(this);
+            return;
+        }
         home.refreshNews(true);
         LinearLayout root = new LinearLayout(home);
         root.setOrientation(LinearLayout.VERTICAL);

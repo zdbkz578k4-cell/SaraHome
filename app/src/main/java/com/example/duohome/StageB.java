@@ -56,7 +56,7 @@ final class StageB {
     static final int G_RED = 0xFFEA4335;
     static final int G_YELLOW = 0xFFFBBC05;
     static final int G_GREEN = 0xFF34A853;
-    private static final int INK = 0xFF0C0F17;
+    static final int INK = 0xFF0C0F17;
     private static final int GOLD = 0xFFE8C47A;
     /** The brand's gold on a light wallpaper (the light gold would wash out). */
     private static final int GOLD_DARK = 0xFF8A5B14;
