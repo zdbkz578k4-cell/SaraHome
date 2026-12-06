@@ -35,6 +35,10 @@ start_home
 WAIT=1 shot 00-first-start
 adb shell "run-as $PKG ls shared_prefs" || true
 adb shell "run-as $PKG grep -o 'tv_backdrop_[a-z_]*\">[^<]*' $PREFS" || true
+# The first start asks for the city; answer it as "later" would, so the rest of the shots show the home itself.
+adb shell am force-stop "$PKG"
+adb shell "run-as $PKG sed -i 's#</map>#    <boolean name=\"tv_city_chosen\" value=\"true\" /></map>#' $PREFS"
+adb shell "run-as $PKG grep -c tv_city_chosen $PREFS" || true
 
 # Every wallpaper, as the home first appears.
 for id in b_google_night b_deep_blue b_dusk b_emerald b_light_lines b_aurora b_morning b_sand \
