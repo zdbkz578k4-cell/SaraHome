@@ -31,6 +31,8 @@ final class TvLocation {
     static final String PREF_SOURCE = "tv_fix_source"; // "device" | "ip"
     static final String PREF_TZ = "tv_fix_tz";
     static final long REFRESH_MS = 6L * 60L * 60L * 1000L;
+    /** 4.12.1-tv: the device's own fix (Wi-Fi / GPS) is asked again every ten minutes; the IP guess stays at six hours. */
+    static final long DEVICE_REFRESH_MS = 10L * 60L * 1000L;
     private static final String IP_URL = "https://ipwho.is/?fields=success,latitude,longitude,timezone";
 
     private TvLocation() {
@@ -61,16 +63,18 @@ final class TvLocation {
     static void refresh(final Context context, final SharedPreferences prefs, boolean force, final Runnable changed) {
         if (!enabled(prefs)) return;
         long at = prefs.getLong(PREF_AT, 0L);
-        if (!force && hasFix(prefs) && System.currentTimeMillis() - at < REFRESH_MS) return;
         final Context app = context.getApplicationContext();
-        Location known = permitted(app) ? lastKnown(app) : null;
+        boolean device = permitted(app);
+        long age = System.currentTimeMillis() - at;
+        if (!force && hasFix(prefs) && age < (device ? DEVICE_REFRESH_MS : REFRESH_MS)) return;
+        Location known = device ? lastKnown(app) : null;
         if (known != null) {
             store(prefs, known.getLatitude(), known.getLongitude(), "device", null, changed);
         }
         if (permitted(app)) {
             requestFresh(app, prefs, changed);
         }
-        if (known == null) {
+        if (known == null && (force || !hasFix(prefs) || age >= REFRESH_MS)) {
             Net.IO.execute(() -> fromIp(prefs, changed));
         }
     }

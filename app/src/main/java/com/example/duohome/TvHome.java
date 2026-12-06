@@ -244,6 +244,7 @@ final class TvHome {
         @Override
         public void run() {
             refreshInfo();
+            home.refreshDeviceLocation(false); // 4.12.1-tv: the place every ten minutes (throttled in TvLocation)
             home.refreshWeather(false);
             home.refreshMatches(false);
             // The home may stay on the screen for the whole trip: the news comes afresh every quarter hour,
@@ -2763,6 +2764,41 @@ final class TvHome {
         wfLp.setMarginEnd(px(8));
         wfLp.bottomMargin = px(6);
         luxuryPrayerNewsCard.addView(luxuryWeatherFoot, wfLp);
+        if (!NEWS_ON) {
+            // 4.12.1-tv: today's weather with the prayers: rain, wind and humidity under the temperature.
+            luxuryWeatherFoot.setGravity(Gravity.CENTER);
+            wfLp.width = -1; // the line shrinks to fit (auto-size needs a fixed width)
+            wfLp.gravity = Gravity.CENTER_HORIZONTAL;
+            wfLp.setMarginEnd(0);
+            wfLp.height = px(26);
+            wfLp.bottomMargin = px(4);
+            luxuryWeatherStats = new LinearLayout(home);
+            luxuryWeatherStats.setOrientation(LinearLayout.HORIZONTAL);
+            luxuryWeatherStats.setBaselineAligned(false);
+            String[] heads = {Lang.t("المطر"), Lang.t("الرياح"), Lang.t("الرطوبة")};
+            for (int i = 0; i < 3; i++) {
+                LinearLayout cell = new LinearLayout(home);
+                cell.setOrientation(LinearLayout.VERTICAL);
+                cell.setGravity(Gravity.CENTER);
+                TextView v = text("—", 13f, theme.textPrimary, 700);
+                v.setSingleLine(true);
+                v.setGravity(Gravity.CENTER);
+                fit(v);
+                TextView h = text(heads[i], 10f, theme.textSecondary, 600);
+                h.setSingleLine(true);
+                h.setGravity(Gravity.CENTER);
+                cell.addView(v, new LinearLayout.LayoutParams(-1, -2));
+                cell.addView(h, new LinearLayout.LayoutParams(-1, -2));
+                LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(0, -1, 1f);
+                if (i > 0) sLp.setMarginStart(px(4));
+                luxuryWeatherStats.addView(cell, sLp);
+                luxuryWeatherValues[i] = v;
+                luxuryWeatherHeads[i] = h;
+            }
+            LinearLayout.LayoutParams wsLp = new LinearLayout.LayoutParams(-1, px(40));
+            wsLp.bottomMargin = px(8);
+            luxuryPrayerNewsCard.addView(luxuryWeatherStats, wsLp);
+        }
 
         // The day as one line: from the dawn prayer on the right to the night prayer on the left.
         luxuryPrayersCol = new LinearLayout(home);
@@ -2835,6 +2871,10 @@ final class TvHome {
     }
 
     LinearLayout luxuryPrayerPanel;
+    /** 4.12.1-tv: the three cells of today's weather under the temperature (rain, wind, humidity). */
+    LinearLayout luxuryWeatherStats;
+    final TextView[] luxuryWeatherValues = new TextView[3];
+    final TextView[] luxuryWeatherHeads = new TextView[3];
     LinearLayout luxuryNewsPanel;
 
     /**
@@ -4022,7 +4062,12 @@ final class TvHome {
         String city = Places.hereName(home, home.prefs);
         luxuryWeatherFoot.setTextColor(theme.textPrimary);
         if (w != null) {
-            luxuryWeatherFoot.setText(city + "  " + home.localDigits((int) Math.round(w.temp)) + "°");
+            String line = city + "  " + home.localDigits((int) Math.round(w.temp)) + "°";
+            if (!NEWS_ON) {
+                line += "   " + Lang.t("العظمى") + " " + home.localDigits((int) Math.round(w.max)) + "°"
+                        + "  " + Lang.t("الصغرى") + " " + home.localDigits((int) Math.round(w.min)) + "°";
+            }
+            luxuryWeatherFoot.setText(line);
             if (ed()) luxuryWeatherFoot.setTextColor(0xFF8A8B86);
             Drawable wIcon = new Weather.Icon(Weather.iconType(w.code, w.day), theme.gold, px(24));
             wIcon.setBounds(0, 0, px(24), px(24));
@@ -4033,6 +4078,7 @@ final class TvHome {
             luxuryWeatherFoot.setCompoundDrawablesRelative(null, null, null, null);
         }
 
+        showWeatherStats(w);
         luxuryPrayersCol.removeAllViews();
         long[] times = Prayers.timesFor(home.prefs, now);
         long[] next = Prayers.next(home.prefs, now);
@@ -4081,6 +4127,26 @@ final class TvHome {
             }
             luxuryPrayersCol.addView(cell, cLp);
         }
+    }
+
+    /** 4.12.1-tv: today's rain chance, the wind and the humidity in the prayer card; a dash when not known. */
+    private void showWeatherStats(Weather.Now w) {
+        if (luxuryWeatherStats == null) return;
+        String[] values = {"—", "—", "—"};
+        if (w != null) {
+            if (w.rainToday >= 0) values[0] = home.localDigits(w.rainToday) + "٪";
+            if (w.wind >= 0) values[1] = home.localDigits((int) Math.round(w.wind)) + " " + Lang.t("كم/س");
+            if (w.humidity >= 0) values[2] = home.localDigits(w.humidity) + "٪";
+        }
+        int fill = theme.light ? 0x149A6A1E : 0x1AFFFFFF;
+        for (int i = 0; i < 3; i++) {
+            luxuryWeatherValues[i].setText(values[i]);
+            luxuryWeatherValues[i].setTextColor(i == 0 && w != null && w.rainToday >= Weather.RAIN_CHANCE ? theme.gold : theme.textPrimary);
+            luxuryWeatherHeads[i].setTextColor(theme.textSecondary);
+            ((View) luxuryWeatherValues[i].getParent()).setBackground(glassBox(fill, Color.TRANSPARENT, px(10)));
+        }
+        luxuryWeatherStats.setContentDescription(Lang.t("المطر") + " " + values[0] + "، " + Lang.t("الرياح") + " " + values[1]
+                + "، " + Lang.t("الرطوبة") + " " + values[2]);
     }
 
     /** How much of the time between the last prayer and the next has gone, 0..1. */

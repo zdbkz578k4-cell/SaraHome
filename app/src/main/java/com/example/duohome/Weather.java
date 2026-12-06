@@ -17,7 +17,8 @@ import org.json.JSONObject;
 
 /** Current weather from Open-Meteo (free, no account), cached so the home screen never waits for it. */
 final class Weather {
-    static final long REFRESH_MS = 30L * 60000L;
+    /** 4.12.1-tv: every ten minutes (owner's request); the home asks each minute and this throttles. */
+    static final long REFRESH_MS = 10L * 60000L;
 
     static final int SUN = 0;
     static final int MOON = 1;
@@ -37,6 +38,12 @@ final class Weather {
         final long time;
         /** The coming hours, soonest first (may be empty). */
         List<Hour> hours = new ArrayList<>();
+        /** 4.12.1-tv: relative humidity in percent, -1 when not known. */
+        int humidity = -1;
+        /** 4.12.1-tv: wind speed at 10 m in km/h, -1 when not known. */
+        double wind = -1;
+        /** 4.12.1-tv: the day's highest chance of rain in percent, -1 when not known. */
+        int rainToday = -1;
 
         Now(double temp, double max, double min, int code, boolean day, long time) {
             this.temp = temp;
@@ -247,6 +254,9 @@ final class Weather {
         }
         Now now = new Now(prefs.getFloat("wx_temp", 0f), prefs.getFloat("wx_max", 0f), prefs.getFloat("wx_min", 0f),
                 prefs.getInt("wx_code", 0), prefs.getBoolean("wx_day", true), time);
+        now.humidity = prefs.getInt("wx_hum", -1);
+        now.wind = prefs.getFloat("wx_wind", -1f);
+        now.rainToday = prefs.getInt("wx_rain_day", -1);
         for (String part : prefs.getString("wx_hours", "").split(";")) {
             String[] f = part.split(",");
             if (f.length == 4 || f.length == 5) {
@@ -275,7 +285,8 @@ final class Weather {
     static void store(SharedPreferences prefs, Now now) {
         prefs.edit().putFloat("wx_temp", (float) now.temp).putFloat("wx_max", (float) now.max).putFloat("wx_min", (float) now.min)
                 .putInt("wx_code", now.code).putBoolean("wx_day", now.day).putLong("wx_time", now.time)
-                .putString("wx_hours", hoursText(now.hours)).apply();
+                .putString("wx_hours", hoursText(now.hours)).putInt("wx_hum", now.humidity)
+                .putFloat("wx_wind", (float) now.wind).putInt("wx_rain_day", now.rainToday).apply();
     }
 
     private static String hoursText(List<Hour> hours) {
@@ -293,9 +304,9 @@ final class Weather {
     /** Network call; run it off the main thread. */
     static Now fetch(double lat, double lng) throws Exception {
         String url = String.format(Locale.US,
-                "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,weather_code,is_day"
+                "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,is_day"
                         + "&hourly=temperature_2m,weather_code,is_day,precipitation_probability&forecast_hours=12"
-                        + "&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1", lat, lng);
+                        + "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&wind_speed_unit=kmh&timezone=auto&forecast_days=1", lat, lng);
         return parse(download(url), System.currentTimeMillis());
     }
 
@@ -308,6 +319,16 @@ final class Weather {
                 daily.getJSONArray("temperature_2m_max").getDouble(0),
                 daily.getJSONArray("temperature_2m_min").getDouble(0),
                 current.getInt("weather_code"), current.optInt("is_day", 1) == 1, fetched);
+        if (current.has("relative_humidity_2m") && !current.isNull("relative_humidity_2m")) {
+            now.humidity = (int) Math.round(current.getDouble("relative_humidity_2m"));
+        }
+        if (current.has("wind_speed_10m") && !current.isNull("wind_speed_10m")) {
+            now.wind = current.getDouble("wind_speed_10m");
+        }
+        JSONArray rainMax = daily.optJSONArray("precipitation_probability_max");
+        if (rainMax != null && rainMax.length() > 0 && !rainMax.isNull(0)) {
+            now.rainToday = rainMax.optInt(0, -1);
+        }
         JSONObject hourly = root.optJSONObject("hourly");
         if (hourly != null) {
             JSONArray times = hourly.optJSONArray("time");
