@@ -49,11 +49,27 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     keys="$keys
     <boolean name=\"np_front\" value=\"true\" />"
   fi
+  # «+park» anywhere in the note: a car left 25 minutes ago in Riyadh, with a note; «+trip»: a sample trip, day and month for the board.
+  if [[ "$note" == *+park* ]]; then
+    now="$(date +%s)000"
+    keys="$keys
+    <long name=\"park_lat\" value=\"4627649464155766482\" />
+    <long name=\"park_lng\" value=\"4631765781377518368\" />
+    <long name=\"park_at\" value=\"$((now - 1500000))\" />
+    <float name=\"park_acc\" value=\"8.0\" />
+    <boolean name=\"park_auto\" value=\"true\" />
+    <string name=\"park_note\">الدور B2 · عمود 14</string>"
+  fi
+  if [[ "$note" == *+trip* ]]; then
+    st="$(( $(date +%s) - 3000 ))000"
+    keys="$keys
+    <string name=\"trip_stats\">42.6,2460000,128.0,2,1500000,$st;118.3,6120000,131.0,5,2700000,$st;1240.5,61200000,142.0,48,21600000,$st;;;0;0;0;0</string>"
+  fi
   if [[ "$note" == "np granted"* ]]; then
     adb shell cmd notification allow_listener $PKG/$PKG.SaraMediaListener >>"$log" 2>&1
   fi
   printf '%s\n' "$keys" | timeout 30 adb shell "cat > /data/local/tmp/keys.xml"
-  adb shell "rm -f $DATA/*.bak; grep -vE 'name=\"(ui_language|tv_backdrop_id|tv_day_night_mode|drive_mode|sky_at|np_front)\"' /data/local/tmp/base.xml | grep -v '</map>' > $DATA/duo_home.xml; cat /data/local/tmp/keys.xml >> $DATA/duo_home.xml; echo '</map>' >> $DATA/duo_home.xml"
+  adb shell "rm -f $DATA/*.bak; grep -vE 'name=\"(ui_language|tv_backdrop_id|tv_day_night_mode|drive_mode|sky_at|np_front|park_[a-z]+|trip_stats)\"' /data/local/tmp/base.xml | grep -v '</map>' > $DATA/duo_home.xml; cat /data/local/tmp/keys.xml >> $DATA/duo_home.xml; echo '</map>' >> $DATA/duo_home.xml"
   owner="$(adb shell stat -c %u /data/data/$PKG | tr -d '\r')"
   adb shell "chown -R $owner:$owner /data/data/$PKG/shared_prefs; restorecon -R /data/data/$PKG/shared_prefs" >/dev/null 2>&1
   adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1

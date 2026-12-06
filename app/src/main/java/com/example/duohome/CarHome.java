@@ -1049,6 +1049,10 @@ final class CarHome {
         acts.add(this::openRecentAppsDialog);
         rows.add(L10n.t("إلى أين؟ (وجهاتي والأقرب إليك)"));
         acts.add(() -> drive.openDestinations());
+        rows.add(L10n.t("أين سيارتي؟"));
+        acts.add(() -> ParkingPage.open(this));
+        rows.add(L10n.t("لوحة الرحلة"));
+        acts.add(() -> TripBoardPage.open(this));
         rows.add(L10n.t("تغيير المدينة للطقس والصلاة (") + cityName + ")");
         acts.add(() -> { listBack = this::openQuickMenu; openCityPicker(false); });
         rows.add(L10n.t("تجربة تنبيه وقت الصلاة"));

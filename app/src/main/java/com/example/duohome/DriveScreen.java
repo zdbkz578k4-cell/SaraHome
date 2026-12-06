@@ -206,7 +206,10 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         if (kmh > 15f) {
             slowSince = 0L;
             if (fastSince == 0L) fastSince = now;
-            if (!driving && now - fastSince >= 10000L) driving = true;
+            if (!driving && now - fastSince >= 10000L) {
+                driving = true;
+                TripService.start(home); // 4.8.6-car: the trip board and where the car was left keep counting behind the map
+            }
         } else if (kmh < 5f) {
             fastSince = 0L;
             if (slowSince == 0L) slowSince = now;

@@ -247,6 +247,13 @@ public class SettingsActivity extends Activity {
                             SurahDownloads.deleteAll(this);
                             recreate();
                         }));
+        // 4.8.6-car: «لوحة الرحلة» and «أين سيارتي؟» (a location service while driving).
+        toggle(road, L10n.t("لوحة الرحلة وأين سيارتي"), L10n.t("تُحسب الرحلة ويُحفظ مكان الوقوف وحده حين تقف السيارة؛ يبقى كله في العلبة"),
+                prefs.getBoolean(TripService.PREF_ON, true), true,
+                (button, on) -> {
+                    prefs.edit().putBoolean(TripService.PREF_ON, on).apply();
+                    if (!on) stopService(new android.content.Intent(this, TripService.class));
+                });
         // 4.8.6-car: «يُشغَّل الآن» (Spotify, Anghami, the phone over Bluetooth ...) needs the notification access.
         boolean npOn = NowPlaying.permitted(this);
         row(road, L10n.t("يُشغَّل الآن: التطبيقات والبلوتوث"), npOn

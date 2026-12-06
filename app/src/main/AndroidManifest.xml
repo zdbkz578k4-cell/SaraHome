@@ -20,6 +20,8 @@
   <!-- The Quran and the radio keep playing behind the map (Android 17 silences background audio without it) -->
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+  <!-- 4.8.6-car: the trip board and where the car was left keep counting while the maps are in front -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
   <queries>
     <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent>
     <intent><action android:name="com.novalauncher.THEME"/></intent>
@@ -65,6 +67,7 @@
     </receiver>
     <service android:name=".OtaJobService" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false"/>
     <receiver android:name=".OtaStatusReceiver" android:exported="false"/>
+    <service android:name=".TripService" android:exported="false" android:foregroundServiceType="location"/>
     <!-- 4.8.6-car: «يُشغَّل الآن»: holds the notification access that lets the home see other apps' media sessions. -->
     <service android:name=".SaraMediaListener" android:exported="true"
         android:label="@string/app_name"
