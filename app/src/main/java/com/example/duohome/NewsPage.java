@@ -56,20 +56,21 @@ final class NewsPage {
     }
 
     private void build() {
+        MenuStyle.refresh(home);
         LinearLayout root = new LinearLayout(home);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setLayoutDirection(L10n.dir());
         root.setPadding(px(20), px(16), px(20), px(14));
-        root.setBackground(tv.glassBox(0xF5101829, 0x55FFD27A, px(22)));
+        root.setBackground(tv.glassBox(MenuStyle.c(0xF5101829), MenuStyle.c(0x55FFD27A), px(22)));
 
         FrameLayout head = new FrameLayout(home);
-        source = tv.dtext("", 18f, 0xFFFFD27A, 700);
+        source = tv.dtext("", 18f, MenuStyle.c(0xFFFFD27A), 700);
         head.addView(source, new FrameLayout.LayoutParams(-2, -2, Gravity.START | Gravity.CENTER_VERTICAL));
         dots = new CarUi.WormDots(home);
-        dots.setColors(0xFFF5D07A, 0x44FFFFFF);
+        dots.setColors(MenuStyle.c(0xFFF5D07A), MenuStyle.c(0x44FFFFFF));
         head.addView(dots, new FrameLayout.LayoutParams(px(110), px(9), Gravity.END | Gravity.CENTER_VERTICAL));
         root.addView(head, new LinearLayout.LayoutParams(-1, -2));
-        when = tv.dtext("", 12.5f, 0xFFC3CAD6, 600);
+        when = tv.dtext("", 12.5f, MenuStyle.c(0xFFC3CAD6), 600);
         when.setPadding(0, px(2), 0, px(10));
         root.addView(when);
 
@@ -77,10 +78,10 @@ final class NewsPage {
         body.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout texts = new LinearLayout(home);
         texts.setOrientation(LinearLayout.VERTICAL);
-        title = tv.dtext("", 19f, 0xFFFFFFFF, 700);
+        title = tv.dtext("", 19f, MenuStyle.ink(0xFFFFFFFF), 700);
         title.setLineSpacing(px(3), 1f);
         texts.addView(title);
-        summary = tv.dtext("", 13.5f, 0xFFD5DBE5, 500);
+        summary = tv.dtext("", 13.5f, MenuStyle.c(0xFFD5DBE5), 500);
         summary.setLineSpacing(px(5), 1f);
         summary.setPadding(0, px(10), 0, 0);
         summary.setMaxLines(7);
@@ -88,7 +89,7 @@ final class NewsPage {
         texts.addView(summary);
         body.addView(texts, new LinearLayout.LayoutParams(0, -2, 1.6f));
         picFrame = new FrameLayout(home);
-        picFrame.setBackground(tv.glassBox(0x14FFFFFF, 0x33FFFFFF, px(16)));
+        picFrame.setBackground(tv.glassBox(MenuStyle.c(0x14FFFFFF), MenuStyle.c(0x33FFFFFF), px(16)));
         picFrame.setClipToOutline(true);
         pic = new ImageView(home);
         pic.setScaleType(ImageView.ScaleType.CENTER_CROP);

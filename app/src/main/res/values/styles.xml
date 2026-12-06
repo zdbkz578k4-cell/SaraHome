@@ -18,4 +18,13 @@
     <style name="SettingsTheme.Naskh" parent="SettingsTheme">
         <item name="android:fontFamily">@font/ui</item>
     </style>
+    <!-- 4.8.6-car: the system's own list dialogs follow the backdrop (dark over a dark one, light over a light one), in Naskh. -->
+    <style name="MenuDialog.Dark" parent="@android:style/Theme.DeviceDefault.Dialog.Alert">
+        <item name="android:fontFamily">@font/naskh</item>
+        <item name="android:colorAccent">#FFD27A</item>
+    </style>
+    <style name="MenuDialog.Light" parent="@android:style/Theme.DeviceDefault.Light.Dialog.Alert">
+        <item name="android:fontFamily">@font/naskh</item>
+        <item name="android:colorAccent">#8A5A2E</item>
+    </style>
 </resources>

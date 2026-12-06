@@ -591,27 +591,28 @@ final class CarUi {
     static android.app.AlertDialog swipeDialog(android.app.Activity activity, String title, String message, String swipeLabel,
                                                final Runnable onConfirm) {
         float d = activity.getResources().getDisplayMetrics().density;
+        MenuStyle.refresh(activity);
         android.widget.LinearLayout root = new android.widget.LinearLayout(activity);
         root.setOrientation(android.widget.LinearLayout.VERTICAL);
         root.setLayoutDirection(L10n.dir());
         int pad = Math.round(22 * d);
         root.setPadding(pad, pad, pad, Math.round(16 * d));
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-        bg.setColor(0xF5101829);
+        bg.setColor(MenuStyle.c(0xF5101829));
         bg.setCornerRadius(22 * d);
-        bg.setStroke(Math.max(2, Math.round(1.5f * d)), 0x55FFD27A);
+        bg.setStroke(Math.max(2, Math.round(1.5f * d)), MenuStyle.c(0x55FFD27A));
         root.setBackground(bg);
         TextView head = new TextView(activity);
         head.setText(title);
         head.setTextSize(Fonts.size(18));
-        head.setTextColor(0xFFFFD27A);
-        head.setTypeface(Fonts.of(700));
+        head.setTextColor(MenuStyle.c(0xFFFFD27A));
+        head.setTypeface(MenuStyle.font(activity, 700));
         root.addView(head);
         TextView body = new TextView(activity);
         body.setText(message);
         body.setTextSize(Fonts.size(14));
-        body.setTextColor(0xFFDCE2EC);
-        body.setTypeface(Fonts.of(500));
+        body.setTextColor(MenuStyle.c(0xFFDCE2EC));
+        body.setTypeface(MenuStyle.font(activity, 500));
         body.setLineSpacing(4 * d, 1f);
         body.setPadding(0, Math.round(10 * d), 0, Math.round(16 * d));
         root.addView(body);
@@ -626,8 +627,8 @@ final class CarUi {
         final TextView hint = new TextView(activity);
         hint.setText(L10n.t("اضغط مطولًا على OK أو اسحب حتى النهاية"));
         hint.setTextSize(Fonts.size(13));
-        hint.setTextColor(0xFFFFF0C2);
-        hint.setTypeface(Fonts.of(500));
+        hint.setTextColor(MenuStyle.c(0xFFFFF0C2));
+        hint.setTypeface(MenuStyle.font(activity, 500));
         hint.setGravity(android.view.Gravity.CENTER);
         hint.setPadding(0, Math.round(6 * d), 0, 0);
         hint.setVisibility(View.GONE);
@@ -637,8 +638,8 @@ final class CarUi {
         TextView cancel = new TextView(activity);
         cancel.setText(L10n.t("إلغاء"));
         cancel.setTextSize(Fonts.size(14));
-        cancel.setTextColor(0xFFB0BDD6);
-        cancel.setTypeface(Fonts.of(600));
+        cancel.setTextColor(MenuStyle.c(0xFFB0BDD6));
+        cancel.setTypeface(MenuStyle.font(activity, 600));
         cancel.setGravity(android.view.Gravity.CENTER);
         cancel.setPadding(Math.round(22 * d), Math.round(10 * d), Math.round(22 * d), Math.round(10 * d));
         cancel.setClickable(true);

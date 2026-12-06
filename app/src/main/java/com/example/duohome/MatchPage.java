@@ -134,7 +134,7 @@ final class MatchPage {
     // ---------------------------------------------------------------- the page
 
     static AlertDialog show(final HomeActivity home, final Matches.Match match) {
-        final int ink = home.nightMode() ? 0xFFF2F2F2 : 0xFF17171A;
+        final int ink = MenuStyle.refresh(home) ? 0xFFF2F2F2 : 0xFF17171A; // 4.8.6-car: follows the backdrop
         final int soft = HomeActivity.withAlpha(ink, 0.6f);
         ScrollView scroll = new ScrollView(home);
         final LinearLayout box = new LinearLayout(home);
@@ -188,7 +188,7 @@ final class MatchPage {
         box.addView(body, new LinearLayout.LayoutParams(-1, -2));
         box.setContentDescription(Matches.arabic(match.home) + " × " + Matches.arabic(match.away));
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(home)
+        AlertDialog.Builder builder = new AlertDialog.Builder(home, MenuStyle.dialogTheme(home))
                 .setView(scroll)
                 .setPositiveButton(home.getString(R.string.done), null)
                 .setNeutralButton(home.getString(R.string.match_google), (d, w) -> home.searchMatch(match));
@@ -335,14 +335,14 @@ final class MatchPage {
     // ---------------------------------------------------------------- league table
 
     static AlertDialog showTable(final HomeActivity home, final String league) {
-        final int ink = home.nightMode() ? 0xFFF2F2F2 : 0xFF17171A;
+        final int ink = MenuStyle.refresh(home) ? 0xFFF2F2F2 : 0xFF17171A; // 4.8.6-car: follows the backdrop
         final int soft = HomeActivity.withAlpha(ink, 0.6f);
         ScrollView scroll = new ScrollView(home);
         final LinearLayout box = new LinearLayout(home);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(home.dp(16.0f), home.dp(16.0f), home.dp(16.0f), home.dp(8.0f));
         scroll.addView(box);
-        final AlertDialog dialog = new AlertDialog.Builder(home)
+        final AlertDialog dialog = new AlertDialog.Builder(home, MenuStyle.dialogTheme(home))
                 .setTitle(home.getString(R.string.table_of, Matches.leagueName(league)))
                 .setView(scroll)
                 .setPositiveButton(home.getString(R.string.done), null)

@@ -802,79 +802,109 @@ final class TvHome {
         void pick(int index);
     }
 
+    /**
+     * 4.8.6-car: set just before a list is opened from another menu: its bottom button reads «رجوع» and goes back
+     * there (and so does the system's back), instead of closing everything.
+     */
+    private Runnable listBack;
+
+    /**
+     * Every list menu of the home (the quick menu, the city, the backdrop, the recent apps ...). 4.8.6-car: its look
+     * follows the backdrop ({@link MenuStyle}), in Naskh; rows share one size (56 tall at least); a long list (over
+     * six rows) is laid in two columns so it shows whole without scrolling; the panel's width follows the screen.
+     */
     private void showTvListDialog(String dialogTitle, String[] items, int checkedIndex,
                                   String cancelLabel, final Runnable onCancel, final IntPick onPick) {
         if (home.tvDialog != null && home.tvDialog.isShowing()) {
             try { home.tvDialog.dismiss(); } catch (Exception ignored) {}
         }
+        MenuStyle.setDark(!theme.light);
+        final Runnable back = listBack;
+        listBack = null;
+        final boolean twoCols = items.length > 6;
+        android.util.DisplayMetrics dm = home.getResources().getDisplayMetrics();
+        int panelW = twoCols ? Math.min(dpx(820), Math.round(dm.widthPixels * 0.86f))
+                : Math.min(dpx(520), Math.round(dm.widthPixels * 0.62f));
+        final int maxListH = Math.round(dm.heightPixels * 0.62f);
+
         LinearLayout root = new LinearLayout(home);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setLayoutDirection(L10n.dir());
-        root.setPadding(dpx(22), dpx(20), dpx(22), dpx(16));
+        root.setPadding(dpx(MenuStyle.PANEL_PAD), dpx(20), dpx(MenuStyle.PANEL_PAD), dpx(16));
         GradientDrawable panelBg = new GradientDrawable();
-        panelBg.setColor(0xF5101829);
-        panelBg.setCornerRadius(dpx(22));
-        panelBg.setStroke(Math.max(2, dpx(1.5f)), 0x55FFD27A);
+        panelBg.setColor(MenuStyle.c(0xF5101829));
+        panelBg.setCornerRadius(dpx(MenuStyle.PANEL_RADIUS));
+        panelBg.setStroke(Math.max(2, dpx(1.5f)), MenuStyle.c(0x55FFD27A));
         root.setBackground(panelBg);
 
-        TextView hdr = dtext(dialogTitle, 17, 0xFFFFD27A, 700);
+        TextView hdr = dtext(dialogTitle, MenuStyle.TITLE, MenuStyle.c(0xFFFFD27A), 700);
         hdr.setTextDirection(L10n.textDir());
         hdr.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-        hdr.setPadding(dpx(8), 0, dpx(8), dpx(12));
+        hdr.setPadding(dpx(6), 0, dpx(6), dpx(12));
         root.addView(hdr, new LinearLayout.LayoutParams(-1, -2));
 
         View sep = new View(home);
-        sep.setBackgroundColor(0x28FFD27A);
+        sep.setBackgroundColor(MenuStyle.c(0x28FFD27A));
         LinearLayout.LayoutParams sepLp = new LinearLayout.LayoutParams(-1, Math.max(1, dpx(1)));
-        sepLp.bottomMargin = dpx(10);
+        sepLp.bottomMargin = dpx(12);
         root.addView(sep, sepLp);
 
         final ScrollView listScroll = new ScrollView(home);
         listScroll.setVerticalScrollBarEnabled(true);
         listScroll.setClipChildren(false);
         listScroll.setClipToPadding(false);
-        LinearLayout listBox = new LinearLayout(home);
+        final LinearLayout listBox = new LinearLayout(home);
         listBox.setOrientation(LinearLayout.VERTICAL);
         listBox.setLayoutDirection(L10n.dir());
-        listBox.setPadding(dpx(4), dpx(4), dpx(4), dpx(4));
+        listBox.setPadding(dpx(2), dpx(2), dpx(2), dpx(2));
         listBox.setClipChildren(false);
         listScroll.addView(listBox, new FrameLayout.LayoutParams(-1, -2));
 
         final AlertDialog dialog = new AlertDialog.Builder(home).setView(root).create();
         final View[] initialFocus = new View[1];
+        final int idleText = MenuStyle.c(0xFFF5F7FF);
+        final int pickText = MenuStyle.c(0xFFFFD27A);
+        final int focusText = MenuStyle.c(0xFFFFF0C2);
 
+        LinearLayout pair = null;
         for (int i = 0; i < items.length; i++) {
             final int idx = i;
             final boolean isChecked = (checkedIndex >= 0 && i == checkedIndex);
             String rowText = isChecked ? "✓  " + items[i] : items[i];
-            final TextView itemView = dtext(rowText, 14.5f, isChecked ? 0xFFFFD27A : 0xFFF5F7FF, isChecked ? 700 : 500);
+            final TextView itemView = dtext(rowText, MenuStyle.ROW, isChecked ? pickText : idleText, isChecked ? 700 : 600);
             itemView.setLayoutDirection(L10n.dir());
             itemView.setTextDirection(L10n.textDir());
             itemView.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-            itemView.setPadding(dpx(16), dpx(12), dpx(16), dpx(12));
+            itemView.setPadding(dpx(MenuStyle.ROW_PAD_H), dpx(MenuStyle.ROW_PAD_V), dpx(MenuStyle.ROW_PAD_H), dpx(MenuStyle.ROW_PAD_V));
+            itemView.setMinHeight(dpx(MenuStyle.ROW_MIN_H));
+            itemView.setMaxLines(2);
+            itemView.setEllipsize(android.text.TextUtils.TruncateAt.END);
             itemView.setFocusable(true);
             itemView.setClickable(true);
 
             final GradientDrawable idleBg = new GradientDrawable();
-            idleBg.setColor(isChecked ? 0x1EFFD27A : 0x10FFFFFF);
-            idleBg.setCornerRadius(dpx(14));
-            idleBg.setStroke(Math.max(1, dpx(1)), isChecked ? 0x44FFD27A : 0x14FFFFFF);
+            idleBg.setColor(MenuStyle.c(isChecked ? 0x1EFFD27A : 0x10FFFFFF));
+            idleBg.setCornerRadius(dpx(MenuStyle.ROW_RADIUS));
+            idleBg.setStroke(Math.max(1, dpx(1)), MenuStyle.c(isChecked ? 0x44FFD27A : 0x14FFFFFF));
 
             final GradientDrawable focusedBg = new GradientDrawable();
-            focusedBg.setColor(0x3DFFD27A);
-            focusedBg.setCornerRadius(dpx(14));
-            focusedBg.setStroke(Math.max(2, dpx(2.5f)), 0xFFFFD27A);
+            focusedBg.setColor(MenuStyle.c(0x3DFFD27A));
+            focusedBg.setCornerRadius(dpx(MenuStyle.ROW_RADIUS));
+            focusedBg.setStroke(Math.max(2, dpx(2.5f)), MenuStyle.c(0xFFFFD27A));
 
-            itemView.setBackground(idleBg);
+            // A touch shows at once (ripple): the car has no remote. The remote's focus face stays as before.
+            final android.graphics.drawable.Drawable idleFace = new android.graphics.drawable.RippleDrawable(
+                    android.content.res.ColorStateList.valueOf(MenuStyle.c(0x55FFD27A)), idleBg, null);
+            itemView.setBackground(idleFace);
             itemView.setOnFocusChangeListener((v, focused) -> {
-                v.setBackground(focused ? focusedBg : idleBg);
-                itemView.setTextColor(focused ? 0xFFFFF0C2 : (isChecked ? 0xFFFFD27A : 0xFFF5F7FF));
-                v.setScaleX(focused ? 1.015f : 1f);
-                v.setScaleY(focused ? 1.015f : 1f);
+                boolean show = focused && !v.isInTouchMode();
+                v.setBackground(show ? focusedBg : idleFace);
+                itemView.setTextColor(show ? focusText : (isChecked ? pickText : idleText));
                 if (focused) {
                     listScroll.post(() -> {
-                        int topY = v.getTop();
-                        int botY = v.getBottom();
+                        View row = twoCols ? (View) v.getParent() : v;
+                        int topY = row.getTop();
+                        int botY = row.getBottom();
                         int h = listScroll.getHeight();
                         if (h <= 0) return;
                         int curY = listScroll.getScrollY();
@@ -890,50 +920,96 @@ final class TvHome {
                 dialog.dismiss();
                 if (onPick != null) onPick.pick(idx);
             });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-            lp.bottomMargin = dpx(7);
-            listBox.addView(itemView, lp);
+            if (twoCols) {
+                if (i % 2 == 0) {
+                    pair = new LinearLayout(home);
+                    pair.setOrientation(LinearLayout.HORIZONTAL);
+                    pair.setLayoutDirection(L10n.dir());
+                    pair.setClipChildren(false);
+                    LinearLayout.LayoutParams pLp = new LinearLayout.LayoutParams(-1, -2);
+                    pLp.bottomMargin = dpx(MenuStyle.ROW_GAP);
+                    listBox.addView(pair, pLp);
+                }
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1f);
+                if (i % 2 == 1) lp.setMarginStart(dpx(MenuStyle.ROW_GAP));
+                pair.addView(itemView, lp);
+                if (i % 2 == 0 && i == items.length - 1) {
+                    // An odd last row keeps half the width.
+                    LinearLayout.LayoutParams fill = new LinearLayout.LayoutParams(0, 1, 1f);
+                    fill.setMarginStart(dpx(MenuStyle.ROW_GAP));
+                    pair.addView(new View(home), fill);
+                }
+            } else {
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+                lp.bottomMargin = dpx(MenuStyle.ROW_GAP);
+                listBox.addView(itemView, lp);
+            }
             if (isChecked || (checkedIndex < 0 && i == 0)) {
                 initialFocus[0] = itemView;
             }
         }
 
-        LinearLayout.LayoutParams scrollLp = new LinearLayout.LayoutParams(-1, items.length > 7 ? dpx(310) : -2);
+        final LinearLayout.LayoutParams scrollLp = new LinearLayout.LayoutParams(-1, -2);
         root.addView(listScroll, scrollLp);
+        // The list keeps its own height up to most of the screen, then scrolls (measured, not guessed per row).
+        listBox.post(() -> {
+            if (listBox.getHeight() > maxListH) {
+                scrollLp.height = maxListH;
+                listScroll.setLayoutParams(scrollLp);
+            }
+        });
 
+        final Runnable leave = back != null ? back : onCancel;
         if (cancelLabel != null) {
-            final TextView cancelBtn = dtext(cancelLabel, 13.5f, 0xFFB0BDD6, 600);
+            String label = back != null ? L10n.t("رجوع") : cancelLabel;
+            final TextView cancelBtn = dtext(label, MenuStyle.ROW, MenuStyle.c(0xFFB0BDD6), 700);
             cancelBtn.setGravity(Gravity.CENTER);
-            cancelBtn.setPadding(dpx(22), dpx(9), dpx(22), dpx(9));
+            cancelBtn.setPadding(dpx(26), dpx(10), dpx(26), dpx(10));
+            cancelBtn.setMinHeight(dpx(MenuStyle.ROW_MIN_H - 6));
+            cancelBtn.setMinWidth(dpx(140));
             cancelBtn.setFocusable(true);
             cancelBtn.setClickable(true);
             final GradientDrawable cIdle = new GradientDrawable();
-            cIdle.setColor(0x14FFFFFF);
-            cIdle.setCornerRadius(dpx(12));
+            cIdle.setColor(MenuStyle.c(0x14FFFFFF));
+            cIdle.setCornerRadius(dpx(MenuStyle.ROW_RADIUS));
             final GradientDrawable cFoc = new GradientDrawable();
-            cFoc.setColor(0x3DFFD27A);
-            cFoc.setCornerRadius(dpx(12));
-            cFoc.setStroke(Math.max(2, dpx(2)), 0xFFFFD27A);
-            cancelBtn.setBackground(cIdle);
+            cFoc.setColor(MenuStyle.c(0x3DFFD27A));
+            cFoc.setCornerRadius(dpx(MenuStyle.ROW_RADIUS));
+            cFoc.setStroke(Math.max(2, dpx(2)), MenuStyle.c(0xFFFFD27A));
+            final android.graphics.drawable.Drawable cIdleFace = new android.graphics.drawable.RippleDrawable(
+                    android.content.res.ColorStateList.valueOf(MenuStyle.c(0x55FFD27A)), cIdle, null);
+            cancelBtn.setBackground(cIdleFace);
             cancelBtn.setOnFocusChangeListener((v, focused) -> {
-                v.setBackground(focused ? cFoc : cIdle);
-                cancelBtn.setTextColor(focused ? 0xFFFFF0C2 : 0xFFB0BDD6);
+                boolean show = focused && !v.isInTouchMode();
+                v.setBackground(show ? cFoc : cIdleFace);
+                cancelBtn.setTextColor(show ? MenuStyle.c(0xFFFFF0C2) : MenuStyle.c(0xFFB0BDD6));
             });
             cancelBtn.setOnClickListener(v -> {
                 dialog.dismiss();
-                if (onCancel != null) onCancel.run();
+                if (leave != null) leave.run();
             });
             LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(-2, -2);
             cLp.gravity = Gravity.END;
-            cLp.topMargin = dpx(8);
+            cLp.topMargin = dpx(10);
             root.addView(cancelBtn, cLp);
+        }
+        if (back != null) {
+            // The system's back goes up one menu too (a tap outside still closes everything).
+            dialog.setOnKeyListener((d, keyCode, event) -> {
+                if (keyCode == KeyEvent.KEYCODE_BACK && event.getAction() == KeyEvent.ACTION_UP) {
+                    d.dismiss();
+                    back.run();
+                    return true;
+                }
+                return false;
+            });
         }
 
         home.tvDialog = dialog;
         dialog.show();
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-            dialog.getWindow().setLayout(dpx(460), WindowManager.LayoutParams.WRAP_CONTENT);
+            dialog.getWindow().setLayout(panelW, WindowManager.LayoutParams.WRAP_CONTENT);
         }
         if (initialFocus[0] != null) {
             final View target = initialFocus[0];
@@ -957,7 +1033,7 @@ final class TvHome {
         rows.add(theme.light ? L10n.t("الوضع الليلي") : L10n.t("الوضع النهاري"));
         acts.add(this::toggleDayNight);
         rows.add(L10n.t("تغيير خلفية الشاشة (") + TvBackdrops.name(theme) + ")");
-        acts.add(this::openBackdropPicker);
+        acts.add(() -> { listBack = this::openQuickMenu; openBackdropPicker(); });
         rows.add(L10n.t("التطبيقات"));
         acts.add(() -> openAllAppsModal(deduplicate(home.tvApps())));
         rows.add(L10n.t("التطبيقات الأخيرة"));
@@ -965,7 +1041,7 @@ final class TvHome {
         rows.add(L10n.t("إلى أين؟ (وجهاتي والأقرب إليك)"));
         acts.add(() -> drive.openDestinations());
         rows.add(L10n.t("تغيير المدينة للطقس والصلاة (") + cityName + ")");
-        acts.add(() -> openCityPicker(false));
+        acts.add(() -> { listBack = this::openQuickMenu; openCityPicker(false); });
         rows.add(L10n.t("تجربة تنبيه وقت الصلاة"));
         acts.add(() -> {
             long[] next = Prayers.next(home.prefs, System.currentTimeMillis());
@@ -1106,6 +1182,7 @@ final class TvHome {
     }
 
     private void applyBackdropTheme() {
+        MenuStyle.setDark(!theme.light);
         view.setBackground(TvBackdrops.createDrawable(home, theme, false));
 
         int dockFill = theme.light ? 0xC4FFFDF8 : 0x7A101829;
@@ -1159,9 +1236,18 @@ final class TvHome {
         return Math.round(dp * dialogScale * home.getResources().getDisplayMetrics().density);
     }
 
+    /** The words of the home's windows and menus; 4.8.6-car: in Naskh, like every menu. */
     TextView dtext(String value, float sizeDp, int color, int weight) {
         TextView view = home.label(value, 14, color, weight);
         view.setTextSize(TypedValue.COMPLEX_UNIT_PX, Fonts.size(sizeDp) * dialogScale * home.getResources().getDisplayMetrics().scaledDensity);
+        view.setTypeface(MenuStyle.font(home, weight));
+        return view;
+    }
+
+    /** Stage-sized words for a menu drawn at the stage's scale («إلى أين؟»): in Naskh (4.8.6-car). */
+    TextView mtext(String value, float sizeDp, int color, int weight) {
+        TextView view = text(value, sizeDp, color, weight);
+        view.setTypeface(MenuStyle.font(home, weight));
         return view;
     }
 

@@ -68,14 +68,15 @@ public class SettingsActivity extends Activity {
         super.onCreate(bundle);
         HomeActivity.ensureVersion(this);
         prefs = getSharedPreferences("duo_home", 0);
+        MenuStyle.refresh(this); // 4.8.6-car: the settings follow the backdrop like every menu
         boolean isTv = true; // car edition: always the dark look, readable on the car screen
         night = isTv || (Build.VERSION.SDK_INT >= 29
                 && (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES);
-        background = isTv ? 0xFF0D1322 : (night ? 0xFF000000 : 0xFFF2F2F5);
-        surface = isTv ? 0xFF182238 : (night ? 0xFF1C1C1F : 0xFFFFFFFF);
-        text = night ? 0xFFF5F7FF : 0xFF111114;
-        subtext = isTv ? 0xFFB0BDD6 : (night ? 0xFF9C9CA3 : 0xFF6E6E76);
-        divider = night ? 0x22FFFFFF : 0x14000000;
+        background = isTv ? MenuStyle.c(0xFF0D1322) : (night ? 0xFF000000 : 0xFFF2F2F5);
+        surface = isTv ? MenuStyle.c(0xFF182238) : (night ? 0xFF1C1C1F : 0xFFFFFFFF);
+        text = night ? MenuStyle.c(0xFFF5F7FF) : 0xFF111114;
+        subtext = isTv ? MenuStyle.c(0xFFB0BDD6) : (night ? MenuStyle.c(0xFF9C9CA3) : 0xFF6E6E76);
+        divider = night ? MenuStyle.c(0x22FFFFFF) : 0x14000000;
         ScrollView scroll = new ScrollView(this);
         settingsScroll = scroll;
         scroll.setBackgroundColor(background);
@@ -145,7 +146,7 @@ public class SettingsActivity extends Activity {
     }
 
     private void buildTv() {
-        TextView title = label(L10n.t("إعدادات سارة هوم للسيارة"), 28, 0xFFFFD27A, 700);
+        TextView title = label(L10n.t("إعدادات سارة هوم للسيارة"), 28, MenuStyle.c(0xFFFFD27A), 700);
         title.setGravity(Gravity.BOTTOM | Gravity.START);
         title.setPadding(dp(12), 0, dp(12), dp(14));
         content.addView(title, new LinearLayout.LayoutParams(-1, dp(86)));
@@ -187,11 +188,11 @@ public class SettingsActivity extends Activity {
                 });
         // ١٥ The bell, with the five prayers it tells of, rings once when the reminder is turned on.
         final android.widget.ImageView bell = new android.widget.ImageView(this);
-        bell.setImageDrawable(new Glyphs(Glyphs.BELL, 0xFFF0C66E, dp(22)));
+        bell.setImageDrawable(new Glyphs(Glyphs.BELL, MenuStyle.c(0xFFF0C66E), dp(22)));
         final LinearLayout bellBox = new LinearLayout(this);
         bellBox.setGravity(Gravity.CENTER_VERTICAL);
         bellBox.addView(bell, new LinearLayout.LayoutParams(dp(24), dp(24)));
-        TextView five = label(L10n.t("٥"), 14, 0xFFF0C66E, 700);
+        TextView five = label(L10n.t("٥"), 14, MenuStyle.c(0xFFF0C66E), 700);
         five.setPadding(dp(3), 0, dp(10), 0);
         bellBox.addView(five);
         toggle(today, L10n.t("تنبيه دخول وقت الصلاة"), L10n.t("شريط زجاجي هادئ أعلى الشاشة لمدة 12 ثانية عند دخول كل صلاة من الخمس"),
@@ -471,14 +472,14 @@ public class SettingsActivity extends Activity {
         root.setLayoutDirection(L10n.dir());
         root.setPadding(dp(22), dp(18), dp(22), dp(16));
         GradientDrawable panelBg = new GradientDrawable();
-        panelBg.setColor(0xF5101829);
+        panelBg.setColor(MenuStyle.c(0xF5101829));
         panelBg.setCornerRadius(dp(22));
-        panelBg.setStroke(dp(2), 0x55FFD27A);
+        panelBg.setStroke(dp(2), MenuStyle.c(0x55FFD27A));
         root.setBackground(panelBg);
         FrameLayout head = new FrameLayout(this);
-        TextView hdr = label(L10n.t("مصادر الأخبار"), 17, 0xFFFFD27A, 700);
+        TextView hdr = label(L10n.t("مصادر الأخبار"), 17, MenuStyle.c(0xFFFFD27A), 700);
         head.addView(hdr, new FrameLayout.LayoutParams(-2, -2, Gravity.START | Gravity.CENTER_VERTICAL));
-        TextView every = label(L10n.t("يُجلب كل ١٥ دقيقة"), 12, 0xFF9AA3B5, 500);
+        TextView every = label(L10n.t("يُجلب كل ١٥ دقيقة"), 12, MenuStyle.c(0xFF9AA3B5), 500);
         head.addView(every, new FrameLayout.LayoutParams(-2, -2, Gravity.END | Gravity.CENTER_VERTICAL));
         head.setPadding(dp(6), 0, dp(6), dp(10));
         root.addView(head, new LinearLayout.LayoutParams(-1, -2));
@@ -495,7 +496,7 @@ public class SettingsActivity extends Activity {
             java.text.DateFormat clock = android.text.format.DateFormat.getTimeFormat(this);
             for (int i = 0; i < all.length; i++) {
                 String[] h = NewsFeed.health(prefs, all[i].id, checked[i], now, clock);
-                int c = "green".equals(h[0]) ? 0xFF4CC38A : "red".equals(h[0]) ? 0xFFFF6B78 : 0xFF8B93A3;
+                int c = "green".equals(h[0]) ? 0xFF4CC38A : "red".equals(h[0]) ? 0xFFFF6B78 : MenuStyle.c(0xFF8B93A3);
                 states[i].setText("● " + h[1]);
                 states[i].setTextColor(c);
             }
@@ -509,11 +510,11 @@ public class SettingsActivity extends Activity {
             row.setPadding(dp(14), dp(10), dp(14), dp(10));
             row.setFocusable(true);
             row.setClickable(true);
-            names[i] = label("", 14, 0xFFF5F7FF, 600);
+            names[i] = label("", 14, MenuStyle.c(0xFFF5F7FF), 600);
             // Right to left whatever the first letter: «BBC» stood on the left before.
             names[i].setTextDirection(L10n.textDir());
             row.addView(names[i], new LinearLayout.LayoutParams(-2, -2));
-            states[i] = label("", 11, 0xFF8B93A3, 500);
+            states[i] = label("", 11, MenuStyle.c(0xFF8B93A3), 500);
             states[i].setSingleLine(true);
             states[i].setEllipsize(android.text.TextUtils.TruncateAt.END);
             states[i].setTextDirection(L10n.textDir());
@@ -525,11 +526,11 @@ public class SettingsActivity extends Activity {
                 boolean sel = checked[idx];
                 boolean foc = row.isFocused();
                 names[idx].setText((sel ? "☑  " : "☐  ") + all[idx].name);
-                names[idx].setTextColor(foc ? 0xFFFFF0C2 : (sel ? 0xFFFFD27A : 0xFFF5F7FF));
+                names[idx].setTextColor(foc ? MenuStyle.c(0xFFFFF0C2) : (sel ? MenuStyle.c(0xFFFFD27A) : MenuStyle.c(0xFFF5F7FF)));
                 GradientDrawable bg = new GradientDrawable();
-                bg.setColor(foc ? 0x3DFFD27A : (sel ? 0x1EFFD27A : 0x10FFFFFF));
+                bg.setColor(foc ? MenuStyle.c(0x3DFFD27A) : (sel ? MenuStyle.c(0x1EFFD27A) : MenuStyle.c(0x10FFFFFF)));
                 bg.setCornerRadius(dp(12));
-                bg.setStroke(dp(foc ? 3 : 1), foc ? 0xFFFFD27A : (sel ? 0x55FFD27A : 0x18FFFFFF));
+                bg.setStroke(dp(foc ? 3 : 1), foc ? MenuStyle.c(0xFFFFD27A) : (sel ? MenuStyle.c(0x55FFD27A) : MenuStyle.c(0x18FFFFFF)));
                 row.setBackground(bg);
             };
             restyle[i].run();
@@ -554,13 +555,13 @@ public class SettingsActivity extends Activity {
         actLp.topMargin = dp(12);
         root.addView(actions, actLp);
         final AlertDialog dialog = new AlertDialog.Builder(this).setView(root).create();
-        final TextView saveBtn = label(L10n.t("حفظ"), 15, 0xFF0E111C, 700);
+        final TextView saveBtn = label(L10n.t("حفظ"), 15, MenuStyle.c(0xFF0E111C), 700);
         saveBtn.setGravity(Gravity.CENTER);
         saveBtn.setPadding(dp(28), dp(10), dp(28), dp(10));
         saveBtn.setFocusable(true);
         saveBtn.setClickable(true);
         GradientDrawable sIdle = new GradientDrawable();
-        sIdle.setColor(0xFFFFD27A);
+        sIdle.setColor(MenuStyle.c(0xFFFFD27A));
         sIdle.setCornerRadius(dp(14));
         saveBtn.setBackground(sIdle);
         saveBtn.setOnClickListener(v -> {
@@ -580,7 +581,7 @@ public class SettingsActivity extends Activity {
             build();
         });
         actions.addView(saveBtn, new LinearLayout.LayoutParams(-2, -2));
-        final TextView tryBtn = label(L10n.t("جرّب المصادر الآن"), 14, 0xFFFFD27A, 700);
+        final TextView tryBtn = label(L10n.t("جرّب المصادر الآن"), 14, MenuStyle.c(0xFFFFD27A), 700);
         tryBtn.setGravity(Gravity.CENTER);
         tryBtn.setPadding(dp(20), dp(10), dp(20), dp(10));
         tryBtn.setFocusable(true);
@@ -588,7 +589,7 @@ public class SettingsActivity extends Activity {
         GradientDrawable tIdle = new GradientDrawable();
         tIdle.setColor(0x00000000);
         tIdle.setCornerRadius(dp(14));
-        tIdle.setStroke(dp(1), 0xAAFFD27A);
+        tIdle.setStroke(dp(1), MenuStyle.c(0xAAFFD27A));
         tryBtn.setBackground(tIdle);
         tryBtn.setOnClickListener(v -> {
             tryBtn.setEnabled(false);
@@ -744,7 +745,7 @@ public class SettingsActivity extends Activity {
             if (shown[0] != null && shown[0].isShowing()) {
                 shown[0].setMessage(body.toString().trim());
             } else {
-                shown[0] = new AlertDialog.Builder(this).setTitle(L10n.t("فحص قدرات الصوت")).setMessage(body.toString().trim())
+                shown[0] = new AlertDialog.Builder(this, MenuStyle.dialogTheme(this)).setTitle(L10n.t("فحص قدرات الصوت")).setMessage(body.toString().trim())
                         .setPositiveButton(L10n.t("تم"), null).show();
             }
         });
@@ -756,12 +757,12 @@ public class SettingsActivity extends Activity {
         root.setLayoutDirection(L10n.dir());
         root.setPadding(dp(22), dp(18), dp(22), dp(16));
         GradientDrawable panelBg = new GradientDrawable();
-        panelBg.setColor(0xF5101829);
+        panelBg.setColor(MenuStyle.c(0xF5101829));
         panelBg.setCornerRadius(dp(22));
-        panelBg.setStroke(dp(2), 0x55FFD27A);
+        panelBg.setStroke(dp(2), MenuStyle.c(0x55FFD27A));
         root.setBackground(panelBg);
 
-        TextView hdr = label(dialogTitle, 18, 0xFFFFD27A, 700);
+        TextView hdr = label(dialogTitle, 18, MenuStyle.c(0xFFFFD27A), 700);
         hdr.setPadding(dp(6), 0, dp(6), dp(12));
         root.addView(hdr, new LinearLayout.LayoutParams(-1, -2));
 
@@ -774,23 +775,23 @@ public class SettingsActivity extends Activity {
         View first = null;
         for (int i = 0; i < items.length; i++) {
             final int idx = i;
-            final TextView tv = label(items[i], 15, 0xFFF5F7FF, 600);
+            final TextView tv = label(items[i], 15, MenuStyle.c(0xFFF5F7FF), 600);
             tv.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
             tv.setPadding(dp(16), dp(13), dp(16), dp(13));
             tv.setFocusable(true);
             tv.setClickable(true);
             final GradientDrawable idle = new GradientDrawable();
-            idle.setColor(0x12FFFFFF);
+            idle.setColor(MenuStyle.c(0x12FFFFFF));
             idle.setCornerRadius(dp(14));
-            idle.setStroke(dp(1), 0x1AFFFFFF);
+            idle.setStroke(dp(1), MenuStyle.c(0x1AFFFFFF));
             final GradientDrawable foc = new GradientDrawable();
-            foc.setColor(0x3DFFD27A);
+            foc.setColor(MenuStyle.c(0x3DFFD27A));
             foc.setCornerRadius(dp(14));
-            foc.setStroke(dp(3), 0xFFFFD27A);
+            foc.setStroke(dp(3), MenuStyle.c(0xFFFFD27A));
             tv.setBackground(idle);
             tv.setOnFocusChangeListener((v, focused) -> {
                 v.setBackground(focused ? foc : idle);
-                tv.setTextColor(focused ? 0xFFFFF0C2 : 0xFFF5F7FF);
+                tv.setTextColor(focused ? MenuStyle.c(0xFFFFF0C2) : MenuStyle.c(0xFFF5F7FF));
             });
             tv.setOnClickListener(v -> {
                 dialog.dismiss();
@@ -819,12 +820,12 @@ public class SettingsActivity extends Activity {
         root.setLayoutDirection(L10n.dir());
         root.setPadding(dp(22), dp(18), dp(22), dp(16));
         GradientDrawable panelBg = new GradientDrawable();
-        panelBg.setColor(0xF5101829);
+        panelBg.setColor(MenuStyle.c(0xF5101829));
         panelBg.setCornerRadius(dp(22));
-        panelBg.setStroke(dp(2), 0x55FFD27A);
+        panelBg.setStroke(dp(2), MenuStyle.c(0x55FFD27A));
         root.setBackground(panelBg);
 
-        TextView hdr = label(dialogTitle, 17, 0xFFFFD27A, 700);
+        TextView hdr = label(dialogTitle, 17, MenuStyle.c(0xFFFFD27A), 700);
         hdr.setPadding(dp(6), 0, dp(6), dp(10));
         root.addView(hdr, new LinearLayout.LayoutParams(-1, -2));
 
@@ -837,7 +838,7 @@ public class SettingsActivity extends Activity {
         View first = null;
         for (int i = 0; i < items.length; i++) {
             final int idx = i;
-            final TextView rowTv = label((checked[i] ? "☑  " : "☐  ") + items[i], 14, checked[i] ? 0xFFFFD27A : 0xFFF5F7FF, 600);
+            final TextView rowTv = label((checked[i] ? "☑  " : "☐  ") + items[i], 14, checked[i] ? MenuStyle.c(0xFFFFD27A) : MenuStyle.c(0xFFF5F7FF), 600);
             rowTv.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
             rowTv.setPadding(dp(14), dp(11), dp(14), dp(11));
             rowTv.setFocusable(true);
@@ -847,11 +848,11 @@ public class SettingsActivity extends Activity {
                 boolean foc = rowTv.isFocused();
                 rowTv.setText((sel ? "☑  " : "☐  ") + items[idx]);
                 GradientDrawable bg = new GradientDrawable();
-                bg.setColor(foc ? 0x3DFFD27A : (sel ? 0x1EFFD27A : 0x10FFFFFF));
+                bg.setColor(foc ? MenuStyle.c(0x3DFFD27A) : (sel ? MenuStyle.c(0x1EFFD27A) : MenuStyle.c(0x10FFFFFF)));
                 bg.setCornerRadius(dp(12));
-                bg.setStroke(dp(foc ? 3 : 1), foc ? 0xFFFFD27A : (sel ? 0x55FFD27A : 0x18FFFFFF));
+                bg.setStroke(dp(foc ? 3 : 1), foc ? MenuStyle.c(0xFFFFD27A) : (sel ? MenuStyle.c(0x55FFD27A) : MenuStyle.c(0x18FFFFFF)));
                 rowTv.setBackground(bg);
-                rowTv.setTextColor(foc ? 0xFFFFF0C2 : (sel ? 0xFFFFD27A : 0xFFF5F7FF));
+                rowTv.setTextColor(foc ? MenuStyle.c(0xFFFFF0C2) : (sel ? MenuStyle.c(0xFFFFD27A) : MenuStyle.c(0xFFF5F7FF)));
             };
             refreshStyle.run();
             rowTv.setOnFocusChangeListener((v, focused) -> {
@@ -887,18 +888,18 @@ public class SettingsActivity extends Activity {
         actLp.topMargin = dp(12);
         root.addView(actions, actLp);
 
-        final TextView saveBtn = label(L10n.t("حفظ"), 15, 0xFF0E111C, 700);
+        final TextView saveBtn = label(L10n.t("حفظ"), 15, MenuStyle.c(0xFF0E111C), 700);
         saveBtn.setGravity(Gravity.CENTER);
         saveBtn.setPadding(dp(28), dp(10), dp(28), dp(10));
         saveBtn.setFocusable(true);
         saveBtn.setClickable(true);
         final GradientDrawable sIdle = new GradientDrawable();
-        sIdle.setColor(0xFFFFD27A);
+        sIdle.setColor(MenuStyle.c(0xFFFFD27A));
         sIdle.setCornerRadius(dp(14));
         final GradientDrawable sFoc = new GradientDrawable();
         sFoc.setColor(Color.WHITE);
         sFoc.setCornerRadius(dp(14));
-        sFoc.setStroke(dp(3), 0xFFFFD27A);
+        sFoc.setStroke(dp(3), MenuStyle.c(0xFFFFD27A));
         saveBtn.setBackground(sIdle);
         saveBtn.setOnFocusChangeListener((v, foc) -> v.setBackground(foc ? sFoc : sIdle));
         saveBtn.setOnClickListener(v -> {
@@ -926,12 +927,12 @@ public class SettingsActivity extends Activity {
         root.setLayoutDirection(L10n.dir());
         root.setPadding(dp(22), dp(20), dp(22), dp(18));
         GradientDrawable panelBg = new GradientDrawable();
-        panelBg.setColor(0xF5101829);
+        panelBg.setColor(MenuStyle.c(0xF5101829));
         panelBg.setCornerRadius(dp(22));
-        panelBg.setStroke(dp(2), 0x55FFD27A);
+        panelBg.setStroke(dp(2), MenuStyle.c(0x55FFD27A));
         root.setBackground(panelBg);
 
-        TextView hdr = label(L10n.t("الخلفيات"), 19, 0xFFFFD27A, 700);
+        TextView hdr = label(L10n.t("الخلفيات"), 19, MenuStyle.c(0xFFFFD27A), 700);
         hdr.setPadding(dp(6), 0, dp(6), dp(14));
         root.addView(hdr, new LinearLayout.LayoutParams(-1, -2));
 
@@ -975,24 +976,24 @@ public class SettingsActivity extends Activity {
             card.setClickable(true);
 
             final GradientDrawable idleCard = new GradientDrawable();
-            idleCard.setColor(chosen ? 0x26FFD27A : 0x14FFFFFF);
+            idleCard.setColor(chosen ? MenuStyle.c(0x26FFD27A) : MenuStyle.c(0x14FFFFFF));
             idleCard.setCornerRadius(dp(14));
-            idleCard.setStroke(dp(chosen ? 2 : 1), chosen ? 0xAAFFD27A : 0x22FFFFFF);
+            idleCard.setStroke(dp(chosen ? 2 : 1), chosen ? MenuStyle.c(0xAAFFD27A) : MenuStyle.c(0x22FFFFFF));
 
             final GradientDrawable focusCard = new GradientDrawable();
-            focusCard.setColor(0x40FFD27A);
+            focusCard.setColor(MenuStyle.c(0x40FFD27A));
             focusCard.setCornerRadius(dp(14));
-            focusCard.setStroke(dp(3), 0xFFFFD27A);
+            focusCard.setStroke(dp(3), MenuStyle.c(0xFFFFD27A));
             card.setBackground(idleCard);
 
             View preview;
             if (photoCard) {
-                TextView plus = label("＋", 30, 0xFFFFD27A, 400);
+                TextView plus = label("＋", 30, MenuStyle.c(0xFFFFD27A), 400);
                 plus.setGravity(Gravity.CENTER);
                 GradientDrawable dashed = new GradientDrawable();
-                dashed.setColor(0x10FFFFFF);
+                dashed.setColor(MenuStyle.c(0x10FFFFFF));
                 dashed.setCornerRadius(dp(10));
-                dashed.setStroke(dp(1), 0x66FFD27A, dp(6), dp(4));
+                dashed.setStroke(dp(1), MenuStyle.c(0x66FFD27A), dp(6), dp(4));
                 plus.setBackground(dashed);
                 preview = plus;
             } else {
@@ -1009,7 +1010,7 @@ public class SettingsActivity extends Activity {
             card.addView(preview, new LinearLayout.LayoutParams(-1, dp(88)));
 
             String title = photoCard ? (hasPhoto ? L10n.t("صورة أخرى من الجهاز") : L10n.t("صورة من الجهاز")) : TvBackdrops.name(t);
-            final TextView name = label((chosen ? "✓ " : "") + title, 13, chosen ? 0xFFFFD27A : 0xFFF5F7FF, 600);
+            final TextView name = label((chosen ? "✓ " : "") + title, 13, chosen ? MenuStyle.c(0xFFFFD27A) : MenuStyle.c(0xFFF5F7FF), 600);
             name.setGravity(Gravity.CENTER);
             name.setPadding(0, dp(8), 0, 0);
             card.addView(name, new LinearLayout.LayoutParams(-1, -2));
@@ -1018,7 +1019,7 @@ public class SettingsActivity extends Activity {
                 v.setBackground(focused ? focusCard : idleCard);
                 v.setScaleX(focused ? 1.04f : 1f);
                 v.setScaleY(focused ? 1.04f : 1f);
-                name.setTextColor(focused ? 0xFFFFF0C2 : (chosen ? 0xFFFFD27A : 0xFFF5F7FF));
+                name.setTextColor(focused ? MenuStyle.c(0xFFFFF0C2) : (chosen ? MenuStyle.c(0xFFFFD27A) : MenuStyle.c(0xFFF5F7FF)));
             });
             card.setOnClickListener(v -> {
                 dialog.dismiss();
@@ -1237,7 +1238,7 @@ public class SettingsActivity extends Activity {
         final TextView titleView = label(title, 17, text, 500);
         texts.addView(titleView);
         if (!TextUtils.isEmpty(summary)) {
-            TextView sub = label(summary, 13, end == null && click != null ? (true ? 0xFFFFD27A : accent) : subtext, 400);
+            TextView sub = label(summary, 13, end == null && click != null ? (true ? MenuStyle.c(0xFFFFD27A) : accent) : subtext, 400);
             sub.setPadding(0, dp(2), 0, 0);
             texts.addView(sub);
         }
@@ -1246,18 +1247,18 @@ public class SettingsActivity extends Activity {
             row.addView(end);
         }
         if (click != null) {
-            final Drawable idleBg = new RippleDrawable(ColorStateList.valueOf(night ? 0x22FFFFFF : 0x14000000), null, null);
+            final Drawable idleBg = new RippleDrawable(ColorStateList.valueOf(night ? MenuStyle.c(0x22FFFFFF) : 0x14000000), null, null);
             final GradientDrawable focusedBg = new GradientDrawable();
-            focusedBg.setColor(true ? 0x3DFFD27A : (night ? 0x38FFFFFF : 0x22000000));
+            focusedBg.setColor(true ? MenuStyle.c(0x3DFFD27A) : (night ? MenuStyle.c(0x38FFFFFF) : 0x22000000));
             focusedBg.setCornerRadius(dp(16));
-            focusedBg.setStroke(dp(3), true ? 0xFFFFD27A : accent);
+            focusedBg.setStroke(dp(3), true ? MenuStyle.c(0xFFFFD27A) : accent);
             row.setBackground(idleBg);
             row.setFocusable(true);
             row.setClickable(true);
             row.setOnClickListener(click);
             row.setOnFocusChangeListener((v, focused) -> {
                 v.setBackground(focused ? focusedBg : idleBg);
-                titleView.setTextColor(focused && true ? 0xFFFFE7A8 : text);
+                titleView.setTextColor(focused && true ? MenuStyle.c(0xFFFFE7A8) : text);
                 v.setScaleX(focused ? 1.015f : 1f);
                 v.setScaleY(focused ? 1.015f : 1f);
                 if (focused && settingsScroll != null) {
@@ -1287,8 +1288,8 @@ public class SettingsActivity extends Activity {
         final Switch toggle = new Switch(this);
         // Sara Home's gold instead of Android's default purple.
         int[][] states = {{android.R.attr.state_checked}, {}};
-        toggle.setThumbTintList(new android.content.res.ColorStateList(states, new int[]{0xFFF0C66E, 0xFFB8BECB}));
-        toggle.setTrackTintList(new android.content.res.ColorStateList(states, new int[]{0xFFF0C66E, 0x66FFFFFF}));
+        toggle.setThumbTintList(new android.content.res.ColorStateList(states, new int[]{MenuStyle.c(0xFFF0C66E), 0xFFB8BECB}));
+        toggle.setTrackTintList(new android.content.res.ColorStateList(states, new int[]{MenuStyle.c(0xFFF0C66E), MenuStyle.c(0x66FFFFFF)}));
         toggle.setChecked(checked);
         toggle.setEnabled(enabled);
         toggle.setFocusable(false);
@@ -1312,7 +1313,7 @@ public class SettingsActivity extends Activity {
         view.setText(L10n.t(value)); // 4.8.1: data names (cities, leagues, stations' countries) in English too
         view.setTextSize(Fonts.size(sizeSp));
         view.setTextColor(color);
-        view.setTypeface(Fonts.of(weight));
+        view.setTypeface(MenuStyle.font(this, weight)); // 4.8.6-car: Naskh, like every menu
         return view;
     }
 

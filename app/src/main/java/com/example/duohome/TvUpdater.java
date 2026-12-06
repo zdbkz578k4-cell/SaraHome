@@ -63,7 +63,7 @@ final class TvUpdater {
                     if (!notes.isEmpty()) {
                         msg += "\n\n" + (notes.length() > 260 ? notes.substring(0, 260) + "…" : notes);
                     }
-                    AlertDialog.Builder b = new AlertDialog.Builder(activity)
+                    AlertDialog.Builder b = new AlertDialog.Builder(activity, MenuStyle.dialogTheme(activity))
                             .setTitle(L10n.t("تحديث جديد لـ سارة هوم"))
                             .setMessage(msg)
                             .setNegativeButton(L10n.t("لاحقاً"), null);

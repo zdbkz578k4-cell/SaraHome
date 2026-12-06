@@ -54,6 +54,7 @@ final class QuranLibrary {
     // ================================================================ ٤ the library
 
     void open(int startTab) {
+        MenuStyle.refresh(home);
         if (home.tvDialog != null && home.tvDialog.isShowing()) {
             try { home.tvDialog.dismiss(); } catch (Exception ignored) {}
         }
@@ -63,12 +64,12 @@ final class QuranLibrary {
         root.setLayoutDirection(L10n.dir());
         root.setPadding(px(20), px(18), px(20), px(14));
         GradientDrawable panelBg = new GradientDrawable();
-        panelBg.setColor(0xF5101829);
+        panelBg.setColor(MenuStyle.c(0xF5101829));
         panelBg.setCornerRadius(px(22));
-        panelBg.setStroke(Math.max(2, px(1.5f)), 0x55FFD27A);
+        panelBg.setStroke(Math.max(2, px(1.5f)), MenuStyle.c(0x55FFD27A));
         root.setBackground(panelBg);
 
-        TextView hdr = tv.dtext(L10n.t("القرآن الكريم · المكتبة"), 17, 0xFFFFD27A, 700);
+        TextView hdr = tv.dtext(L10n.t("القرآن الكريم · المكتبة"), 17, MenuStyle.c(0xFFFFD27A), 700);
         hdr.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         hdr.setPadding(px(6), 0, px(6), px(10));
         root.addView(hdr, new LinearLayout.LayoutParams(-1, -2));
@@ -80,7 +81,7 @@ final class QuranLibrary {
         tabViews.clear();
         for (int i = 0; i < TABS.length; i++) {
             final int which = i;
-            TextView t = tv.dtext(TABS[i], 14f, 0xFFB0BDD6, 700);
+            TextView t = tv.dtext(TABS[i], 14f, MenuStyle.c(0xFFB0BDD6), 700);
             t.setGravity(Gravity.CENTER);
             t.setPadding(0, px(8), 0, px(10));
             t.setFocusable(true);
@@ -92,14 +93,14 @@ final class QuranLibrary {
         tabStage.addView(tabRow, new FrameLayout.LayoutParams(-1, -2));
         indicator = new View(home);
         GradientDrawable bar = new GradientDrawable();
-        bar.setColor(0xFFFFD27A);
+        bar.setColor(MenuStyle.c(0xFFFFD27A));
         bar.setCornerRadius(px(2));
         indicator.setBackground(bar);
         tabStage.addView(indicator, new FrameLayout.LayoutParams(px(40), px(3), Gravity.BOTTOM | Gravity.START));
         root.addView(tabStage, new LinearLayout.LayoutParams(-1, -2));
 
         View sep = new View(home);
-        sep.setBackgroundColor(0x28FFD27A);
+        sep.setBackgroundColor(MenuStyle.c(0x28FFD27A));
         LinearLayout.LayoutParams sepLp = new LinearLayout.LayoutParams(-1, Math.max(1, px(1)));
         sepLp.bottomMargin = px(8);
         root.addView(sep, sepLp);
@@ -112,12 +113,12 @@ final class QuranLibrary {
         listScroll.addView(list, new FrameLayout.LayoutParams(-1, -2));
         root.addView(listScroll, new LinearLayout.LayoutParams(-1, px(300)));
 
-        TextView close = tv.dtext(L10n.t("إغلاق"), 13.5f, 0xFFB0BDD6, 600);
+        TextView close = tv.dtext(L10n.t("إغلاق"), 13.5f, MenuStyle.c(0xFFB0BDD6), 600);
         close.setGravity(Gravity.CENTER);
         close.setPadding(px(22), px(9), px(22), px(9));
         close.setFocusable(true);
         close.setClickable(true);
-        close.setBackground(tv.glassBox(0x14FFFFFF, Color.TRANSPARENT, px(12)));
+        close.setBackground(tv.glassBox(MenuStyle.c(0x14FFFFFF), Color.TRANSPARENT, px(12)));
         LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(-2, -2);
         cLp.topMargin = px(10);
         cLp.gravity = Gravity.END;
@@ -138,7 +139,7 @@ final class QuranLibrary {
     private void selectTab(int which, boolean animate) {
         tab = which;
         for (int i = 0; i < tabViews.size(); i++) {
-            tabViews.get(i).setTextColor(i == which ? 0xFFFFD27A : 0xFFB0BDD6);
+            tabViews.get(i).setTextColor(i == which ? MenuStyle.c(0xFFFFD27A) : MenuStyle.c(0xFFB0BDD6));
         }
         TextView t = tabViews.get(which);
         if (t.getWidth() > 0) {
@@ -182,7 +183,7 @@ final class QuranLibrary {
             }
         } else if (tab == TAB_SURAHS) {
             QuranTvPlayer.Reciter reciter = quran.currentReciter();
-            TextView note = tv.dtext(L10n.t("بصوت ") + reciter.name + L10n.t(" · ↓ لحفظ السورة في العلبة للطريق"), 11.5f, 0xFF8F98AA, 600);
+            TextView note = tv.dtext(L10n.t("بصوت ") + reciter.name + L10n.t(" · ↓ لحفظ السورة في العلبة للطريق"), 11.5f, MenuStyle.c(0xFF8F98AA), 600);
             note.setPadding(px(10), 0, px(10), px(6));
             list.addView(note);
             for (int i = 1; i <= 114; i++) {
@@ -249,7 +250,7 @@ final class QuranLibrary {
         }
         if (shown == 0) {
             TextView hint = tv.dtext(L10n.t("لا مفضلة بعد. النجمة بجانب كل إذاعة وقارئ تضيفه، والسهم بجانب كل سورة يحفظها في العلبة للطريق."),
-                    12.5f, 0xFF8F98AA, 600);
+                    12.5f, MenuStyle.c(0xFF8F98AA), 600);
             hint.setPadding(px(12), px(14), px(12), px(8));
             list.addView(hint);
         }
@@ -261,7 +262,7 @@ final class QuranLibrary {
 
     /** A star at the end of a row: one tap adds or removes the favourite, with one beat. */
     private View starFor(final Check isOn, final Runnable toggle) {
-        final TextView star = tv.dtext(isOn.on() ? "★" : "☆", 18f, 0xFFFFD27A, 700);
+        final TextView star = tv.dtext(isOn.on() ? "★" : "☆", 18f, MenuStyle.c(0xFFFFD27A), 700);
         star.setGravity(Gravity.CENTER);
         star.setPadding(px(12), 0, px(12), 0);
         star.setClickable(true);
@@ -325,15 +326,15 @@ final class QuranLibrary {
         row.setFocusable(true);
         row.setClickable(true);
         row.setOnClickListener(click);
-        row.setBackground(tv.glassBox(current ? 0x1EFFD27A : 0x10FFFFFF, current ? 0x44FFD27A : 0x14FFFFFF, px(14)));
+        row.setBackground(tv.glassBox(current ? MenuStyle.c(0x1EFFD27A) : MenuStyle.c(0x10FFFFFF), current ? MenuStyle.c(0x44FFD27A) : MenuStyle.c(0x14FFFFFF), px(14)));
         LinearLayout texts = new LinearLayout(home);
         texts.setOrientation(LinearLayout.VERTICAL);
-        TextView t = tv.dtext((current ? "✓  " : "") + title, 14.5f, current ? 0xFFFFD27A : 0xFFF5F7FF, current ? 700 : 500);
+        TextView t = tv.dtext((current ? "✓  " : "") + title, 14.5f, current ? MenuStyle.c(0xFFFFD27A) : MenuStyle.c(0xFFF5F7FF), current ? 700 : 500);
         t.setSingleLine(true);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         texts.addView(t);
         if (sub != null && !sub.isEmpty()) {
-            TextView st = tv.dtext(sub, 11.5f, 0xFF8F98AA, 500);
+            TextView st = tv.dtext(sub, 11.5f, MenuStyle.c(0xFF8F98AA), 500);
             st.setSingleLine(true);
             texts.addView(st);
         }

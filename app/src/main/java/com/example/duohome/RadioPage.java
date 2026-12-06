@@ -64,13 +64,14 @@ final class RadioPage {
     }
 
     private void build() {
+        MenuStyle.refresh(home);
         LinearLayout root = new LinearLayout(home);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setLayoutDirection(L10n.dir());
         root.setPadding(px(20), px(14), px(20), px(14));
-        root.setBackground(tv.glassBox(0xF5101829, 0x55FFD27A, px(22)));
+        root.setBackground(tv.glassBox(MenuStyle.c(0xF5101829), MenuStyle.c(0x55FFD27A), px(22)));
 
-        TextView head = tv.dtext(L10n.t("الإذاعات"), 20f, 0xFFFFD27A, 700);
+        TextView head = tv.dtext(L10n.t("الإذاعات"), 20f, MenuStyle.c(0xFFFFD27A), 700);
         head.setPadding(px(4), 0, px(4), px(8));
         root.addView(head);
 
@@ -87,7 +88,7 @@ final class RadioPage {
         tabs.setOrientation(LinearLayout.HORIZONTAL);
         for (int i = 0; i < RadioStations.TABS.length; i++) {
             final int t = i;
-            TextView tabView = tv.dtext(RadioStations.TABS[i], 13.5f, 0xFFC3CAD6, 700);
+            TextView tabView = tv.dtext(RadioStations.TABS[i], 13.5f, MenuStyle.c(0xFFC3CAD6), 700);
             tabView.setPadding(px(10), px(6), px(10), px(8));
             tabView.setClickable(true);
             tabView.setFocusable(true);
@@ -115,7 +116,7 @@ final class RadioPage {
 
         LinearLayout foot = new LinearLayout(home);
         foot.setGravity(Gravity.CENTER_VERTICAL);
-        TextView hint = tv.dtext(L10n.t("لمسة تُشغّل الإذاعة · النجمة تضيفها إلى المفضلة · ضغطة طويلة على المفضلة تقدّمها"), 11f, 0xFF8F98AA, 500);
+        TextView hint = tv.dtext(L10n.t("لمسة تُشغّل الإذاعة · النجمة تضيفها إلى المفضلة · ضغطة طويلة على المفضلة تقدّمها"), 11f, MenuStyle.c(0xFF8F98AA), 500);
         hint.setSingleLine(true);
         hint.setEllipsize(TextUtils.TruncateAt.END);
         foot.addView(hint, new LinearLayout.LayoutParams(0, -2, 1f));
@@ -150,14 +151,14 @@ final class RadioPage {
         p.setOrientation(LinearLayout.VERTICAL);
         p.setGravity(Gravity.CENTER_HORIZONTAL);
         p.setPadding(px(14), px(10), px(14), px(12));
-        p.setBackground(tv.glassBox(0xFF222B42, 0x99E0C077, px(20)));
-        TextView label = tv.dtext(L10n.t("يُسمع الآن"), 12f, 0xFFF0C66E, 700);
+        p.setBackground(tv.glassBox(MenuStyle.c(0xFF222B42), MenuStyle.c(0x99E0C077), px(20)));
+        TextView label = tv.dtext(L10n.t("يُسمع الآن"), 12f, MenuStyle.c(0xFFF0C66E), 700);
         p.addView(label, new LinearLayout.LayoutParams(-1, -2));
 
         FrameLayout stage = new FrameLayout(home);
         stage.setClipChildren(false);
         dial = new TvBackdrops.RosetteDiscView(home);
-        dial.setThemeColors(false, 0xFFF0C66E);
+        dial.setThemeColors(false, MenuStyle.c(0xFFF0C66E));
         stage.addView(dial, new FrameLayout.LayoutParams(px(118), px(118), Gravity.CENTER));
         nowLogo = new ImageView(home);
         nowLogo.setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -166,12 +167,12 @@ final class RadioPage {
         stage.addView(nowLogo, new FrameLayout.LayoutParams(px(44), px(44), Gravity.TOP | Gravity.END));
         p.addView(stage, new LinearLayout.LayoutParams(-1, px(124)));
 
-        nowName = tv.dtext("", 18f, 0xFFFFFFFF, 700);
+        nowName = tv.dtext("", 18f, MenuStyle.ink(0xFFFFFFFF), 700);
         nowName.setGravity(Gravity.CENTER);
         nowName.setSingleLine(true);
         nowName.setEllipsize(TextUtils.TruncateAt.END);
         p.addView(nowName, new LinearLayout.LayoutParams(-1, -2));
-        nowNote = tv.dtext("", 12f, 0xFFC3CAD6, 600);
+        nowNote = tv.dtext("", 12f, MenuStyle.c(0xFFC3CAD6), 600);
         nowNote.setGravity(Gravity.CENTER);
         nowNote.setSingleLine(true);
         nowNote.setEllipsize(TextUtils.TruncateAt.END);
@@ -192,9 +193,9 @@ final class RadioPage {
 
         View spacer = new View(home);
         p.addView(spacer, new LinearLayout.LayoutParams(1, 0, 1f));
-        nowFav = tv.dtext("", 14f, 0xFFF0C66E, 700);
+        nowFav = tv.dtext("", 14f, MenuStyle.c(0xFFF0C66E), 700);
         nowFav.setGravity(Gravity.CENTER);
-        nowFav.setBackground(tv.glassBox(0x00000000, 0x99F0C66E, px(16)));
+        nowFav.setBackground(tv.glassBox(0x00000000, MenuStyle.c(0x99F0C66E), px(16)));
         nowFav.setClickable(true);
         nowFav.setFocusable(true);
         nowFav.setOnClickListener(v -> {
@@ -210,9 +211,9 @@ final class RadioPage {
     }
 
     private TextView ring(String mark, int size, boolean gold, View.OnClickListener click) {
-        TextView b = tv.dtext(mark, gold ? 20f : 15f, gold ? 0xFF1B2233 : 0xFFF0C66E, 700);
+        TextView b = tv.dtext(mark, gold ? 20f : 15f, gold ? MenuStyle.c(0xFF1B2233) : MenuStyle.c(0xFFF0C66E), 700);
         b.setGravity(Gravity.CENTER);
-        b.setBackground(tv.glassBox(gold ? 0xFFF0C66E : 0x1AFFFFFF, gold ? 0xFFF0C66E : 0x99F0C66E, size / 2));
+        b.setBackground(tv.glassBox(gold ? MenuStyle.c(0xFFF0C66E) : MenuStyle.c(0x1AFFFFFF), gold ? MenuStyle.c(0xFFF0C66E) : MenuStyle.c(0x99F0C66E), size / 2));
         b.setClickable(true);
         b.setFocusable(true);
         b.setOnClickListener(v -> {
@@ -279,13 +280,13 @@ final class RadioPage {
         for (int i = 0; i < tabViews.size(); i++) {
             TextView t = tabViews.get(i);
             boolean on = i == tab;
-            t.setTextColor(on ? 0xFFF0C66E : 0xFFC3CAD6);
+            t.setTextColor(on ? MenuStyle.c(0xFFF0C66E) : MenuStyle.c(0xFFC3CAD6));
             t.setBackground(on ? underline() : null);
         }
         grid.removeAllViews();
         List<Entry> list = entries();
         if (list.isEmpty()) {
-            TextView empty = tv.dtext(L10n.t("لا إذاعات في المفضلة بعد: المس النجمة في أي إذاعة لتضيفها."), 13f, 0xFFC3CAD6, 600);
+            TextView empty = tv.dtext(L10n.t("لا إذاعات في المفضلة بعد: المس النجمة في أي إذاعة لتضيفها."), 13f, MenuStyle.c(0xFFC3CAD6), 600);
             empty.setGravity(Gravity.CENTER);
             empty.setPadding(px(10), px(40), px(10), px(40));
             grid.addView(empty, new LinearLayout.LayoutParams(-1, -2));
@@ -313,9 +314,9 @@ final class RadioPage {
 
     private GradientDrawable underline() {
         GradientDrawable g = new GradientDrawable();
-        g.setColor(0x1FF0C66E);
+        g.setColor(MenuStyle.c(0x1FF0C66E));
         g.setCornerRadius(px(10));
-        g.setStroke(px(1), 0x66F0C66E);
+        g.setStroke(px(1), MenuStyle.c(0x66F0C66E));
         return g;
     }
 
@@ -326,7 +327,7 @@ final class RadioPage {
                 : quran.mode() == QuranTvPlayer.MODE_RADIO && quran.radioIndex() == e.quranRadio;
         final boolean fav = fmEntry ? quran.isFmFavorite(e.station.id) : quran.isRadioFavorite(quran.radios().get(e.quranRadio));
         FrameLayout box = new FrameLayout(home);
-        box.setBackground(tv.glassBox(current ? 0x1FF0C66E : 0x0FFFFFFF, current ? 0xFFF0C66E : 0x22FFFFFF, px(16)));
+        box.setBackground(tv.glassBox(current ? MenuStyle.c(0x1FF0C66E) : MenuStyle.c(0x0FFFFFFF), current ? MenuStyle.c(0xFFF0C66E) : MenuStyle.c(0x22FFFFFF), px(16)));
         box.setClickable(true);
         box.setFocusable(true);
 
@@ -355,21 +356,21 @@ final class RadioPage {
         }
         col.addView(logoBox, new LinearLayout.LayoutParams(px(50), px(50)));
         String name = fmEntry ? e.station.name : quran.radios().get(e.quranRadio).name;
-        TextView n = tv.dtext(name, 13f, current ? 0xFFF0C66E : 0xFFFFFFFF, 700);
+        TextView n = tv.dtext(name, 13f, current ? MenuStyle.c(0xFFF0C66E) : MenuStyle.ink(0xFFFFFFFF), 700);
         n.setGravity(Gravity.CENTER);
         n.setSingleLine(true);
         n.setEllipsize(TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-1, -2);
         nl.topMargin = px(4);
         col.addView(n, nl);
-        TextView note = tv.dtext(fmEntry ? e.station.note : L10n.t("إذاعة مباشرة 24 ساعة"), 10.5f, 0xFFAAB2C2, 500);
+        TextView note = tv.dtext(fmEntry ? e.station.note : L10n.t("إذاعة مباشرة 24 ساعة"), 10.5f, MenuStyle.c(0xFFAAB2C2), 500);
         note.setGravity(Gravity.CENTER);
         note.setSingleLine(true);
         col.addView(note, new LinearLayout.LayoutParams(-1, -2));
         col.setPadding(px(6), px(6), px(6), px(6));
         box.addView(col, new FrameLayout.LayoutParams(-1, -1));
 
-        TextView star = tv.dtext(fav ? "★" : "☆", 15f, fav ? 0xFFF0C66E : 0xFF8F98AA, 700);
+        TextView star = tv.dtext(fav ? "★" : "☆", 15f, fav ? MenuStyle.c(0xFFF0C66E) : MenuStyle.c(0xFF8F98AA), 700);
         star.setGravity(Gravity.CENTER);
         star.setClickable(true);
         star.setOnClickListener(v -> {
@@ -385,9 +386,9 @@ final class RadioPage {
         });
         box.addView(star, new FrameLayout.LayoutParams(px(32), px(32), Gravity.TOP | Gravity.END));
         if (current) {
-            TextView tag = tv.dtext(L10n.t("يُسمع الآن"), 9.5f, 0xFF1B2233, 700);
+            TextView tag = tv.dtext(L10n.t("يُسمع الآن"), 9.5f, MenuStyle.c(0xFF1B2233), 700);
             tag.setPadding(px(7), px(1), px(7), px(1));
-            tag.setBackground(tv.glassBox(0xFFF0C66E, 0xFFF0C66E, px(999)));
+            tag.setBackground(tv.glassBox(MenuStyle.c(0xFFF0C66E), MenuStyle.c(0xFFF0C66E), px(999)));
             FrameLayout.LayoutParams tg = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START);
             tg.setMargins(px(6), px(6), px(6), 0);
             box.addView(tag, tg);
@@ -427,7 +428,7 @@ final class RadioPage {
     private GradientDrawable circle(int light, int dark) {
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{light, dark});
         g.setShape(GradientDrawable.OVAL);
-        g.setStroke(px(1.5f), 0x8CF0C66E);
+        g.setStroke(px(1.5f), MenuStyle.c(0x8CF0C66E));
         return g;
     }
 }

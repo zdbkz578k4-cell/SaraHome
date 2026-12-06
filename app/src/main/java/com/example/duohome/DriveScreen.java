@@ -715,16 +715,17 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
     private AlertDialog destinations;
 
     void openDestinations() {
+        MenuStyle.refresh(home);
         if (destinations != null && destinations.isShowing()) destinations.dismiss();
         LinearLayout root = new LinearLayout(home);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setLayoutDirection(L10n.dir());
         root.setPadding(px(20), px(16), px(20), px(14));
-        root.setBackground(tv.glassBox(0xF5101829, 0x55FFD27A, px(22)));
-        TextView hdr = tv.text(L10n.t("إلى أين؟"), 18f, 0xFFFFD27A, 700);
+        root.setBackground(tv.glassBox(MenuStyle.c(0xF5101829), MenuStyle.c(0x55FFD27A), px(22)));
+        TextView hdr = tv.mtext(L10n.t("إلى أين؟"), 18f, MenuStyle.c(0xFFFFD27A), 700);
         root.addView(hdr);
 
-        TextView mine = tv.text(L10n.t("وجهاتي"), 12.5f, 0xFF8F98AA, 700);
+        TextView mine = tv.mtext(L10n.t("وجهاتي"), 12.5f, MenuStyle.c(0xFF8F98AA), 700);
         mine.setPadding(0, px(8), 0, px(6));
         root.addView(mine);
         List<Destination> list = destinations(prefs);
@@ -744,19 +745,19 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
             LinearLayout card = new LinearLayout(home);
             card.setOrientation(LinearLayout.VERTICAL);
             card.setGravity(Gravity.CENTER);
-            card.setBackground(new RippleDrawable(ColorStateList.valueOf(0x55F0C66E), tv.glassBox(0x14FFFFFF, 0x33F0C66E, px(16)), null));
+            card.setBackground(new RippleDrawable(ColorStateList.valueOf(MenuStyle.c(0x55F0C66E)), tv.glassBox(MenuStyle.c(0x14FFFFFF), MenuStyle.c(0x33F0C66E), px(16)), null));
             card.setClickable(true);
             card.setFocusable(true);
-            TextView n = tv.text(d.name, 15f, 0xFFF5F7FF, 700);
+            TextView n = tv.mtext(d.name, 15f, MenuStyle.c(0xFFF5F7FF), 700);
             n.setSingleLine(true);
             n.setGravity(Gravity.CENTER);
             card.addView(n, new LinearLayout.LayoutParams(-1, -2));
-            TextView k = tv.text(km < 1 ? L10n.t("أقل من كيلو") : digits(Math.round(km)) + L10n.t(" كم"), 11.5f, 0xFF8F98AA, 600);
+            TextView k = tv.mtext(km < 1 ? L10n.t("أقل من كيلو") : digits(Math.round(km)) + L10n.t(" كم"), 11.5f, MenuStyle.c(0xFF8F98AA), 600);
             k.setGravity(Gravity.CENTER);
             card.addView(k, new LinearLayout.LayoutParams(-1, -2));
             if (km > 100) {
                 // The weather there, for a far place.
-                final TextView w = tv.text("…", 11.5f, 0xFFFFD27A, 700);
+                final TextView w = tv.mtext("…", 11.5f, MenuStyle.c(0xFFFFD27A), 700);
                 w.setGravity(Gravity.CENTER);
                 card.addView(w, new LinearLayout.LayoutParams(-1, -2));
                 home.background(() -> {
@@ -784,13 +785,13 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
             }
         }
         if (list.isEmpty()) {
-            TextView none = tv.text(L10n.t("لا وجهات محفوظة بعد. احفظ موقعك الحالي باسم (البيت، العمل…) فتصل إليه بلمسة."), 12.5f, 0xFF8F98AA, 600);
+            TextView none = tv.mtext(L10n.t("لا وجهات محفوظة بعد. احفظ موقعك الحالي باسم (البيت، العمل…) فتصل إليه بلمسة."), 12.5f, MenuStyle.c(0xFF8F98AA), 600);
             none.setPadding(0, px(4), 0, px(4));
             cards.addView(none);
         }
         root.addView(cards, new LinearLayout.LayoutParams(-1, -2));
 
-        TextView near = tv.text(L10n.t("الأقرب إليك الآن"), 12.5f, 0xFF8F98AA, 700);
+        TextView near = tv.mtext(L10n.t("الأقرب إليك الآن"), 12.5f, MenuStyle.c(0xFF8F98AA), 700);
         near.setPadding(0, px(12), 0, px(6));
         root.addView(near);
         LinearLayout nearRow = new LinearLayout(home);
@@ -806,7 +807,7 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
             nearRow.addView(b, nl);
         }
         root.addView(nearRow, new LinearLayout.LayoutParams(-1, -2));
-        TextView note = tv.text(L10n.t("تفتح الخرائط بالاتجاهات مباشرة، بلا كتابة."), 11f, 0xFF8F98AA, 500);
+        TextView note = tv.mtext(L10n.t("تفتح الخرائط بالاتجاهات مباشرة، بلا كتابة."), 11f, MenuStyle.c(0xFF8F98AA), 500);
         note.setPadding(0, px(8), 0, 0);
         root.addView(note);
 
@@ -845,7 +846,7 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
             return;
         }
         final String[] ready = {L10n.t("البيت"), L10n.t("العمل"), L10n.t("بيت الوالد"), L10n.t("المسجد"), L10n.t("النادي"), L10n.t("المدرسة"), L10n.t("اسم آخر…")};
-        new AlertDialog.Builder(home).setTitle(L10n.t("اسم الوجهة")).setItems(ready, (dlg, which) -> {
+        new AlertDialog.Builder(home, MenuStyle.dialogTheme(home)).setTitle(L10n.t("اسم الوجهة")).setItems(ready, (dlg, which) -> {
             if (which < ready.length - 1) {
                 addDestination(ready[which], here);
                 return;
@@ -853,7 +854,7 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
             final EditText input = new EditText(home);
             input.setInputType(InputType.TYPE_CLASS_TEXT);
             input.setHint(L10n.t("مثلًا: استراحة الخرج"));
-            new AlertDialog.Builder(home).setTitle(L10n.t("اسم الوجهة")).setView(input)
+            new AlertDialog.Builder(home, MenuStyle.dialogTheme(home)).setTitle(L10n.t("اسم الوجهة")).setView(input)
                     .setPositiveButton(L10n.t("حفظ"), (d2, w2) -> {
                         String n = input.getText().toString().trim();
                         if (!n.isEmpty()) addDestination(n, here);
@@ -875,7 +876,7 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         if (list.isEmpty()) return;
         String[] names = new String[list.size()];
         for (int i = 0; i < names.length; i++) names[i] = L10n.t("حذف «") + list.get(i).name + "»";
-        new AlertDialog.Builder(home).setTitle(L10n.t("تعديل الوجهات")).setItems(names, (d, which) -> {
+        new AlertDialog.Builder(home, MenuStyle.dialogTheme(home)).setTitle(L10n.t("تعديل الوجهات")).setItems(names, (d, which) -> {
             String gone = list.remove(which).name;
             saveDestinations(list);
             L10n.toast(home, L10n.t("حُذفت «") + gone + "»", Toast.LENGTH_SHORT).show();

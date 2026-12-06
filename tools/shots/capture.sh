@@ -63,7 +63,13 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     timeout 60 adb shell am start -W -n $PKG/.HomeActivity >>"$log" 2>&1
     sleep 14
   done
-  # A shot whose note starts with «menu» opens the quick menu first (the round button found by its description).
+  # «settings ...»: Sara Home's settings over the home (as root: the activity is not exported).
+  if [[ "$note" == settings* ]]; then
+    timeout 60 adb shell am start -W -n $PKG/.SettingsActivity >>"$log" 2>&1
+    sleep 6
+  fi
+  # A shot whose note starts with «menu» opens the quick menu first (the round button found by its description);
+  # «menu>words» then taps the row that starts with those words (a list opened from the menu).
   if [[ "$note" == menu* ]]; then
     adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1
     nums="$(adb shell cat /data/local/tmp/ui.xml | tr '>' '\n' | grep 'content-desc="القائمة السريعة"' \
@@ -75,6 +81,19 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
       echo "$shot: menu button not found in the UI dump" >>"$log"
     fi
     sleep 3
+    if [[ "$note" == menu\>* ]]; then
+      words="${note#menu>}"; words="${words%%,*}"
+      adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1
+      nums="$(adb shell cat /data/local/tmp/ui.xml | tr '>' '\n' | grep "text=\"$words" \
+        | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | head -1 | grep -oE '[0-9]+' | tr '\n' ' ')"
+      read -r x1 y1 x2 y2 <<< "$nums"
+      if [[ -n "${y2:-}" ]]; then
+        adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
+      else
+        echo "$shot: row «$words» not found" >>"$log"
+      fi
+      sleep 3
+    fi
   fi
   timeout 60 adb exec-out screencap -p > "$OUT/$shot.png"
   # Frame-time sample for the shot (measured, not eyeballed).
