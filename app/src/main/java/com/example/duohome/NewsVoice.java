@@ -41,21 +41,33 @@ final class NewsVoice {
         this.context = context.getApplicationContext();
         this.onReady = onReady;
         try {
-            tts = new TextToSpeech(this.context, status -> main.post(() -> init(status)));
+            // 4.8.6-car: the engine's setLanguage is a call into another process that can take seconds on a cold box;
+            // it used to run on the main thread (an ANR in NewsVoice.init). It now runs here, off the main thread.
+            tts = new TextToSpeech(this.context, status -> new Thread(() -> {
+                int lang = TextToSpeech.LANG_NOT_SUPPORTED;
+                if (status == TextToSpeech.SUCCESS && tts != null) {
+                    try {
+                        lang = tts.setLanguage(new Locale("ar"));
+                        tts.setAudioAttributes(attributes());
+                    } catch (Exception e) {
+                        Net.warn("NewsVoice: setLanguage", e);
+                    }
+                }
+                final int r = lang;
+                main.post(() -> init(status, r));
+            }, "news-voice-init").start());
         } catch (Exception e) {
             Net.warn("NewsVoice: no text-to-speech", e);
             tts = null;
         }
     }
 
-    private void init(int status) {
+    private void init(int status, int r) {
         if (tts == null || status != TextToSpeech.SUCCESS) {
             ready = false;
         } else {
-            int r = tts.setLanguage(new Locale("ar"));
             arabic = r >= TextToSpeech.LANG_AVAILABLE;
             ready = true;
-            tts.setAudioAttributes(attributes());
             tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                 @Override
                 public void onStart(String id) {

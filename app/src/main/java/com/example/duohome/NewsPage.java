@@ -175,7 +175,7 @@ final class NewsPage {
         int days = (b.get(Calendar.YEAR) - a.get(Calendar.YEAR)) * 366 + b.get(Calendar.DAY_OF_YEAR) - a.get(Calendar.DAY_OF_YEAR);
         if (days == 0) d = L10n.t("اليوم");
         else if (days == 1) d = L10n.t("أمس");
-        else d = new SimpleDateFormat("EEEE", Locale.getDefault()).format(new Date(time));
+        else d = new SimpleDateFormat("EEEE", L10n.dateLocale()).format(new Date(time));
         return d + " " + home.localDigits(android.text.format.DateFormat.getTimeFormat(home).format(new Date(time)));
     }
 

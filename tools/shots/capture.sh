@@ -65,11 +65,24 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     keys="$keys
     <string name=\"trip_stats\">42.6,2460000,128.0,2,1500000,$st;118.3,6120000,131.0,5,2700000,$st;1240.5,61200000,142.0,48,21600000,$st;;;0;0;0;0</string>"
   fi
+  # «+care»: an odometer and maintenance dates (oil soon, the inspection in 12 days, the rest later).
+  if [[ "$note" == *+care* ]]; then
+    day=86400000; nowms="$(date +%s)000"
+    keys="$keys
+    <long name=\"mt_odo\" value=\"84210000\" />
+    <long name=\"mt_oil_km\" value=\"79610000\" />
+    <long name=\"mt_tyres_km\" value=\"77310000\" />
+    <long name=\"mt_inspection_due\" value=\"$((nowms + 12 * day))\" />
+    <long name=\"mt_insurance_due\" value=\"$((nowms + 122 * day))\" />
+    <long name=\"mt_registration_due\" value=\"$((nowms + 457 * day))\" />
+    <long name=\"mt_battery_due\" value=\"$((nowms + 61 * day))\" />
+    <string name=\"mt_reminded_day\">x</string>"
+  fi
   if [[ "$note" == "np granted"* ]]; then
     adb shell cmd notification allow_listener $PKG/$PKG.SaraMediaListener >>"$log" 2>&1
   fi
   printf '%s\n' "$keys" | timeout 30 adb shell "cat > /data/local/tmp/keys.xml"
-  adb shell "rm -f $DATA/*.bak; grep -vE 'name=\"(ui_language|tv_backdrop_id|tv_day_night_mode|drive_mode|sky_at|np_front|park_[a-z]+|trip_stats)\"' /data/local/tmp/base.xml | grep -v '</map>' > $DATA/duo_home.xml; cat /data/local/tmp/keys.xml >> $DATA/duo_home.xml; echo '</map>' >> $DATA/duo_home.xml"
+  adb shell "rm -f $DATA/*.bak; grep -vE 'name=\"(ui_language|tv_backdrop_id|tv_day_night_mode|drive_mode|sky_at|np_front|park_[a-z]+|trip_stats|mt_[a-z_]+)\"' /data/local/tmp/base.xml | grep -v '</map>' > $DATA/duo_home.xml; cat /data/local/tmp/keys.xml >> $DATA/duo_home.xml; echo '</map>' >> $DATA/duo_home.xml"
   owner="$(adb shell stat -c %u /data/data/$PKG | tr -d '\r')"
   adb shell "chown -R $owner:$owner /data/data/$PKG/shared_prefs; restorecon -R /data/data/$PKG/shared_prefs" >/dev/null 2>&1
   adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1

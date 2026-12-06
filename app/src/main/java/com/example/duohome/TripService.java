@@ -54,6 +54,7 @@ public final class TripService extends Service implements LocationListener {
     private boolean parkedSaved;
     private boolean alerted;
     private Location last;
+    private double odoPending;
     private ToneGenerator tone;
 
     static boolean enabled(SharedPreferences p) {
@@ -141,6 +142,7 @@ public final class TripService extends Service implements LocationListener {
         s.onFix(l.getLatitude(), l.getLongitude(), now, l.hasSpeed() ? l.getSpeed() * 3.6f : -1f,
                 l.hasAccuracy() ? l.getAccuracy() : 0f, day, month);
         last = l;
+        odoPending += s.lastFixKm;
         speedAlert(s.nowKmh);
 
         long still = s.stillFor(now);
@@ -181,6 +183,10 @@ public final class TripService extends Service implements LocationListener {
     private void persist() {
         savedAt = System.currentTimeMillis();
         prefs.edit().putString(PREF_STATS, stats(this).save()).apply();
+        if (odoPending > 0) {
+            Maintenance.addKm(prefs, odoPending); // 4.8.6-car: the car's odometer, for «الصيانة والوثائق»
+            odoPending = 0;
+        }
     }
 
     private void finish() {

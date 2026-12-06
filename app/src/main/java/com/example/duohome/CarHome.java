@@ -815,7 +815,7 @@ final class CarHome {
      * 4.8.6-car: set just before a list is opened from another menu: its bottom button reads «رجوع» and goes back
      * there (and so does the system's back), instead of closing everything.
      */
-    private Runnable listBack;
+    Runnable listBack; // package: the pages opened from the menu (MaintenancePage) set it too
 
     /**
      * Every list menu of the home (the quick menu, the city, the backdrop, the recent apps ...). 4.8.6-car: its look
@@ -1053,6 +1053,8 @@ final class CarHome {
         acts.add(() -> ParkingPage.open(this));
         rows.add(L10n.t("لوحة الرحلة"));
         acts.add(() -> TripBoardPage.open(this));
+        rows.add(L10n.t("الصيانة والوثائق"));
+        acts.add(() -> MaintenancePage.open(this));
         rows.add(L10n.t("تغيير المدينة للطقس والصلاة (") + cityName + ")");
         acts.add(() -> { listBack = this::openQuickMenu; openCityPicker(false); });
         rows.add(L10n.t("تجربة تنبيه وقت الصلاة"));
@@ -1579,7 +1581,7 @@ final class CarHome {
             w.setGravity(Gravity.CENTER);
             col.addView(w, new LinearLayout.LayoutParams(-1, -2));
             String pl = "ufc".equals(e.kind) ? SportsDay.place(e.place)
-                    : new SimpleDateFormat("d MMMM", Locale.getDefault()).format(new Date(e.time));
+                    : new SimpleDateFormat("d MMMM", L10n.dateLocale()).format(new Date(e.time));
             TextView place = text(home.localDigits(pl), 11f, 0xE6F2F4F8, 600);
             place.setGravity(Gravity.CENTER);
             place.setPadding(0, px(3), 0, 0);
@@ -2177,6 +2179,11 @@ final class CarHome {
 
     void resume() {
         if (nowPlaying != null) nowPlaying.resume();
+        try {
+            MaintenancePage.remindOnce(home, home.prefs); // 4.8.6-car: once a day, only when something is near
+        } catch (Exception e) {
+            Net.warn("maintenance reminder", e);
+        }
         String savedBg = TvBackdrops.resolveThemeId(home.prefs, System.currentTimeMillis());
         int bgStamp = home.prefs.getInt(TvBackdrops.PREF_BG_STAMP, 0);
         if (!savedBg.equals(theme.id) || bgStamp != lastBgStamp) {
@@ -3582,6 +3589,8 @@ final class CarHome {
 
     private int luxuryTopIconColor(int glyph, boolean focused) {
         if (theme.sky != null && !focused) return headerLight() ? 0xFF1C1B18 : 0xFFF5F7FF; // 4.8.5-car: over the sky
+        // 4.8.6-car: a connected Wi-Fi shows blue on the editorial day too (it was black like every icon, so «connected» never showed).
+        if (ed() && !focused && glyph == Glyphs.WIFI && isWifiConnected()) return 0xFF1A73E8;
         if (ed()) return focused ? 0xFFFFFFFF : 0xFF020100;
         if (focused) {
             return theme.light ? 0xFFFFE599 : 0xFF0E111C;

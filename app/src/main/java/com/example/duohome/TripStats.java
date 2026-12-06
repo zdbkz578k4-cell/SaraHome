@@ -70,12 +70,15 @@ final class TripStats {
     private boolean stopCounted;
     /** The speed of the last fix (km/h), for the board's big number. */
     float nowKmh;
+    /** The distance the last fix added (0 when it added none): the car's odometer adds it up (Maintenance). */
+    double lastFixKm;
 
     /**
      * One GPS fix. {@code kmh} is the fix's own speed when it has one (else &lt; 0: worked out from the distance);
      * {@code dayKey}/{@code monthKey} name the calendar day and month of {@code at} (the caller's time zone).
      */
     void onFix(double lat, double lng, long at, float kmh, float accuracyM, String dayKey, String monthKey) {
+        lastFixKm = 0;
         if (!dayKey.equals(this.dayKey)) {
             this.dayKey = dayKey;
             day.clear(at);
@@ -114,6 +117,7 @@ final class TripStats {
             lastMoveAt = at;
             boolean precise = accuracyM <= MAX_ACCURACY_M;
             long moveMs = Math.min(dt, 10_000L); // a gap in the fixes is not counted as driving time
+            if (precise) lastFixKm = km;
             for (Period p : new Period[]{trip, day, month}) {
                 if (precise) p.km += km;
                 p.movingMs += moveMs;

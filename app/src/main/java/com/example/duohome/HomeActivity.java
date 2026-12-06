@@ -933,7 +933,7 @@ public class HomeActivity extends Activity {
                 && today.get(Calendar.DAY_OF_YEAR) == target.get(Calendar.DAY_OF_YEAR)) {
             return getString(R.string.agenda_tomorrow);
         }
-        return new SimpleDateFormat("EEEE", Locale.getDefault()).format(new Date(time));
+        return new SimpleDateFormat("EEEE", L10n.dateLocale()).format(new Date(time));
     }
 
     String shortCountdown(long ms) {
