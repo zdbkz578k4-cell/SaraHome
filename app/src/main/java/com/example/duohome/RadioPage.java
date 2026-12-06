@@ -24,7 +24,7 @@ import java.util.List;
  * logo. A touch plays; the star adds or removes a favourite; a long touch on a favourite moves it one place earlier.
  */
 final class RadioPage {
-    private final TvHome tv;
+    private final CarHome tv;
     private final HomeActivity home;
     private final QuranTvPlayer quran;
     private AlertDialog dialog;
@@ -39,14 +39,14 @@ final class RadioPage {
     private TextView nowPlay;
     private TextView nowFav;
 
-    private RadioPage(TvHome tv) {
+    private RadioPage(CarHome tv) {
         this.tv = tv;
         this.home = tv.home;
         this.quran = tv.quran;
     }
 
     /** Opens on the favourites, or on the group of the station heard now when it is not among them. */
-    static void open(TvHome tv) {
+    static void open(CarHome tv) {
         RadioPage page = new RadioPage(tv);
         QuranTvPlayer q = tv.quran;
         if (q.mode() == QuranTvPlayer.MODE_FM && !q.isFmFavorite(q.fmId())) {

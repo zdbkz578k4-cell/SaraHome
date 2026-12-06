@@ -64,7 +64,7 @@ public class HomeActivity extends Activity {
     static final String PREFS_NAME = "duo_home";
 
     SharedPreferences prefs;
-    TvHome tv;
+    CarHome tv;
     AlertDialog tvDialog;
 
     final List<AppEntry> apps = new ArrayList<>();
@@ -88,7 +88,7 @@ public class HomeActivity extends Activity {
         }
     };
 
-    /** The clock or the time zone was changed by hand; the minute tick itself is TvHome's own timer. */
+    /** The clock or the time zone was changed by hand; the minute tick itself is CarHome's own timer. */
     private final BroadcastReceiver timeReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
@@ -133,7 +133,7 @@ public class HomeActivity extends Activity {
         getWindow().getDecorView().setLayoutDirection(L10n.dir());
         SaraMotion.watch(this); // 4.8.0: one motion level for the app (full / calm while driving / off)
 
-        tv = new TvHome(this);
+        tv = new CarHome(this);
         setContentView(tv.view);
         applyFullscreenWindow();
 
@@ -177,7 +177,7 @@ public class HomeActivity extends Activity {
         if (!prefs.getBoolean("car_gps_v463", false)) {
             // 4.6.3-car: a city chosen once (the first question, or «تغيير المدينة») had turned the GPS off for good;
             // the prayer times and the weather follow the car again. A city can still be chosen, and the GPS taken back.
-            prefs.edit().putBoolean("car_gps_v463", true).putBoolean(TvHome.PREF_CITY_CHOSEN, true).apply();
+            prefs.edit().putBoolean("car_gps_v463", true).putBoolean(CarHome.PREF_CITY_CHOSEN, true).apply();
             Places.followCar(prefs);
         }
         reloadAppsAsync();

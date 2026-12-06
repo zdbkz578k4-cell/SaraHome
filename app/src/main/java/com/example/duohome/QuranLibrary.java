@@ -18,7 +18,7 @@ import java.util.List;
 
 /**
  * The Quran library with four tabs (المفضلة، الإذاعات، السور، القراء), where surahs are also saved for the road; and
- * the four buttons that open around the play button on a long press. Both belong to the home screen ({@link TvHome}).
+ * the four buttons that open around the play button on a long press. Both belong to the home screen ({@link CarHome}).
  */
 final class QuranLibrary {
     static final int TAB_FAVOURITES = 0;
@@ -27,7 +27,7 @@ final class QuranLibrary {
     static final int TAB_RECITERS = 3;
     private static final String[] TABS = {"المفضلة", "الإذاعات", "السور", "القراء"};
 
-    private final TvHome tv;
+    private final CarHome tv;
     private final HomeActivity home;
     private final QuranTvPlayer quran;
     /** Downloads in progress, "server#surah" → percent, kept while the dialog is closed and opened again. */
@@ -41,7 +41,7 @@ final class QuranLibrary {
     private View indicator;
     private FrameLayout radial;
 
-    QuranLibrary(TvHome tv) {
+    QuranLibrary(CarHome tv) {
         this.tv = tv;
         this.home = tv.home;
         this.quran = tv.quran;

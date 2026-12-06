@@ -65,6 +65,12 @@
     </receiver>
     <service android:name=".OtaJobService" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false"/>
     <receiver android:name=".OtaStatusReceiver" android:exported="false"/>
+    <!-- 4.8.6-car: «يُشغَّل الآن»: holds the notification access that lets the home see other apps' media sessions. -->
+    <service android:name=".SaraMediaListener" android:exported="true"
+        android:label="@string/app_name"
+        android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+      <intent-filter><action android:name="android.service.notification.NotificationListenerService"/></intent-filter>
+    </service>
     <service android:name=".SaraMediaService"
       android:exported="false"
       android:foregroundServiceType="mediaPlayback"/>

@@ -50,7 +50,7 @@ final class RearScreen implements DisplayManager.DisplayListener {
         }
     };
 
-    RearScreen(TvHome tv) {
+    RearScreen(CarHome tv) {
         this.home = tv.home;
         this.quran = tv.quran;
     }

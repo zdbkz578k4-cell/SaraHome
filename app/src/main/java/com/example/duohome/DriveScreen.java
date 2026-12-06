@@ -54,7 +54,7 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
     /** Az-Zukhruf 13 (its end) and 14, in the Uthmani text of Quran.com. */
     static final String DUA_AYAT = "﴿سُبْحَـٰنَ ٱلَّذِى سَخَّرَ لَنَا هَـٰذَا وَمَا كُنَّا لَهُۥ مُقْرِنِينَ\nوَإِنَّآ إِلَىٰ رَبِّنَا لَمُنقَلِبُونَ﴾";
 
-    private final TvHome tv;
+    private final CarHome tv;
     private final HomeActivity home;
     private final QuranTvPlayer quran;
     private final SharedPreferences prefs;
@@ -93,7 +93,7 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
     private MediaPlayer duaPlayer;
     private final Runnable hideBanner = this::closeBanner;
 
-    DriveScreen(TvHome tv) {
+    DriveScreen(CarHome tv) {
         this.tv = tv;
         this.home = tv.home;
         this.quran = tv.quran;

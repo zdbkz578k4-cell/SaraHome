@@ -196,12 +196,12 @@ public class SettingsActivity extends Activity {
         five.setPadding(dp(3), 0, dp(10), 0);
         bellBox.addView(five);
         toggle(today, L10n.t("تنبيه دخول وقت الصلاة"), L10n.t("شريط زجاجي هادئ أعلى الشاشة لمدة 12 ثانية عند دخول كل صلاة من الخمس"),
-                prefs.getBoolean(TvHome.PREF_PRAYER_BANNER, true), true, (button, on) -> {
-                    prefs.edit().putBoolean(TvHome.PREF_PRAYER_BANNER, on).apply();
+                prefs.getBoolean(CarHome.PREF_PRAYER_BANNER, true), true, (button, on) -> {
+                    prefs.edit().putBoolean(CarHome.PREF_PRAYER_BANNER, on).apply();
                     if (on) CarUi.ring(bell);
                     bellBox.setAlpha(on ? 1f : 0.45f);
                 }, bellBox);
-        bellBox.setAlpha(prefs.getBoolean(TvHome.PREF_PRAYER_BANNER, true) ? 1f : 0.45f);
+        bellBox.setAlpha(prefs.getBoolean(CarHome.PREF_PRAYER_BANNER, true) ? 1f : 0.45f);
         toggle(today, getString(R.string.weather), getString(R.string.weather_summary),
                 prefs.getBoolean("weather_on", true), true, (button, on) -> {
                     prefs.edit().putBoolean("weather_on", on).apply();
@@ -247,6 +247,18 @@ public class SettingsActivity extends Activity {
                             SurahDownloads.deleteAll(this);
                             recreate();
                         }));
+        // 4.8.6-car: «يُشغَّل الآن» (Spotify, Anghami, the phone over Bluetooth ...) needs the notification access.
+        boolean npOn = NowPlaying.permitted(this);
+        row(road, L10n.t("يُشغَّل الآن: التطبيقات والبلوتوث"), npOn
+                        ? L10n.t("مسموح: يظهر في البطاقة اليمنى ما يشغّله أي تطبيق أو الجوال عبر البلوتوث · المس للتغيير")
+                        : L10n.t("المس لتسمح بالوصول إلى الإشعارات (مرة واحدة)؛ لا تُقرأ الإشعارات ولا تُحفظ، يُقرأ ما يُشغَّل فقط"),
+                null, v -> {
+                    try {
+                        startActivity(NowPlaying.grantIntent(this));
+                    } catch (Exception e) {
+                        Net.warn("now playing grant", e);
+                    }
+                });
         row(road, L10n.t("فحص قدرات الصوت"), L10n.t("ما تتيحه العلبة للأمر الصوتي القادم: التعرف على الكلام، ودون شبكة، والميكروفون، والصوت العربي"),
                 null, v -> showAudioCaps());
 
@@ -433,7 +445,7 @@ public class SettingsActivity extends Activity {
         showTvMenuDialog(L10n.t("مواقيت الصلاة والطقس: موقع السيارة أو مدينة"), names, which -> {
             if (which == 0) {
                 Places.followCar(prefs);
-                prefs.edit().putBoolean(TvHome.PREF_CITY_CHOSEN, true).apply();
+                prefs.edit().putBoolean(CarHome.PREF_CITY_CHOSEN, true).apply();
                 bumpStamp();
                 L10n.toast(this, L10n.t("صارت مواقيت الصلاة والطقس تتبع موقع السيارة"), Toast.LENGTH_SHORT).show();
                 build();
@@ -448,7 +460,7 @@ public class SettingsActivity extends Activity {
                     .putFloat("loc_lat", (float) c.lat)
                     .putFloat("loc_lng", (float) c.lng)
                     .putString("loc_country", "SA")
-                    .putBoolean(TvHome.PREF_CITY_CHOSEN, true)
+                    .putBoolean(CarHome.PREF_CITY_CHOSEN, true)
                     .remove("wx_time")
                     .apply();
             bumpStamp();

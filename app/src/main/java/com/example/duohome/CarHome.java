@@ -44,7 +44,7 @@ import java.util.Locale;
  * matches and prayer/news cards; one row of apps. Touch first; steering-wheel media keys, and the arrows and OK of a
  * keyboard or the box's mouse remote, also work.
  */
-final class TvHome {
+final class CarHome {
     static final String PREF_CITY_CHOSEN = "tv_city_chosen";
     static final String PREF_APP_ORDER = "tv_app_order";
     static final String PREF_PRAYER_BANNER = "tv_prayer_banner";
@@ -163,6 +163,7 @@ final class TvHome {
     TextView luxuryWeatherFoot;
     /** 4.6.1-car: the news as one headline in full, its source and age, two rings and the dots; the speaker in the head. */
     LinearLayout luxuryNewsBox;
+    TextView luxuryNpPill;
     TextView luxuryNewsChip;
     TextView luxuryNewsAge;
     ImageView luxuryNewsSpeaker;
@@ -238,7 +239,7 @@ final class TvHome {
     static final long NEWS_TURN_MS = 30000L;
     /** TvBackdrops.PREF_BG_STAMP when the backdrop was last drawn. */
     private int lastBgStamp;
-    TvHome(HomeActivity home) {
+    CarHome(HomeActivity home) {
         this.home = home;
         this.quran = new QuranTvPlayer(home, home.prefs);
         this.library = new QuranLibrary(this);
@@ -634,6 +635,14 @@ final class TvHome {
         }
     }
 
+    private void restyleNowPlaying() {
+        if (nowPlaying != null) nowPlaying.restyle();
+        if (luxuryNpPill != null) {
+            luxuryNpPill.setTextColor(theme.light ? 0xFF8A5A2E : 0xFFF5D07A);
+            luxuryNpPill.setBackground(glassBox(theme.light ? 0x1F8A5A2E : 0x24FFFFFF, theme.activePrayerBorder, px(999)));
+        }
+    }
+
     /** A tab was chosen. الرئيسية is this screen; بحث and المكتبة open, then the selection comes home. */
     private void topTab(int index) {
         if (index == 1) {
@@ -798,7 +807,7 @@ final class TvHome {
         scroll.post(() -> scroll.smoothScrollTo(0, 0));
     }
 
-    private interface IntPick {
+    interface IntPick {
         void pick(int index);
     }
 
@@ -813,7 +822,7 @@ final class TvHome {
      * follows the backdrop ({@link MenuStyle}), in Naskh; rows share one size (56 tall at least); a long list (over
      * six rows) is laid in two columns so it shows whole without scrolling; the panel's width follows the screen.
      */
-    private void showTvListDialog(String dialogTitle, String[] items, int checkedIndex,
+    void showTvListDialog(String dialogTitle, String[] items, int checkedIndex,
                                   String cancelLabel, final Runnable onCancel, final IntPick onPick) {
         if (home.tvDialog != null && home.tvDialog.isShowing()) {
             try { home.tvDialog.dismiss(); } catch (Exception ignored) {}
@@ -2163,6 +2172,7 @@ final class TvHome {
     }
 
     void resume() {
+        if (nowPlaying != null) nowPlaying.resume();
         String savedBg = TvBackdrops.resolveThemeId(home.prefs, System.currentTimeMillis());
         int bgStamp = home.prefs.getInt(TvBackdrops.PREF_BG_STAMP, 0);
         if (!savedBg.equals(theme.id) || bgStamp != lastBgStamp) {
@@ -2211,6 +2221,7 @@ final class TvHome {
     }
 
     void pause() {
+        if (nowPlaying != null) nowPlaying.pause();
         stopStarPulse(); // no pulse behind another app; it starts again on resume
         handler.removeCallbacks(tick);
         handler.removeCallbacks(newsTurn);
@@ -2968,6 +2979,17 @@ final class TvHome {
         LinearLayout.LayoutParams ageLp = new LinearLayout.LayoutParams(-2, -2);
         ageLp.setMarginStart(px(6));
         newsRow.addView(luxuryNewsAge, ageLp);
+        // 4.8.6-car: «♪» turns the slot to «يُشغَّل الآن» (what Spotify, Anghami or the phone plays).
+        luxuryNpPill = text("♪", 12f, theme.textPrimary, 700);
+        luxuryNpPill.setGravity(Gravity.CENTER);
+        luxuryNpPill.setContentDescription(L10n.t("يُشغَّل الآن"));
+        luxuryNpPill.setOnClickListener(v -> {
+            CarUi.squash(v);
+            showNowPlaying(true);
+        });
+        LinearLayout.LayoutParams npLp = new LinearLayout.LayoutParams(px(30), px(24));
+        npLp.setMarginStart(px(6));
+        newsRow.addView(luxuryNpPill, npLp);
         luxuryNewsBox.addView(newsRow, new LinearLayout.LayoutParams(-1, -2));
 
         luxuryNewsBody = text(L10n.t("جارٍ تحميل الأخبار..."), 13.5f, theme.textPrimary, 700);
@@ -2998,7 +3020,29 @@ final class TvHome {
         ctl.addView(luxuryNewsNext, new LinearLayout.LayoutParams(px(26), px(26)));
         luxuryNewsBox.addView(ctl, new LinearLayout.LayoutParams(-1, -2));
         swipeNews(luxuryNewsBox);
-        luxuryPrayerNewsCard.addView(luxuryNewsBox, new LinearLayout.LayoutParams(-1, 0, 1f));
+        // 4.8.6-car: the news and «يُشغَّل الآن» share the slot under the prayer times; one shows at a time.
+        if (nowPlaying == null) {
+            nowPlaying = new NowPlayingCard(this);
+            nowPlaying.setOnShowNews(() -> showNowPlaying(false));
+            nowPlaying.setOnStarted(() -> showNowPlaying(true));
+        }
+        FrameLayout slot = new FrameLayout(home);
+        slot.addView(luxuryNewsBox, new FrameLayout.LayoutParams(-1, -1));
+        slot.addView(nowPlaying.view, new FrameLayout.LayoutParams(-1, -1));
+        luxuryPrayerNewsCard.addView(slot, new LinearLayout.LayoutParams(-1, 0, 1f));
+        showNowPlaying(home.prefs.getBoolean(PREF_NP_FRONT, false));
+    }
+
+    /** 4.8.6-car: «يُشغَّل الآن» (its own file: {@link NowPlayingCard}); null until the stage is built. */
+    NowPlayingCard nowPlaying;
+    private static final String PREF_NP_FRONT = "np_front";
+
+    /** The slot under the prayer times shows «يُشغَّل الآن» (true) or the news (false); the choice stays. */
+    void showNowPlaying(boolean on) {
+        if (nowPlaying == null) return;
+        home.prefs.edit().putBoolean(PREF_NP_FRONT, on).apply();
+        luxuryNewsBox.setVisibility(on ? View.GONE : View.VISIBLE);
+        nowPlaying.setShown(on);
     }
 
     /** A ring like the Quran card's next and previous, smaller, with an arrow. */
@@ -3094,6 +3138,7 @@ final class TvHome {
         renderNews(false);
         refreshLuxuryTopIcons();
         styleTopBar();
+        restyleNowPlaying();
         if (luxuryRosette != null) luxuryRosette.setThemeColors(theme.light, theme.gold);
         if (luxuryWave != null) luxuryWave.setThemeColors(theme.light, theme.gold);
         if (luxuryQuranStar != null) luxuryQuranStar.setTextColor(theme.gold);
@@ -3175,6 +3220,7 @@ final class TvHome {
         updateLuxuryInfoCard();
         renderNews(false);
         styleTopBar();
+        restyleNowPlaying();
     }
 
     /**

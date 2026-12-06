@@ -26,7 +26,7 @@ import java.util.Locale;
  * the car stands.
  */
 final class NewsPage {
-    private final TvHome tv;
+    private final CarHome tv;
     private final HomeActivity home;
     private final List<NewsFeed.Item> items;
     private int at;
@@ -39,14 +39,14 @@ final class NewsPage {
     private ImageView pic;
     private CarUi.WormDots dots;
 
-    private NewsPage(TvHome tv, List<NewsFeed.Item> items, int at) {
+    private NewsPage(CarHome tv, List<NewsFeed.Item> items, int at) {
         this.tv = tv;
         this.home = tv.home;
         this.items = items;
         this.at = at;
     }
 
-    static void open(TvHome tv, List<NewsFeed.Item> items, int at) {
+    static void open(CarHome tv, List<NewsFeed.Item> items, int at) {
         if (items.isEmpty()) return;
         new NewsPage(tv, items, Math.max(0, Math.min(at, items.size() - 1))).build();
     }
@@ -204,7 +204,7 @@ final class NewsPage {
     }
 
     /** Downloads a news picture off the main thread, scaled down to about {@code width}, into the card's memory. */
-    static void loadPicture(final TvHome tv, final String address, final int width, final Got got) {
+    static void loadPicture(final CarHome tv, final String address, final int width, final Got got) {
         tv.home.background(() -> {
             Bitmap bmp = null;
             try {
