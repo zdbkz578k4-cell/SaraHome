@@ -5,6 +5,12 @@ set -uo pipefail
 APK="$1"; OUT="$2"; ONLY="${3:-}"; HERE="$(cd "$(dirname "$0")" && pwd)"
 PKG=com.example.duohome
 mkdir -p "$OUT"
+# Every adb call has a time limit: when the emulator's GPU (swiftshader) crashes, the device vanishes and a bare
+# adb call waited until the job's 25-minute limit (r29: S07, S16, S24; r30: S03, S15, S20, S21). Calls that already
+# carry their own «timeout N adb» use the binary directly and keep their limit.
+ADB_BIN="$(command -v adb)"
+adb() { timeout 90 "$ADB_BIN" "$@"; }
+alive() { [[ "$(timeout 15 "$ADB_BIN" get-state 2>/dev/null | tr -d '\r')" == device ]]; }
 adb root >/dev/null 2>&1; sleep 3; adb wait-for-device
 for k in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $k 0; done
 adb shell settings put global auto_time 0
@@ -26,18 +32,34 @@ DATA=/data/data/$PKG/shared_prefs
 timeout 60 adb shell am start -W -n $PKG/.HomeActivity >/dev/null 2>&1
 sleep 12
 adb shell am force-stop $PKG
+# A slow emulator can be stopped before the first run writes its flags: then «editorial_v470» ran inside the shot
+# and turned a night shot into the day backdrop (r29 S19, S23). Wait for the flag, and launch again once if missing.
+for try in 1 2 3; do
+  adb shell "grep -q editorial_v470 $DATA/duo_home.xml" 2>/dev/null && break
+  echo "first run: migration flags not written yet (try $try)" >>"$log"
+  timeout 60 adb shell am start -W -n $PKG/.HomeActivity >/dev/null 2>&1
+  sleep 15
+done
+adb shell am force-stop $PKG
 adb shell "cp $DATA/duo_home.xml /data/local/tmp/base.xml" || echo "no base prefs" >>"$log"
 # The shot list is read on fd 3: every adb shell below would otherwise swallow the rest of it from stdin.
 while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
   case "$shot" in ''|'#'*) continue ;; esac
   if [[ -n "$ONLY" && ",$ONLY," != *",$shot,"* ]]; then continue; fi
+  if ! alive; then
+    echo "$shot: the emulator is gone (its GPU crashed); stopping so the job can try a fresh one" | tee -a "$log"
+    exit 3
+  fi
   adb shell am force-stop $PKG
   adb shell wm size "$size"; adb shell wm density 160
   # The guest clock is left alone: a large jump drops the adb connection to the emulator (runs 4-6).
   keys="    <string name=\"ui_language\">$lang</string>
     <string name=\"tv_backdrop_id\">$theme</string>
     <string name=\"tv_day_night_mode\">manual</string>
-    <string name=\"drive_mode\">$drive</string>"
+    <string name=\"drive_mode\">$drive</string>
+    <boolean name=\"editorial_v470\" value=\"true\" />
+    <boolean name=\"bg_manual_v481\" value=\"true\" />
+    <boolean name=\"car_gps_init_v457\" value=\"true\" />"
   # «سماء اليوم» at a set time of today in Riyadh (the harness cannot move the emulator's clock).
   if [[ -n "${skyat:-}" ]]; then
     ms="$(date -u -d "$(date -u +%F) ${skyat} +0300" +%s)000"
@@ -82,7 +104,7 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     adb shell cmd notification allow_listener $PKG/$PKG.SaraMediaListener >>"$log" 2>&1
   fi
   printf '%s\n' "$keys" | timeout 30 adb shell "cat > /data/local/tmp/keys.xml"
-  adb shell "rm -f $DATA/*.bak; grep -vE 'name=\"(ui_language|tv_backdrop_id|tv_day_night_mode|drive_mode|sky_at|np_front|park_[a-z]+|trip_stats|mt_[a-z_]+)\"' /data/local/tmp/base.xml | grep -v '</map>' > $DATA/duo_home.xml; cat /data/local/tmp/keys.xml >> $DATA/duo_home.xml; echo '</map>' >> $DATA/duo_home.xml"
+  adb shell "rm -f $DATA/*.bak; grep -vE 'name=\"(ui_language|tv_backdrop_id|tv_day_night_mode|drive_mode|sky_at|np_front|park_[a-z]+|trip_stats|mt_[a-z_]+|editorial_v470|bg_manual_v481|car_gps_init_v457)\"' /data/local/tmp/base.xml | grep -v '</map>' > $DATA/duo_home.xml; cat /data/local/tmp/keys.xml >> $DATA/duo_home.xml; echo '</map>' >> $DATA/duo_home.xml"
   owner="$(adb shell stat -c %u /data/data/$PKG | tr -d '\r')"
   adb shell "chown -R $owner:$owner /data/data/$PKG/shared_prefs; restorecon -R /data/data/$PKG/shared_prefs" >/dev/null 2>&1
   adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
@@ -132,7 +154,11 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
       sleep 3
     fi
   fi
-  timeout 60 adb exec-out screencap -p > "$OUT/$shot.png"
+  if ! alive; then
+    echo "$shot: the emulator vanished during the shot" | tee -a "$log"
+    exit 3
+  fi
+  timeout 60 "$ADB_BIN" exec-out screencap -p > "$OUT/$shot.png"
   # Frame-time sample for the shot (measured, not eyeballed).
   timeout 30 adb shell dumpsys gfxinfo $PKG | grep -E "Total frames|Janky|50th|90th|99th" | sed "s/^/$shot /" >>"$log"
   echo "$shot $size $lang $theme drive=$drive: $(stat -c %s "$OUT/$shot.png") bytes" | tee -a "$log"
