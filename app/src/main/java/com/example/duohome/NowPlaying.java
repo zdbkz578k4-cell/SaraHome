@@ -36,8 +36,12 @@ final class NowPlaying {
     /** The Bluetooth stack's own session: what the phone streams to the box. */
     private static final String[] BLUETOOTH = {"com.android.bluetooth", "com.google.android.bluetooth"};
 
-    /** Players offered in «المصادر» when nothing plays yet (only those installed are shown). */
+    /**
+     * Players with a known name and a fixed place at the top of «المصادر» (only those installed are shown). Every other
+     * audio app on the box is found as well ({@link #installedPlayers}); this list only names and orders the common ones.
+     */
     static final String[][] KNOWN = {
+            // Music
             {"com.spotify.music", "Spotify"},
             {"com.anghami", "أنغامي"},
             {"com.google.android.apps.youtube.music", "YouTube Music"},
@@ -45,6 +49,19 @@ final class NowPlaying {
             {"deezer.android.app", "Deezer"},
             {"com.soundcloud.android", "SoundCloud"},
             {"com.amazon.mp3", "Amazon Music"},
+            {"com.aspiro.tidal", "TIDAL"},
+            {"com.google.android.youtube", "YouTube"},
+            // Podcasts, audiobooks and radio
+            {"au.com.shiftyjelly.pocketcasts", "Pocket Casts"},
+            {"fm.castbox.audiobook.radio.podcast", "Castbox"},
+            {"com.bambuna.podcastaddict", "Podcast Addict"},
+            {"com.audible.application", "Audible"},
+            {"grit.storytel.app", "Storytel"},
+            {"tunein.player", "TuneIn"},
+            // Files on the box or a USB stick
+            {"org.videolan.vlc", "VLC"},
+            {"com.maxmpz.audioplayer", "Poweramp"},
+            {"com.sec.android.app.music", "Samsung Music"},
     };
 
     private final Context context;
@@ -364,6 +381,29 @@ final class NowPlaying {
         }
     }
 
+    /**
+     * 4.8.6-car: «شغّل»: asks an app that is not playing to play, the way a play button on the wheel does, so its last
+     * album or episode starts without leaving the home. If no session of it shows within three seconds (the app
+     * does not take the button, or needs its screen first), its screen opens instead.
+     */
+    void resume(String pkg) {
+        long now = android.os.SystemClock.uptimeMillis();
+        try {
+            for (int action : new int[]{android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.ACTION_UP}) {
+                Intent i = new Intent(Intent.ACTION_MEDIA_BUTTON).setPackage(pkg);
+                i.putExtra(Intent.EXTRA_KEY_EVENT, new android.view.KeyEvent(now, now, action,
+                        android.view.KeyEvent.KEYCODE_MEDIA_PLAY, 0));
+                context.sendBroadcast(i);
+            }
+        } catch (Exception e) {
+            Net.warn("now playing resume " + pkg, e);
+        }
+        handler.postDelayed(() -> {
+            if (!activeSources().contains(pkg)) openSource(pkg);
+            else choose(pkg);
+        }, 3000L);
+    }
+
     /** Opens the source's own app (a Bluetooth stream has none: the Bluetooth settings instead). */
     void openSource(String pkg) {
         try {
@@ -379,18 +419,47 @@ final class NowPlaying {
         }
     }
 
-    /** The known players installed on this box (offered when nothing plays). */
+    /**
+     * 4.8.6-car: every audio app installed on the box, not only the known ones: what declares itself a media player the
+     * way Android Auto finds them (a MediaBrowserService), what answers the media buttons, and what sits in the
+     * «Music» category. The known players come first in their order; the rest follow by name. Only apps that can be
+     * opened are offered; Sara Home itself and the Bluetooth stack (offered on its own row) are left out.
+     */
     List<String> installedPlayers() {
-        List<String> out = new ArrayList<>();
         PackageManager pm = context.getPackageManager();
+        java.util.LinkedHashSet<String> found = new java.util.LinkedHashSet<>();
         for (String[] k : KNOWN) {
             try {
                 pm.getApplicationInfo(k[0], 0);
-                out.add(k[0]);
+                found.add(k[0]);
             } catch (Exception ignored) {
                 // Not installed: not offered.
             }
         }
+        java.util.TreeMap<String, String> others = new java.util.TreeMap<>(); // label -> package, sorted by name
+        java.util.Set<String> seen = new java.util.HashSet<>(found);
+        try {
+            for (android.content.pm.ResolveInfo r : pm.queryIntentServices(new Intent("android.media.browse.MediaBrowserService"), 0)) {
+                if (r.serviceInfo != null) addPlayer(pm, r.serviceInfo.packageName, seen, others);
+            }
+            for (android.content.pm.ResolveInfo r : pm.queryBroadcastReceivers(new Intent(Intent.ACTION_MEDIA_BUTTON), 0)) {
+                if (r.activityInfo != null) addPlayer(pm, r.activityInfo.packageName, seen, others);
+            }
+            Intent music = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MUSIC);
+            for (android.content.pm.ResolveInfo r : pm.queryIntentActivities(music, 0)) {
+                if (r.activityInfo != null) addPlayer(pm, r.activityInfo.packageName, seen, others);
+            }
+        } catch (Exception e) {
+            Net.warn("now playing: finding the audio apps", e);
+        }
+        List<String> out = new ArrayList<>(found);
+        out.addAll(others.values());
         return out;
+    }
+
+    private void addPlayer(PackageManager pm, String pkg, java.util.Set<String> seen, java.util.Map<String, String> others) {
+        if (pkg == null || !seen.add(pkg) || pkg.equals(context.getPackageName()) || isBluetooth(pkg)) return;
+        if (pm.getLaunchIntentForPackage(pkg) == null) return; // a system part with no screen of its own
+        others.put(label(pkg) + "\u0000" + pkg, pkg);
     }
 }

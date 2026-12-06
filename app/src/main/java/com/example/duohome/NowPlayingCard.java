@@ -411,9 +411,13 @@ final class NowPlayingCard implements NowPlaying.Listener {
                 if (onStarted != null) onStarted.run();
             });
         }
+        // 4.8.6-car: every audio app on the box; «شغّل» starts it from here (its screen opens if it needs to).
         for (String pkg : idle) {
-            rows.add(L10n.t("افتح ") + player.label(pkg));
-            acts.add(() -> player.openSource(pkg));
+            rows.add(L10n.t("شغّل ") + player.label(pkg));
+            acts.add(() -> {
+                L10n.toast(home.home, L10n.t("يبدأ ") + player.label(pkg) + "…", android.widget.Toast.LENGTH_SHORT).show();
+                player.resume(pkg);
+            });
         }
         rows.add(L10n.t("بلوتوث: صِل جوالك"));
         acts.add(() -> player.openSource("com.android.bluetooth"));
