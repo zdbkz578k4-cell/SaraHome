@@ -191,13 +191,13 @@ final class TripBoardPage implements TripService.Listener {
         ringNote.setText(!live ? L10n.t("السيارة واقفة") : over ? L10n.t("أعلى من تنبيه السرعة") : L10n.t("السرعة الآن"));
         ringNote.setTextColor(over ? 0xFFE5484D : MenuStyle.c(0xFFB0BDD6));
 
-        values[0].setText(L10n.digits(String.format(Locale.US, "%.1f", p.km)) + " " + L10n.t("كم"));
+        values[0].setText(L10n.local(String.format(Locale.US, "%.1f", p.km)) + " " + L10n.t("كم"));
         values[1].setText(hours(p.movingMs));
         int avg = Math.round(p.averageKmh());
-        values[2].setText(avg > 0 ? L10n.digits(String.valueOf(avg)) + " " + L10n.t("كم/س") : "—");
-        values[3].setText(p.maxKmh > 0 ? L10n.digits(String.valueOf(Math.round(p.maxKmh))) + " " + L10n.t("كم/س") : "—");
+        values[2].setText(avg > 0 ? L10n.local(String.valueOf(avg)) + " " + L10n.t("كم/س") : "—");
+        values[3].setText(p.maxKmh > 0 ? L10n.local(String.valueOf(Math.round(p.maxKmh))) + " " + L10n.t("كم/س") : "—");
         values[4].setText(p.stops == 0 ? L10n.t("لا وقفات")
-                : L10n.digits(String.valueOf(p.stops)) + " · " + L10n.digits(String.valueOf(p.stoppedMs / 60_000L)) + " " + L10n.t("د"));
+                : L10n.local(String.valueOf(p.stops)) + " · " + L10n.local(String.valueOf(p.stoppedMs / 60_000L)) + " " + L10n.t("د"));
         values[5].setText(p.startedAt > 0 && p.km > 0.01 ? clock(p.startedAt, period == 2) : "—");
 
         for (int i = 0; i < 3; i++) {
@@ -207,13 +207,13 @@ final class TripBoardPage implements TripService.Listener {
         }
         int limit = tv.home.prefs.getInt(TripService.PREF_SPEED_ALERT, 0);
         alertPill.setText(limit == 0 ? L10n.t("تنبيه السرعة: معطّل")
-                : L10n.t("تنبيه السرعة عند ") + L10n.digits(String.valueOf(limit)) + " " + L10n.t("كم/س"));
+                : L10n.t("تنبيه السرعة عند ") + L10n.local(String.valueOf(limit)) + " " + L10n.t("كم/س"));
     }
 
     private static String hours(long ms) {
         long m = ms / 60_000L;
-        if (m < 60) return L10n.digits(String.valueOf(m)) + " " + L10n.t("د");
-        return L10n.digits(String.format(Locale.US, "%d:%02d", m / 60, m % 60)) + " " + L10n.t("س");
+        if (m < 60) return L10n.local(String.valueOf(m)) + " " + L10n.t("د");
+        return L10n.local(String.format(Locale.US, "%d:%02d", m / 60, m % 60)) + " " + L10n.t("س");
     }
 
     /** «٩:٤٢ م» today, or the day of the month first for the month's view. */
@@ -225,7 +225,7 @@ final class TripBoardPage implements TripService.Listener {
         String t = String.format(Locale.US, "%d:%02d", h, c.get(Calendar.MINUTE)) + " "
                 + (c.get(Calendar.AM_PM) == Calendar.AM ? L10n.t("ص") : L10n.t("م"));
         if (withDay) t = c.get(Calendar.DAY_OF_MONTH) + "/" + (c.get(Calendar.MONTH) + 1);
-        return L10n.digits(t);
+        return L10n.local(t);
     }
 
     private GradientDrawable panel() {
@@ -299,7 +299,7 @@ final class TripBoardPage implements TripService.Listener {
             big.setTextSize(r * 0.78f);
             unit.setColor(MenuStyle.c(0xFFB0BDD6));
             unit.setTextSize(r * 0.2f);
-            String n = L10n.digits(String.valueOf(Math.round(kmh)));
+            String n = L10n.local(String.valueOf(Math.round(kmh)));
             canvas.drawText(n, w / 2f, h / 2f + r * 0.22f, big);
             canvas.drawText(L10n.t("كم/س"), w / 2f, h / 2f + r * 0.58f, unit);
         }

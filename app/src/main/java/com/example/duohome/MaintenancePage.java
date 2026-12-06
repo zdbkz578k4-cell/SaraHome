@@ -283,21 +283,21 @@ final class MaintenancePage {
     }
 
     private static String km(double v) {
-        return L10n.digits(String.format(Locale.US, "%,d", Math.round(v))) + " " + L10n.t("كم");
+        return L10n.local(String.format(Locale.US, "%,d", Math.round(v))) + " " + L10n.t("كم");
     }
 
     private static String days(long d) {
         if (d == 1) return L10n.t("يوم");
         if (d == 2) return L10n.t("يومين");
-        return L10n.digits(String.valueOf(d)) + " " + (d <= 10 ? L10n.t("أيام") : L10n.t("يومًا"));
+        return L10n.local(String.valueOf(d)) + " " + (d <= 10 ? L10n.t("أيام") : L10n.t("يومًا"));
     }
 
     private static String months(int m) {
         int y = m / 12;
         int r = m % 12;
-        String ys = y == 0 ? "" : y == 1 ? L10n.t("سنة") : y == 2 ? L10n.t("سنتان") : L10n.digits(String.valueOf(y)) + " " + L10n.t("سنوات");
+        String ys = y == 0 ? "" : y == 1 ? L10n.t("سنة") : y == 2 ? L10n.t("سنتان") : L10n.local(String.valueOf(y)) + " " + L10n.t("سنوات");
         String ms = r == 0 ? "" : r == 1 ? L10n.t("شهر") : r == 2 ? L10n.t("شهران")
-                : L10n.digits(String.valueOf(r)) + " " + (r <= 10 ? L10n.t("أشهر") : L10n.t("شهرًا"));
+                : L10n.local(String.valueOf(r)) + " " + (r <= 10 ? L10n.t("أشهر") : L10n.t("شهرًا"));
         if (ys.isEmpty()) return ms.isEmpty() ? L10n.t("شهر") : ms;
         return ms.isEmpty() ? ys : ys + L10n.t(" و") + ms;
     }

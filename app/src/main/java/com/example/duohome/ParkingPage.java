@@ -96,10 +96,10 @@ final class ParkingPage {
             fact(facts, Parking.auto(prefs) ? L10n.t("حُفظ تلقائيًا حين وقفت السيارة") : L10n.t("حفظته بنفسك"), when(Parking.at(prefs)));
             int m = Parking.metresFromHere(c, prefs);
             fact(facts, L10n.t("المسافة من هنا"), m < 0 ? L10n.t("غير معروفة الآن")
-                    : m < 25 ? L10n.t("أنت عندها") : m < 1000 ? L10n.digits(String.valueOf(m)) + " " + L10n.t("م")
-                    : L10n.digits(String.format(Locale.US, "%.1f", m / 1000f)) + " " + L10n.t("كم"));
+                    : m < 25 ? L10n.t("أنت عندها") : m < 1000 ? L10n.local(String.valueOf(m)) + " " + L10n.t("م")
+                    : L10n.local(String.format(Locale.US, "%.1f", m / 1000f)) + " " + L10n.t("كم"));
             float acc = Parking.accuracy(prefs);
-            if (acc > 0) fact(facts, L10n.t("الدقة"), "± " + L10n.digits(String.valueOf(Math.round(acc))) + " " + L10n.t("م"));
+            if (acc > 0) fact(facts, L10n.t("الدقة"), "± " + L10n.local(String.valueOf(Math.round(acc))) + " " + L10n.t("م"));
             String note = Parking.note(prefs);
             fact(facts, L10n.t("ملاحظة"), note.isEmpty() ? L10n.t("لا ملاحظة (الدور، رقم العمود…)") : note);
             LinearLayout.LayoutParams fLp = new LinearLayout.LayoutParams(0, -2, 1f);
@@ -217,7 +217,7 @@ final class ParkingPage {
     /** «منذ ٥ د»، «اليوم ٩:٤٢ م»، «أمس ٩:٤٢ م» or the date. */
     private static String when(long at) {
         long ago = System.currentTimeMillis() - at;
-        if (ago < 60L * 60_000L) return L10n.digits(String.format(Locale.US, L10n.t("منذ %d د"), Math.max(1, ago / 60_000L)));
+        if (ago < 60L * 60_000L) return L10n.local(String.format(Locale.US, L10n.t("منذ %d د"), Math.max(1, ago / 60_000L)));
         Calendar c = Calendar.getInstance();
         Calendar today = Calendar.getInstance();
         c.setTimeInMillis(at);
@@ -229,7 +229,7 @@ final class ParkingPage {
                 + 365 * (today.get(Calendar.YEAR) - c.get(Calendar.YEAR));
         String day = days == 0 ? L10n.t("اليوم") : days == 1 ? L10n.t("أمس")
                 : c.get(Calendar.DAY_OF_MONTH) + "/" + (c.get(Calendar.MONTH) + 1);
-        return L10n.digits(day + " " + t);
+        return L10n.local(day + " " + t);
     }
 
     /** The QR code drawn into a square bitmap with its quiet zone (four modules), black on white. */

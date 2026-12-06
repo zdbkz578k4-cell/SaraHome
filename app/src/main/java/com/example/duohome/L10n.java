@@ -174,6 +174,25 @@ final class L10n {
         return english ? latin(s) : s;
     }
 
+    /**
+     * 4.8.6-car: the figures as the home writes them in Arabic: «٤٢٫٦ كم»، «٨٤٬٢١٠» (Arabic-Indic digits, and the Arabic
+     * decimal and thousands marks between digits); untouched in English. Follows the app's language, not the box's.
+     */
+    static String local(String s) {
+        if (s == null) return "";
+        if (english || !AR.equals(dateLocale().getLanguage())) return latin(s);
+        StringBuilder out = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            boolean between = i > 0 && i < s.length() - 1 && Character.isDigit(s.charAt(i - 1)) && Character.isDigit(s.charAt(i + 1));
+            if (c >= '0' && c <= '9') out.append((char) ('\u0660' + (c - '0')));
+            else if (c == '.' && between) out.append('\u066B');
+            else if (c == ',' && between) out.append('\u066C');
+            else out.append(c);
+        }
+        return out.toString();
+    }
+
     private static final String[] SEPARATORS = {"\n", " · ", " — ", " – ", ": ", "، ", "؛ ", " (", ")", " / ", " | ", "  "};
 
     private static String byPieces(HashMap<String, String> map, String text, int depth) {
