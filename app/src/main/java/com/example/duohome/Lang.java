@@ -253,6 +253,7 @@ final class Lang {
                 "الوضع", "Mode",
                 "القائمة", "Menu",
                 "🕌 مواقيت الصلاة وآخر الأخبار", "🕌 Prayer times & latest news",
+                "🕌 مواقيت الصلاة", "🕌 Prayer times",
                 "الصلاة القادمة:", "Next prayer:",
                 "·  بعد", "·  in",
                 "📰 آخر الأخبار العاجلة", "📰 Breaking news",

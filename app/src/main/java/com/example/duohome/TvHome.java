@@ -97,8 +97,15 @@ final class TvHome {
      * «التطبيقات» in the top bar, as in the car since 4.6.3), so the cards take the room the row had: no clipped buttons.
      */
     static final float HERO_HEIGHT = Edition.TV_LOOK ? 430f : 326f; // 4.9.0: 4.7's 326 (no dock in 4.7 either)
-    /** 4.8.1-tv: the dock row of apps is gone on TV (owner's note: it clipped the cards). */
-    static final boolean DOCK_ROW = false;
+    /**
+     * 4.12.1-tv: the dock row of apps is back (owner's request), on transparent liquid glass ({@link SaraLiquidGlass}).
+     * The home's height counts it ({@link #DOCK_BUDGET}), so it no longer clips the cards as it did in 4.8.0.
+     */
+    static final boolean DOCK_ROW = true;
+    /** The dock's height in design units: tiles with their names, the glass padding and the gap above. */
+    static final float DOCK_BUDGET = 118f;
+    /** 4.12.1-tv: no news on the home (owner's request); the prayer card shows the five prayers only. */
+    static final boolean NEWS_ON = false;
     final GridLayout grid;
     final LinearLayout matchesRow;
     final TextView matchesEmpty;
@@ -306,7 +313,7 @@ final class TvHome {
         // TV: the apps row is back (LAYOUT_HEIGHT) and the scale fits inside the overscan-safe margins of a 16:9 screen.
         float safeX = Edition.TV_LOOK ? TV_SAFE_X : 0f;
         float safeY = Edition.TV_LOOK ? TV_SAFE_Y : 0f;
-        float layoutHeight = LAYOUT_HEIGHT;
+        float layoutHeight = LAYOUT_HEIGHT + (Edition.IS_TV && DOCK_ROW ? DOCK_BUDGET : 0f);
         scale = Math.max(0.7f, Math.min(3f, Math.min((widthDp - 2 * safeX) / 960f, (heightDp - 2 * safeY) / layoutHeight)));
         M = new TvBackdrops.Metrics(home, scale);
         // The windows (lists, pages, «التطبيقات») keep the size they had with the dock: the larger home is for glancing,
@@ -432,6 +439,11 @@ final class TvHome {
         LinearLayout.LayoutParams trayParams = new LinearLayout.LayoutParams(-1, -2);
         trayParams.topMargin = M.px(12);
         column.addView(appsTray, trayParams);
+        // The glass draws the wallpaper that is under it: draw again when the dock moves.
+        scroll.getViewTreeObserver().addOnScrollChangedListener(appsTray::invalidate);
+        appsTray.addOnLayoutChangeListener((tv, l, t, r, b, ol, ot, or, ob) -> {
+            if (t != ot || l != ol) tv.invalidate();
+        });
         // 4.6.3-car hid the dock row (its apps behind «التطبيقات» in the top bar). On TV the row is the heart of a
         // launcher and the D-pad's home position, so it is shown again.
         appsTray.setVisibility(Edition.IS_TV && DOCK_ROW ? View.VISIBLE : View.GONE);
@@ -1002,9 +1014,8 @@ final class TvHome {
     private void applyBackdropTheme() {
         view.setBackground(TvBackdrops.createDrawable(home, theme, false));
 
-        int dockFill = theme.light ? 0xC4FFFDF8 : 0x7A101829;
-        int dockRim = theme.light ? 0xEEFFFFFF : 0x44FFFFFF;
-        appsTray.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme, dockFill, dockRim, M.px(26)));
+        // 4.12.1-tv: transparent liquid glass (the wallpaper under the dock, blurred and bent at the rim).
+        appsTray.setBackground(SaraLiquidGlass.dock(home, theme, appsTray, view, M.px(26)));
         matchesEmpty.setTextColor(theme.textSecondary);
 
         updateLuxuryQuranCard();
@@ -2016,7 +2027,7 @@ final class TvHome {
         handler.removeCallbacks(newsTurn);
         long now = System.currentTimeMillis();
         handler.postDelayed(tick, 60000L - now % 60000L + 50L);
-        handler.postDelayed(newsTurn, NEWS_TURN_MS);
+        if (NEWS_ON) handler.postDelayed(newsTurn, NEWS_TURN_MS);
         View focused = view.findFocus();
         if (focused == null || !isManagedFocusable(focused)) {
             restoreFocus();
@@ -2810,7 +2821,16 @@ final class TvHome {
         luxuryNewsBox.addView(ctl, new LinearLayout.LayoutParams(-1, -2));
         swipeNews(luxuryNewsBox);
         luxuryPrayerNewsCard.addView(luxuryNewsBox, new LinearLayout.LayoutParams(-1, 0, 1f));
-        if (Edition.TV_LOOK) splitPrayerAndNews();
+        if (!NEWS_ON) {
+            // 4.12.1-tv: the news is gone; the five prayers take the card as rows.
+            luxuryPrayerTitle.setText(Lang.t("مواقيت الصلاة"));
+            luxuryVDiv.setVisibility(View.GONE);
+            luxuryNewsBox.setVisibility(View.GONE);
+            luxuryNewsSpeaker.setVisibility(View.GONE);
+            luxuryNewsSpeaker.setFocusable(false);
+            luxuryPrayersCol.setOrientation(LinearLayout.VERTICAL);
+            luxuryPrayersCol.setLayoutParams(new LinearLayout.LayoutParams(-1, 0, 1f));
+        } else if (Edition.TV_LOOK) splitPrayerAndNews();
         wireCardControlsForRemote();
     }
 
@@ -4022,9 +4042,10 @@ final class TvHome {
             int idx = indices[k];
             boolean coming = idx == nextIdx;
             LinearLayout cell = new LinearLayout(home);
-            cell.setOrientation(LinearLayout.VERTICAL);
+            cell.setOrientation(NEWS_ON ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
             cell.setGravity(Gravity.CENTER);
-            cell.setPadding(px(2), px(4), px(2), px(4));
+            if (NEWS_ON) cell.setPadding(px(2), px(4), px(2), px(4));
+            else cell.setPadding(px(12), 0, px(12), 0);
             if (ed()) {
                 if (coming) {
                     CarUi.TideDrawable tide = new CarUi.TideDrawable(0xFF070705, 0x47C6A36E, 0xFF070705, px(20), 1f);
@@ -4042,20 +4063,22 @@ final class TvHome {
             }
             int nameInk = ed() ? (coming ? 0xFFD6BF90 : 0xFF8A8B86)
                     : (coming ? (theme.light ? 0xFFFFE599 : theme.gold) : theme.textPrimary);
-            TextView n = text(home.getString(Prayers.NAMES[idx]), 12.5f, nameInk, ed() ? 600 : 700);
+            TextView n = text(home.getString(Prayers.NAMES[idx]), NEWS_ON ? 12.5f : 14.5f, nameInk, ed() ? 600 : 700);
             n.setSingleLine(true);
-            n.setGravity(Gravity.CENTER);
+            n.setGravity(NEWS_ON ? Gravity.CENTER : Gravity.START | Gravity.CENTER_VERTICAL);
             fit(n); // 4.11.1-tv: «Maghrib» and «5:39 PM» fit their cell instead of being cut
-            cell.addView(n, new LinearLayout.LayoutParams(-1, -2));
-            TextView tm = text(Prayers.timeText(home, home.prefs, times[idx]), 11.5f,
+            cell.addView(n, NEWS_ON ? new LinearLayout.LayoutParams(-1, -2) : new LinearLayout.LayoutParams(0, -2, 1f));
+            TextView tm = text(Prayers.timeText(home, home.prefs, times[idx]), NEWS_ON ? 11.5f : 14f,
                     coming ? Color.WHITE : (ed() ? 0xFF020100 : theme.textSecondary), (coming || ed()) ? 700 : 600);
             tm.setSingleLine(true);
             tm.setGravity(Gravity.CENTER);
-            tm.setPadding(0, px(2), 0, 0);
+            tm.setPadding(0, NEWS_ON ? px(2) : 0, 0, 0);
             fit(tm);
-            cell.addView(tm, new LinearLayout.LayoutParams(-1, -2));
-            LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, -1, 1f);
-            if (k > 0) cLp.setMarginStart(px(3));
+            cell.addView(tm, NEWS_ON ? new LinearLayout.LayoutParams(-1, -2) : new LinearLayout.LayoutParams(-2, -2));
+            LinearLayout.LayoutParams cLp = NEWS_ON ? new LinearLayout.LayoutParams(0, -1, 1f) : new LinearLayout.LayoutParams(-1, 0, 1f);
+            if (k > 0) {
+                if (NEWS_ON) cLp.setMarginStart(px(3)); else cLp.topMargin = px(4);
+            }
             luxuryPrayersCol.addView(cell, cLp);
         }
     }
@@ -4086,7 +4109,7 @@ final class TvHome {
     }
 
     private void renderNews(boolean animate) {
-        if (luxuryNewsBody == null) return;
+        if (!NEWS_ON || luxuryNewsBody == null) return;
         newsItems = NewsFeed.rotation(home.prefs, NewsSources.enabled(home.prefs), 3, 5);
         if (newsItems.isEmpty()) {
             luxuryNewsBody.setText(Lang.t("جارٍ تحميل الأخبار..."));
@@ -4224,7 +4247,7 @@ final class TvHome {
 
     /** The speaker in the head: gold rim and glyph; filled gold while reading. Hidden where there is no Arabic voice. */
     void styleNewsSpeaker() {
-        if (luxuryNewsSpeaker == null) return;
+        if (luxuryNewsSpeaker == null || !NEWS_ON) return;
         boolean can = newsVoice != null && newsVoice.available();
         luxuryNewsSpeaker.setVisibility(can ? View.VISIBLE : View.INVISIBLE);
         boolean on = can && newsVoice.speaking();
@@ -5098,7 +5121,7 @@ final class TvHome {
         header.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout hLeft = new LinearLayout(home);
         hLeft.setOrientation(LinearLayout.VERTICAL);
-        hLeft.addView(dtext(Lang.t("🕌 مواقيت الصلاة وآخر الأخبار"), 21f, theme.gold, 700));
+        hLeft.addView(dtext(NEWS_ON ? Lang.t("🕌 مواقيت الصلاة وآخر الأخبار") : Lang.t("🕌 مواقيت الصلاة"), 21f, theme.gold, 700));
         hLeft.addView(dtext(greg + (hijri.isEmpty() ? "" : "  ·  " + hijri), 12.5f, theme.textSecondary, 500));
         header.addView(hLeft, new LinearLayout.LayoutParams(0, -2, 1f));
 
@@ -5151,34 +5174,36 @@ final class TvHome {
         }
         root.addView(pStrip);
 
-        // Expanded News Section
-        TextView newsH = dtext(Lang.t("📰 آخر الأخبار العاجلة"), 15f, theme.gold, 700);
-        newsH.setPadding(0, dpx(16), 0, dpx(8));
-        root.addView(newsH);
+        if (NEWS_ON) {
+            // Expanded News Section
+            TextView newsH = dtext(Lang.t("📰 آخر الأخبار العاجلة"), 15f, theme.gold, 700);
+            newsH.setPadding(0, dpx(16), 0, dpx(8));
+            root.addView(newsH);
 
-        LinearLayout newsList = new LinearLayout(home);
-        newsList.setOrientation(LinearLayout.VERTICAL);
-        newsList.setPadding(dpx(14), dpx(10), dpx(14), dpx(10));
-        newsList.setBackground(glassBox(theme.light ? 0x148A5B14 : 0x1AFFFFFF, theme.glassBorder, dpx(14)));
+            LinearLayout newsList = new LinearLayout(home);
+            newsList.setOrientation(LinearLayout.VERTICAL);
+            newsList.setPadding(dpx(14), dpx(10), dpx(14), dpx(10));
+            newsList.setBackground(glassBox(theme.light ? 0x148A5B14 : 0x1AFFFFFF, theme.glassBorder, dpx(14)));
 
-        int shownNews = 0;
-        // 4.6.3-car: from the news kept since 4.6.1 (the old headline keys are gone), newest first, sources in turn.
-        ArrayList<String> freshNews = new ArrayList<>();
-        for (NewsFeed.Item it : NewsFeed.rotation(home.prefs, NewsSources.enabled(home.prefs), 3, 5)) {
-            freshNews.add(it.title + " · " + NewsSources.name(it.source));
+            int shownNews = 0;
+            // 4.6.3-car: from the news kept since 4.6.1 (the old headline keys are gone), newest first, sources in turn.
+            ArrayList<String> freshNews = new ArrayList<>();
+            for (NewsFeed.Item it : NewsFeed.rotation(home.prefs, NewsSources.enabled(home.prefs), 3, 5)) {
+                freshNews.add(it.title + " · " + NewsSources.name(it.source));
+            }
+            for (int i = 0; i < Math.min(5, freshNews.size()); i++) {
+                TextView item = dtext("•  " + freshNews.get(i), 13.5f, theme.textPrimary, 500);
+                item.setMaxLines(2);
+                item.setEllipsize(TextUtils.TruncateAt.END);
+                item.setPadding(0, dpx(5), 0, dpx(5));
+                newsList.addView(item);
+                shownNews++;
+            }
+            if (shownNews == 0) {
+                newsList.addView(dtext(Lang.t("جاري تحديث عناوين الأخبار..."), 13f, theme.textSecondary, 500));
+            }
+            root.addView(newsList);
         }
-        for (int i = 0; i < Math.min(5, freshNews.size()); i++) {
-            TextView item = dtext("•  " + freshNews.get(i), 13.5f, theme.textPrimary, 500);
-            item.setMaxLines(2);
-            item.setEllipsize(TextUtils.TruncateAt.END);
-            item.setPadding(0, dpx(5), 0, dpx(5));
-            newsList.addView(item);
-            shownNews++;
-        }
-        if (shownNews == 0) {
-            newsList.addView(dtext(Lang.t("جاري تحديث عناوين الأخبار..."), 13f, theme.textSecondary, 500));
-        }
-        root.addView(newsList);
 
         // Action Buttons Row: Change City · Refresh · Close
         final AlertDialog[] holder = new AlertDialog[1];
