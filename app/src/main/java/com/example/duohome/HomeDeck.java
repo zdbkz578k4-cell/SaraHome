@@ -205,7 +205,9 @@ final class HomeDeck implements NowPlaying.Listener {
             sLp.setMarginStart(px(16));
             main.addView(side, sLp);
         } else {
-            main.addView(clockCard(), new LinearLayout.LayoutParams(px(470), -1));
+            // The clock card keeps the mockup's share of the width (470 of 1224), so a wide screen widens both.
+            int inner = w - 2 * sidePad;
+            main.addView(clockCard(), new LinearLayout.LayoutParams(Math.max(px(470), Math.round(inner * 0.384f)), -1));
             LinearLayout stage = column();
             stage.addView(mediaCard(), new LinearLayout.LayoutParams(-1, 0, 1.2f));
             stage.addView(gap(true));
@@ -315,7 +317,7 @@ final class HomeDeck implements NowPlaying.Listener {
         news = text("", 19, sub, false);
         news.setTypeface(MenuStyle.font(home, 400));
         news.setSingleLine(false);
-        news.setMaxLines(2);
+        news.setMaxLines(1);
         news.setLineSpacing(0, 1.1f);
         LinearLayout.LayoutParams nLp = new LinearLayout.LayoutParams(-1, -2);
         nLp.topMargin = px(14);
@@ -715,8 +717,9 @@ final class HomeDeck implements NowPlaying.Listener {
             hm.setTimeZone(Places.zone(home.prefs));
             String t = hm.format(new Date(times[i]));
             TextView cell = text(home.getString(Prayers.NAMES[i]) + " " + L10n.local(t), 13, coming ? ink : sub, coming);
-            cell.setGravity(k == 0 ? Gravity.START : k == order.length - 1 ? Gravity.END : Gravity.CENTER);
-            prayerDots.addView(cell, new LinearLayout.LayoutParams(0, -2, 1f));
+            cell.setEllipsize(null);
+            if (k > 0) prayerDots.addView(new View(home), new LinearLayout.LayoutParams(0, 1, 1f));
+            prayerDots.addView(cell, new LinearLayout.LayoutParams(-2, -2));
         }
     }
 
@@ -799,7 +802,7 @@ final class HomeDeck implements NowPlaying.Listener {
         tl.topMargin = px(12);
         matchBox.addView(teams, tl);
         matchBox.addView(new View(home), new LinearLayout.LayoutParams(-1, 0, 1f));
-        TextView title = text(m.home + " " + L10n.t("ضد") + " " + m.away, 20, ink, true);
+        TextView title = text(team(m.home) + " " + L10n.t("ضد") + " " + team(m.away), 20, ink, true);
         matchBox.addView(title, new LinearLayout.LayoutParams(-1, -2));
         String when;
         if (m.live) {
@@ -813,6 +816,11 @@ final class HomeDeck implements NowPlaying.Listener {
         matchBox.addView(whenTv, wl);
         matchBox.setOnClickListener(v -> home.openMatch(m));
         CarUi.pressable(matchBox, px(28));
+    }
+
+    /** The club's Arabic name in Arabic (as the classic match cards show it). */
+    private static String team(String name) {
+        return L10n.isEnglish() ? name : Matches.arabic(name);
     }
 
     private String dayWord(long t) {
@@ -895,8 +903,8 @@ final class HomeDeck implements NowPlaying.Listener {
             QuranPlayer q = tv.quran;
             playing = q.isPlayingOrBuffering();
             srcChip.setText(L10n.t("القرآن الكريم") + "  ·  " + (playing ? L10n.t("يُشغَّل الآن") : q.isPaused() ? L10n.t("متوقف") : L10n.t("جاهز")));
-            mTitle.setText(q.currentTitle());
-            mArtist.setText(q.currentSubtitle());
+            mTitle.setText(L10n.local(q.currentTitle()));
+            mArtist.setText(L10n.local(q.currentSubtitle()));
         }
         Drawable dot = new DotDrawable(playing ? 0xFF1DB954 : sub, px(8));
         dot.setBounds(0, 0, px(8), px(8));
