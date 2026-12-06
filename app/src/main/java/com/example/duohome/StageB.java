@@ -812,10 +812,10 @@ final class StageB {
                 : Lang.t("متوقف مؤقتًا · القرآن الكريم"));
         eq.setRunning(playing);
         playerTitle.setText(q.currentTitle());
-        art.setImageDrawable(new CoverArt(surah ? QuranTvPlayer.SURAHS[Math.max(0, Math.min(113, q.surahNumber() - 1))]
-                : Lang.t("إذاعة"), surah ? Lang.t("سورة ") + home.localDigits(q.surahNumber()) + " · "
-                + home.localDigits(AYAHS[Math.max(0, Math.min(113, q.surahNumber() - 1))]) + Lang.t(" آية")
-                : Lang.t("بث مباشر")));
+        art.setImageDrawable(surah ? new CoverArt(QuranTvPlayer.SURAHS[Math.max(0, Math.min(113, q.surahNumber() - 1))],
+                Lang.t("سورة ") + home.localDigits(q.surahNumber()) + " · "
+                + home.localDigits(AYAHS[Math.max(0, Math.min(113, q.surahNumber() - 1))]) + Lang.t(" آية"))
+                : new RadioArt(stationShortName(q.currentTitle()), playing));
         stylePlayIcon();
         playBtn.setContentDescription(playing ? Lang.t("إيقاف مؤقت") : Lang.t("تشغيل"));
         repeatBtn.setVisibility(surah ? View.VISIBLE : View.GONE);
@@ -1498,6 +1498,137 @@ final class StageB {
             paint.setTextSize(12 * k);
             paint.setColor(0xCCFFFFFF);
             c.drawText(caption, cx, b.bottom - 20 * k, paint);
+        }
+
+        @Override public int getIntrinsicWidth() { return u(190); }
+        @Override public int getIntrinsicHeight() { return u(190); }
+        @Override public void setAlpha(int a) { paint.setAlpha(a); }
+        @Override public void setColorFilter(ColorFilter cf) { paint.setColorFilter(cf); }
+        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
+    }
+
+    /** "إذاعة الشيخ ماهر المعيقلي" -> "ماهر المعيقلي"; "إذاعة القرآن الكريم — تلاوات متنوعة" -> "القرآن الكريم". */
+    static String stationShortName(String title) {
+        String t = title == null ? "" : title.trim();
+        int dash = t.indexOf('—');
+        if (dash > 0) t = t.substring(0, dash).trim();
+        for (String prefix : new String[]{"إذاعة الشيخ ", "إذاعة القارئ ", "إذاعة "}) {
+            if (t.startsWith(prefix) && t.length() > prefix.length()) {
+                t = t.substring(prefix.length()).trim();
+                break;
+            }
+        }
+        return t;
+    }
+
+    /**
+     * 4.13.1-tv: the radio's cover, redesigned. A night-glass tile with a thin edge in the four colours; in its upper
+     * half the broadcast mark (a white point between three arcs a side, blue, red, yellow, green), the station's name
+     * below it in up to two lines, and a "live" pill at the foot, its point red while the station plays.
+     */
+    private final class RadioArt extends Drawable {
+        private final String station;
+        private final boolean onAir;
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        RadioArt(String station, boolean onAir) {
+            this.station = station;
+            this.onAir = onAir;
+        }
+
+        @Override public void draw(Canvas c) {
+            Rect b = getBounds();
+            float w = b.width();
+            if (w <= 0) return;
+            float k = w / 190f;
+            float cx = b.exactCenterX();
+            RectF r = new RectF(b);
+            float rad = 40 * k;
+            // the tile: deep night glass, a soft colour glow from below
+            paint.setStyle(Paint.Style.FILL);
+            paint.setShader(new LinearGradient(0, b.top, 0, b.bottom, 0xFF161C33, 0xFF0B0F1C, Shader.TileMode.CLAMP));
+            c.drawRoundRect(r, rad, rad, paint);
+            paint.setShader(new RadialGradient(cx, b.bottom + 10 * k, 120 * k,
+                    new int[]{0x664285F4, 0x2234A853, 0x00000000}, new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
+            c.drawRoundRect(r, rad, rad, paint);
+            paint.setShader(new RadialGradient(cx, b.top + 58 * k, 70 * k,
+                    new int[]{0x33FFFFFF, 0x00FFFFFF}, null, Shader.TileMode.CLAMP));
+            c.drawRoundRect(r, rad, rad, paint);
+            // the edge: a thin ring in the four colours
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(3.2f * k);
+            SweepGradient sweep = new SweepGradient(cx, b.exactCenterY(), new int[]{G_BLUE, G_GREEN, G_YELLOW, G_RED, G_BLUE}, null);
+            android.graphics.Matrix m = new android.graphics.Matrix();
+            m.setRotate(-90f, cx, b.exactCenterY());
+            sweep.setLocalMatrix(m);
+            paint.setShader(sweep);
+            RectF edge = new RectF(r);
+            edge.inset(1.6f * k, 1.6f * k);
+            c.drawRoundRect(edge, rad - 1.6f * k, rad - 1.6f * k, paint);
+            paint.setShader(null);
+            // the broadcast mark
+            float my = b.top + 62 * k;
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            int[] arcs = {G_BLUE, G_RED, G_YELLOW};
+            int[] arcsEnd = {G_BLUE, G_GREEN, G_YELLOW};
+            for (int i = 0; i < 3; i++) {
+                float ar = (17 + i * 13) * k;
+                RectF o = new RectF(cx - ar, my - ar, cx + ar, my + ar);
+                paint.setStrokeWidth((5.2f - i * 0.7f) * k);
+                paint.setColor(arcs[i]);
+                paint.setAlpha(onAir ? 255 - i * 40 : 150 - i * 30);
+                c.drawArc(o, 180 - 38, 76, false, paint);
+                paint.setColor(arcsEnd[i]);
+                paint.setAlpha(onAir ? 255 - i * 40 : 150 - i * 30);
+                c.drawArc(o, -38, 76, false, paint);
+            }
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(Color.WHITE);
+            c.drawCircle(cx, my, 8.5f * k, paint);
+            // the station's name, up to two lines, as large as fits
+            paint.setTypeface(Fonts.of(700));
+            paint.setTextAlign(Paint.Align.CENTER);
+            float maxW = w - 30 * k;
+            float size = 26 * k;
+            String[] lines = {station};
+            paint.setTextSize(size);
+            if (paint.measureText(station) > maxW) {
+                int sp = station.lastIndexOf(' ', station.length() / 2 + 3);
+                if (sp < 0) sp = station.indexOf(' ');
+                if (sp > 0) lines = new String[]{station.substring(0, sp), station.substring(sp + 1)};
+                size = 22 * k;
+                paint.setTextSize(size);
+                for (String line : lines) {
+                    while (paint.measureText(line) > maxW && size > 12 * k) {
+                        size -= 1 * k;
+                        paint.setTextSize(size);
+                    }
+                }
+            }
+            float lineH = size * 1.18f;
+            float textTop = lines.length == 1 ? b.top + 125 * k : b.top + 105 * k;
+            for (int i = 0; i < lines.length; i++) {
+                c.drawText(lines[i], cx, textTop + i * lineH + size * 0.34f, paint);
+            }
+            // the live pill
+            paint.setTextSize(11.5f * k);
+            paint.setTypeface(Fonts.of(600));
+            String live = Lang.t("مباشر");
+            float tw = paint.measureText(live);
+            float pw = tw + 30 * k;
+            float ph = 22 * k;
+            float py = b.bottom - 16 * k - ph;
+            RectF pill = new RectF(cx - pw / 2f, py, cx + pw / 2f, py + ph);
+            paint.setColor(0x26FFFFFF);
+            c.drawRoundRect(pill, ph / 2f, ph / 2f, paint);
+            paint.setColor(onAir ? 0xFFFF4D5E : 0x99FFFFFF);
+            boolean rtl = isRtl();
+            float dotX = rtl ? pill.right - 11 * k : pill.left + 11 * k;
+            c.drawCircle(dotX, pill.centerY(), 3.6f * k, paint);
+            paint.setColor(0xE6FFFFFF);
+            float textX = rtl ? pill.right - 19 * k - tw / 2f : pill.left + 19 * k + tw / 2f;
+            Paint.FontMetrics fm = paint.getFontMetrics();
+            c.drawText(live, textX, pill.centerY() - (fm.ascent + fm.descent) / 2f, paint);
         }
 
         @Override public int getIntrinsicWidth() { return u(190); }

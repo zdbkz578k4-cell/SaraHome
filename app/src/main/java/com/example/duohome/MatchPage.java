@@ -1,8 +1,12 @@
 package com.example.duohome;
 
 import android.app.AlertDialog;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -188,14 +192,17 @@ final class MatchPage {
         box.addView(body, new LinearLayout.LayoutParams(-1, -2));
         box.setContentDescription(Matches.arabic(match.home) + " × " + Matches.arabic(match.away));
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(home)
-                .setView(scroll)
-                .setPositiveButton(home.getString(R.string.done), null)
-                .setNeutralButton(home.getString(R.string.match_google), (d, w) -> home.searchMatch(match));
+        List<String> labels = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
+        labels.add(home.getString(R.string.done));
+        actions.add(null);
         if (Standings.hasTable(match.league)) {
-            builder.setNegativeButton(home.getString(R.string.table_title), (d, w) -> showTable(home, match.league));
+            labels.add(home.getString(R.string.table_title));
+            actions.add(() -> showTable(home, match.league));
         }
-        final AlertDialog dialog = builder.show();
+        labels.add(home.getString(R.string.match_google));
+        actions.add(() -> home.searchMatch(match));
+        final AlertDialog dialog = panel(home, null, scroll, labels, actions);
 
         home.background(() -> {
             Details found = null;
@@ -342,11 +349,11 @@ final class MatchPage {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(home.dp(16.0f), home.dp(16.0f), home.dp(16.0f), home.dp(8.0f));
         scroll.addView(box);
-        final AlertDialog dialog = new AlertDialog.Builder(home)
-                .setTitle(home.getString(R.string.table_of, Matches.leagueName(league)))
-                .setView(scroll)
-                .setPositiveButton(home.getString(R.string.done), null)
-                .show();
+        List<String> labels = new ArrayList<>();
+        labels.add(home.getString(R.string.done));
+        List<Runnable> actions = new ArrayList<>();
+        actions.add(null);
+        final AlertDialog dialog = panel(home, home.getString(R.string.table_of, Matches.leagueName(league)), scroll, labels, actions);
         final android.content.SharedPreferences prefs = home.getSharedPreferences("duo_home", 0);
         fillTable(home, box, Standings.cached(prefs, league), Matches.teamIds(prefs), ink, soft);
         if (Standings.stale(prefs, league, System.currentTimeMillis()) || Standings.cached(prefs, league).isEmpty()) {
@@ -427,5 +434,75 @@ final class MatchPage {
         }
         line.setContentDescription(rank + Lang.t("، ") + name + Lang.t("، ") + home.getString(R.string.table_points) + " " + points);
         return line;
+    }
+
+    // ---------------------------------------------------------------- the panel
+
+    /**
+     * 4.13.1-tv: the match page and the league table in the home's own dark glass panel, with its own focusable
+     * buttons. They were system dialogs: on TVs whose system dialogs are light, their white words vanished on a
+     * white sheet (a blank page with only the two crests).
+     */
+    static AlertDialog panel(final HomeActivity home, String title, View content, List<String> labels, List<Runnable> actions) {
+        final AlertDialog[] holder = new AlertDialog[1];
+        LinearLayout root = new LinearLayout(home);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(home.dp(22.0f), home.dp(18.0f), home.dp(22.0f), home.dp(16.0f));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(0xF5101829);
+        bg.setCornerRadius(home.dp(22.0f));
+        bg.setStroke(Math.max(2, home.dp(1.5f)), 0x55FFD27A);
+        root.setBackground(bg);
+        if (title != null) {
+            TextView head = home.label(title, 17, 0xFFFFD27A, 700);
+            head.setPadding(0, 0, 0, home.dp(8.0f));
+            root.addView(head, new LinearLayout.LayoutParams(-1, -2));
+        }
+        root.addView(content, new LinearLayout.LayoutParams(-1, -2, 1f));
+        LinearLayout buttons = new LinearLayout(home);
+        buttons.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        buttons.setPadding(0, home.dp(12.0f), 0, 0);
+        View first = null;
+        for (int i = 0; i < labels.size(); i++) {
+            final Runnable action = actions.get(i);
+            final TextView b = home.label(labels.get(i), 14, 0xFFF5F7FF, 600);
+            b.setGravity(Gravity.CENTER);
+            b.setPadding(home.dp(20.0f), home.dp(9.0f), home.dp(20.0f), home.dp(9.0f));
+            b.setFocusable(true);
+            b.setClickable(true);
+            final GradientDrawable idle = new GradientDrawable();
+            idle.setColor(0x1FFFFFFF);
+            idle.setCornerRadius(home.dp(20.0f));
+            final GradientDrawable focused = new GradientDrawable();
+            focused.setColor(0x3DFFD27A);
+            focused.setCornerRadius(home.dp(20.0f));
+            focused.setStroke(Math.max(2, home.dp(2.5f)), 0xFFFFD27A);
+            b.setBackground(idle);
+            b.setOnFocusChangeListener((v, has) -> {
+                v.setBackground(has ? focused : idle);
+                b.setTextColor(has ? 0xFFFFF0C2 : 0xFFF5F7FF);
+            });
+            b.setOnClickListener(v -> {
+                if (holder[0] != null) holder[0].dismiss();
+                if (action != null) action.run();
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+            lp.setMarginEnd(home.dp(10.0f));
+            buttons.addView(b, lp);
+            if (first == null) first = b;
+        }
+        root.addView(buttons, new LinearLayout.LayoutParams(-1, -2));
+        AlertDialog dialog = new AlertDialog.Builder(home).setView(root).create();
+        holder[0] = dialog;
+        dialog.show();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            dialog.getWindow().setLayout(home.dp(640.0f), WindowManager.LayoutParams.WRAP_CONTENT);
+        }
+        if (first != null) {
+            final View f = first;
+            root.post(f::requestFocus);
+        }
+        return dialog;
     }
 }
