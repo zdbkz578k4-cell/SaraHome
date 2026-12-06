@@ -1,0 +1,18 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1870
+WaitTime: 1882
+Complete
+S14 prefs after launch: name="drive_mode">off name="tv_backdrop_id">warm_editorial name="ui_language">ar 
+S14 Total frames rendered: 24
+S14 Janky frames: 8 (33.33%)
+S14 Janky frames (legacy): 8 (33.33%)
+S14 50th percentile: 21ms
+S14 90th percentile: 150ms
+S14 99th percentile: 3400ms
+S14 50th gpu percentile: 18ms
+S14 90th gpu percentile: 4950ms
+S14 99th gpu percentile: 4950ms
+S14 1280x720 ar warm_editorial drive=off: 170512 bytes
