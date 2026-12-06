@@ -1,0 +1,28 @@
+"main" prio=5 tid=1 Runnable
+  | group="main" sCount=0 ucsCount=0 flags=0 obj=0x71b1dc58 self=0x7c13cb5ff2c0
+  | sysTid=5823 nice=-10 cgrp=top-app sched=0/0 handle=0x7c1621f024f8
+  | state=R schedstat=( 240257330 289086229 360 ) utm=19 stm=4 core=0 HZ=100
+  | stack=0x7fff82807000-0x7fff82809000 stackSize=8188KB
+  | held mutexes= "mutator lock"(shared held)
+  at java.lang.String.contains(String.java:2712)
+  at com.example.duohome.CarHome.carAppPriority(CarHome.java:1737)
+  at com.example.duohome.CarHome.lambda$45(CarHome.java:1772)
+  at com.example.duohome.CarHome$92.compare(D8$$SyntheticClass:0)
+  at java.util.TimSort.countRunAndMakeAscending(TimSort.java:355)
+  at java.util.TimSort.sort(TimSort.java:220)
+  at java.util.Arrays.sort(Arrays.java:1344)
+  at java.util.ArrayList.sort(ArrayList.java:1738)
+  at java.util.Collections.sort(Collections.java:210)
+  at com.example.duohome.CarHome.deduplicate(CarHome.java:1772)
+  at com.example.duohome.CarHome.appsChanged(CarHome.java:1900)
+  at com.example.duohome.HomeActivity.lambda$5$com-example-duohome-HomeActivity(HomeActivity.java:399)
+  at com.example.duohome.HomeActivity$10.run(D8$$SyntheticClass:0)
+  at android.os.Handler.handleCallback(Handler.java:958)
+  at android.os.Handler.dispatchMessage(Handler.java:99)
+  at android.os.Looper.loopOnce(Looper.java:205)
+  at android.os.Looper.loop(Looper.java:294)
+  at android.app.ActivityThread.main(ActivityThread.java:8177)
+  at java.lang.reflect.Method.invoke(Native method)
+  at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+  at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+
