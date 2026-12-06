@@ -2,17 +2,17 @@ Starting: Intent { cmp=com.example.duohome/.HomeActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.example.duohome/.HomeActivity
-TotalTime: 2035
-WaitTime: 2038
+TotalTime: 1774
+WaitTime: 1777
 Complete
 S08 prefs after launch: name="drive_mode">off name="tv_backdrop_id">sky_day name="ui_language">ar 
-S08 Total frames rendered: 4
-S08 Janky frames: 4 (100.00%)
-S08 Janky frames (legacy): 4 (100.00%)
-S08 50th percentile: 3050ms
-S08 90th percentile: 3100ms
-S08 99th percentile: 3100ms
+S08 Total frames rendered: 3
+S08 Janky frames: 3 (100.00%)
+S08 Janky frames (legacy): 3 (100.00%)
+S08 50th percentile: 2400ms
+S08 90th percentile: 2500ms
+S08 99th percentile: 2500ms
 S08 50th gpu percentile: 4950ms
 S08 90th gpu percentile: 4950ms
 S08 99th gpu percentile: 4950ms
-S08 1280x720 ar sky_day drive=off: 216231 bytes
+S08 1280x720 ar sky_day drive=off: 218985 bytes
