@@ -57,6 +57,8 @@ final class StageB {
     static final int G_GREEN = 0xFF34A853;
     private static final int INK = 0xFF0C0F17;
     private static final int GOLD = 0xFFE8C47A;
+    /** The brand's gold on a light wallpaper (the light gold would wash out). */
+    private static final int GOLD_DARK = 0xFF8A5B14;
     private static final int TEXT = 0xFFF3EFE6;
 
     /** The hero's height and the chips' (units); the chips sit 8 under the hero. */
@@ -135,6 +137,9 @@ final class StageB {
 
     private boolean playerShown;
     private boolean running;
+    /** How light the wallpaper is under each part (measured; see {@link WallTone}). */
+    private WallTone tone;
+    private LinearLayout pillRow;
     private final AyahClock ayahs = new AyahClock();
     /** Matches already announced by the in-app banner (their reminder). */
     private final java.util.HashSet<String> announced = new java.util.HashSet<>();
@@ -261,7 +266,7 @@ final class StageB {
         pinfo.setOrientation(LinearLayout.VERTICAL);
         pinfo.setClipChildren(false);
         pinfo.setClipToPadding(false);
-        LinearLayout pillRow = new LinearLayout(home);
+        pillRow = new LinearLayout(home);
         pillRow.setOrientation(LinearLayout.HORIZONTAL);
         pillRow.setGravity(Gravity.CENTER_VERTICAL);
         pillRow.setPadding(u(11), u(4), u(11), u(4));
@@ -366,10 +371,10 @@ final class StageB {
             wdLp.setMarginStart(u(10));
             in.addView(words, wdLp);
             chip.addView(in, new FrameLayout.LayoutParams(-1, -1));
-            chip.setBackground(new ChipGlass(false));
+            chip.setBackground(new ChipGlass(false, false, 0f));
             chip.setOnFocusChangeListener((v, f) -> {
                 boolean show = f && !v.isInTouchMode();
-                v.setBackground(new ChipGlass(show));
+                v.setBackground(new ChipGlass(show, chipsLight(), tone == null ? 0f : WallTone.veil(tone.chips)));
                 grow(v, show ? 1.035f : 1f);
             });
             chip.setOnClickListener(v -> {
@@ -418,8 +423,7 @@ final class StageB {
                 pill.setPadding(u(12), u(6), u(12), u(6));
                 pill.setFocusable(true);
                 pill.setClickable(true);
-                styleFlat(pill, false, 0x40000000, Color.TRANSPARENT, u(15));
-                pill.setOnFocusChangeListener((v, f) -> styleFlat((TextView) v, f && !v.isInTouchMode(), 0x40000000, Color.TRANSPARENT, u(15)));
+                pill.setOnFocusChangeListener((v, f) -> styleNav((TextView) v, f && !v.isInTouchMode()));
                 pill.setOnClickListener(v -> {
                     if (k == 0) tv.openAllAppsModal(tv.deduplicate(home.tvApps()));
                     else if (k == 1) tv.openSourcesDialog();
@@ -465,6 +469,8 @@ final class StageB {
         TvHome.detach(flow);
         tv.view.addView(backdrop, 0, new FrameLayout.LayoutParams(-1, u(BACKDROP_H), Gravity.TOP));
         tv.view.addView(flow, 1, new FrameLayout.LayoutParams(-1, u(350f), Gravity.TOP));
+        tone = WallTone.of(home, tv.theme);
+        applyTone();
         info();
         player();
     }
@@ -650,7 +656,8 @@ final class StageB {
         remindBtn.setVisibility(pre ? View.VISIBLE : View.GONE);
         styleRemind();
         if (!playerShown) {
-            backdrop.setBackground(new MatchBackdrop(homeCol, awayCol, isRtl()));
+            // On a light wallpaper the dark stays down to the buttons before it fades (white words stay on dark).
+            backdrop.setBackground(new MatchBackdrop(homeCol, awayCol, isRtl(), tone != null && tone.heroLight() ? 0.80f : 0.55f));
             flow.setVisibility(View.GONE);
         }
     }
@@ -713,10 +720,13 @@ final class StageB {
         if (clock == null) return;
         long now = System.currentTimeMillis();
         clock.setText(home.localDigits(ArabicText.timeFormat(home).format(new Date(now))));
+        boolean cl = chipsLight();
+        int chipInk = ink(cl);
+        int chipGold = cl ? GOLD_DARK : GOLD;
         // chip 1: the next prayer
         long[] next = Prayers.next(home.prefs, now);
         int idx = (int) Math.max(0, Math.min(Prayers.NAMES.length - 1, next[0]));
-        chipIcons[0].setImageDrawable(new Icon(Icon.MOSQUE, GOLD, u(24)));
+        chipIcons[0].setImageDrawable(new Icon(Icon.MOSQUE, chipGold, u(24)));
         chipTitles[0].setText(home.getString(Prayers.NAMES[idx]) + " " + home.localDigits(Prayers.timeText(home, home.prefs, next[1])));
         boolean pausesQuran = playerShown && SaraAdhan.enabled(home.prefs) && home.prefs.getBoolean(SaraAdhan.PREF_PAUSE_AUDIO, true);
         chipSubs[0].setText(home.localDigits(Prayers.countdown(home, next[1] - now))
@@ -726,7 +736,7 @@ final class StageB {
         Weather.Now w = Weather.cached(home.prefs);
         String city = Places.hereName(home, home.prefs);
         if (w != null) {
-            chipIcons[1].setImageDrawable(new Weather.Icon(Weather.iconType(w.code, w.day), Color.WHITE, u(24)));
+            chipIcons[1].setImageDrawable(new Weather.Icon(Weather.iconType(w.code, w.day), chipInk, u(24)));
             chipTitles[1].setText(city + " " + home.localDigits((int) Math.round(w.temp)) + "°");
             StringBuilder sb = new StringBuilder();
             if (w.rainToday >= 0) sb.append(Lang.t("مطر ")).append(home.localDigits(w.rainToday)).append("٪");
@@ -734,7 +744,7 @@ final class StageB {
             if (w.humidity >= 0) sb.append(sb.length() > 0 ? " · " : "").append(Lang.t("رطوبة ")).append(home.localDigits(w.humidity)).append("٪");
             chipSubs[1].setText(sb.length() > 0 ? sb.toString() : Weather.skyText(w.code));
         } else {
-            chipIcons[1].setImageDrawable(new Icon(Icon.PIN, Color.WHITE, u(24)));
+            chipIcons[1].setImageDrawable(new Icon(Icon.PIN, chipInk, u(24)));
             chipTitles[1].setText(city);
             chipSubs[1].setText(Lang.t("جارٍ تحديث الطقس…"));
         }
@@ -742,7 +752,7 @@ final class StageB {
         // chip 3: the radio when the hero shows a match; the match when the hero is the player
         Matches.Match m = currentMatch();
         if (playerShown && m != null) {
-            chipIcons[2].setImageDrawable(new Icon(Icon.BALL, Color.WHITE, u(24)));
+            chipIcons[2].setImageDrawable(new Icon(Icon.BALL, chipInk, u(24)));
             String t = m.live ? home.localDigits(m.homeScore) + " - " + home.localDigits(m.awayScore)
                     : home.localDigits(ArabicText.timeFormat(home).format(new Date(m.time)));
             chipTitles[2].setText(Matches.arabic(m.home) + " × " + Matches.arabic(m.away) + " " + t);
@@ -750,12 +760,12 @@ final class StageB {
                     + Lang.t(" · تفاصيل المباراة"));
             chipActions[2] = () -> home.openMatch(m);
         } else if (playerShown) {
-            chipIcons[2].setImageDrawable(new Icon(Icon.APPS, Color.WHITE, u(24)));
+            chipIcons[2].setImageDrawable(new Icon(Icon.APPS, chipInk, u(24)));
             chipTitles[2].setText(Lang.t("التطبيقات الأخيرة"));
             chipSubs[2].setText(Lang.t("ارجع إلى ما كنت تشاهده"));
             chipActions[2] = tv::openRecentAppsDialog;
         } else {
-            chipIcons[2].setImageDrawable(new Icon(Icon.PLAY, GOLD, u(22)));
+            chipIcons[2].setImageDrawable(new Icon(Icon.PLAY, chipGold, u(22)));
             chipTitles[2].setText(tv.quran.currentTitle());
             chipSubs[2].setText((tv.quran.mode() == QuranTvPlayer.MODE_SURAH ? tv.quran.currentReciter().name : Lang.t("مباشر"))
                     + Lang.t(" · السور والإذاعات"));
@@ -804,10 +814,10 @@ final class StageB {
                 : Lang.t("إذاعة"), surah ? Lang.t("سورة ") + home.localDigits(q.surahNumber()) + " · "
                 + home.localDigits(AYAHS[Math.max(0, Math.min(113, q.surahNumber() - 1))]) + Lang.t(" آية")
                 : Lang.t("بث مباشر")));
-        playIcon.setImageDrawable(new Icon(playing || state == QuranTvPlayer.STATE_BUFFERING ? Icon.PAUSE : Icon.PLAY, INK, u(26)));
+        stylePlayIcon();
         playBtn.setContentDescription(playing ? Lang.t("إيقاف مؤقت") : Lang.t("تشغيل"));
         repeatBtn.setVisibility(surah ? View.VISIBLE : View.GONE);
-        styleTool(repeatBtn, repeatBtn.isFocused(), surah && q.repeatSurah());
+        styleTool(repeatBtn, repeatBtn.isFocused() && !repeatBtn.isInTouchMode(), surah && q.repeatSurah());
         libraryBtn.setText(surah ? Lang.t("السور والقرّاء") : Lang.t("الإذاعات"));
         styleSleep();
         wave.setLive(!surah);
@@ -850,7 +860,7 @@ final class StageB {
     private void styleSleep() {
         String word = tv.sleepWord();
         sleepBtn.setText(word == null ? Lang.t("مؤقت الإيقاف") : word);
-        styleTool(sleepBtn, sleepBtn.isFocused(), word != null);
+        styleTool(sleepBtn, sleepBtn.isFocused() && !sleepBtn.isInTouchMode(), word != null);
     }
 
     /** The minute: the sleep timer's minutes left. */
@@ -867,19 +877,8 @@ final class StageB {
         boolean focusInHero = focused != null && isAncestor(hero, focused);
         playerShown = show;
         crossFade(show ? playerFace : matchFace, show ? matchFace : playerFace);
-        if (show) {
-            backdrop.setBackground(new PlayerBackdrop(isRtl()));
-            flow.setVisibility(View.VISIBLE);
-            brandGradient();
-        } else {
-            if (brand != null) {
-                brand.getPaint().setShader(null);
-                brand.setTextColor(GOLD);
-                brand.invalidate();
-            }
-            Matches.Match m = currentMatch();
-            if (m != null) fillMatch(m);
-        }
+        if (show) flow.setVisibility(View.VISIBLE);
+        applyTone();
         if (focusInHero) {
             View to = firstHeroControl();
             if (to != null) tv.view.post(to::requestFocus);
@@ -929,9 +928,88 @@ final class StageB {
         stopMotion();
     }
 
-    /** The wallpaper changed: the brand and the chips keep their own colours; the glass is redrawn. */
+    /** The wallpaper changed: measured again, and every part takes the words and glass its place needs. */
     void theme() {
-        for (FrameLayout c : chipViews) c.setBackground(new ChipGlass(c.isFocused()));
+        tone = WallTone.of(home, tv.theme);
+        applyTone();
+        info();
+    }
+
+    // ---------------------------------------------------------------- light or dark wallpaper
+
+    /** The top bar and the player's words are dark on a light wallpaper; a match keeps its dark backdrop. */
+    private boolean topLight() {
+        return playerShown && tone != null && tone.heroLight();
+    }
+
+    private boolean chipsLight() {
+        return tone != null && tone.chipsLight();
+    }
+
+    /** The dock's names: dark on a light wallpaper (TvHome asks). */
+    boolean dockLight() {
+        return tone != null && tone.dockLight();
+    }
+
+    /** A veil to strengthen white words on a mid-grey dock band, 0..1 (TvHome's names get a shadow). */
+    float dockVeil() {
+        return tone == null ? 0f : WallTone.veil(tone.dock);
+    }
+
+    private static int ink(boolean light) {
+        return light ? INK : Color.WHITE;
+    }
+
+    private static int ink(boolean light, int alpha) {
+        return (ink(light) & 0x00FFFFFF) | (alpha << 24);
+    }
+
+    /** Gives every part the colours of its place: the top bar, the player, the chips (the match face stays dark). */
+    private void applyTone() {
+        if (tone == null || brand == null) return;
+        boolean top = topLight();
+        clock.setTextColor(ink(top));
+        if (playerShown) brandGradient();
+        else {
+            brand.getPaint().setShader(null);
+            brand.setTextColor(GOLD);
+            brand.invalidate();
+        }
+        for (TextView p : navPills) styleNav(p, p.isFocused() && !p.isInTouchMode());
+        nowPill.setTextColor(ink(top, 0xF2));
+        pillRow.setBackground(round(top ? 0x99FFFFFF : 0x14FFFFFF, top ? 0x1F000000 : 0x2EFFFFFF, u(10)));
+        playerTitle.setTextColor(ink(top));
+        playerSub.setTextColor(ink(top, 0xC7));
+        elapsed.setTextColor(ink(top, 0xBF));
+        remain.setTextColor(ink(top, 0xBF));
+        for (FrameLayout b : new FrameLayout[]{nextBtn, prevBtn}) styleRound(b, b.isFocused() && !b.isInTouchMode());
+        playBtn.setBackground(new PlayFace(playBtn.isFocused() && !playBtn.isInTouchMode(), top));
+        stylePlayIcon();
+        for (TextView t : new TextView[]{repeatBtn, libraryBtn, sleepBtn}) {
+            styleTool(t, t.isFocused() && !t.isInTouchMode(), t == repeatBtn ? tv.quran.repeatSurah()
+                    : t == sleepBtn && tv.sleepWord() != null);
+        }
+        wave.setLight(top);
+        flow.setLight(top);
+        if (playerShown) backdrop.setBackground(new PlayerBackdrop(isRtl(), tone.hero));
+        else if (currentMatch() != null) fillMatch(currentMatch());
+        boolean cl = chipsLight();
+        for (int i = 0; i < 3; i++) {
+            chipViews[i].setBackground(new ChipGlass(chipViews[i].isFocused() && !chipViews[i].isInTouchMode(), cl, WallTone.veil(tone.chips)));
+            chipTitles[i].setTextColor(ink(cl));
+            chipSubs[i].setTextColor(ink(cl, 0xA6));
+        }
+    }
+
+    private void styleNav(TextView pill, boolean focused) {
+        boolean top = topLight();
+        styleFlat(pill, focused, top ? 0x99FFFFFF : 0x40000000, top ? 0x1F000000 : Color.TRANSPARENT, u(15), top);
+    }
+
+    private void stylePlayIcon() {
+        int state = tv.quran.state();
+        boolean pause = state == QuranTvPlayer.STATE_PLAYING || state == QuranTvPlayer.STATE_BUFFERING;
+        playIcon.setImageDrawable(new Icon(pause ? Icon.PAUSE : Icon.PLAY, topLight() ? Color.WHITE : INK, u(26)));
     }
 
     private void startMotion() {
@@ -981,16 +1059,16 @@ final class StageB {
     }
 
     /** A flat pill or button: glass at rest, white with dark words under the remote (the mockups' focus). */
-    private void styleFlat(TextView t, boolean focused, int restFill, int restRim, int radius) {
+    private void styleFlat(TextView t, boolean focused, int restFill, int restRim, int radius, boolean light) {
         GradientDrawable d = new GradientDrawable();
         d.setCornerRadius(radius);
         if (focused) {
-            d.setColor(Color.WHITE);
-            t.setTextColor(INK);
+            d.setColor(light ? INK : Color.WHITE);
+            t.setTextColor(light ? Color.WHITE : INK);
         } else {
             d.setColor(restFill);
             if (restRim != Color.TRANSPARENT) d.setStroke(Math.max(1, u(1)), restRim);
-            t.setTextColor(Color.WHITE);
+            t.setTextColor(ink(light));
         }
         t.setBackground(d);
         grow(t, focused ? 1.06f : 1f);
@@ -998,7 +1076,7 @@ final class StageB {
             GradientDrawable halo = new GradientDrawable();
             halo.setColor(Color.TRANSPARENT);
             halo.setCornerRadius(radius + u(4));
-            halo.setStroke(u(4), 0x59FFFFFF);
+            halo.setStroke(u(4), light ? 0x590C0F17 : 0x59FFFFFF);
             // outside the button, as the mockup's «box-shadow: 0 0 0 4px» (the parents do not clip)
             t.setForeground(new android.graphics.drawable.InsetDrawable(halo, -u(4)));
         } else {
@@ -1028,9 +1106,10 @@ final class StageB {
         b.setPadding(u(20), u(9), u(20), u(9));
         b.setFocusable(true);
         b.setClickable(true);
-        styleFlat(b, false, 0x1FFFFFFF, 0x33FFFFFF, u(12));
+        // The match face keeps its dark backdrop on any wallpaper: its buttons are the dark-place ones.
+        styleFlat(b, false, 0x1FFFFFFF, 0x33FFFFFF, u(12), false);
         b.setOnFocusChangeListener((v, f) -> {
-            styleFlat(b, f && !v.isInTouchMode(), 0x1FFFFFFF, 0x33FFFFFF, u(12));
+            styleFlat(b, f && !v.isInTouchMode(), 0x1FFFFFFF, 0x33FFFFFF, u(12), false);
             if (b == remindBtn) styleRemind();
         });
         b.setOnClickListener(click);
@@ -1043,22 +1122,32 @@ final class StageB {
         b.setFocusable(true);
         b.setClickable(true);
         b.setContentDescription(desc);
+        b.setTag(icon);
         final ImageView iv = new ImageView(home);
         iv.setScaleType(ImageView.ScaleType.CENTER);
-        iv.setImageDrawable(new Icon(icon, Color.WHITE, u(18)));
         b.addView(iv, new FrameLayout.LayoutParams(-1, -1));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setShape(GradientDrawable.OVAL);
-        bg.setColor(0x1AFFFFFF);
-        b.setBackground(bg);
-        b.setOnFocusChangeListener((v, f) -> {
-            boolean show = f && !v.isInTouchMode();
-            bg.setColor(show ? Color.WHITE : 0x1AFFFFFF);
-            iv.setImageDrawable(new Icon(icon, show ? INK : Color.WHITE, u(18)));
-            grow(v, show ? 1.1f : 1f);
-        });
+        styleRound(b, false);
+        b.setOnFocusChangeListener((v, f) -> styleRound(b, f && !v.isInTouchMode()));
         b.setOnClickListener(click);
         return b;
+    }
+
+    /** A round button: a faint disc at rest; under the remote the opposite of the place (white on dark, dark on light). */
+    private void styleRound(FrameLayout b, boolean focused) {
+        boolean light = topLight();
+        GradientDrawable bg = new GradientDrawable();
+        bg.setShape(GradientDrawable.OVAL);
+        int fg;
+        if (focused) {
+            bg.setColor(light ? INK : Color.WHITE);
+            fg = light ? Color.WHITE : INK;
+        } else {
+            bg.setColor(light ? 0x1A000000 : 0x1AFFFFFF);
+            fg = ink(light);
+        }
+        b.setBackground(bg);
+        ((ImageView) b.getChildAt(0)).setImageDrawable(new Icon((Integer) b.getTag(), fg, u(18)));
+        grow(b, focused ? 1.1f : 1f);
     }
 
     private FrameLayout playButton() {
@@ -1069,10 +1158,10 @@ final class StageB {
         b.setClipChildren(false);
         playIcon.setScaleType(ImageView.ScaleType.CENTER);
         b.addView(playIcon, new FrameLayout.LayoutParams(-1, -1));
-        b.setBackground(new PlayFace(false));
+        b.setBackground(new PlayFace(false, false));
         b.setOnFocusChangeListener((v, f) -> {
             boolean show = f && !v.isInTouchMode();
-            b.setBackground(new PlayFace(show));
+            b.setBackground(new PlayFace(show, topLight()));
             grow(v, show ? 1.06f : 1f);
         });
         b.setOnClickListener(v -> {
@@ -1102,19 +1191,22 @@ final class StageB {
 
     /** A tool pill: an outline at rest, filled blue when its feature is on, white under the remote. */
     private void styleTool(TextView t, boolean focused, boolean on) {
+        boolean light = topLight();
+        int blue = light ? 0xFF1A73E8 : 0xFF8AB4F8; // Google's blue for a light and a dark place
         GradientDrawable d = new GradientDrawable();
         d.setCornerRadius(u(19));
         if (focused) {
-            d.setColor(Color.WHITE);
+            d.setColor(light ? INK : Color.WHITE);
         } else {
-            d.setColor(on ? 0x338AB4F8 : Color.TRANSPARENT);
-            d.setStroke(Math.max(1, u(1.5f)), on ? 0xCC8AB4F8 : 0x38FFFFFF);
+            d.setColor(on ? (blue & 0x00FFFFFF) | 0x33000000 : (light ? 0x66FFFFFF : Color.TRANSPARENT));
+            d.setStroke(Math.max(1, u(1.5f)), on ? (blue & 0x00FFFFFF) | 0xCC000000 : (light ? 0x33000000 : 0x38FFFFFF));
         }
         t.setBackground(d);
-        t.setTextColor(focused ? INK : 0xFFEEF1F7);
+        int words = focused ? (light ? Color.WHITE : INK) : ink(light, 0xF2);
+        t.setTextColor(words);
         Object tag = t.getTag();
         if (tag instanceof Integer) {
-            Drawable ic = new Icon((Integer) tag, focused ? INK : (on ? 0xFF8AB4F8 : 0xFFEEF1F7), u(15));
+            Drawable ic = new Icon((Integer) tag, focused ? words : (on ? blue : words), u(15));
             t.setCompoundDrawablesRelative(ic, null, null, null);
             t.setCompoundDrawablePadding(u(6));
         }
@@ -1128,12 +1220,14 @@ final class StageB {
         private final int homeCol;
         private final int awayCol;
         private final boolean rtl;
+        private final float fadeFrom;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
-        MatchBackdrop(int homeCol, int awayCol, boolean rtl) {
+        MatchBackdrop(int homeCol, int awayCol, boolean rtl, float fadeFrom) {
             this.homeCol = homeCol;
             this.awayCol = awayCol;
             this.rtl = rtl;
+            this.fadeFrom = fadeFrom;
         }
 
         @Override public void draw(Canvas c) {
@@ -1158,7 +1252,7 @@ final class StageB {
             c.drawRect(b, paint);
             // Fades into the wallpaper toward the chips.
             paint.setShader(new LinearGradient(0, 0, 0, h, new int[]{0xFF000000, 0xFF000000, 0x00000000},
-                    new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
+                    new float[]{0f, fadeFrom, 1f}, Shader.TileMode.CLAMP));
             paint.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_IN));
             c.drawRect(b, paint);
             paint.setXfermode(null);
@@ -1178,13 +1272,18 @@ final class StageB {
         @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 
-    /** The hero behind the player: a quiet navy light where the cover is, fading down into the wallpaper. */
+    /**
+     * The hero behind the player, fading down into the wallpaper: on a dark wallpaper a navy veil (stronger on a
+     * mid-grey one) with a quiet light where the cover is; on a light wallpaper a white veil with a faint blue.
+     */
     private static final class PlayerBackdrop extends Drawable {
         private final boolean rtl;
+        private final float lum;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
-        PlayerBackdrop(boolean rtl) {
+        PlayerBackdrop(boolean rtl, float lum) {
             this.rtl = rtl;
+            this.lum = lum;
         }
 
         @Override public void draw(Canvas c) {
@@ -1194,11 +1293,20 @@ final class StageB {
             if (w <= 0 || h <= 0) return;
             int save = c.saveLayer(b.left, b.top, b.right, b.bottom, null);
             paint.setShader(null);
-            paint.setColor(0x990C0F17);
-            c.drawRect(b, paint);
             float cx = rtl ? w * 0.30f : w * 0.70f;
-            paint.setShader(new RadialGradient(cx, h * 0.30f, Math.max(w, h) * 0.55f,
-                    new int[]{0xFF1A2233, 0x661A2233, 0x001A2233}, new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
+            if (lum > WallTone.LIGHT_ABOVE) {
+                int a = Math.round(255 * (0.45f + 0.35f * WallTone.lightVeil(lum)));
+                paint.setColor((a << 24) | 0xF4F6FA);
+                c.drawRect(b, paint);
+                paint.setShader(new RadialGradient(cx, h * 0.30f, Math.max(w, h) * 0.55f,
+                        new int[]{0x55C9D8F2, 0x22C9D8F2, 0x00C9D8F2}, new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
+            } else {
+                int a = Math.round(255 * (0.60f + 0.30f * WallTone.veil(lum)));
+                paint.setColor((a << 24) | 0x0C0F17);
+                c.drawRect(b, paint);
+                paint.setShader(new RadialGradient(cx, h * 0.30f, Math.max(w, h) * 0.55f,
+                        new int[]{0xFF1A2233, 0x661A2233, 0x001A2233}, new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
+            }
             c.drawRect(b, paint);
             paint.setShader(new LinearGradient(0, 0, 0, h, new int[]{0xFF000000, 0xFF000000, 0x00000000},
                     new float[]{0f, 0.6f, 1f}, Shader.TileMode.CLAMP));
@@ -1217,11 +1325,16 @@ final class StageB {
     /** A chip's glass: a soft white gradient, a hairline rim and a light top edge; brighter under the remote. */
     private final class ChipGlass extends Drawable {
         private final boolean focused;
+        private final boolean light;
+        private final float veil;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF r = new RectF();
 
-        ChipGlass(boolean focused) {
+        /** {@code light}: frosted white glass with dark words; else clear glass, darker under on a mid-grey place. */
+        ChipGlass(boolean focused, boolean light, float veil) {
             this.focused = focused;
+            this.light = light;
+            this.veil = veil;
         }
 
         @Override public void draw(Canvas c) {
@@ -1230,19 +1343,29 @@ final class StageB {
             float rad = u(18);
             r.set(b);
             paint.setStyle(Paint.Style.FILL);
-            paint.setShader(new LinearGradient(0, b.top, 0, b.bottom,
-                    focused ? 0x40FFFFFF : 0x1FFFFFFF, focused ? 0x1AFFFFFF : 0x0AFFFFFF, Shader.TileMode.CLAMP));
+            if (light) {
+                paint.setShader(new LinearGradient(0, b.top, 0, b.bottom,
+                        focused ? 0xFFFFFFFF : 0xD9FFFFFF, focused ? 0xF2FFFFFF : 0xB3FFFFFF, Shader.TileMode.CLAMP));
+            } else {
+                if (veil > 0f) {
+                    paint.setShader(null);
+                    paint.setColor(Math.round(0x80 * veil) << 24 | 0x0C0F17);
+                    c.drawRoundRect(r, rad, rad, paint);
+                }
+                paint.setShader(new LinearGradient(0, b.top, 0, b.bottom,
+                        focused ? 0x40FFFFFF : 0x1FFFFFFF, focused ? 0x1AFFFFFF : 0x0AFFFFFF, Shader.TileMode.CLAMP));
+            }
             c.drawRoundRect(r, rad, rad, paint);
             paint.setShader(null);
             paint.setStyle(Paint.Style.STROKE);
             float sw = focused ? Math.max(2, u(2)) : Math.max(1, u(1));
             paint.setStrokeWidth(sw);
-            paint.setColor(focused ? 0xF2FFFFFF : 0x1FFFFFFF);
+            paint.setColor(light ? (focused ? INK : 0x1F000000) : (focused ? 0xF2FFFFFF : 0x1FFFFFFF));
             r.inset(sw / 2f, sw / 2f);
             c.drawRoundRect(r, rad, rad, paint);
             if (!focused) {
                 // the light top edge (inset 0 1px 0 rgba(255,255,255,.2))
-                paint.setColor(0x33FFFFFF);
+                paint.setColor(light ? 0xB3FFFFFF : 0x33FFFFFF);
                 paint.setStrokeWidth(Math.max(1, u(1)));
                 c.drawLine(b.left + rad, b.top + sw, b.right - rad, b.top + sw, paint);
             }
@@ -1256,11 +1379,14 @@ final class StageB {
     /** The play button: white; under the remote a ring in the four colours and their glow. */
     private final class PlayFace extends Drawable {
         private final boolean focused;
+        private final boolean light;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF r = new RectF();
 
-        PlayFace(boolean focused) {
+        /** {@code light}: on a light wallpaper the button is dark with a white sign (white on white would vanish). */
+        PlayFace(boolean focused, boolean light) {
             this.focused = focused;
+            this.light = light;
         }
 
         @Override public void draw(Canvas c) {
@@ -1289,7 +1415,7 @@ final class StageB {
                 paint.setShader(null);
             }
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(Color.WHITE);
+            paint.setColor(light ? INK : Color.WHITE);
             c.drawRoundRect(r, rad, rad, paint);
         }
 
@@ -1412,6 +1538,14 @@ final class StageB {
         private final Path path = new Path();
         private float progress;
         private boolean live;
+        private boolean light;
+
+        void setLight(boolean light) {
+            if (this.light != light) {
+                this.light = light;
+                invalidate();
+            }
+        }
 
         WaveBar() {
             line.setStyle(Paint.Style.STROKE);
@@ -1448,7 +1582,7 @@ final class StageB {
             float edge = rtl ? w - played : played; // where heard meets unheard
             // the unheard part: a straight line
             line.setShader(null);
-            line.setColor(0x29FFFFFF);
+            line.setColor(light ? 0x2E000000 : 0x29FFFFFF);
             line.setStrokeWidth(Math.max(2f, u(4)));
             if (!live && played < w) {
                 if (rtl) c.drawLine(u(2), mid, edge, mid, line);
@@ -1470,7 +1604,7 @@ final class StageB {
                     new float[]{0f, 0.35f, 0.7f, 1f}, Shader.TileMode.CLAMP);
             glow.setShader(colours);
             glow.setStrokeWidth(u(9));
-            glow.setAlpha(Build.VERSION.SDK_INT >= 28 ? 230 : 70);
+            glow.setAlpha(Build.VERSION.SDK_INT >= 28 ? (light ? 140 : 230) : 70);
             c.drawPath(path, glow);
             line.setShader(colours);
             line.setStrokeWidth(Math.max(2f, u(4.5f)));
@@ -1478,7 +1612,7 @@ final class StageB {
             if (!live) {
                 knob.setColor(0x6634A853);
                 c.drawCircle(edge, mid, u(10), knob);
-                knob.setColor(Color.WHITE);
+                knob.setColor(light ? INK : Color.WHITE);
                 c.drawCircle(edge, mid, u(7), knob);
             }
             nextFrame();
@@ -1493,6 +1627,14 @@ final class StageB {
         private final Path a = new Path();
         private final Path b = new Path();
         private int lastW;
+        private boolean light;
+
+        void setLight(boolean light) {
+            if (this.light != light) {
+                this.light = light;
+                invalidate();
+            }
+        }
 
         FlowWave() {
             setVisibility(GONE);
@@ -1525,14 +1667,17 @@ final class StageB {
             wavePath(a, k, uy, 300 + s2 * 0.4f, 284 - s1, 316 + s1, 298 + s2 * 0.5f, 282 - s2, 296 + s1 * 0.4f);
             wavePath(b, k, uy, 310 - s1 * 0.4f, 296 + s2, 322 - s2, 306 - s1 * 0.5f, 292 + s1, 306 - s2 * 0.4f);
             soft.setStrokeWidth(u(16));
-            soft.setAlpha(Build.VERSION.SDK_INT >= 28 ? 115 : 40);
+            soft.setAlpha(Build.VERSION.SDK_INT >= 28 ? (light ? 80 : 115) : 40);
             c.drawPath(a, soft);
-            core.setStrokeWidth(Math.max(2, u(3)));
-            core.setAlpha(242);
+            core.setStrokeWidth(Math.max(2, u(light ? 3.5f : 3)));
+            core.setAlpha(light ? 255 : 242);
             c.drawPath(a, core);
-            white.setColor(0x99FFFFFF);
-            white.setStrokeWidth(Math.max(1, u(1)));
-            c.drawPath(a, white);
+            if (!light) {
+                // the white-hot core reads on a dark place only
+                white.setColor(0x99FFFFFF);
+                white.setStrokeWidth(Math.max(1, u(1)));
+                c.drawPath(a, white);
+            }
             core.setStrokeWidth(Math.max(1, u(1.6f)));
             core.setAlpha(115);
             c.drawPath(b, core);

@@ -1046,12 +1046,15 @@ final class TvHome {
         view.setBackground(TvBackdrops.createDrawable(home, theme, false));
 
         // 4.12.1-tv: transparent liquid glass (the wallpaper under the dock, blurred and bent at the rim).
-        appsTray.setBackground(SaraLiquidGlass.dock(home, theme, appsTray, view, M.px(StageB.ON && Edition.IS_TV ? 24 : 26)));
+        // 4.13.0-tv: the stage measures the new wallpaper first; the dock's glass and names follow what is under it.
+        if (stage != null) stage.theme();
+        appsTray.setBackground(stage != null
+                ? SaraLiquidGlass.dock(home, theme, appsTray, view, M.px(24), stage.dockLight())
+                : SaraLiquidGlass.dock(home, theme, appsTray, view, M.px(26)));
         matchesEmpty.setTextColor(theme.textSecondary);
 
         updateLuxuryQuranCard();
         styleLuxuryCards();
-        if (stage != null) stage.theme();
     }
 
     // ---------------------------------------------------------------- Quran Player UI, Living Wave, Favorites & Timer
@@ -2209,8 +2212,14 @@ final class TvHome {
             wrap.setGravity(Gravity.CENTER_HORIZONTAL);
             wrap.setClipChildren(false);
             wrap.addView(tile, new LinearLayout.LayoutParams(tw, th));
-            boolean b = StageB.ON && Edition.IS_TV;
-            TextView cap = text(tile.getContentDescription().toString(), b ? 12f : 13f, b ? 0xD9FFFFFF : theme.textPrimary, 700);
+            boolean b = stage != null;
+            boolean lightDock = b && stage.dockLight();
+            TextView cap = text(tile.getContentDescription().toString(), b ? 12f : 13f,
+                    b ? (lightDock ? 0xE60C0F17 : 0xD9FFFFFF) : theme.textPrimary, 700);
+            if (b && !lightDock) {
+                // 4.13.0-tv: white names keep a soft shadow, stronger over a mid-grey wallpaper.
+                cap.setShadowLayer(px(3), 0, px(1), (Math.round(0x66 + 0x80 * stage.dockVeil()) << 24) | 0x000000);
+            }
             cap.setSingleLine(true);
             cap.setEllipsize(TextUtils.TruncateAt.END);
             cap.setGravity(Gravity.CENTER);
@@ -4279,7 +4288,7 @@ final class TvHome {
         return span <= 0 ? 0f : Math.max(0f, Math.min(1f, (now - prev) / (float) span));
     }
 
-    /** 4.13.0-tv: no day/night switch any more (design B's wallpapers are dark); the button opens the wallpapers. */
+    /** 4.13.0-tv: no day/night switch any more (design B adapts to any wallpaper); the button opens the wallpapers. */
     private void toggleDayNightQuick() {
         openBackdropPicker();
     }

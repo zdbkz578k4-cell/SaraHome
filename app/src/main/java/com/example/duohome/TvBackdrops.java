@@ -39,8 +39,8 @@ final class TvBackdrops {
     static final String PREF_NIGHT_BG = "tv_night_bg";
 
     /**
-     * 4.13.0-tv: the background shown. Design B has dark wallpapers only (its cards, light wave and glass dock are
-     * drawn for a dark screen), so the day/night switch is gone: the one chosen stays, the default otherwise.
+     * 4.13.0-tv: the background shown: the one chosen stays, the default otherwise (no day/night switch). Light or
+     * dark, design B adapts to it ({@link WallTone}).
      */
     static String resolveThemeId(android.content.SharedPreferences prefs, long nowMs) {
         String id = prefs.getString(PREF_TV_BG, DEFAULT_ID);
@@ -221,6 +221,22 @@ final class TvBackdrops {
         );
     }
 
+    /**
+     * 4.13.0-tv: a light design-B wallpaper. The stage measures every wallpaper ({@link WallTone}) and gives each part
+     * dark words where it is light; these two show it.
+     */
+    private static Theme waveLight(String id, String arabicName, String assetPath, int[] sky, int accent) {
+        return new Theme(
+                id, arabicName, assetPath, STYLE_PEARL_DAYLIGHT, true,
+                sky, 0x80FFFFFF, 0x334285F4, 0x50FFFFFF, 0x45B0854F, 0x668C6030,
+                0xFF0C0F17, 0xFF2B3040, accent,
+                0xCCFFFFFF, 0xE6FFFFFF, 0x1F000000, 0xB8FFFFFF,
+                0xB8FFFFFF, 0x33000000, 0x99FFFFFF,
+                (accent & 0x00FFFFFF) | 0x33000000, (accent & 0x00FFFFFF) | 0xCC000000,
+                0xD8FFFFFF, 0x1F000000, 0xFFD92638
+        );
+    }
+
     /** 4.13.0-tv: design B's wallpapers (the old photos, patterns and drawn themes were removed). */
     static final Theme[] THEMES = {
             wave(DEFAULT_ID, Lang.t("ليل قوقل (أساسي)"), "tv_bg/b_google_night.jpg",
@@ -234,7 +250,11 @@ final class TvBackdrops {
             wave("b_light_lines", Lang.t("خطوط الضوء"), "tv_bg/b_light_lines.jpg",
                     new int[]{0xFF0C0E16, 0xFF0B0D14, 0xFF090B11, 0xFF08090E}, 0xFF8AB4F8),
             wave("b_aurora", Lang.t("شفق الألوان الأربعة"), "tv_bg/b_aurora.jpg",
-                    new int[]{0xFF0B0D16, 0xFF0A0C13, 0xFF08090F, 0xFF07080D}, 0xFFF28B82)
+                    new int[]{0xFF0B0D16, 0xFF0A0C13, 0xFF08090F, 0xFF07080D}, 0xFFF28B82),
+            waveLight("b_morning", Lang.t("صباح قوقل (فاتح)"), "tv_bg/b_morning.jpg",
+                    new int[]{0xFFF7F8FB, 0xFFF0F2F7, 0xFFE9EDF4, 0xFFE4E9F1}, 0xFF1A73E8),
+            waveLight("b_sand", Lang.t("رمل الصباح (فاتح)"), "tv_bg/b_sand.jpg",
+                    new int[]{0xFFF8F3EA, 0xFFF2EADD, 0xFFECE2D1, 0xFFE6DAC6}, 0xFFB06000)
     };
 
     private static final Theme CUSTOM_THEME = wave(CUSTOM_BG_ID, Lang.t("خلفية مخصصة"), null,

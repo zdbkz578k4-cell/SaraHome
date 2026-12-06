@@ -553,6 +553,8 @@ final class Lang {
                 "زمرد هادئ", "Quiet emerald",
                 "خطوط الضوء", "Lines of light",
                 "شفق الألوان الأربعة", "Four-colour aurora",
+                "صباح قوقل (فاتح)", "Google morning (light)",
+                "رمل الصباح (فاتح)", "Morning sand (light)",
                 "خلفية مخصصة", "Custom background",
                 "تعذّر تحميل الجدول الآن، تحقّق من الاتصال بالإنترنت", "Couldn't load the table now; check the internet connection",
                 "موقع الجهاز", "Device location",

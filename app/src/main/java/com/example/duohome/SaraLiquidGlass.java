@@ -60,14 +60,19 @@ final class SaraLiquidGlass {
      * Returns the old glass if the wallpaper picture cannot be made.
      */
     static Drawable dock(Context c, TvBackdrops.Theme t, View host, View backdrop, float radiusPx) {
+        return dock(c, t, host, backdrop, radiusPx, t.light);
+    }
+
+    /** 4.13.0-tv: {@code light} as measured under the dock ({@link WallTone}), so a light photo gets the light veil. */
+    static Drawable dock(Context c, TvBackdrops.Theme t, View host, View backdrop, float radiusPx, boolean light) {
         Bitmap blurred = TvBackdrops.getPreBakedGlassBitmap(c, t);
         if (blurred == null) {
-            return TvBackdrops.createLiquidGlassDrawable(c, t, t.light ? 0x66FFFDF8 : 0x55101829,
-                    t.light ? 0xCCFFFFFF : 0x44FFFFFF, radiusPx);
+            return TvBackdrops.createLiquidGlassDrawable(c, t, light ? 0x66FFFDF8 : 0x55101829,
+                    light ? 0xCCFFFFFF : 0x44FFFFFF, radiusPx);
         }
         boolean lens = Build.VERSION.SDK_INT >= 33 && !SaraTvMotion.lowRam(c);
         Bitmap crisp = lens ? sharp(c, t) : null;
-        return new DockGlass(host, backdrop, blurred, crisp, t.light, radiusPx);
+        return new DockGlass(host, backdrop, blurred, crisp, light, radiusPx);
     }
 
     /** The lens (AGSL). Coordinates are the dock's own pixels; both pictures are already placed under the dock. */

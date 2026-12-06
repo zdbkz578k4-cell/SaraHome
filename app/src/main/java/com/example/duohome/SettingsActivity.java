@@ -164,7 +164,7 @@ public class SettingsActivity extends Activity {
         row(look, Lang.t("حزمة الأيقونات"), packName.isEmpty() ? Lang.t("أيقونات التطبيقات الأصلية") : packName, null, v -> pickIconPack());
         // 4.8.1-tv: the columns count is for «التطبيقات» (the dock row is gone).
         row(look, Lang.t("عدد تطبيقات الدوك"), cols + Lang.t(" في الدوك (5 / 6 / 7)"), null, v -> pickTvColumns());
-        // 4.13.0-tv: no day/night switch (design B's wallpapers are all dark).
+        // 4.13.0-tv: no day/night switch: the wallpaper chosen stays, and design B adapts to it light or dark.
 
         // 2. التطبيقات والمباريات
         LinearLayout apps = group(Lang.t("التطبيقات والمباريات"));
