@@ -91,9 +91,9 @@ final class StageB {
     private final LinearLayout chips;
 
     // top bar
-    private TextView brand;
-    private TextView clock;
-    private final List<TextView> navPills = new ArrayList<>();
+    TextView brand;
+    TextView clock;
+    final List<TextView> navPills = new ArrayList<>();
 
     // match face
     private final LinearLayout crests;
@@ -114,19 +114,19 @@ final class StageB {
     // player face
     private final ImageView art;
     private final TextView nowPill;
-    private final EqBars eq;
-    private final TextView playerTitle;
-    private final TextView playerSub;
-    private final WaveBar wave;
+    final EqBars eq;
+    final TextView playerTitle;
+    final TextView playerSub;
+    final WaveBar wave;
     private final TextView elapsed;
     private final TextView remain;
     private final LinearLayout timesRow;
-    private final FrameLayout nextBtn;
-    private final FrameLayout playBtn;
-    private final FrameLayout prevBtn;
+    final FrameLayout nextBtn;
+    final FrameLayout playBtn;
+    final FrameLayout prevBtn;
     private final ImageView playIcon;
     private final TextView repeatBtn;
-    private final TextView libraryBtn;
+    final TextView libraryBtn;
     private final TextView sleepBtn;
 
     // chips
@@ -399,6 +399,22 @@ final class StageB {
         LinearLayout.LayoutParams chLp = new LinearLayout.LayoutParams(-1, u(CHIPS_H));
         chLp.topMargin = u(8);
         root.addView(chips, chLp);
+        a = StageA.chosen(home.prefs) ? new StageA(this, tv) : null;
+    }
+
+    /** 4.14.0-tv: design A's arrangement of these same parts, when chosen in Settings; null in design B. */
+    final StageA a;
+
+    List<Matches.Match> matchList() {
+        return matches;
+    }
+
+    WallTone tone() {
+        return tone;
+    }
+
+    void stylePlayIconPublic() {
+        stylePlayIcon();
     }
 
     // ---------------------------------------------------------------- placing
@@ -434,6 +450,11 @@ final class StageB {
                 });
                 navPills.add(pill);
             }
+        }
+        if (a != null) {
+            tone = WallTone.of(home, tv.theme);
+            a.layout(topBar, heroRow);
+            return;
         }
         TvHome.detach(brand);
         topBar.addView(brand, new LinearLayout.LayoutParams(-2, -2));
@@ -480,6 +501,7 @@ final class StageB {
 
     /** The remote's places in the stage and the top bar (TvHome's D-pad router keeps to these and the dock). */
     boolean owns(View v) {
+        if (a != null) return a.owns(v);
         if (v == null) return false;
         if (navPills.contains(v)) return true;
         for (View c : chipViews) if (c == v) return true;
@@ -488,6 +510,7 @@ final class StageB {
     }
 
     View firstHeroControl() {
+        if (a != null) return a.firstHeroControl();
         return playerShown ? playBtn : firstUsable(remindBtn, detailsBtn, allBtn);
     }
 
@@ -499,6 +522,7 @@ final class StageB {
      * arrow turns the match page. Null: nothing there (TvHome bounces).
      */
     View dpad(View cur, int code, List<View> tiles) {
+        if (a != null) return a.dpad(cur, code, tiles);
         List<List<View>> rows = new ArrayList<>();
         rows.add(usable(new ArrayList<View>(navPills), tv.luxuryUpdateStar));
         rows.add(playerShown
@@ -602,6 +626,7 @@ final class StageB {
         showMatch(false);
         chooseFace();
         info();
+        if (a != null) a.matches();
     }
 
     private Matches.Match currentMatch() {
@@ -688,7 +713,7 @@ final class StageB {
                 : Lang.t("أُلغي التذكير"), Toast.LENGTH_SHORT).show();
     }
 
-    private void openAllMatches() {
+    void openAllMatches() {
         if (matches.isEmpty()) return;
         final List<Matches.Match> all = new ArrayList<>(matches);
         String[] items = new String[all.size()];
@@ -723,6 +748,11 @@ final class StageB {
         if (clock == null) return;
         long now = System.currentTimeMillis();
         clock.setText(home.localDigits(ArabicText.timeFormat(home).format(new Date(now))));
+        if (a != null) {
+            a.info();
+            announceReminders(now);
+            return;
+        }
         boolean cl = chipsLight();
         int chipInk = ink(cl);
         int chipGold = cl ? GOLD_DARK : GOLD;
@@ -798,6 +828,11 @@ final class StageB {
 
     /** The Quran player changed (TvHome's listener). */
     void player() {
+        playerB();
+        if (a != null) a.player();
+    }
+
+    private void playerB() {
         chooseFace();
         if (!playerShown) {
             stopMotion();
@@ -918,6 +953,11 @@ final class StageB {
     // ---------------------------------------------------------------- life
 
     void resume() {
+        if ((a != null) != StageA.chosen(home.prefs)) {
+            // The face was changed in Settings: the home is built again in the chosen one.
+            tv.view.post(home::recreate);
+            return;
+        }
         running = true;
         tv.view.removeCallbacks(pageTurn);
         tv.view.postDelayed(pageTurn, PAGE_MS);
@@ -936,13 +976,14 @@ final class StageB {
         tone = WallTone.of(home, tv.theme);
         applyTone();
         info();
+        if (a != null) a.theme();
     }
 
     // ---------------------------------------------------------------- light or dark wallpaper
 
     /** The top bar and the player's words are dark on a light wallpaper; a match keeps its dark backdrop. */
     private boolean topLight() {
-        return playerShown && tone != null && tone.heroLight();
+        return a == null && playerShown && tone != null && tone.heroLight();
     }
 
     private boolean chipsLight() {
@@ -1005,6 +1046,10 @@ final class StageB {
     }
 
     private void styleNav(TextView pill, boolean focused) {
+        if (a != null) {
+            a.styleNav(pill, focused);
+            return;
+        }
         boolean top = topLight();
         styleFlat(pill, focused, top ? 0x99FFFFFF : 0x40000000, top ? 0x1F000000 : Color.TRANSPARENT, u(15), top);
     }
@@ -1055,14 +1100,14 @@ final class StageB {
         return d;
     }
 
-    private void grow(View v, float to) {
+    void grow(View v, float to) {
         long ms = SaraTvMotion.reduceMotion(home) ? 0L : TvBackdrops.Metrics.FOCUS_ANIM_MS;
         v.animate().scaleX(to).scaleY(to).setDuration(ms).setInterpolator(TvBackdrops.Metrics.FOCUS_EASE).start();
         v.setTranslationZ(to > 1f ? u(6) : 0f);
     }
 
     /** A flat pill or button: glass at rest, white with dark words under the remote (the mockups' focus). */
-    private void styleFlat(TextView t, boolean focused, int restFill, int restRim, int radius, boolean light) {
+    void styleFlat(TextView t, boolean focused, int restFill, int restRim, int radius, boolean light) {
         GradientDrawable d = new GradientDrawable();
         d.setCornerRadius(radius);
         if (focused) {
@@ -1640,7 +1685,7 @@ final class StageB {
     }
 
     /** One animation clock for the waves and the bars: about 30 frames a second while a surah or station plays. */
-    private abstract class Moving extends View {
+    abstract class Moving extends View {
         boolean animating;
         long t0 = System.currentTimeMillis();
 
@@ -1665,7 +1710,7 @@ final class StageB {
     }
 
     /** The progress as a glowing wave in the four colours on the part heard; a straight line on the rest. */
-    private final class WaveBar extends Moving {
+    final class WaveBar extends Moving {
         private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint knob = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -1828,7 +1873,7 @@ final class StageB {
     }
 
     /** «يعمل الآن»'s four bars in the four colours, moving while it plays. */
-    private final class EqBars extends Moving {
+    final class EqBars extends Moving {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final int[] colours = {G_BLUE, G_RED, G_YELLOW, G_GREEN};
         private final float[] rest = {0.55f, 1f, 0.72f, 0.9f};

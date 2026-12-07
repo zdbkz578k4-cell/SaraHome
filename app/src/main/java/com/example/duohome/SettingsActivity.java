@@ -171,6 +171,9 @@ public class SettingsActivity extends Activity {
         LinearLayout look = group(Lang.t("المظهر والتصاميم"));
         // 4.10.0-tv: the interface language (the title says it in both, so either reader finds it)
         row(look, Lang.EN ? "Language · اللغة" : "اللغة · Language", Lang.EN ? "English" : "العربية", null, v -> pickLanguage());
+        // 4.14.0-tv: design A «وضوح هادئ» beside design B, with all of B's parts.
+        row(look, Lang.t("شكل الواجهة"), StageA.chosen(prefs) ? Lang.t("أ · وضوح هادئ (بطاقات المباريات والصلاة)")
+                : Lang.t("ب · البطاقة الكبيرة (افتراضي)"), null, v -> pickTvFace());
         // 4.9.2: a background for the day and one for the night (the single «الخلفيات» row wrote a pref nothing read).
         // 4.10.1-tv: one gallery; the background chosen shows at once and stays.
         row(look, Lang.t("الخلفيات"), TvBackdrops.byId(TvBackdrops.resolveThemeId(prefs, System.currentTimeMillis())).arabicName,
@@ -388,6 +391,16 @@ public class SettingsActivity extends Activity {
         }
         Toast.makeText(this, Lang.t("تمت استعادة الإعدادات بنجاح ✓"), Toast.LENGTH_SHORT).show();
         build();
+    }
+
+    private void pickTvFace() {
+        String[] items = {Lang.t("ب · البطاقة الكبيرة (افتراضي)"), Lang.t("أ · وضوح هادئ (بطاقات المباريات والصلاة)")};
+        showTvMenuDialog(Lang.t("شكل الواجهة"), items, which -> {
+            prefs.edit().putString(StageA.PREF, which == 1 ? "a" : "b").apply();
+            bumpStamp();
+            Toast.makeText(this, Lang.t("ستظهر الواجهة الجديدة عند الرجوع إلى الشاشة الرئيسية"), Toast.LENGTH_SHORT).show();
+            build();
+        });
     }
 
     private void pickTvColumns() {
@@ -981,7 +994,15 @@ public class SettingsActivity extends Activity {
                     if (bmp == null) continue;
                     final TextView row = rows[i];
                     runOnUiThread(() -> {
-                        android.graphics.drawable.BitmapDrawable d = new android.graphics.drawable.BitmapDrawable(getResources(), bmp);
+                        // On a white disc, as on the home's medallions: a dark crest stays visible on the dark panel.
+                        GradientDrawable disc = new GradientDrawable();
+                        disc.setShape(GradientDrawable.OVAL);
+                        disc.setColor(Color.WHITE);
+                        android.graphics.drawable.BitmapDrawable crest = new android.graphics.drawable.BitmapDrawable(getResources(), bmp);
+                        android.graphics.drawable.LayerDrawable d = new android.graphics.drawable.LayerDrawable(
+                                new Drawable[]{disc, crest});
+                        int in = Math.max(1, crestSide / 7);
+                        d.setLayerInset(1, in, in, in, in);
                         d.setBounds(0, 0, crestSide, crestSide);
                         row.setCompoundDrawablesRelative(null, null, d, null);
                     });
