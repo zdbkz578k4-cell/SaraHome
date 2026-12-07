@@ -1877,6 +1877,9 @@ final class StageB {
             frameMs = 50L;
         }
 
+        private final float[] GLOW_W = {30f, 25f, 20f, 16f, 12f, 8f};
+        private final int[] GLOW_A = {11, 13, 15, 18, 20, 26};
+
         @Override protected void onDraw(Canvas c) {
             float w = getWidth();
             if (w <= 0) return;
@@ -1895,16 +1898,13 @@ final class StageB {
             float s2 = (float) Math.sin(t * 0.7f + 1.3f) * 8f;
             wavePath(a, k, uy, 300 + s2 * 0.4f, 284 - s1, 316 + s1, 298 + s2 * 0.5f, 282 - s2, 296 + s1 * 0.4f);
             wavePath(b, k, uy, 310 - s1 * 0.4f, 296 + s2, 322 - s2, 306 - s1 * 0.5f, 292 + s1, 306 - s2 * 0.4f);
-            // the glow: three widening strokes, fainter outward (as the blur of 18 units it replaces)
-            soft.setStrokeWidth(u(26));
-            soft.setAlpha(light ? 14 : 20);
-            c.drawPath(a, soft);
-            soft.setStrokeWidth(u(16));
-            soft.setAlpha(light ? 26 : 38);
-            c.drawPath(a, soft);
-            soft.setStrokeWidth(u(8));
-            soft.setAlpha(light ? 44 : 64);
-            c.drawPath(a, soft);
+            // the glow: six strokes, each narrower and a little brighter, so it fades outward without visible steps
+            // (as the 18-unit blur it replaces; compared side by side in docs/perf-4.14.3.png)
+            for (int i = 0; i < GLOW_W.length; i++) {
+                soft.setStrokeWidth(u(GLOW_W[i]));
+                soft.setAlpha(light ? GLOW_A[i] * 7 / 10 : GLOW_A[i]);
+                c.drawPath(a, soft);
+            }
             core.setStrokeWidth(Math.max(2, u(light ? 3.5f : 3)));
             core.setAlpha(light ? 255 : 242);
             c.drawPath(a, core);
