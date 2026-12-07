@@ -51,8 +51,6 @@ final class StageA {
     private static final int TEXT = 0xFFF3F5FA;
     private static final int SOFT = 0xB3E3E8F2;
     private static final int CARD = 0xB80E1530;
-    private static final int CARD_RIM = 0x2EFFFFFF;
-    private static final int CELL = 0x1AFFFFFF;
     private static final int MAX_ROWS = 3;
 
     static boolean chosen(android.content.SharedPreferences prefs) {
@@ -546,7 +544,7 @@ final class StageA {
             LinearLayout cell = new LinearLayout(home);
             cell.setOrientation(LinearLayout.VERTICAL);
             cell.setGravity(Gravity.CENTER);
-            cell.setBackground(round(coming ? GOLD : CELL, coming ? 0 : 0x14FFFFFF, u(10)));
+            cell.setBackground(coming ? round(GOLD, 0, u(10)) : new LiquidCard(u(10), 0x29FFFFFF, 0x0AFFFFFF, false, u(1)));
             TextView n = tv.text(home.getString(Prayers.NAMES[i]), 11.5f, coming ? StageB.INK : (past ? 0x80E3E8F2 : SOFT), 600);
             n.setSingleLine(true);
             n.setIncludeFontPadding(false);
@@ -590,7 +588,7 @@ final class StageA {
         c.setSingleLine(true);
         c.setGravity(Gravity.CENTER);
         c.setPadding(u(strong ? 10 : 8), 0, u(strong ? 10 : 8), 0);
-        c.setBackground(round(strong ? 0x24FFFFFF : CELL, 0, u(10)));
+        c.setBackground(new LiquidCard(u(10), strong ? 0x38FFFFFF : 0x29FFFFFF, strong ? 0x14FFFFFF : 0x0AFFFFFF, false, u(1)));
         return c;
     }
 
@@ -683,14 +681,12 @@ final class StageA {
     }
 
     /** Dark glass; more solid on a light wallpaper, so the white words keep their contrast. */
-    private GradientDrawable cardGlass(boolean focused) {
+    private android.graphics.drawable.Drawable cardGlass(boolean focused) {
         WallTone tone = b.tone();
         boolean light = tone != null && tone.heroLight();
-        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                light ? new int[]{0xEB172040, 0xE60E1530} : new int[]{0xC2172040, CARD});
-        g.setCornerRadius(u(22));
-        g.setStroke(Math.max(1, u(focused ? 2.5f : 1f)), focused ? Color.WHITE : CARD_RIM);
-        return g;
+        // 4.14.2-tv: Liquid Glass (the owner's request): clearer at the top so the wallpaper shows through, a light
+        // rim on the upper edge; denser on a light wallpaper, so the white words keep their contrast.
+        return new LiquidCard(u(22), light ? 0xD9172040 : 0x94172040, light ? 0xE60E1530 : CARD, focused, u(1));
     }
 
     private TextView pill(String word) {
@@ -731,8 +727,15 @@ final class StageA {
             clip.addRoundRect(r, rad, rad, android.graphics.Path.Direction.CW);
             c.clipPath(clip);
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(focused ? Color.WHITE : 0x1FFFFFFF);
+            if (focused) {
+                paint.setShader(null);
+                paint.setColor(Color.WHITE);
+            } else { // 4.14.2-tv: a small piece of glass, lighter at the top
+                paint.setShader(new android.graphics.LinearGradient(0, bd.top, 0, bd.bottom, 0x2EFFFFFF, 0x0AFFFFFF,
+                        android.graphics.Shader.TileMode.CLAMP));
+            }
             c.drawRect(r, paint);
+            paint.setShader(null);
             float edge = u(5);
             paint.setColor(rtl ? endCol : startCol);
             c.drawRect(bd.left, bd.top, bd.left + edge, bd.bottom, paint);
@@ -742,9 +745,12 @@ final class StageA {
             if (!focused) {
                 paint.setStyle(Paint.Style.STROKE);
                 paint.setStrokeWidth(Math.max(1, u(1)));
-                paint.setColor(0x24FFFFFF);
+                paint.setShader(new android.graphics.LinearGradient(0, bd.top, 0, bd.bottom,
+                        new int[]{0x73FFFFFF, 0x14FFFFFF, 0x1FFFFFFF}, new float[]{0f, 0.5f, 1f},
+                        android.graphics.Shader.TileMode.CLAMP));
                 r.inset(0.5f, 0.5f);
                 c.drawRoundRect(r, rad, rad, paint);
+                paint.setShader(null);
             }
         }
 

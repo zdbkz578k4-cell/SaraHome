@@ -1408,29 +1408,32 @@ final class StageB {
             float rad = u(18);
             r.set(b);
             paint.setStyle(Paint.Style.FILL);
-            if (light) {
-                paint.setShader(new LinearGradient(0, b.top, 0, b.bottom,
-                        focused ? 0xFFFFFFFF : 0xD9FFFFFF, focused ? 0xF2FFFFFF : 0xB3FFFFFF, Shader.TileMode.CLAMP));
-            } else {
+            if (!light) {
+                // 4.14.2-tv: Liquid Glass (the owner's request), as A's cards and the top bar
                 if (veil > 0f) {
                     paint.setShader(null);
                     paint.setColor(Math.round(0x80 * veil) << 24 | 0x0C0F17);
                     c.drawRoundRect(r, rad, rad, paint);
                 }
-                paint.setShader(new LinearGradient(0, b.top, 0, b.bottom,
-                        focused ? 0x40FFFFFF : 0x1FFFFFFF, focused ? 0x1AFFFFFF : 0x0AFFFFFF, Shader.TileMode.CLAMP));
+                LiquidCard glass = new LiquidCard(rad, focused ? 0x47FFFFFF : 0x29FFFFFF,
+                        focused ? 0x1AFFFFFF : 0x08FFFFFF, focused, u(1));
+                glass.setBounds(b);
+                glass.draw(c);
+                return;
             }
+            paint.setShader(new LinearGradient(0, b.top, 0, b.bottom,
+                    focused ? 0xFFFFFFFF : 0xD9FFFFFF, focused ? 0xF2FFFFFF : 0xB3FFFFFF, Shader.TileMode.CLAMP));
             c.drawRoundRect(r, rad, rad, paint);
             paint.setShader(null);
             paint.setStyle(Paint.Style.STROKE);
             float sw = focused ? Math.max(2, u(2)) : Math.max(1, u(1));
             paint.setStrokeWidth(sw);
-            paint.setColor(light ? (focused ? INK : 0x1F000000) : (focused ? 0xF2FFFFFF : 0x1FFFFFFF));
+            paint.setColor(focused ? INK : 0x1F000000);
             r.inset(sw / 2f, sw / 2f);
             c.drawRoundRect(r, rad, rad, paint);
             if (!focused) {
                 // the light top edge (inset 0 1px 0 rgba(255,255,255,.2))
-                paint.setColor(light ? 0xB3FFFFFF : 0x33FFFFFF);
+                paint.setColor(0xB3FFFFFF);
                 paint.setStrokeWidth(Math.max(1, u(1)));
                 c.drawLine(b.left + rad, b.top + sw, b.right - rad, b.top + sw, paint);
             }
