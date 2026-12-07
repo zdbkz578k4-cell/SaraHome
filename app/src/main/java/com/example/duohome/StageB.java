@@ -326,7 +326,8 @@ final class StageB {
                     Toast.LENGTH_SHORT).show();
         });
         libraryBtn = toolPill(Icon.LIST, Lang.t("السور والقرّاء"), v -> tv.library.open(
-                tv.quran.mode() == QuranTvPlayer.MODE_SURAH ? QuranLibrary.TAB_SURAHS : QuranLibrary.TAB_RADIOS));
+                tv.quran.mode() == QuranTvPlayer.MODE_SURAH ? QuranLibrary.TAB_SURAHS
+                        : tv.quran.mode() == QuranTvPlayer.MODE_FM ? QuranLibrary.TAB_FM : QuranLibrary.TAB_QURAN));
         sleepBtn = toolPill(Icon.POWER, Lang.t("مؤقت الإيقاف"), v -> tv.openSleepTimer());
         for (TextView t : new TextView[]{repeatBtn, libraryBtn, sleepBtn}) {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, u(38));
@@ -392,7 +393,7 @@ final class StageB {
         }
         // The radio chip's long press (or MENU) opens the library.
         chipViews[2].setOnLongClickListener(v -> {
-            tv.library.open(QuranLibrary.TAB_RADIOS);
+            tv.library.open(tv.quran.mode() == QuranTvPlayer.MODE_FM ? QuranLibrary.TAB_FM : QuranLibrary.TAB_QURAN);
             return true;
         });
         LinearLayout.LayoutParams chLp = new LinearLayout.LayoutParams(-1, u(CHIPS_H));
@@ -820,7 +821,7 @@ final class StageB {
         playBtn.setContentDescription(playing ? Lang.t("إيقاف مؤقت") : Lang.t("تشغيل"));
         repeatBtn.setVisibility(surah ? View.VISIBLE : View.GONE);
         styleTool(repeatBtn, repeatBtn.isFocused() && !repeatBtn.isInTouchMode(), surah && q.repeatSurah());
-        libraryBtn.setText(surah ? Lang.t("السور والقرّاء") : Lang.t("الإذاعات"));
+        libraryBtn.setText(surah ? Lang.t("السور والقرّاء") : Lang.t("القرآن والإذاعات"));
         styleSleep();
         wave.setLive(!surah);
         timesRow.setVisibility(View.VISIBLE);

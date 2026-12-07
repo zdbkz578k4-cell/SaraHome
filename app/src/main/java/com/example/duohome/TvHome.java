@@ -2803,7 +2803,7 @@ final class TvHome {
             if (quran.mode() == QuranTvPlayer.MODE_FM) {
                 RadioPage.open(this);
             } else {
-                library.open(quran.mode() == QuranTvPlayer.MODE_RADIO ? QuranLibrary.TAB_RADIOS : QuranLibrary.TAB_RECITERS);
+                library.open(quran.mode() == QuranTvPlayer.MODE_FM ? QuranLibrary.TAB_FM : QuranLibrary.TAB_QURAN);
             }
         });
         luxuryQuranSwitchBtn.setId(View.generateViewId());

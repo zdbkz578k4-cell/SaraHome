@@ -19,15 +19,23 @@ import java.util.HashMap;
 import java.util.List;
 
 /**
- * The Quran library with four tabs (المفضلة، الإذاعات، السور، القراء), where surahs are also saved for the road; and
+ * The library of the Quran and the radio (القرآن الكريم، الإذاعات، المفضلة), where surahs are also saved for the road; and
  * the four buttons that open around the play button on a long press. Both belong to the home screen ({@link TvHome}).
  */
 final class QuranLibrary {
-    static final int TAB_FAVOURITES = 0;
-    static final int TAB_RADIOS = 1;
-    static final int TAB_SURAHS = 2;
-    static final int TAB_RECITERS = 3;
-    private static final String[] TABS = {Lang.t("المفضلة"), Lang.t("الإذاعات"), Lang.t("السور"), Lang.t("القراء")};
+    // 4.13.1-tv (the owner's photo): two tabs by kind, everything about the Quran in one and the other stations in the
+    // other, then the favourites. «القرآن الكريم» holds the Quran stations (the recitation ones and the Quran FM
+    // stations), then the reciters; a reciter opens his 114 surahs (TAB_SURAHS opens them for the current one).
+    static final int TAB_QURAN = 0;
+    static final int TAB_FM = 1;
+    static final int TAB_FAVOURITES = 2;
+    static final int TAB_SURAHS = 10;
+    static final int TAB_RADIOS = TAB_QURAN;
+    static final int TAB_RECITERS = TAB_QURAN;
+    private static final String[] TABS = {Lang.t("القرآن الكريم"), Lang.t("الإذاعات"), Lang.t("المفضلة")};
+    /** The Quran tab shows the surahs of {@link #surahReciter} instead of the stations and reciters. */
+    private boolean surahView;
+    private int surahReciter;
 
     private final TvHome tv;
     private final HomeActivity home;
@@ -61,7 +69,9 @@ final class QuranLibrary {
         if (home.tvDialog != null && home.tvDialog.isShowing()) {
             try { home.tvDialog.dismiss(); } catch (Exception ignored) {}
         }
-        tab = startTab;
+        surahView = startTab == TAB_SURAHS;
+        surahReciter = quran.reciterIndex();
+        tab = startTab == TAB_SURAHS ? TAB_QURAN : Math.max(0, Math.min(TABS.length - 1, startTab));
         LinearLayout root = new LinearLayout(home);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setLayoutDirection(Lang.dir());
@@ -72,7 +82,7 @@ final class QuranLibrary {
         panelBg.setStroke(Math.max(2, px(1.5f)), 0x55FFD27A);
         root.setBackground(panelBg);
 
-        TextView hdr = tv.dtext(Lang.t("القرآن الكريم · المكتبة"), 17, 0xFFFFD27A, 700);
+        TextView hdr = tv.dtext(Lang.t("القرآن والإذاعات"), 17, 0xFFFFD27A, 700);
         hdr.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         hdr.setPadding(px(6), 0, px(6), px(10));
         root.addView(hdr, new LinearLayout.LayoutParams(-1, -2));
@@ -89,7 +99,10 @@ final class QuranLibrary {
             t.setPadding(0, px(8), 0, px(10));
             t.setFocusable(true);
             t.setClickable(true);
-            t.setOnClickListener(v -> selectTab(which, true));
+            t.setOnClickListener(v -> {
+                surahView = false;
+                selectTab(which, true);
+            });
             TvFocus.decorate(t, px(10));
             tabViews.add(t);
             tabRow.addView(t, new LinearLayout.LayoutParams(0, -2, 1f));
@@ -131,6 +144,14 @@ final class QuranLibrary {
 
         dialog = new AlertDialog.Builder(home).setView(root).create();
         close.setOnClickListener(v -> dialog.dismiss());
+        // In a reciter's surahs, BACK returns to the Quran stations and reciters before it closes the window.
+        dialog.setOnKeyListener((d, code, ev) -> {
+            if (code == KeyEvent.KEYCODE_BACK && surahView && tab == TAB_QURAN) {
+                if (ev.getAction() == KeyEvent.ACTION_UP) showQuranMain();
+                return true;
+            }
+            return false;
+        });
         dialog.setOnDismissListener(d -> rings.clear());
         home.tvDialog = dialog;
         dialog.show();
@@ -186,42 +207,108 @@ final class QuranLibrary {
         rings.clear();
         if (tab == TAB_FAVOURITES) {
             fillFavourites();
-        } else if (tab == TAB_RADIOS) {
-            List<QuranTvPlayer.RadioStation> radios = quran.radios();
-            for (int i = 0; i < radios.size(); i++) {
-                final int idx = i;
-                final QuranTvPlayer.RadioStation r = radios.get(i);
-                boolean current = quran.mode() == QuranTvPlayer.MODE_RADIO && quran.radioIndex() == i;
-                addRow(r.name, null, current, v -> {
-                    dialog.dismiss();
-                    quran.selectRadio(idx, true);
-                }, starFor(() -> quran.isRadioFavorite(r), () -> quran.toggleRadioFavorite(r)));
-            }
-        } else if (tab == TAB_SURAHS) {
-            QuranTvPlayer.Reciter reciter = quran.currentReciter();
-            TextView note = tv.dtext(Lang.t("بصوت ") + reciter.name + Lang.t(" · ↓ لحفظ السورة على الجهاز (يسار السورة)"), 11.5f, 0xFF8F98AA, 600);
-            note.setPadding(px(10), 0, px(10), px(6));
-            list.addView(note);
-            for (int i = 1; i <= 114; i++) {
-                final int surah = i;
-                boolean current = quran.mode() == QuranTvPlayer.MODE_SURAH && quran.surahNumber() == i;
-                addRow(home.localDigits(i) + Lang.t(". سورة ") + QuranTvPlayer.SURAHS[i - 1], null, current, v -> {
-                    dialog.dismiss();
-                    quran.selectSurah(surah, true);
-                }, saveRingFor(reciter.server, surah));
-            }
+        } else if (tab == TAB_FM) {
+            fillStations();
+        } else if (surahView) {
+            fillSurahs();
         } else {
-            List<QuranTvPlayer.Reciter> reciters = quran.reciters();
-            for (int i = 0; i < reciters.size(); i++) {
-                final int idx = i;
-                final QuranTvPlayer.Reciter r = reciters.get(i);
-                boolean current = quran.mode() == QuranTvPlayer.MODE_SURAH && quran.reciterIndex() == i;
-                addRow(r.name, null, current, v -> {
-                    dialog.dismiss();
-                    quran.selectReciter(idx, true);
-                }, starFor(() -> quran.isReciterFavorite(r), () -> quran.toggleReciterFavorite(r)));
-            }
+            fillQuran();
         }
+    }
+
+    private void showQuranMain() {
+        surahView = false;
+        fillList();
+        listScroll.scrollTo(0, 0);
+        focusFirstRow();
+    }
+
+    private void focusFirstRow() {
+        list.post(() -> {
+            for (int i = 0; i < list.getChildCount(); i++) {
+                if (list.getChildAt(i).isFocusable()) {
+                    list.getChildAt(i).requestFocus();
+                    break;
+                }
+            }
+        });
+    }
+
+    /** A small heading between groups of rows (not focusable). */
+    private void addHeading(String text) {
+        TextView h = tv.dtext(text, 12.5f, 0xFF8AB4F8, 700);
+        h.setPadding(px(10), list.getChildCount() == 0 ? px(2) : px(12), px(10), px(6));
+        list.addView(h, new LinearLayout.LayoutParams(-1, -2));
+    }
+
+    /** The Quran: its stations (recitations, then the Quran FM stations), then the reciters, each opening his surahs. */
+    private void fillQuran() {
+        addHeading(Lang.t("إذاعات القرآن الكريم"));
+        List<QuranTvPlayer.RadioStation> radios = quran.radios();
+        for (int i = 0; i < radios.size(); i++) {
+            final int idx = i;
+            final QuranTvPlayer.RadioStation r = radios.get(i);
+            boolean current = quran.mode() == QuranTvPlayer.MODE_RADIO && quran.radioIndex() == i;
+            addRow(r.name, null, current, v -> {
+                dialog.dismiss();
+                quran.selectRadio(idx, true);
+            }, starFor(() -> quran.isRadioFavorite(r), () -> quran.toggleRadioFavorite(r)));
+        }
+        for (RadioStations.Station st : RadioStations.inTab(RadioStations.TAB_QURAN)) addStation(st);
+
+        addHeading(Lang.t("استمع إلى سورة · اختر القارئ"));
+        List<QuranTvPlayer.Reciter> reciters = quran.reciters();
+        for (int i = 0; i < reciters.size(); i++) {
+            final int idx = i;
+            final QuranTvPlayer.Reciter r = reciters.get(i);
+            boolean current = quran.mode() == QuranTvPlayer.MODE_SURAH && quran.reciterIndex() == i;
+            addRow(r.name, current ? Lang.t("يعمل الآن · سورة ") + QuranTvPlayer.SURAHS[quran.surahNumber() - 1]
+                    : Lang.t("١١٤ سورة ←"), current, v -> {
+                surahReciter = idx;
+                surahView = true;
+                fillList();
+                listScroll.scrollTo(0, 0);
+                focusFirstRow();
+            }, starFor(() -> quran.isReciterFavorite(r), () -> quran.toggleReciterFavorite(r)));
+        }
+    }
+
+    /** The 114 surahs of the reciter chosen, each with its save ring; a row back to the stations and reciters first. */
+    private void fillSurahs() {
+        List<QuranTvPlayer.Reciter> reciters = quran.reciters();
+        final int ri = Math.max(0, Math.min(reciters.size() - 1, surahReciter));
+        final QuranTvPlayer.Reciter reciter = reciters.get(ri);
+        addRow(Lang.t("→ رجوع إلى الإذاعات والقرّاء"), null, false, v -> showQuranMain(), null);
+        addHeading(Lang.t("سور القرآن بصوت ") + reciter.name + Lang.t(" · ↓ لحفظ السورة على الجهاز"));
+        for (int i = 1; i <= 114; i++) {
+            final int surah = i;
+            boolean current = quran.mode() == QuranTvPlayer.MODE_SURAH && quran.reciterIndex() == ri && quran.surahNumber() == i;
+            addRow(home.localDigits(i) + Lang.t(". سورة ") + QuranTvPlayer.SURAHS[i - 1], null, current, v -> {
+                dialog.dismiss();
+                if (quran.reciterIndex() != ri || quran.mode() != QuranTvPlayer.MODE_SURAH) quran.selectReciter(ri, false);
+                quran.selectSurah(surah, true);
+            }, saveRingFor(reciter.server, surah));
+        }
+    }
+
+    /** The other stations: Saudi, the Gulf, news, Egypt and the Levant and Iraq, the Maghreb. */
+    private void fillStations() {
+        int[] groups = {RadioStations.TAB_KSA, RadioStations.TAB_GULF, RadioStations.TAB_NEWS, RadioStations.TAB_SHAM,
+                RadioStations.TAB_MAGHREB};
+        for (int g : groups) {
+            List<RadioStations.Station> stations = RadioStations.inTab(g);
+            if (stations.isEmpty()) continue;
+            addHeading(Lang.t(RadioStations.TABS[g]));
+            for (RadioStations.Station st : stations) addStation(st);
+        }
+    }
+
+    private void addStation(final RadioStations.Station st) {
+        boolean current = quran.mode() == QuranTvPlayer.MODE_FM && st.id.equals(quran.fmId());
+        addRow(st.name, st.note, current, v -> {
+            dialog.dismiss();
+            quran.selectFm(st.id, true);
+        }, starFor(() -> quran.isFmFavorite(st.id), () -> quran.toggleFmFavorite(st.id)));
     }
 
     private void fillFavourites() {
@@ -240,6 +327,15 @@ final class QuranLibrary {
             addRow("★ " + radios.get(i).name, null, false, v -> {
                 dialog.dismiss();
                 quran.selectRadio(idx, true);
+            }, null);
+            shown++;
+        }
+        for (String id : new ArrayList<>(quran.fmFavorites())) {
+            final RadioStations.Station st = RadioStations.byId(id);
+            if (st == null) continue;
+            addRow("★ " + st.name, st.note, quran.mode() == QuranTvPlayer.MODE_FM && st.id.equals(quran.fmId()), v -> {
+                dialog.dismiss();
+                quran.selectFm(st.id, true);
             }, null);
             shown++;
         }
@@ -402,7 +498,7 @@ final class QuranLibrary {
         boolean fav = quran.isCurrentFavorite();
         final String[] labels = {fav ? Lang.t("إزالة من المفضلة") : Lang.t("المفضلة"), Lang.t("القارئ"), Lang.t("السورة"), Lang.t("الإذاعات")};
         final int[] glyphs = {-1, Glyphs.MIC, Glyphs.NOTE, Glyphs.SPEAKER_LOUD};
-        final int[] tabs = {-1, TAB_RECITERS, TAB_SURAHS, TAB_RADIOS};
+        final int[] tabs = {-1, TAB_RECITERS, TAB_SURAHS, TAB_FM};
         float[] angles = {-66f, -22f, 22f, 66f};
         float radius = px(92);
         int size = px(52);
