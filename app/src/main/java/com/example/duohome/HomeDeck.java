@@ -189,6 +189,8 @@ final class HomeDeck implements NowPlaying.Listener {
         // Wider screens (the car's 1920×720): the height sets the size, the stage takes the extra width.
         int sidePad = px(28);
         root.setPadding(sidePad, px(22), sidePad, px(20));
+        root.setClipChildren(false);
+        root.setClipToPadding(false);
         view.addView(root, new FrameLayout.LayoutParams(-1, -1));
 
         root.addView(topBar(), new LinearLayout.LayoutParams(-1, px(48)));
@@ -260,7 +262,7 @@ final class HomeDeck implements NowPlaying.Listener {
         }
         LinearLayout icons = row();
         icons.setPadding(px(5), px(5), px(5), px(5));
-        icons.setBackground(round(card, line, px(999)));
+        glass(icons, light ? 0x61FFFFFF : 0x1AFFFFFF);
         wifiIcon = topIcon(DeckIcon.WIFI, L10n.t("الشبكة"), v -> tv.openWifi());
         icons.addView(wifiIcon, iconLp(false));
         dayNightIcon = topIcon(light ? DeckIcon.MOON : DeckIcon.SUN, light ? L10n.t("الوضع الليلي") : L10n.t("الوضع النهاري"),
@@ -280,7 +282,7 @@ final class HomeDeck implements NowPlaying.Listener {
     private ImageView topIcon(int type, String desc, View.OnClickListener click) {
         ImageView iv = new ImageView(home);
         iv.setScaleType(ImageView.ScaleType.CENTER);
-        iv.setImageDrawable(new DeckIcon(type, ink, px(22)));
+        iv.setImageDrawable(new DeckIcon(type, light ? ink : 0xFFFFFFFF, px(22)));
         iv.setContentDescription(desc);
         iv.setClickable(true);
         iv.setOnClickListener(click);
@@ -549,38 +551,131 @@ final class HomeDeck implements NowPlaying.Listener {
     // ---------------------------------------------------------------- the dock
 
     private View dock() {
+        // 4.8.9-car (liquid glass, approved mockup): one floating pane of glass holds the tabs, icon over one word,
+        // in one colour; the one prominent action, the maps, stands on its own gold pane at the end of the row
+        // (the left in Arabic: the driver's side).
+        FrameLayout wrap = new FrameLayout(home);
+        wrap.setClipChildren(false);
+        wrap.setClipToPadding(false);
         LinearLayout d = row();
-        addDock(d, DeckIcon.NAV, L10n.t("الخرائط"), true, v -> tv.drive.openMaps());
-        addDock(d, DeckIcon.PHONE, L10n.t("الهاتف"), false, v -> tv.drive.openPhone());
-        addDock(d, DeckIcon.BOOK, L10n.t("القرآن"), false, v -> tv.library.open(QuranLibrary.TAB_RECITERS));
-        addDock(d, DeckIcon.RADIO, L10n.t("الإذاعة"), false, v -> RadioPage.open(tv));
+        d.setClipChildren(false);
+        d.setClipToPadding(false);
+        LinearLayout bar = row();
+        bar.setClipChildren(false);
+        bar.setClipToPadding(false);
+        bar.setPadding(px(10), 0, px(10), 0);
+        glass(bar, light ? 0x61FFFFFF : 0x1AFFFFFF);
+        addTab(bar, wrap, DeckIcon.PHONE, L10n.t("الهاتف"), v -> tv.drive.openPhone());
+        addTab(bar, wrap, DeckIcon.BOOK, L10n.t("القرآن"), v -> tv.library.open(QuranLibrary.TAB_RECITERS));
+        addTab(bar, wrap, DeckIcon.RADIO, L10n.t("الإذاعة"), v -> RadioPage.open(tv));
         if (!builtDriving) {
-            addDock(d, DeckIcon.CAR, L10n.t("سيارتي"), false, v -> openMyCar());
-            addDock(d, DeckIcon.APPS, L10n.t("التطبيقات"), false, v -> tv.openAllApps());
+            addTab(bar, wrap, DeckIcon.CAR, L10n.t("سيارتي"), v -> openMyCar());
+            addTab(bar, wrap, DeckIcon.APPS, L10n.t("التطبيقات"), v -> tv.openAllApps());
         }
-        return d;
-    }
+        d.addView(bar, new LinearLayout.LayoutParams(0, -1, 1f));
 
-    private void addDock(LinearLayout d, int icon, String label, boolean hot, View.OnClickListener click) {
-        // The icon and the word stay together in the middle of the button.
-        LinearLayout b = row();
-        b.setGravity(Gravity.CENTER);
-        b.setPadding(px(8), 0, px(8), 0);
+        LinearLayout maps = row();
+        maps.setGravity(Gravity.CENTER);
         ImageView iv = new ImageView(home);
-        iv.setImageDrawable(new DeckIcon(icon, hot ? accInk : acc, px(26)));
-        b.addView(iv, new LinearLayout.LayoutParams(px(26), px(26)));
-        TextView t = text(label, 19, hot ? accInk : ink, true);
+        iv.setImageDrawable(new DeckIcon(DeckIcon.NAV, accInk, px(28)));
+        maps.addView(iv, new LinearLayout.LayoutParams(px(28), px(28)));
+        TextView t = text(L10n.t("الخرائط"), 20, accInk, true);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-2, -2);
         tl.setMarginStart(px(12));
+        maps.addView(t, tl);
+        glass(maps, light ? 0xDB8A5A2E : 0xD1F2C46D);
+        maps.setContentDescription(L10n.t("الخرائط"));
+        maps.setClickable(true);
+        maps.setOnClickListener(v -> tv.drive.openMaps());
+        CarUi.pressable(maps, px(999));
+        LinearLayout.LayoutParams mLp = new LinearLayout.LayoutParams(px(builtDriving ? 300 : 250), -1);
+        mLp.setMarginStart(px(14));
+        d.addView(maps, mLp);
+        wrap.addView(d, new FrameLayout.LayoutParams(-1, -1));
+        return wrap;
+    }
+
+    /** Puts the liquid glass under {@code v}: the backdrop behind it, blurred, with rims, a highlight and a shadow. */
+    private void glass(View v, int tint) {
+        v.setBackground(new LiquidGlass.Pane(v, backdrop(), light, tint, px(999), px(14), false));
+        LiquidGlass.Pane.shadow(v, px(999), px(builtDriving ? 4 : 10));
+    }
+
+    private static LiquidGlass.Backdrop baked;
+    private static String bakedKey;
+
+    /** The blurred backdrop of the whole home, baked once per backdrop and size. */
+    private LiquidGlass.Backdrop backdrop() {
+        String key = tv.theme.id + "|" + tv.theme.light + "|" + builtW + "x" + builtH;
+        if (baked == null || !key.equals(bakedKey) || baked.root != view) {
+            baked = LiquidGlass.Backdrop.bake(home, tv.theme, builtW, builtH, view);
+            bakedKey = key;
+        }
+        return baked;
+    }
+
+    private void addTab(LinearLayout bar, FrameLayout wrap, int icon, String label, View.OnClickListener click) {
+        LinearLayout b = new LinearLayout(home);
+        b.setOrientation(LinearLayout.VERTICAL);
+        b.setGravity(Gravity.CENTER);
+        ImageView iv = new ImageView(home);
+        iv.setImageDrawable(new DeckIcon(icon, light ? ink : 0xFFFFFFFF, px(28)));
+        b.addView(iv, new LinearLayout.LayoutParams(px(28), px(28)));
+        TextView t = text(label, 16, light ? ink : 0xFFFFFFFF, true);
+        t.setSingleLine(true);
+        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-2, -2);
+        tl.topMargin = px(4);
         b.addView(t, tl);
-        b.setBackground(round(hot ? acc : card, hot ? 0 : line, px(22)));
         b.setContentDescription(label);
         b.setClickable(true);
         b.setOnClickListener(click);
-        CarUi.pressable(b, px(22));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1f);
-        if (d.getChildCount() > 0) lp.setMarginStart(px(12));
-        d.addView(b, lp);
+        b.setOnTouchListener((v, e) -> {
+            int a = e.getActionMasked();
+            if (a == android.view.MotionEvent.ACTION_DOWN) showLens(wrap, v);
+            else if (a == android.view.MotionEvent.ACTION_UP || a == android.view.MotionEvent.ACTION_CANCEL) hideLens(v);
+            return false;
+        });
+        bar.addView(b, new LinearLayout.LayoutParams(0, -1, 1f));
+    }
+
+    private View lens;
+
+    /** The press lens: a clear drop of glass over the pressed tab, a little taller and wider than the bar. */
+    private void showLens(FrameLayout wrap, View tab) {
+        if (lens != null) wrap.removeView(lens);
+        int[] at = new int[2], w0 = new int[2];
+        tab.getLocationInWindow(at);
+        wrap.getLocationInWindow(w0);
+        int padV = px(9), padH = px(22);
+        lens = new View(home);
+        lens.setBackground(new LiquidGlass.Pane(lens, backdrop(), light, light ? 0x1FFFFFFF : 0x0DFFFFFF, px(999), px(16), true));
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(tab.getWidth() + 2 * padH, wrap.getHeight() + 2 * padV);
+        lp.gravity = Gravity.TOP | Gravity.LEFT;
+        lp.leftMargin = at[0] - w0[0] - padH;
+        lp.topMargin = -padV;
+        lens.setLayoutParams(lp);
+        lens.setClickable(false);
+        lens.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        // Clear in the middle, the lens lies over the tab: the icon and the word show through it.
+        wrap.addView(lens);
+        boolean motion = SaraMotion.level() == SaraMotion.FULL && !builtDriving;
+        if (motion) {
+            lens.setScaleX(0.9f);
+            lens.setScaleY(0.9f);
+            lens.setAlpha(0f);
+            lens.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(140).start();
+            tab.animate().scaleX(1.14f).scaleY(1.14f).setDuration(140).start();
+        }
+    }
+
+    private void hideLens(View tab) {
+        final View l = lens;
+        lens = null;
+        tab.animate().scaleX(1f).scaleY(1f).setDuration(160).start();
+        if (l == null) return;
+        l.animate().alpha(0f).setDuration(160).withEndAction(() -> {
+            if (l.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup) l.getParent()).removeView(l);
+        }).start();
     }
 
     private void openMyCar() {

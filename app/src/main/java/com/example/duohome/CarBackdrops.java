@@ -591,7 +591,7 @@ final class CarBackdrops {
         @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 
-    private static void fastBoxBlur(Bitmap bmp, int radius) {
+    static void fastBoxBlur(Bitmap bmp, int radius) {
         int w = bmp.getWidth();
         int h = bmp.getHeight();
         int[] pix = new int[w * h];
