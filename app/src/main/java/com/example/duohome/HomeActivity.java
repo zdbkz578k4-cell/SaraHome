@@ -351,7 +351,7 @@ public class HomeActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (tv != null) tv.widgets.result(requestCode, resultCode);
+        if (tv != null && !tv.widgets.result(requestCode, resultCode)) tv.voice.result(requestCode, resultCode, data);
     }
 
     @Override

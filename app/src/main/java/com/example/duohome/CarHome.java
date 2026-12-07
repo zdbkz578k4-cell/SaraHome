@@ -177,6 +177,8 @@ final class CarHome {
     final Valet valet = new Valet(this);
     final Reminders reminders = new Reminders(this);
     final Widgets widgets = new Widgets(this);
+    final Voice voice = new Voice(this);
+    final Profiles profiles = new Profiles(this);
     WeatherLayer weatherLayer;
 
     /** The live weather follows the forecast now and the backdrop's light or dark. */
@@ -975,6 +977,8 @@ final class CarHome {
         acts.add(() -> TripBoardPage.open(this));
         rows.add(L10n.t("الصيانة والوثائق"));
         acts.add(() -> MaintenancePage.open(this));
+        rows.add(L10n.t("من يقود؟ (") + profiles.names().get(Math.min(profiles.current(), profiles.names().size() - 1)) + ")");
+        acts.add(profiles::open);
         rows.add(L10n.t("الودجتات"));
         acts.add(widgets::open);
         rows.add(L10n.t("تذكيراتي"));
@@ -3943,6 +3947,12 @@ final class CarHome {
     }
 
     /** The speaker: the five newest read aloud, from the newest; a second touch stops. */
+    /** 4.9.1-car: «اقرأ الأخبار» from a voice command. */
+    void speakNews() {
+        if (newsVoice == null || !newsVoice.available() || newsVoice.speaking()) return;
+        readNews(0, newsItems.size());
+    }
+
     private void toggleNewsVoice() {
         if (newsVoice == null || !newsVoice.available()) return;
         if (newsVoice.speaking()) {

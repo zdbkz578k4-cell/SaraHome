@@ -91,6 +91,7 @@ final class Reminders {
         long awayAt = p.getLong(PREF_AWAY_AT, 0L);
         if (awayAt != 0L && System.currentTimeMillis() - awayAt < START_GAP_MS) return;
         p.edit().putLong(PREF_AWAY_AT, System.currentTimeMillis()).apply();
+        tv.profiles.askAtStart();
         for (Item it : load(p)) {
             if (it.kind == START) {
                 final Item shown = it;

@@ -258,13 +258,22 @@ final class HomeDeck implements NowPlaying.Listener {
             chip.setPadding(px(14), px(8), px(14), px(8));
             chip.setBackground(round(s2Solid(), 0, px(999)));
             top.addView(chip, new LinearLayout.LayoutParams(-2, -2));
+            // 4.9.1-car: the voice while driving: one large microphone beside the chip.
+            LinearLayout micBox = row();
+            micBox.setPadding(px(5), px(5), px(5), px(5));
+            glass(micBox, light ? 0x61FFFFFF : 0x1AFFFFFF);
+            micBox.addView(topIcon(DeckIcon.MIC, L10n.t("الأوامر الصوتية"), v -> tv.voice.listen()), new LinearLayout.LayoutParams(px(64), px(40)));
+            LinearLayout.LayoutParams mbLp = new LinearLayout.LayoutParams(-2, -2);
+            mbLp.setMarginStart(px(12));
+            top.addView(micBox, mbLp);
             return top;
         }
         LinearLayout icons = row();
         icons.setPadding(px(5), px(5), px(5), px(5));
         glass(icons, light ? 0x61FFFFFF : 0x1AFFFFFF);
+        icons.addView(topIcon(DeckIcon.MIC, L10n.t("الأوامر الصوتية"), v -> tv.voice.listen()), iconLp(false));
         wifiIcon = topIcon(DeckIcon.WIFI, L10n.t("الشبكة"), v -> tv.openWifi());
-        icons.addView(wifiIcon, iconLp(false));
+        icons.addView(wifiIcon, iconLp(true));
         dayNightIcon = topIcon(light ? DeckIcon.MOON : DeckIcon.SUN, light ? L10n.t("الوضع الليلي") : L10n.t("الوضع النهاري"),
                 v -> tv.toggleDayNight());
         icons.addView(dayNightIcon, iconLp(true));
@@ -1256,7 +1265,7 @@ final class HomeDeck implements NowPlaying.Listener {
     /** The mockup's line icons (24-unit grid, 2-unit round strokes), drawn in code. */
     static final class DeckIcon extends Drawable {
         static final int NAV = 0, PHONE = 1, BOOK = 2, RADIO = 3, CAR = 4, APPS = 5, DOTS = 6, WIFI = 7, SUN = 8,
-                MOON = 9, PLAY = 10, PAUSE = 11, PREV = 12, NEXT = 13, NOTE = 14;
+                MOON = 9, PLAY = 10, PAUSE = 11, PREV = 12, NEXT = 13, NOTE = 14, MIC = 15;
         private final int type;
         private final int size;
         private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -1328,6 +1337,14 @@ final class HomeDeck implements NowPlaying.Listener {
                 case DOTS:
                     for (int y = 5; y <= 19; y += 7) for (int x = 5; x <= 19; x += 7) c.drawCircle(x, y, 1.6f, fill);
                     break;
+                case MIC: {
+                    android.graphics.RectF cap = new android.graphics.RectF(9, 3, 15, 15);
+                    c.drawRoundRect(cap, 3, 3, stroke);
+                    p.moveTo(6, 11.5f); p.quadTo(6, 18, 12, 18); p.quadTo(18, 18, 18, 11.5f);
+                    p.moveTo(12, 18); p.lineTo(12, 21.5f);
+                    c.drawPath(p, stroke);
+                    break;
+                }
                 case WIFI:
                     p.moveTo(2, 9); p.quadTo(12, 1.5f, 22, 9);
                     p.moveTo(5, 12.5f); p.quadTo(12, 6.5f, 19, 12.5f);
