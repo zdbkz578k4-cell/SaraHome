@@ -8,6 +8,11 @@ on:
   push:
     branches: [ 'release/**' ]
   workflow_dispatch:
+    inputs:
+      full:
+        description: 'Every wallpaper too (about 15 minutes instead of 5)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -47,6 +52,8 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Pillow (each shot is printed into the log as it is taken)
+        run: python3 -m pip install --quiet pillow
       - name: Screenshots on a 1080p TV-shaped emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -58,31 +65,9 @@ jobs:
           heap-size: 512M
           disable-animations: false
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
-          script: timeout 1200 bash tools/screens.sh app/build/screens.apk shots
+          script: SCREENS_FULL=${{ inputs.full && '1' || '0' }} timeout 1500 bash tools/screens.sh app/build/screens.apk shots
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: SaraHome-tv-screens
           path: shots/
-      - name: Print the screenshots into the log (base64 JPEG)
-        if: always()
-        run: |
-          python3 -m pip install --quiet pillow
-          python3 - <<'PY'
-          import base64, glob, io, os
-          from PIL import Image
-          for p in sorted(glob.glob("shots/*.png")):
-              try:
-                  im = Image.open(p).convert("RGB")
-              except Exception as e:
-                  print("SHOT-ERROR", p, e); continue
-              buf = io.BytesIO(); im.save(buf, "JPEG", quality=88)
-              data = base64.b64encode(buf.getvalue()).decode()
-              print("SHOT-BEGIN", os.path.basename(p), im.size[0], im.size[1])
-              for i in range(0, len(data), 4000):
-                  print("SHOT-DATA", data[i:i + 4000])
-              print("SHOT-END", os.path.basename(p))
-          for t in ("shots/crashes.txt", "shots/app-warnings.txt"):
-              if os.path.exists(t):
-                  print("=====", t); print(open(t, encoding="utf-8", errors="replace").read())
-          PY

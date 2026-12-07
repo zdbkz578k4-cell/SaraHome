@@ -3,6 +3,10 @@
 # Run by .github/workflows/screens.yml inside the emulator; needs a debuggable check build (build-apk.sh --unsigned
 # --debuggable) signed with a throwaway key: never the TV key.
 #   tools/screens.sh <apk> <out-dir>
+# Short by default (about 5 minutes): designs B and A, each on a dark and a light wallpaper with a short walk.
+# SCREENS_FULL=1: every wallpaper and the long walks too.
+# Each shot is printed into the log (base64 JPEG) as soon as it is taken, so a run the emulator ends early
+# still gives everything taken until then.
 set -uo pipefail
 APK="$1"; OUT="$2"
 PKG=com.example.duohome.tv
@@ -21,6 +25,24 @@ shot() { # name
   alive
   adb exec-out screencap -p > "$OUT/$1.png"
   echo "shot $1 ($(wc -c < "$OUT/$1.png") bytes)"
+  print_shot "$OUT/$1.png"
+}
+print_shot() { # png -> SHOT-BEGIN / SHOT-DATA lines / SHOT-END in the log
+  python3 - "$1" <<'PY' || true
+import base64, io, os, sys
+from PIL import Image
+p = sys.argv[1]
+try:
+    im = Image.open(p).convert("RGB")
+except Exception as e:
+    print("SHOT-ERROR", p, e); sys.exit(0)
+buf = io.BytesIO(); im.save(buf, "JPEG", quality=85)
+data = base64.b64encode(buf.getvalue()).decode()
+print("SHOT-BEGIN", os.path.basename(p), im.size[0], im.size[1])
+for i in range(0, len(data), 4000):
+    print("SHOT-DATA", data[i:i + 4000])
+print("SHOT-END", os.path.basename(p))
+PY
 }
 start_home() {
   adb shell am force-stop "$PKG"
@@ -51,56 +73,44 @@ adb shell am force-stop "$PKG"
 adb shell "run-as $PKG sed -i 's#</map>#    <boolean name=\"tv_city_chosen\" value=\"true\" /></map>#' $PREFS"
 adb shell "run-as $PKG grep -c tv_city_chosen $PREFS" || true
 
-# Every wallpaper, as the home first appears.
-for id in b_google_night b_deep_blue b_dusk b_emerald b_light_lines b_aurora b_morning b_sand \
-          p_peaks_stars p_earth_night p_red_ridges p_dunes p_misty_valley p_sunrise_beach; do
-  set_pref tv_backdrop_id "$id"
-  start_home
-  WAIT=1 shot "bg-$id"
-done
+walk() { # prefix
+  adb shell input keyevent DPAD_DOWN;  shot "$1-1-down"
+  adb shell input keyevent DPAD_DOWN;  shot "$1-2-down"
+  adb shell input keyevent DPAD_LEFT;  shot "$1-3-left"
+  adb shell input keyevent DPAD_UP;    shot "$1-4-up"
+}
 
-# Focus walk with the remote on one dark and one light wallpaper.
-for id in b_google_night b_morning p_misty_valley; do
-  set_pref tv_backdrop_id "$id"
-  start_home
-  shot "walk-$id-0-start"
-  adb shell input keyevent DPAD_DOWN;  shot "walk-$id-1-down"
-  adb shell input keyevent DPAD_DOWN;  shot "walk-$id-2-down"
-  adb shell input keyevent DPAD_DOWN;  shot "walk-$id-3-down"
-  adb shell input keyevent DPAD_LEFT;  shot "walk-$id-4-left"
-  adb shell input keyevent DPAD_UP;    shot "walk-$id-5-up"
-  adb shell input keyevent DPAD_UP;    shot "walk-$id-6-up"
-  adb shell input keyevent DPAD_UP;    shot "walk-$id-7-up"
+# Designs B and A (Settings → شكل الواجهة), each on a dark and a light wallpaper, with a short walk on each.
+for face in b a; do
+  set_pref tv_face "$face"
+  for id in b_google_night b_morning; do
+    set_pref tv_backdrop_id "$id"
+    start_home
+    WAIT=1 shot "$face-$id"
+    walk "$face-$id-walk"
+  done
 done
+set_pref tv_face b
 
-# Quran playing (the media key reaches the home's player when it has focus); best effort.
+# The Quran playing in design B (the media key reaches the home's player when it has focus); best effort.
 set_pref tv_backdrop_id b_google_night
 start_home
 adb shell input keyevent MEDIA_PLAY
-WAIT=12 shot quran-play-night
-set_pref tv_backdrop_id b_morning
-adb shell am force-stop "$PKG"; adb shell am start -W -n "$ACT" > /dev/null; sleep 10
-adb shell input keyevent MEDIA_PLAY
-WAIT=12 shot quran-play-morning
+WAIT=12 shot b-quran-play-night
 adb shell input keyevent MEDIA_PAUSE
 
-# Design A «وضوح هادئ» (Settings → شكل الواجهة): a dark and a light wallpaper, and a short walk.
-set_pref tv_face a
-for id in b_google_night b_morning p_misty_valley; do
-  set_pref tv_backdrop_id "$id"
-  start_home
-  WAIT=1 shot "a-$id"
-done
-set_pref tv_backdrop_id b_google_night
-start_home
-adb shell input keyevent DPAD_DOWN;  shot "a-walk-1-down"
-adb shell input keyevent DPAD_DOWN;  shot "a-walk-2-down"
-adb shell input keyevent DPAD_LEFT;  shot "a-walk-3-left"
-adb shell input keyevent DPAD_DOWN;  shot "a-walk-4-down"
-adb shell input keyevent DPAD_DOWN;  shot "a-walk-5-down"
-set_pref tv_face b
+if [[ "${SCREENS_FULL:-0}" == 1 ]]; then
+  for id in b_deep_blue b_dusk b_emerald b_light_lines b_aurora b_sand \
+            p_peaks_stars p_earth_night p_red_ridges p_dunes p_misty_valley p_sunrise_beach; do
+    set_pref tv_backdrop_id "$id"
+    start_home
+    WAIT=1 shot "bg-$id"
+  done
+fi
 
 # Crashes or errors from the app during the run.
 adb logcat -d -v brief AndroidRuntime:E '*:S' > "$OUT/crashes.txt" || true
 adb logcat -d -v brief | grep -E "duohome|Sara" | grep -E " E/| W/" | tail -200 > "$OUT/app-warnings.txt" || true
 echo "crash lines: $(wc -l < "$OUT/crashes.txt")"
+echo "===== crashes.txt"; cat "$OUT/crashes.txt"
+echo "===== app-warnings.txt"; cat "$OUT/app-warnings.txt"
