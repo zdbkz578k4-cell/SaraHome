@@ -200,7 +200,7 @@ final class MusicLibrary {
         if (page != null) close();
         songs = null;
         page = new FrameLayout(tv.home);
-        page.setBackgroundColor(light() ? 0xF7F4EFE6 : 0xF70A0F1A);
+        page.setBackgroundColor(light() ? 0xFFF4EFE6 : 0xFF0A0F1A);
         page.setClickable(true);
         page.setLayoutDirection(L10n.dir());
         LinearLayout col = new LinearLayout(tv.home);
