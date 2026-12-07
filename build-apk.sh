@@ -169,6 +169,13 @@ find "$ROOT/app/src/main/java" "$OUT/generated" -name '*.java' | sort > "$OUT/so
 # core-lambda-stubs.jar supplies java.lang.invoke for lambdas (Gradle adds it the same way); d8 desugars them.
 java -jar "$ECJ" -encoding UTF-8 -source 1.8 -target 1.8 \
   -bootclasspath "$PLATFORM/android.jar:$BT/core-lambda-stubs.jar" -d "$OUT/classes" @"$OUT/sources.txt"
+# 4.14.1-tv: the home's own calculations (prayer times against the owner's TV photo, the match order, the Arabic
+# club names, the league choices) checked on this machine before packaging; a failure stops the build.
+rm -rf "$OUT/tests"; mkdir -p "$OUT/tests"
+find "$ROOT/tools/tests" -name '*.java' | sort > "$OUT/tests.txt"
+java -jar "$ECJ" -encoding UTF-8 -source 1.8 -target 1.8 \
+  -cp "$OUT/classes:$PLATFORM/android.jar:$BT/core-lambda-stubs.jar" -d "$OUT/tests" @"$OUT/tests.txt"
+java -cp "$OUT/tests:$OUT/classes:$PLATFORM/android.jar" com.example.duohome.SaraTests
 python3 - "$OUT/classes" "$OUT/classes.jar" <<'PY'
 import os, sys, zipfile
 base, target = sys.argv[1:]
