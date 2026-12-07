@@ -980,6 +980,13 @@ final class HomeDeck implements NowPlaying.Listener {
     // ---------------------------------------------------------------- media: which source shows
 
     /** True: an app or an outside source (its session); false: the launcher's own Quran player. */
+    /** What plays now (for the standby screen), or null. */
+    String playingTitle() {
+        if (showsApp()) return np.playing() ? nonEmpty(np.title(), "") : null;
+        QuranPlayer q = tv.quran;
+        return q.isPlayingOrBuffering() ? L10n.local(q.currentTitle()) : null;
+    }
+
     private boolean showsApp() {
         if (!np.has()) return false;
         if (np.playing()) return true;

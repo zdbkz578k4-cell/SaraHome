@@ -173,6 +173,14 @@ final class CarHome {
     private List<NewsFeed.Item> newsItems = new ArrayList<>();
     private String shownNewsTitle;
     NewsVoice newsVoice;
+    final Standby standby = new Standby(this);
+    private boolean showing;
+
+    /** The home is on the screen (resumed). */
+    boolean homeShowing() {
+        return showing;
+    }
+    final Runnable greetLater = () -> Greeting.show(this);
     /** The Quran was playing when the bulletin began: the card says it carries on after it. */
     private boolean newsPausedQuran;
     /** A small memory of the pictures of the news (sports cards, news page). */
@@ -1983,6 +1991,9 @@ final class CarHome {
         drive.start();
         rear.start();
         if (deck.view.getVisibility() == View.VISIBLE) deck.resume();
+        showing = true;
+        standby.resume();
+        Greeting.maybe(this);
         refreshInfo();
         refreshMatches();
         home.refreshMatches(Matches.cached(home.prefs).isEmpty());
@@ -2010,6 +2021,9 @@ final class CarHome {
     void pause() {
         if (nowPlaying != null) nowPlaying.pause();
         if (deck != null) deck.pause();
+        standby.pause();
+        view.removeCallbacks(greetLater);
+        showing = false;
         stopStarPulse(); // no pulse behind another app; it starts again on resume
         handler.removeCallbacks(tick);
         handler.removeCallbacks(newsTurn);

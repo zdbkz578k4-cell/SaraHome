@@ -100,11 +100,24 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     <long name=\"mt_battery_due\" value=\"$((nowms + 61 * day))\" />
     <string name=\"mt_reminded_day\">x</string>"
   fi
+  # 4.9.0-car: the greeting only where the note asks for it («+greet»); «+standby»: the standby after one minute.
+  if [[ "$note" == *+greet* ]]; then
+    keys="$keys
+    <boolean name=\"greet_on\" value=\"true\" />
+    <string name=\"greet_name\">سلطان</string>"
+  else
+    keys="$keys
+    <boolean name=\"greet_on\" value=\"false\" />"
+  fi
+  if [[ "$note" == *+standby* ]]; then
+    keys="$keys
+    <int name=\"standby_min\" value=\"1\" />"
+  fi
   if [[ "$note" == "np granted"* ]]; then
     adb shell cmd notification allow_listener $PKG/$PKG.SaraMediaListener >>"$log" 2>&1
   fi
   printf '%s\n' "$keys" | timeout 30 adb shell "cat > /data/local/tmp/keys.xml"
-  adb shell "rm -f $DATA/*.bak; grep -vE 'name=\"(ui_language|tv_backdrop_id|tv_day_night_mode|drive_mode|sky_at|np_front|park_[a-z]+|trip_stats|mt_[a-z_]+|editorial_v470|bg_manual_v481|car_gps_init_v457)\"' /data/local/tmp/base.xml | grep -v '</map>' > $DATA/duo_home.xml; cat /data/local/tmp/keys.xml >> $DATA/duo_home.xml; echo '</map>' >> $DATA/duo_home.xml"
+  adb shell "rm -f $DATA/*.bak; grep -vE 'name=\"(ui_language|tv_backdrop_id|tv_day_night_mode|drive_mode|sky_at|np_front|park_[a-z]+|trip_stats|mt_[a-z_]+|greet_[a-z]+|standby_min|editorial_v470|bg_manual_v481|car_gps_init_v457)\"' /data/local/tmp/base.xml | grep -v '</map>' > $DATA/duo_home.xml; cat /data/local/tmp/keys.xml >> $DATA/duo_home.xml; echo '</map>' >> $DATA/duo_home.xml"
   owner="$(adb shell stat -c %u /data/data/$PKG | tr -d '\r')"
   adb shell "chown -R $owner:$owner /data/data/$PKG/shared_prefs; restorecon -R /data/data/$PKG/shared_prefs" >/dev/null 2>&1
   adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
@@ -122,6 +135,9 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     timeout 60 adb shell am start -W -n $PKG/.HomeActivity >>"$log" 2>&1
     sleep 14
   done
+  if [[ "$note" == *+standby* ]]; then
+    sleep 60
+  fi
   # «settings ...»: Sara Home's settings over the home (as root: the activity is not exported).
   if [[ "$note" == settings* ]]; then
     timeout 60 adb shell am start -W -n $PKG/.SettingsActivity >>"$log" 2>&1

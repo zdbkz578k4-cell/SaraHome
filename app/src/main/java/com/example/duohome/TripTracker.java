@@ -21,6 +21,9 @@ final class TripTracker {
         void moment(int kind, long a, long b, String text);
     }
 
+    /** 4.9.0-car: the rest reminder after this many minutes behind the wheel, on any drive (0: off). */
+    static final String PREF_REST_MIN = "rest_after_min";
+    static final int[] REST_CHOICES = {0, 60, 90, 120, 180};
     private static final double JOURNEY_KM = 50.0;
     private static final long REST_AFTER_MS = 2L * 3600000L;
     private static final long REST_GAP_MS = 20L * 60000L;
@@ -103,14 +106,16 @@ final class TripTracker {
         }
         e.putFloat("trip_km", (float) km);
         e.apply();
-        if (!on || !companionOn) return;
 
-        // Two hours behind the wheel without a rest: one reminder, then another an hour later if it goes on.
-        if (driveSince > 0L && now - driveSince >= REST_AFTER_MS
+        // 4.9.0-car: on any drive, not only a journey. Two hours (by default) behind the wheel without a rest: one
+        // reminder, then another an hour later if it goes on («ذكّرني بعد ٣٠ دقيقة» brings it closer).
+        long restAfter = prefs.getInt(PREF_REST_MIN, (int) (REST_AFTER_MS / 60000L)) * 60000L;
+        if (restAfter > 0L && driveSince > 0L && now - driveSince >= restAfter
                 && now - prefs.getLong("trip_rest_shown", 0L) >= 3600000L) {
             prefs.edit().putLong("trip_rest_shown", now).apply();
             moments.moment(REST, (now - driveSince) / 60000L, 0L, "");
         }
+        if (!on || !companionOn) return;
         // Twenty minutes before each prayer on the road.
         long[] next = Prayers.next(prefs, now);
         long left = next[1] - now;
@@ -119,6 +124,11 @@ final class TripTracker {
             prefs.edit().putString("trip_prayer_shown", key).apply();
             moments.moment(PRAYER, next[0], next[1], "");
         }
+    }
+
+    /** The reminder comes again in half an hour. */
+    void restLater() {
+        prefs.edit().putLong("trip_rest_shown", System.currentTimeMillis() - 30L * 60000L).apply();
     }
 
     private void arrive(SharedPreferences.Editor e, long stoppedAt, double km, double lat, double lng, boolean companionOn) {

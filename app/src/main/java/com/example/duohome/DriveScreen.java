@@ -901,7 +901,7 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
                     + L10n.t(". أقرب مسجد على الطريق؟"), null, null, L10n.t("أقرب مسجد"), () -> nearby(L10n.t("مسجد")), L10n.t("لاحقًا"), null);
         } else if (kind == TripTracker.REST) {
             showBanner(L10n.t("قدت ") + hours(a) + L10n.t(" متواصلة"), L10n.t("استرح قليلًا؛ الراحة على الطريق سلامة."), null, null,
-                    L10n.t("أقرب محطة"), () -> nearby(L10n.t("محطة وقود")), L10n.t("بعد ساعة"), null);
+                    L10n.t("أقرب محطة"), () -> nearby(L10n.t("محطة وقود")), L10n.t("ذكّرني بعد ٣٠ دقيقة"), trip::restLater);
         } else if (kind == TripTracker.ARRIVAL) {
             showBanner(L10n.t("حمدًا لله على السلامة"), L10n.t("وصلت بعد ") + hours(a) + L10n.t("، ونحو ") + digits(b) + L10n.t(" كم."), null, null,
                     L10n.t("تم"), null, null, null);

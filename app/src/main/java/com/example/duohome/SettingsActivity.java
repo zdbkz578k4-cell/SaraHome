@@ -159,6 +159,31 @@ public class SettingsActivity extends Activity {
         toggle(look, L10n.t("الواجهة الجديدة"), L10n.t("الساعة والصلاة، وما يُشغَّل، وإلى أين، والمباراة القادمة، وأزرار ثابتة في الأسفل"),
                 prefs.getBoolean(HomeDeck.PREF_ON, true), true,
                 (button, on) -> prefs.edit().putBoolean(HomeDeck.PREF_ON, on).apply());
+        // 4.9.0-car: the standby screen and the greeting.
+        final int[] sbChoices = Standby.CHOICES;
+        final String[] sbNames = {L10n.t("معطّلة"), L10n.t("بعد دقيقة"), L10n.t("بعد ٣ دقائق"), L10n.t("بعد ٥ دقائق"), L10n.t("بعد ١٠ دقائق")};
+        int sbNow = Standby.minutes(prefs);
+        int sbIdx = 2;
+        for (int i = 0; i < sbChoices.length; i++) if (sbChoices[i] == sbNow) sbIdx = i;
+        row(look, L10n.t("شاشة الانتظار"), sbNames[sbIdx] + (sbIdx == 0 ? "" : " " + L10n.t("بلا لمس والسيارة واقفة: ساعة كبيرة على أسود")), null,
+                v -> showMenuDialog(L10n.t("شاشة الانتظار"), sbNames, which -> {
+                    prefs.edit().putInt(Standby.PREF_MIN, sbChoices[which]).apply();
+                    recreate();
+                }));
+        toggle(look, L10n.t("الترحيب الصوتي"), L10n.t("أول تشغيل كل يوم: صباح الخير، والطقس، ومباراة اليوم، وموعد الصيانة إن قرب"),
+                prefs.getBoolean(Greeting.PREF_ON, true), true,
+                (button, on) -> prefs.edit().putBoolean(Greeting.PREF_ON, on).apply());
+        String greetName = prefs.getString(Greeting.PREF_NAME, "");
+        row(look, L10n.t("اسمك في الترحيب"), greetName.isEmpty() ? L10n.t("بلا اسم · المس لكتابته") : greetName, null, v -> {
+            final android.widget.EditText input = new android.widget.EditText(this);
+            input.setText(prefs.getString(Greeting.PREF_NAME, ""));
+            input.setSingleLine(true);
+            new android.app.AlertDialog.Builder(this, MenuStyle.dialogTheme(this)).setTitle(L10n.t("اسمك في الترحيب")).setView(input)
+                    .setPositiveButton(L10n.t("حفظ"), (d, w) -> {
+                        prefs.edit().putString(Greeting.PREF_NAME, input.getText().toString().trim()).apply();
+                        recreate();
+                    }).setNegativeButton(L10n.t("إلغاء"), null).show();
+        });
         int cols = Math.max(4, Math.min(6, prefs.getInt(CarBackdrops.PREF_COLUMNS, 5)));
         row(look, L10n.t("عدد أعمدة التطبيقات"), cols + L10n.t(" أعمدة في الصف (4 / 5 / 6)"), null, v -> pickColumns());
 
@@ -232,7 +257,18 @@ public class SettingsActivity extends Activity {
         toggle(road, L10n.t("أمان القيادة"), L10n.t("أثناء السير: لا تفاصيل للمباريات ولا صفحات أخبار ولا نصوص طويلة؛ القرآن والإذاعة والصلاة والملاحة فقط، بأزرار كبيرة"),
                 prefs.getBoolean(DriveScreen.PREF_SAFETY, true), true,
                 (button, on) -> prefs.edit().putBoolean(DriveScreen.PREF_SAFETY, on).apply());
-        toggle(road, L10n.t("رفيق السفر"), L10n.t("في السفر وحده: دعاء السفر عند الخروج، وتنبيه قبل الصلاة بعشرين دقيقة، وتذكير بالراحة بعد ساعتين، وملخص الوصول"),
+        // 4.9.0-car: the rest reminder on any drive, its time chosen here.
+        final int[] restChoices = TripTracker.REST_CHOICES;
+        final String[] restNames = {L10n.t("معطّل"), L10n.t("بعد ساعة"), L10n.t("بعد ساعة ونصف"), L10n.t("بعد ساعتين"), L10n.t("بعد ٣ ساعات")};
+        int restNow = prefs.getInt(TripTracker.PREF_REST_MIN, 120);
+        int restIdx = 3;
+        for (int i = 0; i < restChoices.length; i++) if (restChoices[i] == restNow) restIdx = i;
+        row(road, L10n.t("تذكير الاستراحة"), restNames[restIdx] + (restIdx == 0 ? "" : " " + L10n.t("من القيادة المتواصلة")), null,
+                v -> showMenuDialog(L10n.t("تذكير الاستراحة"), restNames, which -> {
+                    prefs.edit().putInt(TripTracker.PREF_REST_MIN, restChoices[which]).apply();
+                    recreate();
+                }));
+        toggle(road, L10n.t("رفيق السفر"), L10n.t("في السفر وحده: دعاء السفر عند الخروج، وتنبيه قبل الصلاة بعشرين دقيقة، وملخص الوصول"),
                 prefs.getBoolean(DriveScreen.PREF_COMPANION, true), true,
                 (button, on) -> prefs.edit().putBoolean(DriveScreen.PREF_COMPANION, on).apply());
         toggle(road, L10n.t("شاشة الركاب الخلفية"), L10n.t("إذا وُصلت بالعلبة شاشة ثانية: الآية التي تُتلى الآن بخط كبير، واسم السورة والقارئ"),

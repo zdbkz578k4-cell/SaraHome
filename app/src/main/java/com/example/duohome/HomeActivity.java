@@ -264,6 +264,13 @@ public class HomeActivity extends Activity {
         }
     }
 
+    /** 4.9.0-car: every touch and key restarts the standby timer; the touch that wakes the standby goes no further. */
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
+        if (tv != null && tv.standby.intercept(ev)) return true;
+        return super.dispatchTouchEvent(ev);
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
@@ -370,6 +377,14 @@ public class HomeActivity extends Activity {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (tv != null) {
+            boolean was = tv.standby.showing();
+            tv.standby.touched();
+            if (was) {
+                tv.standby.hide();
+                return true;
+            }
+        }
         if (tv != null && tv.dispatchKeyEvent(event)) {
             return true;
         }
