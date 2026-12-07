@@ -10,7 +10,6 @@ import java.util.List;
  * A station without a logo is drawn as a circle in its group's colour with its short name.
  */
 final class RadioStations {
-    static final int TAB_FAV = 0;
     static final int TAB_KSA = 1;
     static final int TAB_GULF = 2;
     static final int TAB_NEWS = 3;
@@ -19,10 +18,6 @@ final class RadioStations {
     static final int TAB_QURAN = 6;
 
     static final String[] TABS = {"المفضلة", "السعودية", "الخليج", "الأخبار", "مصر والشام والعراق", "المغرب العربي", "القرآن الكريم"};
-    /** The circle of a station without a logo: {light, dark} of its group. */
-    static final int[][] COLORS = {
-            {0xFFD9A445, 0xFF7A5718}, {0xFF2F8A62, 0xFF14523A}, {0xFF2F6FA8, 0xFF173D66}, {0xFFB0473F, 0xFF5E1F1C},
-            {0xFF5B4BB0, 0xFF2C2366}, {0xFFB0663F, 0xFF5E321C}, {0xFFD9A445, 0xFF7A5718}};
 
     static final class Station {
         final String id;

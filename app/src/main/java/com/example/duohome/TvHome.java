@@ -29,11 +29,9 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
-import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -48,18 +46,11 @@ final class TvHome {
     static final String PREF_CITY_CHOSEN = "tv_city_chosen";
     static final String PREF_APP_ORDER = "tv_app_order";
     static final String PREF_PRAYER_BANNER = "tv_prayer_banner";
-    static final String AUTO = "auto";
     static final String ON = "on";
-    static final String OFF = "off";
-    static final int DEFAULT_COLUMNS = 8;
 
     private int columns() {
-        if (Edition.TV_LOOK || (StageB.ON && Edition.IS_TV)) {
-            // TV: the apps row is on the home screen again; its width is the settings' «عدد أعمدة التطبيقات».
-            // 4.13.0-tv (design B): seven banners in the glass dock by default, «كل التطبيقات» the last.
-            return Math.max(5, Math.min(7, home.prefs.getInt(TvBackdrops.PREF_TV_COLUMNS, 7)));
-        }
-        return DEFAULT_COLUMNS;
+        // The settings' «عدد أعمدة التطبيقات»; design B: seven banners in the glass dock by default.
+        return Math.max(5, Math.min(7, home.prefs.getInt(TvBackdrops.PREF_TV_COLUMNS, 7)));
     }
 
     /** Repeat throttle while holding Left/Right on a horizontal row. */
@@ -86,25 +77,6 @@ final class TvHome {
     final LinearLayout moveBanner;
     final TextView moveBannerText;
     final FrameLayout appsTray;
-    /** The height of the home in design units, without the dock row it had before 4.6.3-car (540 with it). */
-    static final float LAYOUT_HEIGHT = Edition.TV_LOOK ? 520f : 392f;
-    /** TV overscan-safe margins (dp): about 5% of a 960dp-wide screen across, 27dp down (Android TV guidelines). */
-    static final float TV_SAFE_X = 48f;
-    static final float TV_SAFE_Y = 27f;
-    /**
-     * The height of the three cards in design units. 4.8.1-tv: the TV has no dock row any more (the apps are behind
-     * «التطبيقات» in the top bar, as in the car since 4.6.3), so the cards take the room the row had: no clipped buttons.
-     */
-    static final float HERO_HEIGHT = Edition.TV_LOOK ? 430f : 326f; // 4.9.0: 4.7's 326 (no dock in 4.7 either)
-    /**
-     * 4.12.1-tv: the dock row of apps is back (owner's request), on transparent liquid glass ({@link SaraLiquidGlass}).
-     * The home's height counts it ({@link #DOCK_BUDGET}), so it no longer clips the cards as it did in 4.8.0.
-     */
-    static final boolean DOCK_ROW = true;
-    /** The dock's height in design units: tiles with their names, the glass padding and the gap above. */
-    static final float DOCK_BUDGET = 118f;
-    /** 4.12.1-tv: no news on the home (owner's request); the prayer card shows the five prayers only. */
-    static final boolean NEWS_ON = false;
     final GridLayout grid;
     final LinearLayout matchesRow;
     final TextView matchesEmpty;
@@ -113,34 +85,15 @@ final class TvHome {
     final QuranTvPlayer quran;
 
     private int lastColumns = -1;
-    // Luxury 3-column stage views
-    /** 4.12.0-tv: the car player's mode pills «سور | إذاعات | FM», on a bar whose gold lens slides to the mode playing. */
-    final List<TextView> luxuryModePills = new ArrayList<>();
-    /** The tools under the disc: favourite, library, sleep timer, save the surah. */
-    final List<FrameLayout> luxuryQuranTools = new ArrayList<>();
-    final List<FrameLayout> luxuryQuranStepBtns = new ArrayList<>();
-    final List<ImageView> luxuryQuranStepIcons = new ArrayList<>();
-    final List<Integer> luxuryQuranStepGlyphs = new ArrayList<>();
-    /** The radio stations' page while it is open, kept in step with the player. */
-    RadioPage radioPage;
     /** The road wird: what the card suggests when nothing plays (resume, Al-Kahf on Friday, the car khatma). */
     final QuranLibrary library;
     /** The windows' buttons (news page, radio page). */
     final TvButtons buttons;
-    /**
-     * The same object under the name the car edition's drive screen had: NewsPage still calls
-     * {@code tv.drive.dialogButton(...)}. Remove once NewsPage uses {@link #buttons}.
-     */
-    final TvButtons drive;
     final List<ImageView> luxuryTopIcons = new ArrayList<>();
     final List<Integer> luxuryTopGlyphIds = new ArrayList<>();
     /** 4.11.4-tv: the word under each top button (the glass tab bar). */
     final List<TextView> luxuryTopWords = new ArrayList<>();
-    /** The five newest headlines shown in the card, the sources taken in turn. */
-    private List<NewsFeed.Item> newsItems = new ArrayList<>();
     NewsVoice newsVoice;
-    /** A small memory of the pictures of the news (sports cards, news page). */
-    final android.util.LruCache<String, android.graphics.Bitmap> newsPictures = new android.util.LruCache<>(10);
     /** 4.9.0: 4.7's ۞ before «سارة هوم»; red and pulsing while a newer version is published (OK opens it). */
     TextView luxuryUpdateStar;
     private android.animation.ObjectAnimator starPulse;
@@ -164,7 +117,6 @@ final class TvHome {
     };
 
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private int newsIndex;
 
     private final Runnable tick = new Runnable() {
         @Override
@@ -184,26 +136,11 @@ final class TvHome {
             handler.postDelayed(this, 60000L - now % 60000L + 50L);
         }
     };
-    /**
-     * The news turns by itself every 30 seconds while the car stands (4.6.1-car), with one change of under half a
-     * second; while driving it never changes in front of the driver.
-     */
-    private final Runnable newsTurn = new Runnable() {
-        @Override
-        public void run() {
-            if ((newsVoice == null || !newsVoice.speaking()) && newsItems.size() > 1) {
-                newsIndex = (newsIndex + 1) % newsItems.size();
-            }
-            handler.postDelayed(this, NEWS_TURN_MS);
-        }
-    };
-    static final long NEWS_TURN_MS = 30000L;
     TvHome(HomeActivity home) {
         this.home = home;
         this.quran = new QuranTvPlayer(home, home.prefs);
         this.library = new QuranLibrary(this);
         this.buttons = new TvButtons(this);
-        this.drive = buttons;
         this.theme = TvBackdrops.byId(TvBackdrops.resolveThemeId(home.prefs, System.currentTimeMillis()));
         if (!home.prefs.getBoolean("car_tv_cleanup_v4513", false)) {
             // 4.5.13-car removed the TV-only features (HDMI cards, remote button mapper, screensaver): forget their settings.
@@ -238,24 +175,15 @@ final class TvHome {
         Configuration config = home.getResources().getConfiguration();
         float widthDp = config.screenWidthDp > 0 ? config.screenWidthDp : 960f;
         float heightDp = config.screenHeightDp > 0 ? config.screenHeightDp : 540f;
-        // Car (4.6.3-car): no dock row, 392 units of height, drawn about a third larger on the wide screen.
-        // TV: the apps row is back (LAYOUT_HEIGHT) and the scale fits inside the overscan-safe margins of a 16:9 screen.
-        float safeX = Edition.TV_LOOK ? TV_SAFE_X : 0f;
-        float safeY = Edition.TV_LOOK ? TV_SAFE_Y : 0f;
-        float layoutHeight = LAYOUT_HEIGHT + (Edition.IS_TV && DOCK_ROW ? DOCK_BUDGET : 0f);
-        scale = StageB.ON && Edition.IS_TV
-                // 4.13.0-tv (design B): the mockup's 960×540 units across the whole screen, its margins included.
-                ? Math.max(0.7f, Math.min(3f, Math.min(widthDp / 960f, heightDp / 540f)))
-                : Math.max(0.7f, Math.min(3f, Math.min((widthDp - 2 * safeX) / 960f, (heightDp - 2 * safeY) / layoutHeight)));
+        // Designs A and B: the mockup's 960×540 units across the whole screen, its margins included.
+        scale = Math.max(0.7f, Math.min(3f, Math.min(widthDp / 960f, heightDp / 540f)));
         M = new TvBackdrops.Metrics(home, scale);
         // The windows (lists, pages, «التطبيقات») keep the size they had with the dock: the larger home is for glancing,
         // and a window drawn a third larger would no longer fit the car's low screen.
         dialogScale = Math.max(0.7f, Math.min(3f, Math.min(widthDp / 960f, heightDp / 540f)));
         float density = home.getResources().getDisplayMetrics().density;
-        padX = StageB.ON && Edition.IS_TV ? Math.round(48f * scale * density)
-                : Edition.TV_LOOK ? Math.round(TV_SAFE_X * density) : Math.round(widthDp * 0.024f * density);
-        padY = StageB.ON && Edition.IS_TV ? Math.round(22f * scale * density)
-                : Edition.TV_LOOK ? Math.round(TV_SAFE_Y * density) : Math.round(heightDp * 0.016f * density);
+        padX = Math.round(48f * scale * density);
+        padY = Math.round(22f * scale * density);
         contentWidth = Math.round(widthDp * density) - 2 * padX;
 
         view = new FrameLayout(home);
@@ -370,16 +298,13 @@ final class TvHome {
         appsTray.addView(grid, new FrameLayout.LayoutParams(-1, -2));
 
         LinearLayout.LayoutParams trayParams = new LinearLayout.LayoutParams(-1, -2);
-        trayParams.topMargin = M.px(StageB.ON && Edition.IS_TV ? 22 : 12);
+        trayParams.topMargin = M.px(22);
         column.addView(appsTray, trayParams);
         // The glass draws the wallpaper that is under it: draw again when the dock moves.
         scroll.getViewTreeObserver().addOnScrollChangedListener(appsTray::invalidate);
         appsTray.addOnLayoutChangeListener((tv, l, t, r, b, ol, ot, or, ob) -> {
             if (t != ot || l != ol) tv.invalidate();
         });
-        // 4.6.3-car hid the dock row (its apps behind «التطبيقات» in the top bar). On TV the row is the heart of a
-        // launcher and the D-pad's home position, so it is shown again.
-        appsTray.setVisibility(Edition.IS_TV && DOCK_ROW ? View.VISIBLE : View.GONE);
 
         // 4.12.1-tv: the widgets row («حديث اليوم» · «البودكاست») is removed.
 
@@ -696,7 +621,7 @@ final class TvHome {
             itemView.setOnFocusChangeListener((v, focused) -> {
                 v.setBackground(focused ? focusedBg : idleBg);
                 itemView.setTextColor(focused ? 0xFFFFF0C2 : (isChecked ? 0xFFFFD27A : 0xFFF5F7FF));
-                float grow = Edition.TV_LOOK ? 1.03f : 1.015f; // 4.9.0: 4.7's
+                float grow = 1.015f; // 4.9.0: 4.7's
                 v.setScaleX(focused ? grow : 1f);
                 v.setScaleY(focused ? grow : 1f);
                 if (focused) {
@@ -933,22 +858,18 @@ final class TvHome {
 
     TextView dtext(String value, float sizeDp, int color, int weight) {
         TextView view = home.label(value, 14, color, weight);
-        // 4.8.1-tv: nothing smaller than 12 design units, read from a sofa (owner's photo: «قبل ١١ دقيقة» was too small).
-        if (Edition.TV_LOOK) sizeDp = Math.max(sizeDp, 12f);
         view.setTextSize(TypedValue.COMPLEX_UNIT_PX, Fonts.size(sizeDp) * dialogScale * home.getResources().getDisplayMetrics().scaledDensity);
         return view;
     }
 
     TextView text(String value, float sizeDp, int color, int weight) {
         TextView view = home.label(value, 14, color, weight);
-        // 4.8.1-tv: nothing smaller than 12 design units, read from a sofa (owner's photo: «قبل ١١ دقيقة» was too small).
-        if (Edition.TV_LOOK) sizeDp = Math.max(sizeDp, 12f);
         view.setTextSize(TypedValue.COMPLEX_UNIT_PX, Fonts.size(sizeDp) * scale * home.getResources().getDisplayMetrics().scaledDensity);
         return view;
     }
 
     int tileWidth() {
-        int gap = M.px(StageB.ON && Edition.IS_TV ? 11 : 14); // 4.13.0-tv: design B's dock gap
+        int gap = M.px(11); // 4.13.0-tv: design B's dock gap
         int innerWidth = contentWidth - M.px(28);
         return (innerWidth - gap * (columns() - 1)) / columns();
     }
@@ -1216,18 +1137,7 @@ final class TvHome {
         grid.setColumnCount(cols);
         tiles.clear();
         tileEntries.clear();
-        if (!DOCK_ROW) {
-            // 4.8.1-tv: no dock row. Nothing is built that could take the focus out of sight; the apps open from
-            // «التطبيقات» in the top bar. The D-pad's home position becomes the first card.
-            wireFocus();
-            if (!view.isInTouchMode()) {
-                View again = focusedKey == null ? null : view.findViewWithTag(focusedKey);
-                if (again != null && again.isShown()) again.requestFocus(); else focusFirst();
-            }
-            return;
-        }
-
-        int gap = M.px(StageB.ON && Edition.IS_TV ? 11 : 14); // 4.13.0-tv: design B's dock gap
+        int gap = M.px(11); // 4.13.0-tv: design B's dock gap
         int index = 0;
         List<HomeActivity.AppEntry> allApps = deduplicate(home.tvApps());
         java.util.HashMap<String, HomeActivity.AppEntry> byKey = new java.util.HashMap<>();
@@ -1398,7 +1308,7 @@ final class TvHome {
 
     /** True when the smart dock would look different now: another app to continue, or another part of the day. */
     private boolean smartDockStale() {
-        if (!DOCK_ROW || !SmartDock.on(home.prefs) || movingAppKey != null) return false;
+        if (!SmartDock.on(home.prefs) || movingAppKey != null) return false;
         long now = System.currentTimeMillis();
         String go = SmartDock.continueKey(home.prefs, now);
         boolean sameGo = go == null ? dockContinueKey == null : go.equals(dockContinueKey);
@@ -1435,8 +1345,7 @@ final class TvHome {
         ring.setColor(Color.TRANSPARENT);
         ring.setCornerRadius(cornerRadiusPx);
         ring.setStroke(M.focusStroke(), ed() ? 0xFF070705 : (theme.light ? 0xFFB8862B : 0xFFFFD884));
-        // TV: the identity's focus ring (cobalt glow, coral line), readable on every backdrop from across the room.
-        final Drawable shownRing = Edition.TV_LOOK ? TvFocus.ring(target, cornerRadiusPx) : ring;
+        final Drawable shownRing = ring;
         final float scaleTo = grown; // 4.8.2: the 4.7 sizes again (4.8.0 capped every TV focus at 1.08)
         target.setOnFocusChangeListener((v, focused) -> {
             boolean showFocus = focused && !v.isInTouchMode();
@@ -1595,10 +1504,8 @@ final class TvHome {
         playerChanged();
         wireFocus();
         handler.removeCallbacks(tick);
-        handler.removeCallbacks(newsTurn);
         long now = System.currentTimeMillis();
         handler.postDelayed(tick, 60000L - now % 60000L + 50L);
-        if (NEWS_ON) handler.postDelayed(newsTurn, NEWS_TURN_MS);
         View focused = view.findFocus();
         if (focused == null || !isManagedFocusable(focused)) {
             restoreFocus();
@@ -1620,7 +1527,6 @@ final class TvHome {
         calm.pause();
         if (stage != null) stage.pause();
         handler.removeCallbacks(tick);
-        handler.removeCallbacks(newsTurn);
         if (newsVoice != null) newsVoice.stop();
         library.closeRadial();
         stopStarPulse();
@@ -1821,7 +1727,7 @@ final class TvHome {
             fRing.setColor(Color.TRANSPARENT);
             fRing.setCornerRadius(dpx(12));
             fRing.setStroke(M.focusStroke(), theme.light ? 0xFF1F1912 : 0xFFFFD27A);
-            final Drawable cardRing = Edition.TV_LOOK ? TvFocus.ring(card, dpx(12)) : fRing;
+            final Drawable cardRing = fRing;
             card.setOnFocusChangeListener((v, focused) -> {
                 v.setForeground(focused ? cardRing : null);
                 M.animateFocus(v, focused ? 1.06f : 1f, focused ? 8f : 0f);
@@ -1975,7 +1881,7 @@ final class TvHome {
             fRing.setColor(Color.TRANSPARENT);
             fRing.setCornerRadius(dpx(12));
             fRing.setStroke(M.focusStroke(), theme.light ? 0xFF1F1912 : 0xFFFFD27A);
-            final Drawable cardRing = Edition.TV_LOOK ? TvFocus.ring(card, dpx(12)) : fRing;
+            final Drawable cardRing = fRing;
             card.setOnFocusChangeListener((v, focused) -> {
                 v.setForeground(focused ? cardRing : null);
                 M.animateFocus(v, focused ? 1.06f : 1f, focused ? 8f : 0f);
@@ -2041,36 +1947,14 @@ final class TvHome {
         luxuryUpdateStar.setFocusable(false); // decorate made it focusable: only while an update waits (refreshUpdateStar)
     }
 
-    LinearLayout luxuryPrayerPanel;
-    /** 4.12.1-tv: the three cells of today's weather under the temperature (rain, wind, humidity). */
-    final TextView[] luxuryWeatherValues = new TextView[3];
-    final TextView[] luxuryWeatherHeads = new TextView[3];
-    LinearLayout luxuryNewsPanel;
-
     private void styleLuxuryCards() {
         TvFocus.lightTheme = theme.light;
         refreshUpdateStar();
     }
 
-    /** 4.11.1-tv: a one-line text shrinks (down to 60 %) to fit its width instead of being cut. */
-    static void fit(TextView t) {
-        if (android.os.Build.VERSION.SDK_INT < 26) return;
-        int max = Math.max(2, Math.round(t.getTextSize()));
-        t.setAutoSizeTextTypeUniformWithConfiguration(Math.max(1, Math.round(max * 0.6f)), max, 1,
-                android.util.TypedValue.COMPLEX_UNIT_PX);
-    }
-
     /** 4.11.1-tv: an Arabic name inside an English line, isolated so the line keeps its order. */
     static String iso(String s) {
         return Lang.EN ? "\u2068" + s + "\u2069" : s;
-    }
-
-    void handlerPost(Runnable r, long delayMs) {
-        handler.postDelayed(r, delayMs);
-    }
-
-    void handlerRemove(Runnable r) {
-        handler.removeCallbacks(r);
     }
 
     /**
@@ -2101,7 +1985,7 @@ final class TvHome {
             stopStarPulse();
             luxuryUpdateStar.setTextColor(theme.textPrimary);
             luxuryUpdateStar.setContentDescription(null);
-            luxuryUpdateStar.setVisibility(ed() || Edition.TV_LOOK ? View.GONE : View.VISIBLE);
+            luxuryUpdateStar.setVisibility(ed() ? View.GONE : View.VISIBLE);
             if (luxuryUpdateStar.isFocused()) restoreFocus();
         }
     }
@@ -2126,7 +2010,6 @@ final class TvHome {
     /** The player changed: what the old Quran card did for the rest of the home (4.14.1-tv: the card is gone). */
     void playerChanged() {
         sleep.playerChanged();
-        if (radioPage != null) radioPage.refresh();
     }
 
     // ---------------------------------------------------------------- 4.12.0-tv: the car player's tools (4.8.4-car)
@@ -2152,7 +2035,7 @@ final class TvHome {
     }
 
     private int luxuryTopIconColor(int glyph, boolean focused) {
-        if (!Edition.TV_LOOK) focused = false; // 4.11.4-tv: the lens shows the focus; the icon keeps its colour (Wi-Fi its state)
+        focused = false; // 4.11.4-tv: the lens shows the focus; the icon keeps its colour (Wi-Fi its state)
         if (ed() && !(glyph == Glyphs.WIFI && !focused)) return focused ? 0xFFFFFFFF : 0xFF020100;
         if (focused) {
             return theme.light ? 0xFFFFE599 : 0xFF0E111C;
@@ -2412,50 +2295,6 @@ final class TvHome {
         if (stage != null) stage.info();
     }
 
-    void readNews(int from, int count) {
-        if (newsItems.isEmpty() || newsVoice == null) return;
-        ArrayList<String> lines = new ArrayList<>();
-        final int end = Math.min(newsItems.size(), from + count);
-        for (int i = from; i < end; i++) {
-            NewsFeed.Item it = newsItems.get(i);
-            lines.add(NewsSources.name(it.source) + Lang.t("، ") + NewsFeed.age(home, it.time, System.currentTimeMillis()) + ": " + it.title);
-        }
-        final int start = from;
-        newsVoice.read(lines, new NewsVoice.Listener() {
-            @Override
-            public void onItem(int index) {
-                newsIndex = start + index;
-            }
-
-            @Override
-            public void onDone() {
-                handler.removeCallbacks(newsTurn);
-                handler.postDelayed(newsTurn, NEWS_TURN_MS);
-            }
-        });
-    }
-
-    /** «اسمعه» on a news page: that headline alone. */
-    void speakOne(NewsFeed.Item item) {
-        if (newsVoice == null || !newsVoice.available()) return;
-        if (newsVoice.speaking()) {
-            newsVoice.stop();
-            return;
-        }
-        ArrayList<String> one = new ArrayList<>();
-        one.add(NewsSources.name(item.source) + Lang.t("، ") + NewsFeed.age(home, item.time, System.currentTimeMillis()) + ": "
-                + item.title + (NewsFeed.hasSummary(item) ? ". " + item.summary : ""));
-        newsVoice.read(one, new NewsVoice.Listener() {
-            @Override
-            public void onItem(int index) {
-            }
-
-            @Override
-            public void onDone() {
-            }
-        });
-    }
-
     /** Guarantees clear diagonal color separation when both clubs share a similar primary kit color. */
     static int resolveAwayColor(int homeCol, int awayCol) {
         float[] hHsv = new float[3];
@@ -2471,13 +2310,6 @@ final class TvHome {
         return awayCol;
     }
 
-    /** 4.8.1-tv: the score's face: bold sans with tabular figures and a little tracking, readable from the sofa. */
-    static void scoreFace(TextView t) {
-        t.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD));
-        t.setFontFeatureSettings("tnum");
-        t.setLetterSpacing(0.04f);
-    }
-
     /** White behind a crest, or a soft grey behind one drawn mostly in white so its shape still shows. */
     int medallionFill(String teamId) {
         return home.crestIsLight(teamId) ? 0xFFD9DFE8 : 0xFAFFFFFF;
@@ -2488,7 +2320,7 @@ final class TvHome {
         if (glyph == Glyphs.SUN) return Lang.t("النهار"); // 4.11.4-tv: the word says what the icon shows
         if (glyph == Glyphs.MOON) return Lang.t("الليل");
         if (glyph == Glyphs.INPUT) return Lang.t("المصادر");
-        if (glyph == Glyphs.APPS && !Edition.TV_LOOK) return Lang.t("المزيد");
+        if (glyph == Glyphs.APPS) return Lang.t("المزيد");
         if (glyph == Glyphs.SPARK) return Lang.t("الوضع");
         if (glyph == Glyphs.WIFI) return Lang.t("الشبكة");
         if (glyph == Glyphs.SETTINGS) return Lang.t("الإعدادات");
@@ -2572,271 +2404,7 @@ final class TvHome {
         }
     }
 
-    /**
-     * 4.12.1-tv: today's weather in the prayer window — now (sky, temperature, feels-like, high and low), the rain,
-     * the wind with where it comes from and the humidity, the coming hours with their rain, and the air.
-     */
-    private void addWeatherSection(LinearLayout root) {
-        Weather.Now w = Weather.cached(home.prefs);
-        long now = System.currentTimeMillis();
-        TextView head = dtext(Lang.t("الطقس الآن والساعات القادمة"), 15f, theme.gold, 700);
-        head.setPadding(0, dpx(14), 0, dpx(6));
-        root.addView(head);
-        if (w == null) {
-            root.addView(dtext(Lang.t("جارٍ تحميل الطقس..."), 13f, theme.textSecondary, 500));
-            return;
-        }
-        int cellFill = theme.light ? 0x148A5B14 : 0x1AFFFFFF;
-
-        // Now: icon, temperature, the sky and feels-like · high · low; then rain, wind, humidity.
-        LinearLayout nowRow = new LinearLayout(home);
-        nowRow.setOrientation(LinearLayout.HORIZONTAL);
-        nowRow.setGravity(Gravity.CENTER_VERTICAL);
-        ImageView icon = new ImageView(home);
-        icon.setImageDrawable(new Weather.Icon(Weather.iconType(w.code, w.day), theme.gold, dpx(40)));
-        nowRow.addView(icon, new LinearLayout.LayoutParams(dpx(44), dpx(44)));
-        TextView temp = dtext(home.localDigits((int) Math.round(w.temp)) + "°", 34f, theme.textPrimary, 700);
-        temp.setPadding(dpx(10), 0, dpx(12), 0);
-        nowRow.addView(temp);
-        LinearLayout sky = new LinearLayout(home);
-        sky.setOrientation(LinearLayout.VERTICAL);
-        sky.addView(dtext(Weather.skyText(w.code), 14.5f, theme.textPrimary, 700));
-        String more = Lang.t("العظمى") + " " + home.localDigits((int) Math.round(w.max)) + "°  ·  "
-                + Lang.t("الصغرى") + " " + home.localDigits((int) Math.round(w.min)) + "°";
-        if (!Double.isNaN(w.feels)) more += "  ·  " + Lang.t("الإحساس") + " " + home.localDigits((int) Math.round(w.feels)) + "°";
-        sky.addView(dtext(more, 12f, theme.textSecondary, 600));
-        nowRow.addView(sky, new LinearLayout.LayoutParams(0, -2, 1f));
-        String[][] stats = {
-                {w.rainToday >= 0 ? home.localDigits(w.rainToday) + "٪" : "—", Lang.t("المطر اليوم")},
-                {w.wind >= 0 ? home.localDigits((int) Math.round(w.wind)) + " " + Lang.t("كم/س") : "—",
-                        Lang.t("الرياح") + (w.windFrom >= 0 ? " · " + Weather.windFromText(w.windFrom) : "")},
-                {w.humidity >= 0 ? home.localDigits(w.humidity) + "٪" : "—", Lang.t("الرطوبة")}};
-        for (String[] st : stats) {
-            LinearLayout c = new LinearLayout(home);
-            c.setOrientation(LinearLayout.VERTICAL);
-            c.setGravity(Gravity.CENTER);
-            c.setPadding(dpx(12), dpx(6), dpx(12), dpx(6));
-            c.setBackground(glassBox(cellFill, Color.TRANSPARENT, dpx(12)));
-            c.addView(dtext(st[0], 14f, theme.textPrimary, 700));
-            c.addView(dtext(st[1], 11f, theme.textSecondary, 600));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-            lp.setMarginStart(dpx(8));
-            nowRow.addView(c, lp);
-        }
-        root.addView(nowRow, new LinearLayout.LayoutParams(-1, -2));
-
-        // The coming hours: time, sky, temperature, a bar and the chance of rain.
-        List<Weather.Hour> hours = Weather.upcoming(w, now - 3600000L, 9);
-        if (!hours.isEmpty()) {
-            LinearLayout strip = new LinearLayout(home);
-            strip.setOrientation(LinearLayout.HORIZONTAL);
-            java.text.SimpleDateFormat hf = new java.text.SimpleDateFormat("h a", Lang.locale());
-            hf.setTimeZone(Places.zone(home.prefs));
-            for (int i = 0; i < hours.size(); i++) {
-                Weather.Hour hr = hours.get(i);
-                boolean current = hr.time <= now;
-                LinearLayout c = new LinearLayout(home);
-                c.setOrientation(LinearLayout.VERTICAL);
-                c.setGravity(Gravity.CENTER_HORIZONTAL);
-                c.setPadding(0, dpx(6), 0, dpx(6));
-                c.setBackground(glassBox(current ? (theme.light ? 0xFF3E3328 : theme.activePrayerBg) : cellFill,
-                        current ? theme.gold : Color.TRANSPARENT, dpx(12)));
-                c.addView(dtext(current ? Lang.t("الآن") : home.localDigits(hf.format(new java.util.Date(hr.time))), 11.5f,
-                        current ? 0xFFFFE599 : theme.textSecondary, 600));
-                ImageView hi = new ImageView(home);
-                hi.setImageDrawable(new Weather.Icon(Weather.iconType(hr.code, hr.day), current ? 0xFFFFE599 : theme.gold, dpx(20)));
-                LinearLayout.LayoutParams hiLp = new LinearLayout.LayoutParams(dpx(22), dpx(22));
-                hiLp.topMargin = dpx(3);
-                c.addView(hi, hiLp);
-                c.addView(dtext(home.localDigits((int) Math.round(hr.temp)) + "°", 13.5f, current ? Color.WHITE : theme.textPrimary, 700));
-                int chance = Math.max(0, hr.rain);
-                View bar = new View(home);
-                bar.setBackground(glassBox(0xFF4A8FD6, Color.TRANSPARENT, dpx(3)));
-                LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(dpx(10), Math.max(dpx(2), dpx(22) * chance / 100));
-                bLp.topMargin = dpx(22) - bLp.height + dpx(3);
-                c.addView(bar, bLp);
-                c.addView(dtext(hr.rain >= 0 ? home.localDigits(chance) + "٪" : "—", 11f, current ? 0xFFB9D8FF : 0xFF2F6FAE, 700));
-                LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, -2, 1f);
-                if (i > 0) cLp.setMarginStart(dpx(6));
-                strip.addView(c, cLp);
-            }
-            LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(-1, -2);
-            sLp.topMargin = dpx(10);
-            root.addView(strip, sLp);
-        }
-
-        // The air: its grade and the dust, when the air-quality server answered.
-        if (w.aqi >= 0) {
-            String air = Lang.t("جودة الهواء:") + " " + Weather.airText(w.aqi);
-            if (w.dust >= 0) air += "  ·  " + Lang.t("الغبار") + " " + home.localDigits((int) Math.round(w.dust)) + " " + Lang.t("ميكروغرام/م³");
-            int ink = w.aqi <= 40 ? 0xFF2E9D5B : w.aqi <= 60 ? 0xFFB7791F : 0xFFC0392B;
-            TextView airLine = dtext(air, 12.5f, ink, 700);
-            airLine.setPadding(0, dpx(8), 0, 0);
-            root.addView(airLine);
-        }
-    }
-
     void openPrayerNewsModal() {
-        if (StageB.ON && Edition.IS_TV && !NEWS_ON) { // 4.13.1-tv: design B's sheet (fits the screen, no scrolling)
-            PrayerWeatherB.show(this);
-            return;
-        }
-        home.refreshNews(true);
-        LinearLayout root = new LinearLayout(home);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setLayoutDirection(Lang.dir());
-        root.setPadding(dpx(26), dpx(22), dpx(26), dpx(20));
-        root.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme,
-                theme.light ? 0xF7FFFDF8 : 0xF50E1525, theme.gold, dpx(24)));
-
-        long now = System.currentTimeMillis();
-        String city = Places.hereName(home, home.prefs);
-        Weather.Now w = Weather.cached(home.prefs);
-        String hijri = HijriEvents.hijriLabel(now);
-        String greg = new SimpleDateFormat(Lang.t("EEEE، d MMMM yyyy"), Locale.getDefault()).format(new Date(now));
-
-        // Top Header: Title + City/Weather + Date
-        LinearLayout header = new LinearLayout(home);
-        header.setOrientation(LinearLayout.HORIZONTAL);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout hLeft = new LinearLayout(home);
-        hLeft.setOrientation(LinearLayout.VERTICAL);
-        hLeft.addView(dtext(NEWS_ON ? Lang.t("🕌 مواقيت الصلاة وآخر الأخبار") : Lang.t("🕌 مواقيت الصلاة وطقس اليوم"), 21f, theme.gold, 700));
-        hLeft.addView(dtext(greg + (hijri.isEmpty() ? "" : "  ·  " + hijri), 12.5f, theme.textSecondary, 500));
-        header.addView(hLeft, new LinearLayout.LayoutParams(0, -2, 1f));
-
-        String wBadge = "📍 " + city + (w != null ? "  ·  " + home.localDigits((int) Math.round(w.temp)) + "°" : "");
-        TextView weatherPill = dtext(wBadge, 14f, theme.textPrimary, 700);
-        weatherPill.setPadding(dpx(14), dpx(7), dpx(14), dpx(7));
-        weatherPill.setBackground(glassBox(theme.light ? 0x229A6A1E : 0x26FFFFFF, theme.activePrayerBorder, dpx(999)));
-        header.addView(weatherPill);
-        root.addView(header);
-
-        // Next Prayer Live Countdown Banner
-        long[] times = Prayers.timesFor(home.prefs, now);
-        long[] next = Prayers.next(home.prefs, now);
-        int nextIdx = (next != null && next.length > 0) ? (int) next[0] : -1;
-        if (next != null && next.length >= 2) {
-            String nextName = home.getString(Prayers.NAMES[nextIdx]);
-            String remain = home.shortCountdown(Math.max(60_000L, next[1] - now));
-            TextView cd = dtext(Lang.t("الصلاة القادمة: ") + nextName + Lang.t("  ·  بعد ") + remain, 14.5f,
-                    theme.light ? 0xFFFFE599 : 0xFFFFE599, 700);
-            cd.setGravity(Gravity.CENTER);
-            cd.setPadding(dpx(16), dpx(9), dpx(16), dpx(9));
-            cd.setBackground(glassBox(theme.light ? 0xFF3E3328 : 0xCC1E293B, theme.gold, dpx(12)));
-            LinearLayout.LayoutParams cdLp = new LinearLayout.LayoutParams(-1, -2);
-            cdLp.topMargin = dpx(14);
-            cdLp.bottomMargin = dpx(14);
-            root.addView(cd, cdLp);
-        }
-
-        // Full 6 Prayer Times Horizontal Strip (Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha)
-        LinearLayout pStrip = new LinearLayout(home);
-        pStrip.setOrientation(LinearLayout.HORIZONTAL);
-        for (int i = 0; i < 6 && i < times.length; i++) {
-            boolean coming = (i == nextIdx);
-            LinearLayout cell = new LinearLayout(home);
-            cell.setOrientation(LinearLayout.VERTICAL);
-            cell.setGravity(Gravity.CENTER);
-            cell.setPadding(dpx(8), dpx(10), dpx(8), dpx(10));
-            cell.setBackground(glassBox(
-                    coming ? (theme.light ? 0xFF3E3328 : theme.activePrayerBg) : (theme.light ? 0x188A5B14 : 0x1EFFFFFF),
-                    coming ? theme.gold : Color.TRANSPARENT, dpx(12)));
-            cell.addView(dtext(home.getString(Prayers.NAMES[i]), 12.5f,
-                    coming ? 0xFFFFE599 : theme.textSecondary, coming ? 700 : 600));
-            TextView tvT = dtext(Prayers.timeText(home, home.prefs, times[i]), 14f,
-                    coming ? Color.WHITE : theme.textPrimary, 700);
-            tvT.setPadding(0, dpx(4), 0, 0);
-            cell.addView(tvT);
-            LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, -2, 1f);
-            if (i < 5) cLp.setMarginEnd(dpx(8));
-            pStrip.addView(cell, cLp);
-        }
-        root.addView(pStrip);
-
-        if (NEWS_ON) {
-            // Expanded News Section
-            TextView newsH = dtext(Lang.t("📰 آخر الأخبار العاجلة"), 15f, theme.gold, 700);
-            newsH.setPadding(0, dpx(16), 0, dpx(8));
-            root.addView(newsH);
-
-            LinearLayout newsList = new LinearLayout(home);
-            newsList.setOrientation(LinearLayout.VERTICAL);
-            newsList.setPadding(dpx(14), dpx(10), dpx(14), dpx(10));
-            newsList.setBackground(glassBox(theme.light ? 0x148A5B14 : 0x1AFFFFFF, theme.glassBorder, dpx(14)));
-
-            int shownNews = 0;
-            // 4.6.3-car: from the news kept since 4.6.1 (the old headline keys are gone), newest first, sources in turn.
-            ArrayList<String> freshNews = new ArrayList<>();
-            for (NewsFeed.Item it : NewsFeed.rotation(home.prefs, NewsSources.enabled(home.prefs), 3, 5)) {
-                freshNews.add(it.title + " · " + NewsSources.name(it.source));
-            }
-            for (int i = 0; i < Math.min(5, freshNews.size()); i++) {
-                TextView item = dtext("•  " + freshNews.get(i), 13.5f, theme.textPrimary, 500);
-                item.setMaxLines(2);
-                item.setEllipsize(TextUtils.TruncateAt.END);
-                item.setPadding(0, dpx(5), 0, dpx(5));
-                newsList.addView(item);
-                shownNews++;
-            }
-            if (shownNews == 0) {
-                newsList.addView(dtext(Lang.t("جاري تحديث عناوين الأخبار..."), 13f, theme.textSecondary, 500));
-            }
-            root.addView(newsList);
-        }
-
-        if (!NEWS_ON) addWeatherSection(root);
-
-        // Action Buttons Row: Change City · Refresh · Close
-        final AlertDialog[] holder = new AlertDialog[1];
-        LinearLayout actions = new LinearLayout(home);
-        actions.setOrientation(LinearLayout.HORIZONTAL);
-        actions.setGravity(Gravity.END);
-        LinearLayout.LayoutParams aLp = new LinearLayout.LayoutParams(-1, -2);
-        aLp.topMargin = dpx(16);
-
-        TextView cityBtn = dtext(Lang.t("📍 تغيير المدينة"), 13.5f, theme.textPrimary, 700);
-        cityBtn.setPadding(dpx(18), dpx(9), dpx(18), dpx(9));
-        cityBtn.setFocusable(true);
-        cityBtn.setClickable(true);
-        cityBtn.setBackground(glassBox(theme.light ? 0x228A5B14 : 0x28FFFFFF, theme.activePrayerBorder, dpx(12)));
-        cityBtn.setOnClickListener(v -> {
-            if (holder[0] != null) holder[0].dismiss();
-            openCityPicker(false);
-        });
-        focusGrow(cityBtn, 1.06f, dpx(12), false);
-
-        TextView closeBtn = dtext(Lang.t("إغلاق"), 13.5f, 0xFF141008, 700);
-        closeBtn.setPadding(dpx(24), dpx(9), dpx(24), dpx(9));
-        closeBtn.setFocusable(true);
-        closeBtn.setClickable(true);
-        closeBtn.setBackground(glassBox(theme.gold, Color.WHITE, dpx(12)));
-        closeBtn.setOnClickListener(v -> {
-            if (holder[0] != null) holder[0].dismiss();
-        });
-        focusGrow(closeBtn, 1.06f, dpx(12), false);
-
-        LinearLayout.LayoutParams bGap = new LinearLayout.LayoutParams(-2, -2);
-        bGap.setMarginEnd(dpx(10));
-        actions.addView(cityBtn, bGap);
-        actions.addView(closeBtn);
-        root.addView(actions, aLp);
-
-        // 4.12.1-tv: with the weather the window can be taller than a small screen: it scrolls then.
-        ScrollView frame = new ScrollView(home);
-        frame.setFillViewport(true);
-        frame.addView(root, new ScrollView.LayoutParams(-1, -2));
-        AlertDialog dialog = new AlertDialog.Builder(home).setView(frame).create();
-        holder[0] = dialog;
-        if (home.tvDialog != null && home.tvDialog.isShowing()) {
-            try { home.tvDialog.dismiss(); } catch (Exception quiet) { Quiet.log("TvHome:4482", quiet); }
-        }
-        home.tvDialog = dialog;
-        dialog.show();
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-            dialog.getWindow().setLayout(dpx(760), WindowManager.LayoutParams.WRAP_CONTENT);
-        }
-        root.post(closeBtn::requestFocus);
+        PrayerWeatherB.show(this); // design B's sheet (fits the screen, no scrolling), for A and B
     }
 }

@@ -42,8 +42,6 @@ import java.util.Locale;
 public class SettingsActivity extends Activity {
     private static final int REQUEST_BACKUP = 41;
     private static final int REQUEST_RESTORE = 42;
-    static final int[] ACCENTS = {Color.rgb(101, 103, 191), Color.rgb(57, 117, 183), Color.rgb(194, 91, 125), Color.rgb(58, 137, 118)};
-    static final int[] ACCENT_NAMES = {R.string.accent_iris, R.string.accent_ocean, R.string.accent_rose, R.string.accent_jade};
 
     private SharedPreferences prefs;
     private LinearLayout content;
@@ -53,7 +51,6 @@ public class SettingsActivity extends Activity {
     private int text;
     private int subtext;
     private int divider;
-    private int accent;
 
     @Override
     protected void attachBaseContext(android.content.Context base) {
@@ -67,10 +64,10 @@ public class SettingsActivity extends Activity {
         super.onCreate(bundle);
         HomeActivity.ensureVersion(this);
         prefs = getSharedPreferences("duo_home", 0);
-        // 4.13.1-tv: always dark on the TV, in design B's colours. It followed TV_LOOK (off since 4.9.0), so on a TV whose
+        // 4.13.1-tv: always dark on the TV, in design B's colours. It once followed the old TV look, so on a TV whose
         // system is in day mode the page went light while its gold and white words stayed: all but unreadable
         // (the owner's photo).
-        boolean isTv = Edition.IS_TV;
+        boolean isTv = true;
         night = isTv || (Build.VERSION.SDK_INT >= 29
                 && (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES);
         background = isTv ? 0xFF0A0E18 : (night ? 0xFF000000 : 0xFFF2F2F5);
@@ -89,7 +86,7 @@ public class SettingsActivity extends Activity {
         content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
         // TV: overscan-safe margins (about 5% across, 27dp down), as the TV design guidelines ask.
-        content.setPaddingRelative(dp(Edition.IS_TV ? 48 : 16), dp(Edition.IS_TV ? 27 : 0), dp(Edition.IS_TV ? 48 : 16), dp(Edition.IS_TV ? 27 : 24));
+        content.setPaddingRelative(dp(48), dp(27), dp(48), dp(27));
         // A tablet or an open foldable: the settings in a column of a comfortable width in the middle.
         int widthDp = getResources().getConfiguration().screenWidthDp;
         FrameLayout.LayoutParams contentParams = new FrameLayout.LayoutParams(widthDp > 720 ? dp(680) : -1, -2,
@@ -133,7 +130,6 @@ public class SettingsActivity extends Activity {
     private View firstFocusableRow;
 
     private void build() {
-        accent = 0xFFD4A853;
         firstFocusableRow = null;
         content.removeAllViews();
         buildTv();
@@ -1243,7 +1239,7 @@ public class SettingsActivity extends Activity {
 
     LinearLayout group(String title) {
         if (!TextUtils.isEmpty(title)) {
-            TextView header = label(title, 14, Edition.IS_TV ? 0xFF8AB4F8 : accent, 700);
+            TextView header = label(title, 14, 0xFF8AB4F8, 700);
             header.setPadding(dp(14), dp(18), dp(14), dp(8));
             content.addView(header);
         }
@@ -1252,7 +1248,7 @@ public class SettingsActivity extends Activity {
         GradientDrawable shape = new GradientDrawable();
         shape.setColor(surface);
         shape.setCornerRadius(dp(24));
-        if (Edition.IS_TV) shape.setStroke(Math.max(1, dp(1)), 0x14FFFFFF);
+        shape.setStroke(Math.max(1, dp(1)), 0x14FFFFFF);
         group.setBackground(shape);
         group.setClipToOutline(true);
         content.addView(group, new LinearLayout.LayoutParams(-1, -2));
@@ -1278,7 +1274,7 @@ public class SettingsActivity extends Activity {
         TextView sub = null;
         texts.addView(titleView);
         if (!TextUtils.isEmpty(summary)) {
-            final int subColor = end == null && click != null ? (Edition.IS_TV ? 0xFF8AB4F8 : accent) : subtext;
+            final int subColor = end == null && click != null ? 0xFF8AB4F8 : subtext;
             sub = label(summary, 13, subColor, 500);
             sub.setPadding(0, dp(2), 0, 0);
             texts.addView(sub);

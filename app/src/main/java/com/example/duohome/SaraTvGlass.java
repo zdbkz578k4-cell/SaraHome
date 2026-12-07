@@ -1,7 +1,6 @@
 package com.example.duohome;
 
 import android.content.Context;
-import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
@@ -13,7 +12,6 @@ import android.graphics.PixelFormat;
 import android.graphics.RadialGradient;
 import android.graphics.Rect;
 import android.graphics.RectF;
-import android.graphics.RenderEffect;
 import android.graphics.RuntimeShader;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
@@ -115,156 +113,7 @@ final class SaraTvGlass {
         @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 
-    /** Applies the glass background with rounded outline clipping. */
-    static GlassDrawable applyGlass(View card, float radiusDp) {
-        GlassDrawable g = new GlassDrawable(card.getContext(), radiusDp);
-        card.setBackground(g);
-        card.setClipToOutline(true);
-        return g;
-    }
-
     // ------------------------------------------------------------------ backdrop blur
-
-    /**
-     * Box-blur (3 passes ~ gaussian) of a downscaled copy. downscale 8 + radius 3 looks like a ~24 px blur at
-     * full size. Run off the UI thread for big sources; result is tiny and can be cached.
-     * Pass a software bitmap (decode with inPreferredConfig ARGB_8888 / not HARDWARE).
-     */
-    static Bitmap softwareBlur(Bitmap src, int downscale, int radius) {
-        int w = Math.max(1, src.getWidth() / Math.max(1, downscale));
-        int h = Math.max(1, src.getHeight() / Math.max(1, downscale));
-        Bitmap small = Bitmap.createScaledBitmap(src, w, h, true);
-        if (small == src || small.getConfig() != Bitmap.Config.ARGB_8888 || !small.isMutable()) {
-            small = small.copy(Bitmap.Config.ARGB_8888, true);
-        }
-        int[] px = new int[w * h];
-        int[] tmp = new int[w * h];
-        small.getPixels(px, 0, w, 0, 0, w, h);
-        for (int pass = 0; pass < 3; pass++) {
-            boxBlur(px, tmp, w, h, radius, true);
-            boxBlur(tmp, px, w, h, radius, false);
-        }
-        small.setPixels(px, 0, w, 0, 0, w, h);
-        return small;
-    }
-
-    private static void boxBlur(int[] in, int[] out, int w, int h, int r, boolean horizontal) {
-        int len = horizontal ? w : h;
-        int lines = horizontal ? h : w;
-        int div = r * 2 + 1;
-        for (int line = 0; line < lines; line++) {
-            int sa = 0, sr = 0, sg = 0, sb = 0;
-            for (int i = -r; i <= r; i++) {
-                int p = in[idx(Math.max(0, Math.min(len - 1, i)), line, w, horizontal)];
-                sa += p >>> 24; sr += (p >> 16) & 0xFF; sg += (p >> 8) & 0xFF; sb += p & 0xFF;
-            }
-            for (int i = 0; i < len; i++) {
-                out[idx(i, line, w, horizontal)] = ((sa / div) << 24) | ((sr / div) << 16) | ((sg / div) << 8) | (sb / div);
-                int pOut = in[idx(Math.max(0, i - r), line, w, horizontal)];
-                int pIn = in[idx(Math.min(len - 1, i + r + 1), line, w, horizontal)];
-                sa += (pIn >>> 24) - (pOut >>> 24);
-                sr += ((pIn >> 16) & 0xFF) - ((pOut >> 16) & 0xFF);
-                sg += ((pIn >> 8) & 0xFF) - ((pOut >> 8) & 0xFF);
-                sb += (pIn & 0xFF) - (pOut & 0xFF);
-            }
-        }
-    }
-
-    private static int idx(int i, int line, int w, boolean horizontal) {
-        return horizontal ? line * w + i : i * w + line;
-    }
-
-    /**
-     * Frosted card: draws the part of {@code blurred} (a blurred copy of what {@code backdrop} shows,
-     * scaled CENTER_CROP-like to fill it) that lies under the card, then the glass veil.
-     * Call {@code card.invalidate()} from the scroll container's OnScrollChangeListener.
-     */
-    static final class FrostedDrawable extends Drawable {
-        private final Bitmap blurred;
-        private final View backdrop;
-        private final View host;
-        private final GlassDrawable glass;
-        private final Paint bmp = new Paint(Paint.FILTER_BITMAP_FLAG);
-        private final Matrix m = new Matrix();
-        private final int[] a = new int[2];
-        private final int[] b = new int[2];
-        private final android.graphics.Path clip = new android.graphics.Path();
-        private final float radius;
-
-        FrostedDrawable(View host, View backdrop, Bitmap blurred, float radiusDp) {
-            this.host = host;
-            this.backdrop = backdrop;
-            this.blurred = blurred;
-            this.glass = new GlassDrawable(host.getContext(), radiusDp);
-            this.radius = radiusDp * host.getResources().getDisplayMetrics().density;
-        }
-
-        GlassDrawable glass() {
-            return glass;
-        }
-
-        @Override
-        protected void onBoundsChange(Rect bounds) {
-            super.onBoundsChange(bounds);
-            glass.setBounds(bounds);
-            clip.reset();
-            clip.addRoundRect(new RectF(bounds), radius, radius, android.graphics.Path.Direction.CW);
-        }
-
-        @Override
-        public void draw(Canvas c) {
-            if (backdrop.getWidth() > 0 && blurred != null && !blurred.isRecycled()) {
-                backdrop.getLocationInWindow(a);
-                host.getLocationInWindow(b);
-                float s = Math.max(backdrop.getWidth() / (float) blurred.getWidth(),
-                        backdrop.getHeight() / (float) blurred.getHeight());
-                float ox = (backdrop.getWidth() - blurred.getWidth() * s) / 2f;
-                float oy = (backdrop.getHeight() - blurred.getHeight() * s) / 2f;
-                m.setScale(s, s);
-                m.postTranslate(a[0] - b[0] + ox, a[1] - b[1] + oy);
-                int save = c.save();
-                c.clipPath(clip);
-                c.drawBitmap(blurred, m, bmp);
-                c.drawColor(0x33120F2B);   // darken a touch so white Arabic text keeps contrast
-                c.restoreToCount(save);
-            }
-            glass.draw(c);
-        }
-
-        @Override
-        public void getOutline(Outline outline) {
-            outline.setRoundRect(getBounds(), radius);
-        }
-
-        @Override public void setAlpha(int alpha) { }
-        @Override public void setColorFilter(ColorFilter cf) { }
-        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
-    }
-
-    /**
-     * Blurs (API 31+, not low-RAM) or dims (fallback) the home content while an overlay/dialog is shown.
-     * radiusPx ~ 24dp. Pass on=false to clear.
-     */
-    static void setOverlayBlur(View content, boolean on, float radiusPx) {
-        Context c = content.getContext();
-        if (Build.VERSION.SDK_INT >= 31 && !SaraTvMotion.lowRam(c) && !SaraTvMotion.FrameBudget.degraded) {
-            Api31.blur(content, on ? radiusPx : 0f);
-            return;
-        }
-        content.animate().cancel();
-        content.animate().alpha(on ? 0.45f : 1f).setDuration(on ? 180L : 140L)
-                .setInterpolator(SaraTvMotion.EASE_STANDARD).start();
-    }
-
-    private static final class Api31 {
-        static void blur(View v, float r) {
-            if (r <= 0f) {
-                v.setRenderEffect(null);   // radius 0 is not accepted by createBlurEffect
-            } else {
-                v.setRenderEffect(RenderEffect.createBlurEffect(r, r, Shader.TileMode.CLAMP));
-            }
-        }
-    }
 
     // ------------------------------------------------------------------ ambient glow (AGSL 33+)
 
@@ -324,12 +173,6 @@ final class SaraTvGlass {
                 agsl = Api33.create(intensity);
                 if (agsl != null) paint.setShader(agsl);
             }
-        }
-
-        void setIntensity(float i) {
-            intensity = i;
-            if (agsl != null) Api33.intensity(agsl, i);
-            invalidate();
         }
 
         @Override
@@ -421,37 +264,6 @@ final class SaraTvGlass {
         static void time(Shader s, float t) {
             ((RuntimeShader) s).setFloatUniform("iTime", t);
         }
-
-        static void intensity(Shader s, float i) {
-            ((RuntimeShader) s).setFloatUniform("iIntensity", i);
-        }
     }
 
-    // ------------------------------------------------------------------ screensaver burn-in shift
-
-    /**
-     * Moves {@code v} by at most rangePx along a slow 8-step loop, one step every intervalMs (e.g. 45 s).
-     * Steps of 2-4 px are invisible at 10 ft but spread static pixels on OLED panels. Works with reduce-motion
-     * (it is a positional jump, not an animation). Returns a Runnable that stops it.
-     */
-    static Runnable startBurnInShift(final View v, final float rangePx, final long intervalMs) {
-        final float[][] pts = {{0, 0}, {1, 0.5f}, {0.5f, 1}, {-0.5f, 1}, {-1, 0.5f}, {-1, -0.5f}, {-0.5f, -1}, {0.5f, -1}};
-        final int[] i = {0};
-        final boolean[] stopped = {false};
-        final Runnable[] step = new Runnable[1];
-        step[0] = () -> {
-            if (stopped[0] || !v.isAttachedToWindow()) return;
-            i[0] = (i[0] + 1) % pts.length;
-            v.setTranslationX(pts[i[0]][0] * rangePx);
-            v.setTranslationY(pts[i[0]][1] * rangePx);
-            v.postDelayed(step[0], intervalMs);
-        };
-        v.postDelayed(step[0], intervalMs);
-        return () -> {
-            stopped[0] = true;
-            v.removeCallbacks(step[0]);
-            v.setTranslationX(0f);
-            v.setTranslationY(0f);
-        };
-    }
 }

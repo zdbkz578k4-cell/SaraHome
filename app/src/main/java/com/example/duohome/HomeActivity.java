@@ -582,15 +582,12 @@ public class HomeActivity extends Activity {
         long last = prefs.getLong("news_time", 0L);
         if (newsLoading || (!force && last != 0L && now - last < 15 * 60000L)) return;
         newsLoading = true;
-        // 4.12.1-tv: the home shows no general news any more, so only the sports feeds («الرياضة اليوم») are fetched.
-        final List<NewsSources.Source> sources = TvHome.NEWS_ON ? NewsSources.enabled(prefs) : new ArrayList<>();
+        // 4.12.1-tv: the home shows no general news, so only the sports feeds («الرياضة اليوم») are fetched.
         executor.execute(() -> {
-            // 4.6.1-car: each headline with its time, summary and picture, and each source's health; then the sports feeds.
-            boolean any = !sources.isEmpty() && NewsFeed.refresh(prefs, sources);
             boolean sport = NewsFeed.refresh(prefs, NewsSources.sport());
-            if (any || (!TvHome.NEWS_ON && sport)) prefs.edit().putLong("news_time", System.currentTimeMillis()).apply();
+            if (sport) prefs.edit().putLong("news_time", System.currentTimeMillis()).apply();
             newsLoading = false;
-            if (any || sport) {
+            if (sport) {
                 mainHandler.post(() -> {
                     if (!isDestroyed() && tv != null) {
                         tv.newsArrived();

@@ -358,51 +358,6 @@ final class SportsDay {
         for (String[] t : teams) NBA.put(t[0], new String[]{t[1], t[2]});
     }
 
-    /** «نيويورك نيكس ضد ميامي هيت», or the short names when the full ones would not fit. */
-    static String matchup(Event e) {
-        String[] h = NBA.get(e.homeAbbr);
-        String[] a = NBA.get(e.awayAbbr);
-        String hf = h == null ? e.homeAbbr : h[0];
-        String af = a == null ? e.awayAbbr : a[0];
-        if (Lang.EN) return e.homeAbbr + " vs " + e.awayAbbr; // 4.10.0-tv
-        String full = hf + " ضد " + af;
-        if (full.length() <= 28) return full;
-        return (h == null ? e.homeAbbr : h[1]) + " ضد " + (a == null ? e.awayAbbr : a[1]);
-    }
-
-    static String nbaName(String abbr) {
-        String[] t = NBA.get(abbr);
-        return t == null || Lang.EN ? abbr : t[0];
-    }
-
-    private static final String[][] GRAND_PRIX = {
-            {"qatar", "قطر"}, {"saudi", "السعودية"}, {"abu dhabi", "أبوظبي"}, {"bahrain", "البحرين"}, {"australia", "أستراليا"},
-            {"chin", "الصين"}, {"japan", "اليابان"}, {"miami", "ميامي"}, {"emilia", "إميليا رومانيا"}, {"monaco", "موناكو"},
-            {"madrid", "مدريد"}, {"spanish", "إسبانيا"}, {"barcelona", "برشلونة"}, {"canad", "كندا"}, {"austria", "النمسا"},
-            {"british", "بريطانيا"}, {"belgi", "بلجيكا"}, {"hungar", "المجر"}, {"dutch", "هولندا"}, {"ital", "إيطاليا"},
-            {"azerbaijan", "أذربيجان"}, {"singapore", "سنغافورة"}, {"united states", "الولايات المتحدة"}, {"mexic", "المكسيك"},
-            {"são paulo", "ساو باولو"}, {"sao paulo", "ساو باولو"}, {"brazil", "البرازيل"}, {"las vegas", "لاس فيغاس"},
-    };
-
-    /** «جائزة قطر الكبرى». */
-    static String grandPrix(String name) {
-        if (Lang.EN) return name == null ? "Formula 1" : name; // 4.10.0-tv
-        String n = name == null ? "" : name.toLowerCase(Locale.ROOT);
-        int gp = n.indexOf("grand prix");
-        String key = gp > 0 ? n.substring(0, gp) : n;
-        // The sponsor's words come first ("Qatar Airways Qatar Grand Prix"): the last match before "Grand Prix" wins.
-        String best = null;
-        int bestAt = -1;
-        for (String[] g : GRAND_PRIX) {
-            int at = key.lastIndexOf(g[0]);
-            if (at > bestAt) {
-                bestAt = at;
-                best = g[1];
-            }
-        }
-        return best == null ? "سباق الفورمولا ١" : "جائزة " + best + " الكبرى";
-    }
-
     private static final String[][] CITIES = {
             {"lusail", "حلبة لوسيل · قطر"}, {"jeddah", "حلبة كورنيش جدة"}, {"abu dhabi", "حلبة ياس · أبوظبي"},
             {"yas", "حلبة ياس · أبوظبي"}, {"sakhir", "حلبة البحرين الدولية"}, {"riyadh", "الرياض"}, {"las vegas", "لاس فيغاس"},
@@ -437,24 +392,4 @@ final class SportsDay {
         return abbr;
     }
 
-    private static final String[][] TENNIS = {
-            {"next gen", "نهائيات الجيل القادم"}, {"atp finals", "نهائيات رابطة المحترفين"}, {"wta finals", "نهائيات رابطة المحترفات"},
-            {"australian open", "أستراليا المفتوحة"}, {"roland", "رولان غاروس"}, {"french open", "رولان غاروس"},
-            {"wimbledon", "ويمبلدون"}, {"us open", "أمريكا المفتوحة"}, {"davis cup", "كأس ديفيز"}, {"six kings", "بطولة الملوك الستة"},
-            {"united cup", "الكأس المتحدة"}, {"billie jean", "كأس بيلي جين كينغ"},
-    };
-
-    static String tennisName(String name) {
-        if (Lang.EN) return name == null ? "" : name;
-        String n = name == null ? "" : name.toLowerCase(Locale.ROOT);
-        for (String[] t : TENNIS) if (n.contains(t[0])) return t[1];
-        int by = n.indexOf(" presented by");
-        return by > 0 ? name.substring(0, by) : name;
-    }
-
-    /** «Adesanya vs Magomedov» from «UFC Fight Night: Adesanya vs Magomedov». */
-    static String ufcBout(String name) {
-        int colon = name == null ? -1 : name.indexOf(':');
-        return colon > 0 ? name.substring(colon + 1).trim() : (name == null ? "" : name);
-    }
 }

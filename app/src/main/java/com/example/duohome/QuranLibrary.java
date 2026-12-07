@@ -9,7 +9,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -30,8 +29,6 @@ final class QuranLibrary {
     static final int TAB_FM = 1;
     static final int TAB_FAVOURITES = 2;
     static final int TAB_SURAHS = 10;
-    static final int TAB_RADIOS = TAB_QURAN;
-    static final int TAB_RECITERS = TAB_QURAN;
     private static final String[] TABS = {Lang.t("القرآن الكريم"), Lang.t("الإذاعات"), Lang.t("المفضلة")};
     /** The Quran tab shows the surahs of {@link #surahReciter} instead of the stations and reciters. */
     private boolean surahView;
@@ -479,82 +476,6 @@ final class QuranLibrary {
     }
 
     // ================================================================ ٢ the long press on play
-
-    /** Four buttons open on an arc above the play button: المفضلة، القارئ، السورة، الإذاعات. A tap elsewhere closes them. */
-    void openRadial(View anchor) {
-        closeRadial();
-        radialButtons.clear();
-        final FrameLayout root = tv.view;
-        radial = new FrameLayout(home);
-        radial.setBackgroundColor(0x99060A14);
-        radial.setClickable(true);
-        radial.setOnClickListener(v -> closeRadial());
-        int[] a = new int[2];
-        int[] r = new int[2];
-        anchor.getLocationInWindow(a);
-        root.getLocationInWindow(r);
-        float cx = a[0] - r[0] + anchor.getWidth() / 2f;
-        float cy = a[1] - r[1] + anchor.getHeight() / 2f;
-        boolean fav = quran.isCurrentFavorite();
-        final String[] labels = {fav ? Lang.t("إزالة من المفضلة") : Lang.t("المفضلة"), Lang.t("القارئ"), Lang.t("السورة"), Lang.t("الإذاعات")};
-        final int[] glyphs = {-1, Glyphs.MIC, Glyphs.NOTE, Glyphs.SPEAKER_LOUD};
-        final int[] tabs = {-1, TAB_RECITERS, TAB_SURAHS, TAB_FM};
-        float[] angles = {-66f, -22f, 22f, 66f};
-        float radius = px(92);
-        int size = px(52);
-        for (int i = 0; i < labels.length; i++) {
-            final int which = i;
-            double rad = Math.toRadians(angles[i]);
-            // In the right-to-left layout the first button sits on the right.
-            float bx = cx + (float) Math.sin(rad) * radius * (CarUi.rtl(root) ? -1f : 1f);
-            float by = cy - (float) Math.cos(rad) * radius;
-            FrameLayout button = new FrameLayout(home);
-            button.setBackground(tv.glassBox(0xF20E1424, 0xCCF0C66E, size / 2));
-            button.setClickable(true);
-            button.setContentDescription(labels[i]);
-            TvFocus.decorate(button, size / 2f, TvFocus.SCALE_MAX);
-            radialButtons.add(button);
-            if (glyphs[i] < 0) {
-                TextView star = tv.dtext(fav ? "★" : "☆", 20f, 0xFFF0C66E, 700);
-                star.setGravity(Gravity.CENTER);
-                button.addView(star, new FrameLayout.LayoutParams(-1, -1));
-            } else {
-                ImageView icon = new ImageView(home);
-                icon.setImageDrawable(new Glyphs(glyphs[i], 0xFFF0C66E, px(24)));
-                button.addView(icon, new FrameLayout.LayoutParams(px(26), px(26), Gravity.CENTER));
-            }
-            button.setOnClickListener(v -> {
-                closeRadial();
-                if (tabs[which] < 0) {
-                    boolean added = quran.toggleCurrentFavorite();
-                    tv.favouriteChanged();
-                    Toast.makeText(home, added ? Lang.t("تمت الإضافة إلى المفضلة ★") : Lang.t("تمت الإزالة من المفضلة"), Toast.LENGTH_SHORT).show();
-                } else {
-                    open(tabs[which]);
-                }
-            });
-            // Placed by absolute left/top: a right-to-left frame would otherwise measure from the right.
-            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(size, size, Gravity.TOP | Gravity.LEFT);
-            lp.leftMargin = Math.round(bx - size / 2f);
-            lp.topMargin = Math.round(by - size / 2f);
-            radial.addView(button, lp);
-            TextView label = tv.dtext(labels[i], 11f, 0xFFF5F7FF, 700);
-            label.setGravity(Gravity.CENTER);
-            label.setPadding(px(8), px(2), px(8), px(2));
-            label.setBackground(tv.glassBox(0xE60E1424, Color.TRANSPARENT, px(999)));
-            FrameLayout.LayoutParams llp = new FrameLayout.LayoutParams(px(110), -2, Gravity.TOP | Gravity.LEFT);
-            llp.leftMargin = Math.round(bx - px(55));
-            llp.topMargin = Math.round(by + size / 2f + px(3));
-            radial.addView(label, llp);
-            CarUi.bloom(button, cx - bx, cy - by, i * 30L);
-            CarUi.bloom(label, cx - bx, cy - by, i * 30L);
-        }
-        root.addView(radial, new FrameLayout.LayoutParams(-1, -1));
-        if (!radialButtons.isEmpty()) {
-            final View first = radialButtons.get(0);
-            radial.post(first::requestFocus);
-        }
-    }
 
     /**
      * The remote inside the radial (called by the home before its own routing): LEFT / RIGHT walk the arc in its

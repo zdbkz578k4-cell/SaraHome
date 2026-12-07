@@ -3,13 +3,9 @@ package com.example.duohome;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.ColorFilter;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.graphics.PixelFormat;
-import android.graphics.Rect;
 import android.graphics.RectF;
-import android.graphics.drawable.Drawable;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.animation.DecelerateInterpolator;
@@ -30,15 +26,6 @@ final class CarUi {
         return !ValueAnimator.areAnimatorsEnabled();
     }
 
-    /** ١ زر التشغيل: a quick squeeze and back, a quarter of a second. */
-    static void squash(View v) {
-        if (v == null || still()) return;
-        v.animate().cancel();
-        v.setScaleX(0.86f);
-        v.setScaleY(0.86f);
-        v.animate().scaleX(1f).scaleY(1f).setDuration(250).setInterpolator(new OvershootInterpolator(3f)).start();
-    }
-
     /** ٦ المفضلة: one beat when a favourite is added or taken away. */
     static void pulse(View v) {
         if (v == null || still()) return;
@@ -46,21 +33,6 @@ final class CarUi {
         v.setScaleX(1.45f);
         v.setScaleY(1.45f);
         v.animate().scaleX(1f).scaleY(1f).setDuration(380).setInterpolator(new OvershootInterpolator(2.2f)).start();
-    }
-
-    /** ١١ الليل والنهار: the button turns like a coin; {@code atEdge} runs when it is edge-on (the face changes then). */
-    static void coinFlip(View v, Runnable atEdge) {
-        if (v == null || still()) {
-            if (atEdge != null) atEdge.run();
-            return;
-        }
-        v.animate().cancel();
-        v.setRotationY(0f);
-        v.animate().rotationY(90f).setDuration(170).setInterpolator(new DecelerateInterpolator()).withEndAction(() -> {
-            if (atEdge != null) atEdge.run();
-            v.setRotationY(-90f);
-            v.animate().rotationY(0f).setDuration(200).setInterpolator(new DecelerateInterpolator()).start();
-        }).start();
     }
 
     /** ١٥ تنبيه الأذان: the bell rings once, swinging less each time. */
@@ -78,35 +50,6 @@ final class CarUi {
         a.start();
     }
 
-    /** ٩ نتيجة المباراة: the old figure rolls up and away, the new one comes up from below, like an odometer. */
-    static void roll(final TextView v, final CharSequence next) {
-        if (v == null) return;
-        if (still() || v.getHeight() == 0) {
-            v.setText(next);
-            return;
-        }
-        final float h = v.getHeight();
-        v.animate().cancel();
-        v.animate().translationY(-h * 0.8f).alpha(0f).setDuration(140).withEndAction(() -> {
-            v.setText(next);
-            v.setTranslationY(h * 0.8f);
-            v.animate().translationY(0f).alpha(1f).setDuration(190).setInterpolator(new OvershootInterpolator(1.6f)).start();
-        }).start();
-    }
-
-    /** ٣ (in the radial menu) buttons open out from the play button once. */
-    static void bloom(View v, float fromX, float fromY, long delay) {
-        if (v == null) return;
-        if (still()) return;
-        v.setTranslationX(fromX);
-        v.setTranslationY(fromY);
-        v.setScaleX(0.3f);
-        v.setScaleY(0.3f);
-        v.setAlpha(0f);
-        v.animate().translationX(0f).translationY(0f).scaleX(1f).scaleY(1f).alpha(1f).setStartDelay(delay)
-                .setDuration(240).setInterpolator(new OvershootInterpolator(1.4f)).start();
-    }
-
     /** The right-to-left layouts of Sara Home: is this view laid out from the right? */
     static boolean rtl(View v) {
         return v.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
@@ -114,180 +57,7 @@ final class CarUi {
 
     // ================================================================ ٥ شريط التلاوة
 
-    /**
-     * Still bars under the Quran disc; the part already recited is gold. Dragging along it moves within the surah.
-     * The bars never move by themselves: the gold grows when the card is redrawn (every few seconds).
-     */
-    static final class RecitationBar extends View {
-        interface OnSeek {
-            void seek(float fraction);
-        }
-
-        private static final int BARS = 30;
-        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final float[] heights = new float[BARS];
-        private float progress;
-        private float dragging = -1f;
-        private boolean enabledBar;
-        private int gold = 0xFFF0C66E;
-        private int dim = 0x55FFFFFF;
-        private OnSeek onSeek;
-
-        RecitationBar(Context context) {
-            super(context);
-            shapeFor(1);
-        }
-
-        /** A different (fixed) outline for each surah, so the bar reads as this surah's. */
-        void shapeFor(int seed) {
-            java.util.Random r = new java.util.Random(seed * 7919L + 17);
-            for (int i = 0; i < BARS; i++) {
-                heights[i] = 0.32f + 0.68f * (0.5f + 0.5f * (float) Math.sin(i * 0.55 + seed)) * (0.55f + 0.45f * r.nextFloat());
-            }
-            invalidate();
-        }
-
-        void setColors(int gold, int dim) {
-            this.gold = gold;
-            this.dim = dim;
-            invalidate();
-        }
-
-        /** 0..1 of the surah; a negative value means no surah (a radio): the bars stay dim and can't be dragged. */
-        void setProgress(float fraction) {
-            enabledBar = fraction >= 0f;
-            if (dragging < 0f) {
-                progress = Math.max(0f, Math.min(1f, fraction));
-            }
-            invalidate();
-        }
-
-        void setOnSeek(OnSeek onSeek) {
-            this.onSeek = onSeek;
-        }
-
-        private float fractionAt(float x) {
-            float w = Math.max(1f, getWidth());
-            float f = x / w;
-            return Math.max(0f, Math.min(1f, rtl(this) ? 1f - f : f));
-        }
-
-        @Override
-        public boolean onTouchEvent(MotionEvent event) {
-            if (!enabledBar || onSeek == null) return false;
-            switch (event.getActionMasked()) {
-                case MotionEvent.ACTION_DOWN:
-                    getParent().requestDisallowInterceptTouchEvent(true);
-                    dragging = fractionAt(event.getX());
-                    invalidate();
-                    return true;
-                case MotionEvent.ACTION_MOVE:
-                    dragging = fractionAt(event.getX());
-                    invalidate();
-                    return true;
-                case MotionEvent.ACTION_UP:
-                    progress = fractionAt(event.getX());
-                    dragging = -1f;
-                    invalidate();
-                    onSeek.seek(progress);
-                    return true;
-                case MotionEvent.ACTION_CANCEL:
-                    dragging = -1f;
-                    invalidate();
-                    return true;
-                default:
-                    return false;
-            }
-        }
-
-        @Override
-        protected void onDraw(Canvas canvas) {
-            float w = getWidth();
-            float h = getHeight();
-            float slot = w / BARS;
-            float bw = Math.max(2f, slot * 0.46f);
-            float shown = dragging >= 0f ? dragging : progress;
-            boolean fromRight = rtl(this);
-            for (int i = 0; i < BARS; i++) {
-                float bh = h * heights[i];
-                float cx = slot * i + slot / 2f;
-                float along = (i + 0.5f) / BARS;
-                float pos = fromRight ? 1f - along : along;
-                boolean done = enabledBar && pos <= shown;
-                paint.setColor(done ? gold : dim);
-                float top = (h - bh) / 2f;
-                canvas.drawRoundRect(cx - bw / 2f, top, cx + bw / 2f, top + bh, bw / 2f, bw / 2f, paint);
-            }
-            if (dragging >= 0f) {
-                float x = fromRight ? w * (1f - dragging) : w * dragging;
-                paint.setColor(gold);
-                canvas.drawCircle(x, h / 2f, h * 0.36f, paint);
-            }
-        }
-    }
-
     // ================================================================ ١٠ صفحات المباريات
-
-    /** Dots under the match cards; the gold one stretches like a worm toward the next page while the row is swiped. */
-    static final class WormDots extends View {
-        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private int count;
-        private float position;
-        private int gold = 0xFFF0C66E;
-        private int dim = 0x44FFFFFF;
-
-        WormDots(Context context) {
-            super(context);
-        }
-
-        void setColors(int gold, int dim) {
-            this.gold = gold;
-            this.dim = dim;
-            invalidate();
-        }
-
-        void setCount(int count) {
-            this.count = count;
-            setVisibility(count > 1 ? VISIBLE : GONE);
-            invalidate();
-        }
-
-        /** 0..count-1, fractional while swiping. */
-        void setPosition(float position) {
-            this.position = Math.max(0f, Math.min(Math.max(0, count - 1), position));
-            invalidate();
-        }
-
-        @Override
-        protected void onDraw(Canvas canvas) {
-            if (count < 2) return;
-            float h = getHeight();
-            float r = h * 0.28f;
-            float gap = r * 3.6f;
-            float total = gap * (count - 1);
-            float start = (getWidth() - total) / 2f;
-            boolean fromRight = rtl(this);
-            paint.setColor(dim);
-            for (int i = 0; i < count; i++) {
-                canvas.drawCircle(x(i, start, gap, total, fromRight), h / 2f, r, paint);
-            }
-            int from = (int) Math.floor(position);
-            int to = Math.min(count - 1, from + 1);
-            float t = position - from;
-            // The head runs ahead in the first half, the tail catches up in the second.
-            float head = from + Math.min(1f, t * 2f) * (to - from);
-            float tail = from + Math.max(0f, t * 2f - 1f) * (to - from);
-            float a = x(tail, start, gap, total, fromRight);
-            float b = x(head, start, gap, total, fromRight);
-            paint.setColor(gold);
-            canvas.drawRoundRect(Math.min(a, b) - r, h / 2f - r, Math.max(a, b) + r, h / 2f + r, r, r, paint);
-        }
-
-        private static float x(float i, float start, float gap, float total, boolean fromRight) {
-            float along = gap * i;
-            return fromRight ? start + total - along : start + along;
-        }
-    }
 
     // ================================================================ ١٣ اسحب للتأكيد
 
@@ -316,11 +86,6 @@ final class CarUi {
             if (face != null) ink.setTypeface(face);
             setFocusable(true);
             setContentDescription(label);
-        }
-
-        void setAccent(int accent) {
-            this.accent = accent;
-            invalidate();
         }
 
         private ValueAnimator hold;
@@ -435,7 +200,7 @@ final class CarUi {
                 float sw = Math.max(2f, h * 0.05f);
                 paint.setStyle(Paint.Style.STROKE);
                 paint.setStrokeWidth(sw);
-                paint.setColor(Edition.TV_LOOK ? TvFocus.CORAL : (TvFocus.lightTheme ? 0xFFB8862B : 0xFFFFD884)); // 4.9.0: 4.7 gold
+                paint.setColor(TvFocus.lightTheme ? 0xFFB8862B : 0xFFFFD884); // 4.9.0: 4.7 gold
                 canvas.drawRoundRect(sw / 2f, sw / 2f, w - sw / 2f, h - sw / 2f, r - sw / 2f, r - sw / 2f, paint);
                 paint.setStyle(Paint.Style.FILL);
             }
@@ -484,7 +249,7 @@ final class CarUi {
         head.setTypeface(Fonts.of(700));
         root.addView(head);
         TextView body = new TextView(activity);
-        body.setText(Edition.IS_TV ? message + Lang.t("\nبالريموت: اضغط مطولاً على «موافق» فوق الشريط حتى نهايته.") : message);
+        body.setText(message + Lang.t("\nبالريموت: اضغط مطولاً على «موافق» فوق الشريط حتى نهايته."));
         body.setTextSize(Fonts.size(14));
         body.setTextColor(0xFFDCE2EC);
         body.setTypeface(Fonts.of(500));
@@ -598,57 +363,4 @@ final class CarUi {
 
     // ================================================================ ٨ الوقت الباقي للصلاة
 
-    /**
-     * Behind the next prayer's row: a level that rises with the time gone since the last prayer, under a still wave
-     * line. It is redrawn once a minute with the rest of the card; nothing ripples.
-     */
-    static final class TideDrawable extends Drawable {
-        private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint water = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final float radius;
-        private float level;
-
-        TideDrawable(int base, int waterColor, int rimColor, float radius, float rimWidth) {
-            this.radius = radius;
-            fill.setColor(base);
-            water.setColor(waterColor);
-            rim.setColor(rimColor);
-            rim.setStyle(Paint.Style.STROKE);
-            rim.setStrokeWidth(rimWidth);
-        }
-
-        void setLevelFraction(float f) {
-            level = Math.max(0f, Math.min(1f, f));
-            invalidateSelf();
-        }
-
-        @Override
-        public void draw(Canvas canvas) {
-            Rect b = getBounds();
-            RectF box = new RectF(b);
-            canvas.drawRoundRect(box, radius, radius, fill);
-            int save = canvas.save();
-            Path clip = new Path();
-            clip.addRoundRect(box, radius, radius, Path.Direction.CW);
-            canvas.clipPath(clip);
-            float top = b.bottom - b.height() * level;
-            Path wave = new Path();
-            wave.moveTo(b.left, b.bottom);
-            float amp = Math.min(b.height() * 0.06f, 4f);
-            for (float x = b.left; x <= b.right; x += 4f) {
-                wave.lineTo(x, top + (float) Math.sin((x - b.left) / b.width() * Math.PI * 4) * amp);
-            }
-            wave.lineTo(b.right, b.bottom);
-            wave.close();
-            canvas.drawPath(wave, water);
-            canvas.restoreToCount(save);
-            float inset = rim.getStrokeWidth() / 2f;
-            canvas.drawRoundRect(new RectF(b.left + inset, b.top + inset, b.right - inset, b.bottom - inset), radius, radius, rim);
-        }
-
-        @Override public void setAlpha(int alpha) { fill.setAlpha(alpha); }
-        @Override public void setColorFilter(ColorFilter cf) { fill.setColorFilter(cf); }
-        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
-    }
 }

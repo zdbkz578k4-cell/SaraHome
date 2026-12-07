@@ -43,15 +43,6 @@ final class SmartDock {
         return 3;
     }
 
-    static String partName(long at) {
-        switch (part(at)) {
-            case 0: return Lang.t("الصباح");
-            case 1: return Lang.t("الظهيرة");
-            case 2: return Lang.t("المساء");
-            default: return Lang.t("الليل");
-        }
-    }
-
     /** Called when an app is opened from Sara Home. */
     static void record(SharedPreferences prefs, String key, long at) {
         if (key == null || key.isEmpty()) return;

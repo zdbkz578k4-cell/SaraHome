@@ -4,12 +4,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.graphics.BitmapShader;
-import android.graphics.Canvas;
-import android.graphics.Matrix;
-import android.graphics.Paint;
-import android.graphics.RectF;
-import android.graphics.Shader;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
@@ -24,7 +18,6 @@ import java.util.Set;
  */
 final class CustomIcons {
     static final String PREF = "custom_icons";
-    static final int SIZE = 192;
 
     private CustomIcons() {
     }
@@ -84,27 +77,6 @@ final class CustomIcons {
         if (file.exists() && !file.delete()) {
             file.deleteOnExit();
         }
-    }
-
-    /** Centre square of the picture inside a rounded square with the corner of One UI's icons. */
-    static Bitmap rounded(Bitmap picture) {
-        int side = Math.min(picture.getWidth(), picture.getHeight());
-        float scale = SIZE / (float) side;
-        Matrix matrix = new Matrix();
-        matrix.setScale(scale, scale);
-        matrix.postTranslate(-(picture.getWidth() - side) / 2f * scale, -(picture.getHeight() - side) / 2f * scale);
-        BitmapShader shader = new BitmapShader(picture, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
-        shader.setLocalMatrix(matrix);
-        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-        paint.setShader(shader);
-        Bitmap out = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(out);
-        // Same inset as adaptive icons drawn by the system, so the picture isn't bigger than its neighbours.
-        float inset = SIZE * 0.04f;
-        RectF shape = new RectF(inset, inset, SIZE - inset, SIZE - inset);
-        float radius = shape.width() * 0.30f;
-        canvas.drawRoundRect(shape, radius, radius, paint);
-        return out;
     }
 
 }

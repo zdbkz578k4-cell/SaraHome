@@ -11,17 +11,11 @@ import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
-import android.os.Build;
-import android.os.SystemClock;
 import android.provider.Settings;
 import android.view.Choreographer;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.animation.PathInterpolator;
-import android.widget.HorizontalScrollView;
-import android.widget.ScrollView;
 
-import java.lang.ref.WeakReference;
 import java.util.WeakHashMap;
 
 /**
@@ -49,16 +43,10 @@ final class SaraTvMotion {
     static final TimeInterpolator EASE_IN_FOCUS = new PathInterpolator(0.05f, 0.7f, 0.1f, 1f);
     /** M3 "emphasized accelerate": focus lost, elements leaving. */
     static final TimeInterpolator EASE_OUT_FOCUS = new PathInterpolator(0.3f, 0f, 0.8f, 0.15f);
-    /** M3 "standard": scrolling, cross-fades. */
-    static final TimeInterpolator EASE_STANDARD = new PathInterpolator(0.2f, 0f, 0f, 1f);
 
     // Durations (ms, before the system animator scale which ValueAnimator applies by itself).
     static final long DUR_FOCUS_IN = 180L;
     static final long DUR_FOCUS_OUT = 130L;
-    static final long DUR_PRESS = 90L;
-    static final long DUR_SCROLL = 220L;
-    static final long DUR_SCROLL_REPEAT = 90L;   // key held down / fast repeat
-    static final long REPEAT_WINDOW_MS = 140L;
 
     // ------------------------------------------------------------------ environment / policy
 
@@ -124,8 +112,6 @@ final class SaraTvMotion {
 
     /** Focus spring: quick, ~1.5 % overshoot, ~0.3 s settle. */
     static final Spring SPRING_FOCUS = new Spring(0.82f, 520f);
-    /** Calm spring for tilt settle / large panels. */
-    static final Spring SPRING_CALM = new Spring(0.9f, 260f);
 
     // ------------------------------------------------------------------ focus spec
 
@@ -164,15 +150,6 @@ final class SaraTvMotion {
             s.scale = 1.10f;
             s.radiusDp = 20f;
             s.liftDp = 10f;
-            return s;
-        }
-
-        /** Wide cards with a lot of text (Quran, radio, news, prayer). Small scale keeps text crisp. */
-        static Spec wide(Context c) {
-            Spec s = new Spec(c);
-            s.scale = 1.04f;
-            s.liftDp = 6f;
-            s.radiusDp = 22f;
             return s;
         }
 
@@ -245,44 +222,6 @@ final class SaraTvMotion {
 
     private static final WeakHashMap<View, ValueAnimator> RUNNING = new WeakHashMap<>();
     private static final WeakHashMap<View, float[]> LEVEL = new WeakHashMap<>();
-    private static WeakReference<View> lastFocused = new WeakReference<>(null);
-    private static final int[] TMP_A = new int[2];
-    private static final int[] TMP_B = new int[2];
-
-    /**
-     * Installs scale + lift + glow ring (+ optional entry tilt) on a focusable view.
-     * Any previously set OnFocusChangeListener is kept and called first.
-     */
-    static void attachFocus(final View v, final Spec spec) {
-        v.setFocusable(true);
-        final FocusRing ring = new FocusRing(spec);
-        v.setForeground(ring);
-        if (Build.VERSION.SDK_INT >= 28) {
-            v.setOutlineSpotShadowColor(spec.glowColor);    // coloured "glow" shadow when lifted
-            v.setOutlineAmbientShadowColor(spec.glowColor2);
-        }
-        if (spec.tiltDeg > 0f) v.setCameraDistance(v.getResources().getDisplayMetrics().density * 9000f);
-        final View.OnFocusChangeListener prev = v.getOnFocusChangeListener();
-        v.setOnFocusChangeListener((view, focused) -> {
-            if (prev != null) prev.onFocusChange(view, focused);
-            boolean show = focused && !view.isInTouchMode();
-            float tiltFrom = 0f;
-            if (show && spec.tiltDeg > 0f) tiltFrom = entryTilt(view, spec.tiltDeg);
-            animateFocus(view, ring, spec, show, tiltFrom);
-            if (focused) lastFocused = new WeakReference<>(view);
-        });
-    }
-
-    /** Tilt in degrees (rotationY) based on where focus came from; settles back to 0. RTL-safe (geometry based). */
-    private static float entryTilt(View v, float maxDeg) {
-        View from = lastFocused.get();
-        if (from == null || from == v || !from.isAttachedToWindow()) return 0f;
-        from.getLocationInWindow(TMP_A);
-        v.getLocationInWindow(TMP_B);
-        float dx = (TMP_B[0] + v.getWidth() / 2f) - (TMP_A[0] + from.getWidth() / 2f);
-        if (Math.abs(dx) < v.getWidth() / 4f) return 0f;  // vertical move: no tilt
-        return dx > 0 ? -maxDeg : maxDeg;                 // lean back toward where we came from
-    }
 
     static void animateFocus(final View v, final FocusRing ring, final Spec spec, final boolean on, final float tiltFrom) {
         ValueAnimator old = RUNNING.remove(v);
@@ -327,132 +266,6 @@ final class SaraTvMotion {
         v.setRotationY(tilt);
         ring.setLevel01(l);
         if (bg instanceof SaraTvGlass.GlassDrawable) ((SaraTvGlass.GlassDrawable) bg).setFocusLevel(l);
-    }
-
-    /** Short "press" dip for OK/DPAD_CENTER: call from the click listener before acting. */
-    static void pressPulse(final View v) {
-        if (reduceMotion(v.getContext())) return;
-        final float base = v.getScaleX();
-        v.animate().cancel();
-        v.animate().scaleX(base * 0.96f).scaleY(base * 0.96f).setDuration(DUR_PRESS).setInterpolator(EASE_STANDARD)
-                .withEndAction(() -> v.animate().scaleX(base).scaleY(base).setDuration(DUR_PRESS * 2)
-                        .setInterpolator(EASE_IN_FOCUS).start())
-                .start();
-    }
-
-    // ------------------------------------------------------------------ row scrolling
-
-    private static final WeakHashMap<View, ValueAnimator> SCROLLS = new WeakHashMap<>();
-    private static final WeakHashMap<View, long[]> LAST_SCROLL = new WeakHashMap<>();
-
-    /**
-     * Keeps the focused item at a fixed keyline (Google TV style: focus stays, content moves).
-     * keylinePx is measured from the reading-start edge (right edge in RTL). Pass -1 to centre.
-     */
-    static void scrollToKeyline(final HorizontalScrollView hsv, View child, int keylinePx) {
-        if (hsv.getChildCount() == 0) return;
-        View content = hsv.getChildAt(0);
-        Rect r = new Rect();
-        child.getDrawingRect(r);
-        ((ViewGroup) content).offsetDescendantRectToMyCoords(child, r);
-        int viewport = hsv.getWidth() - hsv.getPaddingLeft() - hsv.getPaddingRight();
-        boolean rtl = hsv.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
-        int target;
-        if (keylinePx < 0) target = r.centerX() - viewport / 2;
-        else if (rtl) target = r.right - (viewport - keylinePx);
-        else target = r.left - keylinePx;
-        int max = Math.max(0, content.getWidth() - viewport);
-        animateScroll(hsv, Math.max(0, Math.min(max, target)), true);
-    }
-
-    /** Vertical counterpart: brings a row to a top keyline inside a ScrollView. */
-    static void scrollRowToKeyline(final ScrollView sv, View row, int topKeylinePx) {
-        if (sv.getChildCount() == 0) return;
-        View content = sv.getChildAt(0);
-        Rect r = new Rect();
-        row.getDrawingRect(r);
-        ((ViewGroup) content).offsetDescendantRectToMyCoords(row, r);
-        int viewport = sv.getHeight() - sv.getPaddingTop() - sv.getPaddingBottom();
-        int max = Math.max(0, content.getHeight() - viewport);
-        animateScroll(sv, Math.max(0, Math.min(max, r.top - topKeylinePx)), false);
-    }
-
-    private static void animateScroll(final View scroller, final int target, final boolean horizontal) {
-        final int from = horizontal ? scroller.getScrollX() : scroller.getScrollY();
-        if (from == target) return;
-        ValueAnimator old = SCROLLS.remove(scroller);
-        if (old != null) old.cancel();
-        if (reduceMotion(scroller.getContext())) {
-            if (horizontal) scroller.scrollTo(target, scroller.getScrollY()); else scroller.scrollTo(scroller.getScrollX(), target);
-            return;
-        }
-        long now = SystemClock.uptimeMillis();
-        long[] last = LAST_SCROLL.get(scroller);
-        if (last == null) { last = new long[]{0L}; LAST_SCROLL.put(scroller, last); }
-        boolean repeat = now - last[0] < REPEAT_WINDOW_MS;   // D-pad held: keep up, don't lag behind
-        last[0] = now;
-        ValueAnimator a = ValueAnimator.ofInt(from, target);
-        a.setDuration(repeat ? DUR_SCROLL_REPEAT : DUR_SCROLL);
-        a.setInterpolator(repeat ? new android.view.animation.LinearInterpolator() : EASE_STANDARD);
-        a.addUpdateListener(an -> {
-            int val = (int) an.getAnimatedValue();
-            if (horizontal) scroller.scrollTo(val, scroller.getScrollY()); else scroller.scrollTo(scroller.getScrollX(), val);
-        });
-        SCROLLS.put(scroller, a);
-        a.start();
-    }
-
-    /** Drop-in HorizontalScrollView whose focus scrolling is animated to a keyline instead of the default jump. */
-    static class KeylineHorizontalScrollView extends HorizontalScrollView {
-        int keylinePx = -1;
-
-        KeylineHorizontalScrollView(Context c) {
-            super(c);
-            setHorizontalScrollBarEnabled(false);
-            setOverScrollMode(OVER_SCROLL_NEVER);
-            setClipToPadding(false);   // focused card can grow into the padding (safe-area margin)
-        }
-
-        @Override
-        protected int computeScrollDeltaToGetChildRectOnScreen(Rect rect) {
-            return 0;   // we scroll ourselves in requestChildFocus
-        }
-
-        @Override
-        public void requestChildFocus(View child, View focused) {
-            super.requestChildFocus(child, focused);
-            View target = focused != null ? focused : child;
-            if (!isInTouchMode()) scrollToKeyline(this, target, keylinePx);
-        }
-    }
-
-    /** Vertical ScrollView that brings each focused row to a top keyline. */
-    static class KeylineScrollView extends ScrollView {
-        int topKeylinePx;
-
-        KeylineScrollView(Context c, int topKeylinePx) {
-            super(c);
-            this.topKeylinePx = topKeylinePx;
-            setVerticalScrollBarEnabled(false);
-            setOverScrollMode(OVER_SCROLL_NEVER);
-        }
-
-        @Override
-        protected int computeScrollDeltaToGetChildRectOnScreen(Rect rect) {
-            return 0;
-        }
-
-        @Override
-        public void requestChildFocus(View child, View focused) {
-            super.requestChildFocus(child, focused);
-            if (isInTouchMode() || focused == null) return;
-            View row = focused;   // climb to the direct row (child of our content)
-            View content = getChildCount() > 0 ? getChildAt(0) : null;
-            while (row.getParent() instanceof View && row.getParent() != content && row.getParent() != this) {
-                row = (View) row.getParent();
-            }
-            scrollRowToKeyline(this, row, topKeylinePx);
-        }
     }
 
     // ------------------------------------------------------------------ frame budget watchdog

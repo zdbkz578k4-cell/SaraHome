@@ -366,17 +366,6 @@ final class QuranTvPlayer {
         return added;
     }
 
-    /** Moves a favourite one place earlier (toward the start of «السابق والتالي»). */
-    void moveFmFavoriteEarlier(String id) {
-        int i = fmFavs.indexOf(id);
-        if (i > 0) {
-            fmFavs.remove(i);
-            fmFavs.add(i - 1, id);
-            saveFavorites();
-            notifyChanged();
-        }
-    }
-
     /** «المفضلة ٢ من ٦», or the station's note when it is not a favourite. */
     String fmPlace() {
         int i = fmFavs.indexOf(fmId);
@@ -622,33 +611,6 @@ final class QuranTvPlayer {
                 .putInt("pos", pos).putInt("dur", dur).putLong("at", System.currentTimeMillis()).apply();
     }
 
-    /** {surah, reciter index, place ms, length ms} of a surah left in its middle, or null. */
-    int[] lastStop() {
-        int surah = place.getInt("surah", 0);
-        int pos = place.getInt("pos", 0);
-        int dur = place.getInt("dur", 0);
-        if (surah < 1 || surah > 114 || pos < 30000 || (dur > 0 && pos > dur - 30000)) return null;
-        int idx = -1;
-        String server = place.getString("server", "");
-        for (int i = 0; i < reciters.size(); i++) {
-            if (reciters.get(i).server.equalsIgnoreCase(server)) idx = i;
-        }
-        if (idx < 0) return null;
-        return new int[]{surah, idx, pos, dur};
-    }
-
-    /** Carries on the surah left in its middle, from three seconds before the place so the meaning joins up. */
-    void resumeLastStop() {
-        int[] stop = lastStop();
-        if (stop == null) return;
-        mode = MODE_SURAH;
-        reciterIndex = stop[1];
-        surahNumber = stop[0];
-        prefs.edit().putInt(PREF_MODE, mode).putInt(PREF_RECITER_IDX, reciterIndex)
-                .putString(PREF_RECITER_SERVER, currentReciter().server).putInt(PREF_SURAH_NUM, surahNumber).apply();
-        startItem(Math.max(0, stop[2] - 3000));
-    }
-
     boolean inKhatma() {
         return place.getBoolean("khatma_on", false);
     }
@@ -665,15 +627,6 @@ final class QuranTvPlayer {
 
     int khatmaRounds() {
         return place.getInt("khatma_rounds", 0);
-    }
-
-    /** Starts (or carries on) the car khatma at its next surah, with the reciter chosen now. */
-    void playKhatma() {
-        place.edit().putBoolean("khatma_on", true).apply();
-        mode = MODE_SURAH;
-        surahNumber = khatmaNext();
-        prefs.edit().putInt(PREF_MODE, mode).putInt(PREF_SURAH_NUM, surahNumber).apply();
-        playCurrent();
     }
 
     private void leaveKhatmaIfNotNext(int surah) {
@@ -693,16 +646,6 @@ final class QuranTvPlayer {
             }
         }
         e.apply();
-    }
-
-    void setMode(int newMode, boolean autoPlay) {
-        mode = (newMode == MODE_SURAH || newMode == MODE_FM) ? newMode : MODE_RADIO;
-        prefs.edit().putInt(PREF_MODE, mode).apply();
-        if (autoPlay || isPlayingOrBuffering()) {
-            playCurrent();
-        } else {
-            notifyChanged();
-        }
     }
 
     private int resolveRadioIndex(String savedUrl, int fallbackIdx) {

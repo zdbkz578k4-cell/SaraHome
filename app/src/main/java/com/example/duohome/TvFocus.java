@@ -3,7 +3,6 @@ package com.example.duohome;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.LayerDrawable;
 import android.view.KeyEvent;
 import android.view.View;
 
@@ -26,8 +25,7 @@ final class TvFocus {
     static boolean lightTheme;
 
     /**
-     * The focus ring. 4.9.0 (TV_LOOK off): the 4.7 home's ring, a gold line (dark gold on a light theme) following
-     * the corner radius. TV_LOOK: a cobalt glow band outside and a coral line on the edge.
+     * The focus ring: the 4.7 home's ring, a gold line (dark gold on a light theme) following the corner radius.
      */
     static Drawable ring(View v, float radiusPx) {
         return ring(v, radiusPx, false);
@@ -36,25 +34,11 @@ final class TvFocus {
     /** 4.11.4-tv: {@code onDark} — a window that stays dark whatever the home's theme (the radio page) wears the bright gold. */
     static Drawable ring(View v, float radiusPx, boolean onDark) {
         float d = v.getResources().getDisplayMetrics().density;
-        if (!Edition.TV_LOOK) {
-            GradientDrawable gold = new GradientDrawable();
-            gold.setColor(onDark ? 0x1AFFD884 : Color.TRANSPARENT);
-            gold.setCornerRadius(radiusPx);
-            gold.setStroke(Math.max(2, Math.round(2.5f * d)), lightTheme && !onDark ? 0xFFB8862B : 0xFFFFD884);
-            return gold;
-        }
-        GradientDrawable glow = new GradientDrawable();
-        glow.setColor(Color.TRANSPARENT);
-        glow.setCornerRadius(radiusPx);
-        glow.setStroke(Math.max(3, Math.round(4f * d)), (COBALT & 0x00FFFFFF) | 0x8C000000);
-        GradientDrawable line = new GradientDrawable();
-        line.setColor(0x14FFFFFF);
-        line.setCornerRadius(Math.max(0f, radiusPx - 2f * d));
-        line.setStroke(Math.max(2, Math.round(2f * d)), CORAL);
-        LayerDrawable both = new LayerDrawable(new Drawable[]{glow, line});
-        int inset = Math.round(2f * d);
-        both.setLayerInset(1, inset, inset, inset, inset);
-        return both;
+        GradientDrawable gold = new GradientDrawable();
+        gold.setColor(onDark ? 0x1AFFD884 : Color.TRANSPARENT);
+        gold.setCornerRadius(radiusPx);
+        gold.setStroke(Math.max(2, Math.round(2.5f * d)), lightTheme && !onDark ? 0xFFB8862B : 0xFFFFD884);
+        return gold;
     }
 
     /**
@@ -79,7 +63,6 @@ final class TvFocus {
             a.start();
             // The ring is made at focus time, so it follows a day/night switch.
             view.setForeground(show ? ring(view, radiusPx, onDark) : null);
-            if (Edition.TV_LOOK) view.setTranslationZ(show ? 6f * view.getResources().getDisplayMetrics().density : 0f);
         });
     }
 

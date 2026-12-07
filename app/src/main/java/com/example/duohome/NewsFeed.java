@@ -8,7 +8,6 @@ import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -274,30 +273,6 @@ final class NewsFeed {
 
     // ---------------------------------------------------------------- the order shown
 
-    /**
-     * The newest news across the sources, taken in turn so that a source publishing a batch at once does not fill the
-     * card: the newest of each source first (the source with the newest item leading), then each one's second, and so on.
-     */
-    static List<Item> rotation(SharedPreferences prefs, List<NewsSources.Source> sources, int perSource, int most) {
-        ArrayList<List<Item>> lists = new ArrayList<>();
-        for (NewsSources.Source s : sources) {
-            List<Item> items = load(prefs, s.id);
-            Collections.sort(items, (a, b) -> Long.compare(b.time, a.time));
-            if (!items.isEmpty()) lists.add(items.subList(0, Math.min(perSource, items.size())));
-        }
-        Collections.sort(lists, (a, b) -> Long.compare(b.get(0).time, a.get(0).time));
-        ArrayList<Item> out = new ArrayList<>();
-        HashSet<String> titles = new HashSet<>();
-        for (int round = 0; round < perSource && out.size() < most; round++) {
-            for (List<Item> l : lists) {
-                if (round < l.size() && out.size() < most && titles.add(l.get(round).title)) {
-                    out.add(l.get(round));
-                }
-            }
-        }
-        return out;
-    }
-
     /** The newest time of a source's kept items, or 0. */
     static long newest(SharedPreferences prefs, String source) {
         long best = 0L;
@@ -360,8 +335,4 @@ final class NewsFeed {
         return new String[]{"grey", on ? "لم يُجلب بعد" : "متوقف"};
     }
 
-    /** Whether the summary only repeats the headline. */
-    static boolean hasSummary(Item i) {
-        return i.summary != null && i.summary.length() > 20;
-    }
 }
