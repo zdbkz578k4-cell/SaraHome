@@ -433,6 +433,9 @@ final class StageB {
             brand = tv.text(Lang.t("سارة هوم"), 17f, GOLD, 700);
             clock = tv.text("", 30f, Color.WHITE, 700);
             clock.setSingleLine(true);
+            // 4.14.2-tv: without the font's extra padding the time fits the 40-unit bar; with it the tail of «ص»
+            // was cut at the bottom and read as a stray comma (the emulator's shot of 4.14.1).
+            clock.setIncludeFontPadding(false);
             // 4.13.1-tv: «التطبيقات» left the top bar: it opened the same list as the dock's «كل التطبيقات» tile.
             String[] words = {Lang.t("المصادر"), Lang.t("الإعدادات")};
             for (int i = 0; i < words.length; i++) {

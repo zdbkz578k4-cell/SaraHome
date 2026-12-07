@@ -150,11 +150,11 @@ final class StageA {
         p.addView(pHead, new LinearLayout.LayoutParams(-1, -2));
         TextView nextLabel = tv.text(Lang.t("الصلاة القادمة"), 12.5f, GOLD, 700);
         LinearLayout.LayoutParams nlLp = new LinearLayout.LayoutParams(-1, -2);
-        nlLp.topMargin = u(6);
+        nlLp.topMargin = u(4);
         p.addView(nextLabel, nlLp);
         LinearLayout nextRow = new LinearLayout(home);
         nextRow.setGravity(Gravity.BOTTOM);
-        nextName = tv.text("", 28f, TEXT, 700);
+        nextName = tv.text("", 26f, TEXT, 700);
         nextName.setSingleLine(true);
         nextName.setIncludeFontPadding(false);
         nextRow.addView(nextName, new LinearLayout.LayoutParams(0, -2, 1f));
@@ -166,14 +166,16 @@ final class StageA {
         p.addView(nextRow, nrLp);
         strip = new LinearLayout(home);
         strip.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(-1, u(46));
-        sLp.topMargin = u(10);
+        // 4.14.2-tv: the strip, the weather row and their gaps a little shorter: the card's contents were about 18
+        // units taller than the card, and the weather row was cut in half (the emulator's shot of 4.14.1).
+        LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(-1, u(42));
+        sLp.topMargin = u(7);
         p.addView(strip, sLp);
         weatherRow = new LinearLayout(home);
         weatherRow.setOrientation(LinearLayout.HORIZONTAL);
         weatherRow.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams wLp = new LinearLayout.LayoutParams(-1, u(34));
-        wLp.topMargin = u(10);
+        LinearLayout.LayoutParams wLp = new LinearLayout.LayoutParams(-1, u(30));
+        wLp.topMargin = u(7);
         p.addView(weatherRow, wLp);
         prayerCard.addView(p, new FrameLayout.LayoutParams(-1, -1));
         col.addView(prayerCard, new LinearLayout.LayoutParams(-1, 0, 1f));
