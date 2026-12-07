@@ -711,6 +711,20 @@ final class StageA {
         private final boolean rtl;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF r = new RectF();
+        /** 4.14.3-tv (performance): the rounded clip and the gradients are made once per size. */
+        private final android.graphics.Path clip = new android.graphics.Path();
+        private android.graphics.Shader fillShader, rimShader;
+
+        @Override protected void onBoundsChange(Rect bd) {
+            float rad = u(16);
+            clip.reset();
+            clip.addRoundRect(new RectF(bd), rad, rad, android.graphics.Path.Direction.CW);
+            fillShader = new android.graphics.LinearGradient(0, bd.top, 0, bd.bottom, 0x2EFFFFFF, 0x0AFFFFFF,
+                    android.graphics.Shader.TileMode.CLAMP);
+            rimShader = new android.graphics.LinearGradient(0, bd.top, 0, bd.bottom,
+                    new int[]{0x73FFFFFF, 0x14FFFFFF, 0x1FFFFFFF}, new float[]{0f, 0.5f, 1f},
+                    android.graphics.Shader.TileMode.CLAMP);
+        }
 
         RowGlass(boolean focused, int startCol, int endCol, boolean rtl) {
             this.focused = focused;
@@ -724,17 +738,15 @@ final class StageA {
             if (bd.width() <= 0) return;
             float rad = u(16);
             r.set(bd);
+            if (fillShader == null) onBoundsChange(bd);
             int save = c.save();
-            android.graphics.Path clip = new android.graphics.Path();
-            clip.addRoundRect(r, rad, rad, android.graphics.Path.Direction.CW);
             c.clipPath(clip);
             paint.setStyle(Paint.Style.FILL);
             if (focused) {
                 paint.setShader(null);
                 paint.setColor(Color.WHITE);
             } else { // 4.14.2-tv: a small piece of glass, lighter at the top
-                paint.setShader(new android.graphics.LinearGradient(0, bd.top, 0, bd.bottom, 0x2EFFFFFF, 0x0AFFFFFF,
-                        android.graphics.Shader.TileMode.CLAMP));
+                paint.setShader(fillShader);
             }
             c.drawRect(r, paint);
             paint.setShader(null);
@@ -747,9 +759,7 @@ final class StageA {
             if (!focused) {
                 paint.setStyle(Paint.Style.STROKE);
                 paint.setStrokeWidth(Math.max(1, u(1)));
-                paint.setShader(new android.graphics.LinearGradient(0, bd.top, 0, bd.bottom,
-                        new int[]{0x73FFFFFF, 0x14FFFFFF, 0x1FFFFFFF}, new float[]{0f, 0.5f, 1f},
-                        android.graphics.Shader.TileMode.CLAMP));
+                paint.setShader(rimShader);
                 r.inset(0.5f, 0.5f);
                 c.drawRoundRect(r, rad, rad, paint);
                 paint.setShader(null);

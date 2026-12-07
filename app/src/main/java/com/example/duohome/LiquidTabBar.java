@@ -36,6 +36,11 @@ final class LiquidTabBar extends LinearLayout {
     private float lensL, lensR, alpha;
     private float fromL, fromR, toL, toR;
     private ValueAnimator move, fade;
+    /** 4.14.3-tv (performance): the gradients are made once per size and tone, not on every frame of the lens. */
+    private Shader rimShader, lensShader, shineShader;
+    private int shaderH = -1;
+    private boolean shaderLight;
+    private final RectF in = new RectF();
 
     /**
      * @param padPx the glass around the buttons
@@ -58,6 +63,7 @@ final class LiquidTabBar extends LinearLayout {
 
     /** The glass on a light wallpaper (milky, ink words) or a dark one (smoky, white words); restFill is the capsule. */
     void setTone(boolean light, int restFill) {
+        if (light != this.light) shaderH = -1;
         this.light = light;
         this.restFill = restFill;
         invalidate();
@@ -145,11 +151,27 @@ final class LiquidTabBar extends LinearLayout {
         fade.start();
     }
 
+    private void shaders(int h) {
+        shaderH = h;
+        shaderLight = light;
+        rimShader = new LinearGradient(0, 0, 0, h,
+                light ? new int[]{0xE6FFFFFF, 0x33FFFFFF, 0x1A000000} : new int[]{0x8CFFFFFF, 0x1FFFFFFF, 0x26FFFFFF},
+                new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP);
+        float top = getPaddingTop() - over;
+        float bottom = h - getPaddingBottom() + over;
+        lensShader = new LinearGradient(0, top, 0, bottom,
+                light ? new int[]{0xCCFFFFFF, 0x99FFFFFF} : new int[]{0x47FFFFFF, 0x1AFFFFFF}, null, Shader.TileMode.CLAMP);
+        float st = top + hair * 2.5f;
+        shineShader = new LinearGradient(0, st, 0, (top + bottom) / 2f,
+                new int[]{0xCCFFFFFF, 0x00FFFFFF}, null, Shader.TileMode.CLAMP);
+    }
+
     @Override
     protected void dispatchDraw(Canvas c) {
         float w = getWidth();
         float h = getHeight();
         float rad = h / 2f;
+        if (shaderH != (int) h || shaderLight != light) shaders((int) h);
         // the shared glass: one capsule for the group, a light rim brighter on its upper edge
         r.set(0, 0, w, h);
         fill.setShader(null);
@@ -157,9 +179,7 @@ final class LiquidTabBar extends LinearLayout {
         c.drawRoundRect(r, rad, rad, fill);
         r.inset(hair / 2f, hair / 2f);
         rim.setStrokeWidth(hair);
-        rim.setShader(new LinearGradient(0, 0, 0, h,
-                light ? new int[]{0xE6FFFFFF, 0x33FFFFFF, 0x1A000000} : new int[]{0x8CFFFFFF, 0x1FFFFFFF, 0x26FFFFFF},
-                new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
+        rim.setShader(rimShader);
         c.drawRoundRect(r, rad - hair / 2f, rad - hair / 2f, rim);
         // the lens: clear glass taller than the bar, a bright rim and a shine along its top
         if (alpha > 0.01f && lensR > lensL) {
@@ -169,9 +189,7 @@ final class LiquidTabBar extends LinearLayout {
             float lr = (bottom - top) / 2f;
             float grow = (MAGNIFY - 1f) * (lensR - lensL) / 2f; // the lens follows the magnified word
             r.set(lensL - grow - over, top, lensR + grow + over, bottom);
-            lensFill.setShader(new LinearGradient(0, top, 0, bottom,
-                    light ? new int[]{0xCCFFFFFF, 0x99FFFFFF} : new int[]{0x47FFFFFF, 0x1AFFFFFF},
-                    null, Shader.TileMode.CLAMP));
+            lensFill.setShader(lensShader);
             lensFill.setAlpha(a);
             c.drawRoundRect(r, lr, lr, lensFill);
             lensRim.setStrokeWidth(hair * 1.5f);
@@ -179,11 +197,10 @@ final class LiquidTabBar extends LinearLayout {
             lensRim.setAlpha(Math.round((light ? 0x66 : 0xE6) * alpha));
             c.drawRoundRect(r, lr, lr, lensRim);
             // the shine: a thin bright arc just inside the upper rim
-            RectF in = new RectF(r);
+            in.set(r);
             in.inset(hair * 2.5f, hair * 2.5f);
             lensShine.setStrokeWidth(hair);
-            lensShine.setShader(new LinearGradient(0, in.top, 0, in.centerY(),
-                    new int[]{0xCCFFFFFF, 0x00FFFFFF}, null, Shader.TileMode.CLAMP));
+            lensShine.setShader(shineShader);
             lensShine.setAlpha(a);
             c.drawRoundRect(in, lr - hair * 2.5f, lr - hair * 2.5f, lensShine);
         }

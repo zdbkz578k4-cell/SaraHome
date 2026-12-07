@@ -1395,6 +1395,7 @@ final class StageB {
         private final boolean focused;
         private final boolean light;
         private final float veil;
+        private LiquidCard glass;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF r = new RectF();
 
@@ -1418,9 +1419,11 @@ final class StageB {
                     paint.setColor(Math.round(0x80 * veil) << 24 | 0x0C0F17);
                     c.drawRoundRect(r, rad, rad, paint);
                 }
-                LiquidCard glass = new LiquidCard(rad, focused ? 0x47FFFFFF : 0x29FFFFFF,
-                        focused ? 0x1AFFFFFF : 0x08FFFFFF, focused, u(1));
-                glass.setBounds(b);
+                if (glass == null) { // made once (4.14.3-tv, performance), not on every draw
+                    glass = new LiquidCard(rad, focused ? 0x47FFFFFF : 0x29FFFFFF,
+                            focused ? 0x1AFFFFFF : 0x08FFFFFF, focused, u(1));
+                }
+                if (!glass.getBounds().equals(b)) glass.setBounds(b);
                 glass.draw(c);
                 return;
             }
@@ -1710,6 +1713,8 @@ final class StageB {
     abstract class Moving extends View {
         boolean animating;
         long t0 = System.currentTimeMillis();
+        /** The time between frames: 33 ms (30 a second); a slow motion asks for fewer (4.14.3-tv, performance). */
+        long frameMs = 33L;
 
         Moving() {
             super(home);
@@ -1727,7 +1732,7 @@ final class StageB {
         }
 
         void nextFrame() {
-            if (animating && running && isShown()) postInvalidateDelayed(33L);
+            if (animating && running && isShown()) postInvalidateDelayed(frameMs);
         }
     }
 
@@ -1740,7 +1745,6 @@ final class StageB {
         private float progress;
         private boolean live;
         private boolean light;
-        private float blurScale = 1f;
 
         void setLight(boolean light) {
             if (this.light != light) {
@@ -1754,7 +1758,24 @@ final class StageB {
             line.setStrokeCap(Paint.Cap.ROUND);
             glow.setStyle(Paint.Style.STROKE);
             glow.setStrokeCap(Paint.Cap.ROUND);
-            if (Build.VERSION.SDK_INT >= 28) glow.setMaskFilter(new BlurMaskFilter(u(3.5f), BlurMaskFilter.Blur.NORMAL));
+        }
+
+        /**
+         * 4.14.3-tv (performance): the colours are made again only when the wave's ends move by a pixel or more,
+         * not on every frame; and the glow is two soft strokes drawn by the GPU, not a blur mask (which Android
+         * draws on the CPU and uploads again on every frame, because the wave's path changes each frame).
+         */
+        private Shader colours;
+        private float shaderFrom = Float.NaN, shaderTo = Float.NaN;
+
+        private Shader colours(float from, float to) {
+            if (colours == null || Math.abs(from - shaderFrom) >= 1f || Math.abs(to - shaderTo) >= 1f) {
+                shaderFrom = from;
+                shaderTo = to;
+                colours = new LinearGradient(from, 0, to, 0, new int[]{G_BLUE, G_RED, G_YELLOW, G_GREEN},
+                        new float[]{0f, 0.35f, 0.7f, 1f}, Shader.TileMode.CLAMP);
+            }
+            return colours;
         }
 
         void setProgress(float p) {
@@ -1788,10 +1809,6 @@ final class StageB {
             // 4.14.2-tv: every thickness follows the bar's height (B's is 26 units, A's radio bar 16): the fixed
             // sizes made a smeared block in A's short bar, and the wave had been hidden there for it.
             float s = Math.min(1f, h / u(26));
-            if (Build.VERSION.SDK_INT >= 28 && Math.abs(s - blurScale) > 0.01f) {
-                blurScale = s;
-                glow.setMaskFilter(new BlurMaskFilter(Math.max(1f, u(3.5f) * s), BlurMaskFilter.Blur.NORMAL));
-            }
             line.setStrokeWidth(Math.max(2f, u(4) * s));
             if (!live && played < w) {
                 if (rtl) c.drawLine(u(2), mid, edge, mid, line);
@@ -1809,11 +1826,14 @@ final class StageB {
             }
             float ex = rtl ? x0 - played : x0 + played;
             path.lineTo(ex, mid + amp * (float) Math.sin(played / period - phase));
-            Shader colours = new LinearGradient(x0, 0, ex, 0, new int[]{G_BLUE, G_RED, G_YELLOW, G_GREEN},
-                    new float[]{0f, 0.35f, 0.7f, 1f}, Shader.TileMode.CLAMP);
+            Shader colours = colours(x0, ex);
             glow.setShader(colours);
-            glow.setStrokeWidth(u(9) * s);
-            glow.setAlpha(Build.VERSION.SDK_INT >= 28 ? (light ? 140 : 230) : 70);
+            // the glow: a wide faint stroke under a narrower brighter one
+            glow.setStrokeWidth(u(13) * s);
+            glow.setAlpha(light ? 28 : 46);
+            c.drawPath(path, glow);
+            glow.setStrokeWidth(u(8) * s);
+            glow.setAlpha(light ? 60 : 96);
             c.drawPath(path, glow);
             line.setShader(colours);
             line.setStrokeWidth(Math.max(2f, u(4.5f) * s));
@@ -1851,10 +1871,10 @@ final class StageB {
                 p.setStyle(Paint.Style.STROKE);
                 p.setStrokeCap(Paint.Cap.ROUND);
             }
-            if (Build.VERSION.SDK_INT >= 28) {
-                soft.setMaskFilter(new BlurMaskFilter(u(9), BlurMaskFilter.Blur.NORMAL));
-                core.setMaskFilter(new BlurMaskFilter(Math.max(1, u(1.6f)), BlurMaskFilter.Blur.NORMAL));
-            }
+            // 4.14.3-tv (performance): the wave breathes slowly (a cycle of about 7 s, 8 units at most), so 20
+            // frames a second look the same as 30. Its glow is soft strokes for the GPU, not blur masks: Android
+            // draws a blurred path on the CPU and uploads it again every frame, across the whole screen's width.
+            frameMs = 50L;
         }
 
         @Override protected void onDraw(Canvas c) {
@@ -1875,8 +1895,15 @@ final class StageB {
             float s2 = (float) Math.sin(t * 0.7f + 1.3f) * 8f;
             wavePath(a, k, uy, 300 + s2 * 0.4f, 284 - s1, 316 + s1, 298 + s2 * 0.5f, 282 - s2, 296 + s1 * 0.4f);
             wavePath(b, k, uy, 310 - s1 * 0.4f, 296 + s2, 322 - s2, 306 - s1 * 0.5f, 292 + s1, 306 - s2 * 0.4f);
+            // the glow: three widening strokes, fainter outward (as the blur of 18 units it replaces)
+            soft.setStrokeWidth(u(26));
+            soft.setAlpha(light ? 14 : 20);
+            c.drawPath(a, soft);
             soft.setStrokeWidth(u(16));
-            soft.setAlpha(Build.VERSION.SDK_INT >= 28 ? (light ? 80 : 115) : 40);
+            soft.setAlpha(light ? 26 : 38);
+            c.drawPath(a, soft);
+            soft.setStrokeWidth(u(8));
+            soft.setAlpha(light ? 44 : 64);
             c.drawPath(a, soft);
             core.setStrokeWidth(Math.max(2, u(light ? 3.5f : 3)));
             core.setAlpha(light ? 255 : 242);
@@ -1907,6 +1934,7 @@ final class StageB {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final int[] colours = {G_BLUE, G_RED, G_YELLOW, G_GREEN};
         private final float[] rest = {0.55f, 1f, 0.72f, 0.9f};
+        private final RectF bar = new RectF(); // 4.14.3-tv: one rectangle for every frame, not four new ones
 
         void setRunning(boolean on) {
             setAnimating(on);
@@ -1921,7 +1949,8 @@ final class StageB {
                 float f = animating ? 0.35f + 0.65f * (0.5f + 0.5f * (float) Math.sin(t * (5.5f + i * 1.7f) + i * 1.9f)) : rest[i];
                 paint.setColor(colours[i]);
                 float x = i * (bw + gap);
-                c.drawRoundRect(new RectF(x, h * (1 - f), x + bw, h), bw / 2f, bw / 2f, paint);
+                bar.set(x, h * (1 - f), x + bw, h);
+                c.drawRoundRect(bar, bw / 2f, bw / 2f, paint);
             }
             nextFrame();
         }
