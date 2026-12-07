@@ -65,7 +65,6 @@ final class TvHome {
     /** Repeat throttle while holding Left/Right on a horizontal row. */
     private static final long SIDE_REPEAT_MS = 120L;
 
-
     final HomeActivity home;
     final FrameLayout view;
     final ScrollView scroll;
@@ -115,24 +114,15 @@ final class TvHome {
 
     private int lastColumns = -1;
     // Luxury 3-column stage views
-    /** 4.12.0-tv (car 4.8.1): the library tool (reciters / radios / FM stations); a FrameLayout since the car player. */
     /** 4.12.0-tv: the car player's mode pills «سور | إذاعات | FM», on a bar whose gold lens slides to the mode playing. */
     final List<TextView> luxuryModePills = new ArrayList<>();
-    /** Elapsed | bar | remaining, while a surah plays or waits. */
     /** The tools under the disc: favourite, library, sleep timer, save the surah. */
     final List<FrameLayout> luxuryQuranTools = new ArrayList<>();
-    /** The sleep timer: playback stops at this time (0: off), or at the end of the surah playing when armed. */
-    private long sleepAt;
-    private boolean sleepEndOfSurah;
-    private int sleepSurah;
     final List<FrameLayout> luxuryQuranStepBtns = new ArrayList<>();
     final List<ImageView> luxuryQuranStepIcons = new ArrayList<>();
     final List<Integer> luxuryQuranStepGlyphs = new ArrayList<>();
-    /** In the Quran's place of the station logo: the door to the radio stations. */
     /** The radio stations' page while it is open, kept in step with the player. */
     RadioPage radioPage;
-    /** ٦ The favourite star in the card's head. */
-    /** ٥ Still bars under the disc; the recited part is gold, dragging moves within the surah. */
     /** The road wird: what the card suggests when nothing plays (resume, Al-Kahf on Friday, the car khatma). */
     final QuranLibrary library;
     /** The windows' buttons (news page, radio page). */
@@ -146,7 +136,6 @@ final class TvHome {
     final List<Integer> luxuryTopGlyphIds = new ArrayList<>();
     /** 4.11.4-tv: the word under each top button (the glass tab bar). */
     final List<TextView> luxuryTopWords = new ArrayList<>();
-    /** 4.6.1-car: the news as one headline in full, its source and age, two rings and the dots; the speaker in the head. */
     /** The five newest headlines shown in the card, the sources taken in turn. */
     private List<NewsFeed.Item> newsItems = new ArrayList<>();
     NewsVoice newsVoice;
@@ -335,7 +324,6 @@ final class TvHome {
         matchesEmpty.setPadding(px(6), px(4), px(6), px(4));
         column.addView(matchesEmpty, new LinearLayout.LayoutParams(-1, -2));
 
-
         // Move mode by touch: tap the place the app should go to, then save or cancel here. (The arrows and OK of a
         // keyboard or the box's mouse remote still work too.)
         moveBanner = new LinearLayout(home);
@@ -395,7 +383,6 @@ final class TvHome {
 
         // 4.12.1-tv: the widgets row («حديث اليوم» · «البودكاست») is removed.
 
-
         // Gentle Floating Prayer-Time Alert Banner (non-focusable, slides down for 12s)
         prayerBanner = new LinearLayout(home);
         prayerBanner.setOrientation(LinearLayout.HORIZONTAL);
@@ -418,7 +405,7 @@ final class TvHome {
         view.addView(prayerBanner, pbLp);
 
         quran.setListener(() -> {
-            updateLuxuryQuranCard();
+            playerChanged();
             if (stage != null) stage.player();
             wireFocus();
         });
@@ -897,7 +884,7 @@ final class TvHome {
                 : SaraLiquidGlass.dock(home, theme, appsTray, view, M.px(26)));
         matchesEmpty.setTextColor(theme.textSecondary);
 
-        updateLuxuryQuranCard();
+        playerChanged();
         styleLuxuryCards();
     }
 
@@ -1531,7 +1518,7 @@ final class TvHome {
             refreshMatches();
             appsChanged();
         }
-        updateLuxuryInfoCard();
+        infoChanged();
         if (home.prefs.getBoolean("prayer_on", true)) {
             checkPrayerTimeAlert(now);
         }
@@ -1605,7 +1592,7 @@ final class TvHome {
         refreshMatches();
         home.refreshMatches(Matches.cached(home.prefs).isEmpty());
         home.refreshNews(false);
-        updateLuxuryQuranCard();
+        playerChanged();
         wireFocus();
         handler.removeCallbacks(tick);
         handler.removeCallbacks(newsTurn);
@@ -2136,102 +2123,25 @@ final class TvHome {
         return TvBackdrops.isEditorial(theme);
     }
 
-    private void updateLuxuryQuranCard() {
-        // 4.14.1-tv: the old card is gone; what it did for the rest of the home stays.
-        checkSleepEndOfSurah();
+    /** The player changed: what the old Quran card did for the rest of the home (4.14.1-tv: the card is gone). */
+    void playerChanged() {
+        sleep.playerChanged();
         if (radioPage != null) radioPage.refresh();
     }
 
-
     // ---------------------------------------------------------------- 4.12.0-tv: the car player's tools (4.8.4-car)
 
-    // ---- the sleep timer
+    // ---- the sleep timer (TvSleepTimer since 4.14.1-tv)
 
-    private final Runnable sleepTick = new Runnable() {
-        @Override public void run() {
-            if (sleepAt > 0 && System.currentTimeMillis() >= sleepAt) {
-                sleepFire();
-                return;
-            }
-            updateSleepBadge();
-            if (sleepAt > 0) {
-                long left = sleepAt - System.currentTimeMillis();
-                handler.postDelayed(this, Math.max(1000L, Math.min(30000L, left)));
-            }
-        }
-    };
+    final TvSleepTimer sleep = new TvSleepTimer(this);
 
     void openSleepTimer() {
-        boolean on = sleepAt > 0 || sleepEndOfSurah;
-        boolean surah = quran.mode() == QuranTvPlayer.MODE_SURAH;
-        final List<String> items = new ArrayList<>();
-        final List<Integer> choices = new ArrayList<>(); // minutes; -1 end of surah; 0 cancel
-        for (int m : new int[]{15, 30, 60}) {
-            items.add(m == 60 ? Lang.t("بعد ساعة") : Lang.t("بعد ") + home.localDigits(m) + Lang.t(" دقيقة"));
-            choices.add(m);
-        }
-        if (surah) {
-            items.add(Lang.t("عند نهاية السورة"));
-            choices.add(-1);
-        }
-        if (on) {
-            items.add(Lang.t("إلغاء المؤقت"));
-            choices.add(0);
-        }
-        showTvListDialog(Lang.t("مؤقت الإيقاف: يتوقف التشغيل"), items.toArray(new String[0]), -1,
-                home.getString(R.string.cancel), null, which -> {
-                    int c = choices.get(which);
-                    handler.removeCallbacks(sleepTick);
-                    sleepAt = 0;
-                    sleepEndOfSurah = false;
-                    if (c > 0) {
-                        sleepAt = System.currentTimeMillis() + c * 60000L;
-                        handler.postDelayed(sleepTick, 30000L);
-                        Toast.makeText(home, Lang.t("يتوقف التشغيل ") + items.get(which), Toast.LENGTH_SHORT).show();
-                    } else if (c < 0) {
-                        sleepEndOfSurah = true;
-                        sleepSurah = quran.surahNumber();
-                        Toast.makeText(home, Lang.t("يتوقف التشغيل عند نهاية السورة"), Toast.LENGTH_SHORT).show();
-                    } else {
-                        Toast.makeText(home, Lang.t("أُلغي مؤقت الإيقاف"), Toast.LENGTH_SHORT).show();
-                    }
-                    updateSleepBadge();
-                });
+        sleep.open();
     }
 
-    /** 4.13.0-tv: the sleep timer in words for design B's pill («إيقاف بعد ٣٠ د»), or null when it is off. */
+    /** 4.13.0-tv: the sleep timer in words for the stage's pill («إيقاف بعد ٣٠ د»), or null when it is off. */
     String sleepWord() {
-        if (sleepAt > 0) {
-            long mins = Math.max(1L, (sleepAt - System.currentTimeMillis() + 59999L) / 60000L);
-            return Lang.t("إيقاف بعد ") + home.localDigits(String.valueOf(mins)) + Lang.t(" د");
-        }
-        return sleepEndOfSurah ? Lang.t("إيقاف عند نهاية السورة") : null;
-    }
-
-    private void sleepFire() {
-        handler.removeCallbacks(sleepTick);
-        sleepAt = 0;
-        sleepEndOfSurah = false;
-        quran.stop();
-        updateSleepBadge();
-        updateLuxuryQuranCard();
-        Toast.makeText(home, Lang.t("أوقف المؤقت التشغيل"), Toast.LENGTH_SHORT).show();
-    }
-
-    /** The end-of-surah timer: the surah ended (another began, the mode changed) or the playback stopped. */
-    private void checkSleepEndOfSurah() {
-        if (!sleepEndOfSurah) return;
-        if (quran.mode() != QuranTvPlayer.MODE_SURAH || quran.surahNumber() != sleepSurah) {
-            sleepFire();
-            return;
-        }
-        int d = quran.durationMs();
-        if (d > 0 && quran.state() == QuranTvPlayer.STATE_PLAYING && quran.positionMs() >= d - 700) sleepFire();
-    }
-
-    private void updateSleepBadge() {
-        // 4.14.1-tv: the old card's badge is gone; the stage shows the timer («مؤقت الإيقاف» / the minutes left).
-        if (stage != null) stage.minute();
+        return sleep.word();
     }
 
     // ---- save the surah (listen without the internet)
@@ -2497,7 +2407,7 @@ final class TvHome {
         }
     }
 
-    private void updateLuxuryInfoCard() {
+    void infoChanged() {
         // 4.14.1-tv: the old card is gone; the stage (design A or B) shows the clock, the prayer and the weather.
         if (stage != null) stage.info();
     }
@@ -2561,7 +2471,6 @@ final class TvHome {
         return awayCol;
     }
 
-    /** A score figure; when a goal changed it since it was last shown, the old figure rolls to the new (٩). */
     /** 4.8.1-tv: the score's face: bold sans with tabular figures and a little tracking, readable from the sofa. */
     static void scoreFace(TextView t) {
         t.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD));
@@ -2663,7 +2572,6 @@ final class TvHome {
         }
     }
 
-    /** Expanded Liquid Glass Prayer Times, Weather & Full Arabic News Modal (opened by clicking Prayer/News card). */
     /**
      * 4.12.1-tv: today's weather in the prayer window — now (sky, temperature, feels-like, high and low), the rain,
      * the wind with where it comes from and the humidity, the coming hours with their rain, and the air.
