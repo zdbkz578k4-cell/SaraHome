@@ -217,11 +217,17 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     fi
     sleep 3
     if [[ "$note" == menu\>* ]]; then
-      words="${note#menu>}"; words="${words%%,*}"
-      adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1
-      nums="$(adb shell cat /data/local/tmp/ui.xml | tr '>' '\n' | grep "text=\"$words" \
-        | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | head -1 | grep -oE '[0-9]+' | tr '\n' ' ')"
-      read -r x1 y1 x2 y2 <<< "$nums"
+      words="${note#menu>}"; words="${words%%,*}"; words="${words%% +*}"
+      # The menu scrolls: rows below the fold are brought up with a swipe (up to 5 times) before the tap.
+      for try in 1 2 3 4 5 6; do
+        adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1
+        nums="$(adb shell cat /data/local/tmp/ui.xml | tr '>' '\n' | grep "text=\"$words" \
+          | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | head -1 | grep -oE '[0-9]+' | tr '\n' ' ')"
+        read -r x1 y1 x2 y2 <<< "$nums"
+        [[ -n "${y2:-}" ]] && break
+        adb shell input swipe 640 520 640 220 400
+        sleep 1
+      done
       if [[ -n "${y2:-}" ]]; then
         adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
       else
