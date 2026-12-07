@@ -1,0 +1,27 @@
+cmd: Can't find service: activity
+S16 prefs after launch: name="ui_language">ar name="tv_backdrop_id">warm_editorial name="drive_mode">off 
+S16 not in front, relaunch 1
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 964
+WaitTime: 966
+Complete
+Starting: Intent { cmp=com.example.duohome/.SettingsActivity }
+Status: ok
+LaunchState: WARM
+Activity: com.example.duohome/.SettingsActivity
+TotalTime: 289
+WaitTime: 290
+Complete
+S16 Total frames rendered: 29
+S16 Janky frames: 12 (41.38%)
+S16 Janky frames (legacy): 10 (34.48%)
+S16 50th percentile: 16ms
+S16 90th percentile: 500ms
+S16 99th percentile: 1300ms
+S16 50th gpu percentile: 13ms
+S16 90th gpu percentile: 4950ms
+S16 99th gpu percentile: 4950ms
+S16 1280x720 ar warm_editorial drive=off: 58044 bytes
