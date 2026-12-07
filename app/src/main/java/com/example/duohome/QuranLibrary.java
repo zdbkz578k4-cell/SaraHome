@@ -29,7 +29,7 @@ final class QuranLibrary {
     static final int TAB_FM = 1;
     static final int TAB_FAVOURITES = 2;
     static final int TAB_SURAHS = 10;
-    private static final String[] TABS = {Lang.t("القرآن الكريم"), Lang.t("الإذاعات"), Lang.t("المفضلة")};
+    private static final String[] TABS = {"القرآن الكريم", "الإذاعات", "المفضلة"};
     /** The Quran tab shows the surahs of {@link #surahReciter} instead of the stations and reciters. */
     private boolean surahView;
     private int surahReciter;
@@ -91,7 +91,7 @@ final class QuranLibrary {
         tabViews.clear();
         for (int i = 0; i < TABS.length; i++) {
             final int which = i;
-            TextView t = tv.dtext(TABS[i], 14f, 0xFFB0BDD6, 700);
+            TextView t = tv.dtext(Lang.t(TABS[i]), 14f, 0xFFB0BDD6, 700);
             t.setGravity(Gravity.CENTER);
             t.setPadding(0, px(8), 0, px(10));
             t.setFocusable(true);

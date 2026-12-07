@@ -131,6 +131,11 @@ final class TvBackdrops {
     static final class Theme {
         final String id;
         final String arabicName;
+
+        /** The name in the interface language (4.14.2-tv: worked out when shown, so a language change needs no restart). */
+        String name() {
+            return Lang.t(arabicName);
+        }
         final String assetPath;
         final int style;
         final boolean light;
@@ -228,39 +233,39 @@ final class TvBackdrops {
 
     /** 4.13.0-tv: design B's wallpapers (the old photos, patterns and drawn themes were removed). */
     static final Theme[] THEMES = {
-            wave(DEFAULT_ID, Lang.t("ليل قوقل (أساسي)"), "tv_bg/b_google_night.jpg",
+            wave(DEFAULT_ID, "ليل قوقل (أساسي)", "tv_bg/b_google_night.jpg",
                     new int[]{0xFF0E121E, 0xFF0C0F18, 0xFF0A0C14, 0xFF090B12}, 0xFF8AB4F8),
-            wave("b_deep_blue", Lang.t("العمق الأزرق"), "tv_bg/b_deep_blue.jpg",
+            wave("b_deep_blue", "العمق الأزرق", "tv_bg/b_deep_blue.jpg",
                     new int[]{0xFF0A1228, 0xFF09101F, 0xFF070B17, 0xFF060914}, 0xFF8AB4F8),
-            wave("b_dusk", Lang.t("شفق دافئ"), "tv_bg/b_dusk.jpg",
+            wave("b_dusk", "شفق دافئ", "tv_bg/b_dusk.jpg",
                     new int[]{0xFF1A0E1A, 0xFF150C15, 0xFF0F0A10, 0xFF0A080E}, 0xFFFDD663),
-            wave("b_emerald", Lang.t("زمرد هادئ"), "tv_bg/b_emerald.jpg",
+            wave("b_emerald", "زمرد هادئ", "tv_bg/b_emerald.jpg",
                     new int[]{0xFF081A18, 0xFF07150F, 0xFF06100F, 0xFF050C0D}, 0xFF81C995),
-            wave("b_light_lines", Lang.t("خطوط الضوء"), "tv_bg/b_light_lines.jpg",
+            wave("b_light_lines", "خطوط الضوء", "tv_bg/b_light_lines.jpg",
                     new int[]{0xFF0C0E16, 0xFF0B0D14, 0xFF090B11, 0xFF08090E}, 0xFF8AB4F8),
-            wave("b_aurora", Lang.t("شفق الألوان الأربعة"), "tv_bg/b_aurora.jpg",
+            wave("b_aurora", "شفق الألوان الأربعة", "tv_bg/b_aurora.jpg",
                     new int[]{0xFF0B0D16, 0xFF0A0C13, 0xFF08090F, 0xFF07080D}, 0xFFF28B82),
-            waveLight("b_morning", Lang.t("صباح قوقل (فاتح)"), "tv_bg/b_morning.jpg",
+            waveLight("b_morning", "صباح قوقل (فاتح)", "tv_bg/b_morning.jpg",
                     new int[]{0xFFF7F8FB, 0xFFF0F2F7, 0xFFE9EDF4, 0xFFE4E9F1}, 0xFF1A73E8),
-            waveLight("b_sand", Lang.t("رمل الصباح (فاتح)"), "tv_bg/b_sand.jpg",
+            waveLight("b_sand", "رمل الصباح (فاتح)", "tv_bg/b_sand.jpg",
                     new int[]{0xFFF8F3EA, 0xFFF2EADD, 0xFFECE2D1, 0xFFE6DAC6}, 0xFFB06000),
             // Photographs (Unsplash License: free to use, no attribution needed), cropped to 1920x1080. Some are light
             // above and dark below; WallTone gives each part of the home the words its own patch of the photo needs.
-            wave("p_peaks_stars", Lang.t("قمم تحت النجوم"), "tv_bg/p_peaks_stars.jpg",
+            wave("p_peaks_stars", "قمم تحت النجوم", "tv_bg/p_peaks_stars.jpg",
                     new int[]{0xFF203C69, 0xFF7877A5, 0xFF626D85, 0xFF0C1A27}, 0xFFC58AF9),
-            wave("p_earth_night", Lang.t("الأرض ليلًا"), "tv_bg/p_earth_night.jpg",
+            wave("p_earth_night", "الأرض ليلًا", "tv_bg/p_earth_night.jpg",
                     new int[]{0xFF010101, 0xFF1C222E, 0xFF282B35, 0xFF0D1522}, 0xFF8AB4F8),
-            wave("p_red_ridges", Lang.t("جبال الغروب"), "tv_bg/p_red_ridges.jpg",
+            wave("p_red_ridges", "جبال الغروب", "tv_bg/p_red_ridges.jpg",
                     new int[]{0xFF445169, 0xFF1E192B, 0xFF161224, 0xFF040810}, 0xFFF28B82),
-            waveLight("p_dunes", Lang.t("كثبان الصحراء"), "tv_bg/p_dunes.jpg",
+            waveLight("p_dunes", "كثبان الصحراء", "tv_bg/p_dunes.jpg",
                     new int[]{0xFF91969E, 0xFFC7C5B7, 0xFFA87E5F, 0xFFA67450}, 0xFFB06000),
-            waveLight("p_misty_valley", Lang.t("وادي الضباب"), "tv_bg/p_misty_valley.jpg",
+            waveLight("p_misty_valley", "وادي الضباب", "tv_bg/p_misty_valley.jpg",
                     new int[]{0xFFCCD5DA, 0xFF92A7B4, 0xFF47626F, 0xFF636C6D}, 0xFF1E8E3E),
-            waveLight("p_sunrise_beach", Lang.t("شاطئ الشروق"), "tv_bg/p_sunrise_beach.jpg",
+            waveLight("p_sunrise_beach", "شاطئ الشروق", "tv_bg/p_sunrise_beach.jpg",
                     new int[]{0xFFBBC6C4, 0xFFBCBBB1, 0xFFA7AFA7, 0xFFC8B8AF}, 0xFF1A73E8)
     };
 
-    private static final Theme CUSTOM_THEME = wave(CUSTOM_BG_ID, Lang.t("خلفية مخصصة"), null,
+    private static final Theme CUSTOM_THEME = wave(CUSTOM_BG_ID, "خلفية مخصصة", null,
             new int[]{0xFF0E121E, 0xFF0C0F18, 0xFF0A0C14, 0xFF090B12}, 0xFF8AB4F8);
     private static String cachedGlassKey;
     private static Bitmap cachedGlassBmp;

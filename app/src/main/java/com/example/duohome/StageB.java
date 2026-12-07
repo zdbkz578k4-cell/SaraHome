@@ -92,6 +92,8 @@ final class StageB {
     TextView brand;
     TextView clock;
     final List<TextView> navPills = new ArrayList<>();
+    /** 4.14.2-tv: the top bar's buttons on one piece of Liquid Glass, with the lens under the remote. */
+    LiquidTabBar navBar;
 
     // match face
     private final LinearLayout crests;
@@ -441,7 +443,10 @@ final class StageB {
                 pill.setPadding(u(12), u(6), u(12), u(6));
                 pill.setFocusable(true);
                 pill.setClickable(true);
-                pill.setOnFocusChangeListener((v, f) -> styleNav((TextView) v, f && !v.isInTouchMode()));
+                pill.setOnFocusChangeListener((v, f) -> {
+                    if (navBar != null && v.getParent() == navBar) navBar.onTabFocus(v, f);
+                    styleNav((TextView) v, f && !v.isInTouchMode());
+                });
                 pill.setOnClickListener(v -> {
                     if (k == 0) tv.openSourcesDialog();
                     else home.startActivity(new android.content.Intent(home, SettingsActivity.class));
@@ -457,16 +462,8 @@ final class StageB {
         TvHome.detach(brand);
         topBar.addView(brand, new LinearLayout.LayoutParams(-2, -2));
         topBar.addView(new View(home), new LinearLayout.LayoutParams(0, 1, 1f));
-        LinearLayout nav = new LinearLayout(home);
-        nav.setOrientation(LinearLayout.HORIZONTAL);
-        nav.setClipChildren(false);
-        for (int i = 0; i < navPills.size(); i++) {
-            TvHome.detach(navPills.get(i));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-            if (i > 0) lp.setMarginStart(u(6));
-            nav.addView(navPills.get(i), lp);
-        }
-        topBar.addView(nav, new LinearLayout.LayoutParams(-2, -2));
+        topBar.setClipChildren(false);
+        topBar.addView(navBar(12, 5, 4), new LinearLayout.LayoutParams(-2, -2));
         topBar.addView(new View(home), new LinearLayout.LayoutParams(0, 1, 1f));
         TvHome.detach(clock);
         topBar.addView(clock, new LinearLayout.LayoutParams(-2, -2));
@@ -1018,7 +1015,8 @@ final class StageB {
             brand.setTextColor(GOLD);
             brand.invalidate();
         }
-        for (TextView p : navPills) styleNav(p, p.isFocused() && !p.isInTouchMode());
+        if (navBar != null) navBar.setTone(top, top ? 0x8CFFFFFF : 0x4D000000);
+        for (TextView p : navPills) styleTab(p);
         nowPill.setTextColor(ink(top, 0xF2));
         pillRow.setBackground(round(top ? 0x99FFFFFF : 0x14FFFFFF, top ? 0x1F000000 : 0x2EFFFFFF, u(10)));
         playerTitle.setTextColor(ink(top));
@@ -1045,12 +1043,32 @@ final class StageB {
     }
 
     private void styleNav(TextView pill, boolean focused) {
-        if (a != null) {
-            a.styleNav(pill, focused);
-            return;
+        styleTab(pill);
+    }
+
+    /**
+     * Builds the top bar's Liquid Glass group around the two buttons (A and B; 4.14.2-tv, the owner's reference):
+     * {@code padX} units inside each button, {@code gap} between them, {@code rim} of glass around them.
+     */
+    LiquidTabBar navBar(float padX, float padY, float rim) {
+        navBar = new LiquidTabBar(home, u(rim), u(3), u(1));
+        for (int i = 0; i < navPills.size(); i++) {
+            TextView pill = navPills.get(i);
+            TvHome.detach(pill);
+            pill.setPadding(u(padX), u(padY), u(padX), u(padY));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+            if (i > 0) lp.setMarginStart(u(2));
+            navBar.addView(pill, lp);
+            styleTab(pill);
         }
-        boolean top = topLight();
-        styleFlat(pill, focused, top ? 0x99FFFFFF : 0x40000000, top ? 0x1F000000 : Color.TRANSPARENT, u(15), top);
+        return navBar;
+    }
+
+    /** A button of the glass group: no plate of its own (the bar's lens shows the focus), one colour of word. */
+    void styleTab(TextView pill) {
+        pill.setBackground(null);
+        pill.setForeground(null);
+        pill.setTextColor(navBar != null && navBar.light() ? INK : Color.WHITE);
     }
 
     private void stylePlayIcon() {
@@ -1716,6 +1734,7 @@ final class StageB {
         private float progress;
         private boolean live;
         private boolean light;
+        private float blurScale = 1f;
 
         void setLight(boolean light) {
             if (this.light != light) {
@@ -1760,7 +1779,14 @@ final class StageB {
             // the unheard part: a straight line
             line.setShader(null);
             line.setColor(light ? 0x2E000000 : 0x29FFFFFF);
-            line.setStrokeWidth(Math.max(2f, u(4)));
+            // 4.14.2-tv: every thickness follows the bar's height (B's is 26 units, A's radio bar 16): the fixed
+            // sizes made a smeared block in A's short bar, and the wave had been hidden there for it.
+            float s = Math.min(1f, h / u(26));
+            if (Build.VERSION.SDK_INT >= 28 && Math.abs(s - blurScale) > 0.01f) {
+                blurScale = s;
+                glow.setMaskFilter(new BlurMaskFilter(Math.max(1f, u(3.5f) * s), BlurMaskFilter.Blur.NORMAL));
+            }
+            line.setStrokeWidth(Math.max(2f, u(4) * s));
             if (!live && played < w) {
                 if (rtl) c.drawLine(u(2), mid, edge, mid, line);
                 else c.drawLine(edge, mid, w - u(2), mid, line);
@@ -1780,17 +1806,17 @@ final class StageB {
             Shader colours = new LinearGradient(x0, 0, ex, 0, new int[]{G_BLUE, G_RED, G_YELLOW, G_GREEN},
                     new float[]{0f, 0.35f, 0.7f, 1f}, Shader.TileMode.CLAMP);
             glow.setShader(colours);
-            glow.setStrokeWidth(u(9));
+            glow.setStrokeWidth(u(9) * s);
             glow.setAlpha(Build.VERSION.SDK_INT >= 28 ? (light ? 140 : 230) : 70);
             c.drawPath(path, glow);
             line.setShader(colours);
-            line.setStrokeWidth(Math.max(2f, u(4.5f)));
+            line.setStrokeWidth(Math.max(2f, u(4.5f) * s));
             c.drawPath(path, line);
             if (!live) {
                 knob.setColor(0x6634A853);
-                c.drawCircle(edge, mid, u(10), knob);
+                c.drawCircle(edge, mid, u(10) * s, knob);
                 knob.setColor(light ? INK : Color.WHITE);
-                c.drawCircle(edge, mid, u(7), knob);
+                c.drawCircle(edge, mid, u(7) * s, knob);
             }
             nextFrame();
         }

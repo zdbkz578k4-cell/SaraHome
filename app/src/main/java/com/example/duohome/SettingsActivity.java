@@ -172,7 +172,7 @@ public class SettingsActivity extends Activity {
                 : Lang.t("ب · البطاقة الكبيرة (افتراضي)"), null, v -> pickTvFace());
         // 4.9.2: a background for the day and one for the night (the single «الخلفيات» row wrote a pref nothing read).
         // 4.10.1-tv: one gallery; the background chosen shows at once and stays.
-        row(look, Lang.t("الخلفيات"), TvBackdrops.byId(TvBackdrops.resolveThemeId(prefs, System.currentTimeMillis())).arabicName,
+        row(look, Lang.t("الخلفيات"), TvBackdrops.byId(TvBackdrops.resolveThemeId(prefs, System.currentTimeMillis())).name(),
                 null, v -> pickTvBackdrop());
         int cols = Math.max(5, Math.min(7, prefs.getInt(TvBackdrops.PREF_TV_COLUMNS, 7)));
         String packName = "";
@@ -1114,7 +1114,7 @@ public class SettingsActivity extends Activity {
             });
             card.addView(preview, new LinearLayout.LayoutParams(-1, dp(88)));
 
-            final TextView name = label((chosen ? "✓ " : "") + t.arabicName, 13, chosen ? 0xFFFFD27A : 0xFFF5F7FF, 600);
+            final TextView name = label((chosen ? "✓ " : "") + t.name(), 13, chosen ? 0xFFFFD27A : 0xFFF5F7FF, 600);
             name.setGravity(Gravity.CENTER);
             name.setPadding(0, dp(8), 0, 0);
             card.addView(name, new LinearLayout.LayoutParams(-1, -2));
@@ -1129,7 +1129,7 @@ public class SettingsActivity extends Activity {
                 TvBackdrops.pick(prefs, t);
                 bumpStamp();
                 dialog.dismiss();
-                Toast.makeText(this, Lang.t("الخلفية: ") + t.arabicName, Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, Lang.t("الخلفية: ") + t.name(), Toast.LENGTH_SHORT).show();
                 build();
             });
             LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, -2, 1f);

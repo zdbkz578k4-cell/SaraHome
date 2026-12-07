@@ -13,7 +13,7 @@ import java.util.Locale;
  * {@link #PREF}; every activity and the screensaver wrap their context with {@link #wrap}, so Android's own strings,
  * digits, dates and the layout direction follow it, and the app's Arabic interface lines pass through {@link #t},
  * which returns the English line from MAP (or the Arabic when there is none). The Quran, the ayat, the news and the
- * radio stations' names stay Arabic. Changing the language restarts the app (some texts are made once).
+ * radio stations' names stay Arabic. 4.14.2-tv: a change applies at once; the open windows are built again, the app is not restarted.
  */
 final class Lang {
 
@@ -54,16 +54,18 @@ final class Lang {
     /** Saves the language; the caller restarts the app. */
     static void set(Context context, boolean english) {
         context.getSharedPreferences(HomeActivity.PREFS_NAME, 0).edit().putString(PREF, english ? "en" : "ar").commit();
+        EN = english;
+        ready = true;
+        Locale.setDefault(locale());
     }
 
-    /** Applies a language change: the home starts again in a fresh process (texts made once are made again). */
+    /**
+     * Applies a language change without restarting the app (4.14.2-tv; it used to kill the process and start again):
+     * this window is built again in the new language; the home, under it, builds itself again when it shows
+     * ({@link HomeActivity#onResume}).
+     */
     static void restart(android.app.Activity activity) {
-        android.content.Intent home = new android.content.Intent(activity, HomeActivity.class)
-                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        activity.startActivity(home);
-        activity.finishAffinity();
-        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
-                () -> android.os.Process.killProcess(android.os.Process.myPid()), 350);
+        activity.recreate();
     }
 
     static int dir() {

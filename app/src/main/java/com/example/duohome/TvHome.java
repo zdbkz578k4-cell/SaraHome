@@ -704,7 +704,7 @@ final class TvHome {
                 Lang.t("🗂️ التطبيقات الأخيرة"),
                 Lang.t("📶 الشبكة"), // 4.13.0-tv: the Wi-Fi button left the top bar (design B)
                 Lang.t("تغيير المدينة للطقس والصلاة (") + cityName + ")",
-                Lang.t("تغيير خلفية الشاشة (") + theme.arabicName + ")",
+                Lang.t("تغيير خلفية الشاشة (") + theme.name() + ")",
                 Lang.t("🕌 تجربة تنبيه وقت الصلاة"),
                 Lang.t("إعدادات سارة هوم"),
                 Lang.t("إعدادات الجهاز"),
@@ -783,7 +783,7 @@ final class TvHome {
         for (int i = 0; i < TvBackdrops.THEMES.length; i++) {
             TvBackdrops.Theme t = TvBackdrops.THEMES[i];
             if (t.id.equals(theme.id)) checked = i;
-            names[i] = t.arabicName;
+            names[i] = t.name();
         }
         showTvListDialog(Lang.t("اختر خلفية الشاشة (تكيّف تلقائي للنصوص)"), names, checked,
                 home.getString(R.string.cancel), null, which -> {
@@ -794,7 +794,7 @@ final class TvHome {
                     refreshInfo();
                     refreshMatches();
                     appsChanged();
-                    Toast.makeText(home, Lang.t("الخلفية: ") + theme.arabicName, Toast.LENGTH_SHORT).show();
+                    Toast.makeText(home, Lang.t("الخلفية: ") + theme.name(), Toast.LENGTH_SHORT).show();
                 });
     }
 

@@ -208,18 +208,8 @@ final class StageA {
         b.brand.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, u(19));
         topBar.addView(b.brand, new LinearLayout.LayoutParams(-2, -2));
         topBar.addView(new View(home), new LinearLayout.LayoutParams(0, 1, 1f));
-        LinearLayout nav = new LinearLayout(home);
-        nav.setOrientation(LinearLayout.HORIZONTAL);
-        nav.setClipChildren(false);
-        for (int i = 0; i < b.navPills.size(); i++) {
-            TextView pill = b.navPills.get(i);
-            TvHome.detach(pill);
-            pill.setPadding(u(16), u(7), u(16), u(7));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-            if (i > 0) lp.setMarginStart(u(8));
-            nav.addView(pill, lp);
-        }
-        topBar.addView(nav, new LinearLayout.LayoutParams(-2, -2));
+        topBar.setClipChildren(false);
+        topBar.addView(b.navBar(16, 6, 4), new LinearLayout.LayoutParams(-2, -2));
         topBar.addView(new View(home), new LinearLayout.LayoutParams(0, 1, 1f));
         LinearLayout when = new LinearLayout(home);
         when.setOrientation(LinearLayout.VERTICAL);
@@ -267,7 +257,7 @@ final class StageA {
         words.addView(titleRow, new LinearLayout.LayoutParams(-1, -2));
         b.playerSub.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, u(11.5f));
         words.addView(b.playerSub, new LinearLayout.LayoutParams(-1, -2));
-        LinearLayout.LayoutParams wvLp = new LinearLayout.LayoutParams(-1, u(12));
+        LinearLayout.LayoutParams wvLp = new LinearLayout.LayoutParams(-1, u(16));
         wvLp.topMargin = u(2);
         words.addView(b.wave, wvLp);
         LinearLayout.LayoutParams wdLp = new LinearLayout.LayoutParams(0, -2, 1f);
@@ -623,8 +613,9 @@ final class StageA {
             b.stylePlayIconPublic();
         }
         boolean surah = q.mode() == QuranTvPlayer.MODE_SURAH;
-        // The wave is the surah's progress; a live station has none (the photo: a smeared colour block).
-        b.wave.setVisibility(active && surah ? View.VISIBLE : View.GONE);
+        // The light wave while something plays: a surah's progress, or a live station's flowing line (4.14.2-tv:
+        // drawn to the bar's height, so it is no longer the smeared block of the owner's photo).
+        b.wave.setVisibility(active ? View.VISIBLE : View.GONE);
         // The bar is narrow: the station's short name («ماهر المعيقلي»), the shelf's short word.
         if (!surah) b.playerTitle.setText(StageB.stationShortName(q.currentTitle()));
         b.libraryBtn.setText(Lang.t("المكتبة"));
@@ -648,7 +639,8 @@ final class StageA {
         b.brand.getPaint().setShader(null);
         b.brand.setTextColor(light ? GOLD_DARK : GOLD);
         b.brand.invalidate();
-        for (TextView p : b.navPills) styleNav(p, p.isFocused() && !p.isInTouchMode());
+        if (b.navBar != null) b.navBar.setTone(light, light ? 0x8CFFFFFF : 0x660E1530);
+        for (TextView p : b.navPills) b.styleTab(p);
         b.playerTitle.setTextColor(TEXT);
         b.playerSub.setTextColor(SOFT);
         styleNav(allPill, allPill.isFocused() && !allPill.isInTouchMode());

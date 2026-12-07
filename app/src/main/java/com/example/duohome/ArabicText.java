@@ -90,7 +90,9 @@ final class ArabicText {
     static final char PDI = '\u2069';
 
     /** "إذاعة مباشرة ٢٤ ساعة": the radio subtitle with Eastern-Arabic digits, isolated as one RTL run. */
-    static final String LIVE_24H = rtl(Lang.t("إذاعة مباشرة ٢٤ ساعة"));
+    static String live24h() {
+        return rtl(Lang.t("إذاعة مباشرة ٢٤ ساعة"));
+    }
 
     /** Western digits to Eastern-Arabic ones (٠-٩), as the rest of the UI writes numbers. */
     static String arabicDigits(CharSequence text) {

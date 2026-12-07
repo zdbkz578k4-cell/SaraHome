@@ -73,6 +73,8 @@ public class HomeActivity extends Activity {
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private volatile boolean matchesLoading;
     private boolean resumed;
+    /** The interface language this home was built in (4.14.2-tv: a change in Settings rebuilds it, no restart). */
+    private boolean builtEn;
     private int reloadSeq;
     private final Runnable reloadApps = this::reloadAppsAsync;
     private int lastStamp = -1;
@@ -117,6 +119,7 @@ public class HomeActivity extends Activity {
         Fonts.init(this);
         setTheme(Fonts.theme(true));
         super.onCreate(savedInstanceState);
+        builtEn = Lang.EN;
         ensureVersion(this);
         prefs = getSharedPreferences(PREFS_NAME, 0);
 
@@ -251,6 +254,10 @@ public class HomeActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (builtEn != Lang.EN) {
+            recreate(); // the language was changed in Settings
+            return;
+        }
         SaraTvMotion.FrameBudget.start(this); // 4.8.0: drops decorative motion on a TV that can't keep up
         resumed = true;
         applyFullscreenWindow();
