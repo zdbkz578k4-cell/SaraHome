@@ -51,6 +51,16 @@ final class MusicLibrary {
             {"عبدالكريم عبدالقادر", "abdulkarim abdulqader", "abdul karim abdul qader", "عبد الكريم عبد القادر"},
             {"عبدالله الرويشد", "abdullah al rowaished", "abdallah al rowaished", "abdullah alruwaished", "عبد الله الرويشد"},
             {"طلال مداح", "talal maddah", "talal madah"}};
+    /** English Wikipedia pages of the owner's artists; their photo is the page's free-licensed image (Wikimedia Commons). */
+    private static final String[][] WIKI = {
+            {"محمد عبده", "Mohammed Abdu"}, {"وردة الجزائرية", "Warda Al-Jazairia"}, {"فريد الأطرش", "Farid al-Atrash"},
+            {"عبادي الجوهر", "Abadi al-Johar"}, {"عبدالحليم حافظ", "Abdel Halim Hafez"}, {"أم كلثوم", "Umm Kulthum"},
+            {"فايزة أحمد", "Fayza Ahmed"}, {"فيروز", "Fairuz"}, {"عبدالكريم عبدالقادر", "Abdulkarim Abdulqader"},
+            {"عبدالله الرويشد", "Abdallah Al Rowaished"}, {"طلال مداح", "Talal Maddah"}};
+    static final int REQ_PHOTO = 4301;
+    private static final java.util.Map<String, android.graphics.Bitmap> PHOTOS = new java.util.HashMap<>();
+    private static final java.util.Set<String> TRIED = new java.util.HashSet<>();
+    private String photoFor;
     private static final String[][] APPS = {
             {"com.anghami", "أنغامي"},
             {"com.spotify.music", "Spotify"},
@@ -313,12 +323,30 @@ final class MusicLibrary {
             cell.setOrientation(LinearLayout.VERTICAL);
             cell.setGravity(Gravity.CENTER_HORIZONTAL);
             cell.setPadding(0, px(12), 0, px(12));
-            TextView av = label(initial(name), 46, 0xFFFFFFFF, true, Gravity.CENTER);
+            FrameLayout av = new FrameLayout(tv.home);
+            TextView letter = label(initial(name), 46, 0xFFFFFFFF, true, Gravity.CENTER);
             int[] c = COLORS[i % COLORS.length];
             GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, c);
             g.setShape(GradientDrawable.OVAL);
-            g.setStroke(Math.max(1, px(2)), 0x26FFFFFF);
-            av.setBackground(g);
+            letter.setBackground(g);
+            av.addView(letter, new FrameLayout.LayoutParams(-1, -1));
+            ImageView photo = new ImageView(tv.home);
+            photo.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            photo.setOutlineProvider(new android.view.ViewOutlineProvider() {
+                @Override
+                public void getOutline(View v, android.graphics.Outline o) {
+                    o.setOval(0, 0, v.getWidth(), v.getHeight());
+                }
+            });
+            photo.setClipToOutline(true);
+            av.addView(photo, new FrameLayout.LayoutParams(-1, -1));
+            View ring = new View(tv.home);
+            GradientDrawable rg = new GradientDrawable();
+            rg.setShape(GradientDrawable.OVAL);
+            rg.setStroke(Math.max(1, px(3)), light() ? 0x40FFFFFF : 0x33F2C46D);
+            ring.setBackground(rg);
+            av.addView(ring, new FrameLayout.LayoutParams(-1, -1));
+            showPhoto(name, photo);
             cell.addView(av, new LinearLayout.LayoutParams(px(118), px(118)));
             TextView n = label(name, 19, ink(), true, Gravity.CENTER);
             n.setSingleLine(true);
@@ -330,14 +358,15 @@ final class MusicLibrary {
             cell.setContentDescription(name);
             cell.setOnClickListener(v -> artist(name));
             cell.setOnLongClickListener(v -> {
-                removeArtist(name);
+                artistMenu(name);
                 return true;
             });
             CarUi.pressable(cell, px(24));
             row.addView(cell, new LinearLayout.LayoutParams(0, -2, 1f));
         }
         if (row != null) while (row.getChildCount() < cols) row.addView(new View(tv.home), new LinearLayout.LayoutParams(0, 1, 1f));
-        TextView hint = label(L10n.t("لمسة على الفنان: أغانيك المحفوظة له، أو تشغيله في تطبيق الموسيقى · ضغطة طويلة: إزالته"), 15, sub(), false, Gravity.CENTER);
+        TextView hint = label(L10n.t("لمسة على الفنان: أغانيك المحفوظة له، أو تشغيله في تطبيق الموسيقى · ضغطة طويلة: صورته أو إزالته")
+                + "\n" + L10n.t("الصور من ويكيميديا كومنز بتراخيص حرة، أو صورة تختارها من العلبة"), 15, sub(), false, Gravity.CENTER);
         LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-1, -2);
         hl.topMargin = px(16);
         body.addView(hint, hl);
@@ -492,14 +521,131 @@ final class MusicLibrary {
                 }).setNegativeButton(L10n.t("إلغاء"), null).show();
     }
 
-    private void removeArtist(final String name) {
-        tv.showListDialog(name, new String[]{L10n.t("إزالة من المكتبة"), L10n.t("رجوع")}, -1, L10n.t("إغلاق"), null, w -> {
-            if (w != 0) return;
-            List<String> list = artists();
-            list.remove(name);
-            saveArtists(list);
-            fill();
+    // ---------------------------------------------------------------- the photos
+
+    private java.io.File photoFile(String name, boolean own) {
+        java.io.File dir = new java.io.File(tv.home.getFilesDir(), "artists");
+        dir.mkdirs();
+        return new java.io.File(dir, (own ? "own_" : "wiki_") + Integer.toHexString(name.hashCode()) + ".jpg");
+    }
+
+    private static String wikiTitle(String name) {
+        for (String[] w : WIKI) if (w[0].equals(name)) return w[1];
+        return null;
+    }
+
+    /** The owner's own photo first, then the cached free photo, then (once per run) the page's free image online. */
+    private void showPhoto(final String name, final ImageView into) {
+        android.graphics.Bitmap b = PHOTOS.get(name);
+        if (b != null) {
+            into.setImageBitmap(b);
+            return;
+        }
+        final java.io.File own = photoFile(name, true), wiki = photoFile(name, false);
+        final String title = wikiTitle(name);
+        if (!own.exists() && !wiki.exists() && (title == null || TRIED.contains(name))) return;
+        Net.run("artist photo", () -> {
+            android.graphics.Bitmap got = null;
+            if (own.exists()) got = android.graphics.BitmapFactory.decodeFile(own.getPath());
+            if (got == null && wiki.exists()) got = android.graphics.BitmapFactory.decodeFile(wiki.getPath());
+            if (got == null && title != null && !TRIED.contains(name)) {
+                TRIED.add(name);
+                got = fetchWiki(title, wiki);
+            }
+            if (got == null) return;
+            final android.graphics.Bitmap done = got;
+            handler.post(() -> {
+                PHOTOS.put(name, done);
+                into.setImageBitmap(done);
+            });
         });
+    }
+
+    /** Only free-licensed images (pilicense=free): no press or album photos. */
+    private static android.graphics.Bitmap fetchWiki(String title, java.io.File cache) {
+        try {
+            String api = "https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages"
+                    + "&piprop=thumbnail&pithumbsize=320&pilicense=free&titles=" + java.net.URLEncoder.encode(title, "UTF-8");
+            org.json.JSONObject pages = new org.json.JSONObject(Net.text(api, 64 * 1024)).getJSONObject("query").getJSONObject("pages");
+            java.util.Iterator<String> it = pages.keys();
+            while (it.hasNext()) {
+                org.json.JSONObject t = pages.getJSONObject(it.next()).optJSONObject("thumbnail");
+                if (t == null) continue;
+                byte[] img = Net.bytesOrNull(t.getString("source"), 8000, 15000, 2 * 1024 * 1024);
+                if (img == null) continue;
+                android.graphics.Bitmap b = android.graphics.BitmapFactory.decodeByteArray(img, 0, img.length);
+                if (b == null) continue;
+                try (java.io.FileOutputStream out = new java.io.FileOutputStream(cache)) {
+                    out.write(img);
+                }
+                return b;
+            }
+        } catch (Exception e) {
+            Net.warn("artist photo " + title, e);
+        }
+        return null;
+    }
+
+    private void choosePhoto(String name) {
+        photoFor = name;
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
+        try {
+            tv.home.startActivityForResult(i, REQ_PHOTO);
+        } catch (Exception e) {
+            L10n.toast(tv.home, L10n.t("لا يوجد منتقي صور في العلبة"), android.widget.Toast.LENGTH_LONG).show();
+        }
+    }
+
+    /** The picked photo, scaled down to 320 px and kept in the app's own files. */
+    boolean result(int request, int code, Intent data) {
+        if (request != REQ_PHOTO) return false;
+        final String name = photoFor;
+        if (code != android.app.Activity.RESULT_OK || data == null || data.getData() == null || name == null) return true;
+        final Uri uri = data.getData();
+        Net.run("own artist photo", () -> {
+            android.graphics.Bitmap b;
+            try (java.io.InputStream in = tv.home.getContentResolver().openInputStream(uri)) {
+                b = android.graphics.BitmapFactory.decodeStream(in);
+            } catch (Exception e) {
+                return;
+            }
+            if (b == null) return;
+            float k = 320f / Math.min(b.getWidth(), b.getHeight());
+            if (k < 1f) b = android.graphics.Bitmap.createScaledBitmap(b, Math.round(b.getWidth() * k), Math.round(b.getHeight() * k), true);
+            try (java.io.FileOutputStream out = new java.io.FileOutputStream(photoFile(name, true))) {
+                b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 88, out);
+            } catch (Exception e) {
+                return;
+            }
+            final android.graphics.Bitmap done = b;
+            handler.post(() -> {
+                PHOTOS.put(name, done);
+                fill();
+            });
+        });
+        return true;
+    }
+
+    private void artistMenu(final String name) {
+        final boolean own = photoFile(name, true).exists();
+        String[] rows = own ? new String[]{L10n.t("اختر صورة من العلبة"), L10n.t("أرجع الصورة الأصلية"), L10n.t("إزالة من المكتبة")}
+                : new String[]{L10n.t("اختر صورة من العلبة"), L10n.t("إزالة من المكتبة")};
+        tv.showListDialog(name, rows, -1, L10n.t("إغلاق"), null, w -> {
+            if (w == 0) choosePhoto(name);
+            else if (own && w == 1) {
+                photoFile(name, true).delete();
+                PHOTOS.remove(name);
+                TRIED.remove(name);
+                fill();
+            } else if (w == rows.length - 1) removeArtist(name);
+        });
+    }
+
+    private void removeArtist(final String name) {
+        List<String> list = artists();
+        list.remove(name);
+        saveArtists(list);
+        fill();
     }
 
     // ---------------------------------------------------------------- pieces
