@@ -76,7 +76,6 @@ public class HomeActivity extends Activity {
     private int reloadSeq;
     private final Runnable reloadApps = this::reloadAppsAsync;
     private int lastStamp = -1;
-    private int textPrimary = 0xFFF5F7FF;
     int accent = 0xFFD4A853;
 
     private final BroadcastReceiver pkgReceiver = new BroadcastReceiver() {

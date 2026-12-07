@@ -3,7 +3,6 @@ package com.example.duohome;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Typeface;
-import android.os.Build;
 
 /**
  * Sara Home's font (4.6.2-car): IBM Plex Sans Arabic, bundled, across the whole launcher, every text a little larger
@@ -16,7 +15,6 @@ final class Fonts {
 
     private static Typeface naskh;
     private static Typeface naskhBold;
-    private static boolean useNaskh = true;
 
     private Fonts() {
     }
@@ -27,7 +25,6 @@ final class Fonts {
 
     /** Always loads bundled Arabic Naskh (Regular + Bold) across the entire launcher. */
     static void init(Context context) {
-        useNaskh = true;
         if (naskh == null) {
             try {
                 naskh = context.getResources().getFont(R.font.ui_regular);

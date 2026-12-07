@@ -167,7 +167,7 @@ mkdir -p "$OUT/classes" "$OUT/generated" "$OUT/dex"
 
 find "$ROOT/app/src/main/java" "$OUT/generated" -name '*.java' | sort > "$OUT/sources.txt"
 # core-lambda-stubs.jar supplies java.lang.invoke for lambdas (Gradle adds it the same way); d8 desugars them.
-java -jar "$ECJ" -encoding UTF-8 -source 1.8 -target 1.8 -nowarn \
+java -jar "$ECJ" -encoding UTF-8 -source 1.8 -target 1.8 \
   -bootclasspath "$PLATFORM/android.jar:$BT/core-lambda-stubs.jar" -d "$OUT/classes" @"$OUT/sources.txt"
 python3 - "$OUT/classes" "$OUT/classes.jar" <<'PY'
 import os, sys, zipfile

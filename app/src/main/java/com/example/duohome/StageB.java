@@ -22,7 +22,6 @@ import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -60,7 +59,6 @@ final class StageB {
     private static final int GOLD = 0xFFE8C47A;
     /** The brand's gold on a light wallpaper (the light gold would wash out). */
     private static final int GOLD_DARK = 0xFF8A5B14;
-    private static final int TEXT = 0xFFF3EFE6;
 
     /** The hero's height and the chips' (units); the chips sit 8 under the hero. */
     static final float HERO_H = 248f;
@@ -1490,7 +1488,6 @@ final class StageB {
         @Override public void draw(Canvas c) {
             Rect b = getBounds();
             float w = b.width();
-            float h = b.height();
             if (w <= 0) return;
             float k = w / 190f; // the mockup's 190-unit cover
             RectF r = new RectF(b);
