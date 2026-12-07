@@ -629,6 +629,7 @@ final class Lang {
                 "الأوروبي", "UEL",
                 "أنديتي المتابَعة", "My followed clubs",
                 "شكل الواجهة", "Home layout",
+                "المكتبة", "Library",
                 "أ · وضوح هادئ (بطاقات المباريات والصلاة)", "A · Calm clarity (match and prayer cards)",
                 "ب · البطاقة الكبيرة (افتراضي)", "B · The large card (default)",
                 "ستظهر الواجهة الجديدة عند الرجوع إلى الشاشة الرئيسية", "The new layout shows when you return home",

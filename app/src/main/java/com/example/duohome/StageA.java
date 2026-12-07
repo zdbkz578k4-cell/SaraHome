@@ -226,11 +226,12 @@ final class StageA {
         when.setGravity(Gravity.END);
         TvHome.detach(b.clock);
         b.clock.setIncludeFontPadding(false);
-        b.clock.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, u(27));
+        b.clock.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, u(25));
         when.addView(b.clock, new LinearLayout.LayoutParams(-2, -2));
         if (date == null) {
             date = tv.text("", 11.5f, SOFT, 500);
             date.setSingleLine(true);
+            date.setIncludeFontPadding(false);
         }
         TvHome.detach(date);
         LinearLayout.LayoutParams dLp = new LinearLayout.LayoutParams(-2, -2);
@@ -239,7 +240,8 @@ final class StageA {
         topBar.addView(when, new LinearLayout.LayoutParams(-2, -2));
         LinearLayout.LayoutParams tbLp = (LinearLayout.LayoutParams) topBar.getLayoutParams();
         if (tbLp != null) {
-            tbLp.height = u(52);
+            // 4.14.1-tv: tall enough for the clock and the date under it (the owner's photo: the date was cut in half).
+            tbLp.height = u(62);
             topBar.setLayoutParams(tbLp);
         }
 
@@ -281,7 +283,7 @@ final class StageA {
         heroRow.addView(root, new LinearLayout.LayoutParams(-1, -1));
         LinearLayout.LayoutParams hLp = (LinearLayout.LayoutParams) heroRow.getLayoutParams();
         if (hLp != null) {
-            hLp.height = u(StageB.STAGE_H - 16f);
+            hLp.height = u(StageB.STAGE_H - 26f);
             hLp.topMargin = u(4);
             heroRow.setLayoutParams(hLp);
         }
@@ -573,7 +575,9 @@ final class StageA {
         weatherRow.removeAllViews();
         if (w != null) {
             TextView temp = chip(home.localDigits((int) Math.round(w.temp)) + "°", 16f, true);
-            temp.setCompoundDrawablesRelative(new Weather.Icon(Weather.iconType(w.code, w.day), TEXT, u(18)), null, null, null);
+            Drawable sky = new Weather.Icon(Weather.iconType(w.code, w.day), TEXT, u(18));
+            sky.setBounds(0, 0, u(18), u(18)); // a compound drawable draws nothing without bounds (the photo: a dot)
+            temp.setCompoundDrawablesRelative(sky, null, null, null);
             temp.setCompoundDrawablePadding(u(6));
             weatherRow.addView(temp, chipLp(false));
             if (!Double.isNaN(w.max) && !Double.isNaN(w.min)) {
@@ -615,10 +619,14 @@ final class StageA {
             b.playerTitle.setText(q.currentTitle());
             b.playerSub.setText((q.mode() == QuranTvPlayer.MODE_SURAH ? q.currentReciter().name : Lang.t("مباشر"))
                     + Lang.t(" · اضغط للسور والإذاعات"));
-            b.libraryBtn.setText(q.mode() == QuranTvPlayer.MODE_SURAH ? Lang.t("السور والقرّاء") : Lang.t("القرآن والإذاعات"));
             b.stylePlayIconPublic();
         }
-        b.wave.setVisibility(active ? View.VISIBLE : View.INVISIBLE);
+        boolean surah = q.mode() == QuranTvPlayer.MODE_SURAH;
+        // The wave is the surah's progress; a live station has none (the photo: a smeared colour block).
+        b.wave.setVisibility(active && surah ? View.VISIBLE : View.GONE);
+        // The bar is narrow: the station's short name («ماهر المعيقلي»), the shelf's short word.
+        if (!surah) b.playerTitle.setText(StageB.stationShortName(q.currentTitle()));
+        b.libraryBtn.setText(Lang.t("المكتبة"));
         b.eq.setVisibility(active ? View.VISIBLE : View.GONE);
         applyTone();
     }
