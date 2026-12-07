@@ -108,6 +108,36 @@ if [[ "${SCREENS_FULL:-0}" == 1 ]]; then
   done
 fi
 
+# Performance (4.14.3-tv): Android's own frame counts for the home, at rest (the light wave and the clocks moving)
+# and while the remote moves, in each design on the dark wallpaper. "PERF" lines in the log; an emulator draws
+# slower than a TV, so the numbers are for comparing two builds on the same runner, not for the TV itself.
+perf_report() { # label
+  local g
+  g="$(adb shell dumpsys gfxinfo "$PKG" | grep -E 'Total frames rendered|Janky frames|50th percentile|90th percentile|99th percentile|Number Slow UI thread|Number Slow issue draw commands' | tr -s ' ' | tr '\n' ';')"
+  echo "PERF $1 | $g"
+  echo "PERF $1 cpu | $(adb shell top -b -n 1 2>/dev/null | grep -m 1 "$PKG" | tr -s ' ')"
+}
+perf_run() { # face
+  set_pref tv_face "$1"
+  set_pref tv_backdrop_id b_google_night
+  start_home
+  adb shell dumpsys gfxinfo "$PKG" reset > /dev/null
+  sleep 15
+  perf_report "$1-rest-15s"
+  adb shell dumpsys gfxinfo "$PKG" reset > /dev/null
+  for k in DOWN DOWN LEFT LEFT UP RIGHT UP UP RIGHT DOWN; do adb shell input keyevent "DPAD_$k"; sleep 0.7; done
+  perf_report "$1-remote-10-keys"
+  adb shell input keyevent MEDIA_PLAY
+  sleep 4
+  adb shell dumpsys gfxinfo "$PKG" reset > /dev/null
+  sleep 10
+  perf_report "$1-playing-10s"
+  adb shell input keyevent MEDIA_PAUSE
+}
+perf_run b
+perf_run a
+set_pref tv_face b
+
 # Crashes or errors from the app during the run.
 adb logcat -d -v brief AndroidRuntime:E '*:S' > "$OUT/crashes.txt" || true
 adb logcat -d -v brief | grep -E "duohome|Sara" | grep -E " E/| W/" | tail -200 > "$OUT/app-warnings.txt" || true
