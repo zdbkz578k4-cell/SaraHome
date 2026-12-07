@@ -1,0 +1,19 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 2351
+WaitTime: 2353
+Complete
+S32 prefs after launch: name="drive_mode">off name="tv_backdrop_id">royal_obsidian name="ui_language">ar 
+S32: row «سجل الوقود +fuel» not found
+S32 Total frames rendered: 21
+S32 Janky frames: 12 (57.14%)
+S32 Janky frames (legacy): 20 (95.24%)
+S32 50th percentile: 40ms
+S32 90th percentile: 1450ms
+S32 99th percentile: 3150ms
+S32 50th gpu percentile: 4950ms
+S32 90th gpu percentile: 4950ms
+S32 99th gpu percentile: 4950ms
+S32 1280x720 ar royal_obsidian drive=off: 131268 bytes
