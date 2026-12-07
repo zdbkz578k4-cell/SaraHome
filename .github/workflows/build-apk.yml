@@ -71,9 +71,12 @@ jobs:
           else
             ./build-apk.sh --unsigned
           fi
+      # The download carries the version (SaraHome-4.14.2-tv-apk.zip), so builds don't mix in the Downloads folder.
+      - name: Version for the download's name
+        run: echo "SARA_VERSION=$(sed -n 's/^versionName=//p' BUILD_VERSION.txt)" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
         with:
-          name: SaraHome-tv-apk
+          name: SaraHome-${{ env.SARA_VERSION }}-apk
           path: app/build/SaraHome-*-tv*.apk
       - name: Publish the TV release
         if: startsWith(github.ref, 'refs/tags/')
