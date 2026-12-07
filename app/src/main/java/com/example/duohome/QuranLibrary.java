@@ -67,7 +67,7 @@ final class QuranLibrary {
 
     void open(int startTab) {
         if (home.tvDialog != null && home.tvDialog.isShowing()) {
-            try { home.tvDialog.dismiss(); } catch (Exception ignored) {}
+            try { home.tvDialog.dismiss(); } catch (Exception quiet) { Quiet.log("QuranLibrary:70", quiet); }
         }
         surahView = startTab == TAB_SURAHS;
         surahReciter = quran.reciterIndex();

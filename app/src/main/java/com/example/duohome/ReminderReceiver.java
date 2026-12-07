@@ -264,7 +264,8 @@ public class ReminderReceiver extends BroadcastReceiver {
             }
             try {
                 told.put(match.id, now);
-            } catch (Exception ignored) {
+            } catch (Exception quiet) {
+                Quiet.log("ReminderReceiver:267", quiet);
             }
             changed = true;
             if (before.isEmpty() && !match.finished() && "0-0-in".equals(now)) {
@@ -279,7 +280,8 @@ public class ReminderReceiver extends BroadcastReceiver {
                     homeBefore = Integer.parseInt(parts[0]);
                     awayBefore = Integer.parseInt(parts[1]);
                     overBefore = parts.length > 2 && "post".equals(parts[2]);
-                } catch (Exception ignored) {
+                } catch (Exception quiet) {
+                    Quiet.log("ReminderReceiver:283", quiet);
                 }
             }
             int homeNow;

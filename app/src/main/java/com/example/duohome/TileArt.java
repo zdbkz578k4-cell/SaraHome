@@ -156,7 +156,8 @@ final class TileArt {
         try {
             //noinspection ResultOfMethodCallIgnored
             marker.createNewFile();
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("TileArt:159", quiet);
         }
     }
 

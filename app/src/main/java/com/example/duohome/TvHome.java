@@ -710,7 +710,7 @@ final class TvHome {
     void showTvListDialog(String dialogTitle, String[] items, int checkedIndex,
                                   String cancelLabel, final Runnable onCancel, final IntPick onPick) {
         if (home.tvDialog != null && home.tvDialog.isShowing()) {
-            try { home.tvDialog.dismiss(); } catch (Exception ignored) {}
+            try { home.tvDialog.dismiss(); } catch (Exception quiet) { Quiet.log("TvHome:713", quiet); }
         }
         LinearLayout root = new LinearLayout(home);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -992,7 +992,8 @@ final class TvHome {
         } catch (Exception e) {
             try {
                 home.startActivity(new Intent(fallbackAction));
-            } catch (Exception ignored) {
+            } catch (Exception quiet) {
+                Quiet.log("TvHome:995", quiet);
             }
         }
     }
@@ -1922,7 +1923,7 @@ final class TvHome {
         AlertDialog dialog = new AlertDialog.Builder(home).setView(box).create();
         holder[0] = dialog;
         if (home.tvDialog != null && home.tvDialog.isShowing()) {
-            try { home.tvDialog.dismiss(); } catch (Exception ignored) {}
+            try { home.tvDialog.dismiss(); } catch (Exception quiet) { Quiet.log("TvHome:1926", quiet); }
         }
         home.tvDialog = dialog;
         dialog.show();
@@ -2070,7 +2071,7 @@ final class TvHome {
         AlertDialog dialog = new AlertDialog.Builder(home).setView(box).create();
         holder[0] = dialog;
         if (home.tvDialog != null && home.tvDialog.isShowing()) {
-            try { home.tvDialog.dismiss(); } catch (Exception ignored) {}
+            try { home.tvDialog.dismiss(); } catch (Exception quiet) { Quiet.log("TvHome:2074", quiet); }
         }
         home.tvDialog = dialog;
         dialog.show();
@@ -2093,7 +2094,8 @@ final class TvHome {
                 long totalMb = mi.totalMem / (1024L * 1024L);
                 return Lang.t("الذاكرة المتاحة: ") + availMb + " / " + totalMb + " MB";
             }
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("TvHome:2097", quiet);
         }
         return "";
     }
@@ -3508,8 +3510,9 @@ final class TvHome {
         if (netWatch == null) return;
         try {
             ((android.net.ConnectivityManager) home.getSystemService(Context.CONNECTIVITY_SERVICE)).unregisterNetworkCallback(netWatch);
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
             // already gone
+            Quiet.log("TvHome:3513", quiet);
         }
         netWatch = null;
     }
@@ -3691,7 +3694,7 @@ final class TvHome {
         AlertDialog dialog = new AlertDialog.Builder(home).setView(root).create();
         holder[0] = dialog;
         if (home.tvDialog != null && home.tvDialog.isShowing()) {
-            try { home.tvDialog.dismiss(); } catch (Exception ignored) {} }
+            try { home.tvDialog.dismiss(); } catch (Exception quiet) { Quiet.log("TvHome:3697", quiet); } }
         home.tvDialog = dialog;
         dialog.show();
         if (dialog.getWindow() != null) {
@@ -4112,7 +4115,8 @@ final class TvHome {
             else if (code == KeyEvent.KEYCODE_DPAD_DOWN) fx = android.media.AudioManager.FX_FOCUS_NAVIGATION_DOWN;
             else if (code == KeyEvent.KEYCODE_DPAD_LEFT) fx = android.media.AudioManager.FX_FOCUS_NAVIGATION_LEFT;
             am.playSoundEffect(fx);
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("TvHome:4118", quiet);
         }
     }
 
@@ -4475,7 +4479,7 @@ final class TvHome {
         AlertDialog dialog = new AlertDialog.Builder(home).setView(frame).create();
         holder[0] = dialog;
         if (home.tvDialog != null && home.tvDialog.isShowing()) {
-            try { home.tvDialog.dismiss(); } catch (Exception ignored) {}
+            try { home.tvDialog.dismiss(); } catch (Exception quiet) { Quiet.log("TvHome:4482", quiet); }
         }
         home.tvDialog = dialog;
         dialog.show();

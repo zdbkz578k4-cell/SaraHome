@@ -138,7 +138,8 @@ final class Standings {
                         .put("w", row.won).put("d", row.drawn).put("l", row.lost).put("gd", row.difference).put("pts", row.points)
                         .put("logo", row.logo));
             }
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("Standings:141", quiet);
         }
         prefs.edit().putString("table_" + league, array.toString()).putLong("table_time_" + league, when).apply();
     }
@@ -152,7 +153,8 @@ final class Standings {
                 rows.add(new Row(o.optInt("r"), o.optString("i"), o.optString("n"), o.optInt("p"), o.optInt("w"), o.optInt("d"),
                         o.optInt("l"), o.optString("gd"), o.optInt("pts"), o.optString("logo")));
             }
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("Standings:156", quiet);
         }
         return rows;
     }

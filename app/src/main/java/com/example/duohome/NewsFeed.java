@@ -174,15 +174,18 @@ final class NewsFeed {
         if (v.isEmpty()) return 0L;
         try {
             return ZonedDateTime.parse(v, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant().toEpochMilli();
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("NewsFeed:177", quiet);
         }
         try {
             return OffsetDateTime.parse(v).toInstant().toEpochMilli();
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("NewsFeed:182", quiet);
         }
         try {
             return java.time.Instant.parse(v).toEpochMilli();
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("NewsFeed:187", quiet);
         }
         return 0L;
     }
@@ -214,7 +217,8 @@ final class NewsFeed {
         for (int i = 0; i < items.size() && i < KEEP; i++) {
             try {
                 a.put(items.get(i).json());
-            } catch (Exception ignored) {
+            } catch (Exception quiet) {
+                Quiet.log("NewsFeed:220", quiet);
             }
         }
         ed.putString(itemsKey(source), a.toString());
@@ -227,7 +231,8 @@ final class NewsFeed {
             for (int i = 0; i < a.length(); i++) {
                 out.add(Item.from(source, a.getJSONObject(i)));
             }
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("NewsFeed:234", quiet);
         }
         return out;
     }

@@ -126,7 +126,8 @@ final class NewsVoice {
         if (tts != null) {
             try {
                 tts.stop();
-            } catch (Exception ignored) {
+            } catch (Exception quiet) {
+                Quiet.log("NewsVoice:129", quiet);
             }
         }
         finish();
@@ -136,7 +137,8 @@ final class NewsVoice {
         if (speaking && tts != null) {
             try {
                 tts.stop();
-            } catch (Exception ignored) {
+            } catch (Exception quiet) {
+                Quiet.log("NewsVoice:140", quiet);
             }
         }
         speaking = false;
@@ -163,7 +165,8 @@ final class NewsVoice {
         if (tts != null) {
             try {
                 tts.shutdown();
-            } catch (Exception ignored) {
+            } catch (Exception quiet) {
+                Quiet.log("NewsVoice:168", quiet);
             }
         }
         tts = null;

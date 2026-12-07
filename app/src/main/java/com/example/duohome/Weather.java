@@ -274,7 +274,8 @@ final class Weather {
                 double p = pm10 == null ? 0 : pm10.optDouble(i, 0);
                 double d = dust == null ? 0 : dust.optDouble(i, 0);
                 rows.add(new double[] {time, Double.isNaN(p) ? 0 : p, Double.isNaN(d) ? 0 : d});
-            } catch (Exception ignored) {
+            } catch (Exception quiet) {
+                Quiet.log("Weather:277", quiet);
             }
         }
         return rows;
@@ -412,7 +413,8 @@ final class Weather {
                     boolean day = days == null || days.optInt(i, 1) == 1;
                     int chance = chances == null || chances.isNull(i) ? -1 : chances.optInt(i, -1);
                     now.hours.add(new Hour(time, temps.getDouble(i), codes.getInt(i), day, chance));
-                } catch (Exception ignored) {
+                } catch (Exception quiet) {
+                    Quiet.log("Weather:416", quiet);
                 }
             }
         }

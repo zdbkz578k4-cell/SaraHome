@@ -194,7 +194,7 @@ final class QuranTvPlayer {
             pausedForTransientLoss = true;
             main.removeCallbacks(bufferWatchdog);
             if (mode == MODE_SURAH && state == STATE_PLAYING) {
-                try { player.pause(); } catch (Exception ignored) {}
+                try { player.pause(); } catch (Exception quiet) { Quiet.log("QuranTvPlayer:197", quiet); }
             } else {
                 // A live radio is joined again afresh rather than resumed from a stale buffer.
                 releaseMediaPlayer();
@@ -204,7 +204,7 @@ final class QuranTvPlayer {
             notifyChanged();
         } else if (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
             if (player != null) {
-                try { player.setVolume(0.20f, 0.20f); } catch (Exception ignored) {}
+                try { player.setVolume(0.20f, 0.20f); } catch (Exception quiet) { Quiet.log("QuranTvPlayer:207", quiet); }
             }
         } else if (focusChange == AudioManager.AUDIOFOCUS_GAIN) {
             if (pausedForTransientLoss) {
@@ -218,14 +218,15 @@ final class QuranTvPlayer {
                         main.postDelayed(placeSaver, SAVE_EVERY_MS);
                         notifyChanged();
                         return;
-                    } catch (Exception ignored) {
+                    } catch (Exception quiet) {
+                        Quiet.log("QuranTvPlayer:221", quiet);
                     }
                 }
                 startStream(activeStreamUrl);
                 return;
             }
             if (player != null) {
-                try { player.setVolume(1.0f, 1.0f); } catch (Exception ignored) {}
+                try { player.setVolume(1.0f, 1.0f); } catch (Exception quiet) { Quiet.log("QuranTvPlayer:229", quiet); }
             }
         }
     }
@@ -516,7 +517,8 @@ final class QuranTvPlayer {
                 main.postDelayed(placeSaver, SAVE_EVERY_MS);
                 notifyChanged();
                 return;
-            } catch (Exception ignored) {
+            } catch (Exception quiet) {
+                Quiet.log("QuranTvPlayer:520", quiet);
             }
         }
         int at = place.getInt("pos", 0);
@@ -528,7 +530,8 @@ final class QuranTvPlayer {
         if (player != null && (state == STATE_PLAYING || state == STATE_PAUSED)) {
             try {
                 lastKnownMs = player.getCurrentPosition();
-            } catch (Exception ignored) {
+            } catch (Exception quiet) {
+                Quiet.log("QuranTvPlayer:533", quiet);
             }
         }
         return lastKnownMs;
@@ -541,7 +544,8 @@ final class QuranTvPlayer {
             try {
                 int d = player.getDuration();
                 if (d > 0) lastKnownDurationMs = d;
-            } catch (Exception ignored) {
+            } catch (Exception quiet) {
+                Quiet.log("QuranTvPlayer:547", quiet);
             }
         }
         return lastKnownDurationMs;
@@ -558,7 +562,8 @@ final class QuranTvPlayer {
                 savePlace();
                 notifyChanged();
                 return;
-            } catch (Exception ignored) {
+            } catch (Exception quiet) {
+                Quiet.log("QuranTvPlayer:565", quiet);
             }
         }
         lastKnownMs = target;
@@ -812,7 +817,8 @@ final class QuranTvPlayer {
             } else {
                 audioManager.abandonAudioFocus(focusListener);
             }
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("QuranTvPlayer:820", quiet);
         }
     }
 
@@ -825,7 +831,8 @@ final class QuranTvPlayer {
                 appContext.unregisterReceiver(noisyReceiver);
                 noisyRegistered = false;
             }
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("QuranTvPlayer:834", quiet);
         }
     }
 
@@ -898,12 +905,13 @@ final class QuranTvPlayer {
                 main.removeCallbacks(bufferWatchdog);
                 reconnectAttempts = 0;
                 if (pendingSeekMs > 0 && mode == MODE_SURAH) {
-                    try { p.seekTo(pendingSeekMs); } catch (Exception ignored) {}
+                    try { p.seekTo(pendingSeekMs); } catch (Exception quiet) { Quiet.log("QuranTvPlayer:908", quiet); }
                 }
                 pendingSeekMs = 0;
                 try {
                     lastKnownDurationMs = Math.max(0, p.getDuration());
-                } catch (Exception ignored) {
+                } catch (Exception quiet) {
+                    Quiet.log("QuranTvPlayer:913", quiet);
                 }
                 p.start();
                 state = STATE_PLAYING;
@@ -967,9 +975,9 @@ final class QuranTvPlayer {
         if (player != null) {
             MediaPlayer old = player;
             player = null;
-            try { old.stop(); } catch (Exception ignored) {}
-            try { old.reset(); } catch (Exception ignored) {}
-            try { old.release(); } catch (Exception ignored) {}
+            try { old.stop(); } catch (Exception quiet) { Quiet.log("QuranTvPlayer:978", quiet); }
+            try { old.reset(); } catch (Exception quiet) { Quiet.log("QuranTvPlayer:979", quiet); }
+            try { old.release(); } catch (Exception quiet) { Quiet.log("QuranTvPlayer:980", quiet); }
         }
     }
 
@@ -985,7 +993,8 @@ final class QuranTvPlayer {
             try {
                 session.setActive(false);
                 session.release();
-            } catch (Exception ignored) {
+            } catch (Exception quiet) {
+                Quiet.log("QuranTvPlayer:996", quiet);
             }
             session = null;
         }
@@ -1058,7 +1067,8 @@ final class QuranTvPlayer {
                     Intent open = new Intent(appContext, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     session.setSessionActivity(android.app.PendingIntent.getActivity(appContext, 7, open,
                             android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT));
-                } catch (Exception ignored) {
+                } catch (Exception quiet) {
+                    Quiet.log("QuranTvPlayer:1070", quiet);
                 }
             } catch (Exception e) {
                 session = null;
@@ -1099,7 +1109,8 @@ final class QuranTvPlayer {
             if (session.isActive() != live) {
                 session.setActive(live);
             }
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("QuranTvPlayer:1112", quiet);
         }
     }
 

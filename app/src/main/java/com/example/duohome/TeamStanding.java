@@ -146,7 +146,8 @@ final class TeamStanding {
                         .put("fl", found.flag).put("hm", found.home).put("r", found.rank).put("p", found.played)
                         .put("w", found.won).put("d", found.drawn).put("l", found.lost).put("gd", found.difference)
                         .put("pts", found.points).toString());
-            } catch (Exception ignored) {
+            } catch (Exception quiet) {
+                Quiet.log("TeamStanding:149", quiet);
             }
         }
         edit.apply();

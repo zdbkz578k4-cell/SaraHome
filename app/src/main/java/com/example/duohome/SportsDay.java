@@ -126,7 +126,8 @@ final class SportsDay {
         for (Event e : all) {
             try {
                 a.put(e.json());
-            } catch (Exception ignored) {
+            } catch (Exception quiet) {
+                Quiet.log("SportsDay:129", quiet);
             }
         }
         String before = prefs.getString(PREF_JSON, "");
@@ -281,7 +282,8 @@ final class SportsDay {
         try {
             JSONArray a = new JSONArray(prefs.getString(PREF_JSON, "[]"));
             for (int i = 0; i < a.length(); i++) out.add(Event.from(a.getJSONObject(i)));
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("SportsDay:285", quiet);
         }
         return out;
     }

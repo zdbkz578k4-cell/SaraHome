@@ -387,7 +387,8 @@ public class SettingsActivity extends Activity {
         bumpStamp();
         try {
             ReminderReceiver.schedule(this);
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("SettingsActivity:390", quiet);
         }
         Toast.makeText(this, Lang.t("تمت استعادة الإعدادات بنجاح ✓"), Toast.LENGTH_SHORT).show();
         build();
@@ -430,7 +431,8 @@ public class SettingsActivity extends Activity {
             try {
                 CharSequence cs = pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0));
                 if (cs != null && cs.length() > 0) lbl = cs.toString();
-            } catch (Exception ignored) {
+            } catch (Exception quiet) {
+                Quiet.log("SettingsActivity:434", quiet);
             }
             labels[i] = lbl;
             checked[i] = true; // checked = stays hidden; uncheck to restore

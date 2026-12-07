@@ -44,8 +44,9 @@ final class DefaultHome {
                 try {
                     activity.startActivityForResult(roles.createRequestRoleIntent(RoleManager.ROLE_HOME), REQUEST);
                     return;
-                } catch (Exception ignored) {
+                } catch (Exception quiet) {
                     // fall through to the settings page
+                    Quiet.log("DefaultHome:47", quiet);
                 }
             }
         }
@@ -59,7 +60,8 @@ final class DefaultHome {
         } catch (Exception e) {
             try {
                 activity.startActivity(new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS));
-            } catch (Exception ignored) {
+            } catch (Exception quiet) {
+                Quiet.log("DefaultHome:63", quiet);
             }
         }
     }

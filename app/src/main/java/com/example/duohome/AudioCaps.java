@@ -51,7 +51,7 @@ final class AudioCaps {
                 voice = arabic >= TextToSpeech.LANG_AVAILABLE ? Lang.t("متوفر") : arabic == TextToSpeech.LANG_MISSING_DATA
                         ? Lang.t("يحتاج تنزيل بيانات العربية") : Lang.t("غير متوفر");
             }
-            try { tts[0].shutdown(); } catch (Exception ignored) {}
+            try { tts[0].shutdown(); } catch (Exception quiet) { Quiet.log("AudioCaps:54", quiet); }
             lines[3] = Lang.t("صوت عربي للرد: ") + voice;
             result.lines(lines.clone());
         });

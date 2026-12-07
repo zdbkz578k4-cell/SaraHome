@@ -334,7 +334,8 @@ final class Matches {
                 SimpleDateFormat format = new SimpleDateFormat(pattern, Locale.US);
                 format.setTimeZone(TimeZone.getTimeZone("UTC"));
                 return format.parse(text).getTime();
-            } catch (Exception ignored) {
+            } catch (Exception quiet) {
+                Quiet.log("Matches:337", quiet);
             }
         }
         return 0L;
@@ -476,7 +477,8 @@ final class Matches {
                         .put("s", match.state).put("c", match.clock).put("hs", match.homeScore).put("as", match.awayScore)
                         .put("hl", match.homeLogo).put("al", match.awayLogo).put("hf", match.homeForm).put("af", match.awayForm));
             }
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("Matches:480", quiet);
         }
         prefs.edit().putString("matches_json", array.toString()).putLong("matches_time", when).apply();
     }
@@ -498,7 +500,8 @@ final class Matches {
                 match.awayForm = o.optString("af");
                 list.add(match);
             }
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("Matches:503", quiet);
         }
         return list;
     }

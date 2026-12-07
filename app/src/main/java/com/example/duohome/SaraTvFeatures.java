@@ -22,7 +22,8 @@ final class SaraTvFeatures {
     static void onHomeResume(Activity home) {
         try {
             TvUpdater.onHomeResume(home);
-        } catch (Throwable ignored) {
+        } catch (Throwable quiet) {
+            Quiet.log("SaraTvFeatures:25", quiet);
         }
     }
 

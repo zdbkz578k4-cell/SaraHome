@@ -172,7 +172,8 @@ public class SaraDream extends DreamService {
         long[] times = null;
         try {
             times = Prayers.timesFor(prefs, now);
-        } catch (Throwable ignored) {
+        } catch (Throwable quiet) {
+            Quiet.log("SaraDream:175", quiet);
         }
         boolean showPrayer = prefs.getBoolean("prayer_on", true);
         try {
@@ -218,7 +219,8 @@ public class SaraDream extends DreamService {
             String label = HijriEvents.hijriLabel(day.getTimeInMillis()); // expects the day's start (adds 12 h itself)
             int[] h = HijriEvents.hijri(day.getTimeInMillis() + 12L * 3600000L);
             if (!label.isEmpty()) hijri = label + " " + h[0] + Lang.t(" هـ");
-        } catch (Throwable ignored) {
+        } catch (Throwable quiet) {
+            Quiet.log("SaraDream:222", quiet);
         }
         return SaraTvUi.digits(weekday + "  " + (hijri.isEmpty() ? "" : hijri + "  ·  ") + gregorian);
     }

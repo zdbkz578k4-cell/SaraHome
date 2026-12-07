@@ -116,7 +116,7 @@ final class PrayerWeatherB {
 
         dialog = new AlertDialog.Builder(home).setView(scrim).create();
         if (home.tvDialog != null && home.tvDialog.isShowing()) {
-            try { home.tvDialog.dismiss(); } catch (Exception ignored) {}
+            try { home.tvDialog.dismiss(); } catch (Exception quiet) { Quiet.log("PrayerWeatherB:119", quiet); }
         }
         home.tvDialog = dialog;
         dialog.show();
@@ -180,7 +180,7 @@ final class PrayerWeatherB {
 
     private void dismiss() {
         if (dialog != null) {
-            try { dialog.dismiss(); } catch (Exception ignored) {}
+            try { dialog.dismiss(); } catch (Exception quiet) { Quiet.log("PrayerWeatherB:183", quiet); }
         }
     }
 

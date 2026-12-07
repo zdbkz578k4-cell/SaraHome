@@ -101,7 +101,8 @@ public class SaraAdhanOverlay extends Activity {
         String when = "";
         try {
             when = Prayers.timeText(this, prefs, at);
-        } catch (Throwable ignored) {
+        } catch (Throwable quiet) {
+            Quiet.log("SaraAdhanOverlay:104", quiet);
         }
         sub.setText(SaraTvUi.digits(when));
     }
@@ -119,7 +120,8 @@ public class SaraAdhanOverlay extends Activity {
                 .build();
         try {
             audio.requestAudioFocus(focus);
-        } catch (Throwable ignored) {
+        } catch (Throwable quiet) {
+            Quiet.log("SaraAdhanOverlay:123", quiet);
         }
     }
 
@@ -127,7 +129,8 @@ public class SaraAdhanOverlay extends Activity {
         if (audio != null && focus != null) {
             try {
                 audio.abandonAudioFocusRequest(focus);
-            } catch (Throwable ignored) {
+            } catch (Throwable quiet) {
+                Quiet.log("SaraAdhanOverlay:132", quiet);
             }
         }
         focus = null;

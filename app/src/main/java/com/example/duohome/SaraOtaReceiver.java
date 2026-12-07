@@ -32,7 +32,8 @@ public class SaraOtaReceiver extends BroadcastReceiver {
             confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             try {
                 context.startActivity(confirm);
-            } catch (Throwable ignored) {
+            } catch (Throwable quiet) {
+                Quiet.log("SaraOtaReceiver:35", quiet);
             }
             notify(context, Lang.t("اضغط لتأكيد تثبيت تحديث سارة هوم"),
                     PendingIntent.getActivity(context, NOTIFY_ID, confirm, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));

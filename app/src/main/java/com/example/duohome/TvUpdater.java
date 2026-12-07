@@ -112,7 +112,8 @@ final class TvUpdater {
                     .setPersisted(true)
                     .build();
             js.schedule(job);
-        } catch (Throwable ignored) {
+        } catch (Throwable quiet) {
+            Quiet.log("TvUpdater:115", quiet);
         }
     }
 
@@ -317,8 +318,9 @@ final class TvUpdater {
             }
             rememberReady(context, r, file);
             notifyReady(context, r.tag);
-        } catch (Throwable ignored) {
+        } catch (Throwable quiet) {
             // the next daily run tries again
+            Quiet.log("TvUpdater:321", quiet);
         }
     }
 
@@ -548,7 +550,8 @@ final class TvUpdater {
             if (session != null) {
                 try {
                     session.abandon();
-                } catch (Exception ignored) {
+                } catch (Exception quiet) {
+                    Quiet.log("TvUpdater:553", quiet);
                 }
             }
             Toast.makeText(context, Lang.t("تعذر بدء التثبيت"), Toast.LENGTH_LONG).show();
@@ -556,7 +559,8 @@ final class TvUpdater {
             if (session != null) {
                 try {
                     session.close();
-                } catch (Exception ignored) {
+                } catch (Exception quiet) {
+                    Quiet.log("TvUpdater:562", quiet);
                 }
             }
         }

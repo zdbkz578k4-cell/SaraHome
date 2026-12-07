@@ -46,8 +46,9 @@ final class Folders {
                 }
                 folders.add(folder);
             }
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
             // a damaged value just means no folders
+            Quiet.log("Folders:49", quiet);
         }
         return folders;
     }
@@ -69,7 +70,8 @@ final class Folders {
                 }
                 array.put(item);
             }
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("Folders:73", quiet);
         }
         prefs.edit().putString("folders", array.toString()).apply();
     }

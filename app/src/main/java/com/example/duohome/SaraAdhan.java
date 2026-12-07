@@ -77,8 +77,9 @@ public class SaraAdhan extends BroadcastReceiver {
             } else {
                 alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next[1], pending);
             }
-        } catch (Throwable ignored) {
+        } catch (Throwable quiet) {
             // no place yet / no alarm service: the next Home start arms it again
+            Quiet.log("SaraAdhan:80", quiet);
         }
     }
 
@@ -123,7 +124,8 @@ public class SaraAdhan extends BroadcastReceiver {
             // it (another app in front), the full-screen intent above shows the same overlay.
             try {
                 context.startActivity(show);
-            } catch (Throwable ignored) {
+            } catch (Throwable quiet) {
+                Quiet.log("SaraAdhan:127", quiet);
             }
         }
     }

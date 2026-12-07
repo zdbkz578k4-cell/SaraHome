@@ -704,7 +704,8 @@ final class StageB {
         boolean on = Matches.toggleReminder(home.prefs, m);
         try {
             ReminderReceiver.scheduleMatch(home);
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("StageB:707", quiet);
         }
         styleRemind();
         Toast.makeText(home, on ? Lang.t("سيذكّرك قبل المباراة بـ ") + home.localDigits(Matches.alertMinutes(home.prefs)) + Lang.t(" دقيقة")

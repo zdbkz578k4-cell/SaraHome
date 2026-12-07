@@ -102,7 +102,8 @@ public class HomeActivity extends Activity {
         try {
             String name = context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionName;
             if (name != null) VERSION_NAME = name;
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("HomeActivity:105", quiet);
         }
     }
 
@@ -166,7 +167,8 @@ public class HomeActivity extends Activity {
         refreshNews(false);
         try {
             ReminderReceiver.schedule(this);
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("HomeActivity:170", quiet);
         }
     }
 
@@ -181,7 +183,8 @@ public class HomeActivity extends Activity {
                     android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, () -> {
                         if (tv != null) tv.handleBack();
                     });
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("HomeActivity:186", quiet);
         }
     }
 
@@ -199,7 +202,8 @@ public class HomeActivity extends Activity {
         if (wanted.isEmpty()) return;
         try {
             requestPermissions(wanted.toArray(new String[0]), 1001);
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("HomeActivity:205", quiet);
         }
     }
 
@@ -210,7 +214,8 @@ public class HomeActivity extends Activity {
             } else {
                 registerReceiver(r, f);
             }
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("HomeActivity:217", quiet);
         }
     }
 
@@ -238,7 +243,8 @@ public class HomeActivity extends Activity {
                                 | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                                 | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
             }
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("HomeActivity:246", quiet);
         }
     }
 
@@ -267,7 +273,8 @@ public class HomeActivity extends Activity {
         refreshDeviceLocation(true);
         try {
             ReminderReceiver.schedule(this);
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("HomeActivity:276", quiet);
         }
     }
 
@@ -287,7 +294,8 @@ public class HomeActivity extends Activity {
         if (tvDialog != null && tvDialog.isShowing()) {
             try {
                 tvDialog.dismiss();
-            } catch (Exception ignored) {
+            } catch (Exception quiet) {
+                Quiet.log("HomeActivity:297", quiet);
             }
         }
         if (tv != null) {
@@ -320,11 +328,13 @@ public class HomeActivity extends Activity {
     protected void onDestroy() {
         try {
             unregisterReceiver(pkgReceiver);
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("HomeActivity:331", quiet);
         }
         try {
             unregisterReceiver(timeReceiver);
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("HomeActivity:336", quiet);
         }
         mainHandler.removeCallbacksAndMessages(null);
         if (tv != null) {
@@ -438,7 +448,8 @@ public class HomeActivity extends Activity {
         try {
             // Changes when the app is updated, so its tile is drawn again with the new icon.
             entry.stamp = new File(ai.applicationInfo.sourceDir).lastModified();
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("HomeActivity:451", quiet);
         }
         if (Build.VERSION.SDK_INT >= 26) {
             entry.category = ai.applicationInfo.category;
@@ -455,7 +466,8 @@ public class HomeActivity extends Activity {
                 Drawable d = res.getDrawableForDensity(iconRes, android.util.DisplayMetrics.DENSITY_XXHIGH, null);
                 if (d != null) return d;
             }
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("HomeActivity:469", quiet);
         }
         try {
             return ri.loadIcon(pm);
@@ -513,7 +525,8 @@ public class HomeActivity extends Activity {
                     startActivity(fallback);
                     return;
                 }
-            } catch (Exception ignored) {
+            } catch (Exception quiet) {
+                Quiet.log("HomeActivity:528", quiet);
             }
             Toast.makeText(this, Lang.t("تعذر فتح ") + entry.label, Toast.LENGTH_SHORT).show();
         }
@@ -537,7 +550,8 @@ public class HomeActivity extends Activity {
                     Uri.parse("package:" + entry.pkg));
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(i);
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("HomeActivity:553", quiet);
         }
     }
 
@@ -547,7 +561,8 @@ public class HomeActivity extends Activity {
             Intent i = new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + entry.pkg));
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(i);
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("HomeActivity:564", quiet);
         }
     }
 
@@ -696,14 +711,16 @@ public class HomeActivity extends Activity {
                         tv.refreshMatches();
                     }
                 });
-            } catch (Exception ignored) {
+            } catch (Exception quiet) {
+                Quiet.log("HomeActivity:714", quiet);
             }
             mainHandler.post(() -> {
                 matchesLoading = false;
                 try {
                     ReminderReceiver.scheduleMatch(HomeActivity.this);
                     ReminderReceiver.scheduleWatch(HomeActivity.this, 0L);
-                } catch (Exception ignored) {
+                } catch (Exception quiet) {
+                    Quiet.log("HomeActivity:722", quiet);
                 }
             });
         });
@@ -856,7 +873,8 @@ public class HomeActivity extends Activity {
         String query = Matches.arabic(match.home) + Lang.t(" ضد ") + Matches.arabic(match.away);
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=" + Uri.encode(query))));
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("HomeActivity:876", quiet);
         }
     }
 

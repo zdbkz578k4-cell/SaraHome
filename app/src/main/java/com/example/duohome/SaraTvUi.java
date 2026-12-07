@@ -141,7 +141,8 @@ final class SaraTvUi {
         void dismiss() {
             try {
                 if (dialog != null && dialog.isShowing()) dialog.dismiss();
-            } catch (Exception ignored) {
+            } catch (Exception quiet) {
+                Quiet.log("SaraTvUi:144", quiet);
             }
         }
     }
@@ -230,7 +231,8 @@ final class SaraTvUi {
         });
         try {
             if (!a.isFinishing() && !a.isDestroyed()) d.show();
-        } catch (Exception ignored) {
+        } catch (Exception quiet) {
+            Quiet.log("SaraTvUi:234", quiet);
         }
         return p;
     }
