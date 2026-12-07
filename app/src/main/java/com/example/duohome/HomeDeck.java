@@ -77,6 +77,8 @@ final class HomeDeck implements NowPlaying.Listener {
     private ImageView wifiIcon, dayNightIcon;
     private FrameLayout artBox;
     private ImageView art;
+    /** The Quran card's golden disc, shown in the art square when the Quran plays (approved 4.8.7-car). */
+    private CarBackdrops.RosetteDiscView rosette;
     private TextView srcChip, mTitle, mArtist;
     private View mBarTrack, mBarFill;
     private ImageView playIcon;
@@ -421,6 +423,9 @@ final class HomeDeck implements NowPlaying.Listener {
         art = new ImageView(home);
         art.setScaleType(ImageView.ScaleType.CENTER);
         artBox.addView(art, new FrameLayout.LayoutParams(-1, -1));
+        rosette = new CarBackdrops.RosetteDiscView(home);
+        rosette.setVisibility(View.GONE);
+        artBox.addView(rosette, new FrameLayout.LayoutParams(-1, -1));
         artBox.setClickable(true);
         artBox.setOnClickListener(v -> openMediaSource());
         CarUi.pressable(artBox, r);
@@ -909,7 +914,22 @@ final class HomeDeck implements NowPlaying.Listener {
         Drawable dot = new DotDrawable(playing ? 0xFF1DB954 : sub, px(8));
         dot.setBounds(0, 0, px(8), px(8));
         srcChip.setCompoundDrawablesRelative(dot, null, null, null);
-        if (bmp != null) {
+        // The Quran shows its golden disc (it turns while reciting, and stands still while the car moves).
+        boolean disc = !app;
+        rosette.setVisibility(disc ? View.VISIBLE : View.GONE);
+        art.setVisibility(disc ? View.GONE : View.VISIBLE);
+        artBox.setBackground(disc ? null : new ArtGlow());
+        artBox.setClipToOutline(!disc);
+        artBox.setElevation(disc ? 0 : px(10));
+        if (disc) {
+            rosette.setThemeColors(tv.theme.light, tv.theme.gold);
+            rosette.setSpinning(playing && !SaraMotion.driving() && SaraMotion.level() != SaraMotion.OFF);
+        } else {
+            rosette.setSpinning(false);
+        }
+        if (disc) {
+            // nothing more: the disc is the art
+        } else if (bmp != null) {
             art.setScaleType(ImageView.ScaleType.CENTER_CROP);
             art.setImageBitmap(bmp);
         } else {
