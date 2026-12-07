@@ -303,7 +303,7 @@ final class NewsFeed {
 
     // ---------------------------------------------------------------- words
 
-    /** «قبل ٤ دقائق», «قبل ساعتين», «أمس»… in Arabic digits. */
+    /** «قبل 4 دقائق», «قبل ساعتين», «أمس»… in Arabic digits. */
     static String age(HomeActivity home, long time, long now) {
         return age(time, now);
     }
@@ -334,7 +334,7 @@ final class NewsFeed {
         StringBuilder out = new StringBuilder(value.length());
         for (int i = 0; i < value.length(); i++) {
             char c = value.charAt(i);
-            out.append(c >= '0' && c <= '9' ? (char) ('٠' + (c - '0')) : c);
+            out.append(c >= '٠' && c <= '٩' ? (char) ('0' + (c - '٠')) : c); // 4.9.3-car: Western digits
         }
         return out.toString();
     }

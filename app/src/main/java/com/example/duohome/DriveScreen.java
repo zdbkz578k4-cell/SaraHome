@@ -81,7 +81,7 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
     private TextView qElapsed;
     private TextView qTotal;
     private CarUi.RecitationBar qBar;
-    /** «رجوع ١٠ ث» and «تقديم ١٠ ث»: big buttons for what the bar does by dragging (a surah only). */
+    /** «رجوع 10 ث» and «تقديم 10 ث»: big buttons for what the bar does by dragging (a surah only). */
     private View qBack;
     private View qAhead;
     private LinearLayout qBarRow;
@@ -267,7 +267,7 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         return p;
     }
 
-    /** ١٦ A big button that answers a touch with one ripple from where the finger landed. */
+    /** 16 A big button that answers a touch with one ripple from where the finger landed. */
     View bigButton(int glyph, String label, boolean gold, View.OnClickListener click) {
         return bigButton(glyph, label, gold, false, click);
     }
@@ -428,13 +428,13 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         qBar.setOnStep(this::seekBy);
         // The bars keep their 20dp look; the view (and its touch area) is 64dp tall.
         qBar.setBandHeight(px(20));
-        // «رجوع ١٠ ث» | bar | «تقديم ١٠ ث» in one row: the buttons sit beside the bar, the card keeps its height.
+        // «رجوع 10 ث» | bar | «تقديم 10 ث» in one row: the buttons sit beside the bar, the card keeps its height.
         final int seekSide = touch(64);
         LinearLayout barRow = new LinearLayout(home);
         barRow.setOrientation(LinearLayout.HORIZONTAL);
         barRow.setGravity(Gravity.CENTER_VERTICAL);
-        qBack = seekButton(L10n.t("رجوع\n١٠ ث"), -CarUi.RecitationBar.STEP_SECONDS);
-        qAhead = seekButton(L10n.t("تقديم\n١٠ ث"), CarUi.RecitationBar.STEP_SECONDS);
+        qBack = seekButton(L10n.t("رجوع\n10 ث"), -CarUi.RecitationBar.STEP_SECONDS);
+        qAhead = seekButton(L10n.t("تقديم\n10 ث"), CarUi.RecitationBar.STEP_SECONDS);
         // In the right-to-left row the first is on the right: «رجوع» on the right, the side the reading came from.
         barRow.addView(qBack, new LinearLayout.LayoutParams(seekSide, seekSide));
         LinearLayout.LayoutParams qbLp = new LinearLayout.LayoutParams(0, touch(20), 1f);
@@ -895,7 +895,7 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
     @Override
     public void moment(int kind, long a, long b, String text) {
         if (kind == TripTracker.DUA) {
-            showBanner(L10n.t("دعاء السفر"), L10n.t("انطلقت في سفر. قال تعالى:"), DUA_AYAT, L10n.t("الزخرف · الآيتان ١٣ و١٤"),
+            showBanner(L10n.t("دعاء السفر"), L10n.t("انطلقت في سفر. قال تعالى:"), DUA_AYAT, L10n.t("الزخرف · الآيتان 13 و14"),
                     L10n.t("▶ استمع"), this::playDua, L10n.t("إخفاء"), null);
         } else if (kind == TripTracker.PRAYER) {
             long mins = Math.max(1L, (b - System.currentTimeMillis() + 59999L) / 60000L);
@@ -903,7 +903,7 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
                     + L10n.t(". أقرب مسجد على الطريق؟"), null, null, L10n.t("أقرب مسجد"), () -> nearby(L10n.t("مسجد")), L10n.t("لاحقًا"), null);
         } else if (kind == TripTracker.REST) {
             showBanner(L10n.t("قدت ") + hours(a) + L10n.t(" متواصلة"), L10n.t("استرح قليلًا؛ الراحة على الطريق سلامة."), null, null,
-                    L10n.t("أقرب محطة"), () -> nearby(L10n.t("محطة وقود")), L10n.t("ذكّرني بعد ٣٠ دقيقة"), trip::restLater);
+                    L10n.t("أقرب محطة"), () -> nearby(L10n.t("محطة وقود")), L10n.t("ذكّرني بعد 30 دقيقة"), trip::restLater);
         } else if (kind == TripTracker.ARRIVAL) {
             showBanner(L10n.t("حمدًا لله على السلامة"), L10n.t("وصلت بعد ") + hours(a) + L10n.t("، ونحو ") + digits(b) + L10n.t(" كم."), null, null,
                     L10n.t("تم"), null, null, null);
@@ -918,7 +918,7 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         return m < 5 ? hs : hs + L10n.t(" و") + mins(m);
     }
 
-    /** «دقيقة»، «دقيقتين»، «٥ دقائق»، «١٥ دقيقة». */
+    /** «دقيقة»، «دقيقتين»، «5 دقائق»، «15 دقيقة». */
     private String mins(long m) {
         if (m == 1) return L10n.t("دقيقة");
         if (m == 2) return L10n.t("دقيقتين");

@@ -196,7 +196,7 @@ final class TripBoardPage implements TripService.Listener {
         int avg = Math.round(p.averageKmh());
         values[2].setText(avg > 0 ? L10n.local(String.valueOf(avg)) + " " + L10n.t("كم/س") : "—");
         values[3].setText(p.maxKmh > 0 ? L10n.local(String.valueOf(Math.round(p.maxKmh))) + " " + L10n.t("كم/س") : "—");
-        // «وقفتان، ٢٥ د»: words between the two numbers, so the bidi order cannot swap them («٢٥ · ٢ د» in r31).
+        // «وقفتان، 25 د»: words between the two numbers, so the bidi order cannot swap them («25 · 2 د» in r31).
         values[4].setText(p.stops == 0 ? L10n.t("لا وقفات")
                 : stops(p.stops) + L10n.t("، ") + L10n.local(String.valueOf(p.stoppedMs / 60_000L)) + " " + L10n.t("د"));
         values[5].setText(p.startedAt > 0 && p.km > 0.01 ? clock(p.startedAt, period == 2) : "—");
@@ -223,7 +223,7 @@ final class TripBoardPage implements TripService.Listener {
         return L10n.local(String.format(Locale.US, "%d:%02d", m / 60, m % 60)) + " " + L10n.t("س");
     }
 
-    /** «٩:٤٢ م» today, or the day of the month first for the month's view. */
+    /** «9:42 م» today, or the day of the month first for the month's view. */
     private static String clock(long at, boolean withDay) {
         Calendar c = Calendar.getInstance();
         c.setTimeInMillis(at);

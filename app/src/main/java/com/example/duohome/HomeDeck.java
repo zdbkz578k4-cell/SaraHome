@@ -578,6 +578,7 @@ final class HomeDeck implements NowPlaying.Listener {
         addTab(bar, wrap, DeckIcon.PHONE, L10n.t("الهاتف"), v -> tv.drive.openPhone());
         addTab(bar, wrap, DeckIcon.BOOK, L10n.t("القرآن"), v -> tv.library.open(QuranLibrary.TAB_RECITERS));
         addTab(bar, wrap, DeckIcon.RADIO, L10n.t("الإذاعة"), v -> RadioPage.open(tv));
+        addTab(bar, wrap, DeckIcon.NOTE, L10n.t("أغاني"), v -> tv.music.open()); // 4.9.3-car: «مكتبتي الغنائية»
         if (!builtDriving) {
             addTab(bar, wrap, DeckIcon.CAR, L10n.t("سيارتي"), v -> openMyCar());
             addTab(bar, wrap, DeckIcon.APPS, L10n.t("التطبيقات"), v -> tv.openAllApps());
@@ -870,7 +871,7 @@ final class HomeDeck implements NowPlaying.Listener {
         }
     }
 
-    /** «≈ ١٢ كم» in a straight line (the launcher has no traffic data, so no travel time is guessed). */
+    /** «≈ 12 كم» in a straight line (the launcher has no traffic data, so no travel time is guessed). */
     private static String distance(double[] here, DriveScreen.Destination d) {
         if (here == null) return "";
         double km = Places.distanceKm(here[0], here[1], d.lat, d.lng);
@@ -1025,7 +1026,8 @@ final class HomeDeck implements NowPlaying.Listener {
         } else {
             QuranPlayer q = tv.quran;
             playing = q.isPlayingOrBuffering();
-            srcChip.setText(L10n.t("القرآن الكريم") + "  ·  " + (playing ? L10n.t("يُشغَّل الآن") : q.isPaused() ? L10n.t("متوقف") : L10n.t("جاهز")));
+            String srcName = q.mode() == QuranPlayer.MODE_MUSIC ? L10n.t("مكتبتي الغنائية") : L10n.t("القرآن الكريم");
+            srcChip.setText(srcName + "  ·  " + (playing ? L10n.t("يُشغَّل الآن") : q.isPaused() ? L10n.t("متوقف") : L10n.t("جاهز")));
             mTitle.setText(L10n.local(q.currentTitle()));
             mArtist.setText(L10n.local(q.currentSubtitle()));
         }
@@ -1033,7 +1035,7 @@ final class HomeDeck implements NowPlaying.Listener {
         dot.setBounds(0, 0, px(8), px(8));
         srcChip.setCompoundDrawablesRelative(dot, null, null, null);
         // The Quran shows its golden disc (it turns while reciting, and stands still while the car moves).
-        boolean disc = !app;
+        boolean disc = !app && tv.quran.mode() != QuranPlayer.MODE_MUSIC;
         rosette.setVisibility(disc ? View.VISIBLE : View.GONE);
         art.setVisibility(disc ? View.GONE : View.VISIBLE);
         artBox.setBackground(disc ? null : new ArtGlow());
@@ -1053,7 +1055,7 @@ final class HomeDeck implements NowPlaying.Listener {
         } else {
             art.setScaleType(ImageView.ScaleType.CENTER);
             int size = artBox.getLayoutParams() != null && artBox.getLayoutParams().width > 0 ? artBox.getLayoutParams().width : px(150);
-            art.setImageDrawable(new DeckIcon(app ? DeckIcon.NOTE : (tv.quran.mode() == QuranPlayer.MODE_SURAH ? DeckIcon.BOOK : DeckIcon.RADIO),
+            art.setImageDrawable(new DeckIcon(app || tv.quran.mode() == QuranPlayer.MODE_MUSIC ? DeckIcon.NOTE : (tv.quran.mode() == QuranPlayer.MODE_SURAH ? DeckIcon.BOOK : DeckIcon.RADIO),
                     0xD9FFFFFF, Math.round(size * 0.47f)));
         }
         if (playIcon != null) {
@@ -1072,7 +1074,7 @@ final class HomeDeck implements NowPlaying.Listener {
         } else {
             QuranPlayer q = tv.quran;
             int d = q.durationMs();
-            if (q.mode() == QuranPlayer.MODE_SURAH && d > 0 && (q.isPlayingOrBuffering() || q.isPaused())) f = q.positionMs() / (float) d;
+            if ((q.mode() == QuranPlayer.MODE_SURAH || q.mode() == QuranPlayer.MODE_MUSIC) && d > 0 && (q.isPlayingOrBuffering() || q.isPaused())) f = q.positionMs() / (float) d;
         }
         mBarTrack.setVisibility(f < 0 ? View.INVISIBLE : View.VISIBLE);
         if (f < 0) return;
@@ -1108,6 +1110,8 @@ final class HomeDeck implements NowPlaying.Listener {
     private void openMediaSource() {
         if (showsApp()) {
             np.openSource(np.source());
+        } else if (tv.quran.mode() == QuranPlayer.MODE_MUSIC) {
+            tv.music.open();
         } else {
             tv.library.open(tv.quran.mode() == QuranPlayer.MODE_RADIO ? QuranLibrary.TAB_RADIOS : QuranLibrary.TAB_RECITERS);
         }

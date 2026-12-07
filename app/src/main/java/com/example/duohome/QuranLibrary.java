@@ -51,7 +51,7 @@ final class QuranLibrary {
         return tv.dpx(dp);
     }
 
-    // ================================================================ ٤ the library
+    // ================================================================ 4 the library
 
     void open(int startTab) {
         MenuStyle.refresh(home);
@@ -277,7 +277,7 @@ final class QuranLibrary {
         return server + "#" + surah;
     }
 
-    /** ٧ The save ring of a surah: tap to save it for the road; a long press removes a saved one. */
+    /** 7 The save ring of a surah: tap to save it for the road; a long press removes a saved one. */
     private View saveRingFor(final String server, final int surah) {
         final CarUi.SaveRing ring = new CarUi.SaveRing(home);
         final String k = key(server, surah);
@@ -344,7 +344,7 @@ final class QuranLibrary {
         list.addView(row, lp);
     }
 
-    // ================================================================ ٢ the long press on play
+    // ================================================================ 2 the long press on play
 
     /** Four buttons open on an arc above the play button: المفضلة، القارئ، السورة، الإذاعات. A tap elsewhere closes them. */
     void openRadial(View anchor) {

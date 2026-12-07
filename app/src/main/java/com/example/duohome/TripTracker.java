@@ -108,7 +108,7 @@ final class TripTracker {
         e.apply();
 
         // 4.9.0-car: on any drive, not only a journey. Two hours (by default) behind the wheel without a rest: one
-        // reminder, then another an hour later if it goes on («ذكّرني بعد ٣٠ دقيقة» brings it closer).
+        // reminder, then another an hour later if it goes on («ذكّرني بعد 30 دقيقة» brings it closer).
         long restAfter = prefs.getInt(PREF_REST_MIN, (int) (REST_AFTER_MS / 60000L)) * 60000L;
         if (restAfter > 0L && driveSince > 0L && now - driveSince >= restAfter
                 && now - prefs.getLong("trip_rest_shown", 0L) >= 3600000L) {

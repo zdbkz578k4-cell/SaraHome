@@ -161,7 +161,7 @@ public class SettingsActivity extends Activity {
                 (button, on) -> prefs.edit().putBoolean(HomeDeck.PREF_ON, on).apply());
         // 4.9.0-car: the standby screen and the greeting.
         final int[] sbChoices = Standby.CHOICES;
-        final String[] sbNames = {L10n.t("معطّلة"), L10n.t("بعد دقيقة"), L10n.t("بعد ٣ دقائق"), L10n.t("بعد ٥ دقائق"), L10n.t("بعد ١٠ دقائق")};
+        final String[] sbNames = {L10n.t("معطّلة"), L10n.t("بعد دقيقة"), L10n.t("بعد 3 دقائق"), L10n.t("بعد 5 دقائق"), L10n.t("بعد 10 دقائق")};
         int sbNow = Standby.minutes(prefs);
         int sbIdx = 2;
         for (int i = 0; i < sbChoices.length; i++) if (sbChoices[i] == sbNow) sbIdx = i;
@@ -215,13 +215,13 @@ public class SettingsActivity extends Activity {
                     prefs.edit().putBoolean("prayer_on", on).apply();
                     bumpStamp();
                 });
-        // ١٥ The bell, with the five prayers it tells of, rings once when the reminder is turned on.
+        // 15 The bell, with the five prayers it tells of, rings once when the reminder is turned on.
         final android.widget.ImageView bell = new android.widget.ImageView(this);
         bell.setImageDrawable(new Glyphs(Glyphs.BELL, MenuStyle.c(0xFFF0C66E), dp(22)));
         final LinearLayout bellBox = new LinearLayout(this);
         bellBox.setGravity(Gravity.CENTER_VERTICAL);
         bellBox.addView(bell, new LinearLayout.LayoutParams(dp(24), dp(24)));
-        TextView five = label(L10n.t("٥"), 14, MenuStyle.c(0xFFF0C66E), 700);
+        TextView five = label(L10n.t("5"), 14, MenuStyle.c(0xFFF0C66E), 700);
         five.setPadding(dp(3), 0, dp(10), 0);
         bellBox.addView(five);
         toggle(today, L10n.t("تنبيه دخول وقت الصلاة"), L10n.t("شريط زجاجي هادئ أعلى الشاشة لمدة 12 ثانية عند دخول كل صلاة من الخمس"),
@@ -262,7 +262,7 @@ public class SettingsActivity extends Activity {
                 (button, on) -> prefs.edit().putBoolean(DriveScreen.PREF_SAFETY, on).apply());
         // 4.9.0-car: the rest reminder on any drive, its time chosen here.
         final int[] restChoices = TripTracker.REST_CHOICES;
-        final String[] restNames = {L10n.t("معطّل"), L10n.t("بعد ساعة"), L10n.t("بعد ساعة ونصف"), L10n.t("بعد ساعتين"), L10n.t("بعد ٣ ساعات")};
+        final String[] restNames = {L10n.t("معطّل"), L10n.t("بعد ساعة"), L10n.t("بعد ساعة ونصف"), L10n.t("بعد ساعتين"), L10n.t("بعد 3 ساعات")};
         int restNow = prefs.getInt(TripTracker.PREF_REST_MIN, 120);
         int restIdx = 3;
         for (int i = 0; i < restChoices.length; i++) if (restChoices[i] == restNow) restIdx = i;
@@ -369,7 +369,7 @@ public class SettingsActivity extends Activity {
                     L10n.toast(this, L10n.t("احفظ نسخة احتياطية أولاً"), Toast.LENGTH_SHORT).show();
                     return;
                 }
-                // ١٣ Restoring replaces every setting: it happens only when the slider is dragged to the end.
+                // 13 Restoring replaces every setting: it happens only when the slider is dragged to the end.
                 CarUi.swipeDialog(this, L10n.t("استعادة آخر نسخة محلية"), L10n.t("تحل إعدادات النسخة المحفوظة محل إعداداتك الحالية كلها."),
                         L10n.t("اسحب للاستعادة"), () -> inBackground(() -> {
                             byte[] data = java.nio.file.Files.readAllBytes(localBackup.toPath());
@@ -530,7 +530,7 @@ public class SettingsActivity extends Activity {
         FrameLayout head = new FrameLayout(this);
         TextView hdr = label(L10n.t("مصادر الأخبار"), 17, MenuStyle.c(0xFFFFD27A), 700);
         head.addView(hdr, new FrameLayout.LayoutParams(-2, -2, Gravity.START | Gravity.CENTER_VERTICAL));
-        TextView every = label(L10n.t("يُجلب كل ١٥ دقيقة"), 12, MenuStyle.c(0xFF9AA3B5), 500);
+        TextView every = label(L10n.t("يُجلب كل 15 دقيقة"), 12, MenuStyle.c(0xFF9AA3B5), 500);
         head.addView(every, new FrameLayout.LayoutParams(-2, -2, Gravity.END | Gravity.CENTER_VERTICAL));
         head.setPadding(dp(6), 0, dp(6), dp(10));
         root.addView(head, new LinearLayout.LayoutParams(-1, -2));

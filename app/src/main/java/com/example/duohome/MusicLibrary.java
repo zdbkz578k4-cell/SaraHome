@@ -1,0 +1,552 @@
+package com.example.duohome;
+
+import android.Manifest;
+import android.content.ContentUris;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.MediaStore;
+import android.text.InputType;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import java.util.ArrayList;
+import java.util.List;
+import org.json.JSONArray;
+
+/**
+ * 4.9.3-car: «مكتبتي الغنائية», tied to Sara Home's player. The owner chose the artists (they can add or remove any).
+ * Two ways to listen, both lawful:
+ * <ul>
+ *   <li>the owner's own songs on the box or a USB stick (Android's media store), found under each artist by the
+ *       artist tag (Arabic or Latin spelling), played inside Sara Home: the home's media card, the steering wheel
+ *       and the car's screen control them like the Quran and the radio;</li>
+ *   <li>a music app on the box (Anghami, Spotify, YouTube Music, YouTube): one touch asks it to play the artist
+ *       ("play from search"); what it plays then shows on the home's media card with its controls.</li>
+ * </ul>
+ */
+final class MusicLibrary {
+    static final String PREF_ARTISTS = "music_artists";
+    static final int REQ_AUDIO = 1003;
+    /** The owner's list (4.9.3-car), with the Latin spellings song files often carry. */
+    private static final String[][] DEFAULT = {
+            {"محمد عبده", "mohammed abdu", "mohamed abdo", "mohammad abdo"},
+            {"وردة الجزائرية", "warda"},
+            {"فريد الأطرش", "farid al atrash", "farid el atrache", "farid alatrash"},
+            {"عبادي الجوهر", "abadi al johar", "abadi aljohar", "abadi al jawhar"},
+            {"عبدالحليم حافظ", "abdel halim hafez", "abdelhalim hafez", "abdel halim", "عبد الحليم حافظ"},
+            {"أم كلثوم", "umm kulthum", "oum kalthoum", "om kalthoum", "um kalthum"},
+            {"فايزة أحمد", "fayza ahmed", "faiza ahmed"},
+            {"فيروز", "fairuz", "fairouz", "feyrouz"},
+            {"عبدالكريم عبدالقادر", "abdulkarim abdulqader", "abdul karim abdul qader", "عبد الكريم عبد القادر"},
+            {"عبدالله الرويشد", "abdullah al rowaished", "abdallah al rowaished", "abdullah alruwaished", "عبد الله الرويشد"},
+            {"طلال مداح", "talal maddah", "talal madah"}};
+    private static final String[][] APPS = {
+            {"com.anghami", "أنغامي"},
+            {"com.spotify.music", "Spotify"},
+            {"com.google.android.apps.youtube.music", "YouTube Music"},
+            {"com.google.android.youtube", "YouTube"}};
+    private static final int[][] COLORS = {
+            {0xFFF2C46D, 0xFF8A5A2E}, {0xFF9AD1FF, 0xFF3B6FB0}, {0xFFF5A3C7, 0xFF8C3A64}, {0xFFA8E6B8, 0xFF2F7A4A},
+            {0xFFD7C2FF, 0xFF5B3FA0}, {0xFFFFC09A, 0xFF9A4A22}, {0xFF9FE3E0, 0xFF2A6F7A}};
+
+    private final CarHome tv;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private FrameLayout page;
+    private LinearLayout body;
+    private TextView barTitle, barArtist;
+    private ImageView barPlay;
+    private TextView[] tabs;
+    private int tab;
+    private List<QuranPlayer.Song> songs;
+
+    MusicLibrary(CarHome tv) {
+        this.tv = tv;
+    }
+
+    private int px(float v) {
+        int w = tv.view.getWidth(), h = tv.view.getHeight();
+        float u = w > 0 && h > 0 ? Math.min(w / 1280f, h / 720f) : 1f;
+        return Math.round(v * u);
+    }
+
+    private boolean light() {
+        return tv.theme.light;
+    }
+
+    private int ink() {
+        return light() ? 0xFF1B1915 : 0xFFF4F1EA;
+    }
+
+    private int sub() {
+        return light() ? 0xFF6C665B : 0xFF9AA6BD;
+    }
+
+    // ---------------------------------------------------------------- the artists
+
+    List<String> artists() {
+        List<String> out = new ArrayList<>();
+        String saved = tv.home.prefs.getString(PREF_ARTISTS, null);
+        if (saved == null) {
+            for (String[] a : DEFAULT) out.add(a[0]);
+            return out;
+        }
+        try {
+            JSONArray a = new JSONArray(saved);
+            for (int i = 0; i < a.length(); i++) out.add(a.getString(i));
+        } catch (Exception ignored) {
+        }
+        return out;
+    }
+
+    private void saveArtists(List<String> list) {
+        tv.home.prefs.edit().putString(PREF_ARTISTS, new JSONArray(list).toString()).apply();
+    }
+
+    /** The names a song's artist tag may carry for this artist. */
+    private static List<String> spellings(String name) {
+        List<String> out = new ArrayList<>();
+        out.add(ArabicText.normalize(name).replace(" ", ""));
+        for (String[] a : DEFAULT) {
+            if (a[0].equals(name)) {
+                for (int i = 1; i < a.length; i++) out.add(ArabicText.normalize(a[i]).replace(" ", ""));
+            }
+        }
+        return out;
+    }
+
+    private static boolean byArtist(QuranPlayer.Song s, List<String> names) {
+        String tag = ArabicText.normalize(s.artist + " " + s.title).replace(" ", "");
+        for (String n : names) if (!n.isEmpty() && tag.contains(n)) return true;
+        return false;
+    }
+
+    // ---------------------------------------------------------------- the songs on the box
+
+    private boolean canRead() {
+        String perm = Build.VERSION.SDK_INT >= 33 ? Manifest.permission.READ_MEDIA_AUDIO : Manifest.permission.READ_EXTERNAL_STORAGE;
+        return tv.home.checkSelfPermission(perm) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void askRead() {
+        String perm = Build.VERSION.SDK_INT >= 33 ? Manifest.permission.READ_MEDIA_AUDIO : Manifest.permission.READ_EXTERNAL_STORAGE;
+        try {
+            tv.home.requestPermissions(new String[]{perm}, REQ_AUDIO);
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** Every song in the box's media store (its memory, a USB stick, a card), read once per opening. */
+    private List<QuranPlayer.Song> songs() {
+        if (songs != null) return songs;
+        List<QuranPlayer.Song> out = new ArrayList<>();
+        if (!canRead()) return out;
+        Uri base = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
+        String[] cols = {MediaStore.Audio.Media._ID, MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.ARTIST};
+        try (Cursor c = tv.home.getContentResolver().query(base, cols, MediaStore.Audio.Media.IS_MUSIC + "!=0", null,
+                MediaStore.Audio.Media.ARTIST + ", " + MediaStore.Audio.Media.TITLE)) {
+            while (c != null && c.moveToNext()) {
+                long id = c.getLong(0);
+                String title = c.getString(1);
+                String artist = c.getString(2);
+                if (artist == null || "<unknown>".equals(artist)) artist = "";
+                out.add(new QuranPlayer.Song(ContentUris.withAppendedId(base, id).toString(), title == null ? "" : title, artist));
+            }
+        } catch (Exception e) {
+            Net.warn("music store", e);
+        }
+        songs = out;
+        return out;
+    }
+
+    void permissionAnswered() {
+        songs = null;
+        if (page != null) fill();
+    }
+
+    // ---------------------------------------------------------------- the page
+
+    boolean showing() {
+        return page != null;
+    }
+
+    void open() {
+        if (page != null) close();
+        songs = null;
+        page = new FrameLayout(tv.home);
+        page.setBackgroundColor(light() ? 0xF7F4EFE6 : 0xF70A0F1A);
+        page.setClickable(true);
+        page.setLayoutDirection(L10n.dir());
+        LinearLayout col = new LinearLayout(tv.home);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setPadding(px(28), px(20), px(28), px(20));
+
+        LinearLayout head = new LinearLayout(tv.home);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.addView(label(L10n.t("مكتبتي الغنائية"), 30, ink(), true, Gravity.START), new LinearLayout.LayoutParams(0, -2, 1f));
+        String[] names = {L10n.t("الفنانون"), L10n.t("أغانيّ المحفوظة")};
+        tabs = new TextView[names.length];
+        for (int i = 0; i < names.length; i++) {
+            final int k = i;
+            tabs[i] = pill(names[i], false, v -> {
+                tab = k;
+                fill();
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, px(52));
+            lp.setMarginStart(px(10));
+            head.addView(tabs[i], lp);
+        }
+        LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(-2, px(52));
+        al.setMarginStart(px(10));
+        head.addView(pill(L10n.t("＋ فنان"), false, v -> addArtist()), al);
+        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-2, px(52));
+        cl.setMarginStart(px(10));
+        head.addView(pill(L10n.t("إغلاق"), false, v -> close()), cl);
+        col.addView(head, new LinearLayout.LayoutParams(-1, -2));
+
+        ScrollView scroll = new ScrollView(tv.home);
+        body = new LinearLayout(tv.home);
+        body.setOrientation(LinearLayout.VERTICAL);
+        scroll.addView(body, new FrameLayout.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, 0, 1f);
+        sl.topMargin = px(14);
+        col.addView(scroll, sl);
+
+        // The player bar: what Sara Home plays now, with its buttons.
+        LinearLayout bar = new LinearLayout(tv.home);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(px(24), 0, px(24), 0);
+        bar.setBackground(new LiquidGlass.Pane(bar, null, light(), light() ? 0x61FFFFFF : 0x1AFFFFFF, px(999), 0, false));
+        LiquidGlass.Pane.shadow(bar, px(999), px(8));
+        LinearLayout words = new LinearLayout(tv.home);
+        words.setOrientation(LinearLayout.VERTICAL);
+        barTitle = label("", 20, ink(), true, Gravity.START);
+        barTitle.setSingleLine(true);
+        barArtist = label("", 15, sub(), false, Gravity.START);
+        barArtist.setSingleLine(true);
+        words.addView(barTitle);
+        words.addView(barArtist);
+        bar.addView(words, new LinearLayout.LayoutParams(0, -2, 1f));
+        bar.addView(round(HomeDeck.DeckIcon.PREV, false, v -> { tv.quran.skip(false); later(); }), new LinearLayout.LayoutParams(px(56), px(56)));
+        barPlay = round(HomeDeck.DeckIcon.PLAY, true, v -> { tv.quran.togglePlayPause(); later(); });
+        LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(px(62), px(62));
+        pl.setMargins(px(10), 0, px(10), 0);
+        bar.addView(barPlay, pl);
+        bar.addView(round(HomeDeck.DeckIcon.NEXT, false, v -> { tv.quran.skip(true); later(); }), new LinearLayout.LayoutParams(px(56), px(56)));
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-1, px(80));
+        bl.topMargin = px(14);
+        col.addView(bar, bl);
+
+        page.addView(col, new FrameLayout.LayoutParams(-1, -1));
+        tv.view.addView(page, new FrameLayout.LayoutParams(-1, -1));
+        page.setElevation(px(20));
+        fill();
+        handler.post(barTick);
+    }
+
+    void close() {
+        handler.removeCallbacks(barTick);
+        if (page == null) return;
+        tv.view.removeView(page);
+        page = null;
+    }
+
+    private final Runnable barTick = new Runnable() {
+        @Override
+        public void run() {
+            if (page == null) return;
+            updateBar();
+            handler.postDelayed(this, 1000L);
+        }
+    };
+
+    private void later() {
+        handler.postDelayed(this::updateBar, 300L);
+    }
+
+    private void updateBar() {
+        QuranPlayer q = tv.quran;
+        boolean ours = q.mode() == QuranPlayer.MODE_MUSIC && q.currentSong() != null;
+        boolean playing = ours && q.isPlayingOrBuffering();
+        barTitle.setText(ours ? q.currentTitle() : L10n.t("اختر فنانًا أو أغنية"));
+        barArtist.setText(ours ? q.currentSubtitle() + "  ·  " + (playing ? L10n.t("يُشغَّل الآن") : L10n.t("متوقف"))
+                : L10n.t("أغانيك تُشغَّل هنا، وتطبيقات الموسيقى تظهر في بطاقة التشغيل في الرئيسية"));
+        barPlay.setImageDrawable(new HomeDeck.DeckIcon(playing ? HomeDeck.DeckIcon.PAUSE : HomeDeck.DeckIcon.PLAY,
+                light() ? 0xFFFFFFFF : 0xFF1A1408, px(26)));
+    }
+
+    private void fill() {
+        if (body == null) return;
+        for (int i = 0; i < tabs.length; i++) styleTab(tabs[i], i == tab);
+        body.removeAllViews();
+        if (tab == 0) fillArtists();
+        else fillSongs(null, null);
+    }
+
+    private void fillArtists() {
+        List<String> names = artists();
+        List<QuranPlayer.Song> all = songs();
+        LinearLayout row = null;
+        int cols = 6;
+        for (int i = 0; i < names.size(); i++) {
+            final String name = names.get(i);
+            if (row == null || row.getChildCount() >= cols) {
+                row = new LinearLayout(tv.home);
+                LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, -2);
+                if (body.getChildCount() > 0) rl.topMargin = px(8);
+                body.addView(row, rl);
+            }
+            int count = 0;
+            List<String> sp = spellings(name);
+            for (QuranPlayer.Song s : all) if (byArtist(s, sp)) count++;
+            LinearLayout cell = new LinearLayout(tv.home);
+            cell.setOrientation(LinearLayout.VERTICAL);
+            cell.setGravity(Gravity.CENTER_HORIZONTAL);
+            cell.setPadding(0, px(12), 0, px(12));
+            TextView av = label(initial(name), 46, 0xFFFFFFFF, true, Gravity.CENTER);
+            int[] c = COLORS[i % COLORS.length];
+            GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, c);
+            g.setShape(GradientDrawable.OVAL);
+            g.setStroke(Math.max(1, px(2)), 0x26FFFFFF);
+            av.setBackground(g);
+            cell.addView(av, new LinearLayout.LayoutParams(px(118), px(118)));
+            TextView n = label(name, 19, ink(), true, Gravity.CENTER);
+            n.setSingleLine(true);
+            LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-1, -2);
+            nl.topMargin = px(10);
+            cell.addView(n, nl);
+            cell.addView(label(count == 0 ? L10n.t("عبر تطبيق الموسيقى") : count + " " + L10n.t("أغنية محفوظة"), 14, sub(), false, Gravity.CENTER));
+            cell.setClickable(true);
+            cell.setContentDescription(name);
+            cell.setOnClickListener(v -> artist(name));
+            cell.setOnLongClickListener(v -> {
+                removeArtist(name);
+                return true;
+            });
+            CarUi.pressable(cell, px(24));
+            row.addView(cell, new LinearLayout.LayoutParams(0, -2, 1f));
+        }
+        if (row != null) while (row.getChildCount() < cols) row.addView(new View(tv.home), new LinearLayout.LayoutParams(0, 1, 1f));
+        TextView hint = label(L10n.t("لمسة على الفنان: أغانيك المحفوظة له، أو تشغيله في تطبيق الموسيقى · ضغطة طويلة: إزالته"), 15, sub(), false, Gravity.CENTER);
+        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-1, -2);
+        hl.topMargin = px(16);
+        body.addView(hint, hl);
+    }
+
+    private static String initial(String name) {
+        String n = name.trim();
+        if (n.startsWith("عبد") && n.length() > 3) return "ع";
+        return n.isEmpty() ? "♪" : n.substring(0, 1);
+    }
+
+    /** A song list: all songs, or one artist's ({@code names} the spellings). */
+    private void fillSongs(String artist, List<String> names) {
+        if (!canRead()) {
+            body.addView(label(L10n.t("اسمح لسارة هوم بقراءة الأغاني المحفوظة في العلبة أو على فلاشة USB"), 19, sub(), false, Gravity.CENTER),
+                    new LinearLayout.LayoutParams(-1, -2));
+            LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(-2, px(56));
+            gl.gravity = Gravity.CENTER_HORIZONTAL;
+            gl.topMargin = px(16);
+            body.addView(pill(L10n.t("السماح"), true, v -> askRead()), gl);
+            return;
+        }
+        final List<QuranPlayer.Song> list = new ArrayList<>();
+        for (QuranPlayer.Song s : songs()) if (names == null || byArtist(s, names)) list.add(s);
+        if (artist != null) {
+            LinearLayout top = new LinearLayout(tv.home);
+            top.setGravity(Gravity.CENTER_VERTICAL);
+            top.addView(label(artist, 24, ink(), true, Gravity.START), new LinearLayout.LayoutParams(0, -2, 1f));
+            if (!list.isEmpty()) top.addView(pill(L10n.t("▶ تشغيل الكل"), true, v -> play(list, 0)), new LinearLayout.LayoutParams(-2, px(52)));
+            body.addView(top, new LinearLayout.LayoutParams(-1, -2));
+        }
+        if (list.isEmpty()) {
+            body.addView(label(artist == null ? L10n.t("لا أغاني في العلبة بعد. انسخ أغانيك إليها أو صِل فلاشة USB")
+                    : L10n.t("لا أغاني محفوظة لهذا الفنان"), 19, sub(), false, Gravity.CENTER), new LinearLayout.LayoutParams(-1, -2));
+            return;
+        }
+        for (int i = 0; i < list.size() && i < 400; i++) {
+            final int k = i;
+            QuranPlayer.Song s = list.get(i);
+            LinearLayout r = new LinearLayout(tv.home);
+            r.setGravity(Gravity.CENTER_VERTICAL);
+            r.setPadding(px(18), px(10), px(18), px(10));
+            GradientDrawable g = new GradientDrawable();
+            g.setColor(light() ? 0xB3FFFFFF : 0x14FFFFFF);
+            g.setCornerRadius(px(18));
+            r.setBackground(g);
+            ImageView ic = new ImageView(tv.home);
+            ic.setImageDrawable(new HomeDeck.DeckIcon(HomeDeck.DeckIcon.NOTE, light() ? 0xFF8A5A2E : 0xFFF2C46D, px(22)));
+            r.addView(ic, new LinearLayout.LayoutParams(px(30), px(30)));
+            LinearLayout w = new LinearLayout(tv.home);
+            w.setOrientation(LinearLayout.VERTICAL);
+            w.setPadding(px(14), 0, px(14), 0);
+            TextView t = label(s.title, 19, ink(), true, Gravity.START);
+            t.setSingleLine(true);
+            w.addView(t);
+            TextView a = label(s.artist, 14, sub(), false, Gravity.START);
+            a.setSingleLine(true);
+            w.addView(a);
+            r.addView(w, new LinearLayout.LayoutParams(0, -2, 1f));
+            r.setClickable(true);
+            r.setOnClickListener(v -> play(list, k));
+            CarUi.pressable(r, px(18));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+            lp.topMargin = px(8);
+            body.addView(r, lp);
+        }
+    }
+
+    private void play(List<QuranPlayer.Song> list, int index) {
+        tv.quran.playMusic(list, index);
+        later();
+    }
+
+    /** One artist: their saved songs, or the music apps on the box. */
+    private void artist(final String name) {
+        final List<String> sp = spellings(name);
+        int saved = 0;
+        for (QuranPlayer.Song s : songs()) if (byArtist(s, sp)) saved++;
+        final List<String> rows = new ArrayList<>();
+        final List<Runnable> acts = new ArrayList<>();
+        if (saved > 0) {
+            rows.add(L10n.t("أغانيّ المحفوظة") + " (" + saved + ")");
+            acts.add(() -> {
+                tab = 1;
+                for (int i = 0; i < tabs.length; i++) styleTab(tabs[i], false);
+                body.removeAllViews();
+                fillSongs(name, sp);
+            });
+        }
+        PackageManager pm = tv.home.getPackageManager();
+        for (String[] app : APPS) {
+            if (pm.getLaunchIntentForPackage(app[0]) == null) continue;
+            rows.add(L10n.t("شغّل في") + " " + L10n.t(app[1]));
+            acts.add(() -> playIn(app[0], name));
+        }
+        if (!canRead()) {
+            rows.add(L10n.t("اسمح بقراءة أغانيك المحفوظة"));
+            acts.add(this::askRead);
+        }
+        if (rows.isEmpty()) {
+            L10n.toast(tv.home, L10n.t("لا أغاني محفوظة لهذا الفنان، ولا تطبيق موسيقى في العلبة"), android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
+        tv.showListDialog(name, rows.toArray(new String[0]), -1, L10n.t("إغلاق"), null, w -> {
+            if (w >= 0 && w < acts.size()) acts.get(w).run();
+        });
+    }
+
+    /** Asks a music app to play the artist (Android's "play from search"); its own search page when it cannot. */
+    private void playIn(String pkg, String artist) {
+        if (tv.quran.isPlayingOrBuffering()) tv.quran.stop();
+        Intent i = new Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH);
+        i.setPackage(pkg);
+        i.putExtra(MediaStore.EXTRA_MEDIA_FOCUS, MediaStore.Audio.Artists.ENTRY_CONTENT_TYPE);
+        i.putExtra(MediaStore.EXTRA_MEDIA_ARTIST, artist);
+        i.putExtra(android.app.SearchManager.QUERY, artist);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            tv.home.startActivity(i);
+            return;
+        } catch (Exception ignored) {
+        }
+        Intent s = new Intent(Intent.ACTION_SEARCH);
+        s.setPackage(pkg);
+        s.putExtra(android.app.SearchManager.QUERY, artist);
+        s.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            tv.home.startActivity(s);
+            return;
+        } catch (Exception ignored) {
+        }
+        Intent open = tv.home.getPackageManager().getLaunchIntentForPackage(pkg);
+        if (open != null) {
+            tv.home.startActivity(open);
+            L10n.toast(tv.home, L10n.t("ابحث عن") + " «" + artist + "»", android.widget.Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void addArtist() {
+        final EditText input = new EditText(tv.home);
+        input.setInputType(InputType.TYPE_CLASS_TEXT);
+        input.setHint(L10n.t("اسم الفنان"));
+        new android.app.AlertDialog.Builder(tv.home, MenuStyle.dialogTheme(tv.home)).setTitle(L10n.t("إضافة فنان")).setView(input)
+                .setPositiveButton(L10n.t("حفظ"), (d, w) -> {
+                    String n = input.getText().toString().trim();
+                    if (n.isEmpty()) return;
+                    List<String> list = artists();
+                    if (!list.contains(n)) list.add(n);
+                    saveArtists(list);
+                    tab = 0;
+                    fill();
+                }).setNegativeButton(L10n.t("إلغاء"), null).show();
+    }
+
+    private void removeArtist(final String name) {
+        tv.showListDialog(name, new String[]{L10n.t("إزالة من المكتبة"), L10n.t("رجوع")}, -1, L10n.t("إغلاق"), null, w -> {
+            if (w != 0) return;
+            List<String> list = artists();
+            list.remove(name);
+            saveArtists(list);
+            fill();
+        });
+    }
+
+    // ---------------------------------------------------------------- pieces
+
+    private TextView label(String s, float size, int color, boolean bold, int gravity) {
+        TextView t = new TextView(tv.home);
+        t.setText(s);
+        t.setTextColor(color);
+        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px(size));
+        t.setTypeface(Fonts.of(bold ? 700 : 400));
+        t.setGravity(gravity);
+        return t;
+    }
+
+    private TextView pill(String s, boolean gold, View.OnClickListener click) {
+        TextView t = label(s, 18, ink(), true, Gravity.CENTER);
+        t.setPadding(px(22), 0, px(22), 0);
+        style(t, gold);
+        t.setClickable(true);
+        t.setOnClickListener(click);
+        CarUi.pressable(t, px(999));
+        return t;
+    }
+
+    private void style(TextView t, boolean gold) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(gold ? (light() ? 0xFF8A5A2E : 0xFFF2C46D) : (light() ? 0x14000000 : 0x1AFFFFFF));
+        g.setCornerRadius(px(999));
+        t.setBackground(g);
+        t.setTextColor(gold ? (light() ? 0xFFFFFFFF : 0xFF1A1408) : ink());
+    }
+
+    private void styleTab(TextView t, boolean on) {
+        style(t, on);
+    }
+
+    private ImageView round(int icon, boolean gold, View.OnClickListener click) {
+        ImageView iv = new ImageView(tv.home);
+        iv.setScaleType(ImageView.ScaleType.CENTER);
+        iv.setImageDrawable(new HomeDeck.DeckIcon(icon, gold ? (light() ? 0xFFFFFFFF : 0xFF1A1408) : ink(), px(24)));
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.OVAL);
+        g.setColor(gold ? (light() ? 0xFF8A5A2E : 0xFFF2C46D) : (light() ? 0x14000000 : 0x1AFFFFFF));
+        iv.setBackground(g);
+        iv.setClickable(true);
+        iv.setOnClickListener(click);
+        CarUi.pressable(iv, px(999));
+        return iv;
+    }
+}

@@ -169,7 +169,7 @@ final class Weather {
         }
     }
 
-    /** "أمطار متوقعة الساعة ٤ م (٧٠٪)", "غبار الآن حتى ٩ م"… */
+    /** "أمطار متوقعة الساعة 4 م (70٪)", "غبار الآن حتى 9 م"… */
     static String alertText(android.content.Context context, Alert alert) {
         long now = System.currentTimeMillis();
         String from = android.text.format.DateFormat.getTimeFormat(context).format(new java.util.Date(alert.from));

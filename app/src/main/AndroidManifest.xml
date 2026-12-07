@@ -9,6 +9,9 @@
   <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES"/>
   <!-- Prayer, match, and weather alerts -->
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+  <!-- 4.9.3-car: «مكتبتي الغنائية»: the owner's own songs on the box or a USB stick -->
+  <uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>
+  <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
   <!-- OTA self-update from GitHub releases (car-features) -->
   <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>

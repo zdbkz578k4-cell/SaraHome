@@ -130,9 +130,9 @@ final class CarHome {
     /** Whether the card's words are the radio's (they change halfway through the star's turning into the dial). */
     private boolean cardFmTexts;
     TextView luxuryQuranTitle;
-    /** ٦ The favourite star in the card's head. */
+    /** 6 The favourite star in the card's head. */
     TextView luxuryQuranStar;
-    /** ٥ Still bars under the disc; the recited part is gold, dragging moves within the surah. */
+    /** 5 Still bars under the disc; the recited part is gold, dragging moves within the surah. */
     CarUi.RecitationBar luxuryQuranBar;
     /** The road wird: what the card suggests when nothing plays (resume, Al-Kahf on Friday, the car khatma). */
     TextView luxuryWirdChip;
@@ -179,6 +179,7 @@ final class CarHome {
     final Widgets widgets = new Widgets(this);
     final Voice voice = new Voice(this);
     final Profiles profiles = new Profiles(this);
+    final MusicLibrary music = new MusicLibrary(this);
     WeatherLayer weatherLayer;
 
     /** The live weather follows the forecast now and the backdrop's light or dark. */
@@ -206,7 +207,7 @@ final class CarHome {
     // Focus tracking for the arrows and OK of a keyboard or the box's mouse remote
     final List<View> matchCards = new ArrayList<>();
     CarUi.WormDots matchesWorm;
-    /** The score last shown of each match side, so a goal rolls the figure (٩) and nothing else does. */
+    /** The score last shown of each match side, so a goal rolls the figure (9) and nothing else does. */
     private final java.util.HashMap<String, String> shownScores = new java.util.HashMap<>();
     final List<View> tiles = new ArrayList<>();
     private final List<HomeActivity.AppEntry> tileEntries = new ArrayList<>();
@@ -534,7 +535,7 @@ final class CarHome {
         luxuryCenterCol.setClipChildren(true);
         luxuryCenterCol.setClipToPadding(true);
         detach(luxuryMatchesHead);
-        // ١٠ The pages of the match row: dots at the end of the heading, the gold one stretching while swiping.
+        // 10 The pages of the match row: dots at the end of the heading, the gold one stretching while swiping.
         FrameLayout matchesHeadRow = new FrameLayout(home);
         matchesHeadRow.addView(luxuryMatchesHead, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
         if (matchesWorm == null) {
@@ -979,6 +980,8 @@ final class CarHome {
         acts.add(() -> MaintenancePage.open(this));
         rows.add(L10n.t("من يقود؟ (") + profiles.names().get(Math.min(profiles.current(), profiles.names().size() - 1)) + ")");
         acts.add(profiles::open);
+        rows.add(L10n.t("مكتبتي الغنائية"));
+        acts.add(music::open);
         rows.add(L10n.t("الودجتات"));
         acts.add(widgets::open);
         rows.add(L10n.t("تذكيراتي"));
@@ -1246,7 +1249,7 @@ final class CarHome {
             if (luxuryMatchesHead != null) luxuryMatchesHead.setText(L10n.t("المباريات"));
             matchesScroll.setVisibility(View.GONE);
             matchesEmpty.setVisibility(View.VISIBLE);
-            matchesEmpty.setText(cached.isEmpty() ? L10n.t("جارٍ تحميل المباريات والشعارات...") : L10n.t("لا توجد مباريات اليوم\nتظهر المباريات القادمة بعد ١٢:٠٠ ص"));
+            matchesEmpty.setText(cached.isEmpty() ? L10n.t("جارٍ تحميل المباريات والشعارات...") : L10n.t("لا توجد مباريات اليوم\nتظهر المباريات القادمة بعد 12:00 ص"));
             int eFill = theme.light ? 0xD8FFFDF8 : theme.glassBgStrong;
             int eRim = theme.light ? 0xE6FFFFFF : theme.glassBorder;
             matchesEmpty.setBackground(CarBackdrops.createLiquidGlassDrawable(home, theme, eFill, eRim, px(22)));
@@ -1436,7 +1439,7 @@ final class CarHome {
         String pill;
         if ("f1".equals(e.kind)) {
             top = 0xFF3A1D2A;
-            pill = L10n.t("الفورمولا ١ · ") + SportsDay.grandPrix(e.name).replace(" الكبرى", "").replace(" Grand Prix", "");
+            pill = L10n.t("الفورمولا 1 · ") + SportsDay.grandPrix(e.name).replace(" الكبرى", "").replace(" Grand Prix", "");
         } else if ("ufc".equals(e.kind)) {
             top = 0xFF3A1616;
             pill = L10n.t("UFC · الفنون القتالية");
@@ -1735,7 +1738,7 @@ final class CarHome {
             saveCurrentAppOrder(reordered);
             appsChanged();
         };
-        // ١٢ The app slides into its new place and the ones between step aside, then the row is laid again.
+        // 12 The app slides into its new place and the ones between step aside, then the row is laid again.
         if (CarUi.still() || from >= tiles.size() || to >= tiles.size()) {
             commit.run();
             return;
@@ -2642,7 +2645,7 @@ final class CarHome {
         luxuryLibIcon.setImageDrawable(new Glyphs(Glyphs.APPS, theme.gold, px(18)));
         luxuryQuranSwitchBtn = quranTool(luxuryLibIcon, v -> {
             if (drive.locked()) {
-                // ٦ Long lists wait for the car to stop.
+                // 6 Long lists wait for the car to stop.
                 L10n.toast(home, L10n.t("القوائم متاحة عند توقف السيارة"), Toast.LENGTH_SHORT).show();
                 return;
             }
@@ -3324,7 +3327,7 @@ final class CarHome {
             });
         } else {
             luxuryWirdChip.setText(L10n.t("▶ ختمة السيارة: سورة ") + QuranPlayer.surah(quran.khatmaNext() - 1) + " · "
-                    + home.localDigits(quran.khatmaDone()) + L10n.t(" من ١١٤"));
+                    + home.localDigits(quran.khatmaDone()) + L10n.t(" من 114"));
             luxuryWirdChip.setOnClickListener(v -> {
                 CarUi.squash(v);
                 quran.playKhatma();
@@ -3341,7 +3344,7 @@ final class CarHome {
         return h > 0 ? String.format(Locale.US, "%d:%02d:%02d", h, m, s) : String.format(Locale.US, "%d:%02d", m, s);
     }
 
-    /** ٦ The star of the card turns and beats once. */
+    /** 6 The star of the card turns and beats once. */
     void favouriteChanged() {
         if (luxuryQuranStar != null) {
             luxuryQuranStar.setText(quran.isCurrentFavorite() ? "★" : "☆");
@@ -3450,7 +3453,7 @@ final class CarHome {
         }
     }
 
-    /** ٦ While driving: the disc stands still and the wave stays calm; the targets grow to 64 dp. */
+    /** 6 While driving: the disc stands still and the wave stays calm; the targets grow to 64 dp. */
     private void applyQuranDriveCalm(boolean playing) {
         boolean driving = SaraMotion.driving();
         boolean motion = !driving && SaraMotion.level() != SaraMotion.OFF;
@@ -3731,7 +3734,7 @@ final class CarHome {
         String day = new SimpleDateFormat(L10n.t("EEEE، d MMMM yyyy"), L10n.dateLocale()).format(new Date(now));
         String meta = day + "   ·   " + timeStr;
         if (home.prefs.getBoolean("prayer_on", true)) {
-            // The time left to the next prayer ("العشاء بعد ٢٥ د"), kept from the TV layout that 4.5.14-car removed.
+            // The time left to the next prayer ("العشاء بعد 25 د"), kept from the TV layout that 4.5.14-car removed.
             meta += "   ·   " + home.localDigits(Prayers.nextText(home, home.prefs, now));
         }
         luxuryCenterMeta.setText(meta);
@@ -3775,7 +3778,7 @@ final class CarHome {
                 // 4.8.4-car: every prayer has its cell, as in the editorial theme (the names floated loose before).
                 cell.setBackground(glassBox(theme.light ? 0x12000000 : 0x14FFFFFF, Color.TRANSPARENT, px(11)));
             } else {
-                // ٨ The gold rises in the coming prayer's cell with the time gone since the last prayer (redrawn each minute).
+                // 8 The gold rises in the coming prayer's cell with the time gone since the last prayer (redrawn each minute).
                 CarUi.TideDrawable tide = new CarUi.TideDrawable(theme.light ? 0xFF3E3328 : theme.activePrayerBg,
                         (theme.gold & 0x00FFFFFF) | 0x4D000000, theme.gold, px(11), Math.max(2, px(1.2f)));
                 tide.setLevelFraction(prayerElapsed(now, times, next));
@@ -3789,10 +3792,10 @@ final class CarHome {
             fitCell(n, 13.5f);
             cell.addView(n, new LinearLayout.LayoutParams(-1, -2));
             String when = Prayers.timeText(home, home.prefs, times[idx]);
-            // 4.8.4-car: the cells show «4:58» / «٤:٥٨», not «4:58 AM» / «٤:٥٨ ص»: the prayer's name says the part of
+            // 4.8.4-car: the cells show «4:58» / «4:58», not «4:58 AM» / «4:58 ص»: the prayer's name says the part of
             // the day, and five cells with the marker could only fit at a size too small to read in the car.
             if (L10n.isEnglish()) when = when.replaceAll("(?i)[\\s\\u00A0\\u202F]*[AP]\\.?M\\.?$", "").trim();
-            else when = when.replaceAll("[\\s\\u00A0\\u202F\\u200E\\u200F]*[صم][\\u200E\\u200F]*$", "").trim(); // the same in Arabic: «٤:٥٨»
+            else when = when.replaceAll("[\\s\\u00A0\\u202F\\u200E\\u200F]*[صم][\\u200E\\u200F]*$", "").trim(); // the same in Arabic: «4:58»
             TextView tm = text(when, 15f,
                     coming ? Color.WHITE : (ed() ? 0xFF020100 : theme.textPrimary), 700); // 4.8.4-car: full ink
             tm.setMaxLines(1);
@@ -3818,7 +3821,7 @@ final class CarHome {
 
     /**
      * 4.8.4-car: after autosize has fitted each cell, every time takes the smallest size the row needed, so the five
-     * times read as one row («٤:٥٨ ص» was smaller than «٢:٤٤ م»). The names keep their own fit: one long name
+     * times read as one row («4:58 ص» was smaller than «2:44 م»). The names keep their own fit: one long name
      * («Maghrib») would otherwise shrink all five.
      */
     private void evenPrayerCells() {
@@ -4101,7 +4104,7 @@ final class CarHome {
         // 4.8.4-car: in a tall card the crests and the names stay together: the free room goes above the crests,
         // a little between them and the names, none in a dead band in the middle.
         col.addView(new View(home), new LinearLayout.LayoutParams(1, 0, 1f));
-        // The crests fit the card with the score between them: a live score («٥ - ٠») is wider than «VS», and two
+        // The crests fit the card with the score between them: a live score («5 - 0») is wider than «VS», and two
         // 58-unit crests pushed out of a 1280-wide screen's card (cut at its edges, in 4.8.3 too).
         int cardInner = Math.max(M.px(176), (Math.round((contentWidth - M.px(28)) * 0.44f) - px(26) - px(10)) / 2) - px(20);
         int crest = Math.max(px(40), Math.min(px(58), (cardInner - px(hasScore ? 54 : 42)) / 2));
@@ -4209,7 +4212,7 @@ final class CarHome {
         matchesWorm.setPosition(Math.max(0f, Math.min(1f, fraction)) * (pages - 1));
     }
 
-    /** A score figure; when a goal changed it since it was last shown, the old figure rolls to the new (٩). */
+    /** A score figure; when a goal changed it since it was last shown, the old figure rolls to the new (9). */
     private TextView scoreText(String matchId, boolean homeSide, String value, float size) {
         String key = matchId + (homeSide ? "#h" : "#a");
         String before = shownScores.put(key, value);
@@ -4490,7 +4493,7 @@ final class CarHome {
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setBackground(topRule());
         row.addView(formDots(homeForm, Gravity.START), new LinearLayout.LayoutParams(0, -2, 1f));
-        TextView k = text(L10n.t("آخر ٥ مباريات"), 10.5f, 0xFFAAB2C2, 600);
+        TextView k = text(L10n.t("آخر 5 مباريات"), 10.5f, 0xFFAAB2C2, 600);
         k.setGravity(Gravity.CENTER);
         row.addView(k, new LinearLayout.LayoutParams(px(118), -2));
         row.addView(formDots(awayForm, Gravity.END), new LinearLayout.LayoutParams(0, -2, 1f));

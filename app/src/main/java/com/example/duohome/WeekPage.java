@@ -189,7 +189,7 @@ final class WeekPage {
             paint.setTextSize(tv.dpx(14));
             paint.setColor(MenuStyle.c(0xFFB0BDD6));
             paint.setTypeface(Fonts.of(600));
-            c.drawText(L10n.t("من ١٠٠"), getWidth() / 2f, getHeight() / 2f + tv.dpx(42), paint);
+            c.drawText(L10n.t("من 100"), getWidth() / 2f, getHeight() / 2f + tv.dpx(42), paint);
         }
     }
 }

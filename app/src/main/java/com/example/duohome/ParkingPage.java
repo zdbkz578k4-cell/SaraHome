@@ -195,7 +195,7 @@ final class ParkingPage {
         Context c = tv.home;
         final EditText input = new EditText(c);
         input.setText(Parking.note(prefs));
-        input.setHint(L10n.t("مثال: الدور B2 · عمود ١٤"));
+        input.setHint(L10n.t("مثال: الدور B2 · عمود 14"));
         input.setSingleLine(true);
         input.setTypeface(MenuStyle.font(c, 400));
         int pad = tv.dpx(18);
@@ -214,7 +214,7 @@ final class ParkingPage {
                 .show();
     }
 
-    /** «منذ ٥ د»، «اليوم ٩:٤٢ م»، «أمس ٩:٤٢ م» or the date. */
+    /** «منذ 5 د»، «اليوم 9:42 م»، «أمس 9:42 م» or the date. */
     private static String when(long at) {
         long ago = System.currentTimeMillis() - at;
         if (ago < 60L * 60_000L) return L10n.local(String.format(Locale.US, L10n.t("منذ %d د"), Math.max(1, ago / 60_000L)));

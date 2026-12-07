@@ -49,7 +49,7 @@ final class Valet {
 
     /** Asks for a code twice, then covers the home. */
     void start() {
-        ask(L10n.t("اختر رمزًا من ٤ أرقام"), first -> ask(L10n.t("أعد الرمز للتأكيد"), second -> {
+        ask(L10n.t("اختر رمزًا من 4 أرقام"), first -> ask(L10n.t("أعد الرمز للتأكيد"), second -> {
             if (!first.equals(second)) {
                 L10n.toast(tv.home, L10n.t("الرمزان مختلفان؛ لم يُفعّل الوضع"), android.widget.Toast.LENGTH_LONG).show();
                 return;
@@ -73,7 +73,7 @@ final class Valet {
                 .setPositiveButton(L10n.t("تم"), (d, w) -> {
                     String s = input.getText().toString().trim();
                     if (s.length() == 4) got.got(s);
-                    else L10n.toast(tv.home, L10n.t("الرمز ٤ أرقام"), android.widget.Toast.LENGTH_SHORT).show();
+                    else L10n.toast(tv.home, L10n.t("الرمز 4 أرقام"), android.widget.Toast.LENGTH_SHORT).show();
                 }).setNegativeButton(L10n.t("إلغاء"), null).show();
     }
 

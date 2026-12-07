@@ -43,6 +43,43 @@ final class QuranPlayer {
     static final int MODE_SURAH = 1;
     /** 4.6.2-car: one of the Arab radio stations ({@link RadioStations}); live, like the Quran radios. */
     static final int MODE_FM = 2;
+    /** 4.9.3-car: a song from «مكتبتي الغنائية» (the owner's own files); held at its place like a surah. Not kept. */
+    static final int MODE_MUSIC = 3;
+
+    /** One song of the music queue. */
+    static final class Song {
+        final String uri;
+        final String title;
+        final String artist;
+
+        Song(String uri, String title, String artist) {
+            this.uri = uri;
+            this.title = title;
+            this.artist = artist;
+        }
+    }
+
+    private final List<Song> musicQueue = new ArrayList<>();
+    private int musicIndex;
+
+    /** Plays {@code queue} from {@code index}; the next song follows by itself, and «next/previous» step through it. */
+    void playMusic(List<Song> queue, int index) {
+        if (queue == null || queue.isEmpty()) return;
+        musicQueue.clear();
+        musicQueue.addAll(queue);
+        musicIndex = clamp(index, 0, queue.size() - 1);
+        mode = MODE_MUSIC;
+        playCurrent();
+    }
+
+    Song currentSong() {
+        return musicQueue.isEmpty() ? null : musicQueue.get(clamp(musicIndex, 0, musicQueue.size() - 1));
+    }
+
+    /** A surah or a song: something with a place, held when paused (a live station stops instead). */
+    private boolean holds() {
+        return mode == MODE_SURAH || mode == MODE_MUSIC;
+    }
 
     static final int STATE_IDLE = 0;
     static final int STATE_BUFFERING = 1;
@@ -202,7 +239,7 @@ final class QuranPlayer {
     private void onFocusChange(int focusChange) {
         if (focusChange == AudioManager.AUDIOFOCUS_LOSS) {
             // Another app plays now (music, video): a surah is held at its place, a radio stops.
-            if (mode == MODE_SURAH && state == STATE_PLAYING) {
+            if (holds() && state == STATE_PLAYING) {
                 pause();
             } else {
                 stop();
@@ -212,14 +249,14 @@ final class QuranPlayer {
             if (player == null || !isPlayingOrBuffering()) return;
             pausedForTransientLoss = true;
             main.removeCallbacks(bufferWatchdog);
-            if (mode == MODE_SURAH && state == STATE_PLAYING) {
+            if (holds() && state == STATE_PLAYING) {
                 try { player.pause(); } catch (Exception ignored) {}
             } else {
                 // A live radio is joined again afresh rather than resumed from a stale buffer.
                 releaseMediaPlayer();
             }
             main.removeCallbacks(placeSaver);
-            state = (mode == MODE_SURAH && player != null) ? STATE_PAUSED : STATE_IDLE;
+            state = (holds() && player != null) ? STATE_PAUSED : STATE_IDLE;
             notifyChanged();
         } else if (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
             // A navigation prompt. Since Android 8 the system lowers music (an FM station) by itself, but never
@@ -230,7 +267,7 @@ final class QuranPlayer {
         } else if (focusChange == AudioManager.AUDIOFOCUS_GAIN) {
             if (pausedForTransientLoss) {
                 pausedForTransientLoss = false;
-                if (player != null && mode == MODE_SURAH) {
+                if (player != null && holds()) {
                     try {
                         player.setVolume(1.0f, 1.0f);
                         player.start();
@@ -397,7 +434,7 @@ final class QuranPlayer {
         }
     }
 
-    /** «المفضلة ٢ من ٦», or the station's note when it is not a favourite. */
+    /** «المفضلة 2 من 6», or the station's note when it is not a favourite. */
     String fmPlace() {
         int i = fmFavs.indexOf(fmId);
         if (i < 0) return fmStation().note;
@@ -463,6 +500,7 @@ final class QuranPlayer {
     int surahNumber() { return surahNumber; }
 
     String currentTitle() {
+        if (mode == MODE_MUSIC && currentSong() != null) return currentSong().title;
         if (mode == MODE_FM) return fmStation().name;
         if (mode == MODE_RADIO) {
             return radios.get(clamp(radioIndex, 0, radios.size() - 1)).name;
@@ -471,6 +509,7 @@ final class QuranPlayer {
     }
 
     String currentSubtitle() {
+        if (mode == MODE_MUSIC && currentSong() != null) return currentSong().artist;
         if (mode == MODE_FM) return fmPlace();
         if (mode == MODE_RADIO) {
             return L10n.t("إذاعة مباشرة 24 ساعة");
@@ -479,7 +518,7 @@ final class QuranPlayer {
     }
 
     void togglePlayPause() {
-        if (state == STATE_PLAYING && mode == MODE_SURAH) {
+        if (state == STATE_PLAYING && holds()) {
             pause();
         } else if (state == STATE_PLAYING || state == STATE_BUFFERING) {
             stop();
@@ -492,7 +531,7 @@ final class QuranPlayer {
 
     /** Holds a surah where it is (a radio, being live, stops). After ten minutes the player itself is freed. */
     void pause() {
-        if (mode != MODE_SURAH || player == null || state != STATE_PLAYING) {
+        if (!holds() || player == null || state != STATE_PLAYING) {
             stop();
             return;
         }
@@ -532,7 +571,7 @@ final class QuranPlayer {
             } catch (Exception ignored) {
             }
         }
-        int at = place.getInt("pos", 0);
+        int at = mode == MODE_MUSIC ? 0 : place.getInt("pos", 0);
         startItem(at);
     }
 
@@ -549,7 +588,7 @@ final class QuranPlayer {
 
     /** The length of the surah playing, in milliseconds (0 when not known, and always for a radio). */
     int durationMs() {
-        if (mode != MODE_SURAH) return 0;
+        if (!holds()) return 0;
         if (player != null && (state == STATE_PLAYING || state == STATE_PAUSED)) {
             try {
                 int d = player.getDuration();
@@ -592,6 +631,12 @@ final class QuranPlayer {
      * of the mushaf with a surah, the next station with a radio. (The favourites only order the lists.)
      */
     void skip(boolean next) {
+        if (mode == MODE_MUSIC) {
+            if (musicQueue.isEmpty()) return;
+            musicIndex = (musicIndex + (next ? 1 : -1) + musicQueue.size()) % musicQueue.size();
+            playCurrent();
+            return;
+        }
         if (mode == MODE_FM) {
             // Through the favourites in their order; a station outside them steps through its own group.
             List<String> ring = new ArrayList<>(fmFavs);
@@ -813,7 +858,9 @@ final class QuranPlayer {
         lastKnownMs = fromMs;
         lastKnownDurationMs = 0;
         String url;
-        if (mode == MODE_FM) {
+        if (mode == MODE_MUSIC && currentSong() != null) {
+            url = currentSong().uri;
+        } else if (mode == MODE_FM) {
             url = fmStation().url;
         } else if (mode == MODE_RADIO) {
             url = radios.get(clamp(radioIndex, 0, radios.size() - 1)).url;
@@ -821,7 +868,7 @@ final class QuranPlayer {
             java.io.File saved = SurahDownloads.file(appContext, currentReciter().server, surahNumber);
             url = saved.exists() ? saved.getAbsolutePath() : currentReciter().surahUrl(surahNumber);
         }
-        pendingSeekMs = mode == MODE_SURAH ? fromMs : 0;
+        pendingSeekMs = holds() ? fromMs : 0;
         startStream(url);
     }
 
@@ -934,13 +981,15 @@ final class QuranPlayer {
             MediaPlayer mp = new MediaPlayer();
             mp.setAudioAttributes(new AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(mode == MODE_FM ? AudioAttributes.CONTENT_TYPE_MUSIC : AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .setContentType(mode == MODE_FM || mode == MODE_MUSIC ? AudioAttributes.CONTENT_TYPE_MUSIC : AudioAttributes.CONTENT_TYPE_SPEECH)
                     .build());
             if (url.startsWith("http")) {
                 // Some stations turn away a request without a name of its own.
                 java.util.Map<String, String> headers = new java.util.HashMap<>();
                 headers.put("User-Agent", "SaraHome/" + HomeActivity.VERSION_NAME + " (Android)");
                 mp.setDataSource(appContext, android.net.Uri.parse(url), headers);
+            } else if (url.startsWith("content:")) {
+                mp.setDataSource(appContext, android.net.Uri.parse(url)); // a song from the box's media store
             } else {
                 mp.setDataSource(url);
             }
@@ -948,7 +997,7 @@ final class QuranPlayer {
                 if (p != player) return;
                 main.removeCallbacks(bufferWatchdog);
                 reconnectAttempts = 0;
-                if (pendingSeekMs > 0 && mode == MODE_SURAH) {
+                if (pendingSeekMs > 0 && holds()) {
                     try { p.seekTo(pendingSeekMs); } catch (Exception ignored) {}
                 }
                 pendingSeekMs = 0;
@@ -964,7 +1013,14 @@ final class QuranPlayer {
             });
             mp.setOnCompletionListener(p -> {
                 if (p != player) return;
-                if (mode == MODE_SURAH) {
+                if (mode == MODE_MUSIC) {
+                    if (musicQueue.size() > 1) {
+                        musicIndex = (musicIndex + 1) % musicQueue.size();
+                        playCurrent();
+                    } else {
+                        stop();
+                    }
+                } else if (mode == MODE_SURAH) {
                     onSurahHeard(surahNumber);
                     int next = surahNumber >= 114 ? 1 : surahNumber + 1;
                     mode = MODE_SURAH;
@@ -1134,7 +1190,7 @@ final class QuranPlayer {
             }
             // The place with the speed and the time it was read: the car works out the progress itself, so nothing
             // is sent every second. A radio, being live, has no place.
-            boolean surah = mode == MODE_SURAH && (state == STATE_PLAYING || state == STATE_PAUSED);
+            boolean surah = holds() && (state == STATE_PLAYING || state == STATE_PAUSED);
             long actions = PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE
                     | PlaybackState.ACTION_STOP | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS
                     | (surah ? PlaybackState.ACTION_SEEK_TO | PlaybackState.ACTION_FAST_FORWARD | PlaybackState.ACTION_REWIND : 0);
@@ -1147,7 +1203,8 @@ final class QuranPlayer {
             MediaMetadata.Builder meta = new MediaMetadata.Builder()
                     .putString(MediaMetadata.METADATA_KEY_TITLE, currentTitle())
                     .putString(MediaMetadata.METADATA_KEY_ARTIST, sessionArtist())
-                    .putString(MediaMetadata.METADATA_KEY_ALBUM, mode == MODE_FM ? L10n.t("الإذاعات") : L10n.t("القرآن الكريم"))
+                    .putString(MediaMetadata.METADATA_KEY_ALBUM, mode == MODE_MUSIC ? L10n.t("مكتبتي الغنائية")
+                            : mode == MODE_FM ? L10n.t("الإذاعات") : L10n.t("القرآن الكريم"))
                     .putString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE, currentTitle())
                     .putString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE, currentSubtitle());
             if (surah && durationMs() > 0) {
@@ -1171,6 +1228,7 @@ final class QuranPlayer {
 
     /** The "artist" line of the car's now-playing: the reciter of a surah, the country of a station. */
     private String sessionArtist() {
+        if (mode == MODE_MUSIC) return currentSong() != null ? currentSong().artist : "";
         if (mode == MODE_SURAH) return currentReciter().name;
         if (mode == MODE_FM) {
             RadioStations.Station st = fmStation();

@@ -314,6 +314,10 @@ public class HomeActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == MusicLibrary.REQ_AUDIO) {
+            if (tv != null) tv.music.permissionAnswered();
+            return;
+        }
         if (requestCode != 1001) return;
         if (Places.permitted(this)) {
             refreshLocation(true);
@@ -924,12 +928,12 @@ public class HomeActivity extends Activity {
     String localDigits(String value) {
         if (value == null) return "";
         // 4.8.4-car: follows the app's language, not the box's: an Arabic home on a box set to English showed
-        // «بعد 4 س 25 د» next to «١١:٤٢ ص».
+        // «بعد 4 س 25 د» next to «11:42 ص».
         if (!"ar".equals(L10n.dateLocale().getLanguage())) return value;
         StringBuilder out = new StringBuilder(value.length());
         for (int i = 0; i < value.length(); i++) {
             char c = value.charAt(i);
-            if (c >= '0' && c <= '9') out.append((char) ('٠' + (c - '0')));
+            if (c >= '٠' && c <= '٩') out.append((char) ('0' + (c - '٠'))); // 4.9.3-car: Western digits
             else out.append(c);
         }
         return out.toString();

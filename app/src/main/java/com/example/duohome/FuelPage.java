@@ -30,7 +30,7 @@ final class FuelPage {
     static final String PREF_LOG = "fuel_log";     // "time,amount,odoKm;..." oldest first
     static final String PREF_PRICE = "fuel_price"; // halalas per litre
     private static final int[] PRICES = {218, 233, 166};
-    private static final String[] PRICE_NAMES = {"بنزين ٩١", "بنزين ٩٥", "ديزل"};
+    private static final String[] PRICE_NAMES = {"بنزين 91", "بنزين 95", "ديزل"};
     private static final int[] AMOUNTS = {50, 100, 150};
 
     static final class Fill {
@@ -224,7 +224,7 @@ final class FuelPage {
         List<Fill> list = fills(prefs);
         double price = pricePerLitre();
         double a = average(list, price);
-        avg.setText(a < 0 ? "—" : L10n.local(String.format(Locale.US, "%.1f", a)) + " " + L10n.t("لتر/١٠٠ كم"));
+        avg.setText(a < 0 ? "—" : L10n.local(String.format(Locale.US, "%.1f", a)) + " " + L10n.t("لتر/100 كم"));
         Calendar now = Calendar.getInstance();
         double[] months = new double[5];
         for (Fill f : list) {

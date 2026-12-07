@@ -48,7 +48,7 @@ final class Profiles {
         }
         if (out.isEmpty()) {
             String n = p().getString(Greeting.PREF_NAME, "").trim();
-            out.add(n.isEmpty() ? L10n.t("السائق ١") : n);
+            out.add(n.isEmpty() ? L10n.t("السائق 1") : n);
         }
         return out;
     }

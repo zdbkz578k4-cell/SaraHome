@@ -306,7 +306,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         }
     }
 
-    /** "⚽ هدف للهلال" / "الهلال ٢ – ١ النصر · ٦٧'"; or "انتهت: ..." when {@code scorer} is null. */
+    /** "⚽ هدف للهلال" / "الهلال 2 – 1 النصر · 67'"; or "انتهت: ..." when {@code scorer} is null. */
     private static void notifyScore(Context context, Matches.Match match, String scorer) {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         if (manager == null) {
@@ -339,7 +339,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         }
         StringBuilder out = new StringBuilder();
         for (char c : text.toCharArray()) {
-            out.append(c >= '0' && c <= '9' ? (char) ('٠' + (c - '0')) : c);
+            out.append(c >= '٠' && c <= '٩' ? (char) ('0' + (c - '٠')) : c); // 4.9.3-car: Western digits
         }
         return out.toString();
     }
@@ -399,7 +399,7 @@ public class ReminderReceiver extends BroadcastReceiver {
 
     /** The khatma's daily reminder at the chosen time, while a khatma is going and today's portion isn't read. */
 
-    /** "وردك اليوم: الجزء ١٢" — only when today's portion isn't marked read yet. */
+    /** "وردك اليوم: الجزء 12" — only when today's portion isn't marked read yet. */
 
     /** Once per kind (rain, dust) every twelve hours at most. */
     static void notifyWeather(Context context, Weather.Alert alert) {
@@ -433,7 +433,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         prefs.edit().putLong("wx_alert_told_" + alert.kind, now).apply();
     }
 
-    /** "الهلال × النصر", "تبدأ بعد ١٥ د، ٨:٣٠ م على ثمانية · دوري روشن السعودي". */
+    /** "الهلال × النصر", "تبدأ بعد 15 د، 8:30 م على ثمانية · دوري روشن السعودي". */
     static void notifyMatch(Context context, Intent intent) {
         long at = intent.getLongExtra("at", 0L);
         String home = intent.getStringExtra("home");

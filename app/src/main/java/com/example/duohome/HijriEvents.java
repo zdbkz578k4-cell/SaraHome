@@ -141,7 +141,7 @@ final class HijriEvents {
         list.add(new Occasion(kind, start, days, month, day));
     }
 
-    /** The Hijri date of an occasion, e.g. "١٣ جمادى الآخرة". */
+    /** The Hijri date of an occasion, e.g. "13 جمادى الآخرة". */
     static String hijriLabel(long when) {
         try {
             ULocale locale = new ULocale((L10n.isEnglish() ? "en" : "ar") + "@calendar=islamic-umalqura");

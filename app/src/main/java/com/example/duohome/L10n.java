@@ -49,7 +49,7 @@ final class L10n {
         english = en;
         if (en && table == null) table = load(app);
         // Arabic: the device's own default stays, as in 4.8.0 (the dates and the digits follow it as before).
-        Locale.setDefault(en ? Locale.US : deviceDefault);
+        Locale.setDefault(en ? Locale.US : AR_LATN); // 4.9.3-car: Western digits in Arabic too
         initialised = true;
     }
 
@@ -79,13 +79,14 @@ final class L10n {
      * before), else Arabic, so an Arabic home on a box set to English no longer shows «Tuesday، 1 December».
      */
     static Locale dateLocale() {
-        if (english) return Locale.US;
-        Locale d = deviceDefault != null ? deviceDefault : Locale.getDefault();
-        return AR.equals(d.getLanguage()) ? d : new Locale(AR);
+        return english ? Locale.US : AR_LATN;
     }
 
+    /** 4.9.3-car: Arabic with Western digits (0-9): the owner's choice for the whole home, dates and times included. */
+    static final Locale AR_LATN = Locale.forLanguageTag("ar-u-nu-latn");
+
     static Locale locale() {
-        return english ? Locale.ENGLISH : new Locale(AR);
+        return english ? Locale.ENGLISH : AR_LATN;
     }
 
     /** The context an activity is built on, with the resources (values / values-ar) and direction of the language. */
@@ -175,19 +176,21 @@ final class L10n {
     }
 
     /**
-     * 4.8.6-car: the figures as the home writes them in Arabic: «٤٢٫٦ كم»، «٨٤٬٢١٠» (Arabic-Indic digits, and the Arabic
+     * 4.8.6-car: the figures as the home writes them in Arabic: «42.6 كم»، «84,210» (Arabic-Indic digits, and the Arabic
      * decimal and thousands marks between digits); untouched in English. Follows the app's language, not the box's.
      */
     static String local(String s) {
         if (s == null) return "";
-        if (english || !AR.equals(dateLocale().getLanguage())) return latin(s);
+        if (english) return latin(s);
+        // 4.9.3-car: Western digits (0-9) in Arabic too, by the owner's choice; the Arabic words stay as they are.
         StringBuilder out = new StringBuilder(s.length());
         for (int i = 0; i < s.length(); i++) {
             char c = s.charAt(i);
             boolean between = i > 0 && i < s.length() - 1 && Character.isDigit(s.charAt(i - 1)) && Character.isDigit(s.charAt(i + 1));
-            if (c >= '0' && c <= '9') out.append((char) ('\u0660' + (c - '0')));
-            else if (c == '.' && between) out.append('\u066B');
-            else if (c == ',' && between) out.append('\u066C');
+            if (c >= '\u0660' && c <= '\u0669') out.append((char) ('0' + (c - '\u0660')));
+            else if (c >= '\u06F0' && c <= '\u06F9') out.append((char) ('0' + (c - '\u06F0')));
+            else if (c == '\u066B' && between) out.append('.');
+            else if (c == '\u066C' && between) out.append(',');
             else out.append(c);
         }
         return out.toString();

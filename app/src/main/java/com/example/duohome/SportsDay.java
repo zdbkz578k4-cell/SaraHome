@@ -397,7 +397,7 @@ final class SportsDay {
             }
         }
         if (L10n.isEnglish()) return best == null ? "Formula 1 race" : L10n.t(best) + " Grand Prix";
-        return best == null ? L10n.t("سباق الفورمولا ١") : L10n.t("جائزة ") + best + L10n.t(" الكبرى");
+        return best == null ? L10n.t("سباق الفورمولا 1") : L10n.t("جائزة ") + best + L10n.t(" الكبرى");
     }
 
     private static final String[][] CITIES = {
@@ -413,9 +413,9 @@ final class SportsDay {
 
     static String session(String abbr) {
         String a = abbr == null ? "" : abbr.toLowerCase(Locale.ROOT);
-        if (a.equals("fp1")) return L10n.t("التجارب الحرة ١");
-        if (a.equals("fp2")) return L10n.t("التجارب الحرة ٢");
-        if (a.equals("fp3")) return L10n.t("التجارب الحرة ٣");
+        if (a.equals("fp1")) return L10n.t("التجارب الحرة 1");
+        if (a.equals("fp2")) return L10n.t("التجارب الحرة 2");
+        if (a.equals("fp3")) return L10n.t("التجارب الحرة 3");
         if (a.startsWith("qual")) return L10n.t("التأهيل");
         if (a.contains("sprint") && a.contains("qual") || a.equals("sq") || a.equals("ss")) return L10n.t("تأهيل السباق السريع");
         if (a.contains("sprint")) return L10n.t("السباق السريع");

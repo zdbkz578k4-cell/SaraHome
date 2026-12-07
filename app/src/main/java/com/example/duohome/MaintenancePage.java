@@ -269,7 +269,7 @@ final class MaintenancePage {
                 .show();
     }
 
-    /** «بعد ٤٠٠ كم»، «تجاوز ١٢٠ كم»، «بعد ١٢ يومًا»، «سنة و٣ أشهر»، «انتهى منذ ٥ أيام». */
+    /** «بعد 400 كم»، «تجاوز 120 كم»، «بعد 12 يومًا»، «سنة و3 أشهر»، «انتهى منذ 5 أيام». */
     static String left(SharedPreferences p, Maintenance.Item it, long now) {
         if (it.byKm()) {
             double k = Maintenance.kmLeft(p, it);

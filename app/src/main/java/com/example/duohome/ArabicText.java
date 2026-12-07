@@ -134,16 +134,18 @@ final class ArabicText {
     static final char FSI = '\u2068';
     static final char PDI = '\u2069';
 
-    /** Western digits as Arabic-Indic ones (٠-٩), and a decimal point between two digits as the Arabic one (٫). */
+    /** Western digits as Arabic-Indic ones (0-9), and a decimal point between two digits as the Arabic one (٫). */
     static String easternDigits(CharSequence input) {
         if (input == null) return "";
         StringBuilder out = new StringBuilder(input.length());
         for (int i = 0; i < input.length(); i++) {
             char c = input.charAt(i);
             if (c >= '0' && c <= '9') {
-                out.append((char) ('٠' + (c - '0')));
-            } else if (c == '.' && i > 0 && i + 1 < input.length() && isDigit(input.charAt(i - 1)) && isDigit(input.charAt(i + 1))) {
-                out.append('٫');
+                out.append(c); // 4.9.3-car: Western digits (0-9) everywhere, by the owner's choice
+            } else if (c >= '٠' && c <= '٩') {
+                out.append((char) ('0' + (c - '٠')));
+            } else if (c == '٫' && i > 0 && i + 1 < input.length() && isDigit(input.charAt(i - 1)) && isDigit(input.charAt(i + 1))) {
+                out.append('.');
             } else {
                 out.append(c);
             }
@@ -167,7 +169,7 @@ final class ArabicText {
 
     /**
      * Arabic text made safe to show whatever the direction of the view it lands in: numbers written with
-     * Western digits become Arabic-Indic (so "إذاعة 24 ساعة" reads «إذاعة ٢٤ ساعة» and never flips to the
+     * Western digits become Arabic-Indic (so "إذاعة 24 ساعة" reads «إذاعة 24 ساعة» and never flips to the
      * wrong side), every Latin run ("MBC FM", "F1", "BBC") is kept left-to-right in an isolate with its own
      * digits untouched, and the whole is isolated right-to-left when it holds any Arabic. Idempotent.
      * Text without Arabic letters is returned unchanged. For display only: keep the plain text for search

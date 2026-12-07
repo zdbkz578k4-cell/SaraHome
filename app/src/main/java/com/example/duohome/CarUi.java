@@ -73,7 +73,7 @@ final class CarUi {
         return a.setDuration(SaraMotion.cap(s.durationMs)).setInterpolator(s);
     }
 
-    /** ١ زر التشغيل: a quick squeeze and back, a quarter of a second. */
+    /** 1 زر التشغيل: a quick squeeze and back, a quarter of a second. */
     static void squash(View v) {
         if (v == null || still()) return;
         v.animate().cancel();
@@ -82,7 +82,7 @@ final class CarUi {
         spring(v.animate().scaleX(1f).scaleY(1f), SaraMotion.EXPRESSIVE_FAST).start();
     }
 
-    /** ٦ المفضلة: one beat when a favourite is added or taken away. */
+    /** 6 المفضلة: one beat when a favourite is added or taken away. */
     static void pulse(View v) {
         if (v == null || still()) return;
         v.animate().cancel();
@@ -91,7 +91,7 @@ final class CarUi {
         spring(v.animate().scaleX(1f).scaleY(1f), SaraMotion.EXPRESSIVE_DEFAULT).start();
     }
 
-    /** ١١ الليل والنهار: the button turns like a coin; {@code atEdge} runs when it is edge-on (the face changes then). */
+    /** 11 الليل والنهار: the button turns like a coin; {@code atEdge} runs when it is edge-on (the face changes then). */
     static void coinFlip(View v, Runnable atEdge) {
         if (v == null || still()) {
             if (atEdge != null) atEdge.run();
@@ -106,7 +106,7 @@ final class CarUi {
         }).start();
     }
 
-    /** ١٥ تنبيه الأذان: the bell rings once, swinging less each time. */
+    /** 15 تنبيه الأذان: the bell rings once, swinging less each time. */
     static void ring(View v) {
         if (v == null || still() || SaraMotion.driving()) return; // a swinging bell is a distraction on the road
         v.animate().cancel();
@@ -121,7 +121,7 @@ final class CarUi {
         a.start();
     }
 
-    /** ٩ نتيجة المباراة: the old figure rolls up and away, the new one comes up from below, like an odometer. */
+    /** 9 نتيجة المباراة: the old figure rolls up and away, the new one comes up from below, like an odometer. */
     static void roll(final TextView v, final CharSequence next) {
         if (v == null) return;
         if (still() || v.getHeight() == 0) {
@@ -137,7 +137,7 @@ final class CarUi {
         }).start();
     }
 
-    /** ٣ (in the radial menu) buttons open out from the play button once. */
+    /** 3 (in the radial menu) buttons open out from the play button once. */
     static void bloom(View v, float fromX, float fromY, long delay) {
         if (v == null) return;
         if (still()) return;
@@ -155,7 +155,7 @@ final class CarUi {
         return v.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
     }
 
-    // ================================================================ ٥ شريط التلاوة
+    // ================================================================ 5 شريط التلاوة
 
     /**
      * Still bars under the Quran disc; the part already recited is gold. Dragging along it moves within the surah.
@@ -327,7 +327,7 @@ final class CarUi {
     }
 
 
-    // ================================================================ ١٠ صفحات المباريات
+    // ================================================================ 10 صفحات المباريات
 
     /** Dots under the match cards; the gold one stretches like a worm toward the next page while the row is swiped. */
     static final class WormDots extends View {
@@ -390,7 +390,7 @@ final class CarUi {
         }
     }
 
-    // ================================================================ ١٣ اسحب للتأكيد
+    // ================================================================ 13 اسحب للتأكيد
 
     /**
      * A slider for what can't be undone (uninstalling an app, restoring settings): nothing happens unless the thumb is
@@ -592,7 +592,7 @@ final class CarUi {
         return dialog;
     }
 
-    // ================================================================ ٧ حفظ السورة للرحلة
+    // ================================================================ 7 حفظ السورة للرحلة
 
     /** A ring that fills while a surah downloads, then turns into a check (or a red mark if it failed). */
     static final class SaveRing extends View {
@@ -665,7 +665,7 @@ final class CarUi {
         }
     }
 
-    // ================================================================ ٨ الوقت الباقي للصلاة
+    // ================================================================ 8 الوقت الباقي للصلاة
 
     /**
      * Behind the next prayer's row: a level that rises with the time gone since the last prayer, under a still wave
