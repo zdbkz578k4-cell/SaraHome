@@ -61,11 +61,17 @@ final class MusicLibrary {
     private static final java.util.Map<String, android.graphics.Bitmap> PHOTOS = new java.util.HashMap<>();
     private static final java.util.Set<String> TRIED = new java.util.HashSet<>();
     private String photoFor;
+    /** In the order a touch on an artist prefers them (the owner can pick another). */
     private static final String[][] APPS = {
+            {"com.google.android.apps.youtube.music", "يوتيوب ميوزك"},
             {"com.anghami", "أنغامي"},
-            {"com.spotify.music", "Spotify"},
-            {"com.google.android.apps.youtube.music", "YouTube Music"},
-            {"com.google.android.youtube", "YouTube"}};
+            {"com.spotify.music", "سبوتيفاي"},
+            {"com.google.android.youtube", "يوتيوب"}};
+    static final String PREF_APP = "music_app";
+    /** 4.9.5-car: «إذاعات الطرب»: stations of the radio page that carry the old songs, live inside Sara Home. */
+    private static final String[][] TARAB = {
+            {"khaleejiya", "طرب خليجي"}, {"jeddah", "الأغنية السعودية"}, {"kuwait", "الأغنية الكويتية"},
+            {"vdl", "صباحيات فيروز"}, {"khuzama", "الطرب والشعر"}, {"damascus", "الطرب الشامي"}};
     private static final int[][] COLORS = {
             {0xFFF2C46D, 0xFF8A5A2E}, {0xFF9AD1FF, 0xFF3B6FB0}, {0xFFF5A3C7, 0xFF8C3A64}, {0xFFA8E6B8, 0xFF2F7A4A},
             {0xFFD7C2FF, 0xFF5B3FA0}, {0xFFFFC09A, 0xFF9A4A22}, {0xFF9FE3E0, 0xFF2A6F7A}};
@@ -204,6 +210,12 @@ final class MusicLibrary {
         LinearLayout head = new LinearLayout(tv.home);
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.addView(label(L10n.t("مكتبتي الغنائية"), 30, ink(), true, Gravity.START), new LinearLayout.LayoutParams(0, -2, 1f));
+        String[] chosen = app();
+        if (chosen != null) {
+            LinearLayout.LayoutParams xl = new LinearLayout.LayoutParams(-2, px(52));
+            xl.setMarginStart(px(10));
+            head.addView(pill(L10n.t("التشغيل عبر:") + " " + L10n.t(chosen[1]) + " ▾", false, v -> chooseApp()), xl);
+        }
         String[] names = {L10n.t("الفنانون"), L10n.t("أغانيّ المحفوظة")};
         tabs = new TextView[names.length];
         for (int i = 0; i < names.length; i++) {
@@ -286,7 +298,7 @@ final class MusicLibrary {
 
     private void updateBar() {
         QuranPlayer q = tv.quran;
-        boolean ours = q.mode() == QuranPlayer.MODE_MUSIC && q.currentSong() != null;
+        boolean ours = (q.mode() == QuranPlayer.MODE_MUSIC && q.currentSong() != null) || q.mode() == QuranPlayer.MODE_FM;
         boolean playing = ours && q.isPlayingOrBuffering();
         barTitle.setText(ours ? q.currentTitle() : L10n.t("اختر فنانًا أو أغنية"));
         barArtist.setText(ours ? q.currentSubtitle() + "  ·  " + (playing ? L10n.t("يُشغَّل الآن") : L10n.t("متوقف"))
@@ -303,7 +315,79 @@ final class MusicLibrary {
         else fillSongs(null, null);
     }
 
+    private TextView section(String s) {
+        TextView t = label(s, 20, light() ? 0xFF8A5A2E : 0xFFF2C46D, true, Gravity.START);
+        t.setPadding(px(4), px(10), px(4), px(6));
+        body.addView(t, new LinearLayout.LayoutParams(-1, -2));
+        return t;
+    }
+
+    private void fillTarab() {
+        section(L10n.t("إذاعات الطرب — بث مباشر داخل سارة هوم"));
+        LinearLayout row = null;
+        for (int i = 0; i < TARAB.length; i++) {
+            final RadioStations.Station st = RadioStations.byId(TARAB[i][0]);
+            if (st == null) continue;
+            if (row == null || row.getChildCount() >= 3) {
+                row = new LinearLayout(tv.home);
+                LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, -2);
+                rl.topMargin = px(8);
+                body.addView(row, rl);
+            }
+            LinearLayout cell = new LinearLayout(tv.home);
+            cell.setGravity(Gravity.CENTER_VERTICAL);
+            cell.setPadding(px(14), px(10), px(14), px(10));
+            GradientDrawable g = new GradientDrawable();
+            g.setColor(light() ? 0xB3FFFFFF : 0x14FFFFFF);
+            g.setCornerRadius(px(18));
+            cell.setBackground(g);
+            int logo = RadioStations.logo(tv.home, st.id);
+            View icon;
+            if (logo != 0) {
+                ImageView iv = new ImageView(tv.home);
+                iv.setImageResource(logo);
+                iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                iv.setOutlineProvider(new android.view.ViewOutlineProvider() {
+                    @Override
+                    public void getOutline(View v, android.graphics.Outline o) {
+                        o.setOval(0, 0, v.getWidth(), v.getHeight());
+                    }
+                });
+                iv.setClipToOutline(true);
+                icon = iv;
+            } else {
+                TextView d = label(st.shortName, 12, 0xFFFFFFFF, true, Gravity.CENTER);
+                GradientDrawable dg = new GradientDrawable();
+                dg.setShape(GradientDrawable.OVAL);
+                dg.setColor(RadioStations.COLORS[st.tab][light() ? 0 : 1]);
+                d.setBackground(dg);
+                icon = d;
+            }
+            cell.addView(icon, new LinearLayout.LayoutParams(px(48), px(48)));
+            LinearLayout w = new LinearLayout(tv.home);
+            w.setOrientation(LinearLayout.VERTICAL);
+            w.setPadding(px(12), 0, px(4), 0);
+            TextView n = label(L10n.t(st.name), 18, ink(), true, Gravity.START);
+            n.setSingleLine(true);
+            w.addView(n);
+            w.addView(label(L10n.t(TARAB[i][1]), 14, sub(), false, Gravity.START));
+            cell.addView(w, new LinearLayout.LayoutParams(0, -2, 1f));
+            cell.setClickable(true);
+            cell.setContentDescription(st.name);
+            cell.setOnClickListener(v -> {
+                tv.quran.selectFm(st.id, true);
+                later();
+            });
+            CarUi.pressable(cell, px(18));
+            LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, -2, 1f);
+            if (row.getChildCount() > 0) cl.setMarginStart(px(10));
+            row.addView(cell, cl);
+        }
+    }
+
     private void fillArtists() {
+        section(app() != null ? L10n.t("لمسة واحدة: تبدأ أغاني الفنان فورًا في") + " " + L10n.t(app()[1])
+                : L10n.t("فنانوك"));
         List<String> names = artists();
         List<QuranPlayer.Song> all = songs();
         LinearLayout row = null;
@@ -353,10 +437,12 @@ final class MusicLibrary {
             LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-1, -2);
             nl.topMargin = px(10);
             cell.addView(n, nl);
-            cell.addView(label(count == 0 ? L10n.t("عبر تطبيق الموسيقى") : count + " " + L10n.t("أغنية محفوظة"), 14, sub(), false, Gravity.CENTER));
+            String line = app() != null ? L10n.t("▶ تشغيل فوري") : count == 0 ? L10n.t("لا تطبيق موسيقى") : count + " " + L10n.t("أغنية محفوظة");
+            if (app() != null && count > 0) line += " · " + count + " " + L10n.t("محفوظة");
+            cell.addView(label(line, 14, sub(), false, Gravity.CENTER));
             cell.setClickable(true);
             cell.setContentDescription(name);
-            cell.setOnClickListener(v -> artist(name));
+            cell.setOnClickListener(v -> touch(name));
             cell.setOnLongClickListener(v -> {
                 artistMenu(name);
                 return true;
@@ -365,7 +451,8 @@ final class MusicLibrary {
             row.addView(cell, new LinearLayout.LayoutParams(0, -2, 1f));
         }
         if (row != null) while (row.getChildCount() < cols) row.addView(new View(tv.home), new LinearLayout.LayoutParams(0, 1, 1f));
-        TextView hint = label(L10n.t("لمسة على الفنان: أغانيك المحفوظة له، أو تشغيله في تطبيق الموسيقى · ضغطة طويلة: صورته أو إزالته")
+        fillTarab();
+        TextView hint = label(L10n.t("ضغطة طويلة على الفنان: أغانيك المحفوظة له، وتطبيقات أخرى، وصورته، وإزالته")
                 + "\n" + L10n.t("الصور من ويكيميديا كومنز بتراخيص حرة، أو صورة تختارها من العلبة"), 15, sub(), false, Gravity.CENTER);
         LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-1, -2);
         hl.topMargin = px(16);
@@ -521,6 +608,50 @@ final class MusicLibrary {
                 }).setNegativeButton(L10n.t("إلغاء"), null).show();
     }
 
+    // ---------------------------------------------------------------- the music app
+
+    private List<String[]> installedApps() {
+        List<String[]> out = new ArrayList<>();
+        PackageManager pm = tv.home.getPackageManager();
+        for (String[] a : APPS) if (pm.getLaunchIntentForPackage(a[0]) != null) out.add(a);
+        return out;
+    }
+
+    /** The app a touch on an artist plays in: the owner's pick, else the first installed. */
+    private String[] app() {
+        List<String[]> apps = installedApps();
+        String want = tv.home.prefs.getString(PREF_APP, "");
+        for (String[] a : apps) if (a[0].equals(want)) return a;
+        return apps.isEmpty() ? null : apps.get(0);
+    }
+
+    private void chooseApp() {
+        final List<String[]> apps = installedApps();
+        if (apps.isEmpty()) {
+            L10n.toast(tv.home, L10n.t("لا يوجد تطبيق موسيقى في العلبة: ثبّت يوتيوب ميوزك أو أنغامي"), android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
+        String[] names = new String[apps.size()];
+        String[] cur = app();
+        int sel = -1;
+        for (int i = 0; i < names.length; i++) {
+            names[i] = L10n.t(apps.get(i)[1]);
+            if (cur != null && cur[0].equals(apps.get(i)[0])) sel = i;
+        }
+        tv.showListDialog(L10n.t("التشغيل عبر"), names, sel, L10n.t("إغلاق"), null, w -> {
+            if (w < 0 || w >= apps.size()) return;
+            tv.home.prefs.edit().putString(PREF_APP, apps.get(w)[0]).apply();
+            open();
+        });
+    }
+
+    /** A touch on an artist: their songs start at once in the music app; without one, their saved songs. */
+    private void touch(String name) {
+        String[] a = app();
+        if (a != null) playIn(a[0], name);
+        else artist(name);
+    }
+
     // ---------------------------------------------------------------- the photos
 
     private java.io.File photoFile(String name, boolean own) {
@@ -628,11 +759,12 @@ final class MusicLibrary {
 
     private void artistMenu(final String name) {
         final boolean own = photoFile(name, true).exists();
-        String[] rows = own ? new String[]{L10n.t("اختر صورة من العلبة"), L10n.t("أرجع الصورة الأصلية"), L10n.t("إزالة من المكتبة")}
-                : new String[]{L10n.t("اختر صورة من العلبة"), L10n.t("إزالة من المكتبة")};
+        String[] rows = own ? new String[]{L10n.t("خيارات التشغيل"), L10n.t("اختر صورة من العلبة"), L10n.t("أرجع الصورة الأصلية"), L10n.t("إزالة من المكتبة")}
+                : new String[]{L10n.t("خيارات التشغيل"), L10n.t("اختر صورة من العلبة"), L10n.t("إزالة من المكتبة")};
         tv.showListDialog(name, rows, -1, L10n.t("إغلاق"), null, w -> {
-            if (w == 0) choosePhoto(name);
-            else if (own && w == 1) {
+            if (w == 0) artist(name);
+            else if (w == 1) choosePhoto(name);
+            else if (own && w == 2) {
                 photoFile(name, true).delete();
                 PHOTOS.remove(name);
                 TRIED.remove(name);
