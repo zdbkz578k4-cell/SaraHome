@@ -49,7 +49,7 @@ final class Backup {
                 // the journey of the day (where it started, the road so far) and the clubs' standing kept for the
                 // wide match card; the saved destinations («وجهاتي») are kept
                 || key.startsWith("trip_") || key.startsWith("standing_") || key.startsWith("home_league_")
-                || key.startsWith("sport_");
+                || key.startsWith("sport_") || key.startsWith("valet_") || key.equals("greet_day");
     }
 
     static String export(SharedPreferences prefs) throws JSONException {

@@ -139,6 +139,8 @@ public final class TripService extends Service implements LocationListener {
         c.setTimeInMillis(now);
         String day = c.get(Calendar.YEAR) + "-" + c.get(Calendar.DAY_OF_YEAR);
         String month = c.get(Calendar.YEAR) + "-" + c.get(Calendar.MONTH);
+        s.weekNow = weekKey(now);
+        s.alertKmh = prefs.getInt(PREF_SPEED_ALERT, 0);
         s.onFix(l.getLatitude(), l.getLongitude(), now, l.hasSpeed() ? l.getSpeed() * 3.6f : -1f,
                 l.hasAccuracy() ? l.getAccuracy() : 0f, day, month);
         last = l;
@@ -156,6 +158,15 @@ public final class TripService extends Service implements LocationListener {
         if (now - savedAt > 15_000L) persist();
         for (Listener x : new ArrayList<>(listeners)) x.tripChanged();
         if (still >= PARK_AFTER_MS) finish(); // parked: the GPS rests until the next drive
+    }
+
+    /** 4.9.0-car: the calendar week of a time, weeks starting on Sunday. */
+    static String weekKey(long at) {
+        Calendar c = Calendar.getInstance();
+        c.setFirstDayOfWeek(Calendar.SUNDAY);
+        c.setMinimalDaysInFirstWeek(1);
+        c.setTimeInMillis(at);
+        return c.getWeekYear() + "-W" + c.get(Calendar.WEEK_OF_YEAR);
     }
 
     /** One short beep when the speed passes the chosen limit; again only after dropping 5 km/h under it. */

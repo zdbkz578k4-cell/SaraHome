@@ -347,6 +347,13 @@ public class HomeActivity extends Activity {
         }
     }
 
+    /** 4.9.0-car: the answers to «أضف ودجت» (Android's permission, then the widget's own settings). */
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (tv != null) tv.widgets.result(requestCode, resultCode);
+    }
+
     @Override
     protected void onDestroy() {
         try {

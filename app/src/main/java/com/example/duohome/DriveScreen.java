@@ -226,6 +226,8 @@ final class DriveScreen implements LocationListener, TripTracker.Moments {
         }
         last = l;
         lastKmh = kmh;
+        tv.valet.speed(kmh);
+        tv.reminders.onFix(l.getLatitude(), l.getLongitude());
         boolean wasLocked = lockedBefore;
         lockedBefore = locked();
         if (lockedBefore && !wasLocked) closeDetails();

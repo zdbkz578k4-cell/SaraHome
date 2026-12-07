@@ -174,6 +174,17 @@ final class CarHome {
     private String shownNewsTitle;
     NewsVoice newsVoice;
     final Standby standby = new Standby(this);
+    final Valet valet = new Valet(this);
+    final Reminders reminders = new Reminders(this);
+    final Widgets widgets = new Widgets(this);
+    WeatherLayer weatherLayer;
+
+    /** The live weather follows the forecast now and the backdrop's light or dark. */
+    void updateWeatherLayer() {
+        if (weatherLayer == null) return;
+        Weather.Now w = Weather.cached(home.prefs);
+        weatherLayer.set(new WeatherLayer.SharedPreferencesHolder(home.prefs), w == null ? 0 : w.code, false, theme.light);
+    }
     private boolean showing;
 
     /** The home is on the screen (resumed). */
@@ -448,6 +459,8 @@ final class CarHome {
         // built underneath (its players, news and matches keep working) and returns from the settings.
         deck = new HomeDeck(this);
         view.addView(deck.view, 1, new FrameLayout.LayoutParams(-1, -1));
+        weatherLayer = new WeatherLayer(home); // 4.9.0-car: rain, snow or haze on the backdrop, under everything
+        view.addView(weatherLayer, 0, new FrameLayout.LayoutParams(-1, -1));
         applyDeckChoice();
         applyBackdropTheme();
         // 4.6.1-car: the Arabic voice for «اسمع الأخبار»; the speaker shows only once the box says it has one.
@@ -962,6 +975,16 @@ final class CarHome {
         acts.add(() -> TripBoardPage.open(this));
         rows.add(L10n.t("الصيانة والوثائق"));
         acts.add(() -> MaintenancePage.open(this));
+        rows.add(L10n.t("الودجتات"));
+        acts.add(widgets::open);
+        rows.add(L10n.t("تذكيراتي"));
+        acts.add(reminders::open);
+        rows.add(L10n.t("تقرير الأسبوع"));
+        acts.add(() -> WeekPage.open(this));
+        rows.add(L10n.t("سجل الوقود"));
+        acts.add(() -> FuelPage.open(this));
+        rows.add(L10n.t("وضع الموقف (للغسيل أو الموقف)"));
+        acts.add(valet::start);
         rows.add(L10n.t("تغيير المدينة للطقس والصلاة (") + cityName + ")");
         acts.add(() -> { listBack = this::openQuickMenu; openCityPicker(false); });
         rows.add(L10n.t("تجربة تنبيه وقت الصلاة"));
@@ -1900,6 +1923,7 @@ final class CarHome {
     }
 
     void refreshInfo() {
+        updateWeatherLayer();
         long now = System.currentTimeMillis();
         String resolvedBg = CarBackdrops.resolveThemeId(home.prefs, now);
         if (!resolvedBg.equals(theme.id)) {
@@ -1992,8 +2016,12 @@ final class CarHome {
         rear.start();
         if (deck.view.getVisibility() == View.VISIBLE) deck.resume();
         showing = true;
+        if (weatherLayer != null) weatherLayer.setRunning(true);
+        valet.resume();
         standby.resume();
         Greeting.maybe(this);
+        reminders.back();
+        widgets.resume();
         refreshInfo();
         refreshMatches();
         home.refreshMatches(Matches.cached(home.prefs).isEmpty());
@@ -2022,6 +2050,9 @@ final class CarHome {
         if (nowPlaying != null) nowPlaying.pause();
         if (deck != null) deck.pause();
         standby.pause();
+        reminders.away();
+        widgets.pause();
+        if (weatherLayer != null) weatherLayer.setRunning(false);
         view.removeCallbacks(greetLater);
         showing = false;
         stopStarPulse(); // no pulse behind another app; it starts again on resume

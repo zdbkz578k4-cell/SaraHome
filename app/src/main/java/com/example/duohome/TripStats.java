@@ -22,6 +22,10 @@ final class TripStats {
         int stops;
         long stoppedMs;
         long startedAt;
+        /** 4.9.0-car: sudden braking (a drop of more than 11 km/h in a second, from above 30), time above the alert, the longest trip. */
+        int brakes;
+        long overMs;
+        double longestKm;
 
         float averageKmh() {
             return movingMs < 60_000L ? 0f : (float) (km / (movingMs / 3_600_000.0));
@@ -34,10 +38,34 @@ final class TripStats {
             stops = 0;
             stoppedMs = 0;
             startedAt = now;
+            brakes = 0;
+            overMs = 0;
+            longestKm = 0;
+        }
+
+        void copy(Period o) {
+            km = o.km;
+            movingMs = o.movingMs;
+            maxKmh = o.maxKmh;
+            stops = o.stops;
+            stoppedMs = o.stoppedMs;
+            startedAt = o.startedAt;
+            brakes = o.brakes;
+            overMs = o.overMs;
+            longestKm = o.longestKm;
+        }
+
+        /** 4.9.0-car: a calm-driving score out of 100: sudden braking per 100 km and minutes above the alert take from it. */
+        int score() {
+            if (km < 1) return -1;
+            double per100 = brakes / km * 100.0;
+            double over = overMs / 60_000.0;
+            return (int) Math.round(Math.max(0, 100 - Math.min(45, per100 * 8) - Math.min(45, over * 1.5)));
         }
 
         String save() {
-            return km + "," + movingMs + "," + maxKmh + "," + stops + "," + stoppedMs + "," + startedAt;
+            return km + "," + movingMs + "," + maxKmh + "," + stops + "," + stoppedMs + "," + startedAt + "," + brakes + ","
+                    + overMs + "," + longestKm;
         }
 
         void load(String s) {
@@ -50,6 +78,11 @@ final class TripStats {
                 stops = Integer.parseInt(p[3]);
                 stoppedMs = Long.parseLong(p[4]);
                 startedAt = Long.parseLong(p[5]);
+                if (p.length >= 9) {
+                    brakes = Integer.parseInt(p[6]);
+                    overMs = Long.parseLong(p[7]);
+                    longestKm = Double.parseDouble(p[8]);
+                }
             } catch (Exception e) {
                 clear(0L);
             }
@@ -59,6 +92,14 @@ final class TripStats {
     final Period trip = new Period();
     final Period day = new Period();
     final Period month = new Period();
+    final Period week = new Period();
+    final Period lastWeek = new Period();
+    String weekKey = "";
+    /** Set by the caller before each fix: the calendar week of the fix, and the speed alert (0: off). */
+    String weekNow = "";
+    float alertKmh;
+    private float prevKmh;
+    private long prevAt;
     String dayKey = "";
     String monthKey = "";
 
@@ -87,6 +128,11 @@ final class TripStats {
             this.monthKey = monthKey;
             month.clear(at);
         }
+        if (!weekNow.isEmpty() && !weekNow.equals(weekKey)) {
+            if (!weekKey.isEmpty()) lastWeek.copy(week);
+            weekKey = weekNow;
+            week.clear(at);
+        }
         if (lastAt == 0L || at <= lastAt) {
             remember(lat, lng, at);
             nowKmh = Math.max(0f, kmh);
@@ -103,6 +149,10 @@ final class TripStats {
             return;
         }
         nowKmh = speed;
+        boolean braked = prevAt != 0L && at - prevAt <= 3_000L && prevKmh > 30f
+                && (prevKmh - speed) / ((at - prevAt) / 1000f) > 11f;
+        prevKmh = speed;
+        prevAt = at;
         boolean moving = speed > MOVING_KMH;
         if (moving) {
             if (lastMoveAt == 0L || at - lastMoveAt >= TRIP_GAP_MS) trip.clear(at); // a new trip after a long stand
@@ -111,6 +161,7 @@ final class TripStats {
                 trip.stoppedMs += stood;
                 day.stoppedMs += stood;
                 month.stoppedMs += stood;
+                week.stoppedMs += stood;
             }
             stillSince = 0L;
             stopCounted = false;
@@ -118,18 +169,25 @@ final class TripStats {
             boolean precise = accuracyM <= MAX_ACCURACY_M;
             long moveMs = Math.min(dt, 10_000L); // a gap in the fixes is not counted as driving time
             if (precise) lastFixKm = km;
-            for (Period p : new Period[]{trip, day, month}) {
+            for (Period p : new Period[]{trip, day, month, week}) {
                 if (precise) p.km += km;
                 p.movingMs += moveMs;
                 if (speed > p.maxKmh) p.maxKmh = speed;
+                if (alertKmh > 0f && speed > alertKmh + 1f) p.overMs += moveMs;
+                if (p != trip && trip.km > p.longestKm) p.longestKm = trip.km;
             }
-        } else {
+        }
+        if (braked) {
+            for (Period p : new Period[]{trip, day, month, week}) p.brakes++;
+        }
+        if (!moving) {
             if (stillSince == 0L) stillSince = at;
             if (!stopCounted && lastMoveAt != 0L && at - stillSince >= STOP_AFTER_MS && at - lastMoveAt < TRIP_GAP_MS) {
                 stopCounted = true;
                 trip.stops++;
                 day.stops++;
                 month.stops++;
+                week.stops++;
             }
         }
         remember(lat, lng, at);
@@ -161,7 +219,7 @@ final class TripStats {
 
     String save() {
         return trip.save() + ";" + day.save() + ";" + month.save() + ";" + dayKey + ";" + monthKey + ";"
-                + lastMoveAt + ";" + lastLat + ";" + lastLng + ";" + lastAt;
+                + lastMoveAt + ";" + lastLat + ";" + lastLng + ";" + lastAt + ";" + week.save() + ";" + lastWeek.save() + ";" + weekKey;
     }
 
     void load(String s) {
@@ -180,6 +238,11 @@ final class TripStats {
             lastAt = Long.parseLong(p[8]);
         } catch (Exception e) {
             lastAt = 0L;
+        }
+        if (p.length >= 12) {
+            week.load(p[9]);
+            lastWeek.load(p[10]);
+            weekKey = p[11];
         }
     }
 }

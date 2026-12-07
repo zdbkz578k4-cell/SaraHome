@@ -170,6 +170,9 @@ public class SettingsActivity extends Activity {
                     prefs.edit().putInt(Standby.PREF_MIN, sbChoices[which]).apply();
                     recreate();
                 }));
+        toggle(look, L10n.t("الطقس الحي على الخلفية"), L10n.t("قطرات المطر على الزجاج وقت المطر، وثلج، وضباب؛ تهدأ أثناء القيادة"),
+                prefs.getBoolean(WeatherLayer.PREF_ON, true), true,
+                (button, on) -> prefs.edit().putBoolean(WeatherLayer.PREF_ON, on).apply());
         toggle(look, L10n.t("الترحيب الصوتي"), L10n.t("أول تشغيل كل يوم: صباح الخير، والطقس، ومباراة اليوم، وموعد الصيانة إن قرب"),
                 prefs.getBoolean(Greeting.PREF_ON, true), true,
                 (button, on) -> prefs.edit().putBoolean(Greeting.PREF_ON, on).apply());

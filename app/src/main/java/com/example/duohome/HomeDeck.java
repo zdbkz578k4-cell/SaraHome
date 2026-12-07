@@ -316,7 +316,8 @@ final class HomeDeck implements NowPlaying.Listener {
         LinearLayout.LayoutParams wLp = new LinearLayout.LayoutParams(-1, -2);
         wLp.topMargin = px(10);
         c.addView(weather, wLp);
-        weather.setOnClickListener(v -> tv.openCityPicker(false));
+        weather.setOnClickListener(v -> WeatherPage.open(tv)); // 4.9.0-car: the coming hours
+        weather.setContentDescription(L10n.t("الطقس في الساعات القادمة"));
 
         news = text("", 19, sub, false);
         news.setTypeface(MenuStyle.font(home, 400));
@@ -687,6 +688,12 @@ final class HomeDeck implements NowPlaying.Listener {
         acts.add(() -> TripBoardPage.open(tv));
         rows.add(L10n.t("الصيانة والوثائق"));
         acts.add(() -> MaintenancePage.open(tv));
+        rows.add(L10n.t("تذكيراتي"));
+        acts.add(tv.reminders::open);
+        rows.add(L10n.t("تقرير الأسبوع"));
+        acts.add(() -> WeekPage.open(tv));
+        rows.add(L10n.t("سجل الوقود"));
+        acts.add(() -> FuelPage.open(tv));
         rows.add(L10n.t("إلى أين؟ (وجهاتي والأقرب إليك)"));
         acts.add(() -> tv.drive.openDestinations());
         tv.showListDialog(L10n.t("سيارتي"), rows.toArray(new String[0]), -1, home.getString(R.string.cancel), null,
