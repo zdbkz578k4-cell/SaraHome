@@ -10,8 +10,15 @@ ACT="$PKG/com.example.duohome.HomeActivity"
 PREFS=shared_prefs/duo_home.xml
 mkdir -p "$OUT"
 
+alive() { # stop at once when the emulator is gone, instead of waiting for it until the job's time runs out
+  if [[ "$(timeout 20 adb get-state 2>/dev/null)" != "device" ]]; then
+    echo "::error::The emulator stopped (not the app): no more screenshots in this run." >&2
+    exit 3
+  fi
+}
 shot() { # name
   sleep "${WAIT:-2}"
+  alive
   adb exec-out screencap -p > "$OUT/$1.png"
   echo "shot $1 ($(wc -c < "$OUT/$1.png") bytes)"
 }
