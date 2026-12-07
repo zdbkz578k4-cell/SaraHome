@@ -675,14 +675,45 @@ public class SettingsActivity extends Activity {
         java.util.List<Matches.Team> teams = Matches.teams(prefs);
         String[] items = {
                 Lang.t("اختيار الدوريات (") + leagues.size() + Lang.t(" مفعّل)"),
-                Lang.t("اختيار الأندية المفضّلة (") + teams.size() + Lang.t(" نادي)")
+                Lang.t("اختيار الأندية المفضّلة (") + teams.size() + Lang.t(" نادي)"),
+                Lang.t("أنديتي المتابَعة")
         };
         showTvMenuDialog(Lang.t("الدوريات والأندية المفضّلة"), items, which -> {
             if (which == 0) {
                 pickTvLeagues();
-            } else {
+            } else if (which == 1) {
                 pickTvTeamsLeague();
+            } else {
+                pickTvFollowedTeams();
             }
+        });
+    }
+
+    /** Every followed club in one list, from all leagues, with its crest: uncheck to stop following it. */
+    private void pickTvFollowedTeams() {
+        final java.util.List<Matches.Team> saved = Matches.teams(prefs);
+        if (saved.isEmpty()) {
+            Toast.makeText(this, Lang.t("لم تختر أندية بعد"), Toast.LENGTH_SHORT).show();
+            pickTvTeamsLeague();
+            return;
+        }
+        String[] names = new String[saved.size()];
+        String[] ids = new String[saved.size()];
+        final boolean[] checked = new boolean[saved.size()];
+        for (int i = 0; i < saved.size(); i++) {
+            names[i] = Matches.arabic(saved.get(i).name) + "  ·  " + Matches.leagueShort(saved.get(i).league);
+            ids[i] = saved.get(i).id;
+            checked[i] = true;
+        }
+        showTvMultiCheckDialog(Lang.t("أنديتك المتابَعة (أزل التحديد للإلغاء)"), names, checked, ids, null, () -> {
+            java.util.ArrayList<Matches.Team> next = new java.util.ArrayList<>();
+            for (int i = 0; i < saved.size(); i++) {
+                if (checked[i]) next.add(saved.get(i));
+            }
+            Matches.saveTeams(prefs, next);
+            bumpStamp();
+            Toast.makeText(this, Lang.t("تم حفظ الأندية المفضّلة (") + next.size() + ")", Toast.LENGTH_SHORT).show();
+            build();
         });
     }
 
@@ -745,12 +776,16 @@ public class SettingsActivity extends Activity {
         final java.util.List<Matches.Team> saved = new java.util.ArrayList<>(Matches.teams(prefs));
         java.util.Set<String> savedIds = Matches.teamIds(prefs);
         String[] names = new String[fetched.size()];
+        String[] ids = new String[fetched.size()];
+        String[] logos = new String[fetched.size()];
         final boolean[] checked = new boolean[fetched.size()];
         for (int i = 0; i < fetched.size(); i++) {
             names[i] = Matches.arabic(fetched.get(i)[1]);
+            ids[i] = fetched.get(i)[0];
+            logos[i] = fetched.get(i).length > 2 ? fetched.get(i)[2] : "";
             checked[i] = savedIds.contains(fetched.get(i)[0]);
         }
-        showTvMultiCheckDialog(Lang.t("أندية ") + Matches.leagueName(slug), names, checked, () -> {
+        showTvMultiCheckDialog(Lang.t("أندية ") + Matches.leagueName(slug), names, checked, ids, logos, () -> {
             java.util.HashSet<String> inThisLeague = new java.util.HashSet<>();
             for (String[] t : fetched) inThisLeague.add(t[0]);
             java.util.ArrayList<Matches.Team> next = new java.util.ArrayList<>();
@@ -849,6 +884,17 @@ public class SettingsActivity extends Activity {
     }
 
     private void showTvMultiCheckDialog(String dialogTitle, final String[] items, final boolean[] checked, final Runnable onSave) {
+        showTvMultiCheckDialog(dialogTitle, items, checked, null, null, onSave);
+    }
+
+    /**
+     * With {@code crestIds}: each row carries its club's crest, from the kept file or downloaded in the background
+     * (a quiet round placeholder until it comes).
+     */
+    private void showTvMultiCheckDialog(String dialogTitle, final String[] items, final boolean[] checked,
+                                        final String[] crestIds, final String[] crestLogos, final Runnable onSave) {
+        final int crestSide = dp(30);
+        final TextView[] rows = new TextView[items.length];
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setLayoutDirection(Lang.dir());
@@ -877,6 +923,15 @@ public class SettingsActivity extends Activity {
             rowTv.setPadding(dp(14), dp(11), dp(14), dp(11));
             rowTv.setFocusable(true);
             rowTv.setClickable(true);
+            rows[i] = rowTv;
+            if (crestIds != null) {
+                GradientDrawable dot = new GradientDrawable();
+                dot.setShape(GradientDrawable.OVAL);
+                dot.setColor(0x22FFFFFF);
+                dot.setBounds(0, 0, crestSide, crestSide);
+                rowTv.setCompoundDrawablesRelative(null, null, dot, null);
+                rowTv.setCompoundDrawablePadding(dp(12));
+            }
             final Runnable refreshStyle = () -> {
                 boolean sel = checked[idx];
                 boolean foc = rowTv.isFocused();
@@ -914,6 +969,25 @@ public class SettingsActivity extends Activity {
             if (first == null) first = rowTv;
         }
         root.addView(sc, new LinearLayout.LayoutParams(-1, dp(310)));
+        if (crestIds != null) {
+            final android.content.Context app = getApplicationContext();
+            final boolean[] closed = new boolean[1];
+            dialog.setOnDismissListener(d -> closed[0] = true);
+            new Thread(() -> {
+                for (int i = 0; i < rows.length && i < crestIds.length; i++) {
+                    if (closed[0] || isFinishing() || isDestroyed()) return;
+                    final android.graphics.Bitmap bmp = Matches.crest(app, crestIds[i],
+                            crestLogos == null || i >= crestLogos.length ? null : crestLogos[i]);
+                    if (bmp == null) continue;
+                    final TextView row = rows[i];
+                    runOnUiThread(() -> {
+                        android.graphics.drawable.BitmapDrawable d = new android.graphics.drawable.BitmapDrawable(getResources(), bmp);
+                        d.setBounds(0, 0, crestSide, crestSide);
+                        row.setCompoundDrawablesRelative(null, null, d, null);
+                    });
+                }
+            }, "tv-crests").start();
+        }
 
         LinearLayout actions = new LinearLayout(this);
         actions.setOrientation(LinearLayout.HORIZONTAL);

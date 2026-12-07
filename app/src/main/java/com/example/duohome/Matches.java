@@ -69,10 +69,13 @@ final class Matches {
             {"eng.1", "الدوري الإنجليزي", "beIN SPORTS", "الإنجليزي"},
             {"esp.1", "الدوري الإسباني", "beIN SPORTS", "الإسباني"},
             {"ita.1", "الدوري الإيطالي", "STARZPLAY", "الإيطالي"},
+            {"ger.1", "الدوري الألماني", "", "الألماني"},
+            {"fra.1", "الدوري الفرنسي", "beIN SPORTS", "الفرنسي"},
+            {"uefa.europa", "الدوري الأوروبي", "beIN SPORTS", "الأوروبي"},
     };
 
     /** Where favourite clubs are picked from: ESPN's club list of each of the six. */
-    static final String[] TEAM_SOURCES = {"ksa.1", "eng.1", "esp.1", "ita.1", "uefa.champions", "afc.champions"};
+    static final String[] TEAM_SOURCES = {"ksa.1", "eng.1", "esp.1", "ita.1", "ger.1", "fra.1", "uefa.champions", "afc.champions"};
 
     static boolean followed(String slug) {
         for (String[] league : LEAGUES) {
@@ -85,7 +88,8 @@ final class Matches {
 
     /** Europe's leagues: their clubs also play in the Champions League. */
     static boolean european(String slug) {
-        return slug.startsWith("uefa.") || slug.equals("eng.1") || slug.equals("esp.1") || slug.equals("ita.1");
+        return slug.startsWith("uefa.") || slug.equals("eng.1") || slug.equals("esp.1") || slug.equals("ita.1")
+                || slug.equals("ger.1") || slug.equals("fra.1");
     }
 
 
@@ -428,7 +432,7 @@ final class Matches {
         return out.toString();
     }
 
-    /** The clubs of a league, as {id, name} sorted by their Arabic name. Off the main thread. */
+    /** The clubs of a league, as {id, name, logo} sorted by their Arabic name. Off the main thread. */
     static List<String[]> fetchTeams(String league) throws Exception {
         JSONObject root = new JSONObject(get(BASE + league + "/teams?limit=200"));
         ArrayList<String[]> list = new ArrayList<>();
@@ -438,7 +442,12 @@ final class Matches {
         for (int i = 0; teams != null && i < teams.length(); i++) {
             JSONObject team = teams.getJSONObject(i).optJSONObject("team");
             if (team != null && team.optString("id").length() > 0) {
-                list.add(new String[]{team.optString("id"), team.optString("displayName", team.optString("name", ""))});
+                String logo = "";
+                JSONArray logos = team.optJSONArray("logos");
+                if (logos != null && logos.length() > 0 && logos.optJSONObject(0) != null) {
+                    logo = logos.optJSONObject(0).optString("href", "");
+                }
+                list.add(new String[]{team.optString("id"), team.optString("displayName", team.optString("name", "")), logo});
             }
         }
         final java.text.Collator collator = java.text.Collator.getInstance(new Locale("ar"));
@@ -639,6 +648,21 @@ final class Matches {
         return saved;
     }
 
+    /** The club's crest, saved first when it isn't kept yet; null when there is none. Off the main thread. */
+    static android.graphics.Bitmap crest(android.content.Context context, String teamId, String logo) {
+        if (!hasFreshCrest(context, teamId) && logo != null && logo.length() > 0) {
+            byte[] data = download(smallLogo(logo));
+            if (data == null) {
+                data = download(logo);
+            }
+            if (data != null) {
+                saveCrest(context, teamId, data);
+            }
+        }
+        java.io.File file = crestFile(context, teamId);
+        return file.exists() ? android.graphics.BitmapFactory.decodeFile(file.getPath()) : null;
+    }
+
     private static byte[] download(String address) {
         try {
             return Net.get(address, 1_500_000, null);
@@ -818,6 +842,35 @@ final class Matches {
         name("RB Leipzig", "لايبزيغ");
         name("Eintracht Frankfurt", "آينتراخت فرانكفورت");
         name("VfB Stuttgart", "شتوتغارت");
+        name("VfL Wolfsburg", "فولفسبورغ");
+        name("Borussia Mönchengladbach", "بوروسيا مونشنغلادباخ");
+        name("Borussia Monchengladbach", "بوروسيا مونشنغلادباخ");
+        name("SC Freiburg", "فرايبورغ");
+        name("TSG Hoffenheim", "هوفنهايم");
+        name("1. FC Union Berlin", "يونيون برلين");
+        name("Union Berlin", "يونيون برلين");
+        name("Werder Bremen", "فيردر بريمن");
+        name("FC Augsburg", "أوغسبورغ");
+        name("Mainz", "ماينز");
+        name("1. FC Heidenheim 1846", "هايدنهايم");
+        name("FC St. Pauli", "سانت باولي");
+        name("Hamburg SV", "هامبورغ");
+        name("1. FC Cologne", "كولن");
+        name("Nice", "نيس");
+        name("Lens", "لانس");
+        name("Rennes", "رين");
+        name("Stade Rennais", "رين");
+        name("Nantes", "نانت");
+        name("Strasbourg", "ستراسبورغ");
+        name("Toulouse", "تولوز");
+        name("Brest", "بريست");
+        name("Stade Brestois 29", "بريست");
+        name("Auxerre", "أوكسير");
+        name("Angers", "أنجيه");
+        name("Le Havre AC", "لوهافر");
+        name("Lorient", "لوريان");
+        name("Metz", "ميتز");
+        name("Paris FC", "باريس إف سي");
         name("Juventus", "يوفنتوس");
         name("Internazionale", "إنتر");
         name("Inter Milan", "إنتر");
