@@ -185,6 +185,8 @@ public final class SaraTests {
         check("summary shows the freed MB: " + freed, freed.contains("500 MB") && freed.contains("1400 / 2048"));
         String clear = RamCleaner.summary(1400, 1403, 2048, 7);
         check("summary under 10 MB says already clear: " + clear, clear.contains("نظيفة") && !clear.contains("تحرّر"));
+        check("badge in GB: " + RamCleaner.badge(2471), RamCleaner.badge(2471).contains("2.4 GB"));
+        check("badge in MB under a GB: " + RamCleaner.badge(780), RamCleaner.badge(780).contains("780 MB"));
     }
 
     private static void softTimings() {

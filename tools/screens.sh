@@ -108,6 +108,18 @@ adb shell input keyevent DPAD_DOWN
 adb shell input keyevent DPAD_CENTER
 WAIT=2 shot ram-clean
 adb shell input keyevent BACK
+# The memory badge beside the clock (the owner's remote has no MENU key): up to the top bar, left to the badge, OK.
+for face in b a; do
+  set_pref tv_face "$face"
+  start_home
+  adb shell input keyevent DPAD_UP
+  adb shell input keyevent DPAD_UP
+  for _ in 1 2 3 4; do adb shell input keyevent DPAD_LEFT; done
+  WAIT=1 shot "$face-mem-badge"
+  adb shell input keyevent DPAD_CENTER
+  WAIT=3 shot "$face-mem-badge-clean"
+done
+set_pref tv_face b
 
 if [[ "${SCREENS_FULL:-0}" == 1 ]]; then
   for id in b_deep_blue b_dusk b_emerald b_light_lines b_aurora b_sand \

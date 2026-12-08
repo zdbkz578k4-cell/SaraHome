@@ -167,6 +167,7 @@ final class Lang {
                 "الذاكرة المتاحة:", "Free memory:",
                 "🧹 تنظيف الذاكرة", "🧹 Free up memory",
                 "تنظيف الذاكرة", "Free up memory",
+                "متاحة", "free",
                 "🧹 جارٍ التنظيف…", "🧹 Cleaning…",
                 "المتاحة الآن:", "Free now:",
                 "🧹 تحرّر", "🧹 Freed",

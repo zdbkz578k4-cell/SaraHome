@@ -227,6 +227,11 @@ final class StageA {
         LinearLayout.LayoutParams dLp = new LinearLayout.LayoutParams(-2, -2);
         dLp.topMargin = u(2);
         when.addView(date, dLp);
+        // 4.15.0-tv: the free memory beside the clock (OK cleans)
+        TvHome.detach(b.memBadge);
+        LinearLayout.LayoutParams mbLp = new LinearLayout.LayoutParams(-2, -2);
+        mbLp.setMarginEnd(u(14));
+        topBar.addView(b.memBadge, mbLp);
         topBar.addView(when, new LinearLayout.LayoutParams(-2, -2));
         LinearLayout.LayoutParams tbLp = (LinearLayout.LayoutParams) topBar.getLayoutParams();
         if (tbLp != null) {
@@ -286,7 +291,7 @@ final class StageA {
 
     boolean owns(View v) {
         if (v == null) return false;
-        if (b.navPills.contains(v) || rows.contains(v)) return true;
+        if (b.navPills.contains(v) || rows.contains(v) || v == b.memBadge) return true;
         return v == allPill || v == prayerCard || v == b.nextBtn || v == b.playBtn || v == b.prevBtn || v == b.libraryBtn;
     }
 
@@ -303,6 +308,7 @@ final class StageA {
     View dpad(View cur, int code, List<View> tiles) {
         List<View> all = new ArrayList<>(b.navPills);
         if (tv.luxuryUpdateStar != null) all.add(tv.luxuryUpdateStar);
+        if (b.memBadge != null) all.add(b.memBadge);
         all.add(allPill);
         all.addAll(rows);
         all.add(prayerCard);
@@ -635,6 +641,7 @@ final class StageA {
         WallTone tone = b.tone();
         boolean light = tone != null && tone.heroLight();
         b.clock.setTextColor(light ? StageB.INK : Color.WHITE);
+        b.styleMemBadge(light);
         if (date != null) date.setTextColor(light ? 0xB30C0F17 : SOFT);
         b.brand.getPaint().setShader(null);
         b.brand.setTextColor(light ? GOLD_DARK : GOLD);

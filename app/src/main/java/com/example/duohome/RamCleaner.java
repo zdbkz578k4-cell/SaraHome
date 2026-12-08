@@ -77,6 +77,14 @@ final class RamCleaner {
         return Lang.t("🧹 الذاكرة نظيفة أصلًا — ") + state;
     }
 
+    /** Pure: the top bar's badge, «🧹 2.4 GB متاحة» (MB under one GB). */
+    static String badge(long availMb) {
+        String amount = availMb >= 1024
+                ? String.format(java.util.Locale.US, "%.1f GB", availMb / 1024f)
+                : availMb + " MB";
+        return "🧹 " + amount + " " + Lang.t("متاحة");
+    }
+
     static long[] memoryMb(Context c) {
         ActivityManager am = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
         if (am == null) return new long[]{0, 0};

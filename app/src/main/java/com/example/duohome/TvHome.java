@@ -1922,8 +1922,12 @@ final class TvHome {
         });
     }
 
-    /** 4.15.0-tv: ends the background apps (RamCleaner); the result goes to {@code status} if given, else a toast. */
     void cleanMemory(final TextView status) {
+        cleanMemory(status, null);
+    }
+
+    /** 4.15.0-tv: ends the background apps (RamCleaner); the result goes to {@code status} if given, else a toast. */
+    void cleanMemory(final TextView status, final Runnable then) {
         if (status != null) status.setText(Lang.t("🧹 جارٍ التنظيف…"));
         ArrayList<String> pkgs = new ArrayList<>();
         for (HomeActivity.AppEntry e : home.tvApps()) pkgs.add(e.pkg);
@@ -1931,6 +1935,7 @@ final class TvHome {
             String line = RamCleaner.summary(before, after, total, apps);
             if (status != null && status.isAttachedToWindow()) status.setText(line);
             else Toast.makeText(home, line, Toast.LENGTH_LONG).show();
+            if (then != null) then.run();
         });
     }
 

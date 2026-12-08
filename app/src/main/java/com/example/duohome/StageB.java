@@ -91,6 +91,9 @@ final class StageB {
     // top bar
     TextView brand;
     TextView clock;
+    /** 4.15.0-tv: the free memory beside the clock; OK cleans (the owner's remote has no MENU key). */
+    TextView memBadge;
+    private boolean badgeLight;
     final List<TextView> navPills = new ArrayList<>();
     /** 4.14.2-tv: the top bar's buttons on one piece of Liquid Glass, with the lens under the remote. */
     LiquidTabBar navBar;
@@ -436,6 +439,19 @@ final class StageB {
             // 4.14.2-tv: without the font's extra padding the time fits the 40-unit bar; with it the tail of «ص»
             // was cut at the bottom and read as a stray comma (the emulator's shot of 4.14.1).
             clock.setIncludeFontPadding(false);
+            memBadge = tv.text("", 12f, Color.WHITE, 700);
+            memBadge.setId(View.generateViewId());
+            memBadge.setSingleLine(true);
+            memBadge.setGravity(Gravity.CENTER);
+            memBadge.setIncludeFontPadding(false);
+            memBadge.setPadding(u(11), u(6), u(11), u(6));
+            memBadge.setFocusable(true);
+            memBadge.setClickable(true);
+            memBadge.setOnFocusChangeListener((v, f) -> styleMemBadge(badgeLight));
+            memBadge.setOnClickListener(v -> {
+                memBadge.setText(Lang.t("🧹 جارٍ التنظيف…"));
+                tv.cleanMemory(null, this::refreshMemBadge);
+            });
             // 4.13.1-tv: «التطبيقات» left the top bar: it opened the same list as the dock's «كل التطبيقات» tile.
             String[] words = {Lang.t("المصادر"), Lang.t("الإعدادات")};
             for (int i = 0; i < words.length; i++) {
@@ -468,6 +484,10 @@ final class StageB {
         topBar.setClipChildren(false);
         topBar.addView(navBar(12, 5, 4), new LinearLayout.LayoutParams(-2, -2));
         topBar.addView(new View(home), new LinearLayout.LayoutParams(0, 1, 1f));
+        TvHome.detach(memBadge);
+        LinearLayout.LayoutParams mbLp = new LinearLayout.LayoutParams(-2, -2);
+        mbLp.setMarginEnd(u(12));
+        topBar.addView(memBadge, mbLp);
         TvHome.detach(clock);
         topBar.addView(clock, new LinearLayout.LayoutParams(-2, -2));
         LinearLayout.LayoutParams tbLp = (LinearLayout.LayoutParams) topBar.getLayoutParams();
@@ -501,7 +521,7 @@ final class StageB {
     boolean owns(View v) {
         if (a != null) return a.owns(v);
         if (v == null) return false;
-        if (navPills.contains(v)) return true;
+        if (navPills.contains(v) || v == memBadge) return true;
         for (View c : chipViews) if (c == v) return true;
         return v == remindBtn || v == detailsBtn || v == allBtn || v == nextBtn || v == playBtn || v == prevBtn
                 || v == repeatBtn || v == libraryBtn || v == sleepBtn;
@@ -522,7 +542,7 @@ final class StageB {
     View dpad(View cur, int code, List<View> tiles) {
         if (a != null) return a.dpad(cur, code, tiles);
         List<List<View>> rows = new ArrayList<>();
-        rows.add(usable(new ArrayList<View>(navPills), tv.luxuryUpdateStar));
+        rows.add(usable(new ArrayList<View>(navPills), tv.luxuryUpdateStar, memBadge));
         rows.add(playerShown
                 ? usable(list(nextBtn, playBtn, prevBtn, repeatBtn, libraryBtn, sleepBtn))
                 : usable(list(remindBtn, detailsBtn, allBtn)));
@@ -747,6 +767,7 @@ final class StageB {
         if (clock == null) return;
         long now = System.currentTimeMillis();
         clock.setText(home.localDigits(ArabicText.timeFormat(home).format(new Date(now))));
+        refreshMemBadge();
         if (a != null) {
             a.info();
             announceReminders(now);
@@ -1012,6 +1033,7 @@ final class StageB {
         if (tone == null || brand == null) return;
         boolean top = topLight();
         clock.setTextColor(ink(top));
+        styleMemBadge(top);
         if (playerShown) brandGradient();
         else {
             brand.getPaint().setShader(null);
@@ -1072,6 +1094,25 @@ final class StageB {
         pill.setBackground(null);
         pill.setForeground(null);
         pill.setTextColor(navBar != null && navBar.light() ? INK : Color.WHITE);
+    }
+
+    /** The badge's words: the free memory now (each minute with the clock, and after a clean). */
+    void refreshMemBadge() {
+        if (memBadge == null) return;
+        try {
+            long[] m = RamCleaner.memoryMb(home);
+            memBadge.setText(home.localDigits(RamCleaner.badge(m[0])));
+        } catch (Exception quiet) {
+            Quiet.log("StageB:memBadge", quiet);
+        }
+    }
+
+    /** Glass at rest on the top bar's place, white (dark on a light place) under the remote, as the hero buttons. */
+    void styleMemBadge(boolean light) {
+        if (memBadge == null) return;
+        badgeLight = light;
+        boolean f = memBadge.isFocused() && !memBadge.isInTouchMode();
+        styleFlat(memBadge, f, light ? 0x66FFFFFF : 0x24FFFFFF, light ? 0x33000000 : 0x47FFFFFF, u(14), light);
     }
 
     private void stylePlayIcon() {
