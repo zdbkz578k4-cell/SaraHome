@@ -959,50 +959,28 @@ final class CarHome {
         // 4.8.6-car: each row carries its own action, so adding or moving a row can never open the wrong thing.
         final List<String> rows = new ArrayList<>();
         final List<Runnable> acts = new ArrayList<>();
-        rows.add(L10n.t("إعدادات سارة هوم"));
-        acts.add(() -> home.startActivity(new Intent(home, SettingsActivity.class)));
-        rows.add(L10n.t("الشبكة (واي فاي)"));
-        acts.add(this::openWifi);
+        // 4.9.8-car: eleven rows in three groups (the screen, the box, the car); what lives in the bottom bar
+        // («التطبيقات»، «أغاني») or in «سيارتي» (the car's pages) is no longer repeated here.
         rows.add(theme.light ? L10n.t("الوضع الليلي") : L10n.t("الوضع النهاري"));
         acts.add(this::toggleDayNight);
         rows.add(L10n.t("تغيير خلفية الشاشة (") + CarBackdrops.name(theme) + ")");
         acts.add(() -> { listBack = this::openQuickMenu; openBackdropPicker(); });
-        rows.add(L10n.t("التطبيقات"));
-        acts.add(() -> openAllAppsModal(deduplicate(home.tvApps())));
-        rows.add(L10n.t("التطبيقات الأخيرة"));
-        acts.add(this::openRecentAppsDialog);
-        rows.add(L10n.t("إلى أين؟ (وجهاتي والأقرب إليك)"));
-        acts.add(() -> drive.openDestinations());
-        rows.add(L10n.t("أين سيارتي؟"));
-        acts.add(() -> ParkingPage.open(this));
-        rows.add(L10n.t("لوحة الرحلة"));
-        acts.add(() -> TripBoardPage.open(this));
-        rows.add(L10n.t("الصيانة والوثائق"));
-        acts.add(() -> MaintenancePage.open(this));
-        rows.add(L10n.t("من يقود؟ (") + profiles.names().get(Math.min(profiles.current(), profiles.names().size() - 1)) + ")");
-        acts.add(profiles::open);
-        rows.add(L10n.t("مكتبتي الغنائية"));
-        acts.add(music::open);
-        rows.add(L10n.t("تنظيف الذاكرة"));
-        acts.add(ram::open);
         rows.add(L10n.t("الودجتات"));
         acts.add(widgets::open);
-        rows.add(L10n.t("تذكيراتي"));
-        acts.add(reminders::open);
-        rows.add(L10n.t("تقرير الأسبوع"));
-        acts.add(() -> WeekPage.open(this));
-        rows.add(L10n.t("سجل الوقود"));
-        acts.add(() -> FuelPage.open(this));
+        rows.add(L10n.t("الشبكة (واي فاي)"));
+        acts.add(this::openWifi);
+        rows.add(L10n.t("التطبيقات الأخيرة"));
+        acts.add(this::openRecentAppsDialog);
+        rows.add(L10n.t("تنظيف الذاكرة"));
+        acts.add(ram::open);
+        rows.add(L10n.t("من يقود؟ (") + profiles.names().get(Math.min(profiles.current(), profiles.names().size() - 1)) + ")");
+        acts.add(profiles::open);
         rows.add(L10n.t("وضع الموقف (للغسيل أو الموقف)"));
         acts.add(valet::start);
         rows.add(L10n.t("تغيير المدينة للطقس والصلاة (") + cityName + ")");
         acts.add(() -> { listBack = this::openQuickMenu; openCityPicker(false); });
-        rows.add(L10n.t("تجربة تنبيه وقت الصلاة"));
-        acts.add(() -> {
-            long[] next = Prayers.next(home.prefs, System.currentTimeMillis());
-            int idx = (int) Math.max(0, Math.min(Prayers.NAMES.length - 1, next[0]));
-            showPrayerBanner(home.getString(Prayers.NAMES[idx]), cityName);
-        });
+        rows.add(L10n.t("إعدادات سارة هوم"));
+        acts.add(() -> home.startActivity(new Intent(home, SettingsActivity.class)));
         rows.add(L10n.t("إعدادات الجهاز"));
         acts.add(() -> launchSystemIntent(Settings.ACTION_SETTINGS, Settings.ACTION_SETTINGS));
         showListDialog(L10n.t("القائمة السريعة"), rows.toArray(new String[0]), -1, home.getString(R.string.cancel), null,
@@ -1950,6 +1928,13 @@ final class CarHome {
             checkPrayerTimeAlert(now);
         }
         showNews();
+    }
+
+    /** 4.9.8-car: «تجربة تنبيه وقت الصلاة» moved out of the quick menu to a long press on the prayer card. */
+    void testPrayerBanner() {
+        long[] next = Prayers.next(home.prefs, System.currentTimeMillis());
+        int idx = (int) Math.max(0, Math.min(Prayers.NAMES.length - 1, next[0]));
+        showPrayerBanner(home.getString(Prayers.NAMES[idx]), Places.hereName(home, home.prefs));
     }
 
     void showPrayerBanner(String prayerName, String cityName) {

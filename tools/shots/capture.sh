@@ -205,9 +205,21 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
   fi
   # A shot whose note starts with «menu» opens the quick menu first (the round button found by its description);
   # «menu>words» then taps the row that starts with those words (a list opened from the menu).
-  if [[ "$note" == menu* ]]; then
+  # «tab>WORD»: taps the bottom-bar button WORD and stops there. «car>words»: «سيارتي», then the row (as menu>).
+  if [[ "$note" == tab\>* ]]; then
+    tw="${note#tab>}"; tw="${tw%%[ ,]*}"
     adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1
-    nums="$(adb shell cat /data/local/tmp/ui.xml | tr '>' '\n' | grep 'content-desc="القائمة السريعة"' \
+    nums="$(adb shell cat /data/local/tmp/ui.xml | tr '>' '\n' | grep "content-desc=\"$tw\"" \
+      | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | head -1 | grep -oE '[0-9]+' | tr '\n' ' ')"
+    read -r x1 y1 x2 y2 <<< "$nums"
+    if [[ -n "${y2:-}" ]]; then adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2)); else echo "$shot: tab «$tw» not found" >>"$log"; fi
+    sleep 4
+  fi
+  if [[ "$note" == menu* || "$note" == car\>* ]]; then
+    opener='content-desc="القائمة السريعة"'
+    [[ "$note" == car\>* ]] && opener='content-desc="سيارتي"' && note="menu>${note#car>}"
+    adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1
+    nums="$(adb shell cat /data/local/tmp/ui.xml | tr '>' '\n' | grep "$opener" \
       | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | head -1 | grep -oE '[0-9]+' | tr '\n' ' ')"
     read -r x1 y1 x2 y2 <<< "$nums"
     if [[ -n "${y2:-}" ]]; then

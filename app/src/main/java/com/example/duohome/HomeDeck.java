@@ -344,6 +344,10 @@ final class HomeDeck implements NowPlaying.Listener {
         LinearLayout p = column();
         p.setPadding(px(20), px(16), px(20), px(16));
         p.setBackground(round(s2Solid(), 0, px(22)));
+        p.setOnLongClickListener(v -> { // 4.9.8-car: try the prayer alert (was in the quick menu)
+            tv.testPrayerBanner();
+            return true;
+        });
         LinearLayout r1 = row();
         r1.setGravity(Gravity.CENTER_VERTICAL);
         r1.addView(text(L10n.t("الصلاة القادمة"), 14, sub, true), new LinearLayout.LayoutParams(0, -2, 1f));
