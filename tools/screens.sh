@@ -46,8 +46,10 @@ PY
 }
 start_home() {
   adb shell am force-stop "$PKG"
-  adb shell am start -W -n "$ACT" > /dev/null
+  # 4.16.0-tv: how long a cold start takes (Android's own measure) and the home's first frame, in the log.
+  echo "START $(adb shell am start -W -n "$ACT" | grep -E 'TotalTime|WaitTime' | tr -s ' ' | tr '\n' ' ')"
   sleep 14
+  echo "START first-frame $(adb logcat -d -s SaraStart:I | tail -n 1)"
 }
 set_pref() { # name value (added when the prefs file does not have it yet)
   if adb shell "run-as $PKG grep -q 'name=\"$1\"' $PREFS"; then

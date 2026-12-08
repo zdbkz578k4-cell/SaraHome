@@ -94,17 +94,47 @@ final class ArabicText {
         return rtl(Lang.t("إذاعة مباشرة ٢٤ ساعة"));
     }
 
-    /** Western digits to Eastern-Arabic ones (٠-٩), as the rest of the UI writes numbers. */
+    /**
+     * 4.16.0-tv (owner's choice): the TV writes every number in Arabic digits 0-9, the Eastern ones (٠-٩, ۰-۹) and
+     * the Arabic percent and decimal signs turned into them. Everything else is kept.
+     */
     static String arabicDigits(CharSequence text) {
         if (text == null) {
             return "";
         }
-        StringBuilder out = new StringBuilder(text.length());
+        StringBuilder out = null;
         for (int i = 0; i < text.length(); i++) {
             char c = text.charAt(i);
-            out.append(c >= '0' && c <= '9' ? (char) ('٠' + (c - '0')) : c);
+            char w = latin(c);
+            if (w != c && out == null) {
+                out = new StringBuilder(text.length());
+                out.append(text, 0, i);
+            }
+            if (out != null) out.append(w);
         }
-        return out.toString();
+        return out == null ? text.toString() : out.toString();
+    }
+
+    /** 4.16.0-tv: line height for ayat and other vocalised lines (the Arabic interface guides' 1.7). */
+    static final float BREATH = 1.7f;
+
+    /**
+     * Gives a vocalised line room for its marks: 1.7 line height, the font's own padding above the first line and
+     * below the last kept, and taller fallback glyphs not squeezed (Android 9+), so no ḥaraka is cut off.
+     */
+    static void breathe(android.widget.TextView t) {
+        t.setLineSpacing(0f, BREATH);
+        t.setIncludeFontPadding(true);
+        if (android.os.Build.VERSION.SDK_INT >= 28) t.setFallbackLineSpacing(true);
+    }
+
+    static char latin(char c) {
+        if (c >= '\u0660' && c <= '\u0669') return (char) ('0' + (c - '\u0660'));
+        if (c >= '\u06F0' && c <= '\u06F9') return (char) ('0' + (c - '\u06F0'));
+        if (c == '\u066A') return '%';
+        if (c == '\u066B') return '.';
+        if (c == '\u066C') return ',';
+        return c;
     }
 
     /**

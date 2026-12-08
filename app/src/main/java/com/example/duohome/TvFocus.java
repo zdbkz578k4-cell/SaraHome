@@ -59,7 +59,7 @@ final class TvFocus {
             // 4.8.2: the 4.7 timing (150 ms, fast start then settle) both ways; none when animations are off.
             // 4.15.0-tv: the home's one curve (Soft), and the ring fades with the size instead of switching at once.
             view.animate().scaleX(show ? grown : 1f).scaleY(show ? grown : 1f)
-                    .setDuration(Soft.ms(view.getContext(), show)).setInterpolator(Soft.ease()).start();
+                    .setDuration(Soft.growMs(view.getContext(), show)).setInterpolator(Soft.growCurve(show)).start();
             // The ring is made at focus time, so it follows a day/night switch.
             Soft.ring(view, show ? ring(view, radiusPx, onDark) : null, show);
         });

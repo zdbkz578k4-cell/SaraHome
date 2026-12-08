@@ -331,14 +331,7 @@ public class ReminderReceiver extends BroadcastReceiver {
     }
 
     private static String digits(String text, boolean arabic) {
-        if (!arabic) {
-            return text;
-        }
-        StringBuilder out = new StringBuilder();
-        for (char c : text.toCharArray()) {
-            out.append(c >= '0' && c <= '9' ? (char) ('٠' + (c - '0')) : c);
-        }
-        return out.toString();
+        return ArabicText.arabicDigits(text); // 4.16.0-tv: digits 0-9 on the whole TV
     }
 
     // ---------------------------------------------------------------- dust and rain

@@ -742,7 +742,14 @@ final class TvHome {
     // ---------------------------------------------------------------- Adaptive Backdrop & Contrast Engine
 
     private void applyBackdropTheme() {
-        view.setBackground(TvBackdrops.createDrawable(home, theme, false));
+        applyBackdropTheme(false);
+    }
+
+    /** {@code slowly}: the day's wallpaper changing at Fajr fades in over two seconds (4.16.0-tv). */
+    private void applyBackdropTheme(boolean slowly) {
+        Drawable wall = TvBackdrops.createDrawable(home, theme, false);
+        if (slowly) Soft.background(view, wall, Soft.WALLPAPER_MS);
+        else view.setBackground(wall);
 
         // 4.12.1-tv: transparent liquid glass (the wallpaper under the dock, blurred and bent at the rim).
         // 4.13.0-tv: the stage measures the new wallpaper first; the dock's glass and names follow what is under it.
@@ -1187,12 +1194,7 @@ final class TvHome {
         tile.setClickable(true);
         tile.setLongClickable(true);
         final float radius = px(14);
-        tile.setOutlineProvider(new ViewOutlineProvider() {
-            @Override
-            public void getOutline(View view, Outline outline) {
-                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), radius);
-            }
-        });
+        tile.setOutlineProvider(new Soft.Round(radius)); // 4.16.0-tv: a radius the focus can round further
         tile.setClipToOutline(true);
         tile.setBackground(glassBox(theme.glassBg, theme.glassBorder, px(14)));
 
@@ -1284,6 +1286,9 @@ final class TvHome {
             boolean isMovingTile = movingAppKey != null && ("app:" + movingAppKey).equals(v.getTag());
             if (!isMovingTile) {
                 Soft.ring(v, shownRing, showFocus); // 4.15.0-tv: fades with the size
+                // 4.16.0-tv: the corners round further with the size, and a light crosses the tile once.
+                Soft.morph(v, ring, cornerRadiusPx, showFocus);
+                if (showFocus) Soft.sweep(v);
             }
             if (focused) {
                 lastFocusedId = v.getId();
@@ -1352,7 +1357,7 @@ final class TvHome {
         String resolvedBg = TvBackdrops.resolveThemeId(home.prefs, now);
         if (!resolvedBg.equals(theme.id)) {
             theme = TvBackdrops.byId(resolvedBg);
-            applyBackdropTheme();
+            applyBackdropTheme(TvBackdrops.daily(home.prefs));
             refreshMatches();
             appsChanged();
         }
@@ -1556,12 +1561,7 @@ final class TvHome {
         tile.setClickable(true);
         tile.setLongClickable(true);
         final float radius = px(14);
-        tile.setOutlineProvider(new ViewOutlineProvider() {
-            @Override
-            public void getOutline(View v, Outline o) {
-                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), radius);
-            }
-        });
+        tile.setOutlineProvider(new Soft.Round(radius)); // 4.16.0-tv: a radius the focus can round further
         tile.setClipToOutline(true);
         tile.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme, theme.glassBgStrong, theme.activePrayerBorder, radius));
 
@@ -2148,9 +2148,7 @@ final class TvHome {
         tile.setFocusable(true);
         tile.setClickable(true);
         final float radius = px(14);
-        tile.setOutlineProvider(new ViewOutlineProvider() {
-            @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), radius); }
-        });
+        tile.setOutlineProvider(new Soft.Round(radius)); // 4.16.0-tv: a radius the focus can round further
         tile.setClipToOutline(true);
         tile.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme,
                 theme.light ? 0xD8EFE4D2 : 0x99162238, theme.activePrayerBorder, radius));

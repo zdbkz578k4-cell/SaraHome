@@ -42,7 +42,46 @@ final class TvBackdrops {
      */
     static String resolveThemeId(android.content.SharedPreferences prefs, long nowMs) {
         String id = prefs.getString(PREF_TV_BG, DEFAULT_ID);
+        if (DAILY_ID.equals(id)) {
+            long fajr;
+            try {
+                fajr = Prayers.timesFor(prefs, nowMs)[PrayerTimes.FAJR];
+            } catch (Exception e) {
+                Quiet.log("TvBackdrops:fajr", e);
+                fajr = 0L;
+            }
+            return THEMES[dailyIndex(dailyDay(nowMs, fajr, Prayers.zone(prefs)), THEMES.length)].id;
+        }
         return byId(id).id;
+    }
+
+    /** 4.16.0-tv: «خلفية اليوم»: a different wallpaper of the library each day, changing at Fajr. */
+    static final String DAILY_ID = "daily";
+
+    static void pickDaily(android.content.SharedPreferences prefs) {
+        prefs.edit().putString(PREF_DAY_NIGHT_MODE, "manual").putString(PREF_TV_BG, DAILY_ID).apply();
+        invalidateGlassCache();
+    }
+
+    static boolean daily(android.content.SharedPreferences prefs) {
+        return DAILY_ID.equals(prefs.getString(PREF_TV_BG, DEFAULT_ID));
+    }
+
+    /** Pure: the day the wallpaper belongs to: today's local date from Fajr on, yesterday's before it. */
+    static long dailyDay(long nowMs, long fajrTodayMs, java.util.TimeZone zone) {
+        long day = Math.floorDiv(nowMs + zone.getOffset(nowMs), 86400000L);
+        return fajrTodayMs > 0L && nowMs < fajrTodayMs ? day - 1 : day;
+    }
+
+    /** Pure: the wallpaper of a day: every one in turn, five apart, so two days running are seldom alike. */
+    static int dailyIndex(long day, int count) {
+        int stride = 5;
+        while (gcd(stride, count) != 1) stride++;
+        return (int) Math.floorMod(day * stride, (long) count);
+    }
+
+    private static int gcd(int a, int b) {
+        return b == 0 ? a : gcd(b, a % b);
     }
 
     /** A background is chosen once and shows at once and stays. */
@@ -116,8 +155,9 @@ final class TvBackdrops {
             // "Remove animations" still jumps to the end.
             boolean in = targetScale > 1f;
             set.playTogether(sx, sy, ObjectAnimator.ofFloat(v, "elevation", px(elevationDp)));
-            set.setDuration(Soft.ms(v.getContext(), in));
-            set.setInterpolator(Soft.ease());
+            // 4.16.0-tv: growing settles like a spring; shrinking keeps the gentle curve.
+            set.setDuration(Soft.growMs(v.getContext(), in));
+            set.setInterpolator(Soft.growCurve(in));
             set.start();
         }
     }

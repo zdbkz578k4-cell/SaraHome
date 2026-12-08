@@ -74,7 +74,8 @@ public class SaraAdhanOverlay extends Activity {
         card.addView(title);
         sub = SaraTvUi.text(this, "", 24, SaraTvUi.GOLD, false);
         card.addView(sub);
-        TextView verse = SaraTvUi.text(this, "﴿إِنَّ ٱلصَّلَوٰةَ كَانَتْ عَلَى ٱلْمُؤْمِنِينَ كِتَٰبًا مَّوْقُوتًا﴾  النساء · من الآية ١٠٣", 22, SaraTvUi.WHITE_DIM, false);
+        TextView verse = SaraTvUi.text(this, "﴿إِنَّ ٱلصَّلَوٰةَ كَانَتْ عَلَى ٱلْمُؤْمِنِينَ كِتَٰبًا مَّوْقُوتًا﴾  النساء · من الآية 103", 22, SaraTvUi.WHITE_DIM, false);
+        ArabicText.breathe(verse); // 4.16.0-tv: room for the marks
         LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(-2, -2);
         vp.topMargin = dp8 * 3;
         card.addView(verse, vp);

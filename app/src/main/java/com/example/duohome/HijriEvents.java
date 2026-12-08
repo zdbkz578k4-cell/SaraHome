@@ -43,7 +43,7 @@ final class HijriEvents {
     }
 
     private static IslamicCalendar calendar() {
-        IslamicCalendar calendar = new IslamicCalendar(new ULocale("ar@calendar=islamic-umalqura"));
+        IslamicCalendar calendar = new IslamicCalendar(new ULocale("ar@calendar=islamic-umalqura;numbers=latn"));
         calendar.setCalculationType(IslamicCalendar.CalculationType.ISLAMIC_UMALQURA);
         return calendar;
     }
@@ -142,7 +142,7 @@ final class HijriEvents {
     /** The Hijri date of an occasion, e.g. "١٣ جمادى الآخرة". */
     static String hijriLabel(long when) {
         try {
-            ULocale locale = new ULocale("ar@calendar=islamic-umalqura");
+            ULocale locale = new ULocale("ar@calendar=islamic-umalqura;numbers=latn");
             IslamicCalendar calendar = new IslamicCalendar(locale);
             calendar.setCalculationType(IslamicCalendar.CalculationType.ISLAMIC_UMALQURA);
             android.icu.text.SimpleDateFormat format = new android.icu.text.SimpleDateFormat("d MMMM", locale);

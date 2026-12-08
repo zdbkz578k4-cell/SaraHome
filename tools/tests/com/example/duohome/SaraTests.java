@@ -33,6 +33,9 @@ public final class SaraTests {
         stationNames();
         ramCleaner();
         softTimings();
+        motion416();
+        dailyWallpaper();
+        digits();
         System.out.println("SaraTests: " + passed + " passed, " + failures.size() + " failed");
         for (String f : failures) System.out.println("  FAIL " + f);
         System.exit(failures.isEmpty() ? 0 : 1);
@@ -193,6 +196,45 @@ public final class SaraTests {
         check("focus in takes 180 ms", Soft.duration(true, false) == 180L);
         check("focus out is quicker (130 ms)", Soft.duration(false, false) == 130L);
         check("animations off: no motion", Soft.duration(true, true) == 0L && Soft.duration(false, true) == 0L);
+    }
+
+    private static void motion416() {
+        float peak = 0f;
+        for (int i = 0; i <= 200; i++) peak = Math.max(peak, Soft.springAt(i / 200f));
+        check("spring passes its size a little (5-15 % of the way)", peak > 1.05f && peak < 1.15f);
+        check("spring starts at 0 and rests at 1", Soft.springAt(0f) == 0f && Soft.springAt(1f) == 1f
+                && Math.abs(Soft.springAt(0.99f) - 1f) < 0.002f);
+        check("corners round from 14 to 24", Math.abs(14f * Soft.MORPH - 24f) < 0.001f);
+        check("the light starts and ends off the tile (left to right)", Soft.sweepAt(0f, false) <= -0.6f + 1e-4f
+                && Soft.sweepAt(1f, false) >= 1f);
+        check("the light starts and ends off the tile (right to left)", Soft.sweepAt(0f, true) >= 1f - 1e-4f
+                && Soft.sweepAt(1f, true) + 0.6f <= 1e-4f);
+    }
+
+    private static void dailyWallpaper() {
+        java.util.TimeZone riyadh = java.util.TimeZone.getTimeZone("Asia/Riyadh");
+        long noon = 1796108400000L; // 2026-12-01 10:00 Riyadh
+        long day = TvBackdrops.dailyDay(noon, noon - 7 * 3600000L, riyadh);
+        check("before Fajr the day's wallpaper is still yesterday's",
+                TvBackdrops.dailyDay(noon - 8 * 3600000L, noon - 7 * 3600000L, riyadh) == day - 1);
+        check("from Fajr on it is today's", TvBackdrops.dailyDay(noon - 7 * 3600000L, noon - 7 * 3600000L, riyadh) == day);
+        int n = 14;
+        java.util.HashSet<Integer> seen = new java.util.HashSet<>();
+        boolean neighboursDiffer = true;
+        for (long d = 0; d < n; d++) {
+            seen.add(TvBackdrops.dailyIndex(d, n));
+            if (TvBackdrops.dailyIndex(d, n) == TvBackdrops.dailyIndex(d + 1, n)) neighboursDiffer = false;
+        }
+        check("every wallpaper comes once in " + n + " days", seen.size() == n);
+        check("two days running never share a wallpaper", neighboursDiffer);
+        check("a day before 1970 still gives a wallpaper", TvBackdrops.dailyIndex(-3, n) >= 0);
+    }
+
+    private static void digits() {
+        check("Eastern digits become 0-9", "12:30 م".equals(ArabicText.arabicDigits("١٢:٣٠ م")));
+        check("Persian digits and the Arabic percent too", "45%".equals(ArabicText.arabicDigits("۴۵٪")));
+        check("0-9 stay 0-9", "Riyadh 24°".equals(ArabicText.arabicDigits("Riyadh 24°")));
+        check("Arabic lines keep 0-9 (Lang)", "بعد 5 دقائق".equals(Lang.t("بعد ٥ دقائق")));
     }
 
     private static void check(String what, boolean ok) {

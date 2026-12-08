@@ -24,10 +24,44 @@ final class Soft {
         return Curve.EASE;
     }
 
+    /**
+     * 4.16.0-tv: a growing focus settles like a spring (Material 3 Expressive): it passes its size a little, then
+     * comes back, instead of only slowing down. Shrinking back keeps {@link #ease()}.
+     */
+    static android.animation.TimeInterpolator spring() {
+        return Curve.SPRING;
+    }
+
     /** Made on first use (the JVM tests read the timings without Android's classes). */
     private static final class Curve {
         static final PathInterpolator EASE = new PathInterpolator(0.2f, 0f, 0f, 1f);
         static final ArgbEvaluator ARGB = new ArgbEvaluator();
+        static final android.animation.TimeInterpolator SPRING = Soft::springAt;
+    }
+
+    /** The spring's damping ratio: 0.6 passes the target by about a tenth of the way, once. */
+    static final double SPRING_DAMPING = 0.6;
+    /** Its speed, chosen so it is at rest (within 0.1 %) by the end of {@link #SPRING_MS}. */
+    static final double SPRING_OMEGA = 12.0;
+    static final long SPRING_MS = 260L;
+
+    /** Pure: where a damped spring released at 0 towards 1 is at time {@code t} (0 to 1 of its duration). */
+    static float springAt(float t) {
+        if (t <= 0f) return 0f;
+        if (t >= 1f) return 1f;
+        double z = SPRING_DAMPING;
+        double wd = SPRING_OMEGA * Math.sqrt(1 - z * z);
+        double e = Math.exp(-z * SPRING_OMEGA * t);
+        return (float) (1 - e * (Math.cos(wd * t) + z / Math.sqrt(1 - z * z) * Math.sin(wd * t)));
+    }
+
+    /** The duration and curve of a size change: the spring growing, the gentle curve shrinking. */
+    static long growMs(Context c, boolean in) {
+        return still(c) ? 0L : in ? SPRING_MS : OUT_MS;
+    }
+
+    static android.animation.TimeInterpolator growCurve(boolean in) {
+        return in ? spring() : ease();
     }
 
     static final long IN_MS = 180L;
@@ -59,9 +93,16 @@ final class Soft {
      * for the length of the fade only; then the view holds {@code next} itself again.
      */
     static void background(final View v, final Drawable next, boolean in) {
+        background(v, next, ms(v.getContext(), in));
+    }
+
+    /** 4.16.0-tv: the day's wallpaper comes in slowly (two seconds), at Fajr. */
+    static final long WALLPAPER_MS = 2000L;
+
+    static void background(final View v, final Drawable next, long duration) {
         Drawable now = v.getBackground();
         if (now instanceof Fade) now = ((Fade) now).to; // a fade still running: start from where it is heading
-        long ms = ms(v.getContext(), in);
+        long ms = still(v.getContext()) ? 0L : duration;
         if (now == null || next == null || now == next || ms == 0L || !v.isAttachedToWindow() || v.getWidth() == 0) {
             v.setBackground(next);
             return;
@@ -241,7 +282,115 @@ final class Soft {
     static void grow(View v, float to, float liftPx) {
         boolean in = to > 1f;
         v.animate().scaleX(to).scaleY(to).translationZ(in ? liftPx : 0f)
-                .setDuration(ms(v.getContext(), in)).setInterpolator(ease()).start();
+                .setDuration(growMs(v.getContext(), in)).setInterpolator(growCurve(in)).start();
+    }
+
+    /** A rounded outline whose radius can move (the tile's clip follows {@link #morph}). */
+    static final class Round extends android.view.ViewOutlineProvider {
+        float radius;
+
+        Round(float radius) {
+            this.radius = radius;
+        }
+
+        @Override public void getOutline(View v, android.graphics.Outline o) {
+            o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), radius);
+        }
+    }
+
+    /** 4.16.0-tv: how much rounder a focused tile's corners get (14 to 24). */
+    static final float MORPH = 24f / 14f;
+
+    private static final WeakHashMap<View, ValueAnimator> MORPHS = new WeakHashMap<>();
+
+    /**
+     * 4.16.0-tv: a focused tile's corners grow rounder with its size, its ring with them, so the focus shows in the
+     * shape too and not only in colour. The view's outline must be a {@link Round}.
+     */
+    static void morph(final View v, final android.graphics.drawable.GradientDrawable ring, final float rest, boolean in) {
+        if (!(v.getOutlineProvider() instanceof Round)) return;
+        final Round round = (Round) v.getOutlineProvider();
+        ValueAnimator old = MORPHS.remove(v);
+        if (old != null) old.cancel();
+        float to = in ? rest * MORPH : rest;
+        long ms = growMs(v.getContext(), in);
+        if (ms == 0L || !v.isAttachedToWindow()) {
+            round.radius = to;
+            if (ring != null) ring.setCornerRadius(to);
+            v.invalidateOutline();
+            return;
+        }
+        ValueAnimator a = ValueAnimator.ofFloat(round.radius, to);
+        a.setDuration(ms);
+        a.setInterpolator(ease()); // corners do not bounce: only the size springs
+        a.addUpdateListener(an -> {
+            round.radius = (Float) an.getAnimatedValue();
+            if (ring != null) ring.setCornerRadius(round.radius);
+            v.invalidateOutline();
+        });
+        MORPHS.put(v, a);
+        a.start();
+    }
+
+    /** 4.16.0-tv: the light's crossing, once, when a tile takes the focus (tvOS 26's glass). */
+    static final long SWEEP_MS = 420L;
+
+    /**
+     * A band of light crossing the view once from the start side, drawn in its overlay (over its content, inside
+     * its rounded clip) and removed at the end. Nothing is drawn while the tile rests.
+     */
+    static void sweep(final View v) {
+        if (still(v.getContext()) || !v.isAttachedToWindow() || v.getWidth() == 0) return;
+        final Sweep band = new Sweep(v.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL);
+        band.setBounds(0, 0, v.getWidth(), v.getHeight());
+        v.getOverlay().add(band);
+        ValueAnimator a = ValueAnimator.ofFloat(0f, 1f);
+        a.setDuration(SWEEP_MS);
+        a.setInterpolator(ease());
+        a.addUpdateListener(an -> band.set((float) an.getAnimatedValue()));
+        a.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(android.animation.Animator an) {
+                v.getOverlay().remove(band);
+            }
+        });
+        a.start();
+    }
+
+    /** Pure: the band's left edge, as a share of the width, at {@code p} (it starts and ends off the view). */
+    static float sweepAt(float p, boolean fromRight) {
+        float x = -0.6f + 1.8f * p; // from -0.6 (the band, 0.6 wide, wholly before the view) to 1.2 (wholly past)
+        return fromRight ? 1f - 0.6f - x : x;
+    }
+
+    private static final class Sweep extends Drawable {
+        private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final boolean fromRight;
+        private float p;
+
+        Sweep(boolean fromRight) {
+            this.fromRight = fromRight;
+        }
+
+        void set(float p) {
+            this.p = p;
+            invalidateSelf();
+        }
+
+        @Override public void draw(android.graphics.Canvas c) {
+            android.graphics.Rect b = getBounds();
+            float w = b.width();
+            float x0 = b.left + sweepAt(p, fromRight) * w;
+            float band = 0.6f * w;
+            float fade = 1f - Math.max(0f, (p - 0.75f) / 0.25f); // the last quarter fades, so it never pops away
+            int peak = Math.round(0x50 * fade) << 24 | 0xFFFFFF;
+            paint.setShader(new android.graphics.LinearGradient(x0, b.top, x0 + band, b.top + b.height() * 0.35f,
+                    new int[]{0x00FFFFFF, peak, 0x00FFFFFF}, null, android.graphics.Shader.TileMode.CLAMP));
+            c.drawRect(b, paint);
+        }
+
+        @Override public void setAlpha(int a) { }
+        @Override public void setColorFilter(android.graphics.ColorFilter f) { }
+        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
     }
 
     /**

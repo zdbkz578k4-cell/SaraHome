@@ -183,7 +183,8 @@ public class SettingsActivity extends Activity {
                 : Lang.t("ب · البطاقة الكبيرة (افتراضي)"), null, v -> pickTvFace());
         // 4.9.2: a background for the day and one for the night (the single «الخلفيات» row wrote a pref nothing read).
         // 4.10.1-tv: one gallery; the background chosen shows at once and stays.
-        row(look, Lang.t("الخلفيات"), TvBackdrops.byId(TvBackdrops.resolveThemeId(prefs, System.currentTimeMillis())).name(),
+        String wallName = TvBackdrops.byId(TvBackdrops.resolveThemeId(prefs, System.currentTimeMillis())).name();
+        row(look, Lang.t("الخلفيات"), TvBackdrops.daily(prefs) ? Lang.t("خلفية اليوم: ") + wallName : wallName,
                 null, v -> pickTvBackdrop());
         int cols = Math.max(5, Math.min(7, prefs.getInt(TvBackdrops.PREF_TV_COLUMNS, 7)));
         String packName = "";
@@ -257,7 +258,7 @@ public class SettingsActivity extends Activity {
         final LinearLayout bellBox = new LinearLayout(this);
         bellBox.setGravity(Gravity.CENTER_VERTICAL);
         bellBox.addView(bell, new LinearLayout.LayoutParams(dp(24), dp(24)));
-        TextView five = label(Lang.t("٥"), 14, 0xFFF0C66E, 700);
+        TextView five = label(Lang.t("5"), 14, 0xFFF0C66E, 700);
         five.setPadding(dp(3), 0, dp(10), 0);
         bellBox.addView(five);
         toggle(today, Lang.t("تنبيه دخول وقت الصلاة"), Lang.t("شريط زجاجي هادئ أعلى الشاشة لمدة 12 ثانية عند دخول كل صلاة من الخمس"),
@@ -535,7 +536,7 @@ public class SettingsActivity extends Activity {
         FrameLayout head = new FrameLayout(this);
         TextView hdr = label(Lang.t("مصادر الأخبار"), 17, 0xFFFFD27A, 700);
         head.addView(hdr, new FrameLayout.LayoutParams(-2, -2, Gravity.START | Gravity.CENTER_VERTICAL));
-        TextView every = label(Lang.t("يُجلب كل ١٥ دقيقة"), 12, 0xFF9AA3B5, 500);
+        TextView every = label(Lang.t("يُجلب كل 15 دقيقة"), 12, 0xFF9AA3B5, 500);
         head.addView(every, new FrameLayout.LayoutParams(-2, -2, Gravity.END | Gravity.CENTER_VERTICAL));
         head.setPadding(dp(6), 0, dp(6), dp(10));
         root.addView(head, new LinearLayout.LayoutParams(-1, -2));
@@ -1085,7 +1086,10 @@ public class SettingsActivity extends Activity {
         final AlertDialog dialog = new AlertDialog.Builder(this).setView(root).create();
         LinearLayout row = null;
         View initialFocus = null;
-        for (int i = 0; i < TvBackdrops.THEMES.length; i++) {
+        final boolean dailyOn = TvBackdrops.daily(prefs);
+        // 4.16.0-tv: «خلفية اليوم» first: the library in turn, a new one each day at Fajr.
+        for (int i = 0; i <= TvBackdrops.THEMES.length; i++) {
+            final boolean dailyCard = i == 0;
             if (i % 3 == 0) {
                 row = new LinearLayout(this);
                 row.setOrientation(LinearLayout.HORIZONTAL);
@@ -1094,8 +1098,8 @@ public class SettingsActivity extends Activity {
                 rLp.bottomMargin = dp(12);
                 grid.addView(row, rLp);
             }
-            final TvBackdrops.Theme t = TvBackdrops.THEMES[i];
-            final boolean chosen = t.id.equals(currentId);
+            final TvBackdrops.Theme t = dailyCard ? TvBackdrops.byId(currentId) : TvBackdrops.THEMES[i - 1];
+            final boolean chosen = dailyCard ? dailyOn : !dailyOn && t.id.equals(currentId);
             LinearLayout card = new LinearLayout(this);
             card.setOrientation(LinearLayout.VERTICAL);
             card.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -1125,7 +1129,8 @@ public class SettingsActivity extends Activity {
             });
             card.addView(preview, new LinearLayout.LayoutParams(-1, dp(88)));
 
-            final TextView name = label((chosen ? "✓ " : "") + t.name(), 13, chosen ? 0xFFFFD27A : 0xFFF5F7FF, 600);
+            final TextView name = label((chosen ? "✓ " : "") + (dailyCard ? Lang.t("🗓️ خلفية اليوم") : t.name()), 13,
+                    chosen ? 0xFFFFD27A : 0xFFF5F7FF, 600);
             name.setGravity(Gravity.CENTER);
             name.setPadding(0, dp(8), 0, 0);
             card.addView(name, new LinearLayout.LayoutParams(-1, -2));
@@ -1137,10 +1142,12 @@ public class SettingsActivity extends Activity {
                 name.setTextColor(focused ? 0xFFFFF0C2 : (chosen ? 0xFFFFD27A : 0xFFF5F7FF));
             });
             card.setOnClickListener(v -> {
-                TvBackdrops.pick(prefs, t);
+                if (dailyCard) TvBackdrops.pickDaily(prefs);
+                else TvBackdrops.pick(prefs, t);
                 bumpStamp();
                 dialog.dismiss();
-                Toast.makeText(this, Lang.t("الخلفية: ") + t.name(), Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, dailyCard ? Lang.t("خلفية جديدة كل يوم عند الفجر")
+                        : Lang.t("الخلفية: ") + t.name(), Toast.LENGTH_SHORT).show();
                 build();
             });
             LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, -2, 1f);

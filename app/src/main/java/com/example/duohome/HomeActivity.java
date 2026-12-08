@@ -116,6 +116,7 @@ public class HomeActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        final long startedAt = android.os.SystemClock.uptimeMillis();
         Fonts.init(this);
         setTheme(Fonts.theme(true));
         super.onCreate(savedInstanceState);
@@ -164,15 +165,29 @@ public class HomeActivity extends Activity {
             e.apply();
         }
         reloadAppsAsync();
-        requestStartupPermissions();
-        refreshWeather(false);
-        refreshMatches(false);
-        refreshNews(false);
-        try {
-            ReminderReceiver.schedule(this);
-        } catch (Exception quiet) {
-            Quiet.log("HomeActivity:170", quiet);
-        }
+        // 4.16.0-tv: the first picture first. What the first frame does not need (the permission question, the
+        // weather, matches and news fetches, the alarms) starts once it is drawn, not before it.
+        final View root = tv.view;
+        root.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+            @Override
+            public boolean onPreDraw() {
+                if (root.getViewTreeObserver().isAlive()) root.getViewTreeObserver().removeOnPreDrawListener(this);
+                android.util.Log.i("SaraStart", "first frame " + (android.os.SystemClock.uptimeMillis() - startedAt) + " ms");
+                mainHandler.post(() -> {
+                    if (isDestroyed()) return;
+                    requestStartupPermissions();
+                    refreshWeather(false);
+                    refreshMatches(false);
+                    refreshNews(false);
+                    try {
+                        ReminderReceiver.schedule(HomeActivity.this);
+                    } catch (Exception quiet) {
+                        Quiet.log("HomeActivity:170", quiet);
+                    }
+                });
+                return true;
+            }
+        });
     }
 
     /**
@@ -936,15 +951,7 @@ public class HomeActivity extends Activity {
     }
 
     String localDigits(String value) {
-        if (value == null) return "";
-        if (!"ar".equals(Locale.getDefault().getLanguage())) return value;
-        StringBuilder out = new StringBuilder(value.length());
-        for (int i = 0; i < value.length(); i++) {
-            char c = value.charAt(i);
-            if (c >= '0' && c <= '9') out.append((char) ('٠' + (c - '0')));
-            else out.append(c);
-        }
-        return out.toString();
+        return ArabicText.arabicDigits(value); // 4.16.0-tv: digits 0-9 on the whole TV
     }
 
     String matchClock(String clock) {

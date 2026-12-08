@@ -269,7 +269,7 @@ final class TvUpdater {
 
     private static void downloadAndInstall(final Activity activity, final Release release) {
         if (!canInstall(activity)) return;
-        final SaraTvUi.Panel panel = SaraTvUi.dialog(activity, Lang.t("تنزيل التحديث"), Lang.t("جارٍ التنزيل… ٠٪"), null, null, null, null, false);
+        final SaraTvUi.Panel panel = SaraTvUi.dialog(activity, Lang.t("تنزيل التحديث"), Lang.t("جارٍ التنزيل… 0%"), null, null, null, null, false);
         final Handler main = new Handler(Looper.getMainLooper());
         new Thread(() -> {
             String error;

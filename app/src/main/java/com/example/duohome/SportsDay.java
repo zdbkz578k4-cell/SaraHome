@@ -382,9 +382,9 @@ final class SportsDay {
             if (a.equals("race")) return "Race";
             return abbr;
         }
-        if (a.equals("fp1")) return "التجارب الحرة ١";
-        if (a.equals("fp2")) return "التجارب الحرة ٢";
-        if (a.equals("fp3")) return "التجارب الحرة ٣";
+        if (a.equals("fp1")) return "التجارب الحرة 1";
+        if (a.equals("fp2")) return "التجارب الحرة 2";
+        if (a.equals("fp3")) return "التجارب الحرة 3";
         if (a.startsWith("qual")) return "التأهيل";
         if (a.contains("sprint") && a.contains("qual") || a.equals("sq") || a.equals("ss")) return "تأهيل السباق السريع";
         if (a.contains("sprint")) return "السباق السريع";

@@ -301,13 +301,7 @@ final class NewsFeed {
 
     /** Arabic-Indic digits, as the rest of the screen, when the box speaks Arabic. */
     static String digits(String value) {
-        if (value == null || !"ar".equals(Locale.getDefault().getLanguage())) return value == null ? "" : value;
-        StringBuilder out = new StringBuilder(value.length());
-        for (int i = 0; i < value.length(); i++) {
-            char c = value.charAt(i);
-            out.append(c >= '0' && c <= '9' ? (char) ('٠' + (c - '0')) : c);
-        }
-        return out.toString();
+        return ArabicText.arabicDigits(value); // 4.16.0-tv: digits 0-9 on the whole TV
     }
 
     private static String count(long n, String one, String two, String few) {

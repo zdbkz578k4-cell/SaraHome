@@ -260,7 +260,7 @@ final class QuranLibrary {
             final QuranTvPlayer.Reciter r = reciters.get(i);
             boolean current = quran.mode() == QuranTvPlayer.MODE_SURAH && quran.reciterIndex() == i;
             addRow(r.name, current ? Lang.t("يعمل الآن · سورة ") + QuranTvPlayer.SURAHS[quran.surahNumber() - 1]
-                    : Lang.t("١١٤ سورة ←"), current, v -> {
+                    : Lang.t("114 سورة ←"), current, v -> {
                 surahReciter = idx;
                 surahView = true;
                 fillList();

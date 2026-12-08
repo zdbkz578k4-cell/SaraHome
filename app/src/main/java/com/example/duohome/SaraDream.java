@@ -110,7 +110,7 @@ public class SaraDream extends DreamService {
         clockRow.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         clockRow.setLayoutDirection(Lang.dir());
         clock = SaraTvUi.text(this, "", 112, SaraTvUi.WHITE, true);
-        clock.setTextDirection(View.TEXT_DIRECTION_LTR); // "١٠:٤٥" reads hours first
+        clock.setTextDirection(View.TEXT_DIRECTION_LTR); // "10:45" reads hours first
         clock.setShadowLayer(dp8 * 3, 0, 0, 0x553D6BFF);
         ampm = SaraTvUi.text(this, "", 30, SaraTvUi.WHITE_SOFT, false);
         clockRow.addView(clock);
@@ -141,7 +141,7 @@ public class SaraDream extends DreamService {
         column.addView(card, cp);
 
         ayah = SaraTvUi.text(this, "", 34, 0xF2FFFFFF, false);
-        ayah.setLineSpacing(0, 1.45f);
+        ArabicText.breathe(ayah); // 4.16.0-tv: 1.7, room for the marks
         ayah.setMaxWidth((int) (getResources().getDisplayMetrics().widthPixels * 0.7f));
         LinearLayout.LayoutParams yp = new LinearLayout.LayoutParams(-2, -2);
         yp.topMargin = dp8 * 6;
@@ -211,7 +211,7 @@ public class SaraDream extends DreamService {
         day.set(Calendar.MINUTE, 0);
         day.set(Calendar.SECOND, 0);
         day.set(Calendar.MILLISECOND, 0);
-        Locale ar = new Locale("ar");
+        Locale ar = Locale.forLanguageTag("ar-u-nu-latn"); // 4.16.0-tv: digits 0-9
         String weekday = new java.text.SimpleDateFormat("EEEE", ar).format(new Date(now));
         String gregorian = new java.text.SimpleDateFormat("d MMMM y", ar).format(new Date(now));
         String hijri = "";

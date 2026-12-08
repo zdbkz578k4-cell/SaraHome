@@ -40,15 +40,9 @@ final class SaraTvUi {
         return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, c.getResources().getDisplayMetrics()));
     }
 
-    /** Western digits → Eastern-Arabic digits (٠–٩); everything else is kept. */
+    /** 4.16.0-tv: the TV's digits, 0-9 (see ArabicText#arabicDigits). */
     static String digits(String value) {
-        if (value == null) return "";
-        StringBuilder out = new StringBuilder(value.length());
-        for (int i = 0; i < value.length(); i++) {
-            char ch = value.charAt(i);
-            out.append(ch >= '0' && ch <= '9' ? (char) ('٠' + (ch - '0')) : ch);
-        }
-        return out.toString();
+        return ArabicText.arabicDigits(value); // 4.16.0-tv: digits 0-9 on the whole TV
     }
 
     static String digits(long value) {

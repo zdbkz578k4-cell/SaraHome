@@ -100,7 +100,7 @@ final class Prayers {
             return context.getString(R.string.in_minutes, minutes);
         }
         if (minutes % 60 == 0) {
-            return context.getString(R.string.in_hours, minutes / 60); // "بعد ١ س", not "بعد ١ س ٠ د"
+            return context.getString(R.string.in_hours, minutes / 60); // "بعد 1 س", not "بعد 1 س 0 د"
         }
         return context.getString(R.string.in_hours_minutes, minutes / 60, minutes % 60);
     }

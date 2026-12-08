@@ -38,7 +38,14 @@ final class Lang {
     static Locale locale() {
         if (EN) return Locale.US;
         Locale d = deviceLocale == null ? Locale.getDefault() : deviceLocale;
-        return "ar".equals(d.getLanguage()) ? d : new Locale("ar", "SA");
+        Locale ar = "ar".equals(d.getLanguage()) ? d : new Locale("ar", "SA");
+        // 4.16.0-tv (owner's choice): numbers in Arabic digits 0-9 everywhere the app formats them (dates, times,
+        // counts in its texts), not the Arabic-Indic ones an Arabic locale writes by default.
+        try {
+            return new Locale.Builder().setLocale(ar).setUnicodeLocaleKeyword("nu", "latn").build();
+        } catch (RuntimeException odd) { // a device locale the builder will not take: Saudi Arabic with 0-9
+            return Locale.forLanguageTag("ar-SA-u-nu-latn");
+        }
     }
 
     /** For attachBaseContext: the context with the app's locale and layout direction. */
@@ -78,7 +85,8 @@ final class Lang {
 
     /** The English of an Arabic interface line (the spaces around it kept), or the line itself. */
     static String t(String s) {
-        if (!EN || s == null || s.isEmpty()) return s;
+        if (s == null || s.isEmpty()) return s;
+        if (!EN) return ArabicText.arabicDigits(s); // 4.16.0-tv: digits 0-9
         int a = 0, b = s.length();
         while (a < b && Character.isWhitespace(s.charAt(a))) a++;
         while (b > a && Character.isWhitespace(s.charAt(b - 1))) b--;
@@ -92,6 +100,9 @@ final class Lang {
         String[] pairs = {
                 "جارٍ تحديث جدول المباريات...", "Updating the match schedule...",
                 "حفظ الترتيب", "Save order",
+                "خلفية اليوم: ", "Today's wallpaper: ",
+                "🗓️ خلفية اليوم", "🗓️ Today's wallpaper",
+                "خلفية جديدة كل يوم عند الفجر", "A new wallpaper every day at Fajr",
                 "إلغاء", "Cancel",
                 "🗂️ التطبيقات الأخيرة", "🗂️ Recent apps",
                 "🌙 التبديل بين الوضع الليلي والنهاري", "🌙 Switch between night and day",
@@ -113,7 +124,7 @@ final class Lang {
                 "الخلفية:", "Background:",
                 "المباريات", "Matches",
                 "جارٍ تحميل المباريات والشعارات...", "Loading matches and crests...",
-                "لا توجد مباريات اليوم\nتظهر المباريات القادمة بعد ١٢:٠٠ ص", "No matches today\nUpcoming matches appear after 12:00 AM",
+                "لا توجد مباريات اليوم\nتظهر المباريات القادمة بعد 12:00 ص", "No matches today\nUpcoming matches appear after 12:00 AM",
                 "● مباشر (", "● Live (",
                 "المباريات القادمة", "Upcoming matches",
                 "الرياضة اليوم", "Sport today",
@@ -124,7 +135,7 @@ final class Lang {
                 "مباراة أخرى", "more match",
                 "مباراتان أخريان", "more matches",
                 "مباريات أخرى", "more matches",
-                "الفورمولا ١ ·", "Formula 1 ·",
+                "الفورمولا 1 ·", "Formula 1 ·",
                 "الكبرى", "Grand Prix",
                 "UFC · الفنون القتالية", "UFC · Martial arts",
                 "التنس ·", "Tennis ·",
@@ -237,7 +248,7 @@ final class Lang {
                 "من", "of",
                 "▶ سورة الكهف · اليوم الجمعة", "▶ Surah Al-Kahf · it's Friday",
                 "▶ الختمة: سورة", "▶ Khatma: Surah",
-                "من ١١٤", "of 114",
+                "من 114", "of 114",
                 "(غير موصول)", "(not connected)",
                 "البث التلفزيوني المباشر (Live TV)", "Live TV",
                 "كل المصادر (قائمة التلفاز)", "All sources (TV menu)",
@@ -263,7 +274,7 @@ final class Lang {
                 "لعب · فاز · تعادل · خسر", "P · W · D · L",
                 "فارق الأهداف", "Goal difference",
                 "في", "in",
-                "آخر ٥ مباريات", "Last 5 matches",
+                "آخر 5 مباريات", "Last 5 matches",
                 "ف", "W",
                 "ت", "D",
                 "خ", "L",
@@ -351,7 +362,7 @@ final class Lang {
                 "المدينة الاحتياطية", "Fallback city",
                 "مباريات روشن تفتح ثمانية", "Roshn matches open Thmanyah",
                 "الضغط على بطاقة مباراة من دوري روشن يفتح تطبيق ثمانية؛ أطفئه لتفتح صفحة التفاصيل", "A Roshn League match card opens the Thmanyah app; turn off to open the details page",
-                "٥", "5",
+                "5", "5",
                 "تنبيه دخول وقت الصلاة", "Prayer-time alert",
                 "شريط زجاجي هادئ أعلى الشاشة لمدة 12 ثانية عند دخول كل صلاة من الخمس", "A calm glass bar at the top of the screen for 12 seconds at each of the five prayers",
                 "القرآن والصوت", "Quran & audio",
@@ -395,7 +406,7 @@ final class Lang {
                 "الأيقونات:", "Icons:",
                 "تم ضبط المدينة على:", "City set to:",
                 "مصادر الأخبار", "News sources",
-                "يُجلب كل ١٥ دقيقة", "fetched every 15 minutes",
+                "يُجلب كل 15 دقيقة", "fetched every 15 minutes",
                 "حفظ", "Save",
                 "تم حفظ مصادر الأخبار", "News sources saved",
                 "جرّب المصادر الآن", "Test the sources now",
@@ -466,7 +477,7 @@ final class Lang {
                 "لم ينشر GitHub بصمة SHA-256 لملف هذا الإصدار، فلا يمكن تثبيته بأمان من داخل التطبيق.", "GitHub published no SHA-256 digest for this release's file, so it can't be installed safely from the app.",
                 "تنزيل وتثبيت", "Download & install",
                 "تنزيل التحديث", "Downloading the update",
-                "جارٍ التنزيل… ٠٪", "Downloading… 0%",
+                "جارٍ التنزيل… 0%", "Downloading… 0%",
                 "جارٍ التنزيل…", "Downloading…",
                 "٪", "%",
                 "جارٍ التحقق من البصمة والتوقيع…", "Verifying the digest and signature…",
@@ -532,7 +543,7 @@ final class Lang {
                 "غير متوفر", "not available",
                 "صوت عربي للرد:", "Arabic voice:",
                 "ثمانية غير مثبّت: افتح صفحته في المتجر لتثبيته", "Thmanyah isn't installed: opening its store page",
-                "إذاعة مباشرة ٢٤ ساعة", "24-hour live radio",
+                "إذاعة مباشرة 24 ساعة", "24-hour live radio",
                 // 4.13.0-tv: design B
                 "· السور والإذاعات", "· surahs & stations",
                 "· المواقيت كاملة", "· all prayer times",
@@ -579,7 +590,7 @@ final class Lang {
                 "إذاعات القرآن الكريم", "Quran stations",
                 "استمع إلى سورة · اختر القارئ", "Listen to a surah · choose the reciter",
                 "يعمل الآن · سورة", "Playing now · Surah",
-                "١١٤ سورة ←", "114 surahs →",
+                "114 سورة ←", "114 surahs →",
                 "→ رجوع إلى الإذاعات والقرّاء", "← Back to the stations and reciters",
                 "سور القرآن بصوت", "The surahs recited by",
                 "· ↓ لحفظ السورة على الجهاز", "· ↓ to save a surah on the box",
