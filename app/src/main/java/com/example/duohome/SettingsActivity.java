@@ -167,6 +167,8 @@ public class SettingsActivity extends Activity {
         LinearLayout quick = group(Lang.t("سريع"));
         row(quick, Lang.t("🧹 تنظيف الذاكرة"), memorySummary(), null, this::cleanMemory); // the click's view is the row
         row(quick, Lang.t("🗂️ التطبيقات الأخيرة"), Lang.t("ارجع إلى ما كنت تشاهده"), null, v -> openOnHome("recent"));
+        // 4.16.1-tv: files from a phone's browser (QR code and a four-digit code), to Download/SaraHome
+        row(quick, Lang.t("📥 استقبال الملفات"), Lang.t("من جوال على نفس الشبكة، بلا تطبيق"), null, v -> openOnHome("receive"));
         row(quick, Lang.t("📶 الشبكة"), Lang.t("إعدادات الواي فاي في الجهاز"), null,
                 v -> openSystem(android.provider.Settings.ACTION_WIFI_SETTINGS));
         row(quick, Lang.t("⚙️ إعدادات الجهاز"), Lang.t("إعدادات أندرويد"), null,

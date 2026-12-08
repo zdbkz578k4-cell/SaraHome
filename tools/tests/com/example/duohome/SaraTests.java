@@ -36,6 +36,7 @@ public final class SaraTests {
         motion416();
         dailyWallpaper();
         digits();
+        fileDrop();
         System.out.println("SaraTests: " + passed + " passed, " + failures.size() + " failed");
         for (String f : failures) System.out.println("  FAIL " + f);
         System.exit(failures.isEmpty() ? 0 : 1);
@@ -238,6 +239,45 @@ public final class SaraTests {
         check("a temperature is one LTR run, the minus and ° kept with it",
                 (ArabicText.LRI + "-2°" + ArabicText.PDI).equals(ArabicText.deg(-2)));
         check("a percentage is one LTR run with %", (ArabicText.LRI + "71%" + ArabicText.PDI).equals(ArabicText.pct(71)));
+    }
+
+    private static void fileDrop() {
+        QrCode q = QrCode.of("http://192.168.1.24:8080/");
+        check("an address fits a small QR code (version 2, 25 modules)", q != null && q.version == 2 && q.size == 25);
+        boolean finders = true;
+        for (int[] c : new int[][]{{0, 0}, {q.size - 7, 0}, {0, q.size - 7}}) {
+            for (int dy = 0; dy < 7; dy++) {
+                for (int dx = 0; dx < 7; dx++) {
+                    int d = Math.max(Math.abs(dx - 3), Math.abs(dy - 3));
+                    if (q.dark(c[0] + dx, c[1] + dy) != (d != 2)) finders = false;
+                }
+            }
+        }
+        check("the three corner squares are where a camera looks for them", finders);
+        check("the dark module beside the bottom-left square", q.dark(8, q.size - 8));
+        check("format bits for level M, mask 0 (the standard's 101010000010010)", QrCode.formatBits(0) == 0b101010000010010);
+        check("a long address takes a bigger code", QrCode.of("http://192.168.100.200:8080/" + "x".repeat(120)).version > 2);
+        check("too long for version 10: no code", QrCode.of("x".repeat(400)) == null);
+        check("data codewords, level M (v1 16, v2 28, v7 124, v10 216)", QrCode.dataCodewords(1) == 16
+                && QrCode.dataCodewords(2) == 28 && QrCode.dataCodewords(7) == 124 && QrCode.dataCodewords(10) == 216);
+
+        check("a file name loses its folders", "photo.jpg".equals(FileDrop.safeName("../../etc/photo.jpg"))
+                && "a.txt".equals(FileDrop.safeName("C:\\x\\a.txt")));
+        check("a hidden or empty name is made safe", "profile".equals(FileDrop.safeName(".profile"))
+                && "ملف".equals(FileDrop.safeName("")) && "ملف".equals(FileDrop.safeName(null)));
+        check("characters a file system refuses become _", "a_b_.mp4".equals(FileDrop.safeName("a:b?.mp4")));
+        check("Arabic names stay", "صورة العيد.jpg".equals(FileDrop.safeName("صورة العيد.jpg")));
+        String longName = FileDrop.safeName("x".repeat(300) + ".mp4");
+        check("a very long name is cut, its extension kept", longName.length() == 120 && longName.endsWith(".mp4"));
+        check("query parameters decoded", "صورة 1.jpg".equals(FileDrop.param("pin=1234&name=%D8%B5%D9%88%D8%B1%D8%A9%201.jpg", "name"))
+                && "1234".equals(FileDrop.param("pin=1234&name=a", "pin")) && FileDrop.param("pin=1", "name") == null);
+        java.util.Random r = new java.util.Random(7);
+        boolean pins = true;
+        for (int i = 0; i < 2000; i++) {
+            String p = FileDrop.newPin(r);
+            if (p.length() != 4 || !p.matches("[0-9]{4}") || p.chars().distinct().count() == 1) pins = false;
+        }
+        check("security codes: four digits 0-9, never all alike", pins);
     }
 
     private static void check(String what, boolean ok) {

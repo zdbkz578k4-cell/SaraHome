@@ -18,6 +18,8 @@
   <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
   <!-- tv-features: OTA self-update and the adhan screen -->
   <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+  <!-- 4.16.1-tv: «استقبال الملفات» saves to the shared Downloads; Android 10+ needs no permission for that -->
+  <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
   <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
   <!-- Android TV: leanback is not required so the APK also installs on Android boxes without the leanback feature. -->
   <uses-feature android:name="android.software.leanback" android:required="false"/>

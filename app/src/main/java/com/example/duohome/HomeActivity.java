@@ -349,6 +349,7 @@ public class HomeActivity extends Activity {
     protected void onStop() {
         super.onStop();
         stoppedSinceShown = true;
+        if (tv != null) tv.stopped(); // 4.16.1-tv: «استقبال الملفات» stops listening when the home is not shown
     }
 
     @Override

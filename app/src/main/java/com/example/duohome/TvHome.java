@@ -1719,6 +1719,8 @@ final class TvHome {
     void openRequested(String what) {
         if ("recent".equals(what)) {
             openRecentAppsDialog();
+        } else if ("receive".equals(what)) {
+            openFileDrop();
         } else if ("prayer_test".equals(what)) {
             long[] next = Prayers.next(home.prefs, System.currentTimeMillis());
             int idx = (int) Math.max(0, Math.min(Prayers.NAMES.length - 1, next[0]));
@@ -1863,6 +1865,189 @@ final class TvHome {
         box.post(() -> {
             if (rg.getChildCount() > 0) rg.getChildAt(0).requestFocus();
         });
+    }
+
+    /**
+     * 4.16.1-tv: «استقبال الملفات»: the QR code and the address a phone opens, the four-digit code, and the files as
+     * they arrive (OK on one opens it, or installs an app). The TV listens only while this window is open.
+     */
+    void openFileDrop() {
+        if (android.os.Build.VERSION.SDK_INT < 29 && home.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            // Android 9 and older: the shared Downloads needs this; refused, the files go to the app's own folder.
+            home.requestPermissions(new String[]{android.Manifest.permission.WRITE_EXTERNAL_STORAGE}, 41);
+        }
+        LinearLayout box = new LinearLayout(home);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dpx(26), dpx(22), dpx(26), dpx(22));
+        box.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme, theme.light ? 0xF5FFFDF8 : 0xF2101829, theme.gold, dpx(22)));
+        box.addView(dtext(Lang.t("📥 استقبال الملفات"), 20f, theme.gold, 700));
+
+        LinearLayout top = new LinearLayout(home);
+        top.setOrientation(LinearLayout.HORIZONTAL);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams topLp = new LinearLayout.LayoutParams(-1, -2);
+        topLp.topMargin = dpx(14);
+        box.addView(top, topLp);
+
+        final ImageView qr = new ImageView(home);
+        GradientDrawable qrBg = new GradientDrawable();
+        qrBg.setColor(Color.WHITE);
+        qrBg.setCornerRadius(dpx(12));
+        qr.setBackground(qrBg);
+        qr.setPadding(dpx(8), dpx(8), dpx(8), dpx(8));
+        top.addView(qr, new LinearLayout.LayoutParams(dpx(170), dpx(170)));
+
+        LinearLayout side = new LinearLayout(home);
+        side.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams sideLp = new LinearLayout.LayoutParams(0, -2, 1f);
+        sideLp.setMarginStart(dpx(20));
+        top.addView(side, sideLp);
+        side.addView(dtext(Lang.t("امسح الرمز بكاميرا الجوال، أو اكتب العنوان في متصفحه:"), 14f, theme.textSecondary, 600));
+        final TextView address = dtext("…", 18f, theme.textPrimary, 700);
+        address.setTextDirection(View.TEXT_DIRECTION_LTR);
+        address.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        address.setGravity(Gravity.START);
+        LinearLayout.LayoutParams addrLp = new LinearLayout.LayoutParams(-2, -2);
+        addrLp.topMargin = dpx(6);
+        side.addView(address, addrLp);
+        final TextView code = dtext("", 15f, theme.textSecondary, 600);
+        LinearLayout.LayoutParams codeLp = new LinearLayout.LayoutParams(-2, -2);
+        codeLp.topMargin = dpx(10);
+        side.addView(code, codeLp);
+        TextView same = dtext(Lang.t("الجوال والتلفاز على نفس الشبكة · يتوقف الاستقبال بإغلاق النافذة"), 12.5f, theme.textSecondary, 500);
+        LinearLayout.LayoutParams sameLp = new LinearLayout.LayoutParams(-2, -2);
+        sameLp.topMargin = dpx(10);
+        side.addView(same, sameLp);
+
+        final LinearLayout list = new LinearLayout(home);
+        list.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams listLp = new LinearLayout.LayoutParams(-1, -2);
+        listLp.topMargin = dpx(14);
+        box.addView(list, listLp);
+
+        final View close = buttons.dialogButton(Glyphs.CLOSE, Lang.t("إغلاق"), false, true, null);
+        LinearLayout.LayoutParams closeLp = new LinearLayout.LayoutParams(-2, dpx(40));
+        closeLp.topMargin = dpx(14);
+        box.addView(close, closeLp);
+
+        final AlertDialog dialog = Soft.dialog(home, box);
+        final FileDrop[] drop = new FileDrop[1];
+        final Runnable refresh = () -> fileDropRows(list, drop[0], code);
+        try {
+            drop[0] = FileDrop.start(home, refresh::run);
+        } catch (Exception e) {
+            Quiet.log("TvHome:fileDrop", e);
+            Toast.makeText(home, Lang.t("تعذر بدء الاستقبال"), Toast.LENGTH_LONG).show();
+            return;
+        }
+        String url = drop[0].address();
+        if (url == null) {
+            address.setText(Lang.t("التلفاز غير متصل بشبكة منزلية"));
+            address.setTextDirection(View.TEXT_DIRECTION_RTL);
+            qr.setVisibility(View.GONE);
+        } else {
+            address.setText(url);
+            QrCode q = QrCode.of(url);
+            if (q != null) qr.setImageBitmap(qrBitmap(q, 6));
+        }
+        refresh.run();
+        close.setOnClickListener(v -> dialog.dismiss());
+        dialog.setOnDismissListener(d -> {
+            drop[0].stop();
+            if (dropDialog == dialog) dropDialog = null;
+        });
+        dropDialog = dialog;
+        if (home.tvDialog != null && home.tvDialog.isShowing()) {
+            try { home.tvDialog.dismiss(); } catch (Exception quiet) { Quiet.log("TvHome:fileDropDismiss", quiet); }
+        }
+        home.tvDialog = dialog;
+        dialog.show();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+            dialog.getWindow().setLayout(dpx(660), WindowManager.LayoutParams.WRAP_CONTENT);
+        }
+        box.post(close::requestFocus);
+    }
+
+    /** The open «استقبال الملفات» window, if any: closed (and the TV stops listening) when the home leaves the screen. */
+    private AlertDialog dropDialog;
+
+    void stopped() {
+        if (dropDialog != null) {
+            try {
+                dropDialog.dismiss();
+            } catch (Exception quiet) {
+                Quiet.log("TvHome:dropStop", quiet);
+            }
+        }
+    }
+
+    /** The code line and the newest six files, each a row OK opens (an app: installs). */
+    private void fileDropRows(LinearLayout list, final FileDrop drop, TextView code) {
+        if (drop == null) return;
+        code.setText(drop.locked()
+                ? Lang.t("⛔ أُوقف الاستقبال بعد رموز خاطئة كثيرة؛ أغلق النافذة وافتحها من جديد")
+                : Lang.t("رمز الأمان: ") + ArabicText.ltr(drop.pin));
+        View focused = list.findFocus();
+        int focusedIndex = focused == null ? -1 : list.indexOfChild(focused);
+        list.removeAllViews();
+        List<FileDrop.Item> items = drop.items();
+        if (items.isEmpty()) {
+            list.addView(dtext(Lang.t("لم يصل شيء بعد"), 13f, theme.textSecondary, 500));
+            return;
+        }
+        for (int i = 0; i < Math.min(6, items.size()); i++) {
+            final FileDrop.Item it = items.get(i);
+            LinearLayout row = new LinearLayout(home);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dpx(12), dpx(8), dpx(12), dpx(8));
+            final GradientDrawable rest = glassBox(theme.light ? 0x14000000 : 0x14FFFFFF, Color.TRANSPARENT, dpx(10));
+            row.setBackground(rest);
+            String icon = it.apk() ? "📦 " : FileDrop.mime(it.name).startsWith("image/") ? "🖼️ "
+                    : FileDrop.mime(it.name).startsWith("video/") ? "🎬 " : "📄 ";
+            TextView name = dtext(icon + it.name, 14f, theme.textPrimary, 600);
+            name.setSingleLine(true);
+            name.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
+            row.addView(name, new LinearLayout.LayoutParams(0, -2, 1f));
+            String state = it.failed ? Lang.t("لم يكتمل")
+                    : !it.done ? ArabicText.ltr((it.size > 0 ? it.got * 100 / it.size : 0) + "% · " + RamCleaner.gb(it.size / RamCleaner.MB))
+                    : it.apk() ? Lang.t("تثبيت ←") : Lang.t("✓ وصل · فتح");
+            int color = it.failed ? 0xFFF28B82 : !it.done ? 0xFF8AB4F8 : it.apk() ? theme.gold : 0xFF81C995;
+            row.addView(dtext(state, 13f, color, 700));
+            if (it.done) {
+                row.setFocusable(true);
+                row.setClickable(true);
+                final GradientDrawable ringBox = glassBox(theme.light ? 0x26000000 : 0x26FFFFFF, theme.gold, dpx(10));
+                row.setOnFocusChangeListener((v, f) -> Soft.background(v, f ? ringBox : rest, f));
+                row.setOnClickListener(v -> {
+                    if (it.apk()) FileDrop.install(home, it);
+                    else FileDrop.open(home, it);
+                });
+            }
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+            lp.topMargin = dpx(6);
+            list.addView(row, lp);
+        }
+        if (focusedIndex >= 0 && focusedIndex < list.getChildCount() && list.getChildAt(focusedIndex).isFocusable()) {
+            list.getChildAt(focusedIndex).requestFocus();
+        }
+    }
+
+    /** A QR code drawn {@code k} pixels a module, with the standard's quiet border of four modules. */
+    static android.graphics.Bitmap qrBitmap(QrCode q, int k) {
+        int n = q.size + 8;
+        android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(n * k, n * k, android.graphics.Bitmap.Config.ARGB_8888);
+        b.eraseColor(Color.WHITE);
+        int[] dark = new int[k * k];
+        java.util.Arrays.fill(dark, Color.BLACK);
+        for (int y = 0; y < q.size; y++) {
+            for (int x = 0; x < q.size; x++) {
+                if (q.dark(x, y)) b.setPixels(dark, 0, k, (x + 4) * k, (y + 4) * k, k, k);
+            }
+        }
+        return b;
     }
 
     void cleanMemory(final TextView status) {

@@ -17,6 +17,8 @@ import android.widget.Toast;
  */
 public class SaraOtaReceiver extends BroadcastReceiver {
     static final String ACTION_STATUS = "com.example.duohome.tv.OTA_STATUS";
+    /** 4.16.1-tv: an app received by «استقبال الملفات» being installed. */
+    static final String ACTION_DROP = "com.example.duohome.tv.DROP_STATUS";
     private static final String CHANNEL = "sara_ota";
     private static final int NOTIFY_ID = 612;
 
@@ -24,6 +26,10 @@ public class SaraOtaReceiver extends BroadcastReceiver {
     @SuppressWarnings("deprecation")
     public void onReceive(Context context, Intent intent) {
         Lang.init(context); // 4.10.0-tv: notifications in the interface language
+        if (ACTION_DROP.equals(intent.getAction())) {
+            dropStatus(context, intent);
+            return;
+        }
         if (!ACTION_STATUS.equals(intent.getAction())) return;
         int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
         if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
@@ -46,6 +52,27 @@ public class SaraOtaReceiver extends BroadcastReceiver {
                     || status == PackageInstaller.STATUS_FAILURE_INCOMPATIBLE) {
                 TvUpdater.clearReady(context);
             }
+        }
+    }
+
+    /** A received app: Android's confirmation shown, then «تم التثبيت» or why it failed. */
+    @SuppressWarnings("deprecation")
+    private static void dropStatus(Context context, Intent intent) {
+        int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
+        if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            Intent confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT);
+            if (confirm == null) return;
+            confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try {
+                context.startActivity(confirm);
+            } catch (Throwable quiet) {
+                Quiet.log("SaraOtaReceiver:drop", quiet);
+            }
+        } else if (status == PackageInstaller.STATUS_SUCCESS) {
+            Toast.makeText(context, Lang.t("✓ تم تثبيت التطبيق"), Toast.LENGTH_LONG).show();
+        } else if (status != PackageInstaller.STATUS_FAILURE_ABORTED) {
+            String why = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
+            Toast.makeText(context, Lang.t("تعذر تثبيت التطبيق") + (why == null ? "" : ": " + why), Toast.LENGTH_LONG).show();
         }
     }
 

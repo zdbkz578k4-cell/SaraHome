@@ -122,6 +122,39 @@ for face in b a; do
 done
 set_pref tv_face b
 
+# 4.16.1-tv: «استقبال الملفات» end to end: the window (as the settings' «سريع» opens it), the four-digit code read off
+# the screen, a wrong code refused, a picture sent from this runner through the TV's port as a phone's browser sends
+# it, and the file in the TV's Download/SaraHome. "DROP" lines in the log.
+start_home
+adb shell am start -n "$ACT" --es sara_open receive > /dev/null
+sleep 3
+WAIT=1 shot receive-open
+adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
+pin="$(adb shell cat /sdcard/ui.xml 2>/dev/null | python3 -c 'import re,sys; m=re.search("رمز الأمان: \\D*(\\d{4})", sys.stdin.read()); print(m.group(1) if m else "")')"
+addr="$(adb shell cat /sdcard/ui.xml 2>/dev/null | grep -o 'http://[0-9.]*:[0-9]*/' | head -n 1)"
+port="${addr##*:}"; port="${port%/}"
+echo "DROP address=$addr pin-read=$([[ -n "$pin" ]] && echo yes || echo no)"
+if [[ -n "$pin" && -n "$port" ]]; then
+  adb forward tcp:18080 "tcp:$port" > /dev/null
+  echo "DROP page $(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18080/)"
+  echo "DROP wrong-code $(curl -s -o /dev/null -w '%{http_code}' -X POST 'http://127.0.0.1:18080/check?pin=0000')"
+  echo "DROP right-code $(curl -s -o /dev/null -w '%{http_code}' -X POST "http://127.0.0.1:18080/check?pin=$pin")"
+  name="$(python3 -c 'import urllib.parse; print(urllib.parse.quote("صورة من الجوال.png"))')"
+  echo "DROP upload $(curl -s -o /dev/null -w '%{http_code}' -X POST --data-binary @"$OUT/00-first-start.png" \
+    -H 'Content-Type: application/octet-stream' "http://127.0.0.1:18080/up?pin=$pin&name=$name")"
+  echo "DROP sent-bytes $(wc -c < "$OUT/00-first-start.png")"
+  sleep 2
+  echo "DROP on-tv $(adb shell ls -l /sdcard/Download/SaraHome/ 2>&1 | tr -s ' ' | tail -n +1 | tr '\n' ';')"
+  WAIT=1 shot receive-got
+  adb shell input keyevent DPAD_UP
+  WAIT=1 shot receive-row-focus
+fi
+adb shell input keyevent BACK
+sleep 1
+# Closed: nothing answers on the port any more (curl prints 000).
+[[ -n "$port" ]] && echo "DROP after-close $(curl -s -o /dev/null -w '%{http_code}' --max-time 3 http://127.0.0.1:18080/)"
+adb forward --remove tcp:18080 > /dev/null 2>&1 || true
+
 if [[ "${SCREENS_FULL:-0}" == 1 ]]; then
   for id in b_deep_blue b_dusk b_emerald b_light_lines b_aurora b_sand \
             p_peaks_stars p_earth_night p_red_ridges p_dunes p_misty_valley p_sunrise_beach; do
