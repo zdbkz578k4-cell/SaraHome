@@ -702,6 +702,7 @@ final class TvHome {
         String cityName = Places.hereName(home, home.prefs);
         String[] items = {
                 Lang.t("🗂️ التطبيقات الأخيرة"),
+                Lang.t("🧹 تنظيف الذاكرة"), // 4.15.0-tv
                 Lang.t("📶 الشبكة"), // 4.13.0-tv: the Wi-Fi button left the top bar (design B)
                 Lang.t("تغيير المدينة للطقس والصلاة (") + cityName + ")",
                 Lang.t("تغيير خلفية الشاشة (") + theme.name() + ")",
@@ -714,20 +715,22 @@ final class TvHome {
             if (which == 0) {
                 openRecentAppsDialog();
             } else if (which == 1) {
-                launchSystemIntent(Settings.ACTION_WIFI_SETTINGS, Settings.ACTION_SETTINGS);
+                cleanMemory(null);
             } else if (which == 2) {
-                openCityPicker(false);
+                launchSystemIntent(Settings.ACTION_WIFI_SETTINGS, Settings.ACTION_SETTINGS);
             } else if (which == 3) {
-                openBackdropPicker();
+                openCityPicker(false);
             } else if (which == 4) {
+                openBackdropPicker();
+            } else if (which == 5) {
                 long[] next = Prayers.next(home.prefs, System.currentTimeMillis());
                 int idx = (int) Math.max(0, Math.min(Prayers.NAMES.length - 1, next[0]));
                 showPrayerBanner(home.getString(Prayers.NAMES[idx]), cityName);
-            } else if (which == 5) {
-                home.startActivity(new Intent(home, SettingsActivity.class));
             } else if (which == 6) {
-                launchSystemIntent(Settings.ACTION_SETTINGS, Settings.ACTION_SETTINGS);
+                home.startActivity(new Intent(home, SettingsActivity.class));
             } else if (which == 7) {
+                launchSystemIntent(Settings.ACTION_SETTINGS, Settings.ACTION_SETTINGS);
+            } else if (which == 8) {
                 Lang.set(home, !Lang.EN);
                 Lang.restart(home);
             }
@@ -1839,6 +1842,14 @@ final class TvHome {
         headRow.addView(ramLabel);
         box.addView(headRow);
 
+        // 4.15.0-tv: «تنظيف الذاكرة» ends the background apps; the line beside the title shows the measured result
+        final View cleanBtn = buttons.dialogButton(Glyphs.SPARK, Lang.t("تنظيف الذاكرة"), true, true, null);
+        cleanBtn.setOnClickListener(v -> cleanMemory(ramLabel));
+        LinearLayout.LayoutParams cleanLp = new LinearLayout.LayoutParams(-2, dpx(40));
+        cleanLp.topMargin = dpx(10);
+        cleanLp.bottomMargin = dpx(12);
+        box.addView(cleanBtn, cleanLp);
+
         // Build recent apps list (fallback to the first 6 apps if no launch history yet)
         List<HomeActivity.AppEntry> all = deduplicate(home.tvApps());
         java.util.HashMap<String, HomeActivity.AppEntry> byKey = new java.util.HashMap<>();
@@ -1907,6 +1918,18 @@ final class TvHome {
         }
         box.post(() -> {
             if (rg.getChildCount() > 0) rg.getChildAt(0).requestFocus();
+        });
+    }
+
+    /** 4.15.0-tv: ends the background apps (RamCleaner); the result goes to {@code status} if given, else a toast. */
+    void cleanMemory(final TextView status) {
+        if (status != null) status.setText(Lang.t("🧹 جارٍ التنظيف…"));
+        ArrayList<String> pkgs = new ArrayList<>();
+        for (HomeActivity.AppEntry e : home.tvApps()) pkgs.add(e.pkg);
+        RamCleaner.clean(home, pkgs, (before, after, total, apps) -> {
+            String line = RamCleaner.summary(before, after, total, apps);
+            if (status != null && status.isAttachedToWindow()) status.setText(line);
+            else Toast.makeText(home, line, Toast.LENGTH_LONG).show();
         });
     }
 

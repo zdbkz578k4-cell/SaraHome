@@ -31,6 +31,7 @@ public final class SaraTests {
         upcomingOrder();
         crestAddresses();
         stationNames();
+        ramCleaner();
         System.out.println("SaraTests: " + passed + " passed, " + failures.size() + " failed");
         for (String f : failures) System.out.println("  FAIL " + f);
         System.exit(failures.isEmpty() ? 0 : 1);
@@ -169,6 +170,21 @@ public final class SaraTests {
     }
 
     // ---------------------------------------------------------------- harness
+
+    // ---------------------------------------------------------------- 4.15.0-tv: memory clean
+
+    private static void ramCleaner() {
+        String self = "com.example.duohome.tv";
+        check("clean skips Sara Home", !RamCleaner.shouldClean(self, self, null));
+        check("clean skips the keyboard", !RamCleaner.shouldClean("com.google.android.inputmethod.latin", self,
+                "com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME"));
+        check("clean takes Netflix", RamCleaner.shouldClean("com.netflix.ninja", self, "a.b/.Ime"));
+        check("clean skips an empty name", !RamCleaner.shouldClean("", self, null));
+        String freed = RamCleaner.summary(900, 1400, 2048, 7);
+        check("summary shows the freed MB: " + freed, freed.contains("500 MB") && freed.contains("1400 / 2048"));
+        String clear = RamCleaner.summary(1400, 1403, 2048, 7);
+        check("summary under 10 MB says already clear: " + clear, clear.contains("نظيفة") && !clear.contains("تحرّر"));
+    }
 
     private static void check(String what, boolean ok) {
         if (ok) passed++;
