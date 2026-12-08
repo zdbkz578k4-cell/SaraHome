@@ -116,12 +116,14 @@ final class CarBackdrops {
         // 4.8.5-car: «سماء اليوم» resolves to the ten-minute step, so the home redraws as the sun moves.
         // «sky_at» (a time in ms) holds the sky at one moment: for the screenshot harness only, never set by the app.
         long at = prefs.getLong("sky_at", 0L);
+        if (SkyDay.isLive(id)) return SkyDay.resolveLive(at > 0 ? at : nowMs);
         return SkyDay.isSky(id) ? SkyDay.resolve(at > 0 ? at : nowMs) : id;
     }
 
     /** The backdrop chosen in the pickers (not the resolved step of «سماء اليوم»). */
     static String chosenId(android.content.SharedPreferences prefs) {
         String id = prefs.getString(PREF_BG, THEMES[0].id);
+        if (SkyDay.isLive(id)) return SkyDay.LIVE_ID;
         return SkyDay.isSky(id) ? SkyDay.ID : id;
     }
 
@@ -142,13 +144,17 @@ final class CarBackdrops {
             look = new SkyDay.Look(SkyDay.colors(sun[0], sun[1], sun[2] < 0), sun[0]);
         }
         Theme base = byId(look.day ? EDITORIAL_ID : NIGHT_DEFAULT_ID);
-        String rid = id.startsWith(SkyDay.PREFIX) ? id : SkyDay.resolve(when);
-        Theme t = new Theme(rid, "سماء اليوم", null, base.style, base.light, look.colors,
+        boolean live = SkyDay.isLive(id);
+        String rid = live ? (id.startsWith(SkyDay.LIVE_PREFIX) ? id : SkyDay.resolveLive(when))
+                : (id.startsWith(SkyDay.PREFIX) ? id : SkyDay.resolve(when));
+        if (live && skyPrefs != null) SkyDay.carColor = skyPrefs.getInt(LiveScene.PREF_CAR, LiveScene.CAR_COLORS[0]);
+        Theme t = new Theme(rid, live ? "سارة هوم الحيّة" : "سماء اليوم", null, base.style, base.light, look.colors,
                 base.glowPrimary, base.glowSecondary, base.accentRibbon, base.groundFar, base.groundNear,
                 base.textPrimary, base.textSecondary, base.gold, base.glassBg, base.glassBgStrong, base.glassBorder,
                 base.trayBg, base.pillBg, base.pillBorder, base.prayerIdleBg, base.activePrayerBg,
                 base.activePrayerBorder, base.matchCardBg, base.matchCardBorder, base.liveRed);
         t.sky = look;
+        t.scene = live;
         return t;
     }
 
@@ -280,6 +286,8 @@ final class CarBackdrops {
 
         /** 4.8.5-car: set on «سماء اليوم» themes only: the sky drawn behind the cards. */
         SkyDay.Look sky;
+        /** 4.10.0-car: «سارة هوم الحيّة»: the desert and the car drawn under that sky. */
+        boolean scene;
     }
 
     private static Theme creamPhoto(String id, String arabicName, String assetPath) {
@@ -361,6 +369,18 @@ final class CarBackdrops {
                     new int[]{0xFF150F2C, 0xFF22163E, 0xFF2E1A48, 0xFF2A1440}, 0xFFFFC7A0, 0x140F2C),
             identity("girih_stars", "نجوم هندسية", IdentityBackdrops.STYLE_GIRIH,
                     new int[]{0xFF0C0A24, 0xFF161038, 0xFF1F1446, 0xFF181040}, 0xFFE9C9FF, 0x0E0A26),
+            // 4.10.0-car: «سارة هوم الحيّة»: «سماء اليوم» over a drawn desert with the car. Its name in the pickers only.
+            new Theme(
+                    SkyDay.LIVE_ID, "سارة هوم الحيّة", null, STYLE_ROYAL_WAVES, false,
+                    new int[]{0xFF2D7FD3, 0xFF5FA4E8, 0xFFA9CFF3, 0xFFE9F4FD},
+                    0x664DA6FF, 0x55F5C96B, 0x4DF5C96B,
+                    0xAA0B142B, 0xEE050914,
+                    0xFFF8F9FC, 0xDCE1EAFA, 0xFFF5D07A,
+                    0x660A1124, 0x820D1730, 0x32FFFFFF, 0x57070D1C,
+                    0x24FFFFFF, 0x34FFFFFF, 0x1AFFFFFF,
+                    0x48F5D07A, 0xE6F5D07A,
+                    0x6E0B1328, 0x30FFFFFF, 0xFFFF5263
+            ),
             // 4.8.5-car: «سماء اليوم», the sky following the sun. This entry is only its name in the pickers:
             // byId() builds the real theme for the moment (skyTheme), so its colours below are never drawn.
             new Theme(
@@ -403,7 +423,7 @@ final class CarBackdrops {
 
     static Theme byId(String id) {
         if (CUSTOM_BG_ID.equals(id)) return CUSTOM_THEME;
-        if (SkyDay.isSky(id)) return skyTheme(id);
+        if (SkyDay.isSky(id) || SkyDay.isLive(id)) return skyTheme(id);
         if (id != null) {
             for (Theme t : THEMES) {
                 if (t.id.equals(id)) return t;
@@ -428,14 +448,16 @@ final class CarBackdrops {
     }
 
     static Drawable createDrawable(final Theme t) {
-        if (t.sky != null) return new SkyDay.SkyDrawable(t.sky);
+        if (t.sky != null) return new SkyDay.SkyDrawable(t.sky, t.scene);
+        if (SkyDay.LIVE_ID.equals(t.id)) return new SkyDay.SkyDrawable(byId(SkyDay.LIVE_ID).sky, true);
         if (SkyDay.ID.equals(t.id)) return new SkyDay.SkyDrawable(byId(SkyDay.ID).sky);
         if (IdentityBackdrops.handles(t.style)) return IdentityBackdrops.create(t);
         return new ScenicDrawable(t);
     }
 
     static Drawable createDrawable(Context context, final Theme t, boolean thumbnail) {
-        if (t.sky != null) return new SkyDay.SkyDrawable(t.sky);
+        if (t.sky != null) return new SkyDay.SkyDrawable(t.sky, t.scene);
+        if (SkyDay.LIVE_ID.equals(t.id)) return new SkyDay.SkyDrawable(byId(SkyDay.LIVE_ID).sky, true);
         if (SkyDay.ID.equals(t.id)) return new SkyDay.SkyDrawable(byId(SkyDay.ID).sky); // the picker's entry: now
         if (context != null && CUSTOM_BG_ID.equals(t.id)) {
             java.io.File customFile = new java.io.File(context.getFilesDir(), CUSTOM_BG_FILE);

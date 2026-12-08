@@ -248,6 +248,23 @@ final class SaraMotion {
 
     // ---- Enter / exit -------------------------------------------------------------------------------------
 
+    /** 4.10.0-car: where the screen was last touched (HomeActivity records it), so pages grow from the finger. */
+    static float touchX = -1f, touchY = -1f;
+
+    /** 4.10.0-car: a full page springs open from the last touch point (a plain fade when calm or driving). */
+    static void openFrom(View page) {
+        if (page == null || level() == OFF) return;
+        page.setAlpha(0f);
+        if (level() == FULL && !driving() && touchX >= 0) {
+            page.setPivotX(touchX);
+            page.setPivotY(touchY);
+            page.setScaleX(0.86f);
+            page.setScaleY(0.86f);
+        }
+        Spring sp = spatial(EXPRESSIVE_DEFAULT);
+        page.animate().alpha(1f).scaleX(1f).scaleY(1f).setInterpolator(sp).setDuration(cap(sp.durationMs)).start();
+    }
+
     /** Slides and fades a view in from an edge (EDGE_START/END respect RTL). */
     static void enter(View v, int edge, long delayMs) {
         if (v == null) return;

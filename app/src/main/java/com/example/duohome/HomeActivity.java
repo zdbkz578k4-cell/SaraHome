@@ -265,9 +265,34 @@ public class HomeActivity extends Activity {
     }
 
     /** 4.9.0-car: every touch and key restarts the standby timer; the touch that wakes the standby goes no further. */
+    private float swipeX, swipeY;
+    private long swipeAt;
+
     @Override
     public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
         if (tv != null && tv.standby.intercept(ev)) return true;
+        int act = ev.getActionMasked();
+        if (act == android.view.MotionEvent.ACTION_DOWN) {
+            SaraMotion.touchX = ev.getX();
+            SaraMotion.touchY = ev.getY();
+            swipeX = ev.getX();
+            swipeY = ev.getY();
+            swipeAt = ev.getEventTime();
+        } else if (act == android.view.MotionEvent.ACTION_UP && tv != null && swipeAt > 0) {
+            // 4.10.0-car: a quick wide sideways swipe on the home (no page open) opens the widgets.
+            float dx = ev.getX() - swipeX, dy = ev.getY() - swipeY;
+            long dt = ev.getEventTime() - swipeAt;
+            swipeAt = 0;
+            float min = getResources().getDisplayMetrics().widthPixels * 0.22f;
+            if (Math.abs(dx) > min && Math.abs(dx) > Math.abs(dy) * 2.2f && dt < 450 && tv.swipeHome()) {
+                tv.widgets.open();
+                android.view.MotionEvent cancel = android.view.MotionEvent.obtain(ev);
+                cancel.setAction(android.view.MotionEvent.ACTION_CANCEL);
+                super.dispatchTouchEvent(cancel);
+                cancel.recycle();
+                return true;
+            }
+        }
         return super.dispatchTouchEvent(ev);
     }
 

@@ -62,6 +62,8 @@ final class HomeDeck implements NowPlaying.Listener {
     private float u = 1f;
     private int builtW, builtH;
     private boolean builtDriving, builtLight;
+    /** 4.10.0-car: «سارة هوم الحيّة» shows: translucent cards and an open lower stage. */
+    private boolean live;
     private boolean resumed;
     private int lastMinute = -1;
 
@@ -83,6 +85,19 @@ final class HomeDeck implements NowPlaying.Listener {
     private View mBarTrack, mBarFill;
     private ImageView playIcon;
     private LinearLayout placesBox;
+    /** 4.10.0-car: the panoramic strip in the top bar, and what it shows (rebuilt only when this changes). */
+    private LinearLayout strip;
+    private String stripKey, islandKey = "-";
+    static final String PREF_STRIP = "strip_items";
+    private static final String[] STRIP_IDS = {"weather", "prayer", "match", "place", "hijri"};
+    private static final String[] STRIP_NAMES = {"الطقس", "الصلاة القادمة", "المباراة", "أقرب وجهة", "التاريخ الهجري"};
+    /** The track that last changed and when, for the island's few seconds of «♪». */
+    private String lastTrack = "";
+    private long trackAt;
+    /** The media card, and the cover colour its glow takes. */
+    private LinearLayout mediaBox;
+    private Bitmap coverOf;
+    private int coverColor;
     private LinearLayout matchBox;
     private TextView speed, tripRow, homeBig, homeRow, homeLabel;
 
@@ -91,9 +106,11 @@ final class HomeDeck implements NowPlaying.Listener {
         public void run() {
             if (!resumed) return;
             int minute = (int) (System.currentTimeMillis() / 60000L);
+            // 4.10.0-car: one timer; under the standby screen only the minute's work runs, every 5 s.
+            boolean asleep = tv.standby.showing();
             if (minute != lastMinute) refresh();
-            else fastRefresh();
-            handler.postDelayed(this, 1000L);
+            else if (!asleep) fastRefresh();
+            handler.postDelayed(this, asleep ? 5000L : 1000L);
         }
     };
 
@@ -165,6 +182,10 @@ final class HomeDeck implements NowPlaying.Listener {
             s2 = 0x1AFFFFFF;
             line = 0x17FFFFFF;
         }
+        if (tv.theme.scene) {
+            card = light ? 0x9EFFFFFF : 0x99101830;
+            line = light ? 0x33FFFFFF : 0x26FFFFFF;
+        }
     }
 
     private int px(float units) {
@@ -179,6 +200,9 @@ final class HomeDeck implements NowPlaying.Listener {
         builtH = h;
         builtDriving = tv.drive.active();
         builtLight = tv.theme.light;
+        live = tv.theme.scene;
+        placesBox = null;
+        matchBox = null;
         u = Math.min(w / 1280f, h / 720f);
         palette();
         view.removeAllViews();
@@ -214,12 +238,18 @@ final class HomeDeck implements NowPlaying.Listener {
             main.addView(clockCard(), new LinearLayout.LayoutParams(Math.max(px(470), Math.round(inner * 0.384f)), -1));
             LinearLayout stage = column();
             stage.addView(mediaCard(), new LinearLayout.LayoutParams(-1, 0, 1.2f));
-            stage.addView(gap(true));
-            LinearLayout pair = row();
-            pair.addView(placesCard(), new LinearLayout.LayoutParams(0, -1, 1f));
-            pair.addView(gap(false));
-            pair.addView(matchCard(), new LinearLayout.LayoutParams(0, -1, 1f));
-            stage.addView(pair, new LinearLayout.LayoutParams(-1, 0, 1f));
+            if (live) {
+                // 4.10.0-car: «سارة هوم الحيّة»: the lower half stays open on the scene (the road and the car);
+                // the destination and the match ride in the strip at the top.
+                stage.addView(new View(home), new LinearLayout.LayoutParams(-1, 0, 1f));
+            } else {
+                stage.addView(gap(true));
+                LinearLayout pair = row();
+                pair.addView(placesCard(), new LinearLayout.LayoutParams(0, -1, 1f));
+                pair.addView(gap(false));
+                pair.addView(matchCard(), new LinearLayout.LayoutParams(0, -1, 1f));
+                stage.addView(pair, new LinearLayout.LayoutParams(-1, 0, 1f));
+            }
             LinearLayout.LayoutParams stLp = new LinearLayout.LayoutParams(0, -1, 1f);
             stLp.setMarginStart(px(16));
             main.addView(stage, stLp);
@@ -245,12 +275,27 @@ final class HomeDeck implements NowPlaying.Listener {
         brand.setText(b);
         top.addView(brand, new LinearLayout.LayoutParams(-2, -2));
         meta = text("", 16, sub, false);
-        LinearLayout.LayoutParams mLp = new LinearLayout.LayoutParams(0, -2, 1f);
+        LinearLayout.LayoutParams mLp = new LinearLayout.LayoutParams(builtDriving ? 0 : -2, -2, builtDriving ? 1f : 0f);
         mLp.setMarginStart(px(18));
         top.addView(meta, mLp);
         if (!builtDriving) {
             meta.setOnClickListener(v -> tv.openCityPicker(false));
             CarUi.pressable(meta, px(12));
+            // 4.10.0-car: the panoramic strip (the owner's chosen glances) and the live island in front of it.
+            strip = row();
+            strip.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
+            strip.setLongClickable(true);
+            strip.setOnLongClickListener(v -> {
+                chooseStrip();
+                return true;
+            });
+            stripKey = null;
+            LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(0, px(44), 1f);
+            sLp.setMarginStart(px(12));
+            sLp.setMarginEnd(px(12));
+            top.addView(strip, sLp);
+        } else {
+            strip = null;
         }
 
         if (builtDriving) {
@@ -387,6 +432,8 @@ final class HomeDeck implements NowPlaying.Listener {
 
     private View mediaCard() {
         LinearLayout c = cardBox();
+        mediaBox = c;
+        coverOf = null;
         c.setOrientation(LinearLayout.HORIZONTAL);
         c.setGravity(Gravity.CENTER_VERTICAL);
         c.setPadding(px(24), px(22), px(24), px(22));
@@ -730,6 +777,7 @@ final class HomeDeck implements NowPlaying.Listener {
             updateMedia();
             updateDrive();
             updateTopIcons();
+            updateStrip();
         } catch (Exception e) {
             Net.warn("home deck refresh", e);
         }
@@ -739,6 +787,14 @@ final class HomeDeck implements NowPlaying.Listener {
         try {
             updateMediaProgress();
             updateDrive();
+            // Each second only the island is checked (cheap); the chips are rebuilt with the minute or when it changes.
+            String[] isl = strip == null ? null : island(System.currentTimeMillis());
+            String ik = isl == null ? "-" : isl[1];
+            if (strip != null && !ik.equals(islandKey)) {
+                islandKey = ik;
+                stripKey = null;
+                updateStrip();
+            }
         } catch (Exception e) {
             Net.warn("home deck tick", e);
         }
@@ -772,7 +828,23 @@ final class HomeDeck implements NowPlaying.Listener {
         String date = new SimpleDateFormat("EEEE d MMMM", L10n.dateLocale()).format(d);
         String prayerSoon = home.prefs.getBoolean("prayer_on", true) ? Prayers.nextText(home, home.prefs, now) : "";
         if (clock != null) {
-            clock.setText(L10n.local(hm));
+            final CharSequence styled = clockText(L10n.local(hm), now);
+            String was = clock.getText().toString();
+            boolean roll = !was.isEmpty() && !was.equals(styled.toString()) && !builtDriving
+                    && SaraMotion.level() != SaraMotion.OFF && !SaraMotion.driving();
+            if (roll) {
+                // 4.10.0-car: the minute rolls: the old time slides up and fades, the new one rises in with a spring.
+                final float dy = clock.getHeight() * 0.35f;
+                clock.animate().cancel();
+                clock.animate().translationY(-dy).alpha(0f).setDuration(170).withEndAction(() -> {
+                    clock.setText(styled);
+                    clock.setTranslationY(dy);
+                    clock.animate().translationY(0f).alpha(1f).setDuration(420)
+                            .setInterpolator(new android.view.animation.OvershootInterpolator(1.4f)).start();
+                }).start();
+            } else {
+                clock.setText(styled);
+            }
             clockAmPm.setText(ap);
             dateLabel.setText(L10n.local(date));
         }
@@ -1074,6 +1146,33 @@ final class HomeDeck implements NowPlaying.Listener {
             art.setImageDrawable(new DeckIcon(app || tv.quran.mode() == QuranPlayer.MODE_MUSIC ? DeckIcon.NOTE : (tv.quran.mode() == QuranPlayer.MODE_SURAH ? DeckIcon.BOOK : DeckIcon.RADIO),
                     0xD9FFFFFF, Math.round(size * 0.47f)));
         }
+        // 4.10.0-car: the island shows a new track for a few seconds.
+        String track = mTitle.getText() + "|" + mArtist.getText();
+        if (playing && !track.equals(lastTrack)) {
+            if (!lastTrack.isEmpty()) trackAt = System.currentTimeMillis();
+            lastTrack = track;
+        }
+        // 4.10.0-car: «ألوان الغلاف»: the media card glows in the cover's own colour.
+        if (mediaBox != null && !builtDriving) {
+            if (!disc && bmp != null) {
+                if (bmp != coverOf) {
+                    coverOf = bmp;
+                    coverColor = coverColor(bmp);
+                    GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TR_BL,
+                            new int[]{(0xCC << 24) | (coverColor & 0xFFFFFF), (0x99 << 24) | (SkyDay.mix(coverColor, 0xFF000000, 0.55f) & 0xFFFFFF)});
+                    g.setCornerRadius(px(28));
+                    g.setStroke(Math.max(1, px(1)), 0x33FFFFFF);
+                    mediaBox.setBackground(g);
+                    mTitle.setTextColor(0xFFFFFFFF);
+                    mArtist.setTextColor(0xD9FFFFFF);
+                }
+            } else if (coverOf != null) {
+                coverOf = null;
+                mediaBox.setBackground(round(card, line, px(28)));
+                mTitle.setTextColor(ink);
+                mArtist.setTextColor(sub);
+            }
+        }
         if (playIcon != null) {
             int size = playIcon.getLayoutParams() != null ? playIcon.getLayoutParams().width : px(72);
             playIcon.setImageDrawable(new DeckIcon(playing ? DeckIcon.PAUSE : DeckIcon.PLAY, accInk, Math.round(size * 0.4f)));
@@ -1172,6 +1271,233 @@ final class HomeDeck implements NowPlaying.Listener {
         homeBig.setText(distance(Places.here(home.prefs), t));
         homeRow.setText(L10n.t("بخط مستقيم · المس للملاحة"));
         ((View) homeBig.getParent()).setOnClickListener(v -> tv.drive.navigateTo(t.lat, t.lng, t.name));
+    }
+
+    // ================================================================ 4.10.0-car: the clock's styles
+
+    static final String PREF_CLOCK = "clock_style";
+
+    /** A span that sets a typeface (TypefaceSpan(Typeface) needs Android 9; the car boxes start at 8). */
+    private static final class FaceSpan extends android.text.style.MetricAffectingSpan {
+        private final Typeface face;
+
+        FaceSpan(Typeface face) {
+            this.face = face;
+        }
+
+        @Override
+        public void updateDrawState(android.text.TextPaint p) {
+            p.setTypeface(face);
+            p.setFakeBoldText(false);
+        }
+
+        @Override
+        public void updateMeasureState(android.text.TextPaint p) {
+            p.setTypeface(face);
+            p.setFakeBoldText(false);
+        }
+    }
+
+    /**
+     * classic: as before. duo: the hour heavy, the minutes thin. thin: all thin. auto: thin in the morning, regular by
+     * day, heavy in the evening and at night.
+     */
+    private CharSequence clockText(String hm, long now) {
+        String style = home.prefs.getString(PREF_CLOCK, tv.theme.scene ? "duo" : "classic");
+        if ("classic".equals(style)) return hm;
+        Typeface thin = Typeface.create("sans-serif-thin", Typeface.NORMAL);
+        Typeface black = Typeface.create("sans-serif-black", Typeface.NORMAL);
+        SpannableStringBuilder b = new SpannableStringBuilder(hm);
+        int colon = hm.indexOf(':');
+        if ("duo".equals(style) && colon > 0) {
+            b.setSpan(new FaceSpan(black), 0, colon, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            b.setSpan(new FaceSpan(thin), colon, hm.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        } else if ("thin".equals(style)) {
+            b.setSpan(new FaceSpan(thin), 0, hm.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        } else {
+            int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+            Typeface f = hour >= 5 && hour < 12 ? thin : hour < 17 ? Typeface.create("sans-serif-light", Typeface.NORMAL) : black;
+            b.setSpan(new FaceSpan(f), 0, hm.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        return b;
+    }
+
+    // ================================================================ 4.10.0-car: the strip and the island
+
+    /** A cover's colour: the average of its saturated pixels (a 24×24 sample), deepened so white words read on it. */
+    static int coverColor(Bitmap b) {
+        try {
+            Bitmap s = Bitmap.createScaledBitmap(b, 24, 24, true);
+            long r = 0, g = 0, bl = 0, n = 0;
+            for (int y = 0; y < 24; y++) {
+                for (int x = 0; x < 24; x++) {
+                    int c = s.getPixel(x, y);
+                    int cr = (c >> 16) & 0xFF, cg = (c >> 8) & 0xFF, cb = c & 0xFF;
+                    int max = Math.max(cr, Math.max(cg, cb)), min = Math.min(cr, Math.min(cg, cb));
+                    int weight = 1 + (max - min) / 16; // colourful pixels count more than greys
+                    r += cr * weight;
+                    g += cg * weight;
+                    bl += cb * weight;
+                    n += weight;
+                }
+            }
+            int c = 0xFF000000 | ((int) (r / n) << 16) | ((int) (g / n) << 8) | (int) (bl / n);
+            return SkyDay.luminance(c) > 0.45 ? SkyDay.mix(c, 0xFF000000, 0.45f) : c;
+        } catch (Exception e) {
+            return 0xFF2C2366;
+        }
+    }
+
+    private java.util.List<String> stripItems() {
+        String saved = home.prefs.getString(PREF_STRIP, "weather,prayer,match,place");
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (String k : saved.split(",")) if (!k.trim().isEmpty()) out.add(k.trim());
+        return out;
+    }
+
+    private void chooseStrip() {
+        final java.util.List<String> cur = stripItems();
+        final boolean[] on = new boolean[STRIP_IDS.length];
+        String[] names = new String[STRIP_IDS.length];
+        for (int i = 0; i < on.length; i++) {
+            on[i] = cur.contains(STRIP_IDS[i]);
+            names[i] = L10n.t(STRIP_NAMES[i]);
+        }
+        new android.app.AlertDialog.Builder(home, MenuStyle.dialogTheme(home)).setTitle(L10n.t("الشريط العلوي"))
+                .setMultiChoiceItems(names, on, (d, which, checked) -> on[which] = checked)
+                .setPositiveButton(L10n.t("حفظ"), (d, w) -> {
+                    StringBuilder b = new StringBuilder();
+                    for (int i = 0; i < on.length; i++) if (on[i]) b.append(b.length() == 0 ? "" : ",").append(STRIP_IDS[i]);
+                    home.prefs.edit().putString(PREF_STRIP, b.toString()).apply();
+                    stripKey = null;
+                    updateStrip();
+                }).setNegativeButton(L10n.t("إلغاء"), null).show();
+    }
+
+    /** What the island has to say now, by priority: the next turn, a prayer within 15 minutes, a new track. */
+    private String[] island(long now) {
+        String nav = SaraMediaListener.navigation();
+        if (!nav.isEmpty()) return new String[]{"↰", nav, "nav"};
+        if (home.prefs.getBoolean("prayer_on", true)) {
+            long[] next = Prayers.next(home.prefs, now);
+            if (next[1] - now > 0 && next[1] - now <= 15 * 60000L) {
+                return new String[]{"🕌", L10n.local(Prayers.nextText(home, home.prefs, now)), "prayer"};
+            }
+        }
+        if (trackAt > 0 && now - trackAt < 8000L && !lastTrack.isEmpty()) {
+            String[] p = lastTrack.split("\\|", 2);
+            return new String[]{"♪", p[0] + (p.length > 1 && !p[1].isEmpty() ? " — " + p[1] : ""), "track"};
+        }
+        return null;
+    }
+
+    private void updateStrip() {
+        if (strip == null) return;
+        long now = System.currentTimeMillis();
+        String[] isl = island(now);
+        java.util.List<String> items = stripItems();
+        // The key: the island's words, the chips' words; the strip is rebuilt only when it changes.
+        StringBuilder key = new StringBuilder(isl == null ? "-" : isl[1]);
+        java.util.List<Object[]> chips = new java.util.ArrayList<>();
+        for (String id : items) {
+            Object[] c = chip(id, now);
+            if (c != null) {
+                chips.add(c);
+                key.append('|').append(c[0]);
+            }
+        }
+        if (key.toString().equals(stripKey)) return;
+        stripKey = key.toString();
+        strip.removeAllViews();
+        int room = isl == null ? 6 : 2;
+        if (isl != null) {
+            LinearLayout pill = row();
+            pill.setGravity(Gravity.CENTER_VERTICAL);
+            pill.setPadding(px(6), px(4), px(18), px(4));
+            pill.setBackground(round(0xF2000000, 0x33FFFFFF, px(999)));
+            pill.setElevation(px(8));
+            TextView ic = text(isl[0], 18, 0xFFFFFFFF, true);
+            ic.setGravity(Gravity.CENTER);
+            GradientDrawable dot = new GradientDrawable();
+            dot.setShape(GradientDrawable.OVAL);
+            dot.setColor("nav".equals(isl[2]) ? 0xFF1E88FF : "prayer".equals(isl[2]) ? 0xFF2F8A62 : 0xFF8C3A64);
+            ic.setBackground(dot);
+            pill.addView(ic, new LinearLayout.LayoutParams(px(34), px(34)));
+            TextView t = text(isl[1], 16, 0xFFFFFFFF, true);
+            t.setSingleLine(true);
+            t.setEllipsize(TextUtils.TruncateAt.END);
+            t.setMaxWidth(px(420));
+            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-2, -2);
+            tl.setMarginStart(px(10));
+            pill.addView(t, tl);
+            if ("nav".equals(isl[2])) {
+                pill.setClickable(true);
+                pill.setOnClickListener(v -> tv.drive.openMaps());
+            }
+            strip.addView(pill, new LinearLayout.LayoutParams(-2, -1));
+            pill.setScaleX(0.86f);
+            pill.setScaleY(0.86f);
+            pill.setAlpha(0f);
+            pill.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(380)
+                    .setInterpolator(new android.view.animation.OvershootInterpolator(1.6f)).start();
+        }
+        for (int i = 0; i < chips.size() && i < room; i++) {
+            Object[] c = chips.get(i);
+            TextView t = text((String) c[0], 15, ink, true);
+            t.setSingleLine(true);
+            t.setGravity(Gravity.CENTER);
+            t.setPadding(px(14), 0, px(14), 0);
+            glass(t, light ? 0x61FFFFFF : 0x1AFFFFFF);
+            if (c[1] != null) {
+                t.setClickable(true);
+                t.setOnClickListener((View.OnClickListener) c[1]);
+                CarUi.pressable(t, px(999));
+            }
+            t.setLongClickable(true);
+            t.setOnLongClickListener(v -> {
+                chooseStrip();
+                return true;
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -1);
+            lp.setMarginStart(px(8));
+            strip.addView(t, lp);
+        }
+    }
+
+    /** One glance: {words, click or null}, or null when it has nothing to show. */
+    private Object[] chip(String id, long now) {
+        switch (id) {
+            case "weather": {
+                Weather.Now w = Weather.cached(home.prefs);
+                if (w == null) return null;
+                return new Object[]{L10n.local(WeatherPage.emoji(w.code, CarBackdrops.isDayNow(home.prefs, now)) + " " + Math.round(w.temp) + "°"),
+                        (View.OnClickListener) v -> WeatherPage.open(tv)};
+            }
+            case "prayer":
+                if (!home.prefs.getBoolean("prayer_on", true)) return null;
+                return new Object[]{"🕌 " + L10n.local(Prayers.nextText(home, home.prefs, now)), null};
+            case "match": {
+                List<Matches.Match> up = Matches.upcoming(home.prefs, Matches.cached(home.prefs), now, 1);
+                if (up.isEmpty()) return null;
+                final Matches.Match m = up.get(0);
+                if (!m.live && m.time - now > 24 * 3600000L) return null;
+                String w = m.live && !TextUtils.isEmpty(m.homeScore)
+                        ? team(m.home) + " " + m.homeScore + "-" + m.awayScore + " " + team(m.away)
+                        : team(m.home) + " · " + Prayers.timeText(home, home.prefs, m.time);
+                return new Object[]{"⚽ " + L10n.local(w), (View.OnClickListener) v -> home.openMatch(m)};
+            }
+            case "place": {
+                List<DriveScreen.Destination> list = DriveScreen.destinations(home.prefs);
+                if (list.isEmpty()) return null;
+                final DriveScreen.Destination d = list.get(0);
+                return new Object[]{"🏠 " + d.name + " " + distance(Places.here(home.prefs), d),
+                        (View.OnClickListener) v -> tv.drive.navigateTo(d.lat, d.lng, d.name)};
+            }
+            case "hijri":
+                return new Object[]{"📅 " + L10n.local(HijriEvents.hijriLabel(now)), null};
+            default:
+                return null;
+        }
     }
 
     // ================================================================ small makers

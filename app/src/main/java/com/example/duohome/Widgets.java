@@ -128,6 +128,7 @@ final class Widgets {
         col.addView(scroll, sl);
         page.addView(col, new FrameLayout.LayoutParams(-1, -1));
         tv.view.addView(page, new FrameLayout.LayoutParams(-1, -1));
+        SaraMotion.openFrom(page);
         page.setElevation(px(20));
         try { host.startListening(); } catch (Exception ignored) { }
         fill();

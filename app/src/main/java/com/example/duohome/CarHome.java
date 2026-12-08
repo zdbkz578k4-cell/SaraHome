@@ -1017,7 +1017,7 @@ final class CarHome {
     }
 
     private static boolean isLightBackdrop(String id, long now) {
-        return CarBackdrops.byId(SkyDay.isSky(id) ? SkyDay.resolve(now) : id).light;
+        return CarBackdrops.byId(SkyDay.isLive(id) ? SkyDay.resolveLive(now) : SkyDay.isSky(id) ? SkyDay.resolve(now) : id).light;
     }
 
     // ---------------------------------------------------------------- Interactive City Picker (Prayer Times + Weather)
@@ -2017,10 +2017,9 @@ final class CarHome {
         Greeting.maybe(this);
         reminders.back();
         widgets.resume();
-        refreshInfo();
-        refreshMatches();
-        home.refreshMatches(Matches.cached(home.prefs).isEmpty());
-        home.refreshNews(false);
+        // 4.10.0-car: the network refreshes wait for the first frame, so the home shows at once and fills in after.
+        handler.removeCallbacks(networkLater);
+        handler.postDelayed(networkLater, 400L);
         updateLuxuryQuranCard();
         handler.removeCallbacks(tick);
         handler.removeCallbacks(newsTurn);
@@ -2041,7 +2040,19 @@ final class CarHome {
         }
     }
 
+    private final Runnable networkLater = new Runnable() {
+        @Override
+        public void run() {
+            if (!showing) return;
+            refreshInfo();
+            refreshMatches();
+            home.refreshMatches(Matches.cached(home.prefs).isEmpty());
+            home.refreshNews(false);
+        }
+    };
+
     void pause() {
+        handler.removeCallbacks(networkLater);
         if (nowPlaying != null) nowPlaying.pause();
         if (deck != null) deck.pause();
         standby.pause();
@@ -2083,6 +2094,23 @@ final class CarHome {
     }
 
     /** The system's back on the home: cancels moving an app; otherwise nothing (this is the home). */
+    /** 4.10.0-car: the sideways swipe opens the widgets only from the bare home (no page, no dialog, parked). */
+    boolean swipeHome() {
+        return deck != null && deck.view.getVisibility() == View.VISIBLE && home.hasWindowFocus() && !SaraMotion.driving()
+                && !widgets.showing() && !music.showing() && !ram.showing() && !standby.showing() && !pageOpen();
+    }
+
+    /** Any other full-screen page over the deck (valet, standby, a library…). */
+    private boolean pageOpen() {
+        int at = view.indexOfChild(deck.view);
+        for (int i = at + 1; i < view.getChildCount(); i++) {
+            View c = view.getChildAt(i);
+            if (c == prayerBanner || c.getVisibility() != View.VISIBLE) continue;
+            if (c.getWidth() >= view.getWidth() && c.getHeight() >= view.getHeight()) return true;
+        }
+        return false;
+    }
+
     boolean back() {
         if (movingAppKey != null) {
             finishMoveMode(false);

@@ -155,6 +155,30 @@ public class SettingsActivity extends Activity {
         // 4.8.1 (owner's decision): one chosen background, applied at once; no day/night switch in the settings.
         String tvBgName = CarBackdrops.name(CarBackdrops.byId(CarBackdrops.resolveThemeId(prefs, System.currentTimeMillis())));
         row(look, L10n.t("الخلفيات"), tvBgName, null, v -> pickBackdrop());
+        // 4.10.0-car: the theme studio: one tap sets a backdrop with a matching clock; then the clock and the car apart.
+        row(look, L10n.t("استوديو الثيمات"), L10n.t("خلفية وساعة متناسقتان بلمسة واحدة"), null, v -> pickStudio());
+        final String[] clockIds = {"classic", "duo", "thin", "auto"};
+        final String[] clockNames = {L10n.t("كلاسيكية"), L10n.t("ثنائية: ساعة عريضة ودقائق رفيعة"), L10n.t("رفيعة"), L10n.t("تلقائية حسب الوقت")};
+        String clockNow = prefs.getString(HomeDeck.PREF_CLOCK, "classic");
+        int clockIdx = 0;
+        for (int i = 0; i < clockIds.length; i++) if (clockIds[i].equals(clockNow)) clockIdx = i;
+        row(look, L10n.t("شكل الساعة"), clockNames[clockIdx], null,
+                v -> showMenuDialog(L10n.t("شكل الساعة"), clockNames, which -> {
+                    prefs.edit().putString(HomeDeck.PREF_CLOCK, clockIds[which]).apply();
+                    bumpStamp();
+                    build();
+                }));
+        final String[] carNames = new String[LiveScene.CAR_NAMES.length];
+        for (int i = 0; i < carNames.length; i++) carNames[i] = L10n.t(LiveScene.CAR_NAMES[i]);
+        int carNow = prefs.getInt(LiveScene.PREF_CAR, LiveScene.CAR_COLORS[0]);
+        int carIdx = 0;
+        for (int i = 0; i < LiveScene.CAR_COLORS.length; i++) if (LiveScene.CAR_COLORS[i] == carNow) carIdx = i;
+        row(look, L10n.t("لون سيارتي في «سارة هوم الحيّة»"), carNames[carIdx], null,
+                v -> showMenuDialog(L10n.t("لون السيارة"), carNames, which -> {
+                    prefs.edit().putInt(LiveScene.PREF_CAR, LiveScene.CAR_COLORS[which]).apply();
+                    bumpStamp();
+                    build();
+                }));
         // 4.8.7-car: the redesigned home (on by default); off brings back the classic one with its three cards.
         toggle(look, L10n.t("الواجهة الجديدة"), L10n.t("الساعة والصلاة، وما يُشغَّل، وإلى أين، والمباراة القادمة، وأزرار ثابتة في الأسفل"),
                 prefs.getBoolean(HomeDeck.PREF_ON, true), true,
@@ -1041,6 +1065,24 @@ public class SettingsActivity extends Activity {
     }
 
     /** Applies at once and stays (manual mode); the home redraws when it comes back (PREF_BG_STAMP). */
+    /** 4.10.0-car: the theme studio's packs: {backdrop id, clock style, name}. */
+    private static final String[][] PACKS = {
+            {SkyDay.LIVE_ID, "duo", "سارة هوم الحيّة + ساعة ثنائية"},
+            {SkyDay.ID, "auto", "سماء اليوم + ساعة تلقائية"},
+            {"royal_obsidian", "thin", "الليل الملكي + ساعة رفيعة"},
+            {CarBackdrops.EDITORIAL_ID, "classic", "الهادئ الدافئ + ساعة كلاسيكية"},
+    };
+
+    private void pickStudio() {
+        final String[] names = new String[PACKS.length];
+        for (int i = 0; i < names.length; i++) names[i] = L10n.t(PACKS[i][2]);
+        showMenuDialog(L10n.t("استوديو الثيمات"), names, which -> {
+            CarBackdrops.Theme t = CarBackdrops.byId(PACKS[which][0]);
+            prefs.edit().putString(HomeDeck.PREF_CLOCK, PACKS[which][1]).apply();
+            if (t != null) applyBackdrop(t);
+        });
+    }
+
     private void applyBackdrop(CarBackdrops.Theme t) {
         CarBackdrops.choose(prefs, t.id, CarBackdrops.SLOT_ALWAYS);
         bumpStamp();

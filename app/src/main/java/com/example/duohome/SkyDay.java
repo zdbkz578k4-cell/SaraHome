@@ -91,15 +91,30 @@ final class SkyDay {
         return PREFIX + (nowMs / STEP_MS);
     }
 
+    /** 4.10.0-car: «سارة هوم الحيّة»: the same sky over a drawn desert, with the owner's car on the road. */
+    static final String LIVE_ID = "live_scene";
+    static final String LIVE_PREFIX = LIVE_ID + "@";
+    /** The car's colour in the scene («لون سيارتك»), set from the prefs when the theme is built. */
+    static int carColor = 0xFF2E6FE0;
+
+    static String resolveLive(long nowMs) {
+        return LIVE_PREFIX + (nowMs / STEP_MS);
+    }
+
+    static boolean isLive(String id) {
+        return id != null && (LIVE_ID.equals(id) || id.startsWith(LIVE_PREFIX));
+    }
+
     static boolean isSky(String id) {
         return id != null && (ID.equals(id) || id.startsWith(PREFIX));
     }
 
     /** The middle of the step in a resolved id (now when the id has none). */
     static long timeOf(String id) {
-        if (id != null && id.startsWith(PREFIX)) {
+        String pre = id != null && id.startsWith(LIVE_PREFIX) ? LIVE_PREFIX : PREFIX;
+        if (id != null && id.startsWith(pre)) {
             try {
-                return Long.parseLong(id.substring(PREFIX.length())) * STEP_MS + STEP_MS / 2;
+                return Long.parseLong(id.substring(pre.length())) * STEP_MS + STEP_MS / 2;
             } catch (NumberFormatException ignored) {
             }
         }
@@ -207,12 +222,20 @@ final class SkyDay {
      */
     static final class SkyDrawable extends Drawable {
         private final Look look;
+        private final boolean scene;
+        private final int car;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         private Bitmap baked;
         private int alpha = 255;
 
         SkyDrawable(Look look) {
+            this(look, false);
+        }
+
+        SkyDrawable(Look look, boolean scene) {
             this.look = look;
+            this.scene = scene;
+            this.car = carColor;
         }
 
         private Bitmap bake(int w, int h) {
@@ -228,6 +251,14 @@ final class SkyDay {
             boolean low = !moon && look.sun < 10;
             float r = h * (moon ? 0.022f : 0.03f);
             float cy = moon ? h * 0.06f : (low ? h * 0.09f : h * 0.05f);
+            if (scene) {
+                // The scene's sun sits low over the dunes at dawn and dusk, where the open part of the home shows it.
+                cx = w * 0.30f;
+                r = h * (moon ? 0.035f : 0.05f);
+                cy = moon ? h * 0.66f - h * 0.30f : (low ? h * 0.60f : h * 0.44f);
+                if (moon) cx = w * 0.40f;
+                if (moon) LiveScene.stars(c, w, h);
+            }
             if (look.sun > -6) {
                 int glow = low ? 0x66FFD9A0 : 0x55FFFBEF;
                 p.setShader(new RadialGradient(cx, cy, r * 5f, new int[]{glow, 0x00FFFFFF}, null, Shader.TileMode.CLAMP));
@@ -236,6 +267,11 @@ final class SkyDay {
             }
             p.setColor(moon ? 0xE6F2F4FA : 0xFFFFFDF5);
             c.drawCircle(cx, cy, r, p);
+            if (scene && moon) {
+                p.setColor(look.colors[1]); // a crescent: the night sky bites the disc
+                c.drawCircle(cx + r * 0.42f, cy - r * 0.25f, r * 0.9f, p);
+            }
+            if (scene) LiveScene.draw(c, w, h, look, car);
             return bmp;
         }
 

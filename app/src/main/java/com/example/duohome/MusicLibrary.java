@@ -271,6 +271,7 @@ final class MusicLibrary {
 
         page.addView(col, new FrameLayout.LayoutParams(-1, -1));
         tv.view.addView(page, new FrameLayout.LayoutParams(-1, -1));
+        SaraMotion.openFrom(page);
         page.setElevation(px(20));
         fill();
         handler.post(barTick);
