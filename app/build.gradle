@@ -6,8 +6,8 @@ android {
         applicationId = 'com.example.duohome'
         minSdk = 26
         targetSdk = 37
-        versionCode = 117
-        versionName = '4.9.8-car'
+        versionCode = 118
+        versionName = '4.9.9-car'
     }
     // The car edition's own key (made for 4.5.12-car). Every later car APK must be signed with it,
     // or it will not install over the one in the car. Keep a copy of app/sara-car.keystore somewhere safe.

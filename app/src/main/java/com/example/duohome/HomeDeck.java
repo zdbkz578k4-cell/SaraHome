@@ -746,8 +746,20 @@ final class HomeDeck implements NowPlaying.Listener {
 
     private void updateTopIcons() {
         if (wifiIcon != null) {
+            // 4.9.8-car: connected = a clear blue disc with a white icon; offline = the plain icon, dimmed.
             boolean on = tv.isWifiConnected();
-            wifiIcon.setImageDrawable(new DeckIcon(DeckIcon.WIFI, on ? (light ? 0xFF1A73E8 : 0xFF4DA3FF) : ink, px(22)));
+            wifiIcon.setImageDrawable(new DeckIcon(DeckIcon.WIFI, on ? 0xFFFFFFFF : (light ? 0x80000000 : 0x80FFFFFF), px(22)));
+            if (on) {
+                android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+                g.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                g.setColor(0xFF1E88FF);
+                g.setStroke(Math.max(1, px(2)), 0x5590C8FF);
+                android.graphics.drawable.InsetDrawable disc = new android.graphics.drawable.InsetDrawable(g, px(3));
+                wifiIcon.setBackground(disc);
+            } else {
+                wifiIcon.setBackground(null);
+            }
+            wifiIcon.setContentDescription(on ? L10n.t("الشبكة: متصل") : L10n.t("الشبكة: غير متصل"));
         }
     }
 
