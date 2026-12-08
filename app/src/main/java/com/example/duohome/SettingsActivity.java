@@ -163,6 +163,17 @@ public class SettingsActivity extends Activity {
         version.setPadding(dp(14), dp(4), dp(14), dp(6));
         content.addView(version, new LinearLayout.LayoutParams(-1, -2));
 
+        // 0. سريع (4.15.0-tv): the quick menu's places, here where the remote reaches them without a MENU key
+        LinearLayout quick = group(Lang.t("سريع"));
+        row(quick, Lang.t("🧹 تنظيف الذاكرة"), memorySummary(), null, this::cleanMemory); // the click's view is the row
+        row(quick, Lang.t("🗂️ التطبيقات الأخيرة"), Lang.t("ارجع إلى ما كنت تشاهده"), null, v -> openOnHome("recent"));
+        row(quick, Lang.t("📶 الشبكة"), Lang.t("إعدادات الواي فاي في الجهاز"), null,
+                v -> openSystem(android.provider.Settings.ACTION_WIFI_SETTINGS));
+        row(quick, Lang.t("⚙️ إعدادات الجهاز"), Lang.t("إعدادات أندرويد"), null,
+                v -> openSystem(android.provider.Settings.ACTION_SETTINGS));
+        row(quick, Lang.t("🕌 تجربة تنبيه وقت الصلاة"), Lang.t("يعرض تنبيه الصلاة القادمة الآن"), null,
+                v -> openOnHome("prayer_test"));
+
         // 1. المظهر والتصاميم (الترتيب أ/ب + خلفيات كريمية وسعودية + 5 مشغلات + 5 بطاقات مباريات)
         LinearLayout look = group(Lang.t("المظهر والتصاميم"));
         // 4.10.0-tv: the interface language (the title says it in both, so either reader finds it)
@@ -1253,6 +1264,56 @@ public class SettingsActivity extends Activity {
         group.setClipToOutline(true);
         content.addView(group, new LinearLayout.LayoutParams(-1, -2));
         return group;
+    }
+
+    // ---------------------------------------------------------------- 4.15.0-tv: «سريع»
+
+    private String memorySummary() {
+        try {
+            long[] m = RamCleaner.memoryMb(this);
+            return RamCleaner.badge(m[0]).replace("🧹 ", "") + Lang.t(" من ") + RamCleaner.gb(m[1])
+                    + Lang.t(" — اضغط لإغلاق تطبيقات الخلفية");
+        } catch (Exception quiet) {
+            Quiet.log("Settings:memory", quiet);
+            return Lang.t("اضغط لإغلاق تطبيقات الخلفية");
+        }
+    }
+
+    private void cleanMemory(final View rowView) {
+        final TextView sub = subOf(rowView);
+        if (sub != null) sub.setText(Lang.t("🧹 جارٍ التنظيف…"));
+        RamCleaner.clean(this, RamCleaner.launcherPackages(this), (before, after, total, apps) -> {
+            Toast.makeText(this, RamCleaner.summary(before, after, total, apps), Toast.LENGTH_LONG).show();
+            if (sub != null) sub.setText(memorySummary());
+        });
+    }
+
+    private static TextView subOf(View rowView) {
+        if (!(rowView instanceof LinearLayout)) return null;
+        View texts = ((LinearLayout) rowView).getChildAt(0);
+        if (!(texts instanceof LinearLayout) || ((LinearLayout) texts).getChildCount() < 2) return null;
+        View sub = ((LinearLayout) texts).getChildAt(1);
+        return sub instanceof TextView ? (TextView) sub : null;
+    }
+
+    /** Back to the home, which opens {@code what} there (HomeActivity.OPEN). */
+    private void openOnHome(String what) {
+        Intent i = new Intent(this, HomeActivity.class).putExtra(HomeActivity.OPEN, what)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        startActivity(i);
+        finish();
+    }
+
+    private void openSystem(String action) {
+        try {
+            startActivity(new Intent(action));
+        } catch (Exception first) {
+            try {
+                startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS));
+            } catch (Exception quiet) {
+                Quiet.log("Settings:system", quiet);
+            }
+        }
     }
 
     View row(LinearLayout group, String title, String summary, View end, View.OnClickListener click) {

@@ -313,8 +313,19 @@ public class HomeActivity extends Activity {
                 // HOME pressed on the home itself: back to the start of the apps row.
                 tv.home();
             }
+            // 4.15.0-tv: the settings' «سريع» opens the recent apps or the prayer test here
+            final String open = intent == null ? null : intent.getStringExtra(OPEN);
+            if (open != null) {
+                intent.removeExtra(OPEN);
+                getWindow().getDecorView().postDelayed(() -> {
+                    if (tv != null && !isFinishing()) tv.openRequested(open);
+                }, 250L);
+            }
         }
     }
+
+    /** 4.15.0-tv: the extra that asks the home to open one of its windows (SettingsActivity «سريع»). */
+    static final String OPEN = "sara_open";
 
     /** Whether the home went fully out of sight (an app was opened) since it was last on the screen. */
     private boolean stoppedSinceShown;

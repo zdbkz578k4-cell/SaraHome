@@ -11,7 +11,6 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
-import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -461,7 +460,8 @@ final class TvHome {
                 } else if (focused != null && focused.isLongClickable() && isManagedFocusable(focused)) {
                     focused.performLongClick();
                 } else {
-                    openQuickMenu();
+                    // 4.15.0-tv: the quick menu's places moved to the top of the settings («سريع»)
+                    home.startActivity(new Intent(home, SettingsActivity.class));
                 }
             }
             return true;
@@ -698,46 +698,6 @@ final class TvHome {
         quran.skip(next);
     }
 
-    private void openQuickMenu() {
-        String cityName = Places.hereName(home, home.prefs);
-        String[] items = {
-                Lang.t("🗂️ التطبيقات الأخيرة"),
-                Lang.t("🧹 تنظيف الذاكرة"), // 4.15.0-tv
-                Lang.t("📶 الشبكة"), // 4.13.0-tv: the Wi-Fi button left the top bar (design B)
-                Lang.t("تغيير المدينة للطقس والصلاة (") + cityName + ")",
-                Lang.t("تغيير خلفية الشاشة (") + theme.name() + ")",
-                Lang.t("🕌 تجربة تنبيه وقت الصلاة"),
-                Lang.t("إعدادات سارة هوم"),
-                Lang.t("إعدادات الجهاز"),
-                Lang.EN ? "🌐 العربية" : "🌐 English" // 4.10.0-tv
-        };
-        showTvListDialog(Lang.t("القائمة السريعة"), items, -1, home.getString(R.string.cancel), null, which -> {
-            if (which == 0) {
-                openRecentAppsDialog();
-            } else if (which == 1) {
-                cleanMemory(null);
-            } else if (which == 2) {
-                launchSystemIntent(Settings.ACTION_WIFI_SETTINGS, Settings.ACTION_SETTINGS);
-            } else if (which == 3) {
-                openCityPicker(false);
-            } else if (which == 4) {
-                openBackdropPicker();
-            } else if (which == 5) {
-                long[] next = Prayers.next(home.prefs, System.currentTimeMillis());
-                int idx = (int) Math.max(0, Math.min(Prayers.NAMES.length - 1, next[0]));
-                showPrayerBanner(home.getString(Prayers.NAMES[idx]), cityName);
-            } else if (which == 6) {
-                home.startActivity(new Intent(home, SettingsActivity.class));
-            } else if (which == 7) {
-                launchSystemIntent(Settings.ACTION_SETTINGS, Settings.ACTION_SETTINGS);
-            } else if (which == 8) {
-                Lang.set(home, !Lang.EN);
-                // 4.15.0-tv: after the menu's short fade out (Soft), so its window is gone before the home is remade
-                home.getWindow().getDecorView().postDelayed(() -> Lang.restart(home), Soft.WINDOW_OUT_MS + 40L);
-            }
-        });
-    }
-
     // ---------------------------------------------------------------- Interactive City Picker (Prayer Times + Weather)
 
     /** TV edition: prayer times and weather come from a chosen city (a TV has no GPS of its own). */
@@ -781,27 +741,6 @@ final class TvHome {
 
     // ---------------------------------------------------------------- Adaptive Backdrop & Contrast Engine
 
-    private void openBackdropPicker() {
-        String[] names = new String[TvBackdrops.THEMES.length];
-        int checked = 0;
-        for (int i = 0; i < TvBackdrops.THEMES.length; i++) {
-            TvBackdrops.Theme t = TvBackdrops.THEMES[i];
-            if (t.id.equals(theme.id)) checked = i;
-            names[i] = t.name();
-        }
-        showTvListDialog(Lang.t("اختر خلفية الشاشة (تكيّف تلقائي للنصوص)"), names, checked,
-                home.getString(R.string.cancel), null, which -> {
-                    theme = TvBackdrops.THEMES[which];
-                    // 4.10.1-tv: any background, chosen once, shows now and stays (manual mode).
-                    TvBackdrops.pick(home.prefs, theme);
-                    applyBackdropTheme();
-                    refreshInfo();
-                    refreshMatches();
-                    appsChanged();
-                    Toast.makeText(home, Lang.t("الخلفية: ") + theme.name(), Toast.LENGTH_SHORT).show();
-                });
-    }
-
     private void applyBackdropTheme() {
         view.setBackground(TvBackdrops.createDrawable(home, theme, false));
 
@@ -835,18 +774,6 @@ final class TvHome {
             d.setStroke(M.hairline(), stroke);
         }
         return d;
-    }
-
-    private void launchSystemIntent(String primaryAction, String fallbackAction) {
-        try {
-            home.startActivity(new Intent(primaryAction));
-        } catch (Exception e) {
-            try {
-                home.startActivity(new Intent(fallbackAction));
-            } catch (Exception quiet) {
-                Quiet.log("TvHome:995", quiet);
-            }
-        }
     }
 
     int px(float dp) {
@@ -1391,9 +1318,8 @@ final class TvHome {
         actions.add(() -> home.tvAppInfo(entry));
         if (!entry.system) {
             names.add(home.getString(R.string.uninstall));
-            actions.add(() -> CarUi.swipeDialog(home, Lang.t("إلغاء تثبيت ") + entry.label,
-                    Lang.t("يُحذف التطبيق من الجهاز. اسحب حتى النهاية للمتابعة، ثم يطلب أندرويد تأكيده."),
-                    Lang.t("اسحب لإلغاء التثبيت"), () -> home.tvUninstall(entry)));
+            // 4.15.0-tv: Android asks to confirm itself; the swipe before it was the same question twice.
+            actions.add(() -> home.tvUninstall(entry));
         }
         names.add(home.getString(R.string.hide_app));
         actions.add(() -> home.tvHide(entry));
@@ -1412,9 +1338,8 @@ final class TvHome {
         actions.add(() -> home.tvAppInfo(entry));
         if (!entry.system) {
             names.add(home.getString(R.string.uninstall));
-            actions.add(() -> CarUi.swipeDialog(home, Lang.t("إلغاء تثبيت ") + entry.label,
-                    Lang.t("يُحذف التطبيق من الجهاز. اسحب حتى النهاية للمتابعة، ثم يطلب أندرويد تأكيده."),
-                    Lang.t("اسحب لإلغاء التثبيت"), () -> home.tvUninstall(entry)));
+            // 4.15.0-tv: Android asks to confirm itself; the swipe before it was the same question twice.
+            actions.add(() -> home.tvUninstall(entry));
         }
         names.add(home.getString(R.string.hide_app));
         actions.add(() -> home.tvHide(entry));
@@ -1681,10 +1606,6 @@ final class TvHome {
         tile.addView(row, new FrameLayout.LayoutParams(-1, -1));
         tile.setContentDescription(folder.name);
         tile.setOnClickListener(v -> openFolderModal(folder, members));
-        tile.setOnLongClickListener(v -> {
-            openFolderOptions(folder);
-            return true;
-        });
         focusGrow(tile, TvBackdrops.Metrics.SCALE_TILE, M.px(TvBackdrops.Metrics.R_CARD), true);
         tiles.add(tile);
         return tile;
@@ -1696,14 +1617,24 @@ final class TvHome {
         box.setPadding(dpx(24), dpx(20), dpx(24), dpx(20));
         box.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme, theme.light ? 0xF2FFFDF8 : 0xF0111827, theme.activePrayerBorder, dpx(22)));
 
+        // 4.15.0-tv: «حذف المجلد» in the folder's own window (it had a window of its own for this one button)
+        final AlertDialog[] holder = new AlertDialog[1];
+        LinearLayout headRow = new LinearLayout(home);
+        headRow.setOrientation(LinearLayout.HORIZONTAL);
+        headRow.setGravity(Gravity.CENTER_VERTICAL);
+        headRow.setPadding(0, 0, 0, dpx(14));
         TextView head = dtext("📁 " + folder.name + " (" + home.localDigits(members.size()) + ")", 20f, theme.gold, 700);
-        head.setPadding(0, 0, 0, dpx(14));
-        box.addView(head);
+        headRow.addView(head, new LinearLayout.LayoutParams(0, -2, 1f));
+        View deleteBtn = buttons.dialogButton(Glyphs.UNINSTALL, Lang.t("حذف المجلد"), false, true, v -> {
+            if (holder[0] != null) holder[0].dismiss();
+            deleteFolder(folder);
+        });
+        headRow.addView(deleteBtn, new LinearLayout.LayoutParams(-2, dpx(38)));
+        box.addView(headRow);
 
         GridLayout fg = new GridLayout(home);
         fg.setColumnCount(3);
         int gap = dpx(10);
-        final AlertDialog[] holder = new AlertDialog[1];
         View firstBtn = null;
         for (int i = 0; i < members.size(); i++) {
             final HomeActivity.AppEntry e = members.get(i);
@@ -1767,6 +1698,34 @@ final class TvHome {
         }
     }
 
+    /** The folder goes; its apps return to the grid. */
+    private void deleteFolder(Folders.Folder folder) {
+        List<Folders.Folder> folders = Folders.load(home.prefs);
+        for (int i = 0; i < folders.size(); i++) {
+            if (folders.get(i).id.equals(folder.id)) {
+                folders.remove(i);
+                break;
+            }
+        }
+        Folders.save(home.prefs, folders);
+        Toast.makeText(home, Lang.t("تم حذف المجلد"), Toast.LENGTH_SHORT).show();
+        appsChanged();
+    }
+
+    /**
+     * 4.15.0-tv: a place the settings' «سريع» asked for, opened on the home (the settings close first):
+     * {@code recent} the recent apps, {@code prayer_test} the prayer alert's test.
+     */
+    void openRequested(String what) {
+        if ("recent".equals(what)) {
+            openRecentAppsDialog();
+        } else if ("prayer_test".equals(what)) {
+            long[] next = Prayers.next(home.prefs, System.currentTimeMillis());
+            int idx = (int) Math.max(0, Math.min(Prayers.NAMES.length - 1, next[0]));
+            showPrayerBanner(home.getString(Prayers.NAMES[idx]), Places.hereName(home, home.prefs));
+        }
+    }
+
     private void openAddToFolderDialog(final HomeActivity.AppEntry entry) {
         final List<Folders.Folder> folders = Folders.load(home.prefs);
         final ArrayList<String> labels = new ArrayList<>();
@@ -1806,22 +1765,6 @@ final class TvHome {
         Folders.save(home.prefs, folders);
         Toast.makeText(home, Lang.t("أُخرج «") + entry.label + Lang.t("» من المجلد"), Toast.LENGTH_SHORT).show();
         appsChanged();
-    }
-
-    private void openFolderOptions(final Folders.Folder folder) {
-        String[] items = {Lang.t("حذف المجلد (إرجاع التطبيقات للشبكة)")};
-        showTvListDialog(Lang.t("خيارات مجلد «") + folder.name + "»", items, -1, home.getString(R.string.cancel), null, which -> {
-            List<Folders.Folder> folders = Folders.load(home.prefs);
-            for (int i = 0; i < folders.size(); i++) {
-                if (folders.get(i).id.equals(folder.id)) {
-                    folders.remove(i);
-                    break;
-                }
-            }
-            Folders.save(home.prefs, folders);
-            Toast.makeText(home, Lang.t("تم حذف المجلد"), Toast.LENGTH_SHORT).show();
-            appsChanged();
-        });
     }
 
     // ================================================================ S2: Now Playing Bar, Recent Apps + RAM Cleaner & Remote Actions

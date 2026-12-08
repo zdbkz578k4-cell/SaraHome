@@ -79,10 +79,29 @@ final class RamCleaner {
 
     /** Pure: the top bar's badge, «🧹 2.4 GB متاحة» (MB under one GB). */
     static String badge(long availMb) {
-        String amount = availMb >= 1024
-                ? String.format(java.util.Locale.US, "%.1f GB", availMb / 1024f)
-                : availMb + " MB";
-        return "🧹 " + amount + " " + Lang.t("متاحة");
+        return "🧹 " + gb(availMb) + " " + Lang.t("متاحة");
+    }
+
+    /** Pure: a size in GB with one decimal («3.8 GB»), or MB under one GB. */
+    static String gb(long mb) {
+        return mb >= 1024 ? String.format(java.util.Locale.US, "%.1f GB", mb / 1024f) : mb + " MB";
+    }
+
+    /** The apps with a launcher or TV launcher entry (for a clean started outside the home). */
+    static Set<String> launcherPackages(Context c) {
+        LinkedHashSet<String> set = new LinkedHashSet<>();
+        String[] categories = {android.content.Intent.CATEGORY_LAUNCHER, android.content.Intent.CATEGORY_LEANBACK_LAUNCHER};
+        for (String cat : categories) {
+            try {
+                android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(cat);
+                for (android.content.pm.ResolveInfo r : c.getPackageManager().queryIntentActivities(i, 0)) {
+                    set.add(r.activityInfo.packageName);
+                }
+            } catch (Exception quiet) {
+                Quiet.log("RamCleaner:launchers", quiet);
+            }
+        }
+        return set;
     }
 
     static long[] memoryMb(Context c) {

@@ -99,14 +99,13 @@ adb shell input keyevent MEDIA_PLAY
 WAIT=12 shot b-quran-play-night
 adb shell input keyevent MEDIA_PAUSE
 
-# 4.15.0-tv: the quick menu (MENU away from an app tile) opening with its fade, then «تنظيف الذاكرة»; best effort.
+# 4.15.0-tv: MENU away from an app tile opens the settings, «سريع» first; OK on its first row cleans the memory.
 start_home
 adb shell input keyevent DPAD_UP
 adb shell input keyevent MENU
-WAIT=1 shot quick-menu
-adb shell input keyevent DPAD_DOWN
+WAIT=2 shot settings-quick
 adb shell input keyevent DPAD_CENTER
-WAIT=2 shot ram-clean
+WAIT=3 shot settings-clean
 adb shell input keyevent BACK
 # The memory badge beside the clock (the owner's remote has no MENU key): up to the top bar, left to the badge, OK.
 for face in b a; do
