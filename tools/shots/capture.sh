@@ -262,6 +262,25 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     fi
     sleep 4
   fi
+  # «... +drop»: «استقبال الملفات» for real: reads the address off the screen, forwards its port, loads the
+  # phone's page and sends two files the way the phone's browser does; the answers go to the log.
+  if [[ "$note" == *+drop* ]]; then
+    adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1
+    url="$(adb shell cat /data/local/tmp/ui.xml | grep -oE 'http://[0-9.]+:[0-9]+/[0-9a-f]+' | head -1)"
+    echo "$shot drop address: ${url:-none}" >>"$log"
+    if [[ -n "$url" ]]; then
+      port="$(echo "$url" | sed -E 's#http://[^:]+:([0-9]+)/.*#\1#')"; path="/${url##*/}"
+      adb forward tcp:18765 tcp:$port
+      echo "$shot drop page: $(curl -s -m 15 "http://127.0.0.1:18765$path" | grep -o 'أرسل إلى' | head -1)" >>"$log"
+      printf 'Sara Home drop test\n' > /tmp/drop-test.txt
+      head -c 3000000 /dev/urandom > /tmp/drop-big.bin
+      echo "$shot drop small: $(curl -s -m 30 -X POST --data-binary @/tmp/drop-test.txt "http://127.0.0.1:18765$path/up?name=%D9%85%D9%84%D8%A7%D8%AD%D8%B8%D8%A9.txt")" >>"$log"
+      echo "$shot drop big: $(curl -s -m 60 -X POST --data-binary @/tmp/drop-big.bin "http://127.0.0.1:18765$path/up?name=trip-photo.jpg")" >>"$log"
+      echo "$shot drop wrong key: $(curl -s -m 15 -o /dev/null -w '%{http_code}' "http://127.0.0.1:18765/0000")" >>"$log"
+      echo "$shot drop saved: $(adb shell ls -l /sdcard/Download/SaraHome/ 2>&1 | tr '\n' ' ')" >>"$log"
+    fi
+    sleep 2
+  fi
   if ! alive; then
     echo "$shot: the emulator vanished during the shot" | tee -a "$log"
     exit 3

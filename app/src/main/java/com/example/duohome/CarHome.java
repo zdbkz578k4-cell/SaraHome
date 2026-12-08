@@ -181,6 +181,8 @@ final class CarHome {
     final Profiles profiles = new Profiles(this);
     final MusicLibrary music = new MusicLibrary(this);
     final RamCleaner ram = new RamCleaner(this);
+    /** 4.10.1-car: «استقبال الملفات» from a phone over Wi-Fi or its hotspot. */
+    final FileDrop files = new FileDrop(this);
     WeatherLayer weatherLayer;
 
     /** The live weather follows the forecast now and the backdrop's light or dark. */
@@ -973,6 +975,8 @@ final class CarHome {
         acts.add(this::openRecentAppsDialog);
         rows.add(L10n.t("تنظيف الذاكرة"));
         acts.add(ram::open);
+        rows.add(L10n.t("استقبال ملفات من الجوال"));
+        acts.add(files::open);
         rows.add(L10n.t("من يقود؟ (") + profiles.names().get(Math.min(profiles.current(), profiles.names().size() - 1)) + ")");
         acts.add(profiles::open);
         rows.add(L10n.t("وضع الموقف (للغسيل أو الموقف)"));
@@ -2084,6 +2088,7 @@ final class CarHome {
 
     /** The activity is going away: stop the timers and release the player (it kept playing with no screen before). */
     void destroy() {
+        files.close();
         pause();
         stopStarPulse();
         handler.removeCallbacksAndMessages(null);
@@ -2097,7 +2102,7 @@ final class CarHome {
     /** 4.10.0-car: the sideways swipe opens the widgets only from the bare home (no page, no dialog, parked). */
     boolean swipeHome() {
         return deck != null && deck.view.getVisibility() == View.VISIBLE && home.hasWindowFocus() && !SaraMotion.driving()
-                && !widgets.showing() && !music.showing() && !ram.showing() && !standby.showing() && !pageOpen();
+                && !widgets.showing() && !music.showing() && !ram.showing() && !files.showing() && !standby.showing() && !pageOpen();
     }
 
     /** Any other full-screen page over the deck (valet, standby, a library…). */
