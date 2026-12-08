@@ -253,10 +253,10 @@ final class SkyDay {
             float cy = moon ? h * 0.06f : (low ? h * 0.09f : h * 0.05f);
             if (scene) {
                 // The scene's sun sits low over the dunes at dawn and dusk, where the open part of the home shows it.
-                cx = w * 0.30f;
-                r = h * (moon ? 0.035f : 0.05f);
-                cy = moon ? h * 0.66f - h * 0.30f : (low ? h * 0.60f : h * 0.44f);
-                if (moon) cx = w * 0.40f;
+                // 4.10.0-car (seen on the emulator): the open gap under the media card, right of the Riyadh towers.
+                cx = w * 0.572f;
+                r = h * (moon ? 0.034f : 0.042f);
+                cy = moon ? h * 0.585f : (low ? h * 0.61f : h * 0.575f);
                 if (moon) LiveScene.stars(c, w, h);
             }
             if (look.sun > -6) {
