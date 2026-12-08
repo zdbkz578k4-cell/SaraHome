@@ -2,17 +2,12 @@ Starting: Intent { cmp=com.example.duohome/.HomeActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.example.duohome/.HomeActivity
-TotalTime: 1828
-WaitTime: 1842
+TotalTime: 2215
+WaitTime: 2258
 Complete
-S20 prefs after launch: name="drive_mode">off name="tv_backdrop_id">warm_editorial name="ui_language">ar 
-S20 Total frames rendered: 6
-S20 Janky frames: 6 (100.00%)
-S20 Janky frames (legacy): 6 (100.00%)
-S20 50th percentile: 1000ms
-S20 90th percentile: 3650ms
-S20 99th percentile: 3650ms
-S20 50th gpu percentile: 4950ms
-S20 90th gpu percentile: 4950ms
-S20 99th gpu percentile: 4950ms
-S20 1280x720 ar warm_editorial drive=off: 143627 bytes
+S20 prefs after launch: 
+S20 not in front, relaunch 1
+adb: device 'emulator-5554' not found
+S20 not in front, relaunch 2
+adb: device 'emulator-5554' not found
+S20: the emulator vanished during the shot
