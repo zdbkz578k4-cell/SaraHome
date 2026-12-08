@@ -99,24 +99,24 @@ adb shell input keyevent MEDIA_PLAY
 WAIT=12 shot b-quran-play-night
 adb shell input keyevent MEDIA_PAUSE
 
-# 4.15.0-tv: MENU away from an app tile opens the settings, «سريع» first; OK on its first row cleans the memory.
-start_home
-adb shell input keyevent DPAD_UP
-adb shell input keyevent MENU
-WAIT=2 shot settings-quick
-adb shell input keyevent DPAD_CENTER
-WAIT=3 shot settings-clean
-adb shell input keyevent BACK
-# The memory badge beside the clock (the owner's remote has no MENU key): up to the top bar, left to the badge, OK.
+# 4.15.1-tv: the memory badge beside the clock and the settings' «سريع», reached the way the owner's remote does
+# (no MENU key): up to the top bar (extra presses bounce at the top), left to the badge, OK cleans; then right to
+# «الإعدادات», OK opens the settings, OK on «سريع»'s first row cleans there.
 for face in b a; do
   set_pref tv_face "$face"
   start_home
-  adb shell input keyevent DPAD_UP
-  adb shell input keyevent DPAD_UP
+  for _ in 1 2 3 4 5; do adb shell input keyevent DPAD_UP; done
   for _ in 1 2 3 4; do adb shell input keyevent DPAD_LEFT; done
   WAIT=1 shot "$face-mem-badge"
   adb shell input keyevent DPAD_CENTER
   WAIT=3 shot "$face-mem-badge-clean"
+  adb shell input keyevent DPAD_RIGHT
+  WAIT=1 shot "$face-settings-tab"
+  adb shell input keyevent DPAD_CENTER
+  WAIT=3 shot "$face-settings-quick"
+  adb shell input keyevent DPAD_CENTER
+  WAIT=3 shot "$face-settings-clean"
+  adb shell input keyevent BACK
 done
 set_pref tv_face b
 
