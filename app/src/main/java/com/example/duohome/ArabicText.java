@@ -128,6 +128,18 @@ final class ArabicText {
         if (android.os.Build.VERSION.SDK_INT >= 28) t.setFallbackLineSpacing(true);
     }
 
+    /**
+     * 4.16.0-tv: with digits 0-9 a number is a left-to-right run inside Arabic, and the signs around it (the minus,
+     * «°», «%») would otherwise drift to the wrong side («°7», «2°-»). Each reading is kept whole as one LTR run.
+     */
+    static String deg(long value) {
+        return ltr(value + "°");
+    }
+
+    static String pct(long value) {
+        return ltr(value + "%");
+    }
+
     static char latin(char c) {
         if (c >= '\u0660' && c <= '\u0669') return (char) ('0' + (c - '\u0660'));
         if (c >= '\u06F0' && c <= '\u06F9') return (char) ('0' + (c - '\u06F0'));

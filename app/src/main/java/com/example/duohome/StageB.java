@@ -790,11 +790,11 @@ final class StageB {
         String city = Places.hereName(home, home.prefs);
         if (w != null) {
             chipIcons[1].setImageDrawable(new Weather.Icon(Weather.iconType(w.code, w.day), chipInk, u(24)));
-            chipTitles[1].setText(city + " " + home.localDigits((int) Math.round(w.temp)) + "°");
+            chipTitles[1].setText(city + " " + ArabicText.deg((int) Math.round(w.temp)));
             StringBuilder sb = new StringBuilder();
-            if (w.rainToday >= 0) sb.append(Lang.t("مطر ")).append(home.localDigits(w.rainToday)).append("٪");
+            if (w.rainToday >= 0) sb.append(Lang.t("مطر ")).append(ArabicText.pct(w.rainToday));
             if (w.wind >= 0) sb.append(sb.length() > 0 ? " · " : "").append(Lang.t("رياح ")).append(home.localDigits((int) Math.round(w.wind)));
-            if (w.humidity >= 0) sb.append(sb.length() > 0 ? " · " : "").append(Lang.t("رطوبة ")).append(home.localDigits(w.humidity)).append("٪");
+            if (w.humidity >= 0) sb.append(sb.length() > 0 ? " · " : "").append(Lang.t("رطوبة ")).append(ArabicText.pct(w.humidity));
             chipSubs[1].setText(sb.length() > 0 ? sb.toString() : Weather.skyText(w.code));
         } else {
             chipIcons[1].setImageDrawable(new Icon(Icon.PIN, chipInk, u(24)));

@@ -70,9 +70,9 @@ final class RamCleaner {
     /** Pure: the line shown after a clean. */
     static String summary(long beforeMb, long afterMb, long totalMb, int apps) {
         long freed = afterMb - beforeMb;
-        String state = Lang.t("المتاحة الآن: ") + afterMb + " / " + totalMb + " MB";
+        String state = Lang.t("المتاحة الآن: ") + ArabicText.ltr(afterMb + " / " + totalMb + " MB");
         if (freed >= 10) {
-            return Lang.t("🧹 تحرّر ") + freed + " MB (" + apps + Lang.t(" تطبيق) — ") + state;
+            return Lang.t("🧹 تحرّر ") + ArabicText.ltr(freed + " MB") + " (" + apps + Lang.t(" تطبيق) — ") + state;
         }
         return Lang.t("🧹 الذاكرة نظيفة أصلًا — ") + state;
     }
@@ -84,7 +84,8 @@ final class RamCleaner {
 
     /** Pure: a size in GB with one decimal («3.8 GB»), or MB under one GB. */
     static String gb(long mb) {
-        return mb >= 1024 ? String.format(java.util.Locale.US, "%.1f GB", mb / 1024f) : mb + " MB";
+        // 4.16.0-tv: one LTR run, so «2.3 GB متاحة من 3.8 GB» keeps each size whole inside the Arabic line.
+        return ArabicText.ltr(mb >= 1024 ? String.format(java.util.Locale.US, "%.1f GB", mb / 1024f) : mb + " MB");
     }
 
     /** The apps with a launcher or TV launcher entry (for a clean started outside the home). */

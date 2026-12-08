@@ -187,11 +187,11 @@ final class CalmMode {
 
         Weather.Now w = Weather.cached(home.prefs);
         if (w != null) {
-            String sub = (w.rainToday >= 0 ? Lang.t("مطر") + " " + home.localDigits(w.rainToday) + "٪" : "")
+            String sub = (w.rainToday >= 0 ? Lang.t("مطر") + " " + ArabicText.pct(w.rainToday) : "")
                     + (w.wind >= 0 ? " · " + Lang.t("رياح") + " " + home.localDigits((int) Math.round(w.wind)) + " " + Lang.t("كم/س") : "")
-                    + (w.humidity >= 0 ? " · " + Lang.t("رطوبة") + " " + home.localDigits(w.humidity) + "٪" : "");
+                    + (w.humidity >= 0 ? " · " + Lang.t("رطوبة") + " " + ArabicText.pct(w.humidity) : "");
             chip(new Weather.Icon(Weather.iconType(w.code, w.day), 0xFFFFE599, tv.px(26)), null,
-                    home.localDigits((int) Math.round(w.temp)) + "° " + Places.hereName(home, home.prefs), sub);
+                    ArabicText.deg((int) Math.round(w.temp)) + " " + Places.hereName(home, home.prefs), sub);
         }
 
         Matches.Match m = match(Matches.cached(home.prefs), now);

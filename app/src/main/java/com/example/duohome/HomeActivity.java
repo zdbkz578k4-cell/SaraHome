@@ -957,7 +957,7 @@ public class HomeActivity extends Activity {
     String matchClock(String clock) {
         if (clock == null || clock.isEmpty()) return Lang.t("مباشر");
         if ("HT".equalsIgnoreCase(clock)) return Lang.t("استراحة");
-        return localDigits(clock);
+        return ArabicText.ltr(localDigits(clock)); // 4.16.0-tv: «12'» kept whole, not «'12», with digits 0-9
     }
 
     String matchDay(long time, long now) {

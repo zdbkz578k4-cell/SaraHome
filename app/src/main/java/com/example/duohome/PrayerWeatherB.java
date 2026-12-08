@@ -70,7 +70,7 @@ final class PrayerWeatherB {
     }
 
     private String deg(double v) {
-        return home.localDigits((int) Math.round(v)) + "°";
+        return ArabicText.deg((int) Math.round(v));
     }
 
     // ---------------------------------------------------------------- the sheet
@@ -303,10 +303,10 @@ final class PrayerWeatherB {
         LinearLayout chips = new LinearLayout(home);
         chips.setOrientation(LinearLayout.HORIZONTAL);
         String[][] stats = {
-                {"💧", w.rainToday >= 0 ? home.localDigits(w.rainToday) + "٪" : null, Lang.t("المطر اليوم")},
+                {"💧", w.rainToday >= 0 ? ArabicText.pct(w.rainToday) : null, Lang.t("المطر اليوم")},
                 {"🌬", w.wind >= 0 ? home.localDigits((int) Math.round(w.wind)) + " " + Lang.t("كم/س")
                         + (w.windFrom >= 0 ? " " + Weather.windFromText(w.windFrom) : "") : null, Lang.t("الرياح")},
-                {"💦", w.humidity >= 0 ? home.localDigits(w.humidity) + "٪" : null, Lang.t("الرطوبة")}};
+                {"💦", w.humidity >= 0 ? ArabicText.pct(w.humidity) : null, Lang.t("الرطوبة")}};
         for (String[] st : stats) {
             if (st[1] == null) continue;
             LinearLayout c = new LinearLayout(home);
@@ -353,7 +353,7 @@ final class PrayerWeatherB {
                 c.addView(hi, hiLp);
                 c.addView(t(deg(hr.temp), 14.5f, TEXT, 700));
                 // the chance of rain only when it is worth saying
-                TextView rain = t(hr.rain >= 20 ? home.localDigits(hr.rain) + "٪" : " ", 11f, BLUE, 700);
+                TextView rain = t(hr.rain >= 20 ? ArabicText.pct(hr.rain) : " ", 11f, BLUE, 700);
                 rain.setPadding(0, u(3), 0, 0);
                 c.addView(rain);
                 strip.addView(c, new LinearLayout.LayoutParams(0, -2, 1f));

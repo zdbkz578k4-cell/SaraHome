@@ -533,7 +533,7 @@ final class StageA {
         Weather.Now w = Weather.cached(home.prefs);
         String city = Places.hereName(home, home.prefs);
         date.setText(home.localDigits(df.format(new Date(now))) + " · " + city
-                + (w == null ? "" : " " + home.localDigits((int) Math.round(w.temp)) + "°"));
+                + (w == null ? "" : " " + ArabicText.deg((int) Math.round(w.temp))));
         prayerCity.setText(city);
 
         long[] times = Prayers.timesFor(home.prefs, now);
@@ -571,19 +571,19 @@ final class StageA {
 
         weatherRow.removeAllViews();
         if (w != null) {
-            TextView temp = chip(home.localDigits((int) Math.round(w.temp)) + "°", 16f, true);
+            TextView temp = chip(ArabicText.deg((int) Math.round(w.temp)), 16f, true);
             Drawable sky = new Weather.Icon(Weather.iconType(w.code, w.day), TEXT, u(18));
             sky.setBounds(0, 0, u(18), u(18)); // a compound drawable draws nothing without bounds (the photo: a dot)
             temp.setCompoundDrawablesRelative(sky, null, null, null);
             temp.setCompoundDrawablePadding(u(6));
             weatherRow.addView(temp, chipLp(false));
             if (!Double.isNaN(w.max) && !Double.isNaN(w.min)) {
-                weatherRow.addView(chip("↑" + home.localDigits((int) Math.round(w.max)) + "°  ↓"
-                        + home.localDigits((int) Math.round(w.min)) + "°", 11.5f, false), chipLp(true));
+                weatherRow.addView(chip("↑" + ArabicText.deg((int) Math.round(w.max)) + "  ↓"
+                        + ArabicText.deg((int) Math.round(w.min)), 11.5f, false), chipLp(true));
             }
-            if (w.rainToday >= 0) weatherRow.addView(chip(Lang.t("مطر ") + home.localDigits(w.rainToday) + "٪", 11.5f, false), chipLp(true));
+            if (w.rainToday >= 0) weatherRow.addView(chip(Lang.t("مطر ") + ArabicText.pct(w.rainToday), 11.5f, false), chipLp(true));
             if (w.wind >= 0) weatherRow.addView(chip(Lang.t("رياح ") + home.localDigits((int) Math.round(w.wind)), 11.5f, false), chipLp(true));
-            if (w.humidity >= 0) weatherRow.addView(chip(Lang.t("رطوبة ") + home.localDigits(w.humidity) + "٪", 11.5f, false), chipLp(true));
+            if (w.humidity >= 0) weatherRow.addView(chip(Lang.t("رطوبة ") + ArabicText.pct(w.humidity), 11.5f, false), chipLp(true));
         } else {
             weatherRow.addView(chip(Lang.t("جارٍ تحديث الطقس…"), 11.5f, false), chipLp(false));
         }

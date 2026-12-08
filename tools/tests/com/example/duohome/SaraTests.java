@@ -235,6 +235,9 @@ public final class SaraTests {
         check("Persian digits and the Arabic percent too", "45%".equals(ArabicText.arabicDigits("۴۵٪")));
         check("0-9 stay 0-9", "Riyadh 24°".equals(ArabicText.arabicDigits("Riyadh 24°")));
         check("Arabic lines keep 0-9 (Lang)", "بعد 5 دقائق".equals(Lang.t("بعد ٥ دقائق")));
+        check("a temperature is one LTR run, the minus and ° kept with it",
+                (ArabicText.LRI + "-2°" + ArabicText.PDI).equals(ArabicText.deg(-2)));
+        check("a percentage is one LTR run with %", (ArabicText.LRI + "71%" + ArabicText.PDI).equals(ArabicText.pct(71)));
     }
 
     private static void check(String what, boolean ok) {
