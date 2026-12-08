@@ -1,0 +1,300 @@
+package com.example.duohome;
+
+import android.animation.ArgbEvaluator;
+import android.animation.ValueAnimator;
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Context;
+import android.graphics.drawable.Drawable;
+import android.view.View;
+import android.view.animation.PathInterpolator;
+import android.widget.TextView;
+
+import java.util.WeakHashMap;
+
+/**
+ * 4.15.0-tv: «واجهة ناعمة». The focus look (a pill turning white, a card's white rim and shadow, the gold ring) used
+ * to switch in the first frame while only the size moved; here it fades with the size. One curve and two durations
+ * for the whole home, and windows that open and close with a short fade and grow. With the TV's animations off
+ * everything switches at once, as before.
+ */
+final class Soft {
+    /** Fast start, long gentle settle (the Material «emphasized decelerate» curve), for focus in and windows. */
+    static PathInterpolator ease() {
+        return Curve.EASE;
+    }
+
+    /** Made on first use (the JVM tests read the timings without Android's classes). */
+    private static final class Curve {
+        static final PathInterpolator EASE = new PathInterpolator(0.2f, 0f, 0f, 1f);
+        static final ArgbEvaluator ARGB = new ArgbEvaluator();
+    }
+
+    static final long IN_MS = 180L;
+    static final long OUT_MS = 130L;
+    static final long WINDOW_IN_MS = 200L;
+    static final long WINDOW_OUT_MS = 120L;
+
+    private static final WeakHashMap<TextView, ValueAnimator> TEXT = new WeakHashMap<>();
+
+    private Soft() {
+    }
+
+    static boolean still(Context c) {
+        return SaraTvMotion.reduceMotion(c);
+    }
+
+    static long ms(Context c, boolean in) {
+        return still(c) ? 0L : in ? IN_MS : OUT_MS;
+    }
+
+    /** Pure: the duration of a focus change, for the tests. */
+    static long duration(boolean in, boolean reduceMotion) {
+        return reduceMotion ? 0L : in ? IN_MS : OUT_MS;
+    }
+
+    /**
+     * Sets {@code next} as the background, fading from the one shown now when the view is on screen. The two are
+     * drawn through an alpha layer each (not their own setAlpha, which most of the home's drawings do not keep),
+     * for the length of the fade only; then the view holds {@code next} itself again.
+     */
+    static void background(final View v, final Drawable next, boolean in) {
+        Drawable now = v.getBackground();
+        if (now instanceof Fade) now = ((Fade) now).to; // a fade still running: start from where it is heading
+        long ms = ms(v.getContext(), in);
+        if (now == null || next == null || now == next || ms == 0L || !v.isAttachedToWindow() || v.getWidth() == 0) {
+            v.setBackground(next);
+            return;
+        }
+        final Fade fade = new Fade(now, next);
+        v.setBackground(fade);
+        run(fade, ms, () -> {
+            if (v.getBackground() == fade) v.setBackground(next); // settle on the plain drawable
+        });
+    }
+
+    private static void run(final Fade fade, long ms, final Runnable settle) {
+        ValueAnimator a = ValueAnimator.ofFloat(0f, 1f);
+        a.setDuration(ms);
+        a.setInterpolator(ease());
+        a.addUpdateListener(an -> fade.set((float) an.getAnimatedValue()));
+        a.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(android.animation.Animator an) {
+                settle.run();
+            }
+        });
+        a.start();
+    }
+
+    /** An ImageView's picture (a button's icon changing colour) fading to {@code next}. */
+    static void image(final android.widget.ImageView iv, final Drawable next, boolean in) {
+        Drawable now = iv.getDrawable();
+        if (now instanceof Fade) now = ((Fade) now).to;
+        long ms = ms(iv.getContext(), in);
+        if (now == null || next == null || ms == 0L || !iv.isAttachedToWindow()) {
+            iv.setImageDrawable(next);
+            return;
+        }
+        final Fade fade = new Fade(now, next);
+        iv.setImageDrawable(fade);
+        run(fade, ms, () -> {
+            if (iv.getDrawable() == fade) iv.setImageDrawable(next);
+        });
+    }
+
+    /** A TextView's start icon fading to {@code next} (bounds set by the caller or the drawing itself). */
+    static void startIcon(final TextView t, final Drawable next, boolean in) {
+        Drawable now = t.getCompoundDrawablesRelative()[0];
+        if (now instanceof Fade) now = ((Fade) now).to;
+        long ms = ms(t.getContext(), in);
+        if (now == null || next == null || ms == 0L || !t.isAttachedToWindow()) {
+            t.setCompoundDrawablesRelative(next, null, null, null);
+            return;
+        }
+        final Fade fade = new Fade(now, next);
+        fade.setBounds(next.getBounds());
+        t.setCompoundDrawablesRelative(fade, null, null, null);
+        run(fade, ms, () -> {
+            if (t.getCompoundDrawablesRelative()[0] == fade) t.setCompoundDrawablesRelative(next, null, null, null);
+        });
+    }
+
+    /** Two backgrounds, the second showing over the first by {@link #set}. */
+    static final class Fade extends Drawable implements Drawable.Callback {
+        final Drawable from;
+        final Drawable to;
+        private float p;
+
+        Fade(Drawable from, Drawable to) {
+            this.from = from;
+            this.to = to;
+            from.setCallback(this);
+            to.setCallback(this);
+        }
+
+        void set(float p) {
+            this.p = p;
+            invalidateSelf();
+        }
+
+        @Override protected void onBoundsChange(android.graphics.Rect b) {
+            from.setBounds(b);
+            to.setBounds(b);
+        }
+
+        @Override public void draw(android.graphics.Canvas c) {
+            int out = Math.round(255 * (1f - p));
+            int inn = Math.round(255 * p);
+            if (out > 0) {
+                int k = c.saveLayerAlpha(null, out);
+                from.draw(c);
+                c.restoreToCount(k);
+            }
+            if (inn > 0) {
+                int k = c.saveLayerAlpha(null, inn);
+                to.draw(c);
+                c.restoreToCount(k);
+            }
+        }
+
+        @Override public int getIntrinsicWidth() { return to.getIntrinsicWidth(); }
+        @Override public int getIntrinsicHeight() { return to.getIntrinsicHeight(); }
+        @Override public boolean getPadding(android.graphics.Rect pad) { return to.getPadding(pad); }
+        @Override public void getOutline(android.graphics.Outline o) { to.getOutline(o); }
+        @Override public void setAlpha(int a) { }
+        @Override public void setColorFilter(android.graphics.ColorFilter f) { }
+        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+        @Override public void invalidateDrawable(Drawable who) { invalidateSelf(); }
+        @Override public void scheduleDrawable(Drawable who, Runnable what, long when) { scheduleSelf(what, when); }
+        @Override public void unscheduleDrawable(Drawable who, Runnable what) { unscheduleSelf(what); }
+    }
+
+    /** Fades a TextView's colour to {@code to}. */
+    static void textColor(final TextView t, final int to, boolean in) {
+        ValueAnimator old = TEXT.remove(t);
+        if (old != null) old.cancel();
+        final int from = t.getCurrentTextColor();
+        long ms = ms(t.getContext(), in);
+        if (from == to || ms == 0L || !t.isAttachedToWindow()) {
+            t.setTextColor(to);
+            return;
+        }
+        ValueAnimator a = ValueAnimator.ofFloat(0f, 1f);
+        a.setDuration(ms);
+        a.setInterpolator(ease());
+        a.addUpdateListener(an -> t.setTextColor((Integer) Curve.ARGB.evaluate((float) an.getAnimatedValue(), from, to)));
+        TEXT.put(t, a);
+        a.start();
+    }
+
+    private static final WeakHashMap<View, ValueAnimator> RINGS = new WeakHashMap<>();
+
+    /** Fades a focus ring drawn as the view's foreground in, or out and away (a quick back-and-forth included). */
+    static void ring(final View v, final Drawable ring, final boolean show) {
+        ValueAnimator old = RINGS.remove(v);
+        if (old != null) old.cancel();
+        final Drawable now = show ? ring : v.getForeground();
+        long ms = ms(v.getContext(), show);
+        if (now == null || ms == 0L || !v.isAttachedToWindow()) {
+            if (now != null) now.setAlpha(255);
+            v.setForeground(show ? ring : null);
+            return;
+        }
+        int from = v.getForeground() == now ? now.getAlpha() : 0;
+        if (show) {
+            now.setAlpha(from);
+            v.setForeground(now);
+        }
+        ValueAnimator a = ValueAnimator.ofInt(from, show ? 255 : 0);
+        a.setDuration(ms);
+        a.setInterpolator(ease());
+        a.addUpdateListener(an -> {
+            if (v.getForeground() == now) now.setAlpha((Integer) an.getAnimatedValue());
+        });
+        a.addListener(new android.animation.AnimatorListenerAdapter() {
+            private boolean cancelled;
+
+            @Override public void onAnimationCancel(android.animation.Animator an) {
+                cancelled = true;
+            }
+
+            @Override public void onAnimationEnd(android.animation.Animator an) {
+                if (RINGS.get(v) == an) RINGS.remove(v);
+                if (!cancelled && !show && v.getForeground() == now) {
+                    v.setForeground(null);
+                    now.setAlpha(255);
+                }
+            }
+        });
+        RINGS.put(v, a);
+        a.start();
+    }
+
+    /** Grows (or shrinks back) a focused view, its shadow with it. */
+    static void grow(View v, float to, float liftPx) {
+        boolean in = to > 1f;
+        v.animate().scaleX(to).scaleY(to).translationZ(in ? liftPx : 0f)
+                .setDuration(ms(v.getContext(), in)).setInterpolator(ease()).start();
+    }
+
+    /**
+     * A window (the home's own dialogs) that opens with a fade and a grow from 94 % and closes with a short fade,
+     * the same on every TV instead of the maker's window animation.
+     */
+    static AlertDialog dialog(Context c, View content) {
+        SoftDialog d = new SoftDialog(c, content);
+        d.setView(content);
+        return d;
+    }
+
+    private static final class SoftDialog extends AlertDialog {
+        private final View content;
+        private boolean leaving;
+
+        SoftDialog(Context c, View content) {
+            super(c);
+            this.content = content;
+        }
+
+        @Override
+        public void show() {
+            leaving = false;
+            boolean moving = !still(getContext());
+            if (getWindow() != null && moving) getWindow().setWindowAnimations(0);
+            if (moving) {
+                content.setAlpha(0f);
+                content.setScaleX(0.94f);
+                content.setScaleY(0.94f);
+                content.setTranslationY(content.getResources().getDisplayMetrics().density * 8f);
+            }
+            super.show();
+            if (moving) {
+                content.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f)
+                        .setDuration(WINDOW_IN_MS).setInterpolator(ease()).start();
+            }
+        }
+
+        @Override
+        public void dismiss() {
+            Context c = getContext();
+            Activity owner = c instanceof Activity ? (Activity) c : null;
+            boolean gone = owner != null && (owner.isFinishing() || owner.isDestroyed());
+            if (leaving) return;
+            if (!isShowing() || gone || still(c) || !content.isAttachedToWindow()) {
+                super.dismiss();
+                return;
+            }
+            leaving = true;
+            content.animate().cancel();
+            content.animate().alpha(0f).scaleX(0.97f).scaleY(0.97f).setDuration(WINDOW_OUT_MS)
+                    .setInterpolator(ease()).withEndAction(() -> {
+                        leaving = false;
+                        try {
+                            super.dismiss();
+                        } catch (Exception quiet) {
+                            Quiet.log("Soft:dismiss", quiet);
+                        }
+                    }).start();
+        }
+    }
+}

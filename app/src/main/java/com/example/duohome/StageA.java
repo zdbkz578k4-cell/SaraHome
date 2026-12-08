@@ -134,7 +134,7 @@ final class StageA {
         prayerCard.setBackground(cardGlass(false));
         prayerCard.setOnFocusChangeListener((v, f) -> {
             boolean show = f && !v.isInTouchMode();
-            v.setBackground(cardGlass(show));
+            Soft.background(v, cardGlass(show), show); // 4.15.0-tv: the white rim fades in
             b.grow(v, show ? 1.02f : 1f);
         });
         prayerCard.setOnClickListener(v -> tv.openPrayerNewsModal());
@@ -462,12 +462,12 @@ final class StageA {
         final int endCol = awayCol;
         final Runnable style = () -> {
             boolean f = row.isFocused() && !row.isInTouchMode();
-            row.setBackground(new RowGlass(f, startCol, endCol, isRtl()));
+            Soft.background(row, new RowGlass(f, startCol, endCol, isRtl()), f);
             int words = f ? StageB.INK : TEXT;
-            hName.setTextColor(words);
-            aName.setTextColor(words);
-            when.setTextColor(words);
-            if (!m.live) sub.setTextColor(f ? 0xB30C0F17 : SOFT);
+            Soft.textColor(hName, words, f);
+            Soft.textColor(aName, words, f);
+            Soft.textColor(when, words, f);
+            if (!m.live) Soft.textColor(sub, f ? 0xB30C0F17 : SOFT, f);
             boolean asked = Matches.reminded(home.prefs, m.id);
             when.setCompoundDrawablesRelative(asked ? new StageB.Icon(StageB.Icon.CHECK, f ? StageB.INK : GOLD, u(14)) : null,
                     null, null, null);

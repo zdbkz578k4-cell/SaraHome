@@ -57,12 +57,11 @@ final class TvFocus {
             if (before != null) before.onFocusChange(view, focused);
             boolean show = focused && !view.isInTouchMode();
             // 4.8.2: the 4.7 timing (150 ms, fast start then settle) both ways; none when animations are off.
-            android.view.ViewPropertyAnimator a = view.animate().scaleX(show ? grown : 1f).scaleY(show ? grown : 1f);
-            a.setDuration(SaraTvMotion.reduceMotion(view.getContext()) ? 0L : TvBackdrops.Metrics.FOCUS_ANIM_MS)
-                    .setInterpolator(TvBackdrops.Metrics.FOCUS_EASE);
-            a.start();
+            // 4.15.0-tv: the home's one curve (Soft), and the ring fades with the size instead of switching at once.
+            view.animate().scaleX(show ? grown : 1f).scaleY(show ? grown : 1f)
+                    .setDuration(Soft.ms(view.getContext(), show)).setInterpolator(Soft.ease()).start();
             // The ring is made at focus time, so it follows a day/night switch.
-            view.setForeground(show ? ring(view, radiusPx, onDark) : null);
+            Soft.ring(view, show ? ring(view, radiusPx, onDark) : null, show);
         });
     }
 

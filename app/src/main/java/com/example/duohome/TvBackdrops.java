@@ -20,8 +20,6 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import java.io.InputStream;
 import android.view.View;
-import android.view.animation.DecelerateInterpolator;
-import android.view.animation.Interpolator;
 
 /**
  * Design system of the car home (it began as the TV edition's):
@@ -79,9 +77,6 @@ final class TvBackdrops {
         static final float STROKE_HAIRLINE = 1f;
         static final float STROKE_FOCUS = 2.5f;
         static final float SCALE_TILE = 1.055f;
-        static final long FOCUS_ANIM_MS = 150L;
-
-        static final Interpolator FOCUS_EASE = new DecelerateInterpolator(1.6f);
 
         private final float unitPx;
 
@@ -116,13 +111,14 @@ final class TvBackdrops {
             ObjectAnimator sx = ObjectAnimator.ofFloat(v, "scaleX", targetScale);
             ObjectAnimator sy = ObjectAnimator.ofFloat(v, "scaleY", targetScale);
             AnimatorSet set = new AnimatorSet();
-            set.playTogether(sx, sy);
-            // 4.8.2: back to the 4.7 timing (150 ms, fast start then settle) both ways. The 4.8.0 spring took ~330 ms
-            // and started slowly, so focus trailed the remote. "Remove animations" still jumps to the end.
-            set.setDuration(SaraTvMotion.reduceMotion(v.getContext()) ? 0L : FOCUS_ANIM_MS);
-            set.setInterpolator(FOCUS_EASE);
+            // 4.8.2: a fast start then settle (the 4.8.0 spring took ~330 ms and focus trailed the remote).
+            // 4.15.0-tv: the home's one curve (Soft): 180 ms in, 130 ms out; the shadow grows with the size.
+            // "Remove animations" still jumps to the end.
+            boolean in = targetScale > 1f;
+            set.playTogether(sx, sy, ObjectAnimator.ofFloat(v, "elevation", px(elevationDp)));
+            set.setDuration(Soft.ms(v.getContext(), in));
+            set.setInterpolator(Soft.ease());
             set.start();
-            v.setElevation(px(elevationDp));
         }
     }
 

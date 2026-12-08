@@ -592,7 +592,7 @@ final class TvHome {
         listBox.setClipChildren(false);
         listScroll.addView(listBox, new FrameLayout.LayoutParams(-1, -2));
 
-        final AlertDialog dialog = new AlertDialog.Builder(home).setView(root).create();
+        final AlertDialog dialog = Soft.dialog(home, root);
         final View[] initialFocus = new View[1];
 
         for (int i = 0; i < items.length; i++) {
@@ -1355,7 +1355,7 @@ final class TvHome {
             M.animateFocus(v, showFocus ? scaleTo : 1f, showFocus ? 10f : 0f);
             boolean isMovingTile = movingAppKey != null && ("app:" + movingAppKey).equals(v.getTag());
             if (!isMovingTile) {
-                v.setForeground(showFocus ? shownRing : null);
+                Soft.ring(v, shownRing, showFocus); // 4.15.0-tv: fades with the size
             }
             if (focused) {
                 lastFocusedId = v.getId();
@@ -1732,7 +1732,7 @@ final class TvHome {
             fRing.setStroke(M.focusStroke(), theme.light ? 0xFF1F1912 : 0xFFFFD27A);
             final Drawable cardRing = fRing;
             card.setOnFocusChangeListener((v, focused) -> {
-                v.setForeground(focused ? cardRing : null);
+                Soft.ring(v, cardRing, focused);
                 M.animateFocus(v, focused ? 1.06f : 1f, focused ? 8f : 0f);
             });
             TvFocus.menuIsLongPress(card);
@@ -1749,7 +1749,7 @@ final class TvHome {
         hint.setPadding(0, dpx(12), 0, 0);
         box.addView(hint);
 
-        AlertDialog dialog = new AlertDialog.Builder(home).setView(box).create();
+        AlertDialog dialog = Soft.dialog(home, box);
         holder[0] = dialog;
         if (home.tvDialog != null && home.tvDialog.isShowing()) {
             try { home.tvDialog.dismiss(); } catch (Exception quiet) { Quiet.log("TvHome:1926", quiet); }
@@ -1894,7 +1894,7 @@ final class TvHome {
             fRing.setStroke(M.focusStroke(), theme.light ? 0xFF1F1912 : 0xFFFFD27A);
             final Drawable cardRing = fRing;
             card.setOnFocusChangeListener((v, focused) -> {
-                v.setForeground(focused ? cardRing : null);
+                Soft.ring(v, cardRing, focused);
                 M.animateFocus(v, focused ? 1.06f : 1f, focused ? 8f : 0f);
             });
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams(GridLayout.spec(i / 3), GridLayout.spec(i % 3));
@@ -1905,7 +1905,7 @@ final class TvHome {
         }
         box.addView(rg);
 
-        AlertDialog dialog = new AlertDialog.Builder(home).setView(box).create();
+        AlertDialog dialog = Soft.dialog(home, box);
         holder[0] = dialog;
         if (home.tvDialog != null && home.tvDialog.isShowing()) {
             try { home.tvDialog.dismiss(); } catch (Exception quiet) { Quiet.log("TvHome:2074", quiet); }
@@ -2296,7 +2296,7 @@ final class TvHome {
         scLp.topMargin = dpx(12);
         root.addView(sc, scLp);
 
-        AlertDialog dialog = new AlertDialog.Builder(home).setView(root).create();
+        AlertDialog dialog = Soft.dialog(home, root);
         holder[0] = dialog;
         if (home.tvDialog != null && home.tvDialog.isShowing()) {
             try { home.tvDialog.dismiss(); } catch (Exception quiet) { Quiet.log("TvHome:3697", quiet); } }

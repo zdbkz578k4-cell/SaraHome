@@ -492,7 +492,7 @@ final class MatchPage {
             if (first == null) first = b;
         }
         root.addView(buttons, new LinearLayout.LayoutParams(-1, -2));
-        AlertDialog dialog = new AlertDialog.Builder(home).setView(root).create();
+        AlertDialog dialog = Soft.dialog(home, root);
         holder[0] = dialog;
         dialog.show();
         if (dialog.getWindow() != null) {

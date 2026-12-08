@@ -377,7 +377,7 @@ final class StageB {
             chip.setBackground(new ChipGlass(false, false, 0f));
             chip.setOnFocusChangeListener((v, f) -> {
                 boolean show = f && !v.isInTouchMode();
-                v.setBackground(new ChipGlass(show, chipsLight(), tone == null ? 0f : WallTone.veil(tone.chips)));
+                Soft.background(v, new ChipGlass(show, chipsLight(), tone == null ? 0f : WallTone.veil(tone.chips)), show);
                 grow(v, show ? 1.035f : 1f);
             });
             chip.setOnClickListener(v -> {
@@ -1120,10 +1120,9 @@ final class StageB {
         return d;
     }
 
+    /** 4.15.0-tv: the shadow grows with the size (it used to jump), on the home's one curve (Soft). */
     void grow(View v, float to) {
-        long ms = SaraTvMotion.reduceMotion(home) ? 0L : TvBackdrops.Metrics.FOCUS_ANIM_MS;
-        v.animate().scaleX(to).scaleY(to).setDuration(ms).setInterpolator(TvBackdrops.Metrics.FOCUS_EASE).start();
-        v.setTranslationZ(to > 1f ? u(6) : 0f);
+        Soft.grow(v, to, u(6));
     }
 
     /** A flat pill or button: glass at rest, white with dark words under the remote (the mockups' focus). */
@@ -1132,13 +1131,13 @@ final class StageB {
         d.setCornerRadius(radius);
         if (focused) {
             d.setColor(light ? INK : Color.WHITE);
-            t.setTextColor(light ? Color.WHITE : INK);
+            Soft.textColor(t, light ? Color.WHITE : INK, true);
         } else {
             d.setColor(restFill);
             if (restRim != Color.TRANSPARENT) d.setStroke(Math.max(1, u(1)), restRim);
-            t.setTextColor(ink(light));
+            Soft.textColor(t, ink(light), false);
         }
-        t.setBackground(d);
+        Soft.background(t, d, focused);
         grow(t, focused ? 1.06f : 1f);
         if (focused) {
             GradientDrawable halo = new GradientDrawable();
@@ -1146,9 +1145,9 @@ final class StageB {
             halo.setCornerRadius(radius + u(4));
             halo.setStroke(u(4), light ? 0x590C0F17 : 0x59FFFFFF);
             // outside the button, as the mockup's «box-shadow: 0 0 0 4px» (the parents do not clip)
-            t.setForeground(new android.graphics.drawable.InsetDrawable(halo, -u(4)));
+            Soft.ring(t, new android.graphics.drawable.InsetDrawable(halo, -u(4)), true);
         } else {
-            t.setForeground(null);
+            Soft.ring(t, null, false);
         }
     }
 
@@ -1213,8 +1212,8 @@ final class StageB {
             bg.setColor(light ? 0x1A000000 : 0x1AFFFFFF);
             fg = ink(light);
         }
-        b.setBackground(bg);
-        ((ImageView) b.getChildAt(0)).setImageDrawable(new Icon((Integer) b.getTag(), fg, u(18)));
+        Soft.background(b, bg, focused);
+        Soft.image((ImageView) b.getChildAt(0), new Icon((Integer) b.getTag(), fg, u(18)), focused);
         grow(b, focused ? 1.1f : 1f);
     }
 
@@ -1229,7 +1228,7 @@ final class StageB {
         b.setBackground(new PlayFace(false, false));
         b.setOnFocusChangeListener((v, f) -> {
             boolean show = f && !v.isInTouchMode();
-            b.setBackground(new PlayFace(show, topLight()));
+            Soft.background(b, new PlayFace(show, topLight()), show);
             grow(v, show ? 1.06f : 1f);
         });
         b.setOnClickListener(v -> {
@@ -1269,13 +1268,13 @@ final class StageB {
             d.setColor(on ? (blue & 0x00FFFFFF) | 0x33000000 : (light ? 0x66FFFFFF : Color.TRANSPARENT));
             d.setStroke(Math.max(1, u(1.5f)), on ? (blue & 0x00FFFFFF) | 0xCC000000 : (light ? 0x33000000 : 0x38FFFFFF));
         }
-        t.setBackground(d);
+        Soft.background(t, d, focused);
         int words = focused ? (light ? Color.WHITE : INK) : ink(light, 0xF2);
-        t.setTextColor(words);
+        Soft.textColor(t, words, focused);
         Object tag = t.getTag();
         if (tag instanceof Integer) {
             Drawable ic = new Icon((Integer) tag, focused ? words : (on ? blue : words), u(15));
-            t.setCompoundDrawablesRelative(ic, null, null, null);
+            Soft.startIcon(t, ic, focused);
             t.setCompoundDrawablePadding(u(6));
         }
         grow(t, focused ? 1.06f : 1f);

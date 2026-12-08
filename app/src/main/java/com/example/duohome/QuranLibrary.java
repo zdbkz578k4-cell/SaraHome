@@ -139,7 +139,7 @@ final class QuranLibrary {
         cLp.gravity = Gravity.END;
         root.addView(close, cLp);
 
-        dialog = new AlertDialog.Builder(home).setView(root).create();
+        dialog = Soft.dialog(home, root);
         close.setOnClickListener(v -> dialog.dismiss());
         // In a reciter's surahs, BACK returns to the Quran stations and reciters before it closes the window.
         dialog.setOnKeyListener((d, code, ev) -> {

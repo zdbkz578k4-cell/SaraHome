@@ -114,7 +114,7 @@ final class PrayerWeatherB {
         bLp.topMargin = u(18);
         sheet.addView(body, bLp);
 
-        dialog = new AlertDialog.Builder(home).setView(scrim).create();
+        dialog = Soft.dialog(home, scrim);
         if (home.tvDialog != null && home.tvDialog.isShowing()) {
             try { home.tvDialog.dismiss(); } catch (Exception quiet) { Quiet.log("PrayerWeatherB:119", quiet); }
         }

@@ -32,6 +32,7 @@ public final class SaraTests {
         crestAddresses();
         stationNames();
         ramCleaner();
+        softTimings();
         System.out.println("SaraTests: " + passed + " passed, " + failures.size() + " failed");
         for (String f : failures) System.out.println("  FAIL " + f);
         System.exit(failures.isEmpty() ? 0 : 1);
@@ -184,6 +185,12 @@ public final class SaraTests {
         check("summary shows the freed MB: " + freed, freed.contains("500 MB") && freed.contains("1400 / 2048"));
         String clear = RamCleaner.summary(1400, 1403, 2048, 7);
         check("summary under 10 MB says already clear: " + clear, clear.contains("نظيفة") && !clear.contains("تحرّر"));
+    }
+
+    private static void softTimings() {
+        check("focus in takes 180 ms", Soft.duration(true, false) == 180L);
+        check("focus out is quicker (130 ms)", Soft.duration(false, false) == 130L);
+        check("animations off: no motion", Soft.duration(true, true) == 0L && Soft.duration(false, true) == 0L);
     }
 
     private static void check(String what, boolean ok) {
