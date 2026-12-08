@@ -10,6 +10,8 @@
   <!-- Prayer, match, and weather alerts -->
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
   <!-- 4.9.3-car: «مكتبتي الغنائية»: the owner's own songs on the box or a USB stick -->
+  <!-- 4.9.7-car: «تنظيف الذاكرة»: ends idle background processes of other apps -->
+  <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES"/>
   <uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>
   <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
   <!-- OTA self-update from GitHub releases (car-features) -->

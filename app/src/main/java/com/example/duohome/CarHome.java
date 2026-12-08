@@ -180,6 +180,7 @@ final class CarHome {
     final Voice voice = new Voice(this);
     final Profiles profiles = new Profiles(this);
     final MusicLibrary music = new MusicLibrary(this);
+    final RamCleaner ram = new RamCleaner(this);
     WeatherLayer weatherLayer;
 
     /** The live weather follows the forecast now and the backdrop's light or dark. */
@@ -982,6 +983,8 @@ final class CarHome {
         acts.add(profiles::open);
         rows.add(L10n.t("مكتبتي الغنائية"));
         acts.add(music::open);
+        rows.add(L10n.t("تنظيف الذاكرة"));
+        acts.add(ram::open);
         rows.add(L10n.t("الودجتات"));
         acts.add(widgets::open);
         rows.add(L10n.t("تذكيراتي"));
@@ -2385,6 +2388,24 @@ final class CarHome {
             rg.addView(card, lp);
         }
         box.addView(rg);
+        // 4.9.7-car: «تنظيف الذاكرة» from the recent apps.
+        TextView cleanBtn = dtext(L10n.t("🧹 نظّف الذاكرة"), 16f, theme.light ? 0xFFFFFFFF : 0xFF1A1408, 700);
+        cleanBtn.setGravity(Gravity.CENTER);
+        android.graphics.drawable.GradientDrawable cbg = new android.graphics.drawable.GradientDrawable();
+        cbg.setColor(theme.gold);
+        cbg.setCornerRadius(dpx(999));
+        cleanBtn.setBackground(cbg);
+        cleanBtn.setClickable(true);
+        cleanBtn.setOnClickListener(v -> {
+            cleanBtn.setText(L10n.t("جارٍ التنظيف…"));
+            ram.clean(freed -> {
+                ramLabel.setText(ramStatusText());
+                cleanBtn.setText(freed >= 1024L * 1024L ? L10n.t("حُرِّر") + " " + RamCleaner.size(freed) + " ✓" : L10n.t("الذاكرة نظيفة أصلًا ✓"));
+            });
+        });
+        LinearLayout.LayoutParams cbl = new LinearLayout.LayoutParams(-1, dpx(48));
+        cbl.topMargin = dpx(12);
+        box.addView(cleanBtn, cbl);
 
         AlertDialog dialog = new AlertDialog.Builder(home).setView(box).create();
         holder[0] = dialog;

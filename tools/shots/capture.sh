@@ -236,6 +236,20 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
       sleep 3
     fi
   fi
+  # «... +then=WORDS»: after the menu, taps the view whose text starts with WORDS (underscores are spaces).
+  if [[ "$note" == *+then=* ]]; then
+    tw="${note#*+then=}"; tw="${tw%%[ ,]*}"; tw="${tw//_/ }"
+    adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1
+    nums="$(adb shell cat /data/local/tmp/ui.xml | tr '>' '\n' | grep "text=\"$tw" \
+      | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | head -1 | grep -oE '[0-9]+' | tr '\n' ' ')"
+    read -r x1 y1 x2 y2 <<< "$nums"
+    if [[ -n "${y2:-}" ]]; then
+      adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
+    else
+      echo "$shot: «$tw» not found" >>"$log"
+    fi
+    sleep 4
+  fi
   if ! alive; then
     echo "$shot: the emulator vanished during the shot" | tee -a "$log"
     exit 3
