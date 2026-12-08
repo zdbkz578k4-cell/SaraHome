@@ -192,18 +192,25 @@ final class Soft {
     /** Fades a focus ring drawn as the view's foreground in, or out and away (a quick back-and-forth included). */
     static void ring(final View v, final Drawable ring, final boolean show) {
         ValueAnimator old = RINGS.remove(v);
+        boolean wasMoving = old != null;
         if (old != null) old.cancel();
-        final Drawable now = show ? ring : v.getForeground();
+        Drawable shown = v.getForeground();
+        final Drawable now = show ? ring : shown;
         long ms = ms(v.getContext(), show);
         if (now == null || ms == 0L || !v.isAttachedToWindow()) {
             if (now != null) now.setAlpha(255);
             v.setForeground(show ? ring : null);
             return;
         }
-        int from = v.getForeground() == now ? now.getAlpha() : 0;
+        if (show && shown != null && !wasMoving) { // already shown (a restyle while focused): swap in place
+            ring.setAlpha(255);
+            v.setForeground(ring);
+            return;
+        }
+        int from = shown != null ? shown.getAlpha() : 0;
         if (show) {
-            now.setAlpha(from);
-            v.setForeground(now);
+            ring.setAlpha(from);
+            v.setForeground(ring);
         }
         ValueAnimator a = ValueAnimator.ofInt(from, show ? 255 : 0);
         a.setDuration(ms);
@@ -260,7 +267,14 @@ final class Soft {
         public void show() {
             leaving = false;
             boolean moving = !still(getContext());
-            if (getWindow() != null && moving) getWindow().setWindowAnimations(0);
+            if (moving && getWindow() != null) {
+                // The window is made first: its theme writes the maker's window animation while it is made, so
+                // clearing it before would not hold. Every home window is transparent (the panel is the content);
+                // set here, before showing, so the theme's own dialog plate cannot flash for a frame.
+                create();
+                getWindow().setWindowAnimations(0);
+                getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+            }
             if (moving) {
                 content.setAlpha(0f);
                 content.setScaleX(0.94f);

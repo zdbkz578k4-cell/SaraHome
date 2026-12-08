@@ -732,7 +732,8 @@ final class TvHome {
                 launchSystemIntent(Settings.ACTION_SETTINGS, Settings.ACTION_SETTINGS);
             } else if (which == 8) {
                 Lang.set(home, !Lang.EN);
-                Lang.restart(home);
+                // 4.15.0-tv: after the menu's short fade out (Soft), so its window is gone before the home is remade
+                home.getWindow().getDecorView().postDelayed(() -> Lang.restart(home), Soft.WINDOW_OUT_MS + 40L);
             }
         });
     }

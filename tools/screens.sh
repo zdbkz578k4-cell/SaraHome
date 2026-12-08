@@ -99,6 +99,16 @@ adb shell input keyevent MEDIA_PLAY
 WAIT=12 shot b-quran-play-night
 adb shell input keyevent MEDIA_PAUSE
 
+# 4.15.0-tv: the quick menu (MENU away from an app tile) opening with its fade, then «تنظيف الذاكرة»; best effort.
+start_home
+adb shell input keyevent DPAD_UP
+adb shell input keyevent MENU
+WAIT=1 shot quick-menu
+adb shell input keyevent DPAD_DOWN
+adb shell input keyevent DPAD_CENTER
+WAIT=2 shot ram-clean
+adb shell input keyevent BACK
+
 if [[ "${SCREENS_FULL:-0}" == 1 ]]; then
   for id in b_deep_blue b_dusk b_emerald b_light_lines b_aurora b_sand \
             p_peaks_stars p_earth_night p_red_ridges p_dunes p_misty_valley p_sunrise_beach; do
