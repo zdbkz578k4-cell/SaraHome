@@ -1,0 +1,30 @@
+--------- beginning of crash
+12-08 22:27:54.115  5357  5357 F libc    : Fatal signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x752e0481852b in tid 5357 (grep), pid 5357 (grep)
+12-08 22:27:54.220  5361  5361 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-08 22:27:54.220  5361  5361 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys'
+12-08 22:27:54.220  5361  5361 F DEBUG   : Revision: '0'
+12-08 22:27:54.220  5361  5361 F DEBUG   : ABI: 'x86_64'
+12-08 22:27:54.220  5361  5361 F DEBUG   : Timestamp: 2026-12-08 22:27:54.172895151+0300
+12-08 22:27:54.220  5361  5361 F DEBUG   : Process uptime: 1s
+12-08 22:27:54.220  5361  5361 F DEBUG   : Cmdline: grep -vE name="(ui_language|tv_backdrop_id|tv_day_night_mode|drive_mode|sky_at|np_front|park_[a-z]+|trip_stats|speed_alert|mt_[a-z_]+|greet_[a-z]+|standby_min|fuel_[a-z]+|valet_[a-z]+|rem_[a-z_]+|prof_[a-z_0-9]+|editorial_v470|bg_manual_v481|car_gps_init_v457)" /data/local/tmp/base.xml
+12-08 22:27:54.220  5361  5361 F DEBUG   : pid: 5357, tid: 5357, name: grep  >>> grep <<<
+12-08 22:27:54.220  5361  5361 F DEBUG   : uid: 0
+12-08 22:27:54.220  5361  5361 F DEBUG   : signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x0000752e0481852b
+12-08 22:27:54.220  5361  5361 F DEBUG   :     rax 000000001ffffffb  rbx 0000752e64814010  rcx 0000752de4818530  rdx 0000752ec48a987d
+12-08 22:27:54.220  5361  5361 F DEBUG   :     r8  00000000ffffffd8  r9  0000752d84817040  r10 00000000ffffffd8  r11 000000000000ffd8
+12-08 22:27:54.220  5361  5361 F DEBUG   :     r12 000000000000005d  r13 0000752db480ccc0  r14 0000752ec482d08c  r15 00000000000000f6
+12-08 22:27:54.220  5361  5361 F DEBUG   :     rdi 0000000000000000  rsi 00000000ffffffd8
+12-08 22:27:54.220  5361  5361 F DEBUG   :     rbp 000000000000005d  rsp 00007fff0fc6ca20  rip 0000752ec48a98e2
+12-08 22:27:54.220  5361  5361 F DEBUG   : 11 total frames
+12-08 22:27:54.220  5361  5361 F DEBUG   : backtrace:
+12-08 22:27:54.220  5361  5361 F DEBUG   :       #00 pc 00000000000a38e2  /apex/com.android.runtime/lib64/bionic/libc.so (mstep+754) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-08 22:27:54.220  5361  5361 F DEBUG   :       #01 pc 00000000000a2a40  /apex/com.android.runtime/lib64/bionic/libc.so (mwalk+1344) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-08 22:27:54.220  5361  5361 F DEBUG   :       #02 pc 00000000000a1d76  /apex/com.android.runtime/lib64/bionic/libc.so (regexec+2806) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-08 22:27:54.220  5361  5361 F DEBUG   :       #03 pc 0000000000036068  /system/bin/toybox (regexec0+61) (BuildId: 89e7895a5eb9f7e37a6eae8422392fc3)
+12-08 22:27:54.220  5361  5361 F DEBUG   :       #04 pc 0000000000049be8  /system/bin/toybox (do_grep+930) (BuildId: 89e7895a5eb9f7e37a6eae8422392fc3)
+12-08 22:27:54.220  5361  5361 F DEBUG   :       #05 pc 0000000000034af4  /system/bin/toybox (loopfiles_rw+131) (BuildId: 89e7895a5eb9f7e37a6eae8422392fc3)
+12-08 22:27:54.220  5361  5361 F DEBUG   :       #06 pc 000000000004977e  /system/bin/toybox (grep_main+1432) (BuildId: 89e7895a5eb9f7e37a6eae8422392fc3)
+12-08 22:27:54.220  5361  5361 F DEBUG   :       #07 pc 000000000003a3e6  /system/bin/toybox (toy_exec_which+60) (BuildId: 89e7895a5eb9f7e37a6eae8422392fc3)
+12-08 22:27:54.220  5361  5361 F DEBUG   :       #08 pc 0000000000039ce9  /system/bin/toybox (toybox_main+122) (BuildId: 89e7895a5eb9f7e37a6eae8422392fc3)
+12-08 22:27:54.220  5361  5361 F DEBUG   :       #09 pc 000000000003a44a  /system/bin/toybox (main+94) (BuildId: 89e7895a5eb9f7e37a6eae8422392fc3)
+12-08 22:27:54.220  5361  5361 F DEBUG   :       #10 pc 00000000000529ef  /apex/com.android.runtime/lib64/bionic/libc.so (__libc_init+95) (BuildId: fa337969c798946280caa45e2d71a2e7)
