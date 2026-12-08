@@ -287,9 +287,12 @@ final class Soft {
 
     /** A rounded outline whose radius can move (the tile's clip follows {@link #morph}). */
     static final class Round extends android.view.ViewOutlineProvider {
+        /** The radius at rest (the tile's own), and the one drawn now. */
+        final float rest;
         float radius;
 
         Round(float radius) {
+            this.rest = radius;
             this.radius = radius;
         }
 
@@ -307,9 +310,10 @@ final class Soft {
      * 4.16.0-tv: a focused tile's corners grow rounder with its size, its ring with them, so the focus shows in the
      * shape too and not only in colour. The view's outline must be a {@link Round}.
      */
-    static void morph(final View v, final android.graphics.drawable.GradientDrawable ring, final float rest, boolean in) {
+    static void morph(final View v, final android.graphics.drawable.GradientDrawable ring, boolean in) {
         if (!(v.getOutlineProvider() instanceof Round)) return;
         final Round round = (Round) v.getOutlineProvider();
+        final float rest = round.rest; // back to the tile's own corners, whatever the ring was made with
         ValueAnimator old = MORPHS.remove(v);
         if (old != null) old.cancel();
         float to = in ? rest * MORPH : rest;

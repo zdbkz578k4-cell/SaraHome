@@ -1287,7 +1287,7 @@ final class TvHome {
             if (!isMovingTile) {
                 Soft.ring(v, shownRing, showFocus); // 4.15.0-tv: fades with the size
                 // 4.16.0-tv: the corners round further with the size, and a light crosses the tile once.
-                Soft.morph(v, ring, cornerRadiusPx, showFocus);
+                Soft.morph(v, ring, showFocus);
                 if (showFocus) Soft.sweep(v);
             }
             if (focused) {
