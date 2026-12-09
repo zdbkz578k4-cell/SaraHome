@@ -1,0 +1,18 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 2027
+WaitTime: 2029
+Complete
+S32 prefs after launch: name="drive_mode">off name="tv_backdrop_id">royal_obsidian name="ui_language">ar 
+S32 Total frames rendered: 29
+S32 Janky frames: 20 (68.97%)
+S32 Janky frames (legacy): 27 (93.10%)
+S32 50th percentile: 65ms
+S32 90th percentile: 1500ms
+S32 99th percentile: 3250ms
+S32 50th gpu percentile: 4950ms
+S32 90th gpu percentile: 4950ms
+S32 99th gpu percentile: 4950ms
+S32 1280x720 ar royal_obsidian drive=off: 135829 bytes
