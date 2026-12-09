@@ -383,6 +383,7 @@ final class HomeDeck implements NowPlaying.Listener {
         c.addView(news, nLp);
         news.setOnClickListener(v -> tv.newsTapped());
         CarUi.pressable(news, px(12));
+        news.setVisibility(View.GONE); // 4.10.2-car: no news on the home
 
         c.addView(new View(home), new LinearLayout.LayoutParams(-1, 0, 1f));
 
@@ -872,9 +873,8 @@ final class HomeDeck implements NowPlaying.Listener {
         } else {
             weather.setText(L10n.t("الطقس يظهر حين تتصل العلبة بالإنترنت"));
         }
-        NewsFeed.Item item = tv.currentNews();
-        news.setVisibility(item == null ? View.GONE : View.VISIBLE);
-        if (item != null) news.setText(L10n.t("آخر الأخبار:") + " " + item.title);
+        // 4.10.2-car (owner's request): no news on the home.
+        news.setVisibility(View.GONE);
     }
 
     /** The sky in words from the forecast's weather code (WMO). */
