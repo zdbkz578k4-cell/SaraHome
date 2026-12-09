@@ -1,8 +1,6 @@
 package com.example.duohome;
 
 import android.animation.Animator;
-import android.animation.AnimatorListenerAdapter;
-import android.animation.ObjectAnimator;
 import android.animation.TimeInterpolator;
 import android.animation.ValueAnimator;
 import android.content.ContentResolver;
@@ -13,9 +11,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
 import android.view.HapticFeedbackConstants;
-import android.view.MotionEvent;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.animation.PathInterpolator;
 
 import java.util.ArrayList;
@@ -66,11 +62,7 @@ final class SaraMotion {
     // ---- Springs (Material 3 MotionScheme values; dampingRatio / stiffness, mass 1) -------------------------
     static final Spring EXPRESSIVE_FAST = new Spring(0.6f, 800f);     // press release, toggles
     static final Spring EXPRESSIVE_DEFAULT = new Spring(0.8f, 380f);  // cards entering, focus
-    static final Spring EXPRESSIVE_SLOW = new Spring(0.8f, 200f);     // large panels
-    static final Spring STANDARD_FAST = new Spring(0.9f, 1400f);
-    static final Spring STANDARD_DEFAULT = new Spring(0.9f, 700f);
     static final Spring EFFECTS_FAST = new Spring(1f, 3800f);         // alpha / colour, no overshoot
-    static final Spring EFFECTS_DEFAULT = new Spring(1f, 1600f);
 
     private static volatile float durationScale = 1f;
     private static volatile boolean driving;
@@ -208,20 +200,6 @@ final class SaraMotion {
         v.animate().scaleX(target).scaleY(target).setInterpolator(s).setDuration(cap(down ? 90 : s.durationMs)).start();
     }
 
-    /**
-     * Installs a non-consuming touch listener that calls {@link #press}. Replaces any OnTouchListener already on the
-     * view (framework Views keep only one), so use it on plain cards that only have an OnClickListener.
-     */
-    static void attachPress(View v) {
-        if (v == null) return;
-        v.setOnTouchListener((view, e) -> {
-            int a = e.getActionMasked();
-            if (a == MotionEvent.ACTION_DOWN) press(view, true);
-            else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) press(view, false);
-            return false;
-        });
-    }
-
     /** D-pad / remote focus: grow to 1.06 and lift. Also fine on touch for selected state. */
     static void focus(View v, boolean focused) {
         if (v == null) return;
@@ -291,93 +269,7 @@ final class SaraMotion {
                 .setInterpolator(sp).setDuration(cap(sp.durationMs)).start();
     }
 
-    /** Enters the visible children one after another, 40 ms apart; only the first 6 are staggered. */
-    static void enterChildren(ViewGroup g, int edge) {
-        if (g == null) return;
-        int n = g.getChildCount();
-        for (int i = 0; i < n; i++) enter(g.getChildAt(i), edge, Math.min(i, 5) * 40L);
-    }
-
-    /** Fades and slides out (shorter than the enter), then sets {@code endVisibility} and runs {@code end}. */
-    static void exit(final View v, int edge, final int endVisibility, final Runnable end) {
-        if (v == null) return;
-        v.animate().cancel();
-        if (level() == OFF) {
-            v.setVisibility(endVisibility);
-            if (end != null) end.run();
-            return;
-        }
-        float d = v.getResources().getDisplayMetrics().density * (level() == CALM ? 8f : 16f);
-        boolean rtl = v.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
-        float dx = 0, dy = 0;
-        if (edge == EDGE_START) dx = rtl ? d : -d;
-        else if (edge == EDGE_END) dx = rtl ? -d : d;
-        else if (edge == EDGE_TOP) dy = -d;
-        else dy = d;
-        v.animate().alpha(0f).translationX(dx).translationY(dy).setStartDelay(0).setInterpolator(EXIT)
-                .setDuration(cap(150)).withEndAction(() -> {
-                    v.setVisibility(endVisibility);
-                    v.setAlpha(1f);
-                    v.setTranslationX(0f);
-                    v.setTranslationY(0f);
-                    if (end != null) end.run();
-                }).start();
-    }
-
-    /** Cross-fades content of the same level (tabs, next surah): out 90 ms, swap, in 150 ms. */
-    static void swap(final View v, final Runnable change) {
-        if (v == null) return;
-        if (level() == OFF) {
-            if (change != null) change.run();
-            return;
-        }
-        v.animate().cancel();
-        v.animate().alpha(0f).setDuration(cap(90)).setInterpolator(EXIT).withEndAction(() -> {
-            if (change != null) change.run();
-            v.animate().alpha(1f).setDuration(cap(150)).setInterpolator(ENTER).start();
-        }).start();
-    }
-
     // ---- Ambient glow -------------------------------------------------------------------------------------
-
-    /**
-     * A slow breathing alpha loop (0.55..0.9, 2.8 s) for a glow layer. Only runs at FULL; at CALM/OFF the glow
-     * stays still at 0.75. Stops itself when the view is detached or the car starts moving.
-     */
-    static void glowPulse(final View glow) {
-        if (glow == null) return;
-        stopLoop(glow);
-        if (level() != FULL) {
-            glow.setAlpha(0.75f);
-            return;
-        }
-        ObjectAnimator a = ObjectAnimator.ofFloat(glow, View.ALPHA, 0.55f, 0.9f);
-        a.setDuration(2800);
-        a.setInterpolator(STANDARD);
-        a.setRepeatMode(ValueAnimator.REVERSE);
-        a.setRepeatCount(ValueAnimator.INFINITE);
-        a.addListener(new AnimatorListenerAdapter() {
-            @Override
-            public void onAnimationCancel(Animator animation) {
-                glow.setAlpha(0.75f);
-            }
-        });
-        synchronized (loops) {
-            loops.put(glow, a);
-        }
-        glow.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
-            @Override
-            public void onViewAttachedToWindow(View v) {
-            }
-
-            @Override
-            public void onViewDetachedFromWindow(View v) {
-                stopLoop(v);
-                v.removeOnAttachStateChangeListener(this);
-            }
-        });
-        a.start();
-    }
 
     static void stopLoop(View v) {
         Animator a;

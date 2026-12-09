@@ -29,7 +29,6 @@ public class ReminderReceiver extends BroadcastReceiver {
     static final String ACTION_MATCH = "com.example.duohome.MATCH";
     static final String ACTION_WATCH = "com.example.duohome.MATCH_WATCH";
     static final String ACTION_WEATHER = "com.example.duohome.WEATHER_CHECK";
-    static final String ACTION_KHATMA = "com.example.duohome.KHATMA";
     private static final String MATCH_CHANNEL = "matches";
     private static final String PRAYER_CHANNEL = "prayers";
 
@@ -69,12 +68,6 @@ public class ReminderReceiver extends BroadcastReceiver {
         }
         alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending);
         return false;
-    }
-
-    /** Whether alerts arrive on the minute; Settings can explain and offer the system page when not. */
-    static boolean exactAlarmsAllowed(Context context) {
-        AlarmManager alarms = context.getSystemService(AlarmManager.class);
-        return alarms != null && (Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms());
     }
 
     /** Minutes before each prayer for the alert; 0 when it is off. */

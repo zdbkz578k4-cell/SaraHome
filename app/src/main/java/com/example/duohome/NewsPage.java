@@ -18,7 +18,6 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * The page of a headline (4.6.1-car), in the manner of the home's own windows («إلى أين؟»): the source in gold, the day,

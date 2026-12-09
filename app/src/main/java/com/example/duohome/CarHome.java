@@ -49,7 +49,6 @@ final class CarHome {
     static final String PREF_APP_ORDER = "tv_app_order";
     static final String PREF_PRAYER_BANNER = "tv_prayer_banner";
     static final String AUTO = "auto";
-    static final String ON = "on";
     static final String OFF = "off";
     static final int DEFAULT_COLUMNS = 8;
 
@@ -249,6 +248,7 @@ final class CarHome {
     private final Runnable newsTurn = new Runnable() {
         @Override
         public void run() {
+            if (!newsOnScreen()) return; // 4.10.4-car: the new home shows no news: nothing to turn (resume starts it again)
             if (!drive.moving() && (newsVoice == null || !newsVoice.speaking()) && newsItems.size() > 1) {
                 newsIndex = (newsIndex + 1) % newsItems.size();
                 renderNews(true);
@@ -716,12 +716,6 @@ final class CarHome {
         openAllAppsModal(deduplicate(home.tvApps()));
     }
 
-    /** The headline the news card shows now, or null. */
-    NewsFeed.Item currentNews() {
-        if (newsItems.isEmpty()) return null;
-        return newsItems.get(Math.max(0, Math.min(newsItems.size() - 1, newsIndex)));
-    }
-
     // ---------------------------------------------------------------- Keys: the steering wheel's media keys
 
     /**
@@ -768,11 +762,6 @@ final class CarHome {
     }
 
 
-
-    private boolean isRtl() {
-        return column.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL
-                || home.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
-    }
 
 
 
@@ -2100,6 +2089,11 @@ final class CarHome {
 
     /** The system's back on the home: cancels moving an app; otherwise nothing (this is the home). */
     /** 4.10.0-car: the sideways swipe opens the widgets only from the bare home (no page, no dialog, parked). */
+    /** 4.10.4-car: only the classic home shows the news; the new one (the deck) has none. */
+    boolean newsOnScreen() {
+        return deck == null || deck.view.getVisibility() != View.VISIBLE;
+    }
+
     boolean swipeHome() {
         return deck != null && deck.view.getVisibility() == View.VISIBLE && home.hasWindowFocus() && !SaraMotion.driving()
                 && !widgets.showing() && !music.showing() && !ram.showing() && !files.showing() && !standby.showing() && !pageOpen();

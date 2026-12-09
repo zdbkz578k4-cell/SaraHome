@@ -46,7 +46,7 @@ final class GlassTabBar extends LinearLayout {
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF r = new RectF();
-    private final int growX, growY, inset;
+    private final int growX, growY;
     private float pos;          // the selection's place, in tabs (animated)
     private float lift;         // 0 at rest, 1 lifted into the lens
     private int selected;
@@ -59,7 +59,6 @@ final class GlassTabBar extends LinearLayout {
         super(context);
         this.growX = growX;
         this.growY = growY;
-        this.inset = inset;
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER_VERTICAL);
         setWillNotDraw(false);

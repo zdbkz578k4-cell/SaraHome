@@ -157,16 +157,6 @@ final class ArabicText {
         return (c >= '0' && c <= '9') || (c >= '٠' && c <= '٩');
     }
 
-    /** The text in its own direction (first strong letter decides), isolated from what is around it. */
-    static String isolate(CharSequence input) {
-        return input == null || input.length() == 0 ? "" : FSI + input.toString() + PDI;
-    }
-
-    /** Left-to-right and isolated: a Latin name, a clock "67'", a score "2-1" inside an Arabic line. */
-    static String ltr(CharSequence input) {
-        return input == null || input.length() == 0 ? "" : LRI + input.toString() + PDI;
-    }
-
     /**
      * Arabic text made safe to show whatever the direction of the view it lands in: numbers written with
      * Western digits become Arabic-Indic (so "إذاعة 24 ساعة" reads «إذاعة 24 ساعة» and never flips to the

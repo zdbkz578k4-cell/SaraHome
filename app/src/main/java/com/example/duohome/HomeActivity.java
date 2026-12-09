@@ -76,7 +76,6 @@ public class HomeActivity extends Activity {
     private int reloadSeq;
     private final Runnable reloadApps = this::reloadAppsAsync;
     private int lastStamp = -1;
-    private int textPrimary = 0xFFF5F7FF;
     int accent = 0xFFD4A853;
 
     private final BroadcastReceiver pkgReceiver = new BroadcastReceiver() {
@@ -624,15 +623,19 @@ public class HomeActivity extends Activity {
     void refreshNews(boolean force) {
         if (executor.isShutdown()) return;
         long now = System.currentTimeMillis();
-        long last = prefs.getLong("news_time", 0L);
+        // 4.10.4-car: the new home shows no headlines: only the sports feeds (the match pages' cards) are fetched.
+        final boolean general = tv == null || tv.newsOnScreen();
+        final String stamp = general ? "news_time" : "news_sport_time";
+        long last = prefs.getLong(stamp, 0L);
         if (newsLoading || (!force && last != 0L && now - last < 15 * 60000L)) return;
         newsLoading = true;
         final List<NewsSources.Source> sources = NewsSources.enabled(prefs);
         executor.execute(() -> {
             // 4.6.1-car: each headline with its time, summary and picture, and each source's health; then the sports feeds.
-            boolean any = NewsFeed.refresh(prefs, sources);
+            boolean any = general && NewsFeed.refresh(prefs, sources);
             boolean sport = NewsFeed.refresh(prefs, NewsSources.sport());
             if (any) prefs.edit().putLong("news_time", System.currentTimeMillis()).apply();
+            if (sport) prefs.edit().putLong("news_sport_time", System.currentTimeMillis()).apply();
             newsLoading = false;
             if (any || sport) {
                 mainHandler.post(() -> {

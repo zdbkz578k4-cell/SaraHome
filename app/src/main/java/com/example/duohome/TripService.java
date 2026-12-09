@@ -53,7 +53,6 @@ public final class TripService extends Service implements LocationListener {
     private long savedAt;
     private boolean parkedSaved;
     private boolean alerted;
-    private Location last;
     private double odoPending;
     private ToneGenerator tone;
 
@@ -143,7 +142,6 @@ public final class TripService extends Service implements LocationListener {
         s.alertKmh = prefs.getInt(PREF_SPEED_ALERT, 0);
         s.onFix(l.getLatitude(), l.getLongitude(), now, l.hasSpeed() ? l.getSpeed() * 3.6f : -1f,
                 l.hasAccuracy() ? l.getAccuracy() : 0f, day, month);
-        last = l;
         odoPending += s.lastFixKm;
         speedAlert(s.nowKmh);
 

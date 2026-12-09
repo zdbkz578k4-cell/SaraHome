@@ -42,8 +42,6 @@ import java.util.Locale;
 public class SettingsActivity extends Activity {
     private static final int REQUEST_BACKUP = 41;
     private static final int REQUEST_RESTORE = 42;
-    static final int[] ACCENTS = {Color.rgb(101, 103, 191), Color.rgb(57, 117, 183), Color.rgb(194, 91, 125), Color.rgb(58, 137, 118)};
-    static final int[] ACCENT_NAMES = {R.string.accent_iris, R.string.accent_ocean, R.string.accent_rose, R.string.accent_jade};
 
     private SharedPreferences prefs;
     private LinearLayout content;
@@ -77,7 +75,6 @@ public class SettingsActivity extends Activity {
         subtext = MenuStyle.c(0xFFB0BDD6);
         divider = night ? MenuStyle.c(0x22FFFFFF) : 0x14000000;
         ScrollView scroll = new ScrollView(this);
-        settingsScroll = scroll;
         scroll.setBackgroundColor(background);
         scroll.setFillViewport(true);
         content = new LinearLayout(this);
@@ -122,7 +119,6 @@ public class SettingsActivity extends Activity {
         build();
     }
 
-    private ScrollView settingsScroll;
 
     private void build() {
         accent = 0xFFD4A853;

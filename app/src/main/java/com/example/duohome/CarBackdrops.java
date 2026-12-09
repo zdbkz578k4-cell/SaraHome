@@ -1572,12 +1572,6 @@ final class CarBackdrops {
         /** For pictures of the card: draw the wave as it is at this moment, and hold it there. */
         private long frozenAt = -1L;
 
-        void freezeAt(long millis, float amplitude) {
-            frozenAt = millis;
-            amp = amplitude;
-            invalidate();
-        }
-
         @Override
         protected void onDraw(Canvas canvas) {
             int w = getWidth(), h = getHeight();

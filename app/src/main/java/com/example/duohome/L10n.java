@@ -136,10 +136,6 @@ final class L10n {
         return english ? Gravity.LEFT : Gravity.RIGHT;
     }
 
-    static int endGravity() {
-        return english ? Gravity.RIGHT : Gravity.LEFT;
-    }
-
     // ---------------------------------------------------------------- text
 
     static String t(Context context, String arabic) {

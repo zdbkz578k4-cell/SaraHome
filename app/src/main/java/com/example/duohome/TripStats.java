@@ -204,10 +204,6 @@ final class TripStats {
         return stillSince == 0L ? 0L : Math.max(0L, now - stillSince);
     }
 
-    boolean tripOver(long now) {
-        return lastMoveAt == 0L || now - lastMoveAt >= TRIP_GAP_MS;
-    }
-
     static double distanceKm(double lat1, double lng1, double lat2, double lng2) {
         double r = 6371.0088;
         double dLat = Math.toRadians(lat2 - lat1);

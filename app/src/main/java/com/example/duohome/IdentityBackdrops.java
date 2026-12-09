@@ -55,10 +55,6 @@ final class IdentityBackdrops {
         }
     };
 
-    static void clearCache() {
-        CACHE.evictAll();
-    }
-
     static Bitmap bake(CarBackdrops.Theme t, int w, int h) {
         String key = t.id + ":" + w + "x" + h;
         Bitmap bmp = CACHE.get(key);

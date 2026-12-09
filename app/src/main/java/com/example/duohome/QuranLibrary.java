@@ -415,10 +415,6 @@ final class QuranLibrary {
         root.addView(radial, new FrameLayout.LayoutParams(-1, -1));
     }
 
-    boolean radialOpen() {
-        return radial != null;
-    }
-
     void closeRadial() {
         if (radial != null) {
             tv.view.removeView(radial);

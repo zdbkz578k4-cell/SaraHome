@@ -22,13 +22,10 @@ import org.json.JSONObject;
  */
 final class Matches {
     static final long REFRESH_MS = 30L * 60000L;
-    static final long LIVE_REFRESH_MS = 2L * 60000L;
     static final String PREF_LEAGUES = "match_leagues";
     static final String PREF_TEAMS = "match_teams";
     static final String DEFAULT_LEAGUES = "ksa.1,afc.champions,uefa.champions,eng.1,esp.1,ita.1";
     static final String PREF_ALERT = "match_alert_min";
-    /** Minutes before a favourite club's match for the alert; 0 is off. */
-    static final int[] ALERT_CHOICES = {0, 10, 15, 30, 60};
 
     static int alertMinutes(SharedPreferences prefs) {
         return prefs.getInt(PREF_ALERT, 15);
