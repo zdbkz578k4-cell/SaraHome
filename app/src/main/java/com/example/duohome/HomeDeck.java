@@ -250,7 +250,9 @@ final class HomeDeck implements NowPlaying.Listener {
             int inner = w - 2 * sidePad;
             main.addView(clockCard(), new LinearLayout.LayoutParams(Math.max(px(470), Math.round(inner * 0.384f)), -1));
             LinearLayout stage = column();
-            stage.addView(mediaCard(), new LinearLayout.LayoutParams(-1, 0, 1.2f));
+            // 4.10.5-car (seen on the emulator): with the destination buttons under it, a weighted share made the
+            // card shorter than its own content and cut the play buttons; on the live scene it takes its own height.
+            stage.addView(mediaCard(), live ? new LinearLayout.LayoutParams(-1, -2) : new LinearLayout.LayoutParams(-1, 0, 1.2f));
             if (live) {
                 // 4.10.0-car: «سارة هوم الحيّة»: the lower half stays open on the scene (the road and the car);
                 // the destination and the match ride in the strip at the top.
@@ -1915,9 +1917,14 @@ final class HomeDeck implements NowPlaying.Listener {
                     c.drawPath(p, stroke);
                     break;
                 case PHONE:
-                    p.moveTo(5, 4); p.lineTo(9, 4); p.lineTo(11, 9); p.lineTo(8.5f, 10.5f);
-                    p.quadTo(10.2f, 13.8f, 13.5f, 15.5f); p.lineTo(15, 13); p.lineTo(20, 15); p.lineTo(20, 19);
-                    p.quadTo(20, 21, 18, 21); p.cubicTo(10, 21, 3, 14, 3, 6); p.quadTo(3, 4, 5, 4); p.close();
+                    // 4.10.5-car: a cleaner handset (the classic outline: earpiece top left, mouthpiece bottom right).
+                    p.moveTo(22, 16.92f); p.lineTo(22, 19.92f); p.quadTo(22, 22.05f, 19.82f, 21.92f);
+                    p.quadTo(15.2f, 21.4f, 11.19f, 18.85f); p.quadTo(7.7f, 16.4f, 5.19f, 12.85f);
+                    p.quadTo(2.9f, 9.3f, 2.12f, 4.18f); p.quadTo(2.0f, 2.0f, 4.11f, 2); p.lineTo(7.11f, 2);
+                    p.quadTo(8.9f, 2.0f, 9.11f, 3.72f); p.quadTo(9.3f, 5.2f, 9.81f, 6.53f); p.quadTo(10.1f, 7.7f, 9.36f, 8.64f);
+                    p.lineTo(8.09f, 9.91f); p.quadTo(10.4f, 13.6f, 14.09f, 15.91f); p.lineTo(15.36f, 14.64f);
+                    p.quadTo(16.3f, 13.8f, 17.47f, 14.19f); p.quadTo(18.8f, 14.7f, 20.28f, 14.89f); p.quadTo(22, 15.2f, 22, 16.92f);
+                    p.close();
                     c.drawPath(p, stroke);
                     break;
                 case BOOK:
