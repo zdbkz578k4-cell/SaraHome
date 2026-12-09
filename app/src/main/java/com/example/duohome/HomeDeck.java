@@ -103,7 +103,7 @@ final class HomeDeck implements NowPlaying.Listener {
     private long trackAt;
     /** The media card, and the cover colour its glow takes. */
     private LinearLayout mediaBox;
-    private Bitmap coverOf;
+    private Object coverOf;
     private int coverColor;
     private LinearLayout matchBox;
     private TextView speed, tripRow, homeBig, homeRow, homeLabel;
@@ -904,7 +904,8 @@ final class HomeDeck implements NowPlaying.Listener {
                     + " · " + L10n.t("الصغرى") + " " + Math.round(w.min)));
             weather.setText(s);
         } else {
-            weather.setText(L10n.t("الطقس يظهر حين تتصل العلبة بالإنترنت"));
+            // 4.10.6-car: a quiet word, not a sentence, while the box is offline.
+            weather.setText(L10n.t("الطقس بلا اتصال"));
         }
         fillHours(w);
     }
@@ -919,15 +920,15 @@ final class HomeDeck implements NowPlaying.Listener {
         }
         long now = System.currentTimeMillis();
         java.text.SimpleDateFormat hf = new java.text.SimpleDateFormat("h a", L10n.locale());
-        hoursCell(L10n.t("الآن"), w.code, w.day, w.temp, -1, true);
-        int shown = 1;
+        // 4.10.6-car: the heat of now is already in the line above: the row starts at the next hour.
+        int shown = 0;
         for (Weather.Hour h : w.hours) {
-            if (shown >= 5) break;
+            if (shown >= 4) break;
             if (h.time <= now) continue;
-            hoursCell(L10n.local(hf.format(new java.util.Date(h.time))), h.code, h.day, h.temp, h.rain, false);
+            hoursCell(L10n.local(hf.format(new java.util.Date(h.time))), h.code, h.day, h.temp, h.rain, shown == 0);
             shown++;
         }
-        hoursRow.setVisibility(shown > 1 ? View.VISIBLE : View.GONE);
+        hoursRow.setVisibility(shown > 0 ? View.VISIBLE : View.GONE);
     }
 
     private void hoursCell(String when, int code, boolean day, double temp, int rain, boolean first) {
@@ -1242,11 +1243,26 @@ final class HomeDeck implements NowPlaying.Listener {
             lastTrack = track;
         }
         // 4.10.0-car: «ألوان الغلاف»: the media card glows in the cover's own colour.
+        // 4.10.6-car: and with no cover, in the colour of what plays: the Quran's gold, the station's own tone.
         if (mediaBox != null && !builtDriving) {
+            int glow = 0;
+            Object key = null;
             if (!disc && bmp != null) {
-                if (bmp != coverOf) {
-                    coverOf = bmp;
-                    coverColor = coverColor(bmp);
+                key = bmp;
+            } else if (disc && playing) {
+                key = "disc";
+                glow = SkyDay.mix(tv.theme.gold, 0xFF000000, 0.42f);
+            } else if (!disc && playing) {
+                int[] tone = stationTone(app);
+                if (tone != null) {
+                    key = "fm" + tone[0];
+                    glow = SkyDay.luminance(tone[0]) > 0.45 ? SkyDay.mix(tone[0], 0xFF000000, 0.45f) : tone[0];
+                }
+            }
+            if (key != null) {
+                if (!key.equals(coverOf)) {
+                    coverOf = key;
+                    coverColor = bmp != null && key == bmp ? coverColor(bmp) : glow;
                     GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TR_BL,
                             new int[]{(0xCC << 24) | (coverColor & 0xFFFFFF), (0x99 << 24) | (SkyDay.mix(coverColor, 0xFF000000, 0.55f) & 0xFFFFFF)});
                     g.setCornerRadius(px(R_CARD));

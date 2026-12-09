@@ -227,6 +227,7 @@ final class SkyDay {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         private Bitmap baked;
         private int alpha = 255;
+        private final Paint veil = new Paint();
 
         SkyDrawable(Look look) {
             this(look, false);
@@ -292,6 +293,12 @@ final class SkyDay {
                 canvas.drawBitmap(baked, b.left, b.top, paint);
             } else {
                 canvas.drawColor(look.colors[1]);
+            }
+            // 4.10.6-car: a deeper night: a dark veil over the scene after dusk, darker still on the road.
+            if (scene && look.sun < -6) {
+                veil.setColor((SaraMotion.driving() ? 0x66 : 0x38) << 24);
+                veil.setAlpha(Math.round((SaraMotion.driving() ? 0x66 : 0x38) * alpha / 255f));
+                canvas.drawRect(b, veil);
             }
         }
 

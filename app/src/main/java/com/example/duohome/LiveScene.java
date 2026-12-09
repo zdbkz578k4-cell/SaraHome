@@ -41,7 +41,8 @@ final class LiveScene {
         for (int i = 0; i < 150; i++) {
             float x = r.nextFloat() * w, y = r.nextFloat() * h * 0.58f;
             float s = h * (0.0008f + r.nextFloat() * 0.0022f);
-            p.setColor(((int) (90 + r.nextFloat() * 165) << 24) | 0xFFFFFF);
+            // 4.10.6-car: softer stars, so the night stays quiet behind the cards.
+            p.setColor(((int) (55 + r.nextFloat() * 115) << 24) | 0xFFFFFF);
             c.drawCircle(x, y, s, p);
         }
     }
