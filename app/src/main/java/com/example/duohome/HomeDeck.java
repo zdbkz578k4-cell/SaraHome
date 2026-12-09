@@ -72,7 +72,9 @@ final class HomeDeck implements NowPlaying.Listener {
     private int ink, sub, acc, accInk, card, s2, line;
 
     // Views that change.
-    private TextView meta, dateLabel, clock, clockAmPm, weather, news;
+    private TextView meta, dateLabel, clock, clockAmPm, weather;
+    /** 4.10.3-car: where the news line was: now and the next four hours. */
+    private LinearLayout hoursRow;
     private TextView prayerLeft, prayerName, prayerTime;
     private View prayerFill;
     private LinearLayout prayerDots;
@@ -373,17 +375,19 @@ final class HomeDeck implements NowPlaying.Listener {
         weather.setOnClickListener(v -> WeatherPage.open(tv)); // 4.9.0-car: the coming hours
         weather.setContentDescription(L10n.t("الطقس في الساعات القادمة"));
 
-        news = text("", 19, sub, false);
-        news.setTypeface(MenuStyle.font(home, 400));
-        news.setSingleLine(false);
-        news.setMaxLines(1);
-        news.setLineSpacing(0, 1.1f);
-        LinearLayout.LayoutParams nLp = new LinearLayout.LayoutParams(-1, -2);
-        nLp.topMargin = px(14);
-        c.addView(news, nLp);
-        news.setOnClickListener(v -> tv.newsTapped());
-        CarUi.pressable(news, px(12));
-        news.setVisibility(View.GONE); // 4.10.2-car: no news on the home
+        // 4.10.3-car: the news left the home (owner's request); the coming hours take its place.
+        hoursRow = row();
+        hoursRow.setBaselineAligned(false);
+        hoursRow.setPadding(px(4), px(8), px(4), px(8));
+        hoursRow.setBackground(round(s2Solid(), 0, px(20)));
+        hoursRow.setClickable(true);
+        hoursRow.setOnClickListener(v -> WeatherPage.open(tv));
+        hoursRow.setContentDescription(L10n.t("الطقس في الساعات القادمة"));
+        CarUi.pressable(hoursRow, px(20));
+        LinearLayout.LayoutParams hLp = new LinearLayout.LayoutParams(-1, -2);
+        hLp.topMargin = px(12);
+        c.addView(hoursRow, hLp);
+        hoursRow.setVisibility(View.GONE);
 
         c.addView(new View(home), new LinearLayout.LayoutParams(-1, 0, 1f));
 
@@ -873,8 +877,51 @@ final class HomeDeck implements NowPlaying.Listener {
         } else {
             weather.setText(L10n.t("الطقس يظهر حين تتصل العلبة بالإنترنت"));
         }
-        // 4.10.2-car (owner's request): no news on the home.
-        news.setVisibility(View.GONE);
+        fillHours(w);
+    }
+
+    /** Now and the next four hours: the hour, its sky and its heat; the hour with rain gets its chance in blue. */
+    private void fillHours(Weather.Now w) {
+        if (hoursRow == null) return;
+        hoursRow.removeAllViews();
+        if (w == null || w.hours == null) {
+            hoursRow.setVisibility(View.GONE);
+            return;
+        }
+        long now = System.currentTimeMillis();
+        java.text.SimpleDateFormat hf = new java.text.SimpleDateFormat("h a", L10n.locale());
+        hoursCell(L10n.t("الآن"), w.code, w.day, w.temp, -1, true);
+        int shown = 1;
+        for (Weather.Hour h : w.hours) {
+            if (shown >= 5) break;
+            if (h.time <= now) continue;
+            hoursCell(L10n.local(hf.format(new java.util.Date(h.time))), h.code, h.day, h.temp, h.rain, false);
+            shown++;
+        }
+        hoursRow.setVisibility(shown > 1 ? View.VISIBLE : View.GONE);
+    }
+
+    private void hoursCell(String when, int code, boolean day, double temp, int rain, boolean first) {
+        // Two short lines, so the card keeps its room for the prayer: the hour, then its sky and heat side by side.
+        LinearLayout cell = column();
+        cell.setGravity(Gravity.CENTER_HORIZONTAL);
+        TextView t = text(when, 12, first ? ink : sub, first);
+        t.setGravity(Gravity.CENTER);
+        t.setSingleLine(true);
+        cell.addView(t, new LinearLayout.LayoutParams(-2, -2));
+        boolean wet = rain >= 30;
+        SpannableStringBuilder v = new SpannableStringBuilder(WeatherPage.emoji(code, day) + " ");
+        int at = v.length();
+        v.append(L10n.local(wet ? rain + "%" : Math.round(temp) + "°"));
+        if (wet) v.setSpan(new ForegroundColorSpan(0xFF4FA3FF), at, v.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        TextView d = text("", 17, ink, true);
+        d.setText(v);
+        d.setGravity(Gravity.CENTER);
+        d.setSingleLine(true);
+        LinearLayout.LayoutParams dLp = new LinearLayout.LayoutParams(-2, -2);
+        dLp.topMargin = px(2);
+        cell.addView(d, dLp);
+        hoursRow.addView(cell, new LinearLayout.LayoutParams(0, -2, 1f));
     }
 
     /** The sky in words from the forecast's weather code (WMO). */
