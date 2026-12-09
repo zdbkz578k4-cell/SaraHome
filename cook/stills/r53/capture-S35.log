@@ -2,12 +2,17 @@ Starting: Intent { cmp=com.example.duohome/.HomeActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.example.duohome/.HomeActivity
-TotalTime: 1539
-WaitTime: 1541
+TotalTime: 1965
+WaitTime: 2073
 Complete
-S35 prefs after launch: 
-S35 not in front, relaunch 1
-adb: device 'emulator-5554' not found
-S35 not in front, relaunch 2
-adb: device 'emulator-5554' not found
-S35: the emulator vanished during the shot
+S35 prefs after launch: name="drive_mode">off name="tv_backdrop_id">warm_editorial name="ui_language">ar 
+S35 Total frames rendered: 4
+S35 Janky frames: 4 (100.00%)
+S35 Janky frames (legacy): 4 (100.00%)
+S35 50th percentile: 4600ms
+S35 90th percentile: 4650ms
+S35 99th percentile: 4650ms
+S35 50th gpu percentile: 4950ms
+S35 90th gpu percentile: 4950ms
+S35 99th gpu percentile: 4950ms
+S35 1280x720 ar warm_editorial drive=off: 167424 bytes
