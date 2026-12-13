@@ -111,8 +111,7 @@ final class Standby {
         int m = minutes(tv.home.prefs);
         if (!resumed || m <= 0 || overlay != null) return;
         long idle = SystemClock.uptimeMillis() - lastTouch;
-        boolean busy = tv.drive.kmh() >= 5f
-                || (tv.home.tvDialog != null && tv.home.tvDialog.isShowing());
+        boolean busy = (tv.home.tvDialog != null && tv.home.tvDialog.isShowing());
         if (idle < m * 60000L - 500L || busy) {
             handler.postDelayed(check, busy ? 30000L : Math.max(1000L, m * 60000L - idle));
             return;
@@ -120,7 +119,7 @@ final class Standby {
         show();
     }
 
-    private void show() {
+    void show() {
         overlay = new FrameLayout(tv.home);
         overlay.setBackgroundColor(Color.BLACK);
         overlay.setClickable(true);

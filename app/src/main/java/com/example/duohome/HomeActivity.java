@@ -14,14 +14,8 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.Paint;
-import android.graphics.PixelFormat;
-import android.graphics.Rect;
 import android.graphics.Typeface;
-import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
@@ -42,11 +36,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 import java.io.File;
 import java.text.Collator;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.Collections;
-import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -71,7 +62,6 @@ public class HomeActivity extends Activity {
     private final android.util.LruCache<String, Bitmap> crests = new android.util.LruCache<>(64);
     private final ExecutorService executor = Executors.newFixedThreadPool(3);
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
-    private volatile boolean matchesLoading;
     private boolean resumed;
     private int reloadSeq;
     private final Runnable reloadApps = this::reloadAppsAsync;
@@ -123,12 +113,10 @@ public class HomeActivity extends Activity {
         ensureVersion(this);
         prefs = getSharedPreferences(PREFS_NAME, 0);
         builtLanguage = L10n.language(prefs);
-        // 4.8.1, once and before the home is built: auto day/night becomes manual, keeping the backdrop shown now.
-        // 4.8.5-car: a new install starts with «سماء اليوم» (read before the migrations below write their flags).
-        final boolean freshInstall = !prefs.contains("bg_manual_v481") && !prefs.contains("editorial_v470")
-                && !prefs.contains(CarBackdrops.PREF_BG);
-        if (freshInstall) prefs.edit().putString(CarBackdrops.PREF_BG, SkyDay.ID).putString(CarBackdrops.PREF_DAY_NIGHT_MODE, "manual").apply();
-        CarBackdrops.migrateToManual(prefs, System.currentTimeMillis());
+        // 5.0.0-car: day and night follow the sun again (the backdrops of old are gone).
+        if (!prefs.getBoolean("daynight_v500", false)) {
+            prefs.edit().putBoolean("daynight_v500", true).putString(CarBackdrops.PREF_DAY_NIGHT_MODE, "auto").apply();
+        }
         getWindow().getDecorView().setLayoutDirection(L10n.dir());
         SaraMotion.watch(this); // 4.8.0: one motion level for the app (full / calm while driving / off)
 
@@ -151,31 +139,16 @@ public class HomeActivity extends Activity {
         registerBackCallback();
 
         lastStamp = prefs.getInt("config_stamp", 0);
-        // Car edition: default GPS on for live Prayer Times, Weather & Auto Night/Day theme
+        // The weather follows the car's GPS by default.
         if (!prefs.getBoolean("car_gps_init_v457", false)) {
             prefs.edit()
                     .putBoolean("car_gps_init_v457", true)
-                    .putBoolean(Places.PREF_PRAYER_GPS, true)
                     .putBoolean(Places.PREF_WEATHER_GPS, true)
-                    .putString(CarBackdrops.PREF_DAY_NIGHT_MODE, "manual") // 4.8.1: no day/night split
-                    .putString(CarBackdrops.PREF_NIGHT_BG, "royal_obsidian")
                     .apply();
-        }
-        if (!prefs.getBoolean("editorial_v470", false)) {
-            // 4.7.0-car: the warm editorial theme becomes the day theme (and the chosen one in manual mode), once.
-            // The night theme stays as it is; another theme can be chosen again in the settings.
-            prefs.edit().putBoolean("editorial_v470", true)
-                    .putString(CarBackdrops.PREF_DAY_BG, CarBackdrops.EDITORIAL_ID)
-                    .putString(CarBackdrops.PREF_BG, CarBackdrops.EDITORIAL_ID)
-                    .apply();
-        }
-        if (freshInstall) {
-            // The editorial migration above is for upgrades; a new install keeps «سماء اليوم».
-            prefs.edit().putString(CarBackdrops.PREF_BG, SkyDay.ID).apply();
         }
         if (!prefs.getBoolean("car_gps_v463", false)) {
             // 4.6.3-car: a city chosen once (the first question, or «تغيير المدينة») had turned the GPS off for good;
-            // the prayer times and the weather follow the car again. A city can still be chosen, and the GPS taken back.
+            // the weather follows the car again. A city can still be chosen, and the GPS taken back.
             prefs.edit().putBoolean("car_gps_v463", true).putBoolean(CarHome.PREF_CITY_CHOSEN, true).apply();
             Places.followCar(prefs);
         }
@@ -183,12 +156,6 @@ public class HomeActivity extends Activity {
         requestStartupPermissions();
         refreshLocation(true);
         refreshWeather(false);
-        refreshMatches(false);
-        refreshNews(false);
-        try {
-            ReminderReceiver.schedule(this);
-        } catch (Exception ignored) {
-        }
     }
 
     /**
@@ -346,10 +313,6 @@ public class HomeActivity extends Activity {
         if (Places.permitted(this)) {
             refreshLocation(true);
         }
-        try {
-            ReminderReceiver.schedule(this);
-        } catch (Exception ignored) {
-        }
     }
 
     @Override
@@ -379,7 +342,7 @@ public class HomeActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (tv != null && !tv.widgets.result(requestCode, resultCode) && !tv.music.result(requestCode, resultCode, data)) tv.voice.result(requestCode, resultCode, data);
+        if (tv != null && !tv.widgets.result(requestCode, resultCode)) tv.music.result(requestCode, resultCode, data);
     }
 
     @Override
@@ -618,57 +581,6 @@ public class HomeActivity extends Activity {
         if (tv != null) tv.appsChanged();
     }
 
-    private volatile boolean newsLoading;
-
-    void refreshNews(boolean force) {
-        if (executor.isShutdown()) return;
-        long now = System.currentTimeMillis();
-        // 4.10.4-car: the new home shows no headlines: only the sports feeds (the match pages' cards) are fetched.
-        final boolean general = tv == null || tv.newsOnScreen();
-        final String stamp = general ? "news_time" : "news_sport_time";
-        long last = prefs.getLong(stamp, 0L);
-        if (newsLoading || (!force && last != 0L && now - last < 15 * 60000L)) return;
-        newsLoading = true;
-        final List<NewsSources.Source> sources = NewsSources.enabled(prefs);
-        executor.execute(() -> {
-            // 4.6.1-car: each headline with its time, summary and picture, and each source's health; then the sports feeds.
-            boolean any = general && NewsFeed.refresh(prefs, sources);
-            boolean sport = NewsFeed.refresh(prefs, NewsSources.sport());
-            if (any) prefs.edit().putLong("news_time", System.currentTimeMillis()).apply();
-            if (sport) prefs.edit().putLong("news_sport_time", System.currentTimeMillis()).apply();
-            newsLoading = false;
-            if (any || sport) {
-                mainHandler.post(() -> {
-                    if (!isDestroyed() && tv != null) {
-                        tv.newsArrived();
-                    }
-                });
-            }
-        });
-    }
-
-    /** The day's other sports (NBA, Formula 1, tennis, UFC) for «الرياضة اليوم»; at most every half hour. */
-    void refreshSports(boolean force) {
-        if (executor.isShutdown()) return;
-        long now = System.currentTimeMillis();
-        long last = prefs.getLong(SportsDay.PREF_TIME, 0L);
-        boolean live = false;
-        for (SportsDay.Event e : SportsDay.today(prefs, now)) live |= e.live();
-        // Every half hour; every five minutes while a game is on, so its score stays near the truth.
-        if (!force && last != 0L && now - last < (live ? 5 : 30) * 60000L) return;
-        prefs.edit().putLong(SportsDay.PREF_TIME, now).apply();
-        executor.execute(() -> {
-            boolean changed = SportsDay.refresh(HomeActivity.this, prefs);
-            if (changed) {
-                mainHandler.post(() -> {
-                    if (!isDestroyed() && tv != null) {
-                        tv.refreshMatches();
-                    }
-                });
-            }
-        });
-    }
-
     void refreshWeather(boolean force) {
         if (!prefs.getBoolean("weather_on", true) || executor.isShutdown()) return;
         final double[] place = Places.here(prefs);
@@ -692,233 +604,10 @@ public class HomeActivity extends Activity {
         });
     }
 
-    void refreshMatches(boolean force) {
-        if (matchesLoading || executor.isShutdown()) return;
-        long now = System.currentTimeMillis();
-        long last = prefs.getLong("matches_time", 0L);
-        long every = Matches.REFRESH_MS;
-        for (Matches.Match match : Matches.cached(prefs)) {
-            if (match.live) {
-                every = 60000L;
-                break;
-            }
-            if ("pre".equals(match.state) && match.time > now - 30 * 60000L && match.time < now + 15 * 60000L) {
-                every = Math.min(every, 2L * 60000L);
-            }
-        }
-        if (!force && last != 0L && now - last < every) return;
-        matchesLoading = true;
-        final Set<String> leagues = Matches.toFetch(prefs);
-        executor.execute(() -> {
-            try {
-                List<Matches.Match> found = Matches.fetch(leagues, System.currentTimeMillis());
-                Matches.store(prefs, found, System.currentTimeMillis());
-                mainHandler.post(() -> {
-                    if (!isDestroyed() && tv != null) {
-                        tv.refreshMatches();
-                    }
-                });
-                ReminderReceiver.checkScores(HomeActivity.this, found);
-                ArrayList<Matches.Match> crestsFor = new ArrayList<>(Matches.upcoming(prefs, found, System.currentTimeMillis(), 10));
-                Set<String> favourites = Matches.teamIds(prefs);
-                for (Matches.Match match : found) {
-                    if (match.involves(favourites)) crestsFor.add(match);
-                }
-                int savedCrests = Matches.fetchCrests(HomeActivity.this, crestsFor, 24);
-                if (savedCrests > 0) {
-                    crests.evictAll();
-                }
-                for (Matches.Match m : crestsFor) {
-                    preloadCrestAsync(m.homeId);
-                    preloadCrestAsync(m.awayId);
-                }
-                mainHandler.post(() -> {
-                    if (!isDestroyed() && tv != null) {
-                        tv.refreshMatches();
-                    }
-                });
-            } catch (Exception ignored) {
-            }
-            mainHandler.post(() -> {
-                matchesLoading = false;
-                try {
-                    ReminderReceiver.scheduleMatch(HomeActivity.this);
-                    ReminderReceiver.scheduleWatch(HomeActivity.this, 0L);
-                } catch (Exception ignored) {
-                }
-            });
-        });
-    }
-
-    private void preloadCrestAsync(String teamId) {
-        if (teamId == null || teamId.isEmpty() || crests.get(teamId) != null) return;
-        File file = Matches.crestFile(this, teamId);
-        if (file.exists()) {
-            Bitmap bmp = BitmapFactory.decodeFile(file.getAbsolutePath());
-            if (bmp != null) crests.put(teamId, bmp);
-        }
-    }
-
-    int crestDominantColor(String teamId, int fallback) {
-        if (teamId == null || teamId.isEmpty()) return fallback;
-        Bitmap bmp = crests.get(teamId);
-        if (bmp == null) {
-            File file = Matches.crestFile(this, teamId);
-            if (file.exists()) {
-                bmp = BitmapFactory.decodeFile(file.getAbsolutePath());
-                if (bmp != null) crests.put(teamId, bmp);
-            }
-        }
-        if (bmp == null) return fallback;
-        int w = bmp.getWidth(), h = bmp.getHeight();
-        int stepX = Math.max(1, w / 16), stepY = Math.max(1, h / 16);
-        long rSat = 0, gSat = 0, bSat = 0, satCount = 0;
-        long rDark = 0, gDark = 0, bDark = 0, darkCount = 0;
-        float[] hsv = new float[3];
-        for (int y = 0; y < h; y += stepY) {
-            for (int x = 0; x < w; x += stepX) {
-                int p = bmp.getPixel(x, y);
-                if (Color.alpha(p) < 180) continue;
-                int r = Color.red(p), g = Color.green(p), b = Color.blue(p);
-                Color.RGBToHSV(r, g, b, hsv);
-                if (hsv[1] > 0.30f && hsv[2] > 0.20f) {
-                    rSat += r; gSat += g; bSat += b; satCount++;
-                } else if (hsv[2] < 0.35f) {
-                    rDark += r; gDark += g; bDark += b; darkCount++;
-                }
-            }
-        }
-        if (satCount >= 6) {
-            return Color.rgb((int) (rSat / satCount), (int) (gSat / satCount), (int) (bSat / satCount));
-        }
-        if (darkCount >= 6) {
-            return Color.rgb((int) (rDark / darkCount), (int) (gDark / darkCount), (int) (bDark / darkCount));
-        }
-        return fallback;
-    }
-
-    private final java.util.HashMap<String, Boolean> lightCrests = new java.util.HashMap<>();
-
-    /**
-     * A crest drawn mostly in white (Al Shabab, Galatasaray, Abha…) melts into a white medallion; such a crest gets a
-     * soft grey one instead. Decided once per club from the saved crest: over 40% of its solid pixels near white.
-     */
-    boolean crestIsLight(String teamId) {
-        if (teamId == null || teamId.isEmpty()) return false;
-        Boolean known = lightCrests.get(teamId);
-        if (known != null) return known;
-        Bitmap bmp = crests.get(teamId);
-        if (bmp == null) {
-            File file = Matches.crestFile(this, teamId);
-            if (!file.exists()) return false;
-            bmp = BitmapFactory.decodeFile(file.getAbsolutePath());
-            if (bmp == null) return false;
-            crests.put(teamId, bmp);
-        }
-        int solid = 0;
-        int white = 0;
-        for (int y = 0; y < bmp.getHeight(); y += 3) {
-            for (int x = 0; x < bmp.getWidth(); x += 3) {
-                int c = bmp.getPixel(x, y);
-                if (Color.alpha(c) < 128) continue;
-                solid++;
-                if (Math.min(Color.red(c), Math.min(Color.green(c), Color.blue(c))) > 225) white++;
-            }
-        }
-        boolean light = solid > 0 && white * 10 > solid * 4;
-        lightCrests.put(teamId, light);
-        return light;
-    }
-
-    Drawable crestFor(String teamId, String name, int size) {
-        return crestFor(teamId, name, size, 0xFF1A2233);
-    }
-
-    Drawable crestFor(String teamId, String name, int size, int fallbackColor) {
-        Bitmap bitmap = (teamId == null || teamId.isEmpty()) ? null : crests.get(teamId);
-        if (bitmap == null && teamId != null && !teamId.isEmpty()) {
-            File file = Matches.crestFile(this, teamId);
-            if (file.exists()) {
-                bitmap = BitmapFactory.decodeFile(file.getAbsolutePath());
-                if (bitmap != null) crests.put(teamId, bitmap);
-            }
-        }
-        if (bitmap != null) {
-            return new BitmapDrawable(getResources(), bitmap);
-        }
-        String trimmed = name == null ? "" : name.replaceFirst("^ال", "").trim();
-        String mark = trimmed.isEmpty() ? (name == null || name.isEmpty() ? L10n.t("؟") : name.substring(0, 1)) : trimmed.substring(0, 1);
-        // 4.8.4-car: a Latin name gets the initials of its first two words («Cong An Ha Noi» → «CA»).
-        String[] words = trimmed.split("\\s+");
-        if (words.length > 1 && !ArabicText.hasArabic(trimmed) && !words[1].isEmpty()) {
-            mark = (words[0].substring(0, 1) + words[1].substring(0, 1)).toUpperCase(Locale.ROOT);
-        }
-        final String letter = mark;
-        int base = fallbackColor == 0 ? 0xFF1A2233 : fallbackColor;
-        // 4.8.4-car: a club with no logo gets a badge of its own (its colour, a white mark, a fine ring) instead of
-        // a pale circle with a letter, which read as a crest that failed to load. Too light a colour is deepened.
-        float[] hsv = new float[3];
-        Color.colorToHSV(base, hsv);
-        if (hsv[2] > 0.72f) hsv[2] = 0.72f;
-        if (hsv[1] < 0.25f && hsv[2] > 0.45f) hsv[2] = 0.45f;
-        final int disc = Color.HSVToColor(0xFF, hsv);
-        return new Drawable() {
-            private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-
-            @Override
-            public void draw(Canvas canvas) {
-                Rect b = getBounds();
-                float r = Math.min(b.width(), b.height()) / 2f;
-                float cx = b.exactCenterX(), cy = b.exactCenterY();
-                paint.setShader(null);
-                paint.setAlpha(255);
-                paint.setStyle(Paint.Style.FILL);
-                paint.setColor(disc);
-                canvas.drawCircle(cx, cy, r, paint);
-                paint.setStyle(Paint.Style.STROKE);
-                paint.setStrokeWidth(Math.max(1.5f, r * 0.06f));
-                paint.setColor(0x8CFFFFFF);
-                canvas.drawCircle(cx, cy, r * 0.84f, paint);
-                paint.setStyle(Paint.Style.FILL);
-                paint.setColor(0xFFFFFFFF);
-                paint.setTextAlign(Paint.Align.CENTER);
-                paint.setTextSize(r * (letter.length() > 1 ? 0.72f : 0.95f));
-                paint.setTypeface(font(700));
-                Paint.FontMetrics metrics = paint.getFontMetrics();
-                canvas.drawText(letter, cx, cy - (metrics.ascent + metrics.descent) / 2f, paint);
-            }
-
-            @Override public void setAlpha(int alpha) { paint.setAlpha(alpha); }
-            @Override public void setColorFilter(android.graphics.ColorFilter filter) { paint.setColorFilter(filter); }
-            @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
-            @Override public int getIntrinsicWidth() { return size; }
-            @Override public int getIntrinsicHeight() { return size; }
-        };
-    }
-
-    void openMatch(Matches.Match match) {
-        // [agent-car-features] hook: drive safety — no match details while moving; the page closes when the car moves.
-        if (tv != null && tv.drive.locked()) { L10n.toast(this, L10n.t("التفاصيل متاحة عند توقف السيارة"), Toast.LENGTH_SHORT).show(); return; }
-        AlertDialog page = MatchPage.show(this, match);
-        if (tv != null) tv.drive.trackDetail(page); // [agent-car-features] hook
-    }
-
-    void searchMatch(Matches.Match match) {
-        String query = Matches.arabic(match.home) + L10n.t(" ضد ") + Matches.arabic(match.away);
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=" + Uri.encode(query))));
-        } catch (Exception ignored) {
-        }
-    }
-
     void background(Runnable work) {
         if (!executor.isShutdown()) {
             executor.execute(work);
         }
-    }
-
-    boolean nightMode() {
-        return true;
     }
 
     int dp(float value) {
@@ -945,10 +634,6 @@ public class HomeActivity extends Activity {
         return d;
     }
 
-    static int withAlpha(int color, float alpha) {
-        return Color.argb((int) (Color.alpha(color) * alpha), Color.red(color), Color.green(color), Color.blue(color));
-    }
-
     String localDigits(int value) {
         return localDigits(String.valueOf(value));
     }
@@ -965,37 +650,6 @@ public class HomeActivity extends Activity {
             else out.append(c);
         }
         return out.toString();
-    }
-
-    String matchClock(String clock) {
-        if (clock == null || clock.isEmpty()) return L10n.t("مباشر");
-        if ("HT".equalsIgnoreCase(clock)) return L10n.t("استراحة");
-        return localDigits(clock);
-    }
-
-    String matchDay(long time, long now) {
-        Calendar today = Calendar.getInstance();
-        today.setTimeInMillis(now);
-        Calendar target = Calendar.getInstance();
-        target.setTimeInMillis(time);
-        if (today.get(Calendar.YEAR) == target.get(Calendar.YEAR)
-                && today.get(Calendar.DAY_OF_YEAR) == target.get(Calendar.DAY_OF_YEAR)) {
-            return getString(R.string.agenda_today);
-        }
-        today.add(Calendar.DAY_OF_YEAR, 1);
-        if (today.get(Calendar.YEAR) == target.get(Calendar.YEAR)
-                && today.get(Calendar.DAY_OF_YEAR) == target.get(Calendar.DAY_OF_YEAR)) {
-            return getString(R.string.agenda_tomorrow);
-        }
-        return new SimpleDateFormat("EEEE", L10n.dateLocale()).format(new Date(time));
-    }
-
-    String shortCountdown(long ms) {
-        long mins = Math.max(1L, ms / 60000L);
-        long h = mins / 60L;
-        long m = mins % 60L;
-        if (h > 0) return localDigits(h + L10n.t(" س ") + m + L10n.t(" د"));
-        return localDigits(m + L10n.t(" د"));
     }
 
     static final class AppEntry {

@@ -439,7 +439,7 @@ final class OtaUpdater {
      * installs, and with the automatic setting on the install starts by itself.
      */
     static void refreshChip(final HomeActivity home) {
-        if (home.tv != null) home.tv.refreshUpdateStar();
+        
         if (home.tv == null || home.isFinishing()) return;
         final File ready = readyFile(home);
         final FrameLayout root = home.tv.view;
@@ -448,7 +448,7 @@ final class OtaUpdater {
             chip = null;
             return;
         }
-        boolean nowMoving = !home.tv.drive.safeToInterrupt();
+        boolean nowMoving = SaraMotion.driving();
         String tag = prefs(home).getString(PREF_READY_TAG, "");
         if (chip == null || chip.getParent() != root) {
             if (chip != null && chip.getParent() instanceof FrameLayout) ((FrameLayout) chip.getParent()).removeView(chip);
@@ -616,11 +616,6 @@ final class OtaUpdater {
         HomeActivity.ensureVersion(c);
         String tag = prefs(c).getString(PREF_AVAIL_TAG, "");
         return !tag.isEmpty() && isNewerVersion(tag, HomeActivity.VERSION_NAME);
-    }
-
-    /** Found but not downloaded yet: the brand's star says so; a downloaded one has the «تحديث جاهز» chip. */
-    static boolean updateFoundNotReady(Context c) {
-        return readyFile(c) == null && updateAvailable(c);
     }
 
     static boolean isNewerVersion(String remote, String local) {

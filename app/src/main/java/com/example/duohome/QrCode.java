@@ -337,4 +337,23 @@ final class QrCode {
             return bits[i];
         }
     }
+
+    /** The code as a black-on-white picture about sizePx wide, with the four-module quiet zone. */
+    static android.graphics.Bitmap bitmap(String text, int sizePx) {
+        QrCode q = encode(text);
+        if (q == null) return null;
+        int modules = q.size + 8;
+        int scale = Math.max(1, sizePx / modules);
+        int side = modules * scale;
+        int[] px = new int[side * side];
+        for (int y = 0; y < side; y++) {
+            int my = y / scale - 4;
+            for (int x = 0; x < side; x++) {
+                int mx = x / scale - 4;
+                boolean dark = mx >= 0 && my >= 0 && mx < q.size && my < q.size && q.modules[my][mx];
+                px[y * side + x] = dark ? android.graphics.Color.BLACK : android.graphics.Color.WHITE;
+            }
+        }
+        return android.graphics.Bitmap.createBitmap(px, side, side, android.graphics.Bitmap.Config.ARGB_8888);
+    }
 }

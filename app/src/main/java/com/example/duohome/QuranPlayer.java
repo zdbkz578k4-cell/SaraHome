@@ -438,7 +438,7 @@ final class QuranPlayer {
     String fmPlace() {
         int i = fmFavs.indexOf(fmId);
         if (i < 0) return fmStation().note;
-        return NewsFeed.digits(L10n.t("المفضلة ") + (i + 1) + L10n.t(" من ") + fmFavs.size());
+        return L10n.local(L10n.t("المفضلة ") + (i + 1) + L10n.t(" من ") + fmFavs.size());
     }
 
     void selectFm(String id, boolean autoPlay) {
@@ -687,18 +687,6 @@ final class QuranPlayer {
         return new int[]{surah, idx, pos, dur};
     }
 
-    /** Carries on the surah left in its middle, from three seconds before the place so the meaning joins up. */
-    void resumeLastStop() {
-        int[] stop = lastStop();
-        if (stop == null) return;
-        mode = MODE_SURAH;
-        reciterIndex = stop[1];
-        surahNumber = stop[0];
-        prefs.edit().putInt(PREF_MODE, mode).putInt(PREF_RECITER_IDX, reciterIndex)
-                .putString(PREF_RECITER_SERVER, currentReciter().server).putInt(PREF_SURAH_NUM, surahNumber).apply();
-        startItem(Math.max(0, stop[2] - 3000));
-    }
-
     boolean inKhatma() {
         return place.getBoolean("khatma_on", false);
     }
@@ -715,15 +703,6 @@ final class QuranPlayer {
 
     int khatmaRounds() {
         return place.getInt("khatma_rounds", 0);
-    }
-
-    /** Starts (or carries on) the car khatma at its next surah, with the reciter chosen now. */
-    void playKhatma() {
-        place.edit().putBoolean("khatma_on", true).apply();
-        mode = MODE_SURAH;
-        surahNumber = khatmaNext();
-        prefs.edit().putInt(PREF_MODE, mode).putInt(PREF_SURAH_NUM, surahNumber).apply();
-        playCurrent();
     }
 
     private void leaveKhatmaIfNotNext(int surah) {
@@ -1158,12 +1137,12 @@ final class QuranPlayer {
                     // while another app (the map) is in front.
                     @Override
                     public void onFastForward() {
-                        stepBy(CarUi.RecitationBar.STEP_SECONDS);
+                        stepBy(10);
                     }
 
                     @Override
                     public void onRewind() {
-                        stepBy(-CarUi.RecitationBar.STEP_SECONDS);
+                        stepBy(-10);
                     }
                 }, main);
                 // Touching the now-playing on the car's screen opens the launcher.

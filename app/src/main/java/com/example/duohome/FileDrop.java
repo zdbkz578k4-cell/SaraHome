@@ -210,7 +210,7 @@ final class FileDrop {
             return;
         }
         String url = "http://" + ip + ":" + s.getLocalPort() + "/" + key;
-        Bitmap b = ParkingPage.qrBitmap(url, px(274));
+        Bitmap b = QrCode.bitmap(url, px(274));
         qr.setImageBitmap(b);
         address.setText(url);
         status.setText(L10n.t("جاهز للاستقبال · يتوقف عند إغلاق الصفحة"));

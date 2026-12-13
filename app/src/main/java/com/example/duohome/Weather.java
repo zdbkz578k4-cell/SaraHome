@@ -90,10 +90,6 @@ final class Weather {
     static final int PM10_LEVEL = 300;
     static final int RAIN_CHANCE = 60;
 
-    static boolean alertsOn(SharedPreferences prefs) {
-        return prefs.getBoolean("weather_alerts", true);
-    }
-
     static boolean rainy(int code) {
         return (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95;
     }
@@ -161,14 +157,6 @@ final class Weather {
         return dusty.from <= rain.from ? dusty : rain;
     }
 
-    static void storeAlert(SharedPreferences prefs, Alert alert) {
-        if (alert == null) {
-            prefs.edit().remove("wx_alert").apply();
-        } else {
-            prefs.edit().putString("wx_alert", alert.kind + "," + alert.from + "," + alert.until + "," + alert.level).apply();
-        }
-    }
-
     /** "أمطار متوقعة الساعة 4 م (70٪)", "غبار الآن حتى 9 م"… */
     static String alertText(android.content.Context context, Alert alert) {
         long now = System.currentTimeMillis();
@@ -184,14 +172,6 @@ final class Weather {
                     : context.getString(R.string.wx_alert_rain_at_chance, from, chance);
         }
         return alert.from <= now ? context.getString(R.string.wx_alert_rain_now, until) : context.getString(R.string.wx_alert_rain_at, from);
-    }
-
-    /** Hourly dust and PM10 from Open-Meteo's air-quality forecast: rows of {time, pm10, dust}. Network. */
-    static List<double[]> fetchDust(double lat, double lng) throws Exception {
-        String url = String.format(Locale.US,
-                "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=%.4f&longitude=%.4f&hourly=pm10,dust&forecast_hours=12&timezone=auto",
-                lat, lng);
-        return parseDust(download(url));
     }
 
     static List<double[]> parseDust(String json) throws Exception {
@@ -223,20 +203,6 @@ final class Weather {
     }
 
     private Weather() {
-    }
-
-    /** The hours of the forecast that haven't started yet, at most {@code limit}. */
-    static List<Hour> upcoming(Now now, long at, int limit) {
-        ArrayList<Hour> result = new ArrayList<>();
-        if (now == null) {
-            return result;
-        }
-        for (Hour hour : now.hours) {
-            if (hour.time > at && result.size() < limit) {
-                result.add(hour);
-            }
-        }
-        return result;
     }
 
     static Now cached(SharedPreferences prefs) {

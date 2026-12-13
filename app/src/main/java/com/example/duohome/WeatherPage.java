@@ -133,7 +133,7 @@ final class WeatherPage {
         TextView t = tv.dtext(L10n.local(Math.round(temp) + "°"), 26f, MenuStyle.c(0xFFF5F7FF), 700);
         t.setTypeface(Fonts.of(700));
         cell.addView(t);
-        TextView r = tv.dtext(rain >= 20 ? L10n.local("💧 " + rain + "٪") : HomeDeck.sky(code), MenuStyle.SMALL - 2,
+        TextView r = tv.dtext(rain >= 20 ? L10n.local("💧 " + rain + "٪") : CarDeck.sky(code), MenuStyle.SMALL - 2,
                 MenuStyle.c(0xFFB0BDD6), 600);
         r.setSingleLine(true);
         cell.addView(r);

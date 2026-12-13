@@ -166,11 +166,6 @@ final class L10n {
         return String.format(english ? Locale.US : Locale.getDefault(), t(arabicPattern), args);
     }
 
-    /** Arabic-Indic digits and punctuation in Latin form, in English only. */
-    static String digits(String s) {
-        return english ? latin(s) : s;
-    }
-
     /**
      * 4.8.6-car: the figures as the home writes them in Arabic: «42.6 كم»، «84,210» (Arabic-Indic digits, and the Arabic
      * decimal and thousands marks between digits); untouched in English. Follows the app's language, not the box's.

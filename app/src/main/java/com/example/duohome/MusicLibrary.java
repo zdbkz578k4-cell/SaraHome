@@ -248,8 +248,8 @@ final class MusicLibrary {
         LinearLayout bar = new LinearLayout(tv.home);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(px(24), 0, px(24), 0);
-        bar.setBackground(new LiquidGlass.Pane(bar, null, light(), light() ? 0x61FFFFFF : 0x1AFFFFFF, px(999), 0, false));
-        LiquidGlass.Pane.shadow(bar, px(999), px(8));
+        bar.setBackground(tv.glassBox(light() ? 0xF2FFFFFF : 0x330B3B5C, light() ? 0x1A0F172A : 0x33FFFFFF, px(999)));
+        bar.setElevation(px(8));
         LinearLayout words = new LinearLayout(tv.home);
         words.setOrientation(LinearLayout.VERTICAL);
         barTitle = label("", 20, ink(), true, Gravity.START);
@@ -259,12 +259,12 @@ final class MusicLibrary {
         words.addView(barTitle);
         words.addView(barArtist);
         bar.addView(words, new LinearLayout.LayoutParams(0, -2, 1f));
-        bar.addView(round(HomeDeck.DeckIcon.PREV, false, v -> { tv.quran.skip(false); later(); }), new LinearLayout.LayoutParams(px(56), px(56)));
-        barPlay = round(HomeDeck.DeckIcon.PLAY, true, v -> { tv.quran.togglePlayPause(); later(); });
+        bar.addView(round(DeckIcon.PREV, false, v -> { tv.quran.skip(false); later(); }), new LinearLayout.LayoutParams(px(56), px(56)));
+        barPlay = round(DeckIcon.PLAY, true, v -> { tv.quran.togglePlayPause(); later(); });
         LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(px(62), px(62));
         pl.setMargins(px(10), 0, px(10), 0);
         bar.addView(barPlay, pl);
-        bar.addView(round(HomeDeck.DeckIcon.NEXT, false, v -> { tv.quran.skip(true); later(); }), new LinearLayout.LayoutParams(px(56), px(56)));
+        bar.addView(round(DeckIcon.NEXT, false, v -> { tv.quran.skip(true); later(); }), new LinearLayout.LayoutParams(px(56), px(56)));
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-1, px(80));
         bl.topMargin = px(14);
         col.addView(bar, bl);
@@ -304,7 +304,7 @@ final class MusicLibrary {
         barTitle.setText(ours ? q.currentTitle() : L10n.t("اختر فنانًا أو أغنية"));
         barArtist.setText(ours ? q.currentSubtitle() + "  ·  " + (playing ? L10n.t("يُشغَّل الآن") : L10n.t("متوقف"))
                 : L10n.t("أغانيك تُشغَّل هنا، وتطبيقات الموسيقى تظهر في بطاقة التشغيل في الرئيسية"));
-        barPlay.setImageDrawable(new HomeDeck.DeckIcon(playing ? HomeDeck.DeckIcon.PAUSE : HomeDeck.DeckIcon.PLAY,
+        barPlay.setImageDrawable(new DeckIcon(playing ? DeckIcon.PAUSE : DeckIcon.PLAY,
                 light() ? 0xFFFFFFFF : 0xFF1A1408, px(26)));
     }
 
@@ -502,7 +502,7 @@ final class MusicLibrary {
             g.setCornerRadius(px(18));
             r.setBackground(g);
             ImageView ic = new ImageView(tv.home);
-            ic.setImageDrawable(new HomeDeck.DeckIcon(HomeDeck.DeckIcon.NOTE, light() ? 0xFF8A5A2E : 0xFFF2C46D, px(22)));
+            ic.setImageDrawable(new DeckIcon(DeckIcon.NOTE, light() ? 0xFF8A5A2E : 0xFFF2C46D, px(22)));
             r.addView(ic, new LinearLayout.LayoutParams(px(30), px(30)));
             LinearLayout w = new LinearLayout(tv.home);
             w.setOrientation(LinearLayout.VERTICAL);
@@ -818,7 +818,7 @@ final class MusicLibrary {
     private ImageView round(int icon, boolean gold, View.OnClickListener click) {
         ImageView iv = new ImageView(tv.home);
         iv.setScaleType(ImageView.ScaleType.CENTER);
-        iv.setImageDrawable(new HomeDeck.DeckIcon(icon, gold ? (light() ? 0xFFFFFFFF : 0xFF1A1408) : ink(), px(24)));
+        iv.setImageDrawable(new DeckIcon(icon, gold ? (light() ? 0xFFFFFFFF : 0xFF1A1408) : ink(), px(24)));
         GradientDrawable g = new GradientDrawable();
         g.setShape(GradientDrawable.OVAL);
         g.setColor(gold ? (light() ? 0xFF8A5A2E : 0xFFF2C46D) : (light() ? 0x14000000 : 0x1AFFFFFF));

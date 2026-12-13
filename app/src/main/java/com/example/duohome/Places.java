@@ -11,7 +11,6 @@ import android.os.Handler;
 import android.os.Looper;
 import java.util.List;
 import java.util.Locale;
-import java.util.TimeZone;
 
 /**
  * Where things are worked out for.
@@ -56,9 +55,9 @@ final class Places {
     }
 
     /** The chosen city, used when the prayer times don't follow the phone or there is no fix yet. */
-    static PrayerTimes.City city(SharedPreferences prefs) {
+    static Cities.City city(SharedPreferences prefs) {
         String id = prefs.getString("prayer_city", "riyadh");
-        return PrayerTimes.city(GPS.equals(id) ? "riyadh" : id);
+        return Cities.city(GPS.equals(id) ? "riyadh" : id);
     }
 
     /**
@@ -88,7 +87,7 @@ final class Places {
         if (prayerGps(prefs) && hasFix(prefs)) {
             return new double[]{prefs.getFloat("loc_lat", 0f), prefs.getFloat("loc_lng", 0f)};
         }
-        PrayerTimes.City city = city(prefs);
+        Cities.City city = city(prefs);
         return new double[]{city.lat, city.lng};
     }
 
@@ -98,11 +97,6 @@ final class Places {
             return new double[]{prefs.getFloat("loc_lat", 0f), prefs.getFloat("loc_lng", 0f)};
         }
         return latLng(prefs);
-    }
-
-    /** Prayer times by GPS are in the phone's own time zone (right when travelling); a Saudi city in Riyadh's. */
-    static TimeZone zone(SharedPreferences prefs) {
-        return prayerGps(prefs) && hasFix(prefs) ? TimeZone.getDefault() : TimeZone.getTimeZone("Asia/Riyadh");
     }
 
     /** The prayer times' place, by name. */
@@ -132,14 +126,14 @@ final class Places {
         if (named.length() > 0 && (namedLang.isEmpty() || namedLang.equals(L10n.dateLocale().getLanguage()))) {
             return named;
         }
-        PrayerTimes.City near = nearestCity(prefs.getFloat("loc_lat", 0f), prefs.getFloat("loc_lng", 0f), 30.0);
+        Cities.City near = nearestCity(prefs.getFloat("loc_lat", 0f), prefs.getFloat("loc_lng", 0f), 30.0);
         return near != null ? near.name : context.getString(R.string.my_location);
     }
 
-    static PrayerTimes.City nearestCity(double lat, double lng, double withinKm) {
-        PrayerTimes.City best = null;
+    static Cities.City nearestCity(double lat, double lng, double withinKm) {
+        Cities.City best = null;
         double bestKm = withinKm;
-        for (PrayerTimes.City city : PrayerTimes.CITIES) {
+        for (Cities.City city : Cities.CITIES) {
             double km = distanceKm(lat, lng, city.lat, city.lng);
             if (km <= bestKm) {
                 best = city;
