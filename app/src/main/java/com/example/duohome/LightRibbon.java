@@ -78,6 +78,11 @@ final class LightRibbon extends View {
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
         removeCallbacks(frame);
+        if (frameBmp != null) {
+            frameBmp.recycle();
+            frameBmp = null;
+            frameCanvas = null;
+        }
     }
 
     private void shaders(int w) {
@@ -89,10 +94,31 @@ final class LightRibbon extends View {
         glow.setShader(new LinearGradient(0, 0, w, 0, cols, at, Shader.TileMode.CLAMP));
     }
 
+    /** Drawn by the CPU into its own picture: the GPU only shows that picture (lines with a gradient took
+     *  the emulator's software GPU down, and some car screens are no better). */
+    private android.graphics.Bitmap frameBmp;
+    private Canvas frameCanvas;
+
     @Override
-    protected void onDraw(Canvas c) {
+    protected void onDraw(Canvas screen) {
         int w = getWidth(), h = getHeight();
         if (w <= 0 || h <= 0) return;
+        if (frameBmp == null || frameBmp.getWidth() != w || frameBmp.getHeight() != h) {
+            if (frameBmp != null) frameBmp.recycle();
+            try {
+                frameBmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888);
+            } catch (Throwable t) {
+                frameBmp = null;
+                return;
+            }
+            frameCanvas = new Canvas(frameBmp);
+        }
+        frameBmp.eraseColor(0);
+        paint(frameCanvas, w, h);
+        screen.drawBitmap(frameBmp, 0, 0, null);
+    }
+
+    private void paint(Canvas c, int w, int h) {
         long now = android.os.SystemClock.uptimeMillis();
         if (moving) {
             if (last != 0) phase += Math.min(100L, now - last) * 0.0011f;

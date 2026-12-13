@@ -19,6 +19,11 @@ adb shell setprop persist.sys.timezone Asia/Riyadh
 adb shell settings put system accelerometer_rotation 0
 adb emu geo fix 46.6753 24.7136 >/dev/null 2>&1 || true
 timeout 180 adb install -r -g "$APK" || exit 1
+# A live device log and the runner's free memory, written as they happen: when the emulator vanishes they keep its last
+# seconds (the logs pulled at the end of a shot are lost with it).
+adb logcat -c >/dev/null 2>&1 || true
+("$ADB_BIN" logcat -v time '*:W' > "$OUT/live-${ONLY:-all}.txt" 2>&1 &)
+(while sleep 3; do echo "$(date +%T) $(free -m | sed -n 2p)"; done > "$OUT/mem-${ONLY:-all}.txt" 2>&1 &)
 # Quiet system: the stock launcher ANRs on the emulator, and the immersive-mode hint covers the screen.
 echo "devices after setup: $(adb devices | tail -n +2 | tr '\n' ' ')"
 adb shell settings put secure immersive_mode_confirmations confirmed
