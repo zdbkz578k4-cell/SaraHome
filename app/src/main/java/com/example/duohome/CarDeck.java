@@ -377,7 +377,6 @@ final class CarDeck implements NowPlaying.Listener {
         tab(bar, DeckIcon.PHONE, L10n.t("الهاتف"), false, v -> openPhone());
         tab(bar, DeckIcon.BOOK, L10n.t("القرآن"), false, v -> tv.library.open(QuranLibrary.TAB_RECITERS));
         tab(bar, DeckIcon.RADIO, L10n.t("الإذاعة"), false, v -> RadioPage.open(tv));
-        tab(bar, DeckIcon.NOTE, L10n.t("أغاني"), false, v -> tv.music.open());
         tab(bar, DeckIcon.APPS, L10n.t("التطبيقات"), false, v -> tv.openAllApps());
         tab(bar, DeckIcon.NAV, L10n.t("الخرائط"), true, v -> openMaps());
         return bar;
@@ -522,7 +521,7 @@ final class CarDeck implements NowPlaying.Listener {
             bmp = np.art();
         } else {
             playing = q.isPlayingOrBuffering();
-            src = mode == QuranPlayer.MODE_MUSIC ? L10n.t("أغانيّ") : mode == QuranPlayer.MODE_FM ? L10n.t("الإذاعة") : L10n.t("القرآن الكريم");
+            src = mode == QuranPlayer.MODE_FM ? L10n.t("الإذاعة") : L10n.t("القرآن الكريم");
             mTitle.setText(L10n.local(q.currentTitle()));
             mSub.setText(L10n.local(q.currentSubtitle()));
         }
@@ -586,7 +585,7 @@ final class CarDeck implements NowPlaying.Listener {
         } else {
             QuranPlayer q = tv.quran;
             int d = q.durationMs();
-            if ((q.mode() == QuranPlayer.MODE_SURAH || q.mode() == QuranPlayer.MODE_MUSIC) && d > 0 && (q.isPlayingOrBuffering() || q.isPaused())) f = q.positionMs() / (float) d;
+            if (q.mode() == QuranPlayer.MODE_SURAH && d > 0 && (q.isPlayingOrBuffering() || q.isPaused())) f = q.positionMs() / (float) d;
         }
         barTrack.setVisibility(f < 0 ? View.INVISIBLE : View.VISIBLE);
         if (f < 0) return;
@@ -618,8 +617,6 @@ final class CarDeck implements NowPlaying.Listener {
     private void openMediaSource() {
         if (showsApp()) {
             np.openSource(np.source());
-        } else if (tv.quran.mode() == QuranPlayer.MODE_MUSIC) {
-            tv.music.open();
         } else if (tv.quran.mode() == QuranPlayer.MODE_FM) {
             RadioPage.open(tv);
         } else {

@@ -76,7 +76,6 @@ final class CarHome {
     final RearScreen rear;
     final Standby standby = new Standby(this);
     final Widgets widgets = new Widgets(this);
-    final MusicLibrary music = new MusicLibrary(this);
     final RamCleaner ram = new RamCleaner(this);
     /** 4.10.1-car: «استقبال الملفات» from a phone over Wi-Fi or its hotspot. */
     final FileDrop files = new FileDrop(this);
@@ -955,7 +954,7 @@ final class CarHome {
     }
 
     boolean swipeHome() {
-        return home.hasWindowFocus() && !widgets.showing() && !music.showing() && !ram.showing() && !files.showing()
+        return home.hasWindowFocus() && !widgets.showing() && !ram.showing() && !files.showing()
                 && !standby.showing() && !pageOpen();
     }
 

@@ -305,10 +305,6 @@ public class HomeActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == MusicLibrary.REQ_AUDIO) {
-            if (tv != null) tv.music.permissionAnswered();
-            return;
-        }
         if (requestCode != 1001) return;
         if (Places.permitted(this)) {
             refreshLocation(true);
@@ -342,7 +338,7 @@ public class HomeActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (tv != null && !tv.widgets.result(requestCode, resultCode)) tv.music.result(requestCode, resultCode, data);
+        if (tv != null) tv.widgets.result(requestCode, resultCode);
     }
 
     @Override

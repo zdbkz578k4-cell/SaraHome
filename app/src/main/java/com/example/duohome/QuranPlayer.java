@@ -43,42 +43,10 @@ final class QuranPlayer {
     static final int MODE_SURAH = 1;
     /** 4.6.2-car: one of the Arab radio stations ({@link RadioStations}); live, like the Quran radios. */
     static final int MODE_FM = 2;
-    /** 4.9.3-car: a song from «مكتبتي الغنائية» (the owner's own files); held at its place like a surah. Not kept. */
-    static final int MODE_MUSIC = 3;
-
-    /** One song of the music queue. */
-    static final class Song {
-        final String uri;
-        final String title;
-        final String artist;
-
-        Song(String uri, String title, String artist) {
-            this.uri = uri;
-            this.title = title;
-            this.artist = artist;
-        }
-    }
-
-    private final List<Song> musicQueue = new ArrayList<>();
-    private int musicIndex;
-
-    /** Plays {@code queue} from {@code index}; the next song follows by itself, and «next/previous» step through it. */
-    void playMusic(List<Song> queue, int index) {
-        if (queue == null || queue.isEmpty()) return;
-        musicQueue.clear();
-        musicQueue.addAll(queue);
-        musicIndex = clamp(index, 0, queue.size() - 1);
-        mode = MODE_MUSIC;
-        playCurrent();
-    }
-
-    Song currentSong() {
-        return musicQueue.isEmpty() ? null : musicQueue.get(clamp(musicIndex, 0, musicQueue.size() - 1));
-    }
 
     /** A surah or a song: something with a place, held when paused (a live station stops instead). */
     private boolean holds() {
-        return mode == MODE_SURAH || mode == MODE_MUSIC;
+        return mode == MODE_SURAH;
     }
 
     static final int STATE_IDLE = 0;
@@ -500,7 +468,6 @@ final class QuranPlayer {
     int surahNumber() { return surahNumber; }
 
     String currentTitle() {
-        if (mode == MODE_MUSIC && currentSong() != null) return currentSong().title;
         if (mode == MODE_FM) return fmStation().name;
         if (mode == MODE_RADIO) {
             return radios.get(clamp(radioIndex, 0, radios.size() - 1)).name;
@@ -509,7 +476,6 @@ final class QuranPlayer {
     }
 
     String currentSubtitle() {
-        if (mode == MODE_MUSIC && currentSong() != null) return currentSong().artist;
         if (mode == MODE_FM) return fmPlace();
         if (mode == MODE_RADIO) {
             return L10n.t("إذاعة مباشرة 24 ساعة");
@@ -571,7 +537,7 @@ final class QuranPlayer {
             } catch (Exception ignored) {
             }
         }
-        int at = mode == MODE_MUSIC ? 0 : place.getInt("pos", 0);
+        int at = place.getInt("pos", 0);
         startItem(at);
     }
 
@@ -631,12 +597,6 @@ final class QuranPlayer {
      * of the mushaf with a surah, the next station with a radio. (The favourites only order the lists.)
      */
     void skip(boolean next) {
-        if (mode == MODE_MUSIC) {
-            if (musicQueue.isEmpty()) return;
-            musicIndex = (musicIndex + (next ? 1 : -1) + musicQueue.size()) % musicQueue.size();
-            playCurrent();
-            return;
-        }
         if (mode == MODE_FM) {
             // Through the favourites in their order; a station outside them steps through its own group.
             List<String> ring = new ArrayList<>(fmFavs);
@@ -837,9 +797,7 @@ final class QuranPlayer {
         lastKnownMs = fromMs;
         lastKnownDurationMs = 0;
         String url;
-        if (mode == MODE_MUSIC && currentSong() != null) {
-            url = currentSong().uri;
-        } else if (mode == MODE_FM) {
+        if (mode == MODE_FM) {
             url = fmStation().url;
         } else if (mode == MODE_RADIO) {
             url = radios.get(clamp(radioIndex, 0, radios.size() - 1)).url;
@@ -960,7 +918,7 @@ final class QuranPlayer {
             MediaPlayer mp = new MediaPlayer();
             mp.setAudioAttributes(new AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(mode == MODE_FM || mode == MODE_MUSIC ? AudioAttributes.CONTENT_TYPE_MUSIC : AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .setContentType(mode == MODE_FM ? AudioAttributes.CONTENT_TYPE_MUSIC : AudioAttributes.CONTENT_TYPE_SPEECH)
                     .build());
             if (url.startsWith("http")) {
                 // Some stations turn away a request without a name of its own.
@@ -992,14 +950,7 @@ final class QuranPlayer {
             });
             mp.setOnCompletionListener(p -> {
                 if (p != player) return;
-                if (mode == MODE_MUSIC) {
-                    if (musicQueue.size() > 1) {
-                        musicIndex = (musicIndex + 1) % musicQueue.size();
-                        playCurrent();
-                    } else {
-                        stop();
-                    }
-                } else if (mode == MODE_SURAH) {
+                if (mode == MODE_SURAH) {
                     onSurahHeard(surahNumber);
                     int next = surahNumber >= 114 ? 1 : surahNumber + 1;
                     mode = MODE_SURAH;
@@ -1182,8 +1133,7 @@ final class QuranPlayer {
             MediaMetadata.Builder meta = new MediaMetadata.Builder()
                     .putString(MediaMetadata.METADATA_KEY_TITLE, currentTitle())
                     .putString(MediaMetadata.METADATA_KEY_ARTIST, sessionArtist())
-                    .putString(MediaMetadata.METADATA_KEY_ALBUM, mode == MODE_MUSIC ? L10n.t("مكتبتي الغنائية")
-                            : mode == MODE_FM ? L10n.t("الإذاعات") : L10n.t("القرآن الكريم"))
+                    .putString(MediaMetadata.METADATA_KEY_ALBUM, mode == MODE_FM ? L10n.t("الإذاعات") : L10n.t("القرآن الكريم"))
                     .putString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE, currentTitle())
                     .putString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE, currentSubtitle());
             if (surah && durationMs() > 0) {
@@ -1207,7 +1157,6 @@ final class QuranPlayer {
 
     /** The "artist" line of the car's now-playing: the reciter of a surah, the country of a station. */
     private String sessionArtist() {
-        if (mode == MODE_MUSIC) return currentSong() != null ? currentSong().artist : "";
         if (mode == MODE_SURAH) return currentReciter().name;
         if (mode == MODE_FM) {
             RadioStations.Station st = fmStation();
