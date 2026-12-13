@@ -64,7 +64,7 @@ final class WeatherPage {
         SimpleDateFormat hf = new SimpleDateFormat(L10n.isEnglish() ? "h a" : "h a", L10n.locale());
         int shown = 0;
         // The first cell is now; then every hour ahead.
-        addCell(tv, row, L10n.t("الآن"), w.code, w.day, w.temp, -1, false);
+        addCell(tv, row, L10n.t("الآن"), w.code, CarDeck.skyIsDay(tv.home.prefs), w.temp, -1, false);
         shown++;
         for (Weather.Hour h : hours) {
             if (shown >= HOURS) break;

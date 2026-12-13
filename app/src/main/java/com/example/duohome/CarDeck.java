@@ -113,6 +113,11 @@ final class CarDeck implements NowPlaying.Listener {
         String mode = prefs.getString(CarBackdrops.PREF_DAY_NIGHT_MODE, "auto");
         if ("day".equals(mode)) return true;
         if ("night".equals(mode)) return false;
+        return skyIsDay(prefs);
+    }
+
+    /** The real sky, whatever colours the screen was told to use. */
+    static boolean skyIsDay(android.content.SharedPreferences prefs) {
         long at = prefs.getLong("sky_at", 0L); // the screenshot harness only
         long now = at > 0 ? at : System.currentTimeMillis();
         Weather.Now w = Weather.cached(prefs);
@@ -465,7 +470,7 @@ final class CarDeck implements NowPlaying.Listener {
             sky.setText(L10n.t("الطقس بلا اتصال"));
             return;
         }
-        wxIcon.setText(WeatherPage.emoji(w.code, w.day));
+        wxIcon.setText(WeatherPage.emoji(w.code, skyIsDay(home.prefs)));
         temp.setText(L10n.local(Math.round(w.temp) + "°"));
         sky.setText(L10n.local(sky(w.code) + " · " + L10n.t("العظمى") + " " + Math.round(w.max)
                 + " · " + L10n.t("الصغرى") + " " + Math.round(w.min)));
