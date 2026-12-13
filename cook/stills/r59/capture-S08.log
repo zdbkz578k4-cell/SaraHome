@@ -1,0 +1,27 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 640
+WaitTime: 643
+Complete
+S08 prefs after launch: name="ui_language">ar name="tv_backdrop_id">- name="drive_mode">off 
+S08 drop address: http://10.0.2.16:8765/e9fa606888e4
+S08 drop page: أرسل إلى
+S08 drop small: ok
+S08 drop big: ok
+S08 drop wrong key: 404
+S08 drop saved: total 2944 -rwxrwx--- 1 u0_a191 media_rw 3000000 2026-12-13 20:02 trip-photo.jpg -rwxrwx--- 1 u0_a191 media_rw      20 2026-12-13 20:02 ملاحظة.txt 
+S08 Total frames rendered: 49
+S08 Janky frames: 17 (34.69%)
+S08 Janky frames (legacy): 33 (67.35%)
+S08 50th percentile: 24ms
+S08 90th percentile: 97ms
+S08 99th percentile: 1500ms
+S08 50th gpu percentile: 20ms
+S08 90th gpu percentile: 4950ms
+S08 99th gpu percentile: 4950ms
+S08 1280x720 ar - drive=off: 46714 bytes
