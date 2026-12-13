@@ -30,11 +30,14 @@ final class MenuStyle {
     static final int PANEL_PAD = 22;
 
     // ---- The day panel's own colours (warm editorial: paper, ink, bronze; black is the anchor of the chosen row).
-    static final int DAY_PANEL = 0xF8FBFAF6;
-    static final int DAY_INK = 0xFF1C1B18;
-    static final int DAY_SUB = 0xFF5E5A52;
-    static final int DAY_BRONZE = 0xFF8A5A2E;
-    static final int DAY_ANCHOR = 0xFF070705;
+    // 5.1.0-car: the home's own colours: white, slate and blue by day; deep sea blue and cyan by night.
+    static final int DAY_PANEL = 0xFCFFFFFF;
+    static final int DAY_INK = 0xFF0F172A;
+    static final int DAY_SUB = 0xFF64748B;
+    static final int DAY_BRONZE = 0xFF2563EB;
+    static final int DAY_ANCHOR = 0xFF2563EB;
+    static final int SEA_PANEL = 0xF70B2B42;
+    static final int SEA_ACCENT = 0xFF67E8F9;
 
     private static boolean dark = true;
     private static long checkedAt;
@@ -89,10 +92,10 @@ final class MenuStyle {
 
     /** A menu colour, written in the night look: itself over a dark backdrop, its day partner over a light one. */
     static int c(int night) {
-        if (dark) return night;
+        if (dark) return sea(night);
         switch (night) {
             case 0xF5101829: return DAY_PANEL;          // the panel
-            case 0xFF0D1322: return 0xFFF3F1EC;          // the settings' page
+            case 0xFF0D1322: return 0xFFF3F6FA;          // the settings' page
             case 0xFF182238: return 0xFFFFFFFF;          // the settings' cards
             case 0xFFF5F7FF: return DAY_INK;             // words
             case 0xFFEEF0F4: return DAY_INK;
@@ -101,11 +104,11 @@ final class MenuStyle {
             case 0xFF8F98AA: return DAY_SUB;
             case 0xFFC3CAD6: return DAY_SUB;
             case 0xFFAAB2C2: return DAY_SUB;
-            case 0xFFD5DBE5: return 0xFF3A3731;
-            case 0xFFDCE2EC: return 0xFF3A3731;
+            case 0xFFD5DBE5: return 0xFF334155;
+            case 0xFFDCE2EC: return 0xFF334155;
             case 0xFF9AA3B5: return DAY_SUB;
             case 0xFF8B93A3: return DAY_SUB;
-            case 0xFF222B42: return 0xFFFFFFFF;          // a raised card inside the panel
+            case 0xFF222B42: return 0xFFF1F5F9;          // a raised card inside the panel
             case 0xFFFFE7A8: return 0xFFFFFFFF;          // a focused title (black anchor below)
             case 0xFF0E111C: return 0xFFFFFFFF;
             case 0xFFF5D07A: return DAY_BRONZE;
@@ -126,6 +129,28 @@ final class MenuStyle {
         }
         if (a < 0xFF && (rgb == 0xFFD27A || rgb == 0xF0C66E || rgb == 0xE0C077)) {
             return (Math.min(0xFF, a + 0x08) << 24) | (DAY_BRONZE & 0xFFFFFF);
+        }
+        return night;
+    }
+
+    /** The night look: the old navy and gold turned into the home's deep sea blue and cyan. */
+    private static int sea(int night) {
+        switch (night) {
+            case 0xF5101829: return SEA_PANEL;
+            case 0xFF0D1322: return 0xFF082234;
+            case 0xFF182238: return 0xFF0F3550;
+            case 0xFF222B42: return 0xFF154666;
+            case 0xFF0E111C:
+            case 0xFF1B2233: return 0xFF0B2B42;
+            case 0xFF141008: return 0xFF062330;     // dark words on an accent button
+            case 0xFFFFE7A8:
+            case 0xFFFFF0C2: return 0xFFCFFAFE;
+            default:
+                break;
+        }
+        int rgb = night & 0xFFFFFF;
+        if (rgb == 0xFFD27A || rgb == 0xF0C66E || rgb == 0xE0C077 || rgb == 0xF5D07A) {
+            return (night & 0xFF000000) | (SEA_ACCENT & 0xFFFFFF);
         }
         return night;
     }

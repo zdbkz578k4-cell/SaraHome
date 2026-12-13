@@ -88,11 +88,11 @@ final class WeatherPage {
         cityBtn.setMinHeight(tv.dpx(48));
         cityBtn.setBackground(box(MenuStyle.c(0x14FFFFFF), 999, 0, 0, tv));
         fRow.addView(cityBtn, new LinearLayout.LayoutParams(-2, -2));
-        TextView close = tv.dtext(L10n.t("إغلاق"), MenuStyle.ROW, MenuStyle.dark() ? 0xFF141008 : 0xFFFFFFFF, 700);
+        TextView close = tv.dtext(L10n.t("إغلاق"), MenuStyle.ROW, MenuStyle.c(0xFF141008), 700);
         close.setGravity(Gravity.CENTER);
         close.setPadding(tv.dpx(28), tv.dpx(10), tv.dpx(28), tv.dpx(10));
         close.setMinHeight(tv.dpx(50));
-        close.setBackground(box(MenuStyle.dark() ? 0xFFFFD27A : MenuStyle.DAY_ANCHOR, 999, 0, 0, tv));
+        close.setBackground(box(MenuStyle.c(0xFFFFD27A), 999, 0, 0, tv));
         LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(-2, -2);
         cLp.setMarginStart(tv.dpx(10));
         fRow.addView(close, cLp);

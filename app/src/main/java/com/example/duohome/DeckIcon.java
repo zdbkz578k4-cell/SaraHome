@@ -11,7 +11,8 @@ import android.graphics.drawable.Drawable;
 /** The line icons of the home: tabs, media buttons and the top row (moved out of the old HomeDeck). */
 final class DeckIcon extends Drawable {
     static final int NAV = 0, PHONE = 1, BOOK = 2, RADIO = 3, CAR = 4, APPS = 5, DOTS = 6, WIFI = 7, SUN = 8,
-            MOON = 9, PLAY = 10, PAUSE = 11, PREV = 12, NEXT = 13, NOTE = 14, MIC = 15;
+            MOON = 9, PLAY = 10, PAUSE = 11, PREV = 12, NEXT = 13, NOTE = 14, MIC = 15,
+            GEAR = 16, PIN = 17, DOWNLOAD = 18, BOLT = 19, SLIDERS = 20;
     private final int type;
     private final int size;
     private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -137,6 +138,38 @@ final class DeckIcon extends Drawable {
                 c.drawRect(16, 6, 18, 18, fill);
                 p.moveTo(14.5f, 12); p.lineTo(6, 18); p.lineTo(6, 6); p.close();
                 c.drawPath(p, fill);
+                break;
+            case GEAR: {
+                c.drawCircle(12, 12, 3, stroke);
+                for (int i = 0; i < 8; i++) {
+                    double a = Math.PI / 4 * i;
+                    float cx = (float) Math.cos(a), cy = (float) Math.sin(a);
+                    c.drawLine(12 + cx * 6.5f, 12 + cy * 6.5f, 12 + cx * 9.5f, 12 + cy * 9.5f, stroke);
+                }
+                c.drawCircle(12, 12, 6.5f, stroke);
+                break;
+            }
+            case PIN:
+                p.moveTo(12, 22); p.quadTo(4, 14, 4, 9.5f); p.quadTo(4, 2, 12, 2); p.quadTo(20, 2, 20, 9.5f);
+                p.quadTo(20, 14, 12, 22); p.close();
+                c.drawPath(p, stroke);
+                c.drawCircle(12, 9.5f, 3, stroke);
+                break;
+            case DOWNLOAD:
+                p.moveTo(12, 3); p.lineTo(12, 15); p.moveTo(7, 10); p.lineTo(12, 15); p.lineTo(17, 10);
+                p.moveTo(4, 16); p.lineTo(4, 20); p.lineTo(20, 20); p.lineTo(20, 16);
+                c.drawPath(p, stroke);
+                break;
+            case BOLT:
+                p.moveTo(13, 2); p.lineTo(4, 14); p.lineTo(11, 14); p.lineTo(10, 22); p.lineTo(20, 9); p.lineTo(13, 9); p.close();
+                c.drawPath(p, stroke);
+                break;
+            case SLIDERS:
+                p.moveTo(4, 6); p.lineTo(20, 6); p.moveTo(4, 12); p.lineTo(20, 12); p.moveTo(4, 18); p.lineTo(20, 18);
+                c.drawPath(p, stroke);
+                c.drawCircle(9, 6, 2.2f, fill);
+                c.drawCircle(15, 12, 2.2f, fill);
+                c.drawCircle(7, 18, 2.2f, fill);
                 break;
             case NOTE:
             default:

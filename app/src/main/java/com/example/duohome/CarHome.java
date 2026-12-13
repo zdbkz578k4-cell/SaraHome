@@ -427,27 +427,141 @@ final class CarHome {
     }
 
     void openQuickMenu() {
-        // 5.0.0-car: the menu keeps what the box needs and nothing else.
-        final List<String> rows = new ArrayList<>();
-        final List<Runnable> acts = new ArrayList<>();
-        rows.add(theme.light ? L10n.t("الوضع الليلي") : L10n.t("الوضع النهاري"));
-        acts.add(this::toggleDayNight);
-        rows.add(L10n.t("استقبال ملفات من الجوال"));
-        acts.add(files::open);
-        rows.add(L10n.t("تنظيف الذاكرة"));
-        acts.add(ram::open);
-        rows.add(L10n.t("الشبكة (واي فاي)"));
-        acts.add(this::openWifi);
-        rows.add(L10n.t("مدينة الطقس (") + Places.hereName(home, home.prefs) + ")");
-        acts.add(() -> { listBack = this::openQuickMenu; openCityPicker(false); });
-        rows.add(L10n.t("إعدادات سارة هوم"));
-        acts.add(() -> home.startActivity(new Intent(home, SettingsActivity.class)));
-        rows.add(L10n.t("إعدادات الجهاز"));
-        acts.add(() -> launchSystemIntent(Settings.ACTION_SETTINGS, Settings.ACTION_SETTINGS));
-        showListDialog(L10n.t("القائمة"), rows.toArray(new String[0]), -1, home.getString(R.string.cancel), null,
-                pick -> {
-                    if (pick >= 0 && pick < acts.size()) acts.get(pick).run();
-                });
+        // 5.1.0-car: big tiles with a coloured icon each, in the home's own day or night colours.
+        boolean light = theme.light;
+        String city = Places.hereName(home, home.prefs);
+        Object[][] tiles = {
+                {light ? DeckIcon.MOON : DeckIcon.SUN, light ? L10n.t("الوضع الليلي") : L10n.t("الوضع النهاري"), null,
+                        0xFFF59E0B, (Runnable) this::toggleDayNight},
+                {DeckIcon.DOWNLOAD, L10n.t("استقبال ملفات"), L10n.t("من الجوال"), 0xFF22C55E, (Runnable) files::open},
+                {DeckIcon.BOLT, L10n.t("تنظيف الذاكرة"), null, 0xFFF43F5E, (Runnable) ram::open},
+                {DeckIcon.WIFI, L10n.t("واي فاي"), null, 0xFF3B82F6, (Runnable) this::openWifi},
+                {DeckIcon.PIN, L10n.t("مدينة الطقس"), city, 0xFF06B6D4,
+                        (Runnable) () -> { listBack = this::openQuickMenu; openCityPicker(false); }},
+                {DeckIcon.GEAR, L10n.t("إعدادات سارة هوم"), null, 0xFF8B5CF6,
+                        (Runnable) () -> home.startActivity(new Intent(home, SettingsActivity.class))},
+                {DeckIcon.SLIDERS, L10n.t("إعدادات الجهاز"), null, 0xFF64748B,
+                        (Runnable) () -> launchSystemIntent(Settings.ACTION_SETTINGS, Settings.ACTION_SETTINGS)},
+        };
+        showTileMenu(L10n.t("القائمة"), tiles);
+    }
+
+    /** A menu of tiles, four to a row: {icon, label, small line or null, colour, action}. */
+    private void showTileMenu(String title, Object[][] tiles) {
+        if (home.tvDialog != null && home.tvDialog.isShowing()) {
+            try { home.tvDialog.dismiss(); } catch (Exception ignored) {}
+        }
+        MenuStyle.setDark(!theme.light);
+        boolean dark = MenuStyle.dark();
+        android.util.DisplayMetrics dm = home.getResources().getDisplayMetrics();
+        int panelW = Math.min(dpx(860), Math.round(dm.widthPixels * 0.84f));
+
+        LinearLayout root = new LinearLayout(home);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setLayoutDirection(L10n.dir());
+        root.setPadding(dpx(MenuStyle.PANEL_PAD), dpx(18), dpx(MenuStyle.PANEL_PAD), dpx(MenuStyle.PANEL_PAD));
+        GradientDrawable panelBg = new GradientDrawable();
+        panelBg.setColor(MenuStyle.c(0xF5101829));
+        panelBg.setCornerRadius(dpx(28));
+        panelBg.setStroke(Math.max(1, dpx(1)), dark ? 0x2667E8F9 : 0x140F172A);
+        root.setBackground(panelBg);
+
+        final AlertDialog dialog = new AlertDialog.Builder(home).setView(root).create();
+
+        LinearLayout head = new LinearLayout(home);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.setLayoutDirection(L10n.dir());
+        TextView hdr = dtext(title, 20f, MenuStyle.c(0xFFF5F7FF), 700);
+        hdr.setTextDirection(L10n.textDir());
+        hdr.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        head.addView(hdr, new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView close = dtext("✕", 18f, MenuStyle.c(0xFFB0BDD6), 700);
+        close.setGravity(Gravity.CENTER);
+        GradientDrawable cBg = new GradientDrawable();
+        cBg.setColor(MenuStyle.c(0x14FFFFFF));
+        cBg.setCornerRadius(dpx(999));
+        close.setBackground(cBg);
+        close.setContentDescription(L10n.t("إغلاق"));
+        close.setClickable(true);
+        close.setOnClickListener(v -> dialog.dismiss());
+        head.addView(close, new LinearLayout.LayoutParams(dpx(48), dpx(48)));
+        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-1, -2);
+        hl.bottomMargin = dpx(14);
+        root.addView(head, hl);
+
+        final int cols = 4;
+        LinearLayout row = null;
+        for (int i = 0; i < tiles.length; i++) {
+            Object[] t = tiles[i];
+            int color = (Integer) t[3];
+            final Runnable act = (Runnable) t[4];
+            if (i % cols == 0) {
+                row = new LinearLayout(home);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setLayoutDirection(L10n.dir());
+                LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, -2);
+                if (i > 0) rl.topMargin = dpx(12);
+                root.addView(row, rl);
+            }
+            LinearLayout tile = new LinearLayout(home);
+            tile.setOrientation(LinearLayout.VERTICAL);
+            tile.setGravity(Gravity.CENTER);
+            tile.setPadding(dpx(8), dpx(16), dpx(8), dpx(14));
+            tile.setMinimumHeight(dpx(138));
+            GradientDrawable tBg = new GradientDrawable();
+            tBg.setColor(dark ? 0x14FFFFFF : 0xFFF1F5F9);
+            tBg.setCornerRadius(dpx(22));
+            tile.setBackground(new android.graphics.drawable.RippleDrawable(
+                    android.content.res.ColorStateList.valueOf((color & 0xFFFFFF) | 0x40000000), tBg, null));
+            tile.setClickable(true);
+            tile.setContentDescription((String) t[1]);
+            tile.setOnClickListener(v -> {
+                dialog.dismiss();
+                act.run();
+            });
+
+            ImageView icon = new ImageView(home);
+            icon.setScaleType(ImageView.ScaleType.CENTER);
+            icon.setImageDrawable(new DeckIcon((Integer) t[0], dark ? 0xFFFFFFFF : color, dpx(28)));
+            GradientDrawable iBg = new GradientDrawable();
+            iBg.setColor(dark ? color : (color & 0xFFFFFF) | 0x24000000);
+            iBg.setCornerRadius(dpx(999));
+            icon.setBackground(iBg);
+            tile.addView(icon, new LinearLayout.LayoutParams(dpx(58), dpx(58)));
+
+            TextView label = dtext((String) t[1], 15.5f, MenuStyle.c(0xFFF5F7FF), 700);
+            label.setGravity(Gravity.CENTER);
+            label.setMaxLines(2);
+            label.setSingleLine(false);
+            LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-1, -2);
+            ll.topMargin = dpx(10);
+            tile.addView(label, ll);
+            if (t[2] != null) {
+                TextView small = dtext((String) t[2], 12.5f, MenuStyle.c(0xFFB0BDD6), 400);
+                small.setGravity(Gravity.CENTER);
+                small.setSingleLine(true);
+                small.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                tile.addView(small, new LinearLayout.LayoutParams(-1, -2));
+            }
+            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, -1, 1f);
+            if (i % cols != 0) tl.setMarginStart(dpx(12));
+            row.addView(tile, tl);
+        }
+        // An unfinished last row keeps the tiles their size.
+        int left = (cols - tiles.length % cols) % cols;
+        for (int k = 0; k < left; k++) {
+            LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(0, 1, 1f);
+            fl.setMarginStart(dpx(12));
+            row.addView(new View(home), fl);
+        }
+
+        home.tvDialog = dialog;
+        dialog.show();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+            dialog.getWindow().setLayout(panelW, WindowManager.LayoutParams.WRAP_CONTENT);
+        }
     }
 
     void openWifi() {
@@ -1208,19 +1322,19 @@ final class CarHome {
         b.setOrientation(LinearLayout.VERTICAL);
         b.setGravity(Gravity.CENTER);
         b.setPadding(dpx(6), dpx(4), dpx(6), dpx(4));
-        GradientDrawable face = glassBox(gold ? 0xFFF0C66E : 0xF0182134, gold ? 0xFFF0C66E : 0x8CF0C66E, dpx(18));
-        b.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(gold ? 0x66FFFFFF : 0x55F0C66E), face, null));
+        GradientDrawable face = glassBox(MenuStyle.c(gold ? 0xFFF0C66E : 0xFF222B42), MenuStyle.c(gold ? 0xFFF0C66E : 0x40F0C66E), dpx(18));
+        b.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(gold ? 0x66FFFFFF : MenuStyle.c(0x55F0C66E)), face, null));
         b.setClickable(true);
         b.setContentDescription(label);
         b.setOnClickListener(click);
         if (glyph >= 0) {
             ImageView icon = new ImageView(home);
-            icon.setImageDrawable(new Glyphs(glyph, gold ? 0xFF1B2233 : 0xFFF0C66E, dpx(28)));
+            icon.setImageDrawable(new Glyphs(glyph, MenuStyle.c(gold ? 0xFF141008 : 0xFFF0C66E), dpx(28)));
             LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(dpx(30), dpx(30));
             il.bottomMargin = dpx(4);
             b.addView(icon, il);
         }
-        TextView t = dtext(label, 14f, gold ? 0xFF1B2233 : 0xFFF5F7FF, 700);
+        TextView t = dtext(label, 14f, MenuStyle.c(gold ? 0xFF141008 : 0xFFF5F7FF), 700);
         t.setGravity(Gravity.CENTER);
         t.setSingleLine(true);
         b.addView(t, new LinearLayout.LayoutParams(-2, -2));
