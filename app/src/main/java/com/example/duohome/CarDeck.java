@@ -458,11 +458,6 @@ final class CarDeck implements NowPlaying.Listener {
         start(new Intent(Intent.ACTION_DIAL), L10n.t("لا يوجد تطبيق هاتف في العلبة"));
     }
 
-    /** The nearest of a kind, searched by the maps app around the car. */
-    void nearby(String what) {
-        start(new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(what))), L10n.t("لا يوجد تطبيق خرائط في العلبة"));
-    }
-
     void openMaps() {
         Intent maps = home.getPackageManager().getLaunchIntentForPackage("com.google.android.apps.maps");
         start(maps != null ? maps : new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0")), L10n.t("لا يوجد تطبيق خرائط في العلبة"));

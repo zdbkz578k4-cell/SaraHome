@@ -11,7 +11,6 @@ import android.graphics.Typeface;
 final class Fonts {
     static final String PREF = "font_style";
     static final String NASKH = "naskh";
-    static final String SYSTEM = "system";
 
     private static Typeface naskh;
     private static Typeface naskhBold;

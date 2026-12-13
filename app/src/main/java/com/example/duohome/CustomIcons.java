@@ -18,7 +18,6 @@ import java.util.Set;
  */
 final class CustomIcons {
     static final String PREF = "custom_icons";
-    static final int SIZE = 192;
 
     private CustomIcons() {
     }

@@ -330,20 +330,6 @@ final class NowPlaying {
         return d > 0 ? Math.min(pos, d) : pos;
     }
 
-    private boolean can(long action) {
-        PlaybackState s = current != null ? current.getPlaybackState() : null;
-        return s == null || (s.getActions() & action) != 0;
-    }
-
-    boolean canSkip() {
-        return can(PlaybackState.ACTION_SKIP_TO_NEXT);
-    }
-
-    boolean canSeek() {
-        PlaybackState s = current != null ? current.getPlaybackState() : null;
-        return s != null && (s.getActions() & PlaybackState.ACTION_SEEK_TO) != 0 && duration() > 0;
-    }
-
     void playPause() {
         if (current == null) return;
         try {
@@ -425,41 +411,5 @@ final class NowPlaying {
      * «Music» category. The known players come first in their order; the rest follow by name. Only apps that can be
      * opened are offered; Sara Home itself and the Bluetooth stack (offered on its own row) are left out.
      */
-    List<String> installedPlayers() {
-        PackageManager pm = context.getPackageManager();
-        java.util.LinkedHashSet<String> found = new java.util.LinkedHashSet<>();
-        for (String[] k : KNOWN) {
-            try {
-                pm.getApplicationInfo(k[0], 0);
-                found.add(k[0]);
-            } catch (Exception ignored) {
-                // Not installed: not offered.
-            }
-        }
-        java.util.TreeMap<String, String> others = new java.util.TreeMap<>(); // label -> package, sorted by name
-        java.util.Set<String> seen = new java.util.HashSet<>(found);
-        try {
-            for (android.content.pm.ResolveInfo r : pm.queryIntentServices(new Intent("android.media.browse.MediaBrowserService"), 0)) {
-                if (r.serviceInfo != null) addPlayer(pm, r.serviceInfo.packageName, seen, others);
-            }
-            for (android.content.pm.ResolveInfo r : pm.queryBroadcastReceivers(new Intent(Intent.ACTION_MEDIA_BUTTON), 0)) {
-                if (r.activityInfo != null) addPlayer(pm, r.activityInfo.packageName, seen, others);
-            }
-            Intent music = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MUSIC);
-            for (android.content.pm.ResolveInfo r : pm.queryIntentActivities(music, 0)) {
-                if (r.activityInfo != null) addPlayer(pm, r.activityInfo.packageName, seen, others);
-            }
-        } catch (Exception e) {
-            Net.warn("now playing: finding the audio apps", e);
-        }
-        List<String> out = new ArrayList<>(found);
-        out.addAll(others.values());
-        return out;
-    }
 
-    private void addPlayer(PackageManager pm, String pkg, java.util.Set<String> seen, java.util.Map<String, String> others) {
-        if (pkg == null || !seen.add(pkg) || pkg.equals(context.getPackageName()) || isBluetooth(pkg)) return;
-        if (pm.getLaunchIntentForPackage(pkg) == null) return; // a system part with no screen of its own
-        others.put(label(pkg) + "\u0000" + pkg, pkg);
-    }
 }

@@ -88,16 +88,6 @@ final class Net {
         return fetch(address, connectMs, readMs, maxBytes, null).body;
     }
 
-    /** Like {@link #bytes} but gives null on any failure (and logs it): for pictures and crests. */
-    static byte[] bytesOrNull(String address, int connectMs, int readMs, int maxBytes) {
-        try {
-            return bytes(address, connectMs, readMs, maxBytes);
-        } catch (Exception error) {
-            warn("download " + shortUrl(address), error);
-            return null;
-        }
-    }
-
     static final class Response {
         final byte[] body;
         final Charset charset;
@@ -161,10 +151,4 @@ final class Net {
         return StandardCharsets.UTF_8;
     }
 
-    /** Host and path only, for logs (no query string). */
-    static String shortUrl(String address) {
-        if (address == null) return "";
-        int q = address.indexOf('?');
-        return q < 0 ? address : address.substring(0, q);
-    }
 }

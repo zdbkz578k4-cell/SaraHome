@@ -172,8 +172,6 @@ final class CarBackdrops {
             this.liveRed = liveRed;
         }
 
-        /** Kept for the pages that ask: no drawn scene any more. */
-        final boolean scene = false;
     }
 
 
@@ -246,23 +244,6 @@ final class CarBackdrops {
             morph = Math.max(0f, Math.min(1f, m));
             invalidate();
             if (morphListener != null) morphListener.onMorph(morph);
-        }
-
-        private android.animation.ValueAnimator morphAnim;
-
-        /** Star (false) or dial (true): once, 0.45 s, from wherever the shape is now; then it rests. */
-        void showDial(boolean dial, boolean animate) {
-            float to = dial ? 1f : 0f;
-            if (morphAnim != null) morphAnim.cancel();
-            if (!animate || morph == to) {
-                setMorph(to);
-                return;
-            }
-            morphAnim = android.animation.ValueAnimator.ofFloat(morph, to);
-            morphAnim.setDuration(Math.round(450 * Math.abs(to - morph)));
-            morphAnim.setInterpolator(new android.view.animation.PathInterpolator(0.4f, 0f, 0.2f, 1f));
-            morphAnim.addUpdateListener(a -> setMorph((float) a.getAnimatedValue()));
-            morphAnim.start();
         }
 
         private static int mix(int a, int b, float t) {
@@ -418,13 +399,6 @@ final class CarBackdrops {
         void setThemeColors(boolean light, int gold) {
             this.gold = gold;
             invalidate();
-        }
-
-        void setPlaying(boolean on) {
-            if (playing == on) return;
-            playing = on;
-            last = 0L;
-            postInvalidateOnAnimation();
         }
 
         /** For pictures of the card: draw the wave as it is at this moment, and hold it there. */

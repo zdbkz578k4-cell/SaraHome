@@ -174,30 +174,6 @@ final class Weather {
         return alert.from <= now ? context.getString(R.string.wx_alert_rain_now, until) : context.getString(R.string.wx_alert_rain_at, from);
     }
 
-    static List<double[]> parseDust(String json) throws Exception {
-        JSONObject root = new JSONObject(json);
-        ArrayList<double[]> rows = new ArrayList<>();
-        JSONObject hourly = root.optJSONObject("hourly");
-        if (hourly == null) {
-            return rows;
-        }
-        JSONArray times = hourly.optJSONArray("time");
-        JSONArray pm10 = hourly.optJSONArray("pm10");
-        JSONArray dust = hourly.optJSONArray("dust");
-        java.text.SimpleDateFormat format = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.US);
-        format.setTimeZone(new java.util.SimpleTimeZone(root.optInt("utc_offset_seconds", 0) * 1000, "place"));
-        for (int i = 0; times != null && i < times.length(); i++) {
-            try {
-                long time = format.parse(times.getString(i)).getTime();
-                double p = pm10 == null ? 0 : pm10.optDouble(i, 0);
-                double d = dust == null ? 0 : dust.optDouble(i, 0);
-                rows.add(new double[] {time, Double.isNaN(p) ? 0 : p, Double.isNaN(d) ? 0 : d});
-            } catch (Exception ignored) {
-            }
-        }
-        return rows;
-    }
-
     private static String download(String url) throws Exception {
         return Net.text(url, 200_000);
     }
@@ -293,28 +269,6 @@ final class Weather {
             }
         }
         return now;
-    }
-
-    static int iconType(int code, boolean day) {
-        if (code == 0) {
-            return day ? SUN : MOON;
-        }
-        if (code <= 2) {
-            return PARTLY;
-        }
-        if (code == 45 || code == 48) {
-            return FOG;
-        }
-        if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
-            return RAIN;
-        }
-        if ((code >= 71 && code <= 77) || code == 85 || code == 86) {
-            return SNOW;
-        }
-        if (code >= 95) {
-            return STORM;
-        }
-        return CLOUD;
     }
 
     /** Weather symbol drawn in code: sun, moon, clouds, rain, snow, fog, storm. */

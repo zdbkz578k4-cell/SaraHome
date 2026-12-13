@@ -610,14 +610,6 @@ final class OtaUpdater {
         }
     }
 
-    /** A newer car release was found (downloaded or not). */
-    static boolean updateAvailable(Context c) {
-        if (readyFile(c) != null) return true;
-        HomeActivity.ensureVersion(c);
-        String tag = prefs(c).getString(PREF_AVAIL_TAG, "");
-        return !tag.isEmpty() && isNewerVersion(tag, HomeActivity.VERSION_NAME);
-    }
-
     static boolean isNewerVersion(String remote, String local) {
         return CarUpdater.isNewerVersion(remote, local);
     }

@@ -632,21 +632,6 @@ final class QuranPlayer {
                 .putInt("pos", pos).putInt("dur", dur).putLong("at", System.currentTimeMillis()).apply();
     }
 
-    /** {surah, reciter index, place ms, length ms} of a surah left in its middle, or null. */
-    int[] lastStop() {
-        int surah = place.getInt("surah", 0);
-        int pos = place.getInt("pos", 0);
-        int dur = place.getInt("dur", 0);
-        if (surah < 1 || surah > 114 || pos < 30000 || (dur > 0 && pos > dur - 30000)) return null;
-        int idx = -1;
-        String server = place.getString("server", "");
-        for (int i = 0; i < reciters.size(); i++) {
-            if (reciters.get(i).server.equalsIgnoreCase(server)) idx = i;
-        }
-        if (idx < 0) return null;
-        return new int[]{surah, idx, pos, dur};
-    }
-
     boolean inKhatma() {
         return place.getBoolean("khatma_on", false);
     }
@@ -682,16 +667,6 @@ final class QuranPlayer {
             }
         }
         e.apply();
-    }
-
-    void setMode(int newMode, boolean autoPlay) {
-        mode = (newMode == MODE_SURAH || newMode == MODE_FM) ? newMode : MODE_RADIO;
-        prefs.edit().putInt(PREF_MODE, mode).apply();
-        if (autoPlay || isPlayingOrBuffering()) {
-            playCurrent();
-        } else {
-            notifyChanged();
-        }
     }
 
     private int resolveRadioIndex(String savedUrl, int fallbackIdx) {

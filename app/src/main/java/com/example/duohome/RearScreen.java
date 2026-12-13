@@ -62,15 +62,6 @@ final class RearScreen implements DisplayManager.DisplayListener {
         return displays.length > 0 ? displays[0] : null;
     }
 
-    /** For «فحص الشاشة الثانية» in the settings. */
-    static String describe(Context context) {
-        Display d = secondary(context);
-        if (d == null) return L10n.t("لا شاشة ثانية موصولة بالعلبة الآن");
-        android.graphics.Point size = new android.graphics.Point();
-        d.getRealSize(size);
-        return L10n.t("موصولة: ") + d.getName() + " · " + size.x + "×" + size.y;
-    }
-
     void start() {
         if (!listening) {
             DisplayManager dm = (DisplayManager) home.getSystemService(Context.DISPLAY_SERVICE);

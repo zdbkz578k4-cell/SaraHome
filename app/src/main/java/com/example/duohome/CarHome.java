@@ -39,7 +39,6 @@ import java.util.Locale;
 final class CarHome {
     static final String PREF_CITY_CHOSEN = "tv_city_chosen";
     static final String PREF_APP_ORDER = "tv_app_order";
-    static final String AUTO = "auto";
     static final String OFF = "off";
     static final int DEFAULT_COLUMNS = 8;
 

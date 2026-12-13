@@ -87,21 +87,6 @@ final class CarUi {
         spring(v.animate().scaleX(1f).scaleY(1f), SaraMotion.EXPRESSIVE_DEFAULT).start();
     }
 
-    /** 11 الليل والنهار: the button turns like a coin; {@code atEdge} runs when it is edge-on (the face changes then). */
-    static void coinFlip(View v, Runnable atEdge) {
-        if (v == null || still()) {
-            if (atEdge != null) atEdge.run();
-            return;
-        }
-        v.animate().cancel();
-        v.setRotationY(0f);
-        v.animate().rotationY(90f).setDuration(170).setInterpolator(new DecelerateInterpolator()).withEndAction(() -> {
-            if (atEdge != null) atEdge.run();
-            v.setRotationY(-90f);
-            v.animate().rotationY(0f).setDuration(200).setInterpolator(new DecelerateInterpolator()).start();
-        }).start();
-    }
-
     /** 15 تنبيه الأذان: the bell rings once, swinging less each time. */
     static void ring(View v) {
         if (v == null || still() || SaraMotion.driving()) return; // a swinging bell is a distraction on the road
@@ -115,35 +100,6 @@ final class CarUi {
             v.setRotation((float) (Math.sin(t * Math.PI * 5) * 16f * (1f - t)));
         });
         a.start();
-    }
-
-    /** 9 نتيجة المباراة: the old figure rolls up and away, the new one comes up from below, like an odometer. */
-    static void roll(final TextView v, final CharSequence next) {
-        if (v == null) return;
-        if (still() || v.getHeight() == 0) {
-            v.setText(next);
-            return;
-        }
-        final float h = v.getHeight();
-        v.animate().cancel();
-        v.animate().translationY(-h * 0.8f).alpha(0f).setDuration(140).withEndAction(() -> {
-            v.setText(next);
-            v.setTranslationY(h * 0.8f);
-            spring(v.animate().translationY(0f).alpha(1f), SaraMotion.EXPRESSIVE_FAST).start();
-        }).start();
-    }
-
-    /** 3 (in the radial menu) buttons open out from the play button once. */
-    static void bloom(View v, float fromX, float fromY, long delay) {
-        if (v == null) return;
-        if (still()) return;
-        v.setTranslationX(fromX);
-        v.setTranslationY(fromY);
-        v.setScaleX(0.3f);
-        v.setScaleY(0.3f);
-        v.setAlpha(0f);
-        spring(v.animate().translationX(0f).translationY(0f).scaleX(1f).scaleY(1f).alpha(1f).setStartDelay(delay),
-                SaraMotion.EXPRESSIVE_DEFAULT).start();
     }
 
     /** The right-to-left layouts of Sara Home: is this view laid out from the right? */
@@ -211,11 +167,6 @@ final class CarUi {
                 return true;
             }
             return super.performAccessibilityAction(action, arguments);
-        }
-
-        void setAccent(int accent) {
-            this.accent = accent;
-            invalidate();
         }
 
         private float travel() {

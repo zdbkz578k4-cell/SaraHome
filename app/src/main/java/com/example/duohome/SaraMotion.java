@@ -12,7 +12,6 @@ import android.os.Looper;
 import android.provider.Settings;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
-import android.view.animation.PathInterpolator;
 
 import java.util.ArrayList;
 import java.util.Map;
@@ -48,16 +47,6 @@ final class SaraMotion {
     static final int FULL = 2, CALM = 1, OFF = 0;
     /** Upper bound for any single motion while driving (glance budget: the eye must not be pulled for long). */
     static final long CALM_MAX_MS = 200;
-
-    static final int EDGE_START = 0, EDGE_END = 1, EDGE_TOP = 2, EDGE_BOTTOM = 3;
-
-    // ---- Easings (Material 3 tokens, cubic-bezier) -----------------------------------------------------------
-    /** Standard: speeds up quickly, slows down gradually. For small on-screen changes. */
-    static final TimeInterpolator STANDARD = new PathInterpolator(0.2f, 0f, 0f, 1f);
-    /** Emphasized decelerate: elements entering the screen. */
-    static final TimeInterpolator ENTER = new PathInterpolator(0.05f, 0.7f, 0.1f, 1f);
-    /** Emphasized accelerate: elements leaving the screen (always shorter than the enter). */
-    static final TimeInterpolator EXIT = new PathInterpolator(0.3f, 0f, 0.8f, 0.15f);
 
     // ---- Springs (Material 3 MotionScheme values; dampingRatio / stiffness, mass 1) -------------------------
     static final Spring EXPRESSIVE_FAST = new Spring(0.6f, 800f);     // press release, toggles
@@ -96,13 +85,6 @@ final class SaraMotion {
         }
     }
 
-    /** Drive-mode flag: true while the car is moving (DriveScreen.moving()). Stops ambient loops at once. */
-    static void setDriving(boolean moving) {
-        if (driving == moving) return;
-        driving = moving;
-        changed();
-    }
-
     static boolean driving() {
         return driving;
     }
@@ -115,10 +97,6 @@ final class SaraMotion {
     /** Called (main thread) when the level may have changed. */
     static void addListener(Runnable r) {
         if (r != null) listeners.add(r);
-    }
-
-    static void removeListener(Runnable r) {
-        listeners.remove(r);
     }
 
     private static void changed() {
@@ -243,41 +221,7 @@ final class SaraMotion {
         page.animate().alpha(1f).scaleX(1f).scaleY(1f).setInterpolator(sp).setDuration(cap(sp.durationMs)).start();
     }
 
-    /** Slides and fades a view in from an edge (EDGE_START/END respect RTL). */
-    static void enter(View v, int edge, long delayMs) {
-        if (v == null) return;
-        v.animate().cancel();
-        v.setVisibility(View.VISIBLE);
-        if (level() == OFF) {
-            v.setAlpha(1f);
-            v.setTranslationX(0f);
-            v.setTranslationY(0f);
-            return;
-        }
-        float d = v.getResources().getDisplayMetrics().density * (level() == CALM ? 8f : 24f);
-        boolean rtl = v.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
-        float dx = 0, dy = 0;
-        if (edge == EDGE_START) dx = rtl ? d : -d;
-        else if (edge == EDGE_END) dx = rtl ? -d : d;
-        else if (edge == EDGE_TOP) dy = -d;
-        else dy = d;
-        v.setAlpha(0f);
-        v.setTranslationX(dx);
-        v.setTranslationY(dy);
-        Spring sp = spatial(EXPRESSIVE_DEFAULT);
-        v.animate().alpha(1f).translationX(0f).translationY(0f).setStartDelay(level() == CALM ? 0 : delayMs)
-                .setInterpolator(sp).setDuration(cap(sp.durationMs)).start();
-    }
-
     // ---- Ambient glow -------------------------------------------------------------------------------------
-
-    static void stopLoop(View v) {
-        Animator a;
-        synchronized (loops) {
-            a = loops.remove(v);
-        }
-        if (a != null) a.cancel();
-    }
 
     static void stopLoops() {
         ArrayList<Animator> all;
