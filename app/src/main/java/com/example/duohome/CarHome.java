@@ -485,12 +485,16 @@ final class CarHome {
         close.setContentDescription(L10n.t("إغلاق"));
         close.setClickable(true);
         close.setOnClickListener(v -> dialog.dismiss());
-        head.addView(close, new LinearLayout.LayoutParams(dpx(48), dpx(48)));
+        head.addView(close, new LinearLayout.LayoutParams(dpx(44), dpx(44)));
         LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-1, -2);
-        hl.bottomMargin = dpx(14);
+        hl.bottomMargin = dpx(12);
         root.addView(head, hl);
 
         final int cols = 4;
+        // Two rows of tiles always fit the window, whatever the screen's height.
+        int rows = (tiles.length + cols - 1) / cols;
+        int room = Math.round(dm.heightPixels * 0.80f) - dpx(18 + 48 + 14 + MenuStyle.PANEL_PAD) - dpx(12) * (rows - 1);
+        final int tileH = Math.max(dpx(84), Math.min(dpx(118), room / Math.max(1, rows)));
         LinearLayout row = null;
         for (int i = 0; i < tiles.length; i++) {
             Object[] t = tiles[i];
@@ -507,8 +511,7 @@ final class CarHome {
             LinearLayout tile = new LinearLayout(home);
             tile.setOrientation(LinearLayout.VERTICAL);
             tile.setGravity(Gravity.CENTER);
-            tile.setPadding(dpx(8), dpx(16), dpx(8), dpx(14));
-            tile.setMinimumHeight(dpx(138));
+            tile.setPadding(dpx(6), dpx(10), dpx(6), dpx(8));
             GradientDrawable tBg = new GradientDrawable();
             tBg.setColor(dark ? 0x14FFFFFF : 0xFFF1F5F9);
             tBg.setCornerRadius(dpx(22));
@@ -523,19 +526,19 @@ final class CarHome {
 
             ImageView icon = new ImageView(home);
             icon.setScaleType(ImageView.ScaleType.CENTER);
-            icon.setImageDrawable(new DeckIcon((Integer) t[0], dark ? 0xFFFFFFFF : color, dpx(28)));
+            icon.setImageDrawable(new DeckIcon((Integer) t[0], dark ? 0xFFFFFFFF : color, dpx(24)));
             GradientDrawable iBg = new GradientDrawable();
             iBg.setColor(dark ? color : (color & 0xFFFFFF) | 0x24000000);
             iBg.setCornerRadius(dpx(999));
             icon.setBackground(iBg);
-            tile.addView(icon, new LinearLayout.LayoutParams(dpx(58), dpx(58)));
+            tile.addView(icon, new LinearLayout.LayoutParams(dpx(48), dpx(48)));
 
-            TextView label = dtext((String) t[1], 15.5f, MenuStyle.c(0xFFF5F7FF), 700);
+            TextView label = dtext((String) t[1], 15f, MenuStyle.c(0xFFF5F7FF), 700);
             label.setGravity(Gravity.CENTER);
-            label.setMaxLines(2);
-            label.setSingleLine(false);
+            label.setSingleLine(true);
+            label.setEllipsize(android.text.TextUtils.TruncateAt.END);
             LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-1, -2);
-            ll.topMargin = dpx(10);
+            ll.topMargin = dpx(8);
             tile.addView(label, ll);
             if (t[2] != null) {
                 TextView small = dtext((String) t[2], 12.5f, MenuStyle.c(0xFFB0BDD6), 400);
@@ -544,7 +547,7 @@ final class CarHome {
                 small.setEllipsize(android.text.TextUtils.TruncateAt.END);
                 tile.addView(small, new LinearLayout.LayoutParams(-1, -2));
             }
-            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, -1, 1f);
+            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, tileH, 1f);
             if (i % cols != 0) tl.setMarginStart(dpx(12));
             row.addView(tile, tl);
         }
