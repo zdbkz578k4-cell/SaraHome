@@ -61,11 +61,10 @@ final class CarDeck implements NowPlaying.Listener {
         @Override
         public void run() {
             if (!resumed) return;
-            if (ribbon != null) ribbon.setShown(!tv.standby.showing());
             int minute = (int) (System.currentTimeMillis() / 60000L);
             if (minute != lastMinute) refresh();
             else updateBar();
-            handler.postDelayed(this, tv.standby.showing() ? 5000L : 1000L);
+            handler.postDelayed(this, 1000L);
         }
     };
 
@@ -261,8 +260,6 @@ final class CarDeck implements NowPlaying.Listener {
         dl.topMargin = px(22);
         dl.setMarginEnd(px(22));
         c.addView(dots, dl);
-        c.setClickable(true);
-        c.setOnClickListener(v -> tv.standby.show());
         return c;
     }
 
@@ -518,13 +515,6 @@ final class CarDeck implements NowPlaying.Listener {
         if (np.playing()) return true;
         QuranPlayer q = tv.quran;
         return !(q.isPlayingOrBuffering() || q.isPaused());
-    }
-
-    /** What plays now (for the standby screen), or null. */
-    String playingTitle() {
-        if (showsApp()) return np.playing() ? nonEmpty(np.title(), "") : null;
-        QuranPlayer q = tv.quran;
-        return q.isPlayingOrBuffering() ? L10n.local(q.currentTitle()) : null;
     }
 
     private static String nonEmpty(String s, String fallback) {

@@ -73,7 +73,6 @@ final class CarHome {
     final QuranLibrary library;
     /** The passengers' screen on a second display. */
     final RearScreen rear;
-    final Standby standby = new Standby(this);
     final Widgets widgets = new Widgets(this);
     final RamCleaner ram = new RamCleaner(this);
     /** 4.10.1-car: «استقبال الملفات» from a phone over Wi-Fi or its hotspot. */
@@ -1006,7 +1005,6 @@ final class CarHome {
         rear.start();
         deck.resume();
         showing = true;
-        standby.resume();
         widgets.resume();
         // The network refreshes wait for the first frame, so the home shows at once and fills in after.
         handler.removeCallbacks(networkLater);
@@ -1040,7 +1038,6 @@ final class CarHome {
     void pause() {
         handler.removeCallbacks(networkLater);
         deck.pause();
-        standby.pause();
         widgets.pause();
         showing = false;
         handler.removeCallbacks(tick);
@@ -1071,10 +1068,10 @@ final class CarHome {
 
     boolean swipeHome() {
         return home.hasWindowFocus() && !widgets.showing() && !ram.showing() && !files.showing()
-                && !standby.showing() && !pageOpen();
+                && !pageOpen();
     }
 
-    /** Any other full-screen page over the deck (standby, a library…). */
+    /** Any other full-screen page over the deck (a library, a list…). */
     private boolean pageOpen() {
         int at = view.indexOfChild(deck.view);
         for (int i = at + 1; i < view.getChildCount(); i++) {

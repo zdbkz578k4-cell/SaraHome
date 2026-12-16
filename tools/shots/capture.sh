@@ -113,7 +113,7 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     <long name=\"mt_battery_due\" value=\"$((nowms + 61 * day))\" />
     <string name=\"mt_reminded_day\">x</string>"
   fi
-  # 4.9.0-car: the greeting only where the note asks for it («+greet»); «+standby»: the standby after one minute.
+  # 4.9.0-car: the greeting only where the note asks for it («+greet»); 
   if [[ "$note" == *+greet* ]]; then
     keys="$keys
     <boolean name=\"greet_on\" value=\"true\" />
@@ -155,10 +155,6 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     keys="$keys
     <string name=\"valet_pin\">1234</string>"
   fi
-  if [[ "$note" == *+standby* ]]; then
-    keys="$keys
-    <int name=\"standby_min\" value=\"1\" />"
-  fi
   # «+fm=ID»: the radio station ID is the one loaded (the play button then plays it).
   if [[ "$note" == *+fm=* ]]; then
     fm="${note#*+fm=}"; fm="${fm%%[ ,]*}"
@@ -188,9 +184,6 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     timeout 60 adb shell am start -W -n $PKG/.HomeActivity >>"$log" 2>&1
     sleep 14
   done
-  if [[ "$note" == *+standby* ]]; then
-    sleep 60
-  fi
   # «settings ...»: Sara Home's settings over the home (as root: the activity is not exported).
   if [[ "$note" == settings* ]]; then
     timeout 60 adb shell am start -W -n $PKG/.SettingsActivity >>"$log" 2>&1

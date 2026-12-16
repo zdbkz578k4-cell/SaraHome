@@ -65,7 +65,7 @@ final class LightRibbon extends View {
         invalidate();
     }
 
-    /** The home tells it when it is on screen, so nothing is drawn behind the standby or another app. */
+    /** The home tells it when it is on screen, so nothing is drawn behind another app. */
     void setShown(boolean on) {
         if (on == shown) return;
         shown = on;

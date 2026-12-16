@@ -150,16 +150,6 @@ public class SettingsActivity extends Activity {
                     bumpStamp();
                     build();
                 }));
-        final int[] sbChoices = Standby.CHOICES;
-        final String[] sbNames = {L10n.t("معطّلة"), L10n.t("بعد دقيقة"), L10n.t("بعد 3 دقائق"), L10n.t("بعد 5 دقائق"), L10n.t("بعد 10 دقائق")};
-        int sbNow = Standby.minutes(prefs);
-        int sbIdx = 2;
-        for (int i = 0; i < sbChoices.length; i++) if (sbChoices[i] == sbNow) sbIdx = i;
-        row(look, L10n.t("شاشة الانتظار"), sbNames[sbIdx] + (sbIdx == 0 ? "" : " " + L10n.t("بلا لمس: ساعة كبيرة على أسود")), null,
-                v -> showMenuDialog(L10n.t("شاشة الانتظار"), sbNames, which -> {
-                    prefs.edit().putInt(Standby.PREF_MIN, sbChoices[which]).apply();
-                    recreate();
-                }));
         int cols = Math.max(4, Math.min(6, prefs.getInt(CarBackdrops.PREF_COLUMNS, 5)));
         row(look, L10n.t("عدد أعمدة التطبيقات"), cols + L10n.t(" أعمدة في الصف (4 / 5 / 6)"), null, v -> pickColumns());
 
