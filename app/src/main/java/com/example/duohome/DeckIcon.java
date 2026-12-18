@@ -14,7 +14,8 @@ import android.graphics.drawable.Drawable;
 final class DeckIcon extends Drawable {
     static final int BOOK = 2, RADIO = 3, APPS = 5, DOTS = 6, WIFI = 7, SUN = 8,
             MOON = 9, PLAY = 10, PAUSE = 11, PREV = 12, NEXT = 13, NOTE = 14,
-            GEAR = 16, PIN = 17, DOWNLOAD = 18, BOLT = 19, SLIDERS = 20, CLOSE = 21;
+            GEAR = 16, PIN = 17, DOWNLOAD = 18, BOLT = 19, SLIDERS = 20, CLOSE = 21,
+            FLASH = 22, SHIELD = 23, CHECK = 24;
     private final Drawable glyph;
     private final int size;
     /** The play controls sit small in their square; they are drawn larger to weigh the same as the rest. */
@@ -47,6 +48,9 @@ final class DeckIcon extends Drawable {
             case BOLT: return R.drawable.ms_ram;
             case SLIDERS: return R.drawable.ms_sliders;
             case CLOSE: return R.drawable.ms_close;
+            case FLASH: return R.drawable.ms_bolt;
+            case SHIELD: return R.drawable.ms_shield;
+            case CHECK: return R.drawable.ms_check;
             case NOTE:
             default: return R.drawable.ms_music;
         }

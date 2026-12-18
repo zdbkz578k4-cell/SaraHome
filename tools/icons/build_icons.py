@@ -25,6 +25,7 @@ MATERIAL = {
     'apps': 'grid-view-rounded', 'menu': 'apps-rounded', 'sun': 'sunny-rounded', 'moon': 'bedtime-rounded',
     'files': 'move-to-inbox-rounded', 'ram': 'cleaning-services-rounded', 'wifi': 'wifi-rounded',
     'pin': 'location-on-rounded', 'gear': 'settings-rounded', 'sliders': 'tune-rounded', 'close': 'close-rounded',
+    'shield': 'shield-rounded', 'bolt': 'bolt-rounded', 'check': 'check-rounded',
     # the system's apps
     'call': 'call-rounded', 'person': 'person-rounded', 'alarm': 'alarm-rounded', 'camera': 'photo-camera-rounded',
     'folder': 'folder-rounded', 'image': 'image-rounded', 'calculate': 'calculate-rounded', 'sms': 'sms-rounded',
