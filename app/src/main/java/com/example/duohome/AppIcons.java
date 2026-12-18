@@ -189,7 +189,7 @@ final class AppIcons {
         put(R.drawable.ms_alarm, 0xFF6366F1, "com.google.android.deskclock", "com.android.deskclock", "com.sec.android.app.clockpackage");
         put(R.drawable.ms_gear, 0xFF64748B, "com.android.settings");
         put(R.drawable.ms_camera, 0xFF0EA5E9, "com.android.camera2", "com.android.camera", "com.google.android.GoogleCamera", "com.sec.android.app.camera");
-        put(R.drawable.ms_folder, 0xFFF59E0B, "com.google.android.apps.nbu.files", "com.android.documentsui", "com.sec.android.app.myfiles", "com.mi.android.globalFileexplorer");
+        put(R.drawable.ms_folder, 0xFFF59E0B, "com.google.android.apps.nbu.files", "com.google.android.documentsui", "com.android.documentsui", "com.sec.android.app.myfiles", "com.mi.android.globalFileexplorer");
         put(R.drawable.ms_image, 0xFFEC4899, "com.android.gallery3d", "com.sec.android.gallery3d", "com.miui.gallery");
         put(R.drawable.ms_calculate, 0xFFF97316, "com.google.android.calculator", "com.android.calculator2", "com.sec.android.app.popupcalculator");
         put(R.drawable.ms_sms, 0xFF0EA5E9, "com.android.messaging", "com.android.mms", "com.samsung.android.messaging");
