@@ -479,8 +479,9 @@ final class CarHome {
         hdr.setTextDirection(L10n.textDir());
         hdr.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         head.addView(hdr, new LinearLayout.LayoutParams(0, -2, 1f));
-        TextView close = dtext("✕", 18f, MenuStyle.c(0xFFB0BDD6), 700);
-        close.setGravity(Gravity.CENTER);
+        ImageView close = new ImageView(home);
+        close.setScaleType(ImageView.ScaleType.CENTER);
+        close.setImageDrawable(new DeckIcon(home, DeckIcon.CLOSE, MenuStyle.c(0xFFB0BDD6), dpx(24)));
         GradientDrawable cBg = new GradientDrawable();
         cBg.setColor(MenuStyle.c(0x14FFFFFF));
         cBg.setCornerRadius(dpx(999));
@@ -529,7 +530,7 @@ final class CarHome {
 
             ImageView icon = new ImageView(home);
             icon.setScaleType(ImageView.ScaleType.CENTER);
-            icon.setImageDrawable(new DeckIcon((Integer) t[0], dark ? 0xFFFFFFFF : color, dpx(24)));
+            icon.setImageDrawable(new DeckIcon(home, (Integer) t[0], dark ? 0xFFFFFFFF : color, dpx(26)));
             GradientDrawable iBg = new GradientDrawable();
             iBg.setColor(dark ? color : (color & 0xFFFFFF) | 0x24000000);
             iBg.setCornerRadius(dpx(999));

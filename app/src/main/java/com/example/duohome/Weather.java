@@ -1,14 +1,6 @@
 package com.example.duohome;
 
 import android.content.SharedPreferences;
-import android.graphics.Canvas;
-import android.graphics.ColorFilter;
-import android.graphics.Paint;
-import android.graphics.Path;
-import android.graphics.PixelFormat;
-import android.graphics.Rect;
-import android.graphics.RectF;
-import android.graphics.drawable.Drawable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -18,15 +10,6 @@ import org.json.JSONObject;
 /** Current weather from Open-Meteo (free, no account), cached so the home screen never waits for it. */
 final class Weather {
     static final long REFRESH_MS = 30L * 60000L;
-
-    static final int SUN = 0;
-    static final int MOON = 1;
-    static final int PARTLY = 2;
-    static final int CLOUD = 3;
-    static final int FOG = 4;
-    static final int RAIN = 5;
-    static final int SNOW = 6;
-    static final int STORM = 7;
 
     static final class Now {
         final double temp;
@@ -269,129 +252,5 @@ final class Weather {
             }
         }
         return now;
-    }
-
-    /** Weather symbol drawn in code: sun, moon, clouds, rain, snow, fog, storm. */
-    static final class Icon extends Drawable {
-        private final int type;
-        private final int size;
-        private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Path path = new Path();
-        private final RectF oval = new RectF();
-
-        Icon(int type, int color, int sizePx) {
-            this.type = type;
-            this.size = sizePx;
-            stroke.setColor(color);
-            stroke.setStyle(Paint.Style.STROKE);
-            stroke.setStrokeCap(Paint.Cap.ROUND);
-            stroke.setStrokeWidth(Math.max(1.5f, sizePx * 0.075f));
-            fill.setColor(color);
-        }
-
-        @Override
-        public void draw(Canvas c) {
-            Rect b = getBounds();
-            float s = Math.min(b.width(), b.height());
-            c.save();
-            c.translate(b.left + (b.width() - s) / 2f, b.top + (b.height() - s) / 2f);
-            float u = s / 24f;
-            switch (type) {
-                case SUN:
-                    sun(c, 12 * u, 12 * u, u);
-                    break;
-                case MOON: {
-                    Path moon = new Path();
-                    moon.addCircle(12 * u, 12 * u, 7.5f * u, Path.Direction.CW);
-                    Path bite = new Path();
-                    bite.addCircle(16 * u, 9 * u, 6.5f * u, Path.Direction.CW);
-                    moon.op(bite, Path.Op.DIFFERENCE);
-                    c.drawPath(moon, fill);
-                    break;
-                }
-                case PARTLY:
-                    sun(c, 8.5f * u, 8.5f * u, u * 0.8f);
-                    cloud(c, 13.5f * u, 14.5f * u, u);
-                    break;
-                case FOG:
-                    for (int i = 0; i < 3; i++) {
-                        float y = (8 + i * 4) * u;
-                        c.drawLine((4 + i) * u, y, (20 - i) * u, y, stroke);
-                    }
-                    break;
-                case RAIN:
-                    cloud(c, 12 * u, 9.5f * u, u);
-                    for (int i = 0; i < 3; i++) {
-                        float x = (8 + i * 4) * u;
-                        c.drawLine(x, 16 * u, x - 1.5f * u, 20.5f * u, stroke);
-                    }
-                    break;
-                case SNOW:
-                    cloud(c, 12 * u, 9.5f * u, u);
-                    for (int i = 0; i < 3; i++) {
-                        c.drawCircle((8 + i * 4) * u, (18 + (i % 2) * 2) * u, 1.1f * u, fill);
-                    }
-                    break;
-                case STORM:
-                    cloud(c, 12 * u, 9 * u, u);
-                    path.reset();
-                    path.moveTo(13 * u, 14 * u);
-                    path.lineTo(10 * u, 18.5f * u);
-                    path.lineTo(13 * u, 18.5f * u);
-                    path.lineTo(11 * u, 22.5f * u);
-                    c.drawPath(path, stroke);
-                    break;
-                default:
-                    cloud(c, 12 * u, 12 * u, u);
-                    break;
-            }
-            c.restore();
-        }
-
-        private void sun(Canvas c, float cx, float cy, float u) {
-            c.drawCircle(cx, cy, 4 * u, fill);
-            for (int i = 0; i < 8; i++) {
-                double a = Math.PI / 4 * i;
-                c.drawLine((float) (cx + Math.cos(a) * 6.5 * u), (float) (cy + Math.sin(a) * 6.5 * u),
-                        (float) (cx + Math.cos(a) * 9 * u), (float) (cy + Math.sin(a) * 9 * u), stroke);
-            }
-        }
-
-        private void cloud(Canvas c, float cx, float cy, float u) {
-            path.reset();
-            oval.set(cx - 8 * u, cy - 2 * u, cx + 8 * u, cy + 5 * u);
-            path.addRoundRect(oval, 3.5f * u, 3.5f * u, Path.Direction.CW);
-            path.addCircle(cx - 3 * u, cy - 1.5f * u, 4 * u, Path.Direction.CW);
-            path.addCircle(cx + 2.5f * u, cy - 3 * u, 5 * u, Path.Direction.CW);
-            c.drawPath(path, fill);
-        }
-
-        @Override
-        public int getIntrinsicWidth() {
-            return size;
-        }
-
-        @Override
-        public int getIntrinsicHeight() {
-            return size;
-        }
-
-        @Override
-        public void setAlpha(int alpha) {
-            stroke.setAlpha(alpha);
-            fill.setAlpha(alpha);
-        }
-
-        @Override
-        public void setColorFilter(ColorFilter colorFilter) {
-            stroke.setColorFilter(colorFilter);
-            fill.setColorFilter(colorFilter);
-        }
-
-        @Override
-        public int getOpacity() {
-            return PixelFormat.TRANSLUCENT;
-        }
     }
 }

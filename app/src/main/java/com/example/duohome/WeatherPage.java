@@ -6,6 +6,7 @@ import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.WindowManager;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import java.text.SimpleDateFormat;
@@ -123,11 +124,10 @@ final class WeatherPage {
         cell.setBackground(marked ? box(0x29F2C46D, MenuStyle.ROW_RADIUS + 2, 0x80F2C46D, 1, tv)
                 : box(MenuStyle.c(0x10FFFFFF), MenuStyle.ROW_RADIUS + 2, MenuStyle.c(0x14FFFFFF), 1, tv));
         cell.addView(tv.dtext(time, MenuStyle.SMALL, marked ? MenuStyle.c(0xFFFFD27A) : MenuStyle.c(0xFFB0BDD6), 600));
-        TextView icon = new TextView(c);
-        icon.setText(emoji(code, day));
-        icon.setTextSize(30f);
-        icon.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams iLp = new LinearLayout.LayoutParams(-2, -2);
+        ImageView icon = new ImageView(c);
+        icon.setImageResource(icon(code, day));
+        icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        LinearLayout.LayoutParams iLp = new LinearLayout.LayoutParams(tv.dpx(56), tv.dpx(56));
         iLp.topMargin = tv.dpx(4);
         cell.addView(icon, iLp);
         TextView t = tv.dtext(L10n.local(Math.round(temp) + "°"), 26f, MenuStyle.c(0xFFF5F7FF), 700);
@@ -142,18 +142,18 @@ final class WeatherPage {
         row.addView(cell, lp);
     }
 
-    /** The sky as a picture any screen shows (WMO weather codes). */
-    static String emoji(int code, boolean day) {
-        if (code == 0) return day ? "☀️" : "🌙";
-        if (code <= 2) return day ? "⛅" : "☁️";
-        if (code == 3) return "☁️";
-        if (code == 45 || code == 48) return "🌫️";
-        if (code >= 51 && code <= 57) return "🌦️";
-        if (code >= 61 && code <= 67) return "🌧️";
-        if (code >= 71 && code <= 77) return "❄️";
-        if (code >= 80 && code <= 82) return "🌧️";
-        if (code >= 95) return "⛈️";
-        return "☁️";
+    /** The sky as a Meteocons picture (Bas Milius, MIT), still: drawable-nodpi/wx_*.webp. */
+    static int icon(int code, boolean day) {
+        if (code == 0) return day ? R.drawable.wx_clear_day : R.drawable.wx_clear_night;
+        if (code <= 2) return day ? R.drawable.wx_partly_cloudy_day : R.drawable.wx_partly_cloudy_night;
+        if (code == 3) return R.drawable.wx_overcast;
+        if (code == 45 || code == 48) return day ? R.drawable.wx_fog_day : R.drawable.wx_fog_night;
+        if (code >= 51 && code <= 57) return day ? R.drawable.wx_partly_cloudy_day_drizzle : R.drawable.wx_partly_cloudy_night_drizzle;
+        if (code >= 61 && code <= 67) return R.drawable.wx_rain;
+        if (code >= 71 && code <= 77) return R.drawable.wx_snow;
+        if (code >= 80 && code <= 82) return day ? R.drawable.wx_partly_cloudy_day_rain : R.drawable.wx_partly_cloudy_night_rain;
+        if (code >= 95) return day ? R.drawable.wx_thunderstorms_day : R.drawable.wx_thunderstorms_night;
+        return R.drawable.wx_cloudy;
     }
 
     private static GradientDrawable box(int fill, float radius, int stroke, float strokeDp, CarHome tv) {

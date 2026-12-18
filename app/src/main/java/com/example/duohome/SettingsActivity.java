@@ -152,6 +152,11 @@ public class SettingsActivity extends Activity {
                 }));
         int cols = Math.max(4, Math.min(6, prefs.getInt(CarBackdrops.PREF_COLUMNS, 5)));
         row(look, L10n.t("عدد أعمدة التطبيقات"), cols + L10n.t(" أعمدة في الصف (4 / 5 / 6)"), null, v -> pickColumns());
+        toggle(look, L10n.t("أيقونات التطبيقات الموحّدة"), L10n.t("كل تطبيق في مربع بلونه وعلامته بالأبيض؛ أوقفها لتعود أيقوناته الأصلية"),
+                AppIcons.on(prefs), true, (button, on) -> {
+                    prefs.edit().putBoolean(AppIcons.PREF, on).apply();
+                    bumpStamp();
+                });
 
         // 2. التطبيقات
         LinearLayout apps = group(L10n.t("التطبيقات"));

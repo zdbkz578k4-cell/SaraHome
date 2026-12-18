@@ -29,7 +29,7 @@ import java.util.concurrent.Executors;
 final class TileArt {
     private static final int TILE_W = 320;
     private static final int TILE_H = 180;
-    private static final int CACHE_VERSION = 9; // 9: banner-shaped art replaced by the icon
+    private static final int CACHE_VERSION = 10; // 10: the apps' icons as one family (AppIcons)
     private static final int TILE_BYTES = TILE_W * TILE_H * 4;
 
     /** Measured in bytes (an eighth of the app's memory, at most 48 MB), not in a fixed number of tiles. */
@@ -73,7 +73,7 @@ final class TileArt {
         }
 
         // 3. Unified 16:9 generated tile (memory cache -> disk cache -> render)
-        String cacheKey = cacheKey(entry, lightTheme);
+        String cacheKey = cacheKey(ctx, entry, lightTheme);
         Bitmap cached = MEM.get(cacheKey);
         if (cached != null && !cached.isRecycled()) {
             return new BitmapDrawable(ctx.getResources(), cached);
@@ -88,7 +88,7 @@ final class TileArt {
             }
         }
 
-        Drawable src = iconOnly(ctx, entry, fallbackIcon != null ? fallbackIcon : entry.icon);
+        Drawable src = family(ctx) ? AppIcons.of(ctx, entry) : iconOnly(ctx, entry, fallbackIcon != null ? fallbackIcon : entry.icon);
         Bitmap rendered = buildUnifiedTile(src, entry.label, lightTheme);
         MEM.put(cacheKey, rendered);
         saveAsync(file, rendered);
@@ -96,8 +96,12 @@ final class TileArt {
     }
 
     /** The app's update time is part of the key, so an updated app gets its tile drawn again with the new icon. */
-    private static String cacheKey(HomeActivity.AppEntry entry, boolean lightTheme) {
-        return entry.pkg + "_" + entry.stamp + "_" + (lightTheme ? "L" : "D") + "_v" + CACHE_VERSION;
+    private static String cacheKey(Context ctx, HomeActivity.AppEntry entry, boolean lightTheme) {
+        return entry.pkg + "_" + entry.stamp + "_" + (lightTheme ? "L" : "D") + (family(ctx) ? "_f" : "") + "_v" + CACHE_VERSION;
+    }
+
+    private static boolean family(Context ctx) {
+        return AppIcons.on(ctx.getSharedPreferences(HomeActivity.PREFS_NAME, 0));
     }
 
     /**
@@ -112,14 +116,15 @@ final class TileArt {
             if (entry == null || entry.icon == null) continue;
             try {
                 if (CustomIcons.file(ctx, entry.key).exists() || CustomIcons.file(ctx, entry.pkg).exists()) continue;
-                String cacheKey = cacheKey(entry, lightTheme);
+                String cacheKey = cacheKey(ctx, entry, lightTheme);
                 if (MEM.get(cacheKey) != null) continue;
                 File file = cacheFile(ctx, cacheKey);
                 Bitmap bmp = file.exists() && file.length() > 200 ? BitmapFactory.decodeFile(file.getAbsolutePath()) : null;
                 if (bmp == null) {
                     Drawable.ConstantState state = entry.icon.getConstantState();
                     if (state == null) continue;
-                    bmp = buildUnifiedTile(iconOnly(ctx, entry, state.newDrawable().mutate()), entry.label, lightTheme);
+                    Drawable src = family(ctx) ? AppIcons.of(ctx, entry) : iconOnly(ctx, entry, state.newDrawable().mutate());
+                    bmp = buildUnifiedTile(src, entry.label, lightTheme);
                     saveAsync(file, bmp);
                 }
                 MEM.put(cacheKey, bmp);

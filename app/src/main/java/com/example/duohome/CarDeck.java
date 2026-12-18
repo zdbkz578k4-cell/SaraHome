@@ -57,7 +57,8 @@ final class CarDeck implements NowPlaying.Listener {
     // The colours of the moment (set by palette()).
     private int ink, sub;
 
-    private TextView clock, ampm, date, temp, sky, wxIcon;
+    private TextView clock, ampm, date, temp, sky;
+    private ImageView wxIcon;
     private DialFace dial;
     private LightRibbon ribbon;
     private FrameLayout artBox;
@@ -306,9 +307,9 @@ final class CarDeck implements NowPlaying.Listener {
         LinearLayout wx = new LinearLayout(home);
         wx.setOrientation(LinearLayout.HORIZONTAL);
         wx.setGravity(Gravity.CENTER_VERTICAL);
-        wxIcon = text("", 46, ink, false);
-        wxIcon.setGravity(Gravity.CENTER);
-        wx.addView(wxIcon, new LinearLayout.LayoutParams(px(64), -2));
+        wxIcon = new ImageView(home);
+        wxIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        wx.addView(wxIcon, new LinearLayout.LayoutParams(px(78), px(78)));
         LinearLayout words = new LinearLayout(home);
         words.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(0, -2, 1f);
@@ -441,7 +442,7 @@ final class CarDeck implements NowPlaying.Listener {
     private ImageView sideBtn(int icon, String desc, View.OnClickListener click) {
         ImageView b = new ImageView(home);
         b.setScaleType(ImageView.ScaleType.CENTER);
-        b.setImageDrawable(new DeckIcon(icon, day ? ink : 0xFFFFFFFF, px(24)));
+        b.setImageDrawable(new DeckIcon(home, icon, day ? ink : 0xFFFFFFFF, px(24)));
         b.setBackground(fill(day ? 0xFFFFFFFF : 0x1FFFFFFF, 999));
         b.setElevation(px(day ? 5 : 0));
         clickable(b, desc, click);
@@ -509,7 +510,7 @@ final class CarDeck implements NowPlaying.Listener {
                 c.setOutlineSpotShadowColor(on ? wave[1] : Color.BLACK);
                 c.setOutlineAmbientShadowColor(on ? wave[1] : Color.BLACK);
             }
-            ((ImageView) c.getChildAt(0)).setImageDrawable(new DeckIcon((Integer) c.getTag(), fg, px(22)));
+            ((ImageView) c.getChildAt(0)).setImageDrawable(new DeckIcon(home, (Integer) c.getTag(), fg, px(22)));
             TextView name = (TextView) c.getChildAt(1);
             name.setTextColor(fg);
             name.setTypeface(Fonts.of(on ? 700 : 400));
@@ -566,13 +567,13 @@ final class CarDeck implements NowPlaying.Listener {
         all.setBackground(fill(day ? 0xFFFFFFFF : 0x12FFFFFF, 18));
         ImageView ai = new ImageView(home);
         ai.setScaleType(ImageView.ScaleType.CENTER);
-        ai.setImageDrawable(new DeckIcon(DeckIcon.APPS, ink, px(26)));
+        ai.setImageDrawable(new DeckIcon(home, DeckIcon.APPS, ink, px(26)));
         all.addView(ai, new FrameLayout.LayoutParams(-1, -1));
         clickable(dockItem(all, L10n.t("كل التطبيقات"), sub), L10n.t("كل التطبيقات"), v -> tv.openAllApps());
 
         ImageView mi = new ImageView(home);
         mi.setScaleType(ImageView.ScaleType.CENTER);
-        mi.setImageDrawable(new DeckIcon(DeckIcon.DOTS, sub, px(24)));
+        mi.setImageDrawable(new DeckIcon(home, DeckIcon.DOTS, sub, px(24)));
         clickable(dockItem(mi, L10n.t("القائمة"), sub), L10n.t("القائمة السريعة"), v -> tv.openQuickMenu());
     }
 
@@ -615,12 +616,12 @@ final class CarDeck implements NowPlaying.Listener {
     private void updateWeather() {
         Weather.Now w = Weather.cached(home.prefs);
         if (w == null) {
-            wxIcon.setText("☁");
+            wxIcon.setImageResource(com.example.duohome.R.drawable.wx_cloudy);
             temp.setText("--°");
             sky.setText(L10n.t("الطقس بلا اتصال"));
             return;
         }
-        wxIcon.setText(WeatherPage.emoji(w.code, skyIsDay(home.prefs)));
+        wxIcon.setImageResource(WeatherPage.icon(w.code, skyIsDay(home.prefs)));
         temp.setText(L10n.local(Math.round(w.temp) + "°"));
         sky.setText(L10n.local(sky(w.code) + " · " + Math.round(w.max) + "° / " + Math.round(w.min) + "°"));
     }
@@ -680,7 +681,7 @@ final class CarDeck implements NowPlaying.Listener {
             String next = q.nextName();
             nextLine.setText(next.isEmpty() ? "" : L10n.t("التالية:") + " " + L10n.local(next));
         }
-        playBtn.setImageDrawable(new DeckIcon(playing ? DeckIcon.PAUSE : DeckIcon.PLAY, 0xFF0B1220, px(38)));
+        playBtn.setImageDrawable(new DeckIcon(home, playing ? DeckIcon.PAUSE : DeckIcon.PLAY, 0xFF0B1220, px(38)));
         ribbon.setMoving(playing);
 
         // The colours: a cover's, the station's own, the Quran's gold, or pink and violet.
@@ -731,7 +732,7 @@ final class CarDeck implements NowPlaying.Listener {
             } else {
                 art.setScaleType(ImageView.ScaleType.CENTER);
                 int icon = app ? DeckIcon.NOTE : mode == QuranPlayer.MODE_FM ? DeckIcon.RADIO : DeckIcon.BOOK;
-                art.setImageDrawable(new DeckIcon(icon, 0xFFFFFFFF, px(36)));
+                art.setImageDrawable(new DeckIcon(home, icon, 0xFFFFFFFF, px(36)));
                 artBox.setBackground(app || mode == QuranPlayer.MODE_FM ? gradient(w[1], d[2], 20) : gradient(0xFFFCD34D, 0xFFD97706, 20));
             }
         } else if (bmp != null) {

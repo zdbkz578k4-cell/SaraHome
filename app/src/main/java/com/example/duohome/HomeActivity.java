@@ -367,6 +367,7 @@ public class HomeActivity extends Activity {
         // Under memory pressure give back the picture caches; they are rebuilt from disk when needed.
         if (level >= TRIM_MEMORY_BACKGROUND || level == TRIM_MEMORY_RUNNING_LOW || level == TRIM_MEMORY_RUNNING_CRITICAL) {
             TileArt.trim();
+            AppIcons.trim();
             crests.evictAll();
         }
     }
@@ -505,7 +506,7 @@ public class HomeActivity extends Activity {
         if (custom != null) return custom;
         custom = CustomIcons.load(this, entry.pkg);
         if (custom != null) return custom;
-        return entry.icon;
+        return AppIcons.on(prefs) ? AppIcons.of(this, entry) : entry.icon;
     }
 
     void launch(AppEntry entry, View source) {

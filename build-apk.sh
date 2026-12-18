@@ -24,8 +24,8 @@ ECJ_VERSION=3.46.100
 MIN_SDK=26
 TARGET_SDK=37
 # versionCode / versionName: keep equal to BUILD_VERSION.txt and app/build.gradle (checked below).
-VERSION_CODE=134
-VERSION_NAME=5.2.0-car
+VERSION_CODE=135
+VERSION_NAME=5.3.0-car
 
 BT="$SDK/build-tools/$BUILD_TOOLS_VERSION"
 PLATFORM="$SDK/platforms/$PLATFORM_VERSION"
