@@ -216,15 +216,17 @@ final class CarDeck implements NowPlaying.Listener {
 
         view.addView(dialBox(), dialParams());
 
+        // On a screen wider than 1280 the sides stay near the dial, not out at the edges.
+        int side = px(52 + Math.max(0f, (w / u - 1280f) / 2f));
         LinearLayout time = timeColumn();
         FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(px(300), -2, Gravity.TOP | Gravity.START);
-        tl.setMarginStart(px(52));
+        tl.setMarginStart(side);
         tl.topMargin = px(70);
         view.addView(time, tl);
 
         LinearLayout src = sourcesColumn();
         FrameLayout.LayoutParams sl = new FrameLayout.LayoutParams(px(290), -2, Gravity.TOP | Gravity.END);
-        sl.setMarginEnd(px(52));
+        sl.setMarginEnd(side);
         sl.topMargin = px(84);
         view.addView(src, sl);
 
@@ -372,7 +374,11 @@ final class CarDeck implements NowPlaying.Listener {
         words.addView(artBox, new LinearLayout.LayoutParams(px(84), px(84)));
         mTitle = text("", 34, 0xFFFFFFFF, true);
         mTitle.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, -2);
+        // A long name shrinks to fit the dial before it is cut short.
+        mTitle.setSingleLine(false);
+        mTitle.setMaxLines(1);
+        mTitle.setAutoSizeTextTypeUniformWithConfiguration(px(20), px(34), 1, TypedValue.COMPLEX_UNIT_PX);
+        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, px(44));
         tl.topMargin = px(14);
         words.addView(mTitle, tl);
         mSub = text("", 18, 0xB3FFFFFF, false);
