@@ -10,7 +10,7 @@ S08	1280x720	ar	-	off	menu>استقبال ملفات +drop, receive files: QR, t
 S09	1280x720	ar	-	off	settings, the settings left (night)	21:30
 S10	1280x720	ar	-	off	home +desc=كل_التطبيقات, every app (day)	10:30
 S11	1280x720	ar	-	off	tab>القرآن, the Quran library (night)	21:30
-S12	1280x720	ar	-	off	menu>تنظيف الذاكرة +keep=com.android.chrome:com.google.android.gm, the memory cleaner (night)	21:30
+S12	1280x720	ar	-	off	menu>تنظيف الذاكرة +keep=com.android.chrome:com.google.android.gm +then=نظّف_الآن, the memory cleaner (night), after «نظّف الآن»	21:30
 S13	1280x720	ar	-	off	menu>تنظيف الذاكرة +keep=com.android.chrome:com.google.android.gm, the memory cleaner (day)	10:30
 S14	1280x720	ar	-	off	tab>الإذاعة +fm=riyadh, the radio stations (night)	21:30
 S15	1280x720	ar	-	off	home +desc=الطقس, the weather page (day)	10:30

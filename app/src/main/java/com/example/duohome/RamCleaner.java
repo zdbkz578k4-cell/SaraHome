@@ -368,7 +368,7 @@ final class RamCleaner {
             grid(closed, null);
         }
         if (!left.isEmpty()) {
-            section(L10n.t("لا تُلمس"), left.size(), true, L10n.t("تبقى تعمل كما هي"), closed.isEmpty() ? px(4) : px(18));
+            section(L10n.t("لا تُلمس"), left.size(), true, L10n.t("تبقى تعمل كما هي"), closed.isEmpty() ? px(4) : px(16));
             grid(left, reasons);
         }
         button();
@@ -404,18 +404,18 @@ final class RamCleaner {
         for (int i = 0; i < apps.size(); i++) {
             if (i % 3 == 0) {
                 row = new LinearLayout(tv.home);
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, px(66));
-                lp.topMargin = px(10);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, px(58));
+                lp.topMargin = px(8);
                 list.addView(row, lp);
             }
             LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, -1, 1f);
-            if (i % 3 > 0) cl.setMarginStart(px(10));
+            if (i % 3 > 0) cl.setMarginStart(px(8));
             row.addView(tile(apps.get(i), reasons == null ? CLOSED : reasons.get(i)), cl);
         }
         if (row != null) {
             for (int i = apps.size() % 3; i > 0 && i < 3; i++) {
                 LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, -1, 1f);
-                cl.setMarginStart(px(10));
+                cl.setMarginStart(px(8));
                 row.addView(new View(tv.home), cl);
             }
         }
@@ -425,10 +425,10 @@ final class RamCleaner {
         LinearLayout t = new LinearLayout(tv.home);
         t.setGravity(Gravity.CENTER_VERTICAL);
         t.setPadding(px(12), 0, px(12), 0);
-        t.setBackground(round(light() ? 0xFFF1F5F9 : 0x12FFFFFF, px(18)));
+        t.setBackground(round(light() ? 0xFFF1F5F9 : 0x12FFFFFF, px(16)));
         ImageView ic = new ImageView(tv.home);
         ic.setImageDrawable(tv.home.shownIcon(e));
-        t.addView(ic, new LinearLayout.LayoutParams(px(42), px(42)));
+        t.addView(ic, new LinearLayout.LayoutParams(px(38), px(38)));
         TextView n = label(e.label, 17, ink(), true);
         n.setSingleLine(true);
         n.setEllipsize(TextUtils.TruncateAt.END);
@@ -456,7 +456,7 @@ final class RamCleaner {
             fillApps();
             return true;
         });
-        CarUi.pressable(t, px(18));
+        CarUi.pressable(t, px(16));
         return t;
     }
 
