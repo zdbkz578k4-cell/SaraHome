@@ -1,6 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.example.duohome">
   <!-- News RSS, Weather, Matches and Quran streams -->
   <uses-permission android:name="android.permission.INTERNET"/>
+  <!-- 5.2.0-car: the home's light wave follows the sound played (Visualizer). Android asks for this permission to read
+       a sound's level; nothing is recorded and the microphone is not used. -->
+  <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+  <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
   <!-- Automatic GPS location for car Prayer Times, Weather & Maghrib-to-Fajr Night Theme -->
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>

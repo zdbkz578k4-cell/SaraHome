@@ -125,6 +125,8 @@ final class QuranPlayer {
     }
 
     private static final String PREF_MODE = "tv_quran_mode";
+    /** The Quran's mode (its radio or a surah) when a station took its place: «القرآن» on the home goes back to it. */
+    private static final String PREF_QURAN_LAST = "tv_quran_last";
     private static final String PREF_RADIO_IDX = "tv_quran_radio_idx";
     private static final String PREF_RADIO_URL = "tv_quran_radio_url";
     private static final String PREF_RECITER_IDX = "tv_quran_reciter_idx";
@@ -411,6 +413,10 @@ final class QuranPlayer {
 
     void selectFm(String id, boolean autoPlay) {
         if (RadioStations.byId(id) == null) return;
+        if (mode != MODE_FM) {
+            if (mode == MODE_SURAH && (state == STATE_PLAYING || state == STATE_PAUSED) && player != null) savePlace();
+            prefs.edit().putInt(PREF_QURAN_LAST, mode).apply();
+        }
         mode = MODE_FM;
         fmId = id;
         prefs.edit().putInt(PREF_MODE, mode).putString(PREF_FM_ID, fmId).apply();
@@ -598,12 +604,7 @@ final class QuranPlayer {
      */
     void skip(boolean next) {
         if (mode == MODE_FM) {
-            // Through the favourites in their order; a station outside them steps through its own group.
-            List<String> ring = new ArrayList<>(fmFavs);
-            if (!ring.contains(fmId)) {
-                ring.clear();
-                for (RadioStations.Station st : RadioStations.inTab(fmStation().tab)) ring.add(st.id);
-            }
+            List<String> ring = fmRing();
             if (ring.size() > 1) {
                 int i = ring.indexOf(fmId);
                 selectFm(ring.get((i + (next ? 1 : -1) + ring.size()) % ring.size()), true);
@@ -619,6 +620,64 @@ final class QuranPlayer {
             if (s > 114) s = 1;
             leaveKhatmaIfNotNext(s);
             selectSurah(s, true);
+        }
+    }
+
+    /** The stations «السابق والتالي» go through: the favourites in their order; outside them, the station's own group. */
+    private List<String> fmRing() {
+        List<String> ring = new ArrayList<>(fmFavs);
+        if (!ring.contains(fmId)) {
+            ring.clear();
+            for (RadioStations.Station st : RadioStations.inTab(fmStation().tab)) ring.add(st.id);
+        }
+        return ring;
+    }
+
+    /** What «التالي» plays: the next station or surah, for the line under the sources on the home ("" for none). */
+    String nextName() {
+        if (mode == MODE_FM) {
+            List<String> ring = fmRing();
+            if (ring.size() < 2) return "";
+            RadioStations.Station st = RadioStations.byId(ring.get((ring.indexOf(fmId) + 1) % ring.size()));
+            return st != null ? st.name : "";
+        }
+        if (mode == MODE_RADIO) {
+            return radios.size() < 2 ? "" : radios.get((radioIndex + 1) % radios.size()).name;
+        }
+        return L10n.t("سورة ") + surah(surahNumber >= 114 ? 0 : surahNumber);
+    }
+
+    /** «القرآن» on the home: back to the Quran as it was left (its radio, or the surah from its kept place). */
+    void playQuran() {
+        if (mode != MODE_FM) {
+            if (!isPlayingOrBuffering()) togglePlayPause();
+            return;
+        }
+        mode = prefs.getInt(PREF_QURAN_LAST, MODE_RADIO) == MODE_SURAH ? MODE_SURAH : MODE_RADIO;
+        prefs.edit().putInt(PREF_MODE, mode).apply();
+        if (mode == MODE_SURAH && place.getInt("surah", 0) == surahNumber) {
+            startItem(place.getInt("pos", 0));
+        } else {
+            playCurrent();
+        }
+    }
+
+    /** «الإذاعة» on the home: the station last chosen. */
+    void playFm() {
+        if (mode == MODE_FM) {
+            if (!isPlayingOrBuffering()) togglePlayPause();
+            return;
+        }
+        selectFm(fmStation().id, true);
+    }
+
+    /** The player's sound, for the home's wave to follow; below 0 while nothing plays. */
+    int audioSessionId() {
+        if (player == null || state != STATE_PLAYING) return -1;
+        try {
+            return player.getAudioSessionId();
+        } catch (Exception e) {
+            return -1;
         }
     }
 

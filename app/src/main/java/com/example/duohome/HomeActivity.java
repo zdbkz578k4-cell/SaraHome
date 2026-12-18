@@ -303,6 +303,10 @@ public class HomeActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == CarDeck.REQUEST_MIC) {
+            CarDeck.micAnswered(this, permissions);
+            return;
+        }
         if (requestCode != 1001) return;
         if (Places.permitted(this)) {
             refreshLocation(true);

@@ -195,6 +195,11 @@ final class CarHome {
         applyBackdropTheme();
     }
 
+    /** The box's apps in the driver's order (the home's dock shows the first ones). */
+    List<HomeActivity.AppEntry> orderedApps() {
+        return deduplicate(home.tvApps());
+    }
+
     /** «التطبيقات»: every app on the box. */
     void openAllApps() {
         openAllAppsModal(deduplicate(home.tvApps()));
@@ -880,6 +885,7 @@ final class CarHome {
         // Dedicated 'كل التطبيقات' drawer tile at the end of the dock row
         View allAppsTile = allAppsDrawerTile(visibleApps);
         addGridTile(allAppsTile, index++, cols, gap);
+        if (deck != null) deck.appsChanged();
     }
 
 

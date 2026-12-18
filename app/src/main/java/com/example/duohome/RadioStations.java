@@ -110,6 +110,45 @@ final class RadioStations {
         return out;
     }
 
+    /**
+     * 5.2.0-car: the station's own colour, taken from its logo (the home's dial glows in it); 0 for a station whose logo
+     * has none (black and white) or that has no logo: it then takes its group's colour.
+     */
+    static int brand(String id) {
+        if (id == null) return 0;
+        switch (id) {
+            case "alifalif": return 0xFF2492CB;
+            case "araby": return 0xFFC02E2D;
+            case "aswat": return 0xFFD21822;
+            case "bbc": return 0xFFB70000;
+            case "cairoquran": return 0xFFE5B70F;
+            case "chada": return 0xFFE50A10;
+            case "diwan": return 0xFF02A0B6;
+            case "hayat": return 0xFF036939;
+            case "hitradio": return 0xFFD2212C;
+            case "jazeera": return 0xFFC8A04A;
+            case "jeddah": return 0xFF910E1A;
+            case "khaleejiya": return 0xFF0983C9;
+            case "khuzama": return 0xFF8B6FC0;
+            case "kuwait": return 0xFF195094;
+            case "kuwaitquran": return 0xFFB8963E;
+            case "makkah": return 0xFFB8962E;
+            case "mazaj": return 0xFF1DA5DE;
+            case "mbcfm": return 0xFFE81F28;
+            case "medi1": return 0xFFFC2402;
+            case "nogoum": return 0xFF1A3058;
+            case "raya": return 0xFFF48223;
+            case "riyadh": return 0xFF0F7F4C;
+            case "saudia": return 0xFF06598D;
+            case "sawtelghad": return 0xFF143F81;
+            case "skynews": return 0xFFDC2E31;
+            case "sumer": return 0xFFE6042A;
+            case "tunisie": return 0xFFE42C24;
+            case "vdl": return 0xFF2F5B7E;
+            default: return 0;
+        }
+    }
+
     /** The bundled logo's drawable, or 0 when the station has none. */
     static int logo(Context context, String id) {
         return context.getResources().getIdentifier("radio_" + id, "drawable", context.getPackageName());

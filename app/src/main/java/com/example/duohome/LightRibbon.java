@@ -8,8 +8,10 @@ import android.graphics.Shader;
 import android.view.View;
 
 /**
- * 5.1.0-car: the player's coloured light wave: two ribbons of fine lines that twist slowly while something plays and
- * rest when it stops. Drawn from three colours of the moment (the cover's, the station's, the Quran's gold).
+ * 5.1.0-car: the player's coloured light wave: two ribbons of fine lines that twist while something plays and rest
+ * when it stops. Drawn from three colours of the moment (the cover's, the station's, the Quran's gold).
+ * 5.2.0-car: it follows the sound: louder swells it, wider and brighter, and quicker; softer calms it. Where there is
+ * no reading of the sound it breathes with a gentle pulse of its own.
  */
 final class LightRibbon extends View {
     private static final int LINES = 22;
@@ -22,7 +24,11 @@ final class LightRibbon extends View {
     private boolean moving;
     private boolean shown;
     private float phase;
-    private float energy = 0.55f;
+    /** The level drawn now (eased toward the sound's), and the one a still wave rests at. */
+    private float level = REST;
+    private static final float REST = 0.42f;
+    private Levels source;
+    private LevelListener listener;
     private long last;
     private int shaderW = -1;
 
@@ -35,6 +41,16 @@ final class LightRibbon extends View {
         }
     };
 
+    /** How loud it plays now: 0..1, or below 0 when there is no reading. */
+    interface Levels {
+        float level();
+    }
+
+    /** Told the level drawn on each frame (the dial's ticks follow it). */
+    interface LevelListener {
+        void levelDrawn(float level);
+    }
+
     LightRibbon(Context context) {
         super(context);
         float d = context.getResources().getDisplayMetrics().density;
@@ -44,6 +60,11 @@ final class LightRibbon extends View {
         glow.setStyle(Paint.Style.STROKE);
         glow.setStrokeWidth(7f * d);
         glow.setStrokeCap(Paint.Cap.ROUND);
+    }
+
+    void setLevels(Levels source, LevelListener listener) {
+        this.source = source;
+        this.listener = listener;
     }
 
     void setColors(int a, int b, int c) {
@@ -121,20 +142,29 @@ final class LightRibbon extends View {
     private void paint(Canvas c, int w, int h) {
         long now = android.os.SystemClock.uptimeMillis();
         if (moving) {
-            if (last != 0) phase += Math.min(100L, now - last) * 0.0011f;
-            energy += (1f - energy) * 0.05f;
+            float want = source != null ? source.level() : -1f;
+            if (want < 0f) {
+                // No reading: a slow breath with a quicker shimmer on it.
+                double t = now / 1000.0;
+                want = (float) (0.55 + 0.2 * Math.sin(t * 2.1) + 0.1 * Math.sin(t * 5.3 + 1.0));
+            }
+            // Up fast with the sound, down slower, as a meter falls back.
+            level += (want - level) * (want > level ? 0.5f : 0.14f);
+            if (last != 0) phase += Math.min(100L, now - last) * 0.0011f * (0.7f + 1.3f * level);
         } else {
-            energy = 0.55f;
+            level = REST;
         }
         last = now;
+        if (listener != null) listener.levelDrawn(moving ? level : 0f);
         shaders(w);
         float cy = h * 0.5f;
-        float amp = h * 0.25f * energy;
-        float spread = h * 0.16f;
+        float amp = h * (0.08f + 0.26f * level);
+        float spread = h * (0.08f + 0.16f * level);
+        float bright = Math.min(1.15f, 0.55f + 0.6f * level);
         int step = Math.max(10, w / 48);
         // The fainter ribbon behind, then the bright one in front.
-        ribbon(c, w, cy + h * 0.06f, amp * 0.75f, spread * 0.8f, step, phase * 0.7f + 2.1f, 0.55f);
-        ribbon(c, w, cy, amp, spread, step, phase, 1f);
+        ribbon(c, w, cy + h * 0.06f, amp * 0.75f, spread * 0.8f, step, phase * 0.7f + 2.1f, 0.55f * bright);
+        ribbon(c, w, cy, amp, spread, step, phase, bright);
     }
 
     private void ribbon(Canvas c, int w, float cy, float amp, float spread, int step, float ph, float strength) {
@@ -165,7 +195,7 @@ final class LightRibbon extends View {
             float edge = 1f - Math.abs(k) * 1.6f;
             int a = Math.round(Math.max(18f, 140f * edge) * strength);
             if (j % 6 == 3) {
-                glow.setAlpha(Math.round(16 * strength));
+                glow.setAlpha(Math.min(255, Math.round(16 * strength)));
                 c.drawLines(pts, 0, at, glow);
             }
             line.setAlpha(Math.min(255, a));
