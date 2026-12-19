@@ -642,7 +642,8 @@ final class CarDeck implements NowPlaying.Listener {
     // ---------------------------------------------------------------- media
 
     /** True: an app or an outside source (its session); false: the launcher's own player. */
-    private boolean showsApp() {
+    /** True while the dial shows another app's sound (it plays, or nothing of the home's own plays). */
+    boolean showsApp() {
         if (!np.has()) return false;
         if (np.playing()) return true;
         QuranPlayer q = tv.quran;
@@ -787,6 +788,18 @@ final class CarDeck implements NowPlaying.Listener {
     private void mediaPlayPause() {
         if (showsApp()) np.playPause();
         else tv.quran.togglePlayPause();
+        handler.postDelayed(this::updateMedia, 300L);
+    }
+
+    /**
+     * 5.3.2-car: the wheel's play / pause / stop while the dial shows an app go to that app, as the dial's own button
+     * does (they went to the Quran player, even with another app's song on the dial). Stop pauses: a session's
+     * controls have no stop the app keeps its place with.
+     */
+    void appKey(int code) {
+        boolean play = code == android.view.KeyEvent.KEYCODE_MEDIA_PLAY
+                || (code == android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE && !np.playing());
+        if (np.playing() != play) np.playPause();
         handler.postDelayed(this::updateMedia, 300L);
     }
 

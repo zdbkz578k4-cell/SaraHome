@@ -218,6 +218,13 @@ final class CarHome {
 
         // Media keys (steering wheel, the car's media screen) control Quran Radio/Surah playback directly
         if (action == KeyEvent.ACTION_DOWN && repeat == 0) {
+            // 5.3.2-car: while the dial shows another app, the wheel's play / pause / stop are that app's.
+            if ((code == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || code == KeyEvent.KEYCODE_MEDIA_PLAY
+                    || code == KeyEvent.KEYCODE_MEDIA_PAUSE || code == KeyEvent.KEYCODE_MEDIA_STOP)
+                    && deck != null && deck.showsApp()) {
+                deck.appKey(code);
+                return true;
+            }
             if (code == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) {
                 quran.togglePlayPause();
                 return true;
