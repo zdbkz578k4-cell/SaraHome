@@ -1,0 +1,116 @@
+// SmartTube (MIT licence, engine/SmartTube/LICENSE) built inside the launcher, so its videos play in the home's right card.
+// engine/SmartTube is a submodule pinned to one SmartTube commit; it pins its own MediaServiceCore and SharedModules.
+// SmartTube's Gradle files target an old toolchain, so this one module compiles the parts the card needs, together:
+//   MediaServiceCore: youtubeapi, mediaserviceinterfaces  (asks YouTube for a video's streams)
+//   SharedModules:    sharedutils, commons-io-2.8.0, j2v8 (its helpers, and the JS engine for YouTube's checks)
+//   exoplayer-amzn-2.10.6: core, dash, hls, sabr, okhttp  (SmartTube's own player, with YouTube's SABR streaming)
+// and src/main/java: the launcher's side (com.example.duohome.tube).
+// To follow a YouTube change: move engine/SmartTube to a newer commit (git submodule update --remote) and rebuild.
+apply plugin: 'com.android.library'
+
+def st = '../SmartTube'
+def msc = "$st/MediaServiceCore"
+def shm = "$st/SharedModules"
+def exo = "$st/exoplayer-amzn-2.10.6"
+
+android {
+    namespace = 'com.liskovsoft.sharedutils'   // the only package whose R class the engine uses
+    compileSdk = 37
+    defaultConfig { minSdk = 26 }
+    buildFeatures { buildConfig = true }      // sharedutils reads BuildConfig.DEBUG
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    sourceSets {
+        main {
+            def code = ['src/main/java',
+                        "$msc/youtubeapi/src/main/java", "$msc/mediaserviceinterfaces/src/main/java",
+                        "$shm/sharedutils/src/main/java", "$shm/commons-io-2.8.0/src/main/java", "$shm/j2v8/src/main/java",
+                        "$exo/library/core/src/main/java", "$exo/library/dash/src/main/java", "$exo/library/hls/src/main/java",
+                        "$exo/library/sabr/src/main/java", "$exo/extensions/okhttp/src/main/java"]
+            java.srcDirs = code
+            kotlin.srcDirs = code   // the engine keeps its .kt files beside the .java ones
+            // youtubeapi's and mediaserviceinterfaces' res hold only unused strings (and clash on app_name)
+            res.srcDirs = ["$shm/sharedutils/src/main/res"]
+            assets.srcDirs = ["$msc/youtubeapi/src/main/assets"]
+            jniLibs.srcDirs = ["$shm/j2v8/src/main/jniLibs"]
+        }
+    }
+    lint { abortOnError = false; checkReleaseBuilds = false }
+}
+
+// SABR's messages (exoplayer-amzn-2.10.6/library/sabr/src/main/proto) turned into Java with protoc, as SmartTube's
+// protobuf plugin does (that plugin predates this Android Gradle version).
+abstract class ProtocLite extends DefaultTask {
+    @InputFiles @PathSensitive(PathSensitivity.RELATIVE) abstract ConfigurableFileCollection getProtos()
+    @Input abstract Property<String> getProtoRoot()
+    @InputFiles abstract ConfigurableFileCollection getProtoc()
+    @OutputDirectory abstract DirectoryProperty getOutputDir()
+    @javax.inject.Inject abstract ExecOperations getExecOps()
+
+    @TaskAction void generate() {
+        File out = outputDir.get().asFile
+        out.deleteDir(); out.mkdirs()
+        File exe = protoc.singleFile
+        exe.setExecutable(true)
+        List<String> args = [exe.absolutePath, "--proto_path=${protoRoot.get()}".toString(), "--java_out=lite:${out}".toString()]
+        args.addAll(protos.files.collect { it.absolutePath }.sort())
+        execOps.exec { commandLine args }
+    }
+}
+def protoDir = file("$exo/library/sabr/src/main/proto")
+def osName = System.getProperty('os.name').toLowerCase()
+def protocOs = osName.contains('mac') ? 'osx' : osName.contains('win') ? 'windows' : 'linux'
+def protocArch = System.getProperty('os.arch') in ['aarch64', 'arm64'] ? 'aarch_64' : 'x86_64'
+configurations { protoc }
+def sabrProto = tasks.register('sabrProto', ProtocLite) {
+    protos.from(fileTree(protoDir) { include '**/*.proto' })
+    protoRoot.set(protoDir.absolutePath)
+    protoc.from(configurations.protoc)
+    outputDir.set(layout.buildDirectory.dir('generated/source/sabrProto'))
+}
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.sources.java.addGeneratedSourceDirectory(sabrProto, ProtocLite::getOutputDir)
+    }
+}
+
+dependencies {
+    protoc "com.google.protobuf:protoc:3.17.3:${protocOs}-${protocArch}@exe"
+    implementation 'com.google.protobuf:protobuf-javalite:3.17.3'   // SmartTube's version, matching the protoc above
+    compileOnly 'org.checkerframework:checker-qual:2.5.0'
+    compileOnly 'org.checkerframework:checker-compat-qual:2.5.0'
+
+    implementation 'androidx.annotation:annotation:1.9.1'
+    implementation 'androidx.appcompat:appcompat:1.2.0'
+    implementation 'androidx.preference:preference:1.1.0'
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.webkit:webkit:1.11.0'
+
+    // okhttp-brotli and cronet-okhttp ask for okhttp 4, but the engine is written against 3.12 (SmartTube forces it too)
+    implementation('com.squareup.okhttp3:okhttp') { version { strictly '3.12.13' } }
+    implementation 'com.squareup.okhttp3:okhttp-dnsoverhttps:3.12.13'
+    implementation 'com.squareup.okhttp3:logging-interceptor:3.12.13'
+    implementation 'com.squareup.okhttp3:okhttp-brotli:4.1.0'
+    implementation('com.localebro:okhttpprofiler:1.0.8') { exclude group: 'com.squareup.okhttp3', module: 'okhttp' }
+    implementation 'com.squareup.retrofit2:retrofit:2.5.0'
+    implementation 'com.squareup.retrofit2:converter-gson:2.5.0'
+    implementation 'com.google.code.gson:gson:2.8.2'
+    implementation 'com.jayway.jsonpath:json-path:2.4.0'
+    implementation 'com.grack:nanojson:1.7'
+    implementation 'com.github.florianingerl.util:regex:1.1.11'
+
+    // Cronet is only compiled against: the engine's YouTube calls do not use it (its interceptor is switched off), the card
+    // plays over OkHttp, and its native library would add megabytes per ABI. CronetManager catches the missing library.
+    implementation 'com.google.net.cronet:cronet-okhttp:0.1.0'
+    implementation 'org.chromium.net:cronet-api:105.5195.68'
+    compileOnly 'org.chromium.net:cronet-embedded:105.5195.68'
+
+    implementation 'io.reactivex.rxjava2:rxandroid:2.1.1'
+    implementation 'io.reactivex.rxjava2:rxjava:2.2.21'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
+    implementation 'com.jakewharton:disklrucache:2.0.2'
+    implementation 'info.guardianproject.netcipher:netcipher:2.1.0'
+    implementation 'dnsjava:dnsjava:2.1.9'
+}

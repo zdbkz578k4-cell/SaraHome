@@ -20,3 +20,5 @@ S18	1280x720	ar	-	off	home at night, MBC FM playing: its red +fm=mbcfm +desc=ت�
 S19	1280x720	ar	-	off	home by day, Riyadh radio playing, then the wheel's «التالي» +fm=riyadh +desc=تشغيل_أو_إيقاف +key=MEDIA_NEXT	10:30
 S20	1280x720	ar	-	off	home by day, Riyadh radio playing, then the wheel's play/pause: it pauses +fm=riyadh +desc=تشغيل_أو_إيقاف +key=MEDIA_PLAY_PAUSE	10:30
 S21	1280x720	ar	-	off	home at night, Riyadh radio playing, then the wheel's «السابق» +fm=riyadh +desc=تشغيل_أو_إيقاف +key=MEDIA_PREVIOUS	21:30
+S22	1280x720	ar	-	off	home by day, a YouTube video playing inside the card (SmartTube's engine) +tube=aqz-KE-bpKQ +desc=يوتيوب +wait=30	10:30
+S23	1280x720	ar	-	off	home at night, the card's video, then «ملء الشاشة» +tube=aqz-KE-bpKQ +desc=يوتيوب +wait=30 +then=ملء_الشاشة	21:30

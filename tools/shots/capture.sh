@@ -162,6 +162,13 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     <int name=\"tv_quran_mode\" value=\"2\" />
     <string name=\"radio_fm_id\">$fm</string>"
   fi
+  # «+tube=ID»: the card's last YouTube video is ID (a touch on the card then plays it, SmartTube's engine).
+  if [[ "$note" == *+tube=* ]]; then
+    tid="${note#*+tube=}"; tid="${tid%%[ ,]*}"
+    keys="$keys
+    <string name=\"tube_last_id\">$tid</string>
+    <long name=\"tube_last_pos\" value=\"0\" />"
+  fi
   # «+keep=PKG:PKG»: the apps protected from the memory cleaning (its «لا تُلمس» group).
   if [[ "$note" == *+keep=* ]]; then
     kp="${note#*+keep=}"; kp="${kp%%[ ,]*}"
@@ -172,7 +179,7 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     adb shell cmd notification allow_listener $PKG/$PKG.SaraMediaListener >>"$log" 2>&1
   fi
   printf '%s\n' "$keys" | timeout 30 adb shell "cat > /data/local/tmp/keys.xml"
-  adb shell "rm -f $DATA/*.bak; grep -vE 'name=\"(ui_language|tv_backdrop_id|tv_day_night_mode|drive_mode|sky_at|np_front|park_[a-z]+|trip_stats|speed_alert|mt_[a-z_]+|greet_[a-z]+|standby_min|fuel_[a-z]+|valet_[a-z]+|rem_[a-z_]+|prof_[a-z_0-9]+|tv_quran_mode|radio_fm_id|ram_keep|editorial_v470|bg_manual_v481|car_gps_init_v457)\"' /data/local/tmp/base.xml | grep -v '</map>' > $DATA/duo_home.xml; cat /data/local/tmp/keys.xml >> $DATA/duo_home.xml; echo '</map>' >> $DATA/duo_home.xml"
+  adb shell "rm -f $DATA/*.bak; grep -vE 'name=\"(ui_language|tv_backdrop_id|tv_day_night_mode|drive_mode|sky_at|np_front|park_[a-z]+|trip_stats|speed_alert|mt_[a-z_]+|greet_[a-z]+|standby_min|fuel_[a-z]+|valet_[a-z]+|rem_[a-z_]+|prof_[a-z_0-9]+|tv_quran_mode|radio_fm_id|ram_keep|tube_[a-z_]+|editorial_v470|bg_manual_v481|car_gps_init_v457)\"' /data/local/tmp/base.xml | grep -v '</map>' > $DATA/duo_home.xml; cat /data/local/tmp/keys.xml >> $DATA/duo_home.xml; echo '</map>' >> $DATA/duo_home.xml"
   owner="$(adb shell stat -c %u /data/data/$PKG | tr -d '\r')"
   adb shell "chown -R $owner:$owner /data/data/$PKG/shared_prefs; restorecon -R /data/data/$PKG/shared_prefs" >/dev/null 2>&1
   adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
@@ -213,6 +220,11 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     read -r x1 y1 x2 y2 <<< "$nums"
     if [[ -n "${y2:-}" ]]; then adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2)); else echo "$shot: «$dn» not found" >>"$log"; fi
     sleep 3
+  fi
+  # «... +wait=SECONDS»: then waits (a video to load and play).
+  if [[ "$note" == *+wait=* ]]; then
+    ws="${note#*+wait=}"; ws="${ws%%[ ,]*}"
+    sleep "$ws"
   fi
   # A shot whose note starts with «menu» opens the quick menu first (the round button found by its description);
   # «menu>words» then taps the row that starts with those words (a list opened from the menu).
@@ -303,6 +315,11 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     exit 3
   fi
   timeout 60 "$ADB_BIN" exec-out screencap -p > "$OUT/$shot.png"
+  # A video shot: everything the app's process logged (the engine's and the player's tags are not «duohome»).
+  if [[ "$note" == *+tube=* ]]; then
+    tpid="$(adb shell pidof $PKG | tr -d '\r')"
+    [[ -n "$tpid" ]] && adb logcat -d --pid="$tpid" | tail -600 > "$OUT/tube-$shot.txt" 2>/dev/null || true
+  fi
   # Frame-time sample for the shot (measured, not eyeballed).
   timeout 30 adb shell dumpsys gfxinfo $PKG | grep -E "Total frames|Janky|50th|90th|99th" | sed "s/^/$shot /" >>"$log"
   echo "$shot $size $lang $theme drive=$drive: $(stat -c %s "$OUT/$shot.png") bytes" | tee -a "$log"

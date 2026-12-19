@@ -5,36 +5,37 @@ name: Cook screenshots (emulator)
 on:
   push:
     branches: [ 'claude/**' ]
-    paths: [ 'app/**', 'tools/shots/**', '.github/workflows/cook-shots.yml' ]
+    paths: [ 'app/**', 'engine/**', 'tools/shots/**', '.github/workflows/cook-shots.yml' ]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  shots:
+  # 5.4.0-car: the APK is built once (Gradle, with SmartTube's engine) and handed to every group's emulator.
+  apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    # One fresh emulator per group: a single emulator drops off adb after a few shots on the hosted runners.
-    strategy:
-      fail-fast: false
-      matrix:
-        group: [ 'S01', 'S02', 'S03', 'S04', 'S05', 'S06', 'S07', 'S08', 'S09', 'S10', 'S11', 'S12', 'S13', 'S14', 'S15', 'S16', 'S17', 'S18', 'S19', 'S20', 'S21' ]
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
-      - name: Install SDK Platform 37.2 & Build Tools 37.0.0
+          cache: gradle
+      - name: Install SDK Platform 37 & Build Tools 37.0.0
         run: |
           SDK_MGR="$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")"
           if [ ! -x "$SDK_MGR" ]; then
             SDK_MGR="$(find /usr/local/lib/android/sdk/cmdline-tools -name sdkmanager -type f | head -n 1)"
           fi
           yes | "$SDK_MGR" --licenses > /dev/null || true
-          "$SDK_MGR" "platforms;android-37.2" "build-tools;37.0.0"
+          "$SDK_MGR" "platforms;android-37" "build-tools;37.0.0"
       - name: Build screenshot APK (unsigned, then a throwaway debug key)
+        env:
+          SARA_ABIS: x86_64
         run: |
           chmod +x build-apk.sh
           ./build-apk.sh --unsigned
@@ -42,6 +43,27 @@ jobs:
             -keyalg RSA -keysize 2048 -validity 2 -dname "CN=shots" >/dev/null
           "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign --ks /tmp/shots.jks --ks-pass pass:shotsonly \
             --out /tmp/shots.apk app/build/SaraHome-*-UNSIGNED.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shots-apk
+          path: /tmp/shots.apk
+          retention-days: 2
+
+  shots:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # One fresh emulator per group: a single emulator drops off adb after a few shots on the hosted runners.
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [ 'S01', 'S02', 'S03', 'S04', 'S05', 'S06', 'S07', 'S08', 'S09', 'S10', 'S11', 'S12', 'S13', 'S14', 'S15', 'S16', 'S17', 'S18', 'S19', 'S20', 'S21', 'S22', 'S23' ]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: shots-apk
+          path: /tmp
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

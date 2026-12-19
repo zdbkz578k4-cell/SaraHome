@@ -218,6 +218,13 @@ final class CarHome {
 
         // Media keys (steering wheel, the car's media screen) control Quran Radio/Surah playback directly
         if (action == KeyEvent.ACTION_DOWN && repeat == 0) {
+            // 5.4.0-car: while the card's video plays (or was paused by hand), the wheel's play / pause are its.
+            if ((code == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || code == KeyEvent.KEYCODE_MEDIA_PLAY
+                    || code == KeyEvent.KEYCODE_MEDIA_PAUSE) && deck != null
+                    && deck.video.ownsKeys(quran.isPlayingOrBuffering() || deck.np.playing())) {
+                deck.video.key(code);
+                return true;
+            }
             // 5.3.2-car: while the dial shows another app, the wheel's play / pause / stop are that app's.
             if ((code == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || code == KeyEvent.KEYCODE_MEDIA_PLAY
                     || code == KeyEvent.KEYCODE_MEDIA_PAUSE || code == KeyEvent.KEYCODE_MEDIA_STOP)
@@ -1080,6 +1087,7 @@ final class CarHome {
     void destroy() {
         files.close();
         pause();
+        deck.destroy();
         handler.removeCallbacksAndMessages(null);
         rear.stop();
         quran.destroy();
@@ -1102,6 +1110,10 @@ final class CarHome {
     }
 
     boolean back() {
+        if (deck != null && deck.video.isFull()) {
+            deck.video.closeFull();
+            return true;
+        }
         if (movingAppKey != null) {
             finishMoveMode(false);
             return true;

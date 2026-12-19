@@ -6,9 +6,14 @@ android {
         applicationId = 'com.example.duohome'
         minSdk = 26
         targetSdk = 37
-        versionCode = 137
-        versionName = '5.3.2-car'
+        versionCode = 138
+        versionName = '5.4.0-car'
+        // The engine's JS library (j2v8) is native: one copy per processor kind, ~30 MB each. The car's box is ARM;
+        // the emulator that takes the screenshots is x86_64 (CI passes -Pabis=x86_64 there).
+        ndk { abiFilters.addAll((project.findProperty('abis') ?: 'arm64-v8a,armeabi-v7a').toString().split(',')) }
     }
+    // Native libraries kept compressed in the APK: far smaller to download, unpacked once at install
+    packaging { jniLibs { useLegacyPackaging = true } }
     // The car edition's own key (made for 4.5.12-car). Every later car APK must be signed with it,
     // or it will not install over the one in the car. Keep a copy of app/sara-car.keystore somewhere safe.
     // Passwords are NOT in this file (see docs/SIGNING.md). They come from, in order:
@@ -31,8 +36,17 @@ android {
             keyPassword = ksValue('SARA_KEY_PASS', 'keyPassword', ksStorePass)
         }
     }
+    // Without the car key's password (a local build, or CI without secrets), or with -Punsigned (build-apk.sh
+    // --unsigned), the release APK is left unsigned and the debug one gets Gradle's own debug key: they run in the
+    // emulator but will not install over the car's copy.
+    def carKeyReady = !project.hasProperty('unsigned') && ksStorePass != null && signingConfigs.car.storeFile.exists()
     buildTypes {
-        debug { signingConfig = signingConfigs.car }
-        release { signingConfig = signingConfigs.car }
+        debug { if (carKeyReady) signingConfig = signingConfigs.car }
+        release { signingConfig = carKeyReady ? signingConfigs.car : null }
     }
+}
+
+dependencies {
+    // SmartTube's engine and player, for the video in the home's card (engine/stengine/build.gradle)
+    implementation project(':stengine')
 }

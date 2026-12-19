@@ -2,3 +2,6 @@ pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal()
 dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
 rootProject.name = 'SaraHome'
 include ':app'
+// SmartTube's engine, played inside the home's right card (engine/stengine/build.gradle)
+include ':stengine'
+project(':stengine').projectDir = file('engine/stengine')

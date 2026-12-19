@@ -26,6 +26,9 @@ MATERIAL = {
     'files': 'move-to-inbox-rounded', 'ram': 'cleaning-services-rounded', 'wifi': 'wifi-rounded',
     'pin': 'location-on-rounded', 'gear': 'settings-rounded', 'sliders': 'tune-rounded', 'close': 'close-rounded',
     'shield': 'shield-rounded', 'bolt': 'bolt-rounded', 'check': 'check-rounded',
+    # the video card
+    'fullscreen': 'fullscreen-rounded', 'fullexit': 'fullscreen-exit-rounded', 'back10': 'replay-10-rounded',
+    'fwd10': 'forward-10-rounded', 'video': 'smart-display-rounded',
     # the system's apps
     'call': 'call-rounded', 'person': 'person-rounded', 'alarm': 'alarm-rounded', 'camera': 'photo-camera-rounded',
     'folder': 'folder-rounded', 'image': 'image-rounded', 'calculate': 'calculate-rounded', 'sms': 'sms-rounded',

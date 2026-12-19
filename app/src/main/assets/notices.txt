@@ -26,3 +26,23 @@ Meteocons (the weather pictures: res/drawable-nodpi/wx_*.webp, drawn still)
 Simple Icons (the apps' marks on their tiles: res/drawable/si_*.xml)
   CC0 1.0 Universal (public domain). Each mark is a trademark of its owner, shown only to mark the tile that opens
   that owner's app. Source: https://simpleicons.org
+
+Software in Sara Home
+=====================
+
+SmartTube: its engine (MediaServiceCore, SharedModules) and its player, used for YouTube in the home's card
+(engine/SmartTube, built by engine/stengine)
+  Copyright (c) 2020-present yuliskov. MIT License (the same terms as Meteocons above).
+  Source: https://github.com/yuliskov/SmartTube
+
+ExoPlayer 2.10.6, as changed by SmartTube (its player, with SABR)
+  Copyright (C) The Android Open Source Project. Licensed under the Apache License, Version 2.0:
+  https://www.apache.org/licenses/LICENSE-2.0
+
+J2V8 (the JavaScript engine the YouTube engine uses)
+  Copyright (c) EclipseSource. Eclipse Public License 1.0: https://www.eclipse.org/legal/epl-v10.html
+  Source: https://github.com/eclipsesource/J2V8
+
+Apache Commons IO, OkHttp, Retrofit, Gson, RxJava, Protocol Buffers and the AndroidX libraries
+  Licensed under the Apache License, Version 2.0. JsonPath, nanojson, dnsjava and NetCipher under their own open
+  licences (Apache 2.0, MIT, BSD, BSD).

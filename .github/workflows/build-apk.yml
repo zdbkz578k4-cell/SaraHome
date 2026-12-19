@@ -13,19 +13,23 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      # 5.4.0-car: SmartTube's engine and player come from the submodule engine/SmartTube (and its own two).
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
-      - name: Install SDK Platform 37.2 & Build Tools 37.0.0
+          cache: gradle
+      - name: Install SDK Platform 37 & Build Tools 37.0.0
         run: |
           SDK_MGR="$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")"
           if [ ! -x "$SDK_MGR" ]; then
             SDK_MGR="$(find /usr/local/lib/android/sdk/cmdline-tools -name sdkmanager -type f | head -n 1)"
           fi
           yes | "$SDK_MGR" --licenses > /dev/null || true
-          "$SDK_MGR" "platforms;android-37.2" "build-tools;37.0.0"
+          "$SDK_MGR" "platforms;android-37" "build-tools;37.0.0"
       # The car key comes from repository secrets only (never from the repository itself):
       #   SARA_KEYSTORE_B64 (short name accepted: CARKEY)   base64 of the car keystore
       #   SARA_KEYSTORE_PASS (short name accepted: CARPASS) its password

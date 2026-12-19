@@ -45,6 +45,7 @@ final class CarDeck implements NowPlaying.Listener {
     final NowPlaying np;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final AudioLevel audio;
+    final VideoCard video;
 
     private float u = 1f;
     private int builtW, builtH;
@@ -85,6 +86,7 @@ final class CarDeck implements NowPlaying.Listener {
         this.tv = tv;
         this.home = tv.home;
         this.np = new NowPlaying(home, home.prefs, this);
+        this.video = new VideoCard(tv);
         this.audio = new AudioLevel(home, () -> {
             if (!resumed) return -1;
             if (showsApp()) return np.playing() ? 0 : -1;
@@ -112,10 +114,15 @@ final class CarDeck implements NowPlaying.Listener {
 
     void pause() {
         resumed = false;
+        video.pause();
         if (ribbon != null) ribbon.setShown(false);
         handler.removeCallbacks(tick);
         np.stop();
         audio.release();
+    }
+
+    void destroy() {
+        video.destroy();
     }
 
     void restyle() {
@@ -218,12 +225,13 @@ final class CarDeck implements NowPlaying.Listener {
         view.addView(dialBox(), dialParams());
 
         // On a screen wider than 1280 the sides stay near the dial, not out at the edges.
-        int side = px(52 + Math.max(0f, (w / u - 1280f) / 2f));
-        LinearLayout time = timeColumn();
-        FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(px(300), -2, Gravity.TOP | Gravity.START);
-        tl.setMarginStart(side);
-        tl.topMargin = px(70);
-        view.addView(time, tl);
+        float wider = Math.max(0f, (w / u - 1280f) / 2f);
+        int side = px(52 + wider);
+        LinearLayout card = startCard();
+        FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(px(330), -2, Gravity.TOP | Gravity.START);
+        tl.setMarginStart(px(36 + wider));
+        tl.topMargin = px(56);
+        view.addView(card, tl);
 
         LinearLayout src = sourcesColumn();
         FrameLayout.LayoutParams sl = new FrameLayout.LayoutParams(px(290), -2, Gravity.TOP | Gravity.END);
@@ -274,56 +282,62 @@ final class CarDeck implements NowPlaying.Listener {
         });
     }
 
-    // ---------------------------------------------------------------- the clock and the weather
+    // ---------------------------------------------------------------- the start card: the time, the weather, the video
 
-    private LinearLayout timeColumn() {
-        LinearLayout col = new LinearLayout(home);
-        col.setOrientation(LinearLayout.VERTICAL);
-        date = text("", 19, sub, false);
-        col.addView(date, new LinearLayout.LayoutParams(-1, -2));
+    /**
+     * 5.4.0-car: the start side is one card (the mockup «SmartTube مثبت داخل البطاقة»): the time and the weather on
+     * top, small, and under them YouTube playing inside the card (VideoCard).
+     */
+    private LinearLayout startCard() {
+        LinearLayout card = new LinearLayout(home);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(px(16), px(14), px(16), px(16));
+        GradientDrawable bg = fill(day ? 0xE6FFFFFF : 0x14FFFFFF, 28);
+        if (!day) bg.setStroke(Math.max(1, px(1)), 0x17FFFFFF);
+        card.setBackground(bg);
+        card.setElevation(px(day ? 6 : 0));
 
-        LinearLayout row = new LinearLayout(home);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.BOTTOM | Gravity.START);
-        clock = text("", 96, ink, true);
+        LinearLayout top = new LinearLayout(home);
+        top.setOrientation(LinearLayout.HORIZONTAL);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        clock = text("", 34, ink, true);
         clock.setTextDirection(View.TEXT_DIRECTION_LTR);
-        row.addView(clock, new LinearLayout.LayoutParams(-2, -2));
-        ampm = text("", 24, sub, true);
+        top.addView(clock, new LinearLayout.LayoutParams(-2, -2));
+        ampm = text("", 15, sub, true);
         LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(-2, -2);
-        al.setMarginStart(px(10));
-        al.bottomMargin = px(12);
-        row.addView(ampm, al);
-        LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, -2);
-        rl.topMargin = px(8);
-        col.addView(row, rl);
-
-        View line = new View(home);
-        line.setBackgroundColor(day ? 0x1A0F172A : 0x1AFFFFFF);
-        LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-1, Math.max(1, px(1)));
-        ll.topMargin = px(26);
-        ll.bottomMargin = px(26);
-        col.addView(line, ll);
-
+        al.setMarginStart(px(6));
+        top.addView(ampm, al);
+        top.addView(new View(home), new LinearLayout.LayoutParams(0, 1, 1f));
         LinearLayout wx = new LinearLayout(home);
         wx.setOrientation(LinearLayout.HORIZONTAL);
         wx.setGravity(Gravity.CENTER_VERTICAL);
         wxIcon = new ImageView(home);
         wxIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        wx.addView(wxIcon, new LinearLayout.LayoutParams(px(78), px(78)));
-        LinearLayout words = new LinearLayout(home);
-        words.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(0, -2, 1f);
-        wl.setMarginStart(px(14));
-        wx.addView(words, wl);
-        temp = text("", 46, ink, true);
-        words.addView(temp, new LinearLayout.LayoutParams(-1, -2));
-        sky = text("", 16, sub, false);
-        LinearLayout.LayoutParams kl = new LinearLayout.LayoutParams(-1, -2);
-        kl.topMargin = px(6);
-        words.addView(sky, kl);
+        wx.addView(wxIcon, new LinearLayout.LayoutParams(px(34), px(34)));
+        temp = text("", 24, ink, true);
+        LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-2, -2);
+        ml.setMarginStart(px(6));
+        wx.addView(temp, ml);
         clickable(wx, L10n.t("الطقس"), v -> WeatherPage.open(tv));
-        col.addView(wx, new LinearLayout.LayoutParams(-1, -2));
-        return col;
+        top.addView(wx, new LinearLayout.LayoutParams(-2, -2));
+        card.addView(top, new LinearLayout.LayoutParams(-1, -2));
+
+        LinearLayout second = new LinearLayout(home);
+        second.setOrientation(LinearLayout.HORIZONTAL);
+        date = text("", 13, sub, false);
+        second.addView(date, new LinearLayout.LayoutParams(0, -2, 1f));
+        sky = text("", 13, sub, false);
+        LinearLayout.LayoutParams kl = new LinearLayout.LayoutParams(-2, -2);
+        kl.setMarginStart(px(8));
+        second.addView(sky, kl);
+        LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, -2);
+        sl.topMargin = px(4);
+        card.addView(second, sl);
+
+        LinearLayout.LayoutParams vl = new LinearLayout.LayoutParams(-1, -2);
+        vl.topMargin = px(12);
+        card.addView(video.build(u, day, ink, sub), vl);
+        return card;
     }
 
     // ---------------------------------------------------------------- the dial
