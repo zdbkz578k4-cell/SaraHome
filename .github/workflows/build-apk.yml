@@ -58,7 +58,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: SaraHome-car-apk
-          path: app/build/SaraHome-*.apk
+          path: |
+            app/build/SaraHome-*.apk
+            app/build/SaraOsmAnd-*.apk
       - name: Publish the car release
         if: startsWith(github.ref, 'refs/tags/')
         env:
@@ -66,10 +68,14 @@ jobs:
         run: |
           case "$GITHUB_REF_NAME" in *-car*) ;; *) echo "::error::Car release tags must contain -car"; exit 1 ;; esac
           apk="$(ls app/build/SaraHome-*-car.apk | head -n 1)"
+          bridge="$(ls app/build/SaraOsmAnd-*.apk | grep -v UNSIGNED | head -n 1)"
           # The release may already exist (created by hand on github.com with this tag): then just attach the APK.
+          # The home's APK goes first: older homes update from a release's first .apk.
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" "$apk" --clobber
           else
             gh release create "$GITHUB_REF_NAME" "$apk" --title "سارة هوم للسيارة $GITHUB_REF_NAME" \
               --notes "Car edition (com.example.duohome)."
           fi
+          # «جسر OsmAnd» (GPLv3, source in bridge/): installed once, beside the home, for OsmAnd's turns.
+          gh release upload "$GITHUB_REF_NAME" "$bridge" --clobber

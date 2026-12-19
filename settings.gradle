@@ -5,3 +5,6 @@ include ':app'
 // SmartTube's engine, played inside the home's right card (engine/stengine/build.gradle)
 include ':stengine'
 project(':stengine').projectDir = file('engine/stengine')
+// «جسر OsmAnd»: a separate small app (GPLv3) that passes OsmAnd's next turn to the home (bridge/osmand)
+include ':osmandbridge'
+project(':osmandbridge').projectDir = file('bridge/osmand')

@@ -418,7 +418,7 @@ final class VideoCard implements CardTube.Listener {
         }
         for (int i = 0; i < r.length(); i++) {
             char c = r.charAt(i);
-            if (c >= 0x0600 && c <= 0x06FF) return r; // already in Arabic (the engine's own words)
+            if (c >= 0x0600 && c <= 0x06FF) return L10n.t(r); // the engine's own words, already in Arabic
         }
         return L10n.t("تعذّر تشغيل هذا المقطع");
     }

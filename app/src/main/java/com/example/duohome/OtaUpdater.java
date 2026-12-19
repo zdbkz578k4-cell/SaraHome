@@ -144,14 +144,23 @@ final class OtaUpdater {
             out.prerelease = r.optBoolean("prerelease");
             JSONArray assets = r.optJSONArray("assets");
             if (assets != null) {
+                // 5.4.0-car: a release also carries «جسر OsmAnd» (SaraOsmAnd-*.apk): the home's own file is
+                // SaraHome-*.apk, and any .apk only in a release without one.
+                JSONObject pick = null;
                 for (int k = 0; k < assets.length(); k++) {
                     JSONObject a = assets.optJSONObject(k);
-                    if (a != null && a.optString("name", "").toLowerCase(Locale.ROOT).endsWith(".apk")) {
-                        out.apkUrl = a.optString("browser_download_url", "");
-                        out.digest = a.optString("digest", "");
-                        out.size = a.optLong("size", 0L);
+                    String name = a == null ? "" : a.optString("name", "").toLowerCase(Locale.ROOT);
+                    if (!name.endsWith(".apk")) continue;
+                    if (name.startsWith("sarahome")) {
+                        pick = a;
                         break;
                     }
+                    if (pick == null) pick = a;
+                }
+                if (pick != null) {
+                    out.apkUrl = pick.optString("browser_download_url", "");
+                    out.digest = pick.optString("digest", "");
+                    out.size = pick.optLong("size", 0L);
                 }
             }
             return out;

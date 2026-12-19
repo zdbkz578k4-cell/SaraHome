@@ -16,7 +16,9 @@ final class DeckIcon extends Drawable {
             MOON = 9, PLAY = 10, PAUSE = 11, PREV = 12, NEXT = 13, NOTE = 14,
             GEAR = 16, PIN = 17, DOWNLOAD = 18, BOLT = 19, SLIDERS = 20, CLOSE = 21,
             FLASH = 22, SHIELD = 23, CHECK = 24, FULLSCREEN = 25, FULL_EXIT = 26, BACK10 = 27, FWD10 = 28,
-            VIDEO = 30;
+            VIDEO = 30, T_LEFT = 31, T_RIGHT = 32, T_SLIGHT_LEFT = 33, T_SLIGHT_RIGHT = 34, T_SHARP_LEFT = 35,
+            T_SHARP_RIGHT = 36, T_STRAIGHT = 37, T_U_LEFT = 38, T_U_RIGHT = 39, T_KEEP_LEFT = 40, T_KEEP_RIGHT = 41,
+            T_ROUND_LEFT = 42, T_ROUND_RIGHT = 43, T_OFF_ROUTE = 44;
     private final Drawable glyph;
     private final int size;
     /** The play controls sit small in their square; they are drawn larger to weigh the same as the rest. */
@@ -57,6 +59,20 @@ final class DeckIcon extends Drawable {
             case BACK10: return R.drawable.ms_back10;
             case FWD10: return R.drawable.ms_fwd10;
             case VIDEO: return R.drawable.ms_video;
+            case T_LEFT: return R.drawable.ms_tleft;
+            case T_RIGHT: return R.drawable.ms_tright;
+            case T_SLIGHT_LEFT: return R.drawable.ms_tsleft;
+            case T_SLIGHT_RIGHT: return R.drawable.ms_tsright;
+            case T_SHARP_LEFT: return R.drawable.ms_tshleft;
+            case T_SHARP_RIGHT: return R.drawable.ms_tshright;
+            case T_STRAIGHT: return R.drawable.ms_straight;
+            case T_U_LEFT: return R.drawable.ms_uleft;
+            case T_U_RIGHT: return R.drawable.ms_uright;
+            case T_KEEP_LEFT: return R.drawable.ms_kleft;
+            case T_KEEP_RIGHT: return R.drawable.ms_kright;
+            case T_ROUND_LEFT: return R.drawable.ms_rndleft;
+            case T_ROUND_RIGHT: return R.drawable.ms_rndright;
+            case T_OFF_ROUTE: return R.drawable.ms_offroute;
             case NOTE:
             default: return R.drawable.ms_music;
         }

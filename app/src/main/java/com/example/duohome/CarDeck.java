@@ -46,6 +46,10 @@ final class CarDeck implements NowPlaying.Listener {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final AudioLevel audio;
     final VideoCard video;
+    /** OsmAnd's next turn, through «جسر OsmAnd», on top of the card. */
+    final OsmAndLink osmand;
+    private final NavStrip nav;
+    private View headTop, headSecond, navBox;
 
     private float u = 1f;
     private int builtW, builtH;
@@ -78,6 +82,7 @@ final class CarDeck implements NowPlaying.Listener {
             int minute = (int) (System.currentTimeMillis() / 60000L);
             if (minute != lastMinute) refresh();
             else updateBar();
+            navChanged();
             handler.postDelayed(this, 1000L);
         }
     };
@@ -87,6 +92,8 @@ final class CarDeck implements NowPlaying.Listener {
         this.home = tv.home;
         this.np = new NowPlaying(home, home.prefs, this);
         this.video = new VideoCard(tv);
+        this.osmand = new OsmAndLink(home, this::navChanged);
+        this.nav = new NavStrip(home, osmand);
         this.audio = new AudioLevel(home, () -> {
             if (!resumed) return -1;
             if (showsApp()) return np.playing() ? 0 : -1;
@@ -104,6 +111,7 @@ final class CarDeck implements NowPlaying.Listener {
     void resume() {
         resumed = true;
         np.start();
+        osmand.start();
         if (ribbon != null) ribbon.setShown(true);
         if (isDay(home.prefs) != builtDay) build();
         refresh();
@@ -115,6 +123,7 @@ final class CarDeck implements NowPlaying.Listener {
     void pause() {
         resumed = false;
         video.pause();
+        osmand.stop();
         if (ribbon != null) ribbon.setShown(false);
         handler.removeCallbacks(tick);
         np.stop();
@@ -248,6 +257,11 @@ final class CarDeck implements NowPlaying.Listener {
         refresh();
     }
 
+    /** The live map is behind the home: the cards are drawn nearly solid so the streets do not show through. */
+    private boolean map() {
+        return tv.map != null;
+    }
+
     private GradientDrawable fill(int color, float radius) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(color);
@@ -294,7 +308,7 @@ final class CarDeck implements NowPlaying.Listener {
         LinearLayout card = new LinearLayout(home);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(px(16), px(14), px(16), px(16));
-        GradientDrawable bg = fill(day ? 0xE6FFFFFF : 0x14FFFFFF, 28);
+        GradientDrawable bg = fill(day ? (map() ? 0xF5FFFFFF : 0xE6FFFFFF) : (map() ? 0xEB0E1D33 : 0x14FFFFFF), 28);
         if (!day) bg.setStroke(Math.max(1, px(1)), 0x17FFFFFF);
         card.setBackground(bg);
         card.setElevation(px(day ? 6 : 0));
@@ -323,6 +337,7 @@ final class CarDeck implements NowPlaying.Listener {
         clickable(wx, L10n.t("الطقس"), v -> WeatherPage.open(tv));
         top.addView(wx, new LinearLayout.LayoutParams(-2, -2));
         card.addView(top, new LinearLayout.LayoutParams(-1, -2));
+        headTop = top;
 
         LinearLayout second = new LinearLayout(home);
         second.setOrientation(LinearLayout.HORIZONTAL);
@@ -335,11 +350,33 @@ final class CarDeck implements NowPlaying.Listener {
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, -2);
         sl.topMargin = px(4);
         card.addView(second, sl);
+        headSecond = second;
+
+        navBox = nav.build(u, day, ink, sub);
+        card.addView(navBox, new LinearLayout.LayoutParams(-1, -2));
 
         LinearLayout.LayoutParams vl = new LinearLayout.LayoutParams(-1, -2);
         vl.topMargin = px(12);
         card.addView(video.build(u, day, ink, sub), vl);
+        navChanged();
         return card;
+    }
+
+    /** While OsmAnd guides, its next turn takes the clock's place on top of the card. */
+    private void navChanged() {
+        if (navBox == null) return;
+        boolean guiding = nav.update();
+        int head = guiding ? View.GONE : View.VISIBLE;
+        if (headTop.getVisibility() != head) {
+            headTop.setVisibility(head);
+            headSecond.setVisibility(head);
+        }
+        LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) navBox.getLayoutParams();
+        int top = guiding ? 0 : px(10);
+        if (lp.topMargin != top) {
+            lp.topMargin = top;
+            navBox.setLayoutParams(lp);
+        }
     }
 
     // ---------------------------------------------------------------- the dial
@@ -459,7 +496,7 @@ final class CarDeck implements NowPlaying.Listener {
         ImageView b = new ImageView(home);
         b.setScaleType(ImageView.ScaleType.CENTER);
         b.setImageDrawable(new DeckIcon(home, icon, day ? ink : 0xFFFFFFFF, px(24)));
-        b.setBackground(fill(day ? 0xFFFFFFFF : 0x1FFFFFFF, 999));
+        b.setBackground(fill(day ? 0xFFFFFFFF : (map() ? 0xF0182A44 : 0x1FFFFFFF), 999));
         b.setElevation(px(day ? 5 : 0));
         clickable(b, desc, click);
         b.setLayoutParams(new LinearLayout.LayoutParams(px(60), px(60)));
@@ -515,9 +552,9 @@ final class CarDeck implements NowPlaying.Listener {
             if (on) {
                 bg = gradient(deep[0], deep[2], 20);
             } else if (day) {
-                bg = fill(0xBFFFFFFF, 20);
+                bg = fill(map() ? 0xF2FFFFFF : 0xBFFFFFFF, 20);
             } else {
-                bg = fill(0x0FFFFFFF, 20);
+                bg = fill(map() ? 0xE60E1D33 : 0x0FFFFFFF, 20);
                 bg.setStroke(Math.max(1, px(1)), 0x17FFFFFF);
             }
             c.setBackground(bg);
@@ -543,7 +580,7 @@ final class CarDeck implements NowPlaying.Listener {
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.TOP);
         bar.setPadding(px(22), px(12), px(22), px(8));
-        GradientDrawable bg = fill(day ? 0xB3FFFFFF : 0x0DFFFFFF, 30);
+        GradientDrawable bg = fill(day ? (map() ? 0xEBFFFFFF : 0xB3FFFFFF) : (map() ? 0xE60B1A2E : 0x0DFFFFFF), 30);
         if (!day) bg.setStroke(Math.max(1, px(1)), 0x14FFFFFF);
         bar.setBackground(bg);
         if (day) bar.setElevation(px(6));

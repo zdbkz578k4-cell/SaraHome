@@ -48,7 +48,7 @@ final class MapBackdrop {
 
     /** Where the car sits on the screen, as parts of its width (from the card's far side) and height. */
     private static final float CAR_X = 0.19f;
-    private static final float CAR_Y = 0.80f;
+    private static final float CAR_Y = 0.77f;
 
     final FrameLayout view;
     private final HomeActivity home;
@@ -128,7 +128,8 @@ final class MapBackdrop {
 
         car = new CarMarker(home);
         int box = Math.round(150 * u);
-        view.addView(car, new FrameLayout.LayoutParams(box, box));
+        // Placed from the left edge whatever the language (its place is worked out in screen pixels).
+        view.addView(car, new FrameLayout.LayoutParams(box, box, Gravity.TOP | Gravity.LEFT));
 
         credit = new TextView(home);
         credit.setText("OpenFreeMap · © OpenMapTiles · © OpenStreetMap");
@@ -150,6 +151,7 @@ final class MapBackdrop {
                 camera(false);
             }
         });
+        map.addOnDidFailLoadingMapListener(why -> android.util.Log.w("SaraHome", "map: failed: " + why));
         map.getMapAsync(m -> {
             ml = m;
             m.getUiSettings().setAllGesturesEnabled(false);

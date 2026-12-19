@@ -110,18 +110,28 @@ GRADLE_ARGS=(--no-daemon --console=plain)
 # shellcheck disable=SC2206
 [[ -n "${SARA_GRADLE_ARGS:-}" ]] && GRADLE_ARGS+=($SARA_GRADLE_ARGS)
 RELEASE_DIR="$ROOT/app/build/outputs/apk/release"
-rm -rf "$RELEASE_DIR"
+# «جسر OsmAnd» (bridge/osmand, GPLv3): a small app of its own, built and signed with the home.
+BRIDGE_DIR="$ROOT/bridge/osmand/build/outputs/apk/release"
+BRIDGE_VERSION="$(sed -n "s/^ *versionName = '\(.*\)'.*/\1/p" "$ROOT/bridge/osmand/build.gradle" | head -n 1)"
+rm -rf "$RELEASE_DIR" "$BRIDGE_DIR"
+rm -f "$ROOT"/app/build/SaraOsmAnd-*.apk
 if [[ $UNSIGNED -eq 1 ]]; then
-  (cd "$ROOT" && env -u SARA_KEYSTORE_PASS ./gradlew "${GRADLE_ARGS[@]}" -Punsigned :app:assembleRelease)
+  (cd "$ROOT" && env -u SARA_KEYSTORE_PASS ./gradlew "${GRADLE_ARGS[@]}" -Punsigned :app:assembleRelease :osmandbridge:assembleRelease)
   cp "$RELEASE_DIR/app-release-unsigned.apk" "$ROOT/app/build/SaraHome-$VERSION_NAME-UNSIGNED.apk"
+  cp "$BRIDGE_DIR/osmandbridge-release-unsigned.apk" "$ROOT/app/build/SaraOsmAnd-$BRIDGE_VERSION-UNSIGNED.apk"
   echo "UNSIGNED check build: $ROOT/app/build/SaraHome-$VERSION_NAME-UNSIGNED.apk (cannot be installed)"
+  echo "UNSIGNED bridge: $ROOT/app/build/SaraOsmAnd-$BRIDGE_VERSION-UNSIGNED.apk"
   exit 0
 fi
 (cd "$ROOT" && SARA_KEYSTORE_FILE="$KEYSTORE" SARA_KEYSTORE_PASS="$SARA_KS_PASS_INTERNAL" SARA_KEY_ALIAS="$KEY_ALIAS" \
-  SARA_KEY_PASS="$SARA_KEY_PASS_INTERNAL" ./gradlew "${GRADLE_ARGS[@]}" :app:assembleRelease)
+  SARA_KEY_PASS="$SARA_KEY_PASS_INTERNAL" ./gradlew "${GRADLE_ARGS[@]}" :app:assembleRelease :osmandbridge:assembleRelease)
 
-# 5. Check the signature.
+# 5. Check the signatures.
 APK="$ROOT/app/build/SaraHome-$VERSION_NAME.apk"
 cp "$RELEASE_DIR/app-release.apk" "$APK"
 "$BT/apksigner" verify --verbose --print-certs "$APK"
+BRIDGE_APK="$ROOT/app/build/SaraOsmAnd-$BRIDGE_VERSION.apk"
+cp "$BRIDGE_DIR/osmandbridge-release.apk" "$BRIDGE_APK"
+"$BT/apksigner" verify --verbose --print-certs "$BRIDGE_APK"
 echo "APK: $APK (version $VERSION_NAME, code $VERSION_CODE)"
+echo "Bridge APK: $BRIDGE_APK (version $BRIDGE_VERSION)"

@@ -29,6 +29,12 @@ MATERIAL = {
     # the video card
     'fullscreen': 'fullscreen-rounded', 'fullexit': 'fullscreen-exit-rounded', 'back10': 'replay-10-rounded',
     'fwd10': 'forward-10-rounded', 'video': 'smart-display-rounded',
+    # the next turn in the card (from OsmAnd)
+    'tleft': 'turn-left-rounded', 'tright': 'turn-right-rounded', 'tsleft': 'turn-slight-left-rounded',
+    'tsright': 'turn-slight-right-rounded', 'tshleft': 'turn-sharp-left-rounded', 'tshright': 'turn-sharp-right-rounded',
+    'straight': 'straight-rounded', 'uleft': 'u-turn-left-rounded', 'uright': 'u-turn-right-rounded',
+    'kleft': 'fork-left-rounded', 'kright': 'fork-right-rounded', 'rndleft': 'roundabout-left-rounded',
+    'rndright': 'roundabout-right-rounded', 'offroute': 'alt-route-rounded',
     # the system's apps
     'call': 'call-rounded', 'person': 'person-rounded', 'alarm': 'alarm-rounded', 'camera': 'photo-camera-rounded',
     'folder': 'folder-rounded', 'image': 'image-rounded', 'calculate': 'calculate-rounded', 'sms': 'sms-rounded',

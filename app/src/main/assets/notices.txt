@@ -56,3 +56,8 @@ The map: OpenStreetMap data through OpenFreeMap, in the OpenMapTiles layout
   Tiles and letters: OpenFreeMap (https://openfreemap.org). Layout: © OpenMapTiles (https://openmaptiles.org).
   The home's own day and night looks are drawn by tools/map/make_styles.py.
   The map's letters (Noto Sans, Noto Naskh Arabic) are under the SIL Open Font License 1.1.
+
+«جسر OsmAnd» (OsmAnd bridge), a separate small app installed beside the home
+  Not part of Sara Home: it passes OsmAnd's next turn to the home as plain messages. It and the OsmAnd API it is
+  built with are under the GNU General Public License v3 or later; source in the project's bridge/ folder.
+  OsmAnd © OsmAnd BV: https://osmand.net
