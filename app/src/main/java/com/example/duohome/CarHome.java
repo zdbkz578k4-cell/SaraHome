@@ -234,7 +234,12 @@ final class CarHome {
                 quran.stop();
                 return true;
             }
+            // 5.3.1-car: the wheel's next / previous do what the dial's buttons do (5.0.0 kept the key but lost the
+            // step, so the wheel did nothing while the home was in front).
             if (code == KeyEvent.KEYCODE_MEDIA_NEXT || code == KeyEvent.KEYCODE_MEDIA_PREVIOUS) {
+                boolean next = code == KeyEvent.KEYCODE_MEDIA_NEXT;
+                if (deck != null) deck.mediaStep(next);
+                else quran.skip(next);
                 return true;
             }
             // 4.8.2-car: the wheel's fast-forward / rewind move a surah by 10 s. Allowed while moving, unlike the

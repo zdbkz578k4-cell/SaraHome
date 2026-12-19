@@ -259,6 +259,12 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
       sleep 3
     fi
   fi
+  # «... +key=NAME»: then the key KEYCODE_NAME as the steering wheel sends it (MEDIA_NEXT, MEDIA_PREVIOUS ...).
+  if [[ "$note" == *+key=* ]]; then
+    kn="${note#*+key=}"; kn="${kn%%[ ,]*}"
+    adb shell input keyevent "KEYCODE_$kn"
+    sleep 4
+  fi
   # «... +then=WORDS»: after the menu, taps the view whose text starts with WORDS (underscores are spaces).
   if [[ "$note" == *+then=* ]]; then
     tw="${note#*+then=}"; tw="${tw%%[ ,]*}"; tw="${tw//_/ }"

@@ -790,7 +790,8 @@ final class CarDeck implements NowPlaying.Listener {
         handler.postDelayed(this::updateMedia, 300L);
     }
 
-    private void mediaStep(boolean next) {
+    /** The dial's «السابق» / «التالي», and the steering wheel's. */
+    void mediaStep(boolean next) {
         if (showsApp()) {
             if (next) np.next();
             else np.previous();
