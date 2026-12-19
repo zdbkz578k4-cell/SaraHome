@@ -220,7 +220,9 @@ final class CarDeck implements NowPlaying.Listener {
         bg.setGradientCenter(0.5f, 0.45f);
         bg.setGradientRadius(Math.max(w, h) * 0.62f);
         bg.setColors(day ? new int[]{0xFFFFFFFF, 0xFFEEF2F7, 0xFFDCE4EE} : new int[]{0xFF0F2440, 0xFF081426, 0xFF040A15});
-        view.setBackground(bg);
+        // With the live map the home is drawn over it; without (no map on this box) on its own backdrop.
+        view.setBackground(tv.map != null ? null : bg);
+        if (tv.map != null) tv.map.setDay(day);
 
         view.addView(dialBox(), dialParams());
 

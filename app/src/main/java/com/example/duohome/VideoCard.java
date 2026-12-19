@@ -68,6 +68,7 @@ final class VideoCard implements CardTube.Listener {
     private LinearLayout fullBar;
     private ImageView fullPlay;
     private TextView fullTime;
+    private TextView fullHint;
 
     private final Runnable tick = new Runnable() {
         @Override
@@ -78,7 +79,7 @@ final class VideoCard implements CardTube.Listener {
     };
 
     private final Runnable hideBar = () -> {
-        if (fullBar != null) fullBar.animate().alpha(0f).setDuration(250L).start();
+        if (fullBar != null && playing) fullBar.animate().alpha(0f).setDuration(250L).start();
     };
 
     VideoCard(CarHome tv) {
@@ -155,7 +156,7 @@ final class VideoCard implements CardTube.Listener {
         ctl.setOrientation(LinearLayout.HORIZONTAL);
         ctl.setGravity(Gravity.CENTER_VERTICAL);
         ctl.addView(roundBtn(DeckIcon.BACK10, L10n.t("رجوع 10 ثوانٍ"), v -> seek(-10_000), 46));
-        playBtn = roundBtn(DeckIcon.PLAY, L10n.t("تشغيل أو إيقاف"), v -> {
+        playBtn = roundBtn(DeckIcon.PLAY, L10n.t("تشغيل المقطع أو إيقافه"), v -> {
             if (tube == null || error != null || ended) askLink(); else toggle();
         }, 52);
         LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(px(52), px(52));
@@ -253,6 +254,18 @@ final class VideoCard implements CardTube.Listener {
         playBtn.setImageDrawable(new DeckIcon(home, playIcon, 0xFFFFFFFF, px(26)));
         playBtn.setBackground(fill(0xFFEF4444, 999));
         if (fullPlay != null) fullPlay.setImageDrawable(new DeckIcon(home, playIcon, 0xFFFFFFFF, px(30)));
+        if (fullHint != null) {
+            String fh = error != null ? error : loading ? L10n.t("يُحمَّل المقطع…") : ended ? L10n.t("انتهى المقطع") : null;
+            fullHint.setVisibility(fh == null ? View.GONE : View.VISIBLE);
+            if (fh != null) fullHint.setText(fh);
+            // The bar stays while nothing moves on the screen, and goes a moment after the video moves.
+            if (!playing) {
+                showBar();
+            } else {
+                handler.removeCallbacks(hideBar);
+                handler.postDelayed(hideBar, 3500L);
+            }
+        }
         updateTime();
     }
 
@@ -378,10 +391,36 @@ final class VideoCard implements CardTube.Listener {
 
     @Override
     public void onError(String reason) {
-        error = reason;
+        android.util.Log.w("SaraHome", "tube: " + reason);
+        error = say(reason);
         loading = false;
         playing = false;
         paint();
+    }
+
+    /** YouTube's and the player's reasons, said in the home's words. */
+    private static String say(String reason) {
+        String r = reason == null ? "" : reason;
+        String low = r.toLowerCase(java.util.Locale.US);
+        if (low.contains("not a bot") || low.contains("sign in to confirm")) {
+            return L10n.t("يوتيوب يطلب التحقق من هذه الشبكة · جرّب شبكة أخرى");
+        }
+        if (low.contains("unknownhost") || low.contains("timeout") || low.contains("connect")
+                || low.contains("unable to resolve")) {
+            return L10n.t("لا يوجد اتصال بالإنترنت");
+        }
+        if (low.contains("private")) return L10n.t("المقطع خاص");
+        if (low.contains("age") && (low.contains("confirm") || low.contains("restrict") || low.contains("inappropriate"))) {
+            return L10n.t("المقطع مقيّد بالعمر");
+        }
+        if (low.contains("unavailable") || low.contains("not available") || low.contains("removed")) {
+            return L10n.t("المقطع غير متاح");
+        }
+        for (int i = 0; i < r.length(); i++) {
+            char c = r.charAt(i);
+            if (c >= 0x0600 && c <= 0x06FF) return r; // already in Arabic (the engine's own words)
+        }
+        return L10n.t("تعذّر تشغيل هذا المقطع");
     }
 
     @Override
@@ -425,15 +464,15 @@ final class VideoCard implements CardTube.Listener {
         field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         field.setImeOptions(EditorInfo.IME_ACTION_GO);
         field.setTextDirection(View.TEXT_DIRECTION_LTR);
-        field.setTextColor(0xFFF5F7FF);
-        field.setHintTextColor(0x80F5F7FF);
+        field.setTextColor(MenuStyle.c(0xFFF5F7FF));
+        field.setHintTextColor(MenuStyle.c(0xFFB0BDD6));
         field.setHint("youtube.com/watch?v=…");
         field.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
         field.setPadding(tv.dpx(16), tv.dpx(12), tv.dpx(16), tv.dpx(12));
         GradientDrawable fb = new GradientDrawable();
-        fb.setColor(0x14FFFFFF);
+        fb.setColor(MenuStyle.c(0x14FFFFFF));
         fb.setCornerRadius(tv.dpx(14));
-        fb.setStroke(Math.max(1, tv.dpx(1)), 0x33FFFFFF);
+        fb.setStroke(Math.max(1, tv.dpx(1)), MenuStyle.c(0x33FFFFFF));
         field.setBackground(fb);
         if (clip != null) field.setText(clip);
         LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(-1, -2);
@@ -512,7 +551,7 @@ final class VideoCard implements CardTube.Listener {
 
     private void openFull() {
         if (full != null) return;
-        if (tube == null) {
+        if (tube == null || error != null) {
             askLink();
             return;
         }
@@ -524,6 +563,10 @@ final class VideoCard implements CardTube.Listener {
         TextureView big = new TextureView(home);
         fullFrame.addView(big, new FrameLayout.LayoutParams(-1, -1));
         full.addView(fullFrame, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
+        fullHint = label("", 18, 0xE6FFFFFF, false);
+        fullHint.setSingleLine(false);
+        fullHint.setGravity(Gravity.CENTER);
+        full.addView(fullHint, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
 
         fullBar = new LinearLayout(home);
         fullBar.setOrientation(LinearLayout.HORIZONTAL);
@@ -535,7 +578,7 @@ final class VideoCard implements CardTube.Listener {
         bb.setCornerRadius(px(999));
         fullBar.setBackground(bb);
         fullBar.addView(fullBtn(DeckIcon.BACK10, L10n.t("رجوع 10 ثوانٍ"), v -> seek(-10_000)));
-        fullPlay = fullBtn(DeckIcon.PAUSE, L10n.t("تشغيل أو إيقاف"), v -> toggle());
+        fullPlay = fullBtn(DeckIcon.PAUSE, L10n.t("تشغيل المقطع أو إيقافه"), v -> toggle());
         fullBar.addView(fullPlay);
         fullBar.addView(fullBtn(DeckIcon.FWD10, L10n.t("تقديم 10 ثوانٍ"), v -> seek(10_000)));
         fullTime = label("", 16, 0xFFFFFFFF, false);
@@ -590,6 +633,7 @@ final class VideoCard implements CardTube.Listener {
         fullBar = null;
         fullPlay = null;
         fullTime = null;
+        fullHint = null;
         if (tube != null && screen != null) tube.attach(screen);
     }
 

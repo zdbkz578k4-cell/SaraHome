@@ -46,3 +46,13 @@ J2V8 (the JavaScript engine the YouTube engine uses)
 Apache Commons IO, OkHttp, Retrofit, Gson, RxJava, Protocol Buffers and the AndroidX libraries
   Licensed under the Apache License, Version 2.0. JsonPath, nanojson, dnsjava and NetCipher under their own open
   licences (Apache 2.0, MIT, BSD, BSD).
+
+MapLibre Native for Android (the live map behind the home)
+  Copyright (c) MapLibre contributors; Copyright (c) Mapbox. BSD 2-Clause License.
+  Source: https://github.com/maplibre/maplibre-native
+
+The map: OpenStreetMap data through OpenFreeMap, in the OpenMapTiles layout
+  Map data © OpenStreetMap contributors, Open Database License (ODbL): https://www.openstreetmap.org/copyright
+  Tiles and letters: OpenFreeMap (https://openfreemap.org). Layout: © OpenMapTiles (https://openmaptiles.org).
+  The home's own day and night looks are drawn by tools/map/make_styles.py.
+  The map's letters (Noto Sans, Noto Naskh Arabic) are under the SIL Open Font License 1.1.

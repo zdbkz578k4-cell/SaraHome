@@ -100,6 +100,8 @@ final class CarHome {
 
     /** 5.0.0-car: the home drawn from nothing (CarDeck). */
     CarDeck deck;
+    /** The live map behind the home; null where it cannot be drawn. */
+    MapBackdrop map;
 
     CarHome(HomeActivity home) {
         this.home = home;
@@ -190,6 +192,8 @@ final class CarHome {
             if (deck != null) deck.mediaChanged();
         });
 
+        map = MapBackdrop.create(home);
+        if (map != null) view.addView(map.view, 0, new FrameLayout.LayoutParams(-1, -1));
         deck = new CarDeck(this);
         view.addView(deck.view, new FrameLayout.LayoutParams(-1, -1));
         applyBackdropTheme();
@@ -1029,6 +1033,7 @@ final class CarHome {
         refreshInfo();
         if (lastColumns != columns()) appsChanged();
         rear.start();
+        if (map != null) map.resume();
         deck.resume();
         showing = true;
         widgets.resume();
@@ -1064,6 +1069,7 @@ final class CarHome {
     void pause() {
         handler.removeCallbacks(networkLater);
         deck.pause();
+        if (map != null) map.pause();
         widgets.pause();
         showing = false;
         handler.removeCallbacks(tick);
@@ -1088,6 +1094,7 @@ final class CarHome {
         files.close();
         pause();
         deck.destroy();
+        if (map != null) map.destroy();
         handler.removeCallbacksAndMessages(null);
         rear.stop();
         quran.destroy();

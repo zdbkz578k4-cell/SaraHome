@@ -49,4 +49,10 @@ android {
 dependencies {
     // SmartTube's engine and player, for the video in the home's card (engine/stengine/build.gradle)
     implementation project(':stengine')
+    // The live map behind the home (OpenStreetMap through OpenFreeMap). The OpenGL ES build, which the car
+    // boxes' graphics have; it talks to the tile server through the same OkHttp 3.12 as SmartTube's engine
+    // (it only calls what 3.12 has), so OkHttp 4 is left out.
+    implementation('org.maplibre.gl:android-sdk-opengl:13.8.0') {
+        exclude group: 'com.squareup.okhttp3', module: 'okhttp'
+    }
 }
