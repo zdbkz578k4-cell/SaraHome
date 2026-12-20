@@ -9,6 +9,7 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RadialGradient;
+import android.graphics.RectF;
 import android.graphics.Shader;
 import android.location.Location;
 import android.location.LocationListener;
@@ -32,6 +33,8 @@ import org.maplibre.android.maps.MapLibreMap;
 import org.maplibre.android.maps.MapLibreMapOptions;
 import org.maplibre.android.maps.MapView;
 import org.maplibre.android.maps.Style;
+import org.maplibre.android.style.sources.Source;
+import org.maplibre.android.style.sources.VectorSource;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -152,6 +155,7 @@ final class MapBackdrop {
             }
         });
         map.addOnDidFailLoadingMapListener(why -> android.util.Log.w("SaraHome", "map: failed: " + why));
+        map.addOnDidBecomeIdleListener(this::countNames);
         map.getMapAsync(m -> {
             ml = m;
             m.getUiSettings().setAllGesturesEnabled(false);
@@ -215,6 +219,28 @@ final class MapBackdrop {
         if (json == null) return;
         if (L10n.isEnglish()) json = json.replace("\"name:ar\"", "\"name:en\"");
         ml.setStyle(new Style.Builder().fromJson(json));
+    }
+
+    private String lastCount;
+
+    /** How many names the loaded tiles hold and how many the map placed on the screen; logged when it changes. */
+    private void countNames() {
+        Style s = ml != null ? ml.getStyle() : null;
+        if (s == null || !s.isFullyLoaded()) return;
+        try {
+            int placed = ml.queryRenderedFeatures(new RectF(0, 0, map.getWidth(), map.getHeight()),
+                    "road-name", "place-small", "place-big", "water-name").size();
+            int held = -1;
+            Source src = s.getSource("omt");
+            if (src instanceof VectorSource)
+                held = ((VectorSource) src).querySourceFeatures(new String[]{"transportation_name", "place"}, null).size();
+            String c = "map: names held=" + held + " placed=" + placed + " zoom=" + Math.round(ml.getCameraPosition().zoom * 10) / 10f;
+            if (c.equals(lastCount)) return;
+            lastCount = c;
+            android.util.Log.i("SaraHome", c);
+        } catch (Throwable t) {
+            android.util.Log.w("SaraHome", "map: names: " + t);
+        }
     }
 
     private String asset(String path) {

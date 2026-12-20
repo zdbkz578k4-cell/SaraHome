@@ -224,7 +224,11 @@ public final class CardTube {
             });
             mPlayer.addListener(new Player.EventListener() {
                 @Override public void onPlayerStateChanged(boolean playWhenReady, int state) {
-                    if (mListener != null) mListener.onState(state, playWhenReady && state == Player.STATE_READY);
+                    if (mListener != null) mListener.onState(state, isPlaying());
+                }
+                // A call or the voice assistant holds the sound for a while: the video waits, and is not shown playing.
+                @Override public void onPlaybackSuppressionReasonChanged(int reason) {
+                    if (mListener != null && mPlayer != null) mListener.onState(mPlayer.getPlaybackState(), isPlaying());
                 }
                 @Override public void onPlayerError(ExoPlaybackException error) {
                     Throwable cause = error.getCause();
@@ -235,8 +239,15 @@ public final class CardTube {
         return mPlayer;
     }
 
+    /** Heard now: meant to play, ready, and not held by a call or another app's short sound. */
     public boolean isPlaying() {
-        return mPlayer != null && mPlayer.getPlayWhenReady() && mPlayer.getPlaybackState() == Player.STATE_READY;
+        return mPlayer != null && mPlayer.getPlayWhenReady() && mPlayer.getPlaybackState() == Player.STATE_READY
+                && mPlayer.getPlaybackSuppressionReason() == Player.PLAYBACK_SUPPRESSION_REASON_NONE;
+    }
+
+    /** Still meant to play: false once paused by hand, or after another player took the sound for good. */
+    public boolean wantsToPlay() {
+        return mPlayer != null && mPlayer.getPlayWhenReady();
     }
 
     public void setPlaying(boolean play) {

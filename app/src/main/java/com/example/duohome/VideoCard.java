@@ -301,6 +301,7 @@ final class VideoCard implements CardTube.Listener {
     }
 
     private void play(String link, long startMs) {
+        takeSound();
         error = null;
         userPaused = false;
         ended = false;
@@ -316,6 +317,7 @@ final class VideoCard implements CardTube.Listener {
     private void toggle() {
         if (tube == null) return;
         boolean play = !(playing || loading);
+        if (play) takeSound(); else silenced = 0;
         tube.setPlaying(play);
         userPaused = !play;
         if (!play) remember();
@@ -339,6 +341,7 @@ final class VideoCard implements CardTube.Listener {
     void key(int code) {
         boolean play = code == KeyEvent.KEYCODE_MEDIA_PLAY
                 || (code == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE && !(playing || loading));
+        if (play) takeSound(); else silenced = 0;
         tube.setPlaying(play);
         userPaused = !play;
         if (!play) remember();
@@ -347,7 +350,43 @@ final class VideoCard implements CardTube.Listener {
     /** The home is leaving the screen: the picture cannot follow, so the video stops where it is. */
     void pause() {
         if (tube != null && (playing || loading)) tube.setPlaying(false);
+        silenced = 0; // the screen may be going dark: nothing starts by itself
         remember();
+    }
+
+    // ================================================================ the sound, shared
+
+    private static final int SILENCED_DIAL = 1, SILENCED_APP = 2;
+    /** Who the video silenced when it was started: the dial's Quran or radio, or another app's player. */
+    private int silenced;
+
+    private NowPlaying apps() {
+        return tv.deck != null ? tv.deck.np : null;
+    }
+
+    /** The video is about to take the sound: note who had it. */
+    private void takeSound() {
+        if (playing || loading) return;
+        NowPlaying np = apps();
+        if (tv.quran.isPlayingOrBuffering()) silenced = SILENCED_DIAL;
+        else if (np != null && np.has() && np.playing()) silenced = SILENCED_APP;
+        else silenced = 0;
+        android.util.Log.i("SaraHome", "sound: the video takes the sound from " + who(silenced));
+    }
+
+    private static String who(int s) {
+        return s == SILENCED_DIAL ? "the dial" : s == SILENCED_APP ? "another app" : "no one";
+    }
+
+    /** The video ended or could not play: what it silenced plays again, unless something else plays meanwhile. */
+    private void giveSoundBack() {
+        int s = silenced;
+        silenced = 0;
+        NowPlaying np = apps();
+        if (s == 0 || tv.quran.isPlayingOrBuffering() || (np != null && np.playing())) return;
+        android.util.Log.i("SaraHome", "sound: the video gives the sound back to " + who(s));
+        if (s == SILENCED_DIAL) tv.quran.resume();
+        else if (np != null && np.has()) np.playPause();
     }
 
     void destroy() {
@@ -371,7 +410,7 @@ final class VideoCard implements CardTube.Listener {
 
     @Override
     public void onState(int state, boolean playing) {
-        boolean was = this.playing;
+        boolean was = this.playing, wasOn = this.playing || this.loading;
         this.playing = playing;
         loading = state == Player.STATE_BUFFERING;
         ended = state == Player.STATE_ENDED;
@@ -384,8 +423,16 @@ final class VideoCard implements CardTube.Listener {
                 handler.removeCallbacks(tick);
                 handler.post(tick);
             }
+        } else if (wasOn && !ended && !userPaused && tube != null) {
+            // A call, the radio or another app has the sound now: the place is kept. Taken for good (the user
+            // started something else), there is nothing to give back when the video is done.
+            remember();
+            if (!tube.wantsToPlay()) silenced = 0;
         }
-        if (ended) remember();
+        if (ended) {
+            remember();
+            giveSoundBack();
+        }
         paint();
     }
 
@@ -395,6 +442,7 @@ final class VideoCard implements CardTube.Listener {
         error = say(reason);
         loading = false;
         playing = false;
+        giveSoundBack();
         paint();
     }
 

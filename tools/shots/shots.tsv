@@ -24,3 +24,4 @@ S22	1280x720	ar	-	off	home by day, a YouTube video playing inside the card (Smar
 S23	1280x720	ar	-	off	home at night, the card's video, then «ملء الشاشة» +tube=aqz-KE-bpKQ +desc=يوتيوب +wait=30 +then=ملء_الشاشة	21:30
 S24	1280x720	ar	-	off	home by day while OsmAnd guides: the turn strip on top of the card (a right turn onto King Fahd Road) +nav=350:5:0:1320:14200:طريق_الملك_فهد	10:30
 S25	1280x720	ar	-	off	home at night while OsmAnd guides: a roundabout, second exit, no street name +nav=120:13:2:540:4300:	21:30
+S26	1280x720	ar	-	off	home by day: the wheel starts the Quran radio, then a video is started in the card; the radio is not left silent when the video cannot play +radio +tube=aqz-KE-bpKQ +desc=يوتيوب +wait=30	10:30

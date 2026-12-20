@@ -217,6 +217,11 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     if [[ -n "${y2:-}" ]]; then adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2)); else echo "$shot: sources chip not found" >>"$log"; fi
     sleep 3
   fi
+  # «... +radio»: first the wheel's play key, so the dial's source (the Quran radio) is heard before the taps.
+  if [[ "$note" == *+radio* ]]; then
+    adb shell input keyevent KEYCODE_MEDIA_PLAY
+    sleep 8
+  fi
   # «... +desc=NAME»: taps the view whose content description is NAME (up to the next space or comma).
   if [[ "$note" == *+desc=* ]]; then
     dn="${note#*+desc=}"; dn="${dn%%[ ,]*}"; dn="${dn//_/ }"
