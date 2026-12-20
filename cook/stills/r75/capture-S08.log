@@ -5,23 +5,23 @@ Starting: Intent { cmp=com.example.duohome/.HomeActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.example.duohome/.HomeActivity
-TotalTime: 1097
-WaitTime: 1104
+TotalTime: 1785
+WaitTime: 1799
 Complete
 S08 prefs after launch: name="ui_language">ar name="tv_backdrop_id">- name="drive_mode">off 
-S08 drop address: http://10.0.2.16:8765/b589e5e0ec90
+S08 drop address: http://10.0.2.16:8765/9da4b1538ab3
 S08 drop page: أرسل إلى
 S08 drop small: ok
 S08 drop big: ok
 S08 drop wrong key: 404
-S08 drop saved: total 2944 -rwxrwx--- 1 u0_a176 media_rw 3000000 2026-12-20 02:10 trip-photo.jpg -rwxrwx--- 1 u0_a176 media_rw      20 2026-12-20 02:10 ملاحظة.txt 
-S08 Total frames rendered: 67
-S08 Janky frames: 41 (61.19%)
-S08 Janky frames (legacy): 26 (38.81%)
-S08 50th percentile: 16ms
-S08 90th percentile: 53ms
-S08 99th percentile: 1050ms
-S08 50th gpu percentile: 16ms
+S08 drop saved: total 2944 -rwxrwx--- 1 u0_a179 media_rw 3000000 2026-12-20 08:26 trip-photo.jpg -rwxrwx--- 1 u0_a179 media_rw      20 2026-12-20 08:26 ملاحظة.txt 
+S08 Total frames rendered: 62
+S08 Janky frames: 51 (82.26%)
+S08 Janky frames (legacy): 48 (77.42%)
+S08 50th percentile: 32ms
+S08 90th percentile: 105ms
+S08 99th percentile: 2050ms
+S08 50th gpu percentile: 4950ms
 S08 90th gpu percentile: 4950ms
 S08 99th gpu percentile: 4950ms
-S08 1280x720 ar - drive=off: 46699 bytes
+S08 1280x720 ar - drive=off: 46915 bytes

@@ -1,0 +1,21 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1099
+WaitTime: 1104
+Complete
+S21 prefs after launch: name="ui_language">ar name="tv_backdrop_id">- name="drive_mode">off 
+S21 Total frames rendered: 201
+S21 Janky frames: 125 (62.19%)
+S21 Janky frames (legacy): 151 (75.12%)
+S21 50th percentile: 32ms
+S21 90th percentile: 48ms
+S21 99th percentile: 800ms
+S21 50th gpu percentile: 21ms
+S21 90th gpu percentile: 4950ms
+S21 99th gpu percentile: 4950ms
+S21 1280x720 ar - drive=off: 501799 bytes
