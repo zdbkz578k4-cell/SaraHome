@@ -1,0 +1,23 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1753
+WaitTime: 1768
+Complete
+S13 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S13: menu button not found in the UI dump
+S13: row «تنظيف الذاكرة» not found
+S13 Total frames rendered: 61
+S13 Janky frames: 61 (100.00%)
+S13 Janky frames (legacy): 14 (22.95%)
+S13 50th percentile: 57ms
+S13 90th percentile: 150ms
+S13 99th percentile: 1550ms
+S13 50th gpu percentile: 4950ms
+S13 90th gpu percentile: 4950ms
+S13 99th gpu percentile: 4950ms
+S13 1280x720 ar - drive=off: 555023 bytes
