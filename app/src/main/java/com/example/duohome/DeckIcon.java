@@ -18,7 +18,8 @@ final class DeckIcon extends Drawable {
             FLASH = 22, SHIELD = 23, CHECK = 24, FULLSCREEN = 25, FULL_EXIT = 26, BACK10 = 27, FWD10 = 28,
             VIDEO = 30, T_LEFT = 31, T_RIGHT = 32, T_SLIGHT_LEFT = 33, T_SLIGHT_RIGHT = 34, T_SHARP_LEFT = 35,
             T_SHARP_RIGHT = 36, T_STRAIGHT = 37, T_U_LEFT = 38, T_U_RIGHT = 39, T_KEEP_LEFT = 40, T_KEEP_RIGHT = 41,
-            T_ROUND_LEFT = 42, T_ROUND_RIGHT = 43, T_OFF_ROUTE = 44;
+            T_ROUND_LEFT = 42, T_ROUND_RIGHT = 43, T_OFF_ROUTE = 44, EQ = 45, STAR = 46, STAR_OFF = 47, SURAHS = 48,
+            SAVED = 49, SAVE = 50, TOUCH = 51, TOP = 52, INFO = 53, HIDE = 54, PERSON = 55, TRASH = 56;
     private final Drawable glyph;
     private final int size;
     /** The play controls sit small in their square; they are drawn larger to weigh the same as the rest. */
@@ -73,6 +74,18 @@ final class DeckIcon extends Drawable {
             case T_ROUND_LEFT: return R.drawable.ms_rndleft;
             case T_ROUND_RIGHT: return R.drawable.ms_rndright;
             case T_OFF_ROUTE: return R.drawable.ms_offroute;
+            case EQ: return R.drawable.ms_eq;
+            case STAR: return R.drawable.ms_star;
+            case STAR_OFF: return R.drawable.ms_staroff;
+            case SURAHS: return R.drawable.ms_surahs;
+            case SAVED: return R.drawable.ms_saved;
+            case SAVE: return R.drawable.ms_save;
+            case TOUCH: return R.drawable.ms_touch;
+            case TOP: return R.drawable.ms_top;
+            case INFO: return R.drawable.ms_info;
+            case HIDE: return R.drawable.ms_hide;
+            case PERSON: return R.drawable.ms_person;
+            case TRASH: return R.drawable.ms_trash;
             case NOTE:
             default: return R.drawable.ms_music;
         }

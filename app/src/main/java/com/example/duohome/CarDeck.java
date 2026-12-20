@@ -20,6 +20,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -71,6 +72,8 @@ final class CarDeck implements NowPlaying.Listener {
     private TextView mTitle, mSub, tStart, tEnd, nextLine;
     private final LinearLayout[] srcCards = new LinearLayout[3];
     private LinearLayout dockRow;
+    /** The apps the bottom bar shows now, by key, in its order («كل التطبيقات» shows them first). */
+    final List<String> docked = new ArrayList<>();
     private String mediaKey;
     private int[] wave = {0xFFFFE29A, 0xFFF59E0B, 0xFFEA580C};
     private int[] deep = {0xFFB45309, 0xFFD97706, 0xFF92400E};
@@ -591,6 +594,7 @@ final class CarDeck implements NowPlaying.Listener {
 
     private void fillDock() {
         dockRow.removeAllViews();
+        docked.clear();
         List<HomeActivity.AppEntry> apps = tv.orderedApps();
         int room = Math.max(4, Math.min(9, (int) ((builtW / u - 640f) / 98f)));
         int shown = 0;
@@ -603,6 +607,7 @@ final class CarDeck implements NowPlaying.Listener {
             iv.setImageDrawable(icon);
             View item = dockItem(iv, e.label, ink);
             clickable(item, e.label, v -> home.launch(e, v));
+            docked.add(e.key);
             item.setOnLongClickListener(v -> {
                 tv.openAllApps();
                 return true;
@@ -892,7 +897,7 @@ final class CarDeck implements NowPlaying.Listener {
         } else if (which == SRC_RADIO) {
             RadioPage.open(tv);
         } else {
-            tv.library.open(QuranLibrary.TAB_RECITERS);
+            tv.library.open(QuranLibrary.tabFor(tv.quran));
         }
     }
 

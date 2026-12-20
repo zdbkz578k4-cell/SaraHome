@@ -49,6 +49,7 @@ final class RamCleaner {
     private static final int CLOSED = 0, SELF = 1, PLAYING = 2, NAVIGATION = 3, KEPT = 4;
 
     private final CarHome tv;
+    private final PageKit kit;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private FrameLayout page;
     private Gauge gauge;
@@ -59,28 +60,19 @@ final class RamCleaner {
 
     RamCleaner(CarHome tv) {
         this.tv = tv;
+        this.kit = new PageKit(tv);
     }
 
     private int px(float v) {
-        int w = tv.view.getWidth(), h = tv.view.getHeight();
-        float u = w > 0 && h > 0 ? Math.min(w / 1280f, h / 720f) : 1f;
-        return Math.round(v * u);
+        return kit.px(v);
     }
 
     private boolean light() {
-        return tv.theme.light;
+        return kit.light();
     }
 
     private int ink() {
-        return light() ? 0xFF0F172A : 0xFFFFFFFF;
-    }
-
-    private int sub() {
-        return light() ? 0xFF64748B : 0xFF9CC3D5;
-    }
-
-    private int panel() {
-        return light() ? 0xFFFFFFFF : 0xE0061E2F;
+        return kit.ink();
     }
 
     // ---------------------------------------------------------------- memory
@@ -168,39 +160,11 @@ final class RamCleaner {
 
     void open() {
         if (page != null) close();
-        page = new FrameLayout(tv.home);
-        page.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                light() ? new int[]{0xFFF3F6FA, 0xFFE6ECF3} : new int[]{0xFF0B3B5C, 0xFF0E7490}));
-        page.setClickable(true);
-        page.setLayoutDirection(L10n.dir());
+        page = kit.page();
         LinearLayout col = new LinearLayout(tv.home);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(px(24), px(22), px(24), px(20));
-
-        // The head: the badge and the title, and the round close button.
-        LinearLayout head = new LinearLayout(tv.home);
-        head.setGravity(Gravity.CENTER_VERTICAL);
-        ImageView badge = new ImageView(tv.home);
-        badge.setScaleType(ImageView.ScaleType.CENTER);
-        badge.setImageDrawable(new DeckIcon(tv.home, DeckIcon.FLASH, 0xFFFFFFFF, px(28)));
-        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFFFB7185, 0xFFE11D48});
-        bg.setCornerRadius(px(16));
-        badge.setBackground(bg);
-        head.addView(badge, new LinearLayout.LayoutParams(px(48), px(48)));
-        TextView title = label(L10n.t("تنظيف الذاكرة"), 28, ink(), true);
-        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, -2, 1f);
-        tl.setMarginStart(px(14));
-        head.addView(title, tl);
-        ImageView close = new ImageView(tv.home);
-        close.setScaleType(ImageView.ScaleType.CENTER);
-        close.setImageDrawable(new DeckIcon(tv.home, DeckIcon.CLOSE, sub(), px(24)));
-        close.setBackground(round(panel(), px(999)));
-        if (light()) close.setElevation(px(3));
-        close.setContentDescription(L10n.t("إغلاق"));
-        close.setClickable(true);
-        close.setOnClickListener(v -> close());
-        CarUi.pressable(close, px(999));
-        head.addView(close, new LinearLayout.LayoutParams(px(52), px(52)));
+        LinearLayout head = kit.head(DeckIcon.FLASH, 0xFFFB7185, 0xFFE11D48, L10n.t("تنظيف الذاكرة"), null, 0, this::close);
         col.addView(head, new LinearLayout.LayoutParams(-1, -2));
 
         LinearLayout main = new LinearLayout(tv.home);
@@ -219,17 +183,17 @@ final class RamCleaner {
         hero.setElevation(px(8));
         gauge = new Gauge(tv.home);
         hero.addView(gauge, new LinearLayout.LayoutParams(px(300), px(300)));
-        freeLine = label("", 19, 0xD9FFFFFF, false);
+        freeLine = kit.label("", 19, 0xD9FFFFFF, false);
         freeLine.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(-1, -2);
         fl.topMargin = -px(16);
         hero.addView(freeLine, fl);
-        result = label("", 17, 0xFF86EFAC, true);
+        result = kit.label("", 17, 0xFF86EFAC, true);
         result.setGravity(Gravity.CENTER);
         result.setPadding(px(18), 0, px(18), 0);
-        result.setCompoundDrawablesRelative(sized(new DeckIcon(tv.home, DeckIcon.CHECK, 0xFF86EFAC, px(20))), null, null, null);
+        result.setCompoundDrawablesRelative(PageKit.sized(new DeckIcon(tv.home, DeckIcon.CHECK, 0xFF86EFAC, px(20))), null, null, null);
         result.setCompoundDrawablePadding(px(8));
-        result.setBackground(round(0x294ADE80, px(999)));
+        result.setBackground(PageKit.round(0x294ADE80, px(999)));
         result.setVisibility(View.INVISIBLE);
         LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-2, px(40));
         rl.topMargin = px(12);
@@ -243,47 +207,30 @@ final class RamCleaner {
         button.setClickable(true);
         button.setOnClickListener(v -> run());
         CarUi.pressable(button, px(999));
-        buttonText = label("", 24, 0xFFFFFFFF, true);
+        buttonText = kit.label("", 24, 0xFFFFFFFF, true);
         buttonText.setSingleLine(true);
-        buttonText.setCompoundDrawablesRelative(sized(new DeckIcon(tv.home, DeckIcon.FLASH, 0xFFFFFFFF, px(30))), null, null, null);
+        buttonText.setCompoundDrawablesRelative(PageKit.sized(new DeckIcon(tv.home, DeckIcon.FLASH, 0xFFFFFFFF, px(30))), null, null, null);
         buttonText.setCompoundDrawablePadding(px(10));
         button.addView(buttonText, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
         hero.addView(button, new LinearLayout.LayoutParams(-1, px(76)));
         main.addView(hero, new LinearLayout.LayoutParams(px(430), -1));
 
         // The apps: those to be closed and those left alone, and how to protect one.
-        LinearLayout side = new LinearLayout(tv.home);
-        side.setOrientation(LinearLayout.VERTICAL);
-        side.setPadding(px(22), px(16), px(22), px(16));
-        side.setBackground(round(panel(), px(30)));
-        if (light()) side.setElevation(px(4));
+        LinearLayout side = kit.panelBox();
         ScrollView scroll = new ScrollView(tv.home);
         scroll.setVerticalScrollBarEnabled(false);
         list = new LinearLayout(tv.home);
         list.setOrientation(LinearLayout.VERTICAL);
         scroll.addView(list, new FrameLayout.LayoutParams(-1, -2));
         side.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
-        View rule = new View(tv.home);
-        rule.setBackgroundColor(light() ? 0x120F172A : 0x14FFFFFF);
-        LinearLayout.LayoutParams ru = new LinearLayout.LayoutParams(-1, Math.max(1, px(1)));
-        ru.topMargin = px(10);
-        side.addView(rule, ru);
-        TextView hint = label(L10n.t("اضغط ضغطة طويلة على أي تطبيق لحمايته من التنظيف أو لإلغاء حمايته"), 15, sub(), false);
-        hint.setCompoundDrawablesRelative(sized(new DeckIcon(tv.home, DeckIcon.SHIELD, sub(), px(20))), null, null, null);
-        hint.setCompoundDrawablePadding(px(10));
-        hint.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-1, -2);
-        hl.topMargin = px(10);
-        side.addView(hint, hl);
+        kit.hint(side, DeckIcon.SHIELD, L10n.t("اضغط ضغطة طويلة على أي تطبيق لحمايته من التنظيف أو لإلغاء حمايته"));
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(0, -1, 1f);
         sl.setMarginStart(px(16));
         main.addView(side, sl);
         col.addView(main, new LinearLayout.LayoutParams(-1, 0, 1f));
 
         page.addView(col, new FrameLayout.LayoutParams(-1, -1));
-        tv.view.addView(page, new FrameLayout.LayoutParams(-1, -1));
-        SaraMotion.openFrom(page);
-        page.setElevation(px(20));
+        kit.show(page);
         refresh();
         fillApps();
     }
@@ -375,27 +322,9 @@ final class RamCleaner {
     }
 
     private void section(String name, int n, boolean green, String note, int top) {
-        LinearLayout row = new LinearLayout(tv.home);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.addView(label(name, 20, ink(), true));
-        TextView c = label(String.valueOf(n), 15, green ? (light() ? 0xFF16A34A : 0xFF86EFAC) : (light() ? 0xFFE11D48 : 0xFFFDA4AF), true);
-        c.setGravity(Gravity.CENTER);
-        c.setMinWidth(px(30));
-        c.setPadding(px(9), 0, px(9), 0);
-        c.setBackground(round(green ? 0x2622C55E : 0x24F43F5E, px(999)));
-        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-2, px(28));
-        cl.setMarginStart(px(10));
-        row.addView(c, cl);
-        TextView t = label(note, 15, sub(), false);
-        t.setSingleLine(true);
-        t.setEllipsize(TextUtils.TruncateAt.END);
-        t.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(0, -2, 1f);
-        nl.setMarginStart(px(12));
-        row.addView(t, nl);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.topMargin = top;
-        list.addView(row, lp);
+        list.addView(kit.section(name, n, green ? PageKit.GREEN : PageKit.ROSE, note), lp);
     }
 
     /** Three tiles to a row; {@code reasons} is null for the apps to be closed (each then has a red dot). */
@@ -425,11 +354,11 @@ final class RamCleaner {
         LinearLayout t = new LinearLayout(tv.home);
         t.setGravity(Gravity.CENTER_VERTICAL);
         t.setPadding(px(12), 0, px(12), 0);
-        t.setBackground(round(light() ? 0xFFF1F5F9 : 0x12FFFFFF, px(16)));
+        t.setBackground(PageKit.round(kit.tile(), px(16)));
         ImageView ic = new ImageView(tv.home);
         ic.setImageDrawable(tv.home.shownIcon(e));
         t.addView(ic, new LinearLayout.LayoutParams(px(38), px(38)));
-        TextView n = label(e.label, 17, ink(), true);
+        TextView n = kit.label(e.label, 17, ink(), true);
         n.setSingleLine(true);
         n.setEllipsize(TextUtils.TruncateAt.END);
         n.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
@@ -487,40 +416,19 @@ final class RamCleaner {
                 back = 0x2622C55E;
                 break;
         }
-        TextView c = label(text, 13, fg, true);
+        TextView c = kit.label(text, 13, fg, true);
         c.setSingleLine(true);
         c.setGravity(Gravity.CENTER);
         c.setPadding(px(10), px(5), px(10), px(5));
-        c.setBackground(round(back, px(999)));
+        c.setBackground(PageKit.round(back, px(999)));
         if (why == KEPT) {
-            c.setCompoundDrawablesRelative(sized(new DeckIcon(tv.home, DeckIcon.SHIELD, fg, px(14))), null, null, null);
+            c.setCompoundDrawablesRelative(PageKit.sized(new DeckIcon(tv.home, DeckIcon.SHIELD, fg, px(14))), null, null, null);
             c.setCompoundDrawablePadding(px(5));
         }
         return c;
     }
 
     // ---------------------------------------------------------------- pieces
-
-    private static GradientDrawable round(int color, int radius) {
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(color);
-        g.setCornerRadius(radius);
-        return g;
-    }
-
-    private static DeckIcon sized(DeckIcon d) {
-        d.setBounds(0, 0, d.getIntrinsicWidth(), d.getIntrinsicHeight());
-        return d;
-    }
-
-    private TextView label(String s, float size, int color, boolean bold) {
-        TextView t = new TextView(tv.home);
-        t.setText(s);
-        t.setTextColor(color);
-        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px(size));
-        t.setTypeface(Fonts.of(bold ? 700 : 400));
-        return t;
-    }
 
     /** A run of text in another of the home's faces (TypefaceSpan takes a face only from Android 9). */
     private static final class Face extends MetricAffectingSpan {

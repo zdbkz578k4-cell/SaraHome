@@ -75,6 +75,7 @@ final class CarHome {
     final RearScreen rear;
     final Widgets widgets = new Widgets(this);
     final RamCleaner ram = new RamCleaner(this);
+    final AppsPage appsPage = new AppsPage(this);
     /** 4.10.1-car: «استقبال الملفات» from a phone over Wi-Fi or its hotspot. */
     final FileDrop files = new FileDrop(this);
     private boolean showing;
@@ -190,6 +191,7 @@ final class CarHome {
 
         quran.setListener(() -> {
             if (deck != null) deck.mediaChanged();
+            library.refresh();
         });
 
         map = MapBackdrop.create(home);
@@ -204,9 +206,18 @@ final class CarHome {
         return deduplicate(home.tvApps());
     }
 
-    /** «التطبيقات»: every app on the box. */
+    /** «كل التطبيقات»: every app on the box. */
     void openAllApps() {
-        openAllAppsModal(deduplicate(home.tvApps()));
+        appsPage.open();
+    }
+
+    /** «اجعله الأول»: the app goes to the front of the order (and of the bottom bar). */
+    void moveAppFirst(HomeActivity.AppEntry entry) {
+        ArrayList<HomeActivity.AppEntry> order = new ArrayList<>(orderedApps());
+        order.remove(entry);
+        order.add(0, entry);
+        saveCurrentAppOrder(order);
+        appsChanged();
     }
 
     // ---------------------------------------------------------------- Keys: the steering wheel's media keys
@@ -907,9 +918,10 @@ final class CarHome {
             addGridTile(tile, index++, cols, gap);
         }
         // Dedicated 'كل التطبيقات' drawer tile at the end of the dock row
-        View allAppsTile = allAppsDrawerTile(visibleApps);
+        View allAppsTile = allAppsDrawerTile();
         addGridTile(allAppsTile, index++, cols, gap);
         if (deck != null) deck.appsChanged();
+        appsPage.refresh();
     }
 
 
@@ -969,33 +981,6 @@ final class CarHome {
     /** 4.8.6-car: the touch feedback of the cards and tiles (it replaces the TV edition's remote focus ring). */
     private void pressable(final View target, final int cornerRadiusPx) {
         CarUi.pressable(target, cornerRadiusPx);
-    }
-
-    /** The long press in «التطبيقات» (4.6.3-car): to the front of the order, its information, uninstall or hide. */
-    private void appOptions(final HomeActivity.AppEntry entry, final List<HomeActivity.AppEntry> all) {
-        final ArrayList<String> names = new ArrayList<>();
-        final ArrayList<Runnable> actions = new ArrayList<>();
-        names.add(L10n.t("اجعله أول التطبيقات"));
-        actions.add(() -> {
-            ArrayList<HomeActivity.AppEntry> order = new ArrayList<>(all);
-            order.remove(entry);
-            order.add(0, entry);
-            saveCurrentAppOrder(order);
-            appsChanged();
-            L10n.toast(home, L10n.t("صار «") + entry.label + L10n.t("» أول التطبيقات"), Toast.LENGTH_SHORT).show();
-        });
-        names.add(home.getString(R.string.app_info));
-        actions.add(() -> home.tvAppInfo(entry));
-        if (!entry.system) {
-            names.add(home.getString(R.string.uninstall));
-            actions.add(() -> CarUi.swipeDialog(home, L10n.t("إلغاء تثبيت ") + entry.label,
-                    L10n.t("يُحذف التطبيق من العلبة. اسحب حتى النهاية للمتابعة، ثم يطلب أندرويد تأكيده."),
-                    L10n.t("اسحب لإلغاء التثبيت"), () -> home.tvUninstall(entry)));
-        }
-        names.add(home.getString(R.string.hide_app));
-        actions.add(() -> home.tvHide(entry));
-        showListDialog(entry.label, names.toArray(new String[0]), -1,
-                home.getString(R.string.cancel), null, which -> actions.get(which).run());
     }
 
     void options(final HomeActivity.AppEntry entry) {
@@ -1073,7 +1058,6 @@ final class CarHome {
         widgets.pause();
         showing = false;
         handler.removeCallbacks(tick);
-        library.closeRadial();
     }
 
     void home() {
@@ -1124,6 +1108,18 @@ final class CarHome {
         if (movingAppKey != null) {
             finishMoveMode(false);
             return true;
+        }
+        // The home's full pages close with Back (the apps page's menu first).
+        if (appsPage.showing()) {
+            appsPage.back();
+        } else if (library.showing()) {
+            library.close();
+        } else if (ram.showing()) {
+            ram.close();
+        } else if (files.showing()) {
+            files.close();
+        } else if (widgets.showing()) {
+            widgets.close();
         }
         return true;
     }
@@ -1388,7 +1384,7 @@ final class CarHome {
 
     // ---- save the surah for the road
 
-    private View allAppsDrawerTile(final List<HomeActivity.AppEntry> allApps) {
+    private View allAppsDrawerTile() {
         FrameLayout tile = new FrameLayout(home);
         tile.setId(View.generateViewId());
         tile.setTag("drawer:all");
@@ -1404,94 +1400,11 @@ final class CarHome {
         iv.setImageDrawable(new Glyphs(Glyphs.APPS, theme.gold, px(34)));
         tile.addView(iv, new FrameLayout.LayoutParams(px(36), px(36), Gravity.CENTER));
         tile.setContentDescription(L10n.t("كل التطبيقات"));
-        tile.setOnClickListener(v -> openAllAppsModal(allApps));
+        tile.setOnClickListener(v -> openAllApps());
         pressable(tile, M.px(CarBackdrops.Metrics.R_CARD));
         tiles.add(tile);
         return tile;
     }
 
-    private void openAllAppsModal(final List<HomeActivity.AppEntry> allApps) {
-        LinearLayout root = new LinearLayout(home);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setLayoutDirection(L10n.dir());
-        root.setPadding(dpx(22), dpx(18), dpx(22), dpx(18));
-        root.setBackground(CarBackdrops.createLiquidGlassDrawable(home, theme,
-                theme.light ? 0xF7FFFDF8 : 0xF50E1525, theme.gold, dpx(22)));
-
-        LinearLayout hdr = new LinearLayout(home);
-        hdr.setOrientation(LinearLayout.HORIZONTAL);
-        hdr.setGravity(Gravity.CENTER_VERTICAL);
-        hdr.addView(dtext(L10n.t("التطبيقات (") + home.localDigits(allApps.size()) + ")", 18f, theme.gold, 700),
-                new LinearLayout.LayoutParams(0, -2, 1f));
-        final AlertDialog[] holder = new AlertDialog[1];
-        TextView closeBtn = dtext(L10n.t("إغلاق"), 13f, 0xFF141008, 700);
-        closeBtn.setPadding(dpx(18), dpx(7), dpx(18), dpx(7));
-        closeBtn.setBackground(glassBox(theme.gold, Color.WHITE, dpx(12)));
-        closeBtn.setOnClickListener(v -> { if (holder[0] != null) holder[0].dismiss(); });
-        hdr.addView(closeBtn);
-        root.addView(hdr);
-
-        ScrollView sc = new ScrollView(home);
-        sc.setVerticalScrollBarEnabled(true);
-        GridLayout g = new GridLayout(home);
-        final int perRow = 6;
-        g.setColumnCount(perRow);
-        int gap = dpx(10);
-        for (int i = 0; i < allApps.size(); i++) {
-            final HomeActivity.AppEntry e = allApps.get(i);
-            LinearLayout cell = new LinearLayout(home);
-            cell.setOrientation(LinearLayout.VERTICAL);
-            cell.setGravity(Gravity.CENTER_HORIZONTAL);
-            cell.setPadding(dpx(4), dpx(6), dpx(4), dpx(6));
-            cell.setClickable(true);
-            FrameLayout iconBox = new FrameLayout(home);
-            iconBox.setOutlineProvider(new ViewOutlineProvider() {
-                @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), dpx(12)); }
-            });
-            iconBox.setClipToOutline(true);
-            ImageView iv = new ImageView(home);
-            iv.setImageDrawable(TileArt.tileFor(home, e, e.icon, theme.light));
-            iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            iconBox.addView(iv, new FrameLayout.LayoutParams(-1, -1));
-            cell.addView(iconBox, new LinearLayout.LayoutParams(dpx(116), dpx(62)));
-            TextView nm = dtext(e.label, 11.5f, theme.textPrimary, 700);
-            nm.setSingleLine(true);
-            nm.setEllipsize(TextUtils.TruncateAt.END);
-            nm.setGravity(Gravity.CENTER);
-            nm.setPadding(0, dpx(4), 0, 0);
-            cell.addView(nm, new LinearLayout.LayoutParams(dpx(116), -2));
-            cell.setOnClickListener(v -> {
-                if (holder[0] != null) holder[0].dismiss();
-                home.launch(e, v);
-            });
-            cell.setLongClickable(true);
-            cell.setOnLongClickListener(v -> {
-                if (holder[0] != null) holder[0].dismiss();
-                appOptions(e, allApps);
-                return true;
-            });
-            GridLayout.LayoutParams lp = new GridLayout.LayoutParams(GridLayout.spec(i / perRow), GridLayout.spec(i % perRow));
-            lp.setMargins(gap / 2, gap / 2, gap / 2, gap / 2);
-            g.addView(cell, lp);
-        }
-        sc.addView(g);
-        TextView tip = dtext(L10n.t("الأوائل هم شريطك القديم بترتيبه · ضغطة طويلة على تطبيق: اجعله الأول، أو معلوماته، أو إخفاؤه"), 11f, theme.textSecondary, 500);
-        tip.setPadding(dpx(4), dpx(8), dpx(4), 0);
-        root.addView(tip);
-        LinearLayout.LayoutParams scLp = new LinearLayout.LayoutParams(-1, dpx(300));
-        scLp.topMargin = dpx(12);
-        root.addView(sc, scLp);
-
-        AlertDialog dialog = new AlertDialog.Builder(home).setView(root).create();
-        holder[0] = dialog;
-        if (home.tvDialog != null && home.tvDialog.isShowing()) {
-            try { home.tvDialog.dismiss(); } catch (Exception ignored) {} }
-        home.tvDialog = dialog;
-        dialog.show();
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-            dialog.getWindow().setLayout(dpx(870), WindowManager.LayoutParams.WRAP_CONTENT);
-        }
-    }
 
 }

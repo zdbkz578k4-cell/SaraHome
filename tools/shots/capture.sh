@@ -302,6 +302,22 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     fi
     sleep 4
   fi
+  # «... +hold=NAME»: a long press on the view described or titled NAME; the last one in the dump is the one on top
+  # (a page over the home: the bottom bar under it has the same names).
+  if [[ "$note" == *+hold=* ]]; then
+    hn="${note#*+hold=}"; hn="${hn%%[ ,]*}"; hn="${hn//_/ }"
+    adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1
+    nums="$(adb shell cat /data/local/tmp/ui.xml | tr '>' '\n' | grep -E "(content-desc|text)=\"$hn\"" \
+      | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | tail -1 | grep -oE '[0-9]+' | tr '\n' ' ')"
+    read -r x1 y1 x2 y2 <<< "$nums"
+    if [[ -n "${y2:-}" ]]; then
+      hx=$(((x1 + x2) / 2)); hy=$(((y1 + y2) / 2))
+      adb shell input swipe $hx $hy $hx $hy 900
+    else
+      echo "$shot: «$hn» to hold not found" >>"$log"
+    fi
+    sleep 3
+  fi
   # «... +drop»: «استقبال الملفات» for real: reads the address off the screen, forwards its port, loads the
   # phone's page and sends two files the way the phone's browser does; the answers go to the log.
   if [[ "$note" == *+drop* ]]; then

@@ -35,6 +35,11 @@ MATERIAL = {
     'straight': 'straight-rounded', 'uleft': 'u-turn-left-rounded', 'uright': 'u-turn-right-rounded',
     'kleft': 'fork-left-rounded', 'kright': 'fork-right-rounded', 'rndleft': 'roundabout-left-rounded',
     'rndright': 'roundabout-right-rounded', 'offroute': 'alt-route-rounded',
+    # the Quran library and every app's page
+    'eq': 'graphic-eq-rounded', 'star': 'star-rounded', 'staroff': 'star-outline-rounded',
+    'surahs': 'format-list-numbered-rounded', 'saved': 'offline-pin-rounded', 'save': 'arrow-circle-down-rounded',
+    'touch': 'touch-app-rounded', 'top': 'vertical-align-top-rounded', 'info': 'info-rounded',
+    'hide': 'visibility-off-rounded', 'trash': 'delete-rounded',
     # the system's apps
     'call': 'call-rounded', 'person': 'person-rounded', 'alarm': 'alarm-rounded', 'camera': 'photo-camera-rounded',
     'folder': 'folder-rounded', 'image': 'image-rounded', 'calculate': 'calculate-rounded', 'sms': 'sms-rounded',

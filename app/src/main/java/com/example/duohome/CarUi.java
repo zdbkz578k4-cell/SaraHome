@@ -4,8 +4,6 @@ import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.graphics.Path;
-import android.graphics.RectF;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.animation.DecelerateInterpolator;
@@ -307,82 +305,5 @@ final class CarUi {
         }
         return dialog;
     }
-
-    // ================================================================ 7 حفظ السورة للرحلة
-
-    /** A ring that fills while a surah downloads, then turns into a check (or a red mark if it failed). */
-    static final class SaveRing extends View {
-        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final RectF arc = new RectF();
-        private int percent = -2; // -2 not saved, -1 failed, 0..99 downloading, 100 saved
-        private float check = 1f;
-        private int gold = 0xFFF0C66E;
-
-        SaveRing(Context context) {
-            super(context);
-            paint.setStrokeCap(Paint.Cap.ROUND);
-        }
-
-        void setState(int percent) {
-            boolean becameSaved = percent == 100 && this.percent >= 0 && this.percent < 100;
-            this.percent = percent;
-            if (becameSaved && !still()) {
-                ValueAnimator a = ValueAnimator.ofFloat(0f, 1f);
-                a.setDuration(320);
-                a.addUpdateListener(an -> {
-                    check = (float) an.getAnimatedValue();
-                    invalidate();
-                });
-                a.start();
-            } else {
-                check = 1f;
-            }
-            invalidate();
-        }
-
-        @Override
-        protected void onDraw(Canvas canvas) {
-            float s = Math.min(getWidth(), getHeight());
-            float cx = getWidth() / 2f;
-            float cy = getHeight() / 2f;
-            float stroke = Math.max(2f, s * 0.09f);
-            float r = s / 2f - stroke;
-            paint.setStrokeWidth(stroke);
-            paint.setStyle(Paint.Style.STROKE);
-            if (percent == 100) {
-                paint.setStyle(Paint.Style.FILL);
-                paint.setColor(gold);
-                canvas.drawCircle(cx, cy, r + stroke / 2f, paint);
-                paint.setStyle(Paint.Style.STROKE);
-                paint.setColor(0xFF1B2233);
-                Path p = new Path();
-                p.moveTo(cx - r * 0.45f, cy);
-                p.lineTo(cx - r * 0.1f, cy + r * 0.35f);
-                p.lineTo(cx + r * 0.5f, cy - r * 0.35f);
-                android.graphics.PathMeasure m = new android.graphics.PathMeasure(p, false);
-                Path part = new Path();
-                m.getSegment(0, m.getLength() * check, part, true);
-                canvas.drawPath(part, paint);
-                return;
-            }
-            paint.setColor(percent == -1 ? 0xFFFF6B76 : 0x55FFFFFF);
-            canvas.drawCircle(cx, cy, r, paint);
-            if (percent >= 0) {
-                paint.setColor(gold);
-                arc.set(cx - r, cy - r, cx + r, cy + r);
-                canvas.drawArc(arc, -90f, 360f * percent / 100f, false, paint);
-            } else {
-                // A down arrow: «save for the road».
-                paint.setColor(percent == -1 ? 0xFFFF6B76 : gold);
-                canvas.drawLine(cx, cy - r * 0.5f, cx, cy + r * 0.35f, paint);
-                canvas.drawLine(cx - r * 0.38f, cy, cx, cy + r * 0.38f, paint);
-                canvas.drawLine(cx + r * 0.38f, cy, cx, cy + r * 0.38f, paint);
-            }
-        }
-    }
-
-    // ================================================================ 8 الوقت الباقي للصلاة
-
-    // ================================================================ 4.8.1: touch targets larger than they look
 
 }

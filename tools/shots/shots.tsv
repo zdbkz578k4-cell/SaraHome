@@ -8,14 +8,14 @@ S06	1280x720	ar	-	off	home by day, Riyadh radio playing: its logo and its green 
 S07	1280x720	ar	-	off	menu, the quick menu (night)	21:30
 S08	1280x720	ar	-	off	menu>استقبال ملفات +drop, receive files: QR, then two files really sent (day)	10:30
 S09	1280x720	ar	-	off	settings, the settings left (night)	21:30
-S10	1280x720	ar	-	off	home +desc=كل_التطبيقات, every app (day)	10:30
-S11	1280x720	ar	-	off	tab>القرآن, the Quran library (night)	21:30
+S10	1280x720	ar	-	off	home +desc=كل_التطبيقات, every app: the bottom bar's, then the rest (day)	10:30
+S11	1280x720	ar	-	off	tab>القرآن +then=السور, the Quran library: the surahs and their save marks (night)	21:30
 S12	1280x720	ar	-	off	menu>تنظيف الذاكرة +keep=com.android.chrome:com.google.android.gm +then=نظّف_الآن, the memory cleaner (night), after «نظّف الآن»	21:30
 S13	1280x720	ar	-	off	menu>تنظيف الذاكرة +keep=com.android.chrome:com.google.android.gm, the memory cleaner (day)	10:30
 S14	1280x720	ar	-	off	tab>الإذاعة +fm=riyadh, the radio stations (night)	21:30
 S15	1280x720	ar	-	off	home +desc=الطقس, the weather page (day)	10:30
 S16	1280x720	ar	-	off	menu, the quick menu (day)	10:30
-S17	1280x720	ar	-	off	tab>القرآن, the Quran library (day)	10:30
+S17	1280x720	ar	-	off	tab>القرآن +then=القرّاء, the Quran library: the reciters and their stars (day)	10:30
 S18	1280x720	ar	-	off	home at night, MBC FM playing: its red +fm=mbcfm +desc=تشغيل_أو_إيقاف	21:30
 S19	1280x720	ar	-	off	home by day, Riyadh radio playing, then the wheel's «التالي» +fm=riyadh +desc=تشغيل_أو_إيقاف +key=MEDIA_NEXT	10:30
 S20	1280x720	ar	-	off	home by day, Riyadh radio playing, then the wheel's play/pause: it pauses +fm=riyadh +desc=تشغيل_أو_إيقاف +key=MEDIA_PLAY_PAUSE	10:30
@@ -25,3 +25,4 @@ S23	1280x720	ar	-	off	home at night, the card's video, then «ملء الشاش�
 S24	1280x720	ar	-	off	home by day while OsmAnd guides: the turn strip on top of the card (a right turn onto King Fahd Road) +nav=350:5:0:1320:14200:طريق_الملك_فهد	10:30
 S25	1280x720	ar	-	off	home at night while OsmAnd guides: a roundabout, second exit, no street name +nav=120:13:2:540:4300:	21:30
 S26	1280x720	ar	-	off	home by day: the wheel starts the Quran radio, then a video is started in the card; the radio is not left silent when the video cannot play +radio +tube=aqz-KE-bpKQ +desc=يوتيوب +wait=30	10:30
+S27	1280x720	ar	-	off	home +desc=كل_التطبيقات +hold=Chrome, every app, then a long press on Chrome: its menu (night)	21:30
