@@ -5,17 +5,17 @@ Starting: Intent { cmp=com.example.duohome/.HomeActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.example.duohome/.HomeActivity
-TotalTime: 940
-WaitTime: 1016
+TotalTime: 712
+WaitTime: 797
 Complete
 S06 prefs after launch: name="ui_language">ar name="tv_backdrop_id">- name="drive_mode">off 
-S06 Total frames rendered: 138
-S06 Janky frames: 95 (68.84%)
-S06 Janky frames (legacy): 101 (73.19%)
-S06 50th percentile: 32ms
-S06 90th percentile: 57ms
+S06 Total frames rendered: 145
+S06 Janky frames: 78 (53.79%)
+S06 Janky frames (legacy): 84 (57.93%)
+S06 50th percentile: 27ms
+S06 90th percentile: 40ms
 S06 99th percentile: 1900ms
-S06 50th gpu percentile: 22ms
+S06 50th gpu percentile: 21ms
 S06 90th gpu percentile: 4950ms
 S06 99th gpu percentile: 4950ms
-S06 1280x720 ar - drive=off: 522567 bytes
+S06 1280x720 ar - drive=off: 521741 bytes
