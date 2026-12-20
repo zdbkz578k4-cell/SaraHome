@@ -189,7 +189,7 @@ final class QuranLibrary {
 
         title = kit.label("", 30, 0xFFFFFFFF, true);
         title.setGravity(Gravity.CENTER);
-        title.setSingleLine(true);
+        title.setMaxLines(2);
         title.setEllipsize(TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, -2);
         tl.topMargin = px(22);
@@ -307,7 +307,10 @@ final class QuranLibrary {
                 on ? GOLD : 0x99FFFFFF, px(on ? 18 : 13))), null, null, null);
         boolean surah = quran.mode() == QuranPlayer.MODE_SURAH;
         art.setImageDrawable(new DeckIcon(home, surah ? DeckIcon.BOOK : DeckIcon.RADIO, 0xFFFFFFFF, px(66)));
-        title.setText(quran.currentTitle());
+        String name = quran.currentTitle();
+        title.setText(name);
+        // A long name (a radio's) on two lines, a little smaller; a surah's stays large on one.
+        title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px(name.length() > 16 ? 24 : 30));
         subtitle.setText(surah ? L10n.t("بصوت ") + quran.currentReciter().name : quran.currentSubtitle());
         play.setImageDrawable(new DeckIcon(home, on ? DeckIcon.PAUSE : DeckIcon.PLAY, 0xFF0F172A, px(33)));
         boolean fav = quran.isCurrentFavorite();

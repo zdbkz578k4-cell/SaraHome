@@ -24,7 +24,6 @@ final class AppsPage {
     private static final int COLUMNS = 8;
 
     private final CarHome tv;
-    private final HomeActivity home;
     private final PageKit kit;
     private FrameLayout page;
     private FrameLayout menu;
@@ -32,7 +31,6 @@ final class AppsPage {
 
     AppsPage(CarHome tv) {
         this.tv = tv;
-        this.home = tv.home;
         this.kit = new PageKit(tv);
     }
 
@@ -45,8 +43,8 @@ final class AppsPage {
     }
 
     void open() {
-        if (home.tvDialog != null && home.tvDialog.isShowing()) {
-            try { home.tvDialog.dismiss(); } catch (Exception ignored) {}
+        if (tv.home.tvDialog != null && tv.home.tvDialog.isShowing()) {
+            try { tv.home.tvDialog.dismiss(); } catch (Exception ignored) {}
         }
         if (page != null) close();
         page = kit.page();
@@ -85,16 +83,16 @@ final class AppsPage {
             if (docked.contains(e.key)) bar.add(e);
             else rest.add(e);
         }
-        LinearLayout col = new LinearLayout(home);
+        LinearLayout col = new LinearLayout(tv.home);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(px(24), px(22), px(24), px(20));
         col.addView(kit.head(DeckIcon.APPS, 0xFF60A5FA, 0xFF2563EB, L10n.t("كل التطبيقات"),
                 String.valueOf(all.size()), PageKit.BLUE, this::close), new LinearLayout.LayoutParams(-1, -2));
 
         LinearLayout panel = kit.panelBox();
-        ScrollView scroll = new ScrollView(home);
+        ScrollView scroll = new ScrollView(tv.home);
         scroll.setVerticalScrollBarEnabled(false);
-        LinearLayout list = new LinearLayout(home);
+        LinearLayout list = new LinearLayout(tv.home);
         list.setOrientation(LinearLayout.VERTICAL);
         list.setPadding(0, px(4), 0, px(8));
         scroll.addView(list, new FrameLayout.LayoutParams(-1, -2));
@@ -121,7 +119,7 @@ final class AppsPage {
         LinearLayout row = null;
         for (int i = 0; i < apps.size(); i++) {
             if (i % COLUMNS == 0) {
-                row = new LinearLayout(home);
+                row = new LinearLayout(tv.home);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
                 lp.topMargin = px(i == 0 ? 12 : 8);
                 list.addView(row, lp);
@@ -130,18 +128,18 @@ final class AppsPage {
         }
         if (row != null) {
             for (int i = apps.size() % COLUMNS; i > 0 && i < COLUMNS; i++) {
-                row.addView(new View(home), new LinearLayout.LayoutParams(0, 1, 1f));
+                row.addView(new View(tv.home), new LinearLayout.LayoutParams(0, 1, 1f));
             }
         }
     }
 
     private View cell(final HomeActivity.AppEntry e) {
-        FrameLayout cell = new FrameLayout(home);
-        LinearLayout box = new LinearLayout(home);
+        FrameLayout cell = new FrameLayout(tv.home);
+        LinearLayout box = new LinearLayout(tv.home);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER_HORIZONTAL);
         box.setPadding(px(8), px(10), px(8), px(10));
-        ImageView ic = new ImageView(home);
+        ImageView ic = new ImageView(tv.home);
         ic.setScaleType(ImageView.ScaleType.FIT_CENTER);
         ic.setImageDrawable(icon(e));
         box.addView(ic, new LinearLayout.LayoutParams(px(76), px(76)));
@@ -158,7 +156,7 @@ final class AppsPage {
         box.setContentDescription(e.label);
         box.setOnClickListener(v -> {
             close();
-            home.launch(e, v);
+            tv.home.launch(e, v);
         });
         box.setOnLongClickListener(v -> {
             openMenu(e, v);
@@ -170,7 +168,7 @@ final class AppsPage {
     }
 
     private Drawable icon(HomeActivity.AppEntry e) {
-        Drawable d = home.shownIcon(e);
+        Drawable d = tv.home.shownIcon(e);
         return d != null ? d : e.icon;
     }
 
@@ -184,10 +182,10 @@ final class AppsPage {
         mark.setStroke(Math.max(2, px(2)), day ? 0x800891B2 : 0x8067E8F9);
         box.setBackground(mark);
 
-        menu = new FrameLayout(home);
+        menu = new FrameLayout(tv.home);
         menu.setClickable(true);
         menu.setOnClickListener(v -> closeMenu());
-        LinearLayout card = new LinearLayout(home);
+        LinearLayout card = new LinearLayout(tv.home);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setLayoutDirection(L10n.dir());
         card.setPadding(0, px(6), 0, px(8));
@@ -195,10 +193,10 @@ final class AppsPage {
         card.setElevation(px(14));
         card.setClickable(true);
 
-        LinearLayout top = new LinearLayout(home);
+        LinearLayout top = new LinearLayout(tv.home);
         top.setGravity(Gravity.CENTER_VERTICAL);
         top.setPadding(px(18), px(10), px(18), px(12));
-        ImageView ic = new ImageView(home);
+        ImageView ic = new ImageView(tv.home);
         ic.setScaleType(ImageView.ScaleType.FIT_CENTER);
         ic.setImageDrawable(icon(e));
         top.addView(ic, new LinearLayout.LayoutParams(px(34), px(34)));
@@ -209,7 +207,7 @@ final class AppsPage {
         nl.setMarginStart(px(12));
         top.addView(name, nl);
         card.addView(top, new LinearLayout.LayoutParams(-1, -2));
-        View rule = new View(home);
+        View rule = new View(tv.home);
         rule.setBackgroundColor(kit.line());
         LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, Math.max(1, px(1)));
         rl.setMarginStart(px(8));
@@ -221,23 +219,23 @@ final class AppsPage {
         item(card, DeckIcon.TOP, cyan, kit.ink(), L10n.t("اجعله الأول"), () -> {
             closeMenu();
             tv.moveAppFirst(e);
-            L10n.toast(home, L10n.t("صار «") + e.label + L10n.t("» أول التطبيقات"), Toast.LENGTH_SHORT).show();
+            L10n.toast(tv.home, L10n.t("صار «") + e.label + L10n.t("» أول التطبيقات"), Toast.LENGTH_SHORT).show();
         });
         item(card, DeckIcon.INFO, cyan, kit.ink(), L10n.t("معلومات التطبيق"), () -> {
             closeMenu();
-            home.tvAppInfo(e);
+            tv.home.tvAppInfo(e);
         });
         if (!e.system) {
             item(card, DeckIcon.TRASH, red, red, L10n.t("إلغاء التثبيت"), () -> {
                 closeMenu();
-                CarUi.swipeDialog(home, L10n.t("إلغاء تثبيت ") + e.label,
+                CarUi.swipeDialog(tv.home, L10n.t("إلغاء تثبيت ") + e.label,
                         L10n.t("يُحذف التطبيق من العلبة. اسحب حتى النهاية للمتابعة، ثم يطلب أندرويد تأكيده."),
-                        L10n.t("اسحب لإلغاء التثبيت"), () -> home.tvUninstall(e));
+                        L10n.t("اسحب لإلغاء التثبيت"), () -> tv.home.tvUninstall(e));
             });
         }
         item(card, DeckIcon.HIDE, red, red, L10n.t("إخفاء من القائمة"), () -> {
             closeMenu();
-            home.tvHide(e);
+            tv.home.tvHide(e);
         });
 
         // Under the app, its start side lined up with the app's, kept inside the page.
@@ -268,7 +266,7 @@ final class AppsPage {
         t.setSingleLine(true);
         t.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         t.setPadding(px(20), 0, px(20), 0);
-        t.setCompoundDrawablesRelative(PageKit.sized(new DeckIcon(home, icon, iconColor, px(24))), null, null, null);
+        t.setCompoundDrawablesRelative(PageKit.sized(new DeckIcon(tv.home, icon, iconColor, px(24))), null, null, null);
         t.setCompoundDrawablePadding(px(14));
         t.setClickable(true);
         t.setOnClickListener(v -> action.run());
