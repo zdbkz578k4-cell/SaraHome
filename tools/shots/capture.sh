@@ -302,16 +302,20 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     fi
     sleep 4
   fi
-  # «... +hold=NAME»: a long press on the view described or titled NAME; the last one in the dump is the one on top
-  # (a page over the home: the bottom bar under it has the same names).
+  # «... +hold=NAME»: a long press on the view described or titled NAME, the one highest on the screen: a page
+  # over the home keeps the bottom bar under it in the dump, with the same names, and the dump's order is not the
+  # order on screen (r79 S27 pressed the bar's copy).
   if [[ "$note" == *+hold=* ]]; then
     hn="${note#*+hold=}"; hn="${hn%%[ ,]*}"; hn="${hn//_/ }"
     adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1
-    nums="$(adb shell cat /data/local/tmp/ui.xml | tr '>' '\n' | grep -E "(content-desc|text)=\"$hn\"" \
-      | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | tail -1 | grep -oE '[0-9]+' | tr '\n' ' ')"
+    all="$(adb shell cat /data/local/tmp/ui.xml | tr '>' '\n' | grep -E "(content-desc|text)=\"$hn\"" \
+      | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | grep -oE '[0-9]+' | paste -d' ' - - - -)"
+    echo "$shot hold «$hn» found at: $(echo "$all" | tr '\n' ';')" >>"$log"
+    nums="$(echo "$all" | sort -n -k2,2 | head -1)"
     read -r x1 y1 x2 y2 <<< "$nums"
     if [[ -n "${y2:-}" ]]; then
       hx=$(((x1 + x2) / 2)); hy=$(((y1 + y2) / 2))
+      echo "$shot hold at $hx,$hy" >>"$log"
       adb shell input swipe $hx $hy $hx $hy 900
     else
       echo "$shot: «$hn» to hold not found" >>"$log"
