@@ -329,7 +329,9 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
   # A video shot: everything the app's process logged (the engine's and the player's tags are not «duohome»).
   if [[ "$note" == *+tube=* ]]; then
     tpid="$(adb shell pidof $PKG | tr -d '\r')"
-    [[ -n "$tpid" ]] && adb logcat -d --pid="$tpid" | tail -600 > "$OUT/tube-$shot.txt" 2>/dev/null || true
+    # The home's own lines first (the sound passed between the video and the radio), then the last 600 of all.
+    [[ -n "$tpid" ]] && adb logcat -d --pid="$tpid" > "/tmp/tube-all.txt" 2>/dev/null \
+      && { grep -E " SaraHome *:" /tmp/tube-all.txt | tail -60; echo "----"; tail -600 /tmp/tube-all.txt; } > "$OUT/tube-$shot.txt" || true
   fi
   # The live map's own words (MapLibre logs as «Mbgl…»): tiles, letters, the style.
   mpid="$(adb shell pidof $PKG | tr -d '\r')"

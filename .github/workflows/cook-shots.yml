@@ -58,6 +58,12 @@ jobs:
       fail-fast: false
       matrix:
         group: [ 'S01', 'S02', 'S03', 'S04', 'S05', 'S06', 'S07', 'S08', 'S09', 'S10', 'S11', 'S12', 'S13', 'S14', 'S15', 'S16', 'S17', 'S18', 'S19', 'S20', 'S21', 'S22', 'S23', 'S24', 'S25', 'S26' ]
+        gpu: [ 'swiftshader_indirect' ]
+        # The map's names are placed (its log counts them) but not seen under swiftshader: one home shot again
+        # under the emulator's other software GPU (ANGLE over SwiftShader), its stills in a folder of their own.
+        include:
+          - group: 'S04'
+            gpu: 'swangle_indirect'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -84,7 +90,7 @@ jobs:
           cores: 4
           ram-size: 4096M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back none
           script: bash tools/shots/capture.sh /tmp/shots.apk shots-out ${{ matrix.group }}
       - name: Clear the crashed emulator
         if: steps.cap.outcome != 'success'
@@ -104,7 +110,7 @@ jobs:
           cores: 4
           ram-size: 4096M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back none
           script: bash tools/shots/capture.sh /tmp/shots.apk shots-out ${{ matrix.group }}
       # Artifacts cannot be downloaded from the cook container (blob storage is not reachable there), so the stills
       # are committed back to this same branch under cook/stills/<round>/. GITHUB_TOKEN pushes start no new workflow.
@@ -113,10 +119,11 @@ jobs:
         run: |
           round="$(tr -d ' \r\n' < tools/shots/ROUND 2>/dev/null || echo inbox)"
           dest="cook/stills/$round"
+          [ "${{ matrix.gpu }}" = swiftshader_indirect ] || dest="$dest/${{ matrix.gpu }}"
           mkdir -p "$dest"; cp -r shots-out/. "$dest/" || true
           git config user.name "cook-shots"; git config user.email "cook-shots@users.noreply.github.com"
           git add "$dest"
-          git commit -m "cook: stills $round ${{ matrix.group }} (run ${{ github.run_id }})" || exit 0
+          git commit -m "cook: stills $round ${{ matrix.group }} ${{ matrix.gpu }} (run ${{ github.run_id }})" || exit 0
           # 27 groups push to one branch at once: retry with a random wait so they stop colliding.
           for i in $(seq 1 12); do
             git pull --rebase -X theirs --quiet origin "${GITHUB_REF_NAME}" && git push --quiet origin "HEAD:${GITHUB_REF_NAME}" && exit 0
