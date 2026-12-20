@@ -1,7 +1,8 @@
-12-20 02:10:18.760  6070  6137 I Mbgl-EGLConfigChooser: In emulator: false
-12-20 02:10:19.116  6070  6070 V Mbgl-ConnectivityReceiver: connected - true
-12-20 02:10:19.185  6070  6150 I Mbgl    : {TextureViewRend}[General]: GPU Identifier: Android Emulator OpenGL ES Translator (Google SwiftShader)
-12-20 02:10:21.748  6070  6180 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
-12-20 02:10:21.768  6070  6182 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
-12-20 02:10:21.769  6070  6124 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261214_190122_pt/14/10315/7030.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
-12-20 02:10:21.804  6070  6124 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/fonts/Noto%20Sans%20Bold/0-255.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-20 08:26:12.231  6160  6224 I Mbgl-EGLConfigChooser: In emulator: false
+12-20 08:26:12.689  6160  6160 V Mbgl-ConnectivityReceiver: connected - true
+12-20 08:26:12.691  6160  6243 I Mbgl    : {TextureViewRend}[General]: GPU Identifier: Android Emulator OpenGL ES Translator (Google SwiftShader)
+12-20 08:26:15.179  6160  6268 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-20 08:26:15.207  6160  6274 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-20 08:26:15.228  6160  6214 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/fonts/Noto%20Sans%20Bold/0-255.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-20 08:26:15.228  6160  6214 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261214_190122_pt/14/10315/7030.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-20 08:26:17.362  6160  6160 I SaraHome: map: names held=902 placed=69 zoom=15.5
