@@ -1,0 +1,116 @@
+12-21 21:45:33.347  6438  6438 I SaraHome: list 0.0 done: 0 videos
+12-21 21:45:33.448  6438  6438 I SaraHome: list 0.1 done: 0 videos
+12-21 21:45:33.846  6438  6438 I SaraHome: list 0.2: [1 «نتائج البحث عن السعودية» 20 items → 20] [1 «أكثر من 20 دقيقة» 10 items → 4]
+12-21 21:45:34.342  6438  6438 I SaraHome: list 0.2: [1 «نتائج البحث عن ترند» 20 items → 20]
+12-21 21:45:34.356  6438  6438 I SaraHome: list 0.2 done: 44 videos
+12-21 21:45:53.033  6438  6438 I SaraHome: list 3.0: [19 «الفيديوهات المقترحة» 5 items → 5] [19 «بث مباشر الآن» 5 items → 4] [19 «أحداث البث المباشر الأخيرة» 5 items → 5] [19 «أحداث البث المباشر القادمة» 5 items → 0]
+12-21 21:45:53.174  6438  6438 I SaraHome: list 3.0: [19 «بث مباشر الآن - أخبار» 2 items → 0] [19 «بث مباشر الآن - ألعاب فيديو» 5 items → 5] [19 «مباشر الآن - أحداث رياضية» 5 items → 3] [19 «هل يتعذّر عليك العثور على فيديوهات لمشاهدتها؟» 2 items → 0]
+12-21 21:45:53.182  6438  6438 I SaraHome: list 3.0 done: 22 videos
+----
+--------- beginning of main
+12-21 21:45:14.563  6438  6438 I example.duohome: Using CollectorTypeCC GC.
+12-21 21:45:14.564  6438  6438 W example.duohome: Unexpected CPU variant for x86: x86_64.
+12-21 21:45:14.564  6438  6438 W example.duohome: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-21 21:45:14.570  6438  6438 E example.duohome: Not starting debugger since process cannot load the jdwp agent.
+12-21 21:45:14.607  6438  6438 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10192; state: ENABLED
+12-21 21:45:14.607  6438  6438 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10192; state: ENABLED
+12-21 21:45:14.624  6438  6438 D nativeloader: Configuring clns-6 for other apk /data/app/~~i2eVkdtAyGQeWostyxnHLA==/com.example.duohome-tMEKAU4GJKXntIgEiClUJw==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~i2eVkdtAyGQeWostyxnHLA==/com.example.duohome-tMEKAU4GJKXntIgEiClUJw==/lib/x86_64:/data/app/~~i2eVkdtAyGQeWostyxnHLA==/com.example.duohome-tMEKAU4GJKXntIgEiClUJw==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.example.duohome
+12-21 21:45:14.636  6438  6438 V GraphicsEnvironment: Currently set values for:
+12-21 21:45:14.636  6438  6438 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-21 21:45:14.636  6438  6438 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-21 21:45:14.638  6438  6438 V GraphicsEnvironment: ANGLE GameManagerService for com.example.duohome: false
+12-21 21:45:14.638  6438  6438 V GraphicsEnvironment: com.example.duohome is not listed in per-application setting
+12-21 21:45:14.638  6438  6438 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-21 21:45:14.721  6438  6474 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-21 21:45:14.726  6438  6474 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-21 21:45:14.738  6438  6474 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-21 21:45:14.810  6438  6438 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10192; state: ENABLED
+12-21 21:45:14.834  6438  6438 D CompatibilityChangeReporter: Compat change id reported: 210923482; UID 10192; state: ENABLED
+12-21 21:45:14.890  6438  6438 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-21 21:45:14.890  6438  6438 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-21 21:45:14.972  6438  6438 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10192; state: DISABLED
+12-21 21:45:14.973  6438  6438 W OpenGLRenderer: Unknown dataspace 0
+12-21 21:45:15.069  6438  6473 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-21 21:45:15.070  6438  6473 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-21 21:45:15.106  6438  6505 D CompatibilityChangeReporter: Compat change id reported: 247079863; UID 10192; state: ENABLED
+12-21 21:45:15.129  6438  6473 I Gralloc4: mapper 4.x is not supported
+12-21 21:45:15.148  6438  6473 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-21 21:45:15.163  6438  6503 I Mbgl-EGLConfigChooser: In emulator: false
+12-21 21:45:15.227  6438  6438 V Mbgl-ConnectivityReceiver: connected - true
+12-21 21:45:15.478  6438  6525 I Mbgl    : {TextureViewRend}[General]: GPU Identifier: Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+12-21 21:45:16.756  6438  6473 D EGL_emulation: app_time_stats: avg=134.33ms min=21.24ms max=412.44ms count=10
+12-21 21:45:17.840  6438  6503 D EGL_emulation: app_time_stats: avg=313.54ms min=44.64ms max=1585.78ms count=7
+12-21 21:45:18.017  6438  6473 D EGL_emulation: app_time_stats: avg=223.39ms min=71.50ms max=593.85ms count=5
+12-21 21:45:19.141  6438  6473 D EGL_emulation: app_time_stats: avg=374.36ms min=141.74ms max=704.39ms count=3
+12-21 21:45:20.069  6438  6550 D ProfileInstaller: Skipping profile installation for com.example.duohome
+12-21 21:45:21.139  6438  6473 D EGL_emulation: app_time_stats: avg=999.17ms min=997.97ms max=1000.36ms count=2
+12-21 21:45:22.139  6438  6473 D EGL_emulation: app_time_stats: avg=1000.21ms min=1000.21ms max=1000.21ms count=1
+12-21 21:45:24.139  6438  6473 D EGL_emulation: app_time_stats: avg=999.50ms min=998.35ms max=1000.65ms count=2
+12-21 21:45:25.140  6438  6473 D EGL_emulation: app_time_stats: avg=1001.58ms min=1001.58ms max=1001.58ms count=1
+12-21 21:45:27.139  6438  6473 D EGL_emulation: app_time_stats: avg=998.97ms min=997.45ms max=1000.50ms count=2
+12-21 21:45:27.140  6438  6438 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@0@com.example.duohome>
+12-21 21:45:27.694  6438  6438 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@0@com.example.duohome>
+12-21 21:45:28.140  6438  6473 D EGL_emulation: app_time_stats: avg=1001.37ms min=1001.37ms max=1001.37ms count=1
+12-21 21:45:30.138  6438  6473 D EGL_emulation: app_time_stats: avg=999.10ms min=997.99ms max=1000.21ms count=2
+12-21 21:45:32.155  6438  6473 D EGL_emulation: app_time_stats: avg=1007.24ms min=997.37ms max=1017.12ms count=2
+12-21 21:45:32.608  6438  6438 D AutofillManager: view not autofillable - not passing ime action check
+12-21 21:45:32.608  6438  6438 D AutofillManager: view not autofillable - not passing ime action check
+12-21 21:45:32.608  6438  6438 D YouTubeServiceManager: Starting...
+12-21 21:45:32.609  6438  6438 D YouTubeContentService: Starting...
+12-21 21:45:32.613  6438  6642 D YouTubeSignInService: Updating authorization header...
+12-21 21:45:32.613  6438  6642 E YouTubeSignInService: Access token is null!
+12-21 21:45:32.617  6438  6643 D YouTubeSignInService: Updating authorization header...
+12-21 21:45:32.617  6438  6643 E YouTubeSignInService: Access token is null!
+12-21 21:45:32.633  6438  6642 D AppServiceCoreCached: updateAppInfoData
+12-21 21:45:32.639  6438  6642 D TrafficStats: tagSocket(166) with statsTag=0xffffffff, statsUid=-1
+12-21 21:45:33.288  6438  6473 D EGL_emulation: app_time_stats: avg=188.30ms min=34.15ms max=488.44ms count=5
+12-21 21:45:33.343  6438  6642 E YouTubeContentService: emitGroupsPartial: groups are null or empty
+12-21 21:45:33.347  6438  6438 I SaraHome: list 0.0 done: 0 videos
+12-21 21:45:33.347  6438  6642 D YouTubeSignInService: Updating authorization header...
+12-21 21:45:33.347  6438  6642 E YouTubeSignInService: Access token is null!
+12-21 21:45:33.448  6438  6642 D YouTubeContentService: emitGroupsPartial: begin emitting group of type -1...
+12-21 21:45:33.448  6438  6438 I SaraHome: list 0.1 done: 0 videos
+12-21 21:45:33.846  6438  6438 I SaraHome: list 0.2: [1 «نتائج البحث عن السعودية» 20 items → 20] [1 «أكثر من 20 دقيقة» 10 items → 4]
+12-21 21:45:33.868  6438  6657 D TrafficStats: tagSocket(117) with statsTag=0xffffffff, statsUid=-1
+12-21 21:45:33.870  6438  6662 D TrafficStats: tagSocket(119) with statsTag=0xffffffff, statsUid=-1
+12-21 21:45:33.870  6438  6663 D TrafficStats: tagSocket(167) with statsTag=0xffffffff, statsUid=-1
+12-21 21:45:33.871  6438  6658 D TrafficStats: tagSocket(174) with statsTag=0xffffffff, statsUid=-1
+12-21 21:45:34.342  6438  6438 I SaraHome: list 0.2: [1 «نتائج البحث عن ترند» 20 items → 20]
+12-21 21:45:34.356  6438  6438 I SaraHome: list 0.2 done: 44 videos
+12-21 21:45:34.425  6438  6473 D EGL_emulation: app_time_stats: avg=205.63ms min=33.10ms max=563.15ms count=4
+12-21 21:45:36.207  6438  6473 D EGL_emulation: app_time_stats: avg=299.20ms min=29.19ms max=999.11ms count=5
+12-21 21:45:38.209  6438  6473 D EGL_emulation: app_time_stats: avg=1000.90ms min=999.74ms max=1002.05ms count=2
+12-21 21:45:39.377  6438  6473 D EGL_emulation: app_time_stats: avg=584.38ms min=169.79ms max=998.97ms count=2
+12-21 21:45:41.231  6438  6473 D EGL_emulation: app_time_stats: avg=588.23ms min=94.23ms max=1025.17ms count=3
+12-21 21:45:43.206  6438  6473 D EGL_emulation: app_time_stats: avg=456.50ms min=118.64ms max=997.65ms count=4
+12-21 21:45:44.224  6438  6473 D EGL_emulation: app_time_stats: avg=1017.40ms min=1017.40ms max=1017.40ms count=1
+12-21 21:45:46.223  6438  6473 D EGL_emulation: app_time_stats: avg=999.87ms min=999.12ms max=1000.62ms count=2
+12-21 21:45:47.231  6438  6473 D EGL_emulation: app_time_stats: avg=1007.93ms min=1007.93ms max=1007.93ms count=1
+12-21 21:45:48.335  6438  6473 D EGL_emulation: app_time_stats: avg=546.20ms min=122.13ms max=970.27ms count=2
+12-21 21:45:50.223  6438  6473 D EGL_emulation: app_time_stats: avg=586.47ms min=23.26ms max=999.61ms count=3
+12-21 21:45:51.239  6438  6473 D EGL_emulation: app_time_stats: avg=1016.30ms min=1016.30ms max=1016.30ms count=1
+12-21 21:45:52.240  6438  6473 D EGL_emulation: app_time_stats: avg=1000.22ms min=1000.22ms max=1000.22ms count=1
+12-21 21:45:52.806  6438  6438 I ImeTracker: com.example.duohome:a44afe9: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-21 21:45:52.811  6438  6642 D YouTubeSignInService: Updating authorization header...
+12-21 21:45:52.811  6438  6642 E YouTubeSignInService: Access token is null!
+12-21 21:45:53.021  6438  6642 D YouTubeContentService: emitGroupsPartial: begin emitting group of type 19...
+12-21 21:45:53.033  6438  6438 I SaraHome: list 3.0: [19 «الفيديوهات المقترحة» 5 items → 5] [19 «بث مباشر الآن» 5 items → 4] [19 «أحداث البث المباشر الأخيرة» 5 items → 5] [19 «أحداث البث المباشر القادمة» 5 items → 0]
+12-21 21:45:53.135  6438  6642 D YouTubeContentService: emitGroupsPartial: begin emitting group of type 19...
+12-21 21:45:53.174  6438  6438 I SaraHome: list 3.0: [19 «بث مباشر الآن - أخبار» 2 items → 0] [19 «بث مباشر الآن - ألعاب فيديو» 5 items → 5] [19 «مباشر الآن - أحداث رياضية» 5 items → 3] [19 «هل يتعذّر عليك العثور على فيديوهات لمشاهدتها؟» 2 items → 0]
+12-21 21:45:53.182  6438  6438 I SaraHome: list 3.0 done: 22 videos
+12-21 21:45:53.300  6438  6473 D EGL_emulation: app_time_stats: avg=173.89ms min=34.93ms max=569.55ms count=5
+12-21 21:45:54.324  6438  6473 D EGL_emulation: app_time_stats: avg=210.36ms min=62.47ms max=614.18ms count=4
+12-21 21:45:55.326  6438  6473 D EGL_emulation: app_time_stats: avg=1002.27ms min=1002.27ms max=1002.27ms count=1
+12-21 21:45:57.323  6438  6473 D EGL_emulation: app_time_stats: avg=998.16ms min=996.22ms max=1000.09ms count=2
+12-21 21:45:58.329  6438  6473 D EGL_emulation: app_time_stats: avg=335.37ms min=97.97ms max=806.69ms count=3
+12-21 21:46:00.076  6438  6473 D EGL_emulation: app_time_stats: avg=873.68ms min=752.86ms max=994.50ms count=2
+12-21 21:46:01.340  6438  6473 D EGL_emulation: app_time_stats: avg=632.03ms min=263.86ms max=1000.20ms count=2
+12-21 21:46:03.341  6438  6473 D EGL_emulation: app_time_stats: avg=1000.04ms min=999.14ms max=1000.94ms count=2
+12-21 21:46:05.340  6438  6473 D EGL_emulation: app_time_stats: avg=999.78ms min=998.75ms max=1000.81ms count=2
+12-21 21:46:06.343  6438  6473 D EGL_emulation: app_time_stats: avg=999.70ms min=999.70ms max=999.70ms count=1
+12-21 21:46:08.356  6438  6473 D EGL_emulation: app_time_stats: avg=1006.57ms min=997.61ms max=1015.53ms count=2
+12-21 21:46:09.356  6438  6473 D EGL_emulation: app_time_stats: avg=1000.41ms min=1000.41ms max=1000.41ms count=1
+12-21 21:46:10.357  6438  6473 D EGL_emulation: app_time_stats: avg=1000.39ms min=1000.39ms max=1000.39ms count=1
+12-21 21:46:12.356  6438  6473 D EGL_emulation: app_time_stats: avg=999.54ms min=999.09ms max=1000.00ms count=2
+12-21 21:46:14.356  6438  6473 D EGL_emulation: app_time_stats: avg=999.93ms min=999.81ms max=1000.06ms count=2
+12-21 21:46:15.373  6438  6473 D EGL_emulation: app_time_stats: avg=1016.95ms min=1016.95ms max=1016.95ms count=1
