@@ -34,3 +34,4 @@ S32	1280x720	ar	-	off	home +desc=يوتيوب +wait=15 +then=الأخبار +aft
 S33	1280x720	ar	-	off	home +desc=يوتيوب +wait=10 +search=quran +after=20, YouTube's page: a search (day)	10:30
 S34	1280x720	ar	-	off	home +desc=يوتيوب +wait=15 +then=مباشر +after=20, YouTube's page: live now (day)	10:30
 S35	1280x720	ar	-	off	home +desc=يوتيوب +wait=15 +then=الموسيقى +after=20, YouTube's page: music (night)	21:30
+S36	1280x720	ar	-	off	home +desc=يوتيوب +wait=25 +press=1092:244 +item=1092:452:8 +then=قنواتي +after=20, YouTube's page: a long press, «تابع القناة», then «قنواتي» with its videos (day)	10:30

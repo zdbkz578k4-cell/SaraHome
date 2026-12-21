@@ -57,6 +57,13 @@ final class TubeMemory {
         return false;
     }
 
+    /** The id of the followed channel with this name, for a video that came without its channel's id. */
+    String followedNamed(String name) {
+        if (name == null || name.isEmpty()) return null;
+        for (Channel c : channels()) if (name.equals(c.name)) return c.id;
+        return null;
+    }
+
     void follow(String channelId, String name) {
         if (channelId == null || follows(channelId)) return;
         JSONArray a = array(PREF_CHANNELS);

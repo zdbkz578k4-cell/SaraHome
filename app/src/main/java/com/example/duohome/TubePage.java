@@ -450,6 +450,12 @@ final class TubePage {
         return t;
     }
 
+    private void follow(String channelId, String name) {
+        memory().follow(channelId, name);
+        String who = name != null && !name.isEmpty() ? name : L10n.t("القناة");
+        L10n.toast(tv.home, L10n.t("صارت «") + who + L10n.t("» في قنواتي"), Toast.LENGTH_SHORT).show();
+    }
+
     /** Plays the video on the whole screen; the rest of the list follows it. */
     private void pick(TubeFeed.Video v, List<TubeFeed.Video> list) {
         close();
@@ -497,21 +503,31 @@ final class TubePage {
             close();
             if (tv.deck != null) tv.deck.video.play(v, videos, false);
         });
-        if (v.channelId != null) {
-            if (memory().follows(v.channelId)) {
-                item(card, DeckIcon.UNFOLLOW, red, red, L10n.t("إلغاء متابعة القناة"), () -> {
-                    closeMenu();
-                    memory().unfollow(v.channelId);
-                    if (tab == TAB_CHANNELS) load();
+        // A search's videos may come without their channel's id: a followed channel is found by its name, and
+        // «تابع القناة» asks YouTube for the id.
+        String followed = v.channelId != null ? (memory().follows(v.channelId) ? v.channelId : null)
+                : memory().followedNamed(v.channel);
+        if (followed != null) {
+            item(card, DeckIcon.UNFOLLOW, red, red, L10n.t("إلغاء متابعة القناة"), () -> {
+                closeMenu();
+                memory().unfollow(followed);
+                if (tab == TAB_CHANNELS) load();
+            });
+        } else {
+            item(card, DeckIcon.FOLLOW, cyan, kit.ink(), L10n.t("تابع القناة"), () -> {
+                closeMenu();
+                if (v.channelId != null) {
+                    follow(v.channelId, v.channel);
+                    return;
+                }
+                TubeFeed.channelOf(v.id, (id, said) -> {
+                    if (id == null) {
+                        L10n.toast(tv.home, L10n.t("تعذّر معرفة قناة المقطع"), Toast.LENGTH_SHORT).show();
+                    } else {
+                        follow(id, v.channel != null && !v.channel.isEmpty() ? v.channel : said);
+                    }
                 });
-            } else {
-                item(card, DeckIcon.FOLLOW, cyan, kit.ink(), L10n.t("تابع القناة"), () -> {
-                    closeMenu();
-                    memory().follow(v.channelId, v.channel);
-                    String who = v.channel != null && !v.channel.isEmpty() ? v.channel : L10n.t("القناة");
-                    L10n.toast(tv.home, L10n.t("صارت «") + who + L10n.t("» في قنواتي"), Toast.LENGTH_SHORT).show();
-                });
-            }
+            });
         }
         if (tab == TAB_HISTORY) {
             item(card, DeckIcon.TRASH, red, red, L10n.t("إزالة من متابعة المشاهدة"), () -> {

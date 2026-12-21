@@ -257,6 +257,14 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     adb shell input swipe "$tx" "$ty" "$tx" "$ty" 900
     sleep 3
   fi
+  # «... +item=X:Y:SECONDS»: after the long press, a touch on a row of the menu it opened, then a wait.
+  if [[ "$note" == *+item=* ]]; then
+    tp="${note#*+item=}"; tp="${tp%%[ ,]*}"
+    IFS=: read -r tx ty tws <<< "$tp"
+    echo "$shot item at $tx,$ty" >>"$log"
+    adb shell input tap "$tx" "$ty"
+    sleep "${tws:-4}"
+  fi
   # A shot whose note starts with «menu» opens the quick menu first (the round button found by its description);
   # «menu>words» then taps the row that starts with those words (a list opened from the menu).
   # «tab>WORD»: taps the bottom-bar button WORD and stops there. «car>words»: «سيارتي», then the row (as menu>).

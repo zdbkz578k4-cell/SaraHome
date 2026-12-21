@@ -12,12 +12,14 @@ import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 import io.reactivex.Observable;
+import io.reactivex.Single;
 import io.reactivex.disposables.Disposable;
 
 /**
@@ -54,6 +56,11 @@ public final class TubeFeed {
     public interface Callback {
         /** The list so far; {@code done} once nothing more comes. {@code error} is the engine's reason when it failed. */
         void onVideos(List<Video> videos, boolean done, String error);
+    }
+
+    public interface ChannelCallback {
+        /** The video's channel and its name; both null when YouTube did not say. */
+        void onChannel(String channelId, String name);
     }
 
     private static final String TAG = "SaraHome";
@@ -133,6 +140,20 @@ public final class TubeFeed {
         else callback.onVideos(new ArrayList<>(videos), true, error);
     }
 
+    /** The channel of a video, asked of YouTube: a search's videos may come without it. Not dropped by {@link #cancel}. */
+    public static void channelOf(String videoId, ChannelCallback callback) {
+        try {
+            YouTubeServiceManager.instance().getMediaItemService().getMetadataObserve(videoId).subscribe(
+                    m -> callback.onChannel(m.getChannelId(), m.getAuthor()),
+                    error -> {
+                        Log.i(TAG, "channel of " + videoId + ": " + error.getMessage());
+                        callback.onChannel(null, null);
+                    });
+        } catch (Throwable e) {
+            callback.onChannel(null, null);
+        }
+    }
+
     public void cancel() {
         if (mJob != null) mJob.dispose();
         mJob = null;
@@ -140,17 +161,26 @@ public final class TubeFeed {
 
     private static boolean hasStep(int kind, int step) {
         if (kind == SEARCH || kind == CHANNELS) return step == 0;
-        return step <= (kind == TRENDING ? 2 : 1);
+        return step <= (kind == TRENDING ? 3 : 1);
     }
 
     /**
-     * Without an account YouTube may answer its sections with nothing (its trending page is gone, and the home
-     * and topic rows are not always given to a box that is not signed in), while its search always answers: a
-     * section that comes back empty is filled from searches for it: recent videos, most viewed first.
+     * Without an account YouTube may answer some of its lists with nothing: its trending page is gone, and its home
+     * is not always given to a box that is not signed in. What is trending is then made of what YouTube puts at
+     * the head of its news, sport, music and live sections, taken in turn. A section that comes back empty is filled
+     * from searches for it: recent videos, most viewed first.
      */
     private static Observable<List<MediaGroup>> source(int kind, int step, String query, List<String> channelIds) {
         ContentService content = YouTubeServiceManager.instance().getContentService();
-        if (step > 0 && !(kind == TRENDING && step == 1)) return searches(kind);
+        if (kind == TRENDING) {
+            switch (step) {
+                case 0: return content.getTrendingObserve();
+                case 1: return content.getHomeObserve();
+                case 2: return heads(content);
+                default: return searches(kind);
+            }
+        }
+        if (step > 0) return searches(kind);
         switch (kind) {
             case NEWS: return content.getNewsObserve();
             case SPORTS: return content.getSportsObserve();
@@ -158,10 +188,34 @@ public final class TubeFeed {
             case MUSIC: return content.getMusicObserve();
             case SEARCH: return content.getSearchObserve(query);
             case CHANNELS:
+            default:
                 return content.getRssFeedObserve(channelIds.toArray(new String[0])).map(Collections::singletonList);
-            case TRENDING:
-            default: return step == 1 ? content.getHomeObserve() : content.getTrendingObserve();
         }
+    }
+
+    /** The rows of the news, sport, music and live sections, asked together, then taken in turn: a row of each. */
+    private static Observable<List<MediaGroup>> heads(ContentService content) {
+        return Single.zip(rows(content.getNewsObserve()), rows(content.getSportsObserve()),
+                rows(content.getMusicObserve()), rows(content.getLiveObserve()), (news, sport, music, live) -> {
+                    List<List<MediaGroup>> sections = Arrays.asList(news, sport, music, live);
+                    List<MediaGroup> out = new ArrayList<>();
+                    for (int i = 0; ; i++) {
+                        boolean more = false;
+                        for (List<MediaGroup> rows : sections) {
+                            if (i < rows.size()) {
+                                out.add(rows.get(i));
+                                more = true;
+                            }
+                        }
+                        if (!more) return out;
+                    }
+                }).toObservable();
+    }
+
+    /** All the rows a section gives (none when it fails). */
+    private static Single<List<MediaGroup>> rows(Observable<List<MediaGroup>> section) {
+        return section.onErrorResumeNext(Observable.<List<MediaGroup>>empty())
+                .collect(() -> new ArrayList<MediaGroup>(), List::addAll);
     }
 
     /** Two searches for the section, most viewed first; one that fails or finds nothing is passed over. */

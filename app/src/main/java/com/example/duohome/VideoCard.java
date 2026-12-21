@@ -492,8 +492,9 @@ final class VideoCard implements CardTube.Listener {
 
     @Override
     public void onInfo(String title, String author) {
-        this.title = title;
-        this.author = author;
+        // A refused video (YouTube's checks) comes back without them: the list's title and channel stay.
+        if (title != null && !title.isEmpty()) this.title = title;
+        if (author != null && !author.isEmpty()) this.author = author;
         paint();
     }
 
