@@ -342,6 +342,20 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     fi
     sleep 3
   fi
+  # «... +search=WORDS»: a touch on YouTube's search field, the words typed (Latin letters), then Enter.
+  if [[ "$note" == *+search=* ]]; then
+    sq="${note#*+search=}"; sq="${sq%%[ ,]*}"
+    adb shell input tap 600 83
+    sleep 2
+    adb shell input text "$sq"
+    adb shell input keyevent KEYCODE_ENTER
+    echo "$shot searched «$sq»" >>"$log"
+  fi
+  # «... +after=SECONDS»: a last wait before the shot (a list asked for by the steps above).
+  if [[ "$note" == *+after=* ]]; then
+    as="${note#*+after=}"; as="${as%%[ ,]*}"
+    sleep "$as"
+  fi
   # «... +drop»: «استقبال الملفات» for real: reads the address off the screen, forwards its port, loads the
   # phone's page and sends two files the way the phone's browser does; the answers go to the log.
   if [[ "$note" == *+drop* ]]; then
@@ -367,7 +381,7 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
   fi
   timeout 60 "$ADB_BIN" exec-out screencap -p > "$OUT/$shot.png"
   # A video shot: everything the app's process logged (the engine's and the player's tags are not «duohome»).
-  if [[ "$note" == *+tube=* ]]; then
+  if [[ "$note" == *+tube=* || "$note" == *يوتيوب* ]]; then
     tpid="$(adb shell pidof $PKG | tr -d '\r')"
     # The home's own lines first (the sound passed between the video and the radio), then the last 600 of all.
     [[ -n "$tpid" ]] && adb logcat -d --pid="$tpid" > "/tmp/tube-all.txt" 2>/dev/null \

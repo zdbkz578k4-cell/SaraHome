@@ -1,6 +1,7 @@
 package com.example.duohome.tube;
 
 import android.content.Context;
+import android.util.Log;
 
 import com.liskovsoft.googlecommon.common.locale.LocaleManager;
 import com.liskovsoft.mediaserviceinterfaces.ContentService;
@@ -55,6 +56,7 @@ public final class TubeFeed {
         void onVideos(List<Video> videos, boolean done, String error);
     }
 
+    private static final String TAG = "SaraHome";
     private static boolean sErrorsHandled;
     private Disposable mJob;
 
@@ -92,7 +94,20 @@ public final class TubeFeed {
         final List<Video> videos = new ArrayList<>();
         final Set<String> seen = new HashSet<>();
         mJob = source.subscribe(groups -> {
-            for (MediaGroup g : groups) add(g, videos, seen);
+            StringBuilder said = new StringBuilder();
+            for (MediaGroup g : groups) {
+                int before = videos.size();
+                List<MediaItem> items = g != null ? g.getMediaItems() : null;
+                add(g, videos, seen);
+                said.append(" [").append(g == null ? "null" : g.getType() + " «" + g.getTitle() + "» "
+                        + (items == null ? "no items" : items.size() + " items") + " → " + (videos.size() - before)).append(']');
+                if (items != null && !items.isEmpty() && videos.size() == before) {
+                    MediaItem first = items.get(0);
+                    said.append(" first: type ").append(first.getType()).append(" id ").append(first.getVideoId())
+                            .append(" upcoming ").append(first.isUpcoming());
+                }
+            }
+            Log.i(TAG, "list " + kind + ":" + said);
             if (videos.size() >= LIMIT) {
                 cancel();
                 callback.onVideos(new ArrayList<>(videos), true, null);
@@ -105,6 +120,7 @@ public final class TubeFeed {
 
     /** YouTube has been folding its trending page into others: when it gives nothing, its home's suggestions stand in. */
     private void finish(int kind, List<Video> videos, String error, Callback callback) {
+        Log.i(TAG, "list " + kind + " done: " + videos.size() + " videos" + (error != null ? ", " + error : ""));
         // The engine says «nothing» this way (a search with no result): an empty list, not a failure.
         if (error != null && error.contains("fromNullable result is null")) error = null;
         if (kind == TRENDING && videos.isEmpty()) load(HOME, null, null, callback);
