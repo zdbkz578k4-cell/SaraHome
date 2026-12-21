@@ -25,7 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 5.4.0-car: YouTube's page, full size, opened from the video card: what is trending, the channels followed on the box,
+ * 5.5.0-car: YouTube's page, full size, opened from the video card: what is trending, the channels followed on the box,
  * what was watched, the news, sport, live and music, and a search (a pasted link plays at once). A touch plays the
  * video on the whole screen; «تصغير إلى البطاقة» there puts it back in the card. A long press: follow its channel,
  * play it in the card, or take it out of «متابعة المشاهدة». No account: SmartTube's engine asks YouTube as a visitor.

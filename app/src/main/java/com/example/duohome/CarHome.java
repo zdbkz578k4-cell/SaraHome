@@ -76,7 +76,7 @@ final class CarHome {
     final Widgets widgets = new Widgets(this);
     final RamCleaner ram = new RamCleaner(this);
     final AppsPage appsPage = new AppsPage(this);
-    /** 5.4.0-car: YouTube's page, opened from the video card. */
+    /** 5.5.0-car: YouTube's page, opened from the video card. */
     final TubePage tubePage = new TubePage(this);
     /** 4.10.1-car: «استقبال الملفات» from a phone over Wi-Fi or its hotspot. */
     final FileDrop files = new FileDrop(this);

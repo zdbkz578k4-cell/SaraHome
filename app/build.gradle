@@ -6,8 +6,8 @@ android {
         applicationId = 'com.example.duohome'
         minSdk = 26
         targetSdk = 37
-        versionCode = 138
-        versionName = '5.4.0-car'
+        versionCode = 139
+        versionName = '5.5.0-car'
         // The engine's JS library (j2v8) is native: one copy per processor kind, ~30 MB each. The car's box is ARM;
         // the emulator that takes the screenshots is x86_64 (CI passes -Pabis=x86_64 there).
         ndk { abiFilters.addAll((project.findProperty('abis') ?: 'arm64-v8a,armeabi-v7a').toString().split(',')) }
