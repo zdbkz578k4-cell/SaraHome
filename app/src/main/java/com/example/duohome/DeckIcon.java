@@ -19,7 +19,9 @@ final class DeckIcon extends Drawable {
             VIDEO = 30, T_LEFT = 31, T_RIGHT = 32, T_SLIGHT_LEFT = 33, T_SLIGHT_RIGHT = 34, T_SHARP_LEFT = 35,
             T_SHARP_RIGHT = 36, T_STRAIGHT = 37, T_U_LEFT = 38, T_U_RIGHT = 39, T_KEEP_LEFT = 40, T_KEEP_RIGHT = 41,
             T_ROUND_LEFT = 42, T_ROUND_RIGHT = 43, T_OFF_ROUTE = 44, EQ = 45, STAR = 46, STAR_OFF = 47, SURAHS = 48,
-            SAVED = 49, SAVE = 50, TOUCH = 51, TOP = 52, INFO = 53, HIDE = 54, PERSON = 55, TRASH = 56;
+            SAVED = 49, SAVE = 50, TOUCH = 51, TOP = 52, INFO = 53, HIDE = 54, PERSON = 55, TRASH = 56,
+            SEARCH = 57, FIRE = 58, SUBS = 59, HISTORY = 60, NEWS = 61, SPORT = 62, LIVE = 63, LIBRARY = 64,
+            FOLLOW = 65, UNFOLLOW = 66;
     private final Drawable glyph;
     private final int size;
     /** The play controls sit small in their square; they are drawn larger to weigh the same as the rest. */
@@ -86,6 +88,16 @@ final class DeckIcon extends Drawable {
             case HIDE: return R.drawable.ms_hide;
             case PERSON: return R.drawable.ms_person;
             case TRASH: return R.drawable.ms_trash;
+            case SEARCH: return R.drawable.ms_search;
+            case FIRE: return R.drawable.ms_fire;
+            case SUBS: return R.drawable.ms_subs;
+            case HISTORY: return R.drawable.ms_history;
+            case NEWS: return R.drawable.ms_news;
+            case SPORT: return R.drawable.ms_sport;
+            case LIVE: return R.drawable.ms_live;
+            case LIBRARY: return R.drawable.ms_library;
+            case FOLLOW: return R.drawable.ms_follow;
+            case UNFOLLOW: return R.drawable.ms_unfollow;
             case NOTE:
             default: return R.drawable.ms_music;
         }

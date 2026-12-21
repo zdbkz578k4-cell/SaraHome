@@ -71,6 +71,11 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     keys="$keys
     <long name=\"sky_at\" value=\"$ms\" />"
   fi
+  # The bottom bar goes down 5 s after the last touch: the shots keep it up (their taps need it), except «+dockhide».
+  if [[ "$note" != *+dockhide* ]]; then
+    keys="$keys
+    <boolean name=\"dock_autohide\" value=\"false\" />"
+  fi
   # «np ...»: the right card's slot on «يُشغَّل الآن»; «np granted ...» also gives the notification access first.
   if [[ "$note" == np* ]]; then
     keys="$keys
@@ -185,7 +190,7 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     adb shell cmd notification allow_listener $PKG/$PKG.SaraMediaListener >>"$log" 2>&1
   fi
   printf '%s\n' "$keys" | timeout 30 adb shell "cat > /data/local/tmp/keys.xml"
-  adb shell "rm -f $DATA/*.bak; grep -vE 'name=\"(ui_language|tv_backdrop_id|tv_day_night_mode|drive_mode|sky_at|np_front|park_[a-z]+|trip_stats|speed_alert|mt_[a-z_]+|greet_[a-z]+|standby_min|fuel_[a-z]+|valet_[a-z]+|rem_[a-z_]+|prof_[a-z_0-9]+|tv_quran_mode|radio_fm_id|ram_keep|tube_[a-z_]+|nav_demo|editorial_v470|bg_manual_v481|car_gps_init_v457)\"' /data/local/tmp/base.xml | grep -v '</map>' > $DATA/duo_home.xml; cat /data/local/tmp/keys.xml >> $DATA/duo_home.xml; echo '</map>' >> $DATA/duo_home.xml"
+  adb shell "rm -f $DATA/*.bak; grep -vE 'name=\"(ui_language|tv_backdrop_id|tv_day_night_mode|drive_mode|sky_at|np_front|park_[a-z]+|trip_stats|speed_alert|mt_[a-z_]+|greet_[a-z]+|standby_min|fuel_[a-z]+|valet_[a-z]+|rem_[a-z_]+|prof_[a-z_0-9]+|tv_quran_mode|radio_fm_id|ram_keep|tube_[a-z_]+|dock_[a-z]+|nav_demo|editorial_v470|bg_manual_v481|car_gps_init_v457)\"' /data/local/tmp/base.xml | grep -v '</map>' > $DATA/duo_home.xml; cat /data/local/tmp/keys.xml >> $DATA/duo_home.xml; echo '</map>' >> $DATA/duo_home.xml"
   owner="$(adb shell stat -c %u /data/data/$PKG | tr -d '\r')"
   adb shell "chown -R $owner:$owner /data/data/$PKG/shared_prefs; restorecon -R /data/data/$PKG/shared_prefs" >/dev/null 2>&1
   adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
@@ -236,6 +241,21 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
   if [[ "$note" == *+wait=* ]]; then
     ws="${note#*+wait=}"; ws="${ws%%[ ,]*}"
     sleep "$ws"
+  fi
+  # «... +tap=X:Y:SECONDS»: a touch at X,Y on the 1280×720 screen, then a wait; «+press=X:Y»: a long press there.
+  if [[ "$note" == *+tap=* ]]; then
+    tp="${note#*+tap=}"; tp="${tp%%[ ,]*}"
+    IFS=: read -r tx ty tws <<< "$tp"
+    echo "$shot tap at $tx,$ty" >>"$log"
+    adb shell input tap "$tx" "$ty"
+    sleep "${tws:-4}"
+  fi
+  if [[ "$note" == *+press=* ]]; then
+    tp="${note#*+press=}"; tp="${tp%%[ ,]*}"
+    IFS=: read -r tx ty <<< "$tp"
+    echo "$shot press at $tx,$ty" >>"$log"
+    adb shell input swipe "$tx" "$ty" "$tx" "$ty" 900
+    sleep 3
   fi
   # A shot whose note starts with «menu» opens the quick menu first (the round button found by its description);
   # «menu>words» then taps the row that starts with those words (a list opened from the menu).

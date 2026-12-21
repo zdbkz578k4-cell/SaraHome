@@ -157,6 +157,10 @@ public class SettingsActivity extends Activity {
                     prefs.edit().putBoolean(AppIcons.PREF, on).apply();
                     bumpStamp();
                 });
+        toggle(look, L10n.t("إخفاء الشريط السفلي تلقائيًا"),
+                L10n.t("ينزل بعد 5 ثوانٍ بلا لمس، وتُظهره لمسة على الشرطة في أسفل الشاشة أو سحبة من الأسفل"),
+                prefs.getBoolean(CarDeck.PREF_DOCK_HIDE, true), true,
+                (button, on) -> prefs.edit().putBoolean(CarDeck.PREF_DOCK_HIDE, on).apply());
 
         // 2. التطبيقات
         LinearLayout apps = group(L10n.t("التطبيقات"));

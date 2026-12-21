@@ -261,6 +261,10 @@ public final class CardTube {
         mPlayer.seekTo(d > 0 ? Math.min(to, d - 1_000) : to);
     }
 
+    public void seekTo(long ms) {
+        if (mPlayer != null) mPlayer.seekTo(Math.max(0, ms));
+    }
+
     public long positionMs() {
         return mPlayer != null ? mPlayer.getCurrentPosition() : 0;
     }

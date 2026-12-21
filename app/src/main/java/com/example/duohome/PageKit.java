@@ -202,6 +202,17 @@ final class PageKit {
         return g;
     }
 
+    /** Cuts the view (and what it holds) to rounded corners. */
+    static void clip(View v, final int radius) {
+        v.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, android.graphics.Outline outline) {
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), radius);
+            }
+        });
+        v.setClipToOutline(true);
+    }
+
     static DeckIcon sized(DeckIcon d) {
         d.setBounds(0, 0, d.getIntrinsicWidth(), d.getIntrinsicHeight());
         return d;

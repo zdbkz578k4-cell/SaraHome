@@ -40,6 +40,11 @@ MATERIAL = {
     'surahs': 'format-list-numbered-rounded', 'saved': 'offline-pin-rounded', 'save': 'arrow-circle-down-rounded',
     'touch': 'touch-app-rounded', 'top': 'vertical-align-top-rounded', 'info': 'info-rounded',
     'hide': 'visibility-off-rounded', 'trash': 'delete-rounded',
+    # YouTube's page
+    'search': 'search-rounded', 'fire': 'local-fire-department-rounded', 'subs': 'subscriptions-rounded',
+    'history': 'history-rounded', 'news': 'newspaper-rounded', 'sport': 'sports-soccer-rounded',
+    'live': 'sensors-rounded', 'library': 'video-library-rounded', 'follow': 'person-add-rounded',
+    'unfollow': 'person-remove-rounded',
     # the system's apps
     'call': 'call-rounded', 'person': 'person-rounded', 'alarm': 'alarm-rounded', 'camera': 'photo-camera-rounded',
     'folder': 'folder-rounded', 'image': 'image-rounded', 'calculate': 'calculate-rounded', 'sms': 'sms-rounded',

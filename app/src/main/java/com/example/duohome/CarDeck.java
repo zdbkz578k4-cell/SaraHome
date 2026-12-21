@@ -12,6 +12,7 @@ import android.os.Looper;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewOutlineProvider;
 import android.widget.FrameLayout;
@@ -39,6 +40,11 @@ final class CarDeck implements NowPlaying.Listener {
     private static final int SRC_QURAN = 0, SRC_RADIO = 1, SRC_APP = 2;
     private static final String PREF_MIC_ASKED = "rec_audio_asked";
     static final int REQUEST_MIC = 1002;
+    /** The bottom bar goes down after a few seconds without a touch (on unless turned off in the settings). */
+    static final String PREF_DOCK_HIDE = "dock_autohide";
+    private static final long DOCK_IDLE_MS = 5000L;
+    /** How far the bottom bar goes down to leave the screen, and the strip at the foot where a touch brings it up. */
+    private static final float DOCK_DROP = 130f, DOCK_REACH = 110f;
 
     final FrameLayout view;
     private final CarHome tv;
@@ -72,11 +78,15 @@ final class CarDeck implements NowPlaying.Listener {
     private TextView mTitle, mSub, tStart, tEnd, nextLine;
     private final LinearLayout[] srcCards = new LinearLayout[3];
     private LinearLayout dockRow;
+    private View dockBar, dockHandle;
+    private boolean dockDown, revealing;
     /** The apps the bottom bar shows now, by key, in its order («كل التطبيقات» shows them first). */
     final List<String> docked = new ArrayList<>();
     private String mediaKey;
     private int[] wave = {0xFFFFE29A, 0xFFF59E0B, 0xFFEA580C};
     private int[] deep = {0xFFB45309, 0xFFD97706, 0xFF92400E};
+
+    private final Runnable dropDock = () -> setDockDown(true, true);
 
     private final Runnable tick = new Runnable() {
         @Override
@@ -102,7 +112,32 @@ final class CarDeck implements NowPlaying.Listener {
             if (showsApp()) return np.playing() ? 0 : -1;
             return tv.quran.audioSessionId();
         });
-        view = new FrameLayout(home);
+        view = new FrameLayout(home) {
+            // Every touch on the home holds the bottom bar up a while; with the bar down, a touch or a swipe at the
+            // foot of the screen brings it back (and does nothing else).
+            @Override
+            public boolean onInterceptTouchEvent(MotionEvent e) {
+                if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                    if (dockDown && e.getY() > getHeight() - px(DOCK_REACH)) {
+                        revealing = true;
+                        setDockDown(false, true);
+                        return true;
+                    }
+                    holdDock();
+                }
+                return super.onInterceptTouchEvent(e);
+            }
+
+            @Override
+            public boolean onTouchEvent(MotionEvent e) {
+                if (revealing) {
+                    int a = e.getActionMasked();
+                    if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) revealing = false;
+                    return true;
+                }
+                return super.onTouchEvent(e);
+            }
+        };
         view.setLayoutDirection(L10n.dir());
         view.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             if (r - l != builtW || b - t != builtH) v.post(this::build);
@@ -120,11 +155,13 @@ final class CarDeck implements NowPlaying.Listener {
         refresh();
         handler.removeCallbacks(tick);
         handler.postDelayed(tick, 1000L);
+        setDockDown(false, false);
         askMicOnce();
     }
 
     void pause() {
         resumed = false;
+        handler.removeCallbacks(dropDock);
         video.pause();
         osmand.stop();
         if (ribbon != null) ribbon.setShown(false);
@@ -255,7 +292,13 @@ final class CarDeck implements NowPlaying.Listener {
 
         FrameLayout.LayoutParams dl = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         dl.bottomMargin = px(14);
-        view.addView(dock(), dl);
+        dockBar = dock();
+        view.addView(dockBar, dl);
+        dockHandle = dockHandle();
+        FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(px(120), px(30), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        hl.bottomMargin = px(8);
+        view.addView(dockHandle, hl);
+        setDockDown(dockDown, false);
 
         refresh();
     }
@@ -590,6 +633,60 @@ final class CarDeck implements NowPlaying.Listener {
         dockRow = bar;
         fillDock();
         return bar;
+    }
+
+    /** With the bar down: a small pill at the foot of the screen; a touch on it (or a swipe up) brings the bar back. */
+    private View dockHandle() {
+        FrameLayout h = new FrameLayout(home);
+        GradientDrawable bg = fill(day ? 0xEBFFFFFF : 0xB80F172A, 999);
+        if (!day) bg.setStroke(Math.max(1, px(1)), 0x24FFFFFF);
+        h.setBackground(bg);
+        if (day) h.setElevation(px(4));
+        View bar = new View(home);
+        bar.setBackground(fill(day ? 0x660F172A : 0xB3FFFFFF, 9));
+        h.addView(bar, new FrameLayout.LayoutParams(px(44), Math.max(2, px(5)), Gravity.CENTER));
+        h.setContentDescription(L10n.t("إظهار الشريط السفلي"));
+        return h;
+    }
+
+    private boolean dockHides() {
+        return home.prefs.getBoolean(PREF_DOCK_HIDE, true);
+    }
+
+    /** A touch on the home: the bar stays up for another few seconds. */
+    private void holdDock() {
+        handler.removeCallbacks(dropDock);
+        if (resumed && !dockDown && dockHides()) handler.postDelayed(dropDock, DOCK_IDLE_MS);
+    }
+
+    /** The bottom bar down (out of the screen, the pill showing) or up; then, up, it goes down again after a while. */
+    private void setDockDown(boolean down, boolean animate) {
+        if (down && !dockHides()) down = false;
+        dockDown = down;
+        if (dockBar != null) {
+            dockBar.animate().cancel();
+            float y = down ? px(DOCK_DROP) : 0f, a = down ? 0f : 1f;
+            if (animate) dockBar.animate().translationY(y).alpha(a).setDuration(320L).start();
+            else {
+                dockBar.setTranslationY(y);
+                dockBar.setAlpha(a);
+            }
+        }
+        if (dockHandle != null) {
+            dockHandle.animate().cancel();
+            if (down) {
+                dockHandle.setVisibility(View.VISIBLE);
+                if (animate) {
+                    dockHandle.setAlpha(0f);
+                    dockHandle.animate().alpha(1f).setStartDelay(200L).setDuration(220L).start();
+                } else {
+                    dockHandle.setAlpha(1f);
+                }
+            } else {
+                dockHandle.setVisibility(View.GONE);
+            }
+        }
+        if (!down) holdDock();
     }
 
     private void fillDock() {

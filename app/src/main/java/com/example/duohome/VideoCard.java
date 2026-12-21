@@ -1,40 +1,42 @@
 package com.example.duohome;
 
-import android.app.AlertDialog;
-import android.content.ClipData;
-import android.content.ClipboardManager;
 import android.content.Context;
+import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Outline;
-import android.graphics.drawable.ColorDrawable;
+import android.graphics.Paint;
+import android.graphics.RectF;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
-import android.text.InputType;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.TextureView;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
-import android.view.WindowManager;
-import android.view.inputmethod.EditorInfo;
-import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.example.duohome.tube.CardTube;
+import com.example.duohome.tube.TubeFeed;
 import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.Player;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * 5.4.0-car: YouTube in the home's start card (the mockup «SmartTube مثبت داخل البطاقة»). SmartTube's engine and player
- * are built into the launcher (engine/stengine), so the video plays inside the card itself, not in another app's window.
- * The card: the picture, its title and time, back 10 s / play / ahead 10 s, and «ملء الشاشة». A video comes from a
- * YouTube link (typed, or pasted from the clipboard); the last one is remembered with where it stopped.
+ * 5.4.0-car: YouTube in the home's start card. SmartTube's engine and player are built into the launcher
+ * (engine/stengine), so the video plays inside the card itself, not in another app's window.
+ * A touch on the card opens YouTube's page (TubePage) to choose a video, which then plays on the whole screen:
+ * «تصغير إلى البطاقة» puts it back in the card, «المقاطع» goes back to the list, and the list's next video follows
+ * when one ends. The card: the picture, its title and time, back 10 s / play / ahead 10 s, and «ملء الشاشة».
+ * The last video is remembered with where it stopped (the card's play button goes on with it).
  * The engine starts only when a video is first asked for.
  */
 final class VideoCard implements CardTube.Listener {
@@ -46,11 +48,16 @@ final class VideoCard implements CardTube.Listener {
     private CardTube tube;
 
     // What is known of the video, kept across the card's rebuilds.
-    private String title, error;
+    private String title, author, error;
     private boolean loading, playing, ended;
     /** Paused by a touch or the wheel (not by the home leaving): the wheel's play brings it back. */
     private boolean userPaused;
     private float aspect = 16f / 9f;
+    /** The video as the list gave it (null for the last video taken up again), and the list it came from. */
+    private TubeFeed.Video current;
+    private List<TubeFeed.Video> queue;
+    private int queueAt = -1;
+    private int ticks;
 
     // The card's views (made again by build()).
     private float u = 1f;
@@ -63,23 +70,29 @@ final class VideoCard implements CardTube.Listener {
     private LinearLayout hintBox;
 
     // Full screen
-    private FrameLayout full;
+    private FrameLayout full, chrome;
     private AspectFrame fullFrame;
-    private LinearLayout fullBar;
-    private ImageView fullPlay;
-    private TextView fullTime;
-    private TextView fullHint;
+    private ImageView fullPlay, nextThumb;
+    private TextView fullTitle, fullMeta, fullPos, fullDur, fullHint, nextTitle;
+    private Progress progress;
+    private LinearLayout nextChip;
 
     private final Runnable tick = new Runnable() {
         @Override
         public void run() {
             updateTime();
+            // Where it is, now and then, so a box switched off with the car still knows.
+            if (playing && ++ticks % 15 == 0) remember();
             if (tube != null && (playing || loading)) handler.postDelayed(this, 1000L);
         }
     };
 
     private final Runnable hideBar = () -> {
-        if (fullBar != null && playing) fullBar.animate().alpha(0f).setDuration(250L).start();
+        if (chrome != null && playing && (progress == null || !progress.dragging)) {
+            chrome.animate().alpha(0f).setDuration(250L).withEndAction(() -> {
+                if (chrome != null && chrome.getAlpha() == 0f) chrome.setVisibility(View.GONE);
+            }).start();
+        }
     };
 
     VideoCard(CarHome tv) {
@@ -92,6 +105,11 @@ final class VideoCard implements CardTube.Listener {
 
     private int px(float units) {
         return Math.round(units * u);
+    }
+
+    /** No video to show: none yet, it failed or it ended. A touch then opens YouTube's page. */
+    private boolean idle() {
+        return tube == null || error != null || ended;
     }
 
     /** The video part of the start card: the picture, the title and time, the buttons. */
@@ -130,10 +148,10 @@ final class VideoCard implements CardTube.Listener {
         box.setClickable(true);
         box.setContentDescription(L10n.t("يوتيوب"));
         box.setOnClickListener(v -> {
-            if (tube == null || error != null || ended) askLink(); else toggle();
+            if (idle()) tv.tubePage.open(); else openFull();
         });
         box.setOnLongClickListener(v -> {
-            askLink();
+            tv.tubePage.open();
             return true;
         });
         col.addView(box, new LinearLayout.LayoutParams(-1, px(170)));
@@ -157,7 +175,9 @@ final class VideoCard implements CardTube.Listener {
         ctl.setGravity(Gravity.CENTER_VERTICAL);
         ctl.addView(roundBtn(DeckIcon.BACK10, L10n.t("رجوع 10 ثوانٍ"), v -> seek(-10_000), 46));
         playBtn = roundBtn(DeckIcon.PLAY, L10n.t("تشغيل المقطع أو إيقافه"), v -> {
-            if (tube == null || error != null || ended) askLink(); else toggle();
+            if (tube == null && home.prefs.getString(PREF_ID, null) != null) resumeLast();
+            else if (idle()) tv.tubePage.open();
+            else toggle();
         }, 52);
         LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(px(52), px(52));
         pl.setMarginStart(px(10));
@@ -241,23 +261,30 @@ final class VideoCard implements CardTube.Listener {
 
     /** Puts what is known of the video on the card (and on the full screen). */
     private void paint() {
-        if (titleView == null) return;
-        String hint = null;
-        if (error != null) hint = error + "\n" + L10n.t("المس لمقطع آخر");
-        else if (loading) hint = L10n.t("يُحمَّل المقطع…");
-        else if (tube == null) hint = title != null ? L10n.t("المس لتكمل المشاهدة") : L10n.t("المس لتشغيل مقطع من يوتيوب");
-        else if (ended) hint = L10n.t("انتهى المقطع · المس لمقطع آخر");
-        hintBox.setVisibility(hint == null ? View.GONE : View.VISIBLE);
-        if (hint != null) hintView.setText(hint);
-        titleView.setText(title != null ? title : L10n.t("يوتيوب"));
-        int playIcon = playing || loading ? DeckIcon.PAUSE : DeckIcon.PLAY;
-        playBtn.setImageDrawable(new DeckIcon(home, playIcon, 0xFFFFFFFF, px(26)));
-        playBtn.setBackground(fill(0xFFEF4444, 999));
-        if (fullPlay != null) fullPlay.setImageDrawable(new DeckIcon(home, playIcon, 0xFFFFFFFF, px(30)));
-        if (fullHint != null) {
+        if (titleView != null) {
+            String hint = null;
+            if (error != null) hint = error + "\n" + L10n.t("المس لمقطع آخر");
+            else if (loading) hint = L10n.t("يُحمَّل المقطع…");
+            else if (tube == null) hint = title != null ? L10n.t("المس لاختيار مقطع · زر التشغيل يكمل المشاهدة")
+                    : L10n.t("المس لاختيار مقطع من يوتيوب");
+            else if (ended) hint = L10n.t("انتهى المقطع · المس لمقطع آخر");
+            hintBox.setVisibility(hint == null ? View.GONE : View.VISIBLE);
+            if (hint != null) hintView.setText(hint);
+            titleView.setText(title != null ? title : L10n.t("يوتيوب"));
+            int playIcon = playing || loading ? DeckIcon.PAUSE : DeckIcon.PLAY;
+            playBtn.setImageDrawable(new DeckIcon(home, playIcon, 0xFFFFFFFF, px(26)));
+            playBtn.setBackground(fill(0xFFEF4444, 999));
+        }
+        if (full != null) {
+            fullTitle.setText(title != null ? title : "");
+            String meta = current != null && current.meta != null && !current.meta.isEmpty() ? current.meta : author;
+            fullMeta.setText(meta != null ? meta : "");
+            fullMeta.setVisibility(meta == null || meta.isEmpty() ? View.GONE : View.VISIBLE);
+            fullPlay.setImageDrawable(new DeckIcon(home, playing || loading ? DeckIcon.PAUSE : DeckIcon.PLAY, 0xFF0F172A, px(33)));
             String fh = error != null ? error : loading ? L10n.t("يُحمَّل المقطع…") : ended ? L10n.t("انتهى المقطع") : null;
             fullHint.setVisibility(fh == null ? View.GONE : View.VISIBLE);
             if (fh != null) fullHint.setText(fh);
+            paintNext();
             // The bar stays while nothing moves on the screen, and goes a moment after the video moves.
             if (!playing) {
                 showBar();
@@ -271,17 +298,24 @@ final class VideoCard implements CardTube.Listener {
 
     private void updateTime() {
         String t = "";
+        long d = tube != null ? tube.durationMs() : C.TIME_UNSET;
+        long p = tube != null ? tube.positionMs() : 0;
+        boolean known = tube != null && error == null && d != C.TIME_UNSET && d > 0;
         if (tube != null && error == null) {
-            long d = tube.durationMs();
-            long p = tube.positionMs();
-            if (d != C.TIME_UNSET && d > 0) t = clock(p) + " / " + clock(d);
+            if (known) t = clock(p) + " / " + clock(d);
             else if (p > 0) t = clock(p);
         }
         if (timeView != null) timeView.setText(t);
-        if (fullTime != null) fullTime.setText(t);
+        if (full != null) {
+            boolean live = current != null && current.live;
+            progress.setVisibility(known && !live ? View.VISIBLE : View.INVISIBLE);
+            if (known && !progress.dragging) progress.setPart(p / (float) d);
+            if (!progress.dragging) fullPos.setText(live ? "● " + L10n.t("مباشر") : known ? clock(p) : "");
+            fullDur.setText(known && !live ? clock(d) : "");
+        }
     }
 
-    private static String clock(long ms) {
+    static String clock(long ms) {
         long s = Math.max(0, ms / 1000);
         long h = s / 3600, m = s / 60 % 60;
         s %= 60;
@@ -300,7 +334,53 @@ final class VideoCard implements CardTube.Listener {
         return tube;
     }
 
-    private void play(String link, long startMs) {
+    /** A video chosen on YouTube's page: on the whole screen, or in the card; the rest of its list follows it. */
+    void play(TubeFeed.Video v, List<TubeFeed.Video> list, boolean fullScreen) {
+        current = v;
+        queue = list != null ? new ArrayList<>(list) : null;
+        queueAt = indexIn(queue, v.id);
+        title = v.title;
+        author = v.channel;
+        start(v.id, tv.tubePage.memory().position(v.id));
+        if (fullScreen) openFull();
+        else closeFull();
+    }
+
+    /** The card's play button with no video yet: the last one, from where it stopped. */
+    private void resumeLast() {
+        String id = home.prefs.getString(PREF_ID, null);
+        current = null;
+        queue = null;
+        queueAt = -1;
+        author = null;
+        start(id, home.prefs.getLong(PREF_POS, 0L));
+    }
+
+    private static int indexIn(List<TubeFeed.Video> list, String id) {
+        if (list == null) return -1;
+        for (int i = 0; i < list.size(); i++) if (list.get(i).id.equals(id)) return i;
+        return -1;
+    }
+
+    private TubeFeed.Video next() {
+        return queue != null && queueAt >= 0 && queueAt + 1 < queue.size() ? queue.get(queueAt + 1) : null;
+    }
+
+    /** The list's next video, in the same place (the card or the whole screen); false when the list is done. */
+    private boolean playNext() {
+        TubeFeed.Video v = next();
+        if (v == null) return false;
+        int had = silenced; // what the first video silenced is given back when the last one ends
+        current = v;
+        queueAt++;
+        title = v.title;
+        author = v.channel;
+        start(v.id, tv.tubePage.memory().position(v.id));
+        if (silenced == 0) silenced = had;
+        return true;
+    }
+
+    private void start(String link, long startMs) {
         takeSound();
         error = null;
         userPaused = false;
@@ -308,6 +388,7 @@ final class VideoCard implements CardTube.Listener {
         loading = true;
         aspect = 16f / 9f;
         if (frame != null) frame.setRatio(aspect);
+        if (fullFrame != null) fullFrame.setRatio(aspect);
         tube().play(link, startMs);
         handler.removeCallbacks(tick);
         handler.post(tick);
@@ -334,7 +415,7 @@ final class VideoCard implements CardTube.Listener {
      * else has started (the Quran, the radio or another app).
      */
     boolean ownsKeys(boolean otherPlays) {
-        if (tube == null || error != null || ended) return false;
+        if (idle()) return false;
         return playing || loading || (userPaused && !otherPlays);
     }
 
@@ -396,15 +477,23 @@ final class VideoCard implements CardTube.Listener {
         tube = null;
     }
 
+    /** Where the video is: for the card's play button, and for «متابعة المشاهدة» on YouTube's page. */
     private void remember() {
         if (tube == null || tube.videoId() == null || error != null) return;
+        String id = tube.videoId();
+        long d = tube.durationMs();
+        long dur = d == C.TIME_UNSET || d < 0 ? 0 : d;
         long pos = ended ? 0 : tube.positionMs();
-        home.prefs.edit().putString(PREF_ID, tube.videoId()).putString(PREF_TITLE, title).putLong(PREF_POS, pos).apply();
+        home.prefs.edit().putString(PREF_ID, id).putString(PREF_TITLE, title).putLong(PREF_POS, pos).apply();
+        TubeFeed.Video v = current != null && id.equals(current.id) ? current
+                : new TubeFeed.Video(id, title, author, null, author, TubeFeed.thumbOf(id), dur, false);
+        tv.tubePage.memory().watched(v, ended ? dur : pos, dur);
     }
 
     @Override
     public void onInfo(String title, String author) {
         this.title = title;
+        this.author = author;
         paint();
     }
 
@@ -431,6 +520,7 @@ final class VideoCard implements CardTube.Listener {
         }
         if (ended) {
             remember();
+            if (playNext()) return;
             giveSoundBack();
         }
         paint();
@@ -447,7 +537,7 @@ final class VideoCard implements CardTube.Listener {
     }
 
     /** YouTube's and the player's reasons, said in the home's words. */
-    private static String say(String reason) {
+    static String say(String reason) {
         String r = reason == null ? "" : reason;
         String low = r.toLowerCase(java.util.Locale.US);
         if (low.contains("not a bot") || low.contains("sign in to confirm")) {
@@ -478,134 +568,23 @@ final class VideoCard implements CardTube.Listener {
         if (fullFrame != null) fullFrame.setRatio(ratio);
     }
 
-    // ================================================================ choosing a video
-
-    /** A YouTube link: typed, or the one on the clipboard; the last video when there is one. */
-    private void askLink() {
-        String last = home.prefs.getString(PREF_ID, null);
-        String clip = clipboardLink();
-        if (tube == null && clip == null && last != null && error == null) {
-            play(last, home.prefs.getLong(PREF_POS, 0L));
-            return;
-        }
-        MenuStyle.refresh(home);
-        if (home.tvDialog != null && home.tvDialog.isShowing()) {
-            try { home.tvDialog.dismiss(); } catch (Exception ignored) { }
-        }
-        LinearLayout root = new LinearLayout(home);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setLayoutDirection(L10n.dir());
-        root.setPadding(tv.dpx(26), tv.dpx(20), tv.dpx(26), tv.dpx(18));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(MenuStyle.c(0xF5101829));
-        bg.setCornerRadius(tv.dpx(MenuStyle.PANEL_RADIUS));
-        root.setBackground(bg);
-        root.addView(tv.dtext(L10n.t("مقطع من يوتيوب"), MenuStyle.TITLE + 2, MenuStyle.c(0xFFF5F7FF), 700),
-                new LinearLayout.LayoutParams(-1, -2));
-        TextView help = tv.dtext(L10n.t("الصق رابط المقطع، أو اكتب رمزه"), MenuStyle.SMALL, MenuStyle.c(0xFFB0BDD6), 600);
-        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-1, -2);
-        hl.topMargin = tv.dpx(6);
-        root.addView(help, hl);
-
-        final EditText field = new EditText(home);
-        field.setSingleLine(true);
-        field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        field.setImeOptions(EditorInfo.IME_ACTION_GO);
-        field.setTextDirection(View.TEXT_DIRECTION_LTR);
-        field.setTextColor(MenuStyle.c(0xFFF5F7FF));
-        field.setHintTextColor(MenuStyle.c(0xFFB0BDD6));
-        field.setHint("youtube.com/watch?v=…");
-        field.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
-        field.setPadding(tv.dpx(16), tv.dpx(12), tv.dpx(16), tv.dpx(12));
-        GradientDrawable fb = new GradientDrawable();
-        fb.setColor(MenuStyle.c(0x14FFFFFF));
-        fb.setCornerRadius(tv.dpx(14));
-        fb.setStroke(Math.max(1, tv.dpx(1)), MenuStyle.c(0x33FFFFFF));
-        field.setBackground(fb);
-        if (clip != null) field.setText(clip);
-        LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(-1, -2);
-        fl.topMargin = tv.dpx(14);
-        root.addView(field, fl);
-
-        LinearLayout row = new LinearLayout(home);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        TextView wrong = tv.dtext("", MenuStyle.SMALL, MenuStyle.c(0xFFFF8A80), 600);
-        row.addView(wrong, new LinearLayout.LayoutParams(0, -2, 1f));
-        TextView cancel = pill(L10n.t("إلغاء"), MenuStyle.c(0x14FFFFFF), MenuStyle.c(0xFFF5F7FF));
-        row.addView(cancel, new LinearLayout.LayoutParams(-2, -2));
-        TextView go = pill(L10n.t("تشغيل"), 0xFFEF4444, 0xFFFFFFFF);
-        LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(-2, -2);
-        gl.setMarginStart(tv.dpx(10));
-        row.addView(go, gl);
-        LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, -2);
-        rl.topMargin = tv.dpx(16);
-        root.addView(row, rl);
-
-        final AlertDialog dialog = new AlertDialog.Builder(home).setView(root).create();
-        Runnable submit = () -> {
-            String text = field.getText().toString();
-            if (CardTube.videoIdOf(text) == null) {
-                wrong.setText(L10n.t("ليس رابط يوتيوب"));
-                return;
-            }
-            dialog.dismiss();
-            play(text, 0);
-        };
-        go.setOnClickListener(v -> submit.run());
-        cancel.setOnClickListener(v -> dialog.dismiss());
-        field.setOnEditorActionListener((v, action, e) -> {
-            submit.run();
-            return true;
-        });
-        home.tvDialog = dialog;
-        dialog.show();
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            int width = Math.min(tv.dpx(720), Math.round(home.getResources().getDisplayMetrics().widthPixels * 0.9f));
-            dialog.getWindow().setLayout(width, WindowManager.LayoutParams.WRAP_CONTENT);
-            dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
-        }
-        field.requestFocus();
-    }
-
-    private TextView pill(String text, int bgColor, int fg) {
-        TextView t = tv.dtext(text, MenuStyle.ROW, fg, 700);
-        t.setGravity(Gravity.CENTER);
-        t.setPadding(tv.dpx(26), tv.dpx(10), tv.dpx(26), tv.dpx(10));
-        t.setMinHeight(tv.dpx(50));
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(bgColor);
-        g.setCornerRadius(tv.dpx(999));
-        t.setBackground(g);
-        t.setClickable(true);
-        return t;
-    }
-
-    private String clipboardLink() {
-        try {
-            ClipboardManager cm = (ClipboardManager) home.getSystemService(Context.CLIPBOARD_SERVICE);
-            ClipData clip = cm == null ? null : cm.getPrimaryClip();
-            if (clip == null || clip.getItemCount() == 0) return null;
-            CharSequence text = clip.getItemAt(0).getText();
-            if (text == null) return null;
-            String s = text.toString().trim();
-            return s.contains("youtu") && CardTube.videoIdOf(s) != null ? s : null;
-        } catch (Exception e) {
-            return null; // Android 10+ lets only the app in front read it, and the home may not be
-        }
-    }
-
     // ================================================================ full screen
 
+    /**
+     * The video on the whole screen: «المقاطع», its title and channel, and «تصغير إلى البطاقة» at the top; the
+     * progress (a touch moves it), back 10 s / play / ahead 10 s and the list's next video at the foot. They go
+     * a moment after the video moves, and a touch brings them back.
+     */
     private void openFull() {
         if (full != null) return;
-        if (tube == null || error != null) {
-            askLink();
+        if (idle() && !loading) {
+            tv.tubePage.open();
             return;
         }
         full = new FrameLayout(home);
         full.setBackgroundColor(Color.BLACK);
         full.setClickable(true);
+        full.setLayoutDirection(L10n.dir());
         fullFrame = new AspectFrame(home);
         fullFrame.setRatio(aspect);
         TextureView big = new TextureView(home);
@@ -616,53 +595,173 @@ final class VideoCard implements CardTube.Listener {
         fullHint.setGravity(Gravity.CENTER);
         full.addView(fullHint, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
 
-        fullBar = new LinearLayout(home);
-        fullBar.setOrientation(LinearLayout.HORIZONTAL);
-        fullBar.setGravity(Gravity.CENTER_VERTICAL);
-        fullBar.setLayoutDirection(L10n.dir());
-        fullBar.setPadding(px(18), px(10), px(18), px(10));
-        GradientDrawable bb = new GradientDrawable();
-        bb.setColor(0xB3000000);
-        bb.setCornerRadius(px(999));
-        fullBar.setBackground(bb);
-        fullBar.addView(fullBtn(DeckIcon.BACK10, L10n.t("رجوع 10 ثوانٍ"), v -> seek(-10_000)));
-        fullPlay = fullBtn(DeckIcon.PAUSE, L10n.t("تشغيل المقطع أو إيقافه"), v -> toggle());
-        fullBar.addView(fullPlay);
-        fullBar.addView(fullBtn(DeckIcon.FWD10, L10n.t("تقديم 10 ثوانٍ"), v -> seek(10_000)));
-        fullTime = label("", 16, 0xFFFFFFFF, false);
-        fullTime.setTextDirection(View.TEXT_DIRECTION_LTR);
-        LinearLayout.LayoutParams ftl = new LinearLayout.LayoutParams(-2, -2);
-        ftl.setMarginStart(px(12));
-        ftl.setMarginEnd(px(12));
-        fullBar.addView(fullTime, ftl);
-        fullBar.addView(fullBtn(DeckIcon.FULL_EXIT, L10n.t("تصغير"), v -> closeFull()));
-        FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        bl.bottomMargin = px(24);
-        full.addView(fullBar, bl);
+        chrome = new FrameLayout(home);
+        View topShade = new View(home);
+        topShade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xB8000000, 0x00000000}));
+        chrome.addView(topShade, new FrameLayout.LayoutParams(-1, px(150), Gravity.TOP));
+        View footShade = new View(home);
+        footShade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x00000000, 0xCC000000}));
+        chrome.addView(footShade, new FrameLayout.LayoutParams(-1, px(230), Gravity.BOTTOM));
+
+        LinearLayout top = new LinearLayout(home);
+        top.setGravity(Gravity.TOP);
+        top.setPadding(px(28), px(24), px(28), 0);
+        top.addView(pill(DeckIcon.LIBRARY, L10n.t("المقاطع"), false, () -> {
+            closeFull();
+            tv.tubePage.open();
+        }), new LinearLayout.LayoutParams(-2, px(52)));
+        LinearLayout words = new LinearLayout(home);
+        words.setOrientation(LinearLayout.VERTICAL);
+        fullTitle = label("", 26, 0xFFFFFFFF, true);
+        words.addView(fullTitle, new LinearLayout.LayoutParams(-1, -2));
+        fullMeta = label("", 16, 0xBFFFFFFF, false);
+        LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-1, -2);
+        ml.topMargin = px(6);
+        words.addView(fullMeta, ml);
+        LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(0, -2, 1f);
+        wl.setMarginStart(px(22));
+        wl.setMarginEnd(px(16));
+        wl.topMargin = px(4);
+        top.addView(words, wl);
+        top.addView(pill(DeckIcon.FULL_EXIT, L10n.t("تصغير إلى البطاقة"), true, this::closeFull),
+                new LinearLayout.LayoutParams(-2, px(52)));
+        chrome.addView(top, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
+
+        LinearLayout foot = new LinearLayout(home);
+        foot.setOrientation(LinearLayout.VERTICAL);
+        foot.setPadding(px(28), 0, px(28), px(22));
+        progress = new Progress(home);
+        foot.addView(progress, new LinearLayout.LayoutParams(-1, px(24)));
+        LinearLayout times = new LinearLayout(home);
+        times.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        fullPos = label("", 15, 0xCCFFFFFF, false);
+        fullPos.setTextDirection(View.TEXT_DIRECTION_LTR);
+        times.addView(fullPos, new LinearLayout.LayoutParams(0, -2, 1f));
+        fullDur = label("", 15, 0xCCFFFFFF, false);
+        fullDur.setTextDirection(View.TEXT_DIRECTION_LTR);
+        fullDur.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        times.addView(fullDur, new LinearLayout.LayoutParams(0, -2, 1f));
+        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, -2);
+        tl.topMargin = px(4);
+        foot.addView(times, tl);
+
+        FrameLayout row = new FrameLayout(home);
+        nextChip = nextChip();
+        row.addView(nextChip, new FrameLayout.LayoutParams(-2, px(62), Gravity.START | Gravity.CENTER_VERTICAL));
+        LinearLayout ctl = new LinearLayout(home);
+        ctl.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); // back on the left, ahead on the right, as the progress runs
+        ctl.setGravity(Gravity.CENTER_VERTICAL);
+        ctl.addView(fullBtn(DeckIcon.BACK10, L10n.t("رجوع 10 ثوانٍ"), v -> seek(-10_000)), new LinearLayout.LayoutParams(px(62), px(62)));
+        fullPlay = fullBtn(DeckIcon.PAUSE, L10n.t("تشغيل المقطع أو إيقافه"), v -> {
+            if (idle()) tv.tubePage.open(); else toggle();
+        });
+        fullPlay.setBackground(fill(0xFFFFFFFF, 999));
+        LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(px(84), px(84));
+        pl.leftMargin = px(24);
+        pl.rightMargin = px(24);
+        ctl.addView(fullPlay, pl);
+        ctl.addView(fullBtn(DeckIcon.FWD10, L10n.t("تقديم 10 ثوانٍ"), v -> seek(10_000)), new LinearLayout.LayoutParams(px(62), px(62)));
+        row.addView(ctl, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+        LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, px(84));
+        rl.topMargin = px(10);
+        foot.addView(row, rl);
+        chrome.addView(foot, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
+
+        full.addView(chrome, new FrameLayout.LayoutParams(-1, -1));
         full.setOnClickListener(v -> showBar());
 
         tv.view.addView(full, new FrameLayout.LayoutParams(-1, -1));
-        tube.attach(big);
+        full.setElevation(px(30));
+        tube().attach(big);
         paint();
         showBar();
+    }
+
+    /** A pill on the full screen's top: «المقاطع» (dark) or «تصغير إلى البطاقة» (red). */
+    private View pill(int icon, String text, boolean red, Runnable click) {
+        LinearLayout p = new LinearLayout(home);
+        p.setGravity(Gravity.CENTER_VERTICAL);
+        p.setPadding(px(20), 0, px(20), 0);
+        if (red) {
+            GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFFF87171, 0xFFDC2626});
+            g.setCornerRadius(px(999));
+            p.setBackground(g);
+            p.setElevation(px(6));
+        } else {
+            GradientDrawable g = fill(0x9E0F172A, 999);
+            g.setStroke(Math.max(1, px(1)), 0x24FFFFFF);
+            p.setBackground(g);
+        }
+        ImageView i = new ImageView(home);
+        i.setScaleType(ImageView.ScaleType.CENTER);
+        i.setImageDrawable(new DeckIcon(home, icon, 0xFFFFFFFF, px(red ? 26 : 24)));
+        p.addView(i, new LinearLayout.LayoutParams(px(28), px(28)));
+        TextView t = label(text, 18, 0xFFFFFFFF, true);
+        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-2, -2);
+        tl.setMarginStart(px(9));
+        p.addView(t, tl);
+        clickable(p, text, v -> click.run());
+        return p;
     }
 
     private ImageView fullBtn(int icon, String desc, View.OnClickListener click) {
         ImageView b = new ImageView(home);
         b.setScaleType(ImageView.ScaleType.CENTER);
-        b.setImageDrawable(new DeckIcon(home, icon, 0xFFFFFFFF, px(28)));
+        b.setImageDrawable(new DeckIcon(home, icon, 0xFFFFFFFF, px(32)));
+        b.setBackground(fill(0x24FFFFFF, 999));
         clickable(b, desc, v -> {
             click.onClick(v);
             showBar();
         });
-        b.setLayoutParams(new LinearLayout.LayoutParams(px(60), px(60)));
         return b;
     }
 
+    /** «التالي تلقائيًا»: the list's next video, its picture and title; a touch plays it now. */
+    private LinearLayout nextChip() {
+        LinearLayout chip = new LinearLayout(home);
+        chip.setGravity(Gravity.CENTER_VERTICAL);
+        chip.setPaddingRelative(px(6), px(6), px(16), px(6));
+        GradientDrawable g = fill(0x9E0F172A, 18);
+        g.setStroke(Math.max(1, px(1)), 0x24FFFFFF);
+        chip.setBackground(g);
+        FrameLayout th = new FrameLayout(home);
+        th.setBackgroundColor(0xFF1E293B);
+        PageKit.clip(th, px(10));
+        nextThumb = new ImageView(home);
+        nextThumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        th.addView(nextThumb, new FrameLayout.LayoutParams(-1, -1));
+        chip.addView(th, new LinearLayout.LayoutParams(px(84), px(48)));
+        LinearLayout words = new LinearLayout(home);
+        words.setOrientation(LinearLayout.VERTICAL);
+        words.addView(label(L10n.t("التالي تلقائيًا"), 13, 0xB3FFFFFF, false));
+        nextTitle = label("", 15, 0xFFFFFFFF, true);
+        nextTitle.setMaxWidth(px(190));
+        LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-2, -2);
+        nl.topMargin = px(4);
+        words.addView(nextTitle, nl);
+        LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(-2, -2);
+        wl.setMarginStart(px(10));
+        chip.addView(words, wl);
+        clickable(chip, L10n.t("التالي تلقائيًا"), v -> {
+            if (playNext()) showBar();
+        });
+        return chip;
+    }
+
+    private void paintNext() {
+        if (nextChip == null) return;
+        TubeFeed.Video n = next();
+        nextChip.setVisibility(n == null ? View.GONE : View.VISIBLE);
+        if (n == null) return;
+        TubeThumbs.load(nextThumb, n.thumb);
+        nextTitle.setText(n.title != null ? n.title : "");
+    }
+
     private void showBar() {
-        if (fullBar == null) return;
-        fullBar.animate().cancel();
-        fullBar.setAlpha(1f);
+        if (chrome == null) return;
+        chrome.animate().cancel();
+        chrome.setVisibility(View.VISIBLE);
+        chrome.setAlpha(1f);
         handler.removeCallbacks(hideBar);
         handler.postDelayed(hideBar, 3500L);
     }
@@ -671,18 +770,85 @@ final class VideoCard implements CardTube.Listener {
         return full != null;
     }
 
+    /** «تصغير إلى البطاقة»: the video goes on in the card. */
     void closeFull() {
         if (full == null) return;
         handler.removeCallbacks(hideBar);
         ViewGroup parent = (ViewGroup) full.getParent();
         if (parent != null) parent.removeView(full);
         full = null;
+        chrome = null;
         fullFrame = null;
-        fullBar = null;
         fullPlay = null;
-        fullTime = null;
+        fullTitle = null;
+        fullMeta = null;
+        fullPos = null;
+        fullDur = null;
         fullHint = null;
+        progress = null;
+        nextChip = null;
+        nextThumb = null;
+        nextTitle = null;
         if (tube != null && screen != null) tube.attach(screen);
+    }
+
+    /** The full screen's progress: red over a pale line, left to right; a touch or a drag moves the video there. */
+    private final class Progress extends View {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF bar = new RectF();
+        private float part;
+        boolean dragging;
+
+        Progress(Context c) {
+            super(c);
+            setContentDescription(L10n.t("موضع المقطع"));
+        }
+
+        void setPart(float p) {
+            part = Math.max(0f, Math.min(1f, p));
+            invalidate();
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            float r = px(8), h = Math.max(2, px(6)), cy = getHeight() / 2f;
+            float x0 = r, x1 = getWidth() - r, x = x0 + (x1 - x0) * part;
+            paint.setColor(0x40FFFFFF);
+            bar.set(x0, cy - h / 2, x1, cy + h / 2);
+            canvas.drawRoundRect(bar, h, h, paint);
+            paint.setColor(0xFFEF4444);
+            bar.set(x0, cy - h / 2, x, cy + h / 2);
+            canvas.drawRoundRect(bar, h, h, paint);
+            paint.setColor(0xFFFFFFFF);
+            canvas.drawCircle(x, cy, r, paint);
+        }
+
+        @Override
+        public boolean onTouchEvent(MotionEvent e) {
+            if (tube == null || error != null) return false;
+            long d = tube.durationMs();
+            if (d == C.TIME_UNSET || d <= 0) return false;
+            float r = px(8);
+            setPart((e.getX() - r) / Math.max(1f, getWidth() - 2 * r));
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    dragging = true;
+                    getParent().requestDisallowInterceptTouchEvent(true);
+                    break;
+                case MotionEvent.ACTION_UP:
+                    tube.seekTo(Math.round(part * d));
+                    dragging = false;
+                    break;
+                case MotionEvent.ACTION_CANCEL:
+                    dragging = false;
+                    break;
+                default:
+                    break;
+            }
+            if (fullPos != null) fullPos.setText(clock(Math.round(part * d)));
+            showBar();
+            return true;
+        }
     }
 
     /** A frame that keeps the video's shape inside the room it is given, centred (black around it). */
