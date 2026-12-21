@@ -1,0 +1,85 @@
+12-21 21:16:39.105  6276  6276 I SaraHome: list 0 done: 0 videos
+12-21 21:16:39.368  6276  6276 I SaraHome: list 7 done: 0 videos
+----
+--------- beginning of main
+12-21 21:16:20.001  6276  6276 I example.duohome: Using CollectorTypeCC GC.
+12-21 21:16:20.001  6276  6276 W example.duohome: Unexpected CPU variant for x86: x86_64.
+12-21 21:16:20.001  6276  6276 W example.duohome: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-21 21:16:20.004  6276  6276 E example.duohome: Not starting debugger since process cannot load the jdwp agent.
+12-21 21:16:20.091  6276  6276 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10192; state: ENABLED
+12-21 21:16:20.091  6276  6276 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10192; state: ENABLED
+12-21 21:16:20.102  6276  6276 D nativeloader: Configuring clns-6 for other apk /data/app/~~t8QxBESMTeNvvvaatQwFNw==/com.example.duohome-DCPQ7gyt_aJDuPn64MzBpg==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~t8QxBESMTeNvvvaatQwFNw==/com.example.duohome-DCPQ7gyt_aJDuPn64MzBpg==/lib/x86_64:/data/app/~~t8QxBESMTeNvvvaatQwFNw==/com.example.duohome-DCPQ7gyt_aJDuPn64MzBpg==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.example.duohome
+12-21 21:16:20.178  6276  6276 V GraphicsEnvironment: Currently set values for:
+12-21 21:16:20.182  6276  6276 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-21 21:16:20.182  6276  6276 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-21 21:16:20.183  6276  6276 V GraphicsEnvironment: ANGLE GameManagerService for com.example.duohome: false
+12-21 21:16:20.184  6276  6276 V GraphicsEnvironment: com.example.duohome is not listed in per-application setting
+12-21 21:16:20.184  6276  6276 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-21 21:16:20.434  6276  6308 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-21 21:16:20.435  6276  6308 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-21 21:16:20.441  6276  6276 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10192; state: ENABLED
+12-21 21:16:20.446  6276  6276 D CompatibilityChangeReporter: Compat change id reported: 210923482; UID 10192; state: ENABLED
+12-21 21:16:20.475  6276  6308 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-21 21:16:20.537  6276  6276 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-21 21:16:20.537  6276  6276 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-21 21:16:20.657  6276  6330 D TrafficStats: tagSocket(119) with statsTag=0xffffffff, statsUid=-1
+12-21 21:16:20.661  6276  6276 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10192; state: DISABLED
+12-21 21:16:20.665  6276  6276 W OpenGLRenderer: Unknown dataspace 0
+12-21 21:16:20.693  6276  6334 D TrafficStats: tagSocket(121) with statsTag=0xffffffff, statsUid=-1
+12-21 21:16:20.914  6276  6306 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-21 21:16:20.914  6276  6306 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-21 21:16:21.064  6276  6327 D CompatibilityChangeReporter: Compat change id reported: 247079863; UID 10192; state: ENABLED
+12-21 21:16:21.078  6276  6306 I Gralloc4: mapper 4.x is not supported
+12-21 21:16:21.166  6276  6306 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-21 21:16:21.176  6276  6324 I Mbgl-EGLConfigChooser: In emulator: false
+12-21 21:16:21.305  6276  6276 V Mbgl-ConnectivityReceiver: connected - true
+12-21 21:16:21.308  6276  6276 I Choreographer: Skipped 34 frames!  The application may be doing too much work on its main thread.
+12-21 21:16:21.344  6276  6363 I Mbgl    : {TextureViewRend}[General]: GPU Identifier: Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+12-21 21:16:21.348  6276  6300 I OpenGLRenderer: Davey! duration=1020ms; Flags=1, FrameTimelineVsyncId=10372, IntendedVsync=126514920546, Vsync=126931587196, InputEventId=0, HandleInputStart=126943358653, AnimationStart=126943359174, PerformTraversalsStart=126943390516, DrawStart=127394071852, FrameDeadline=126531587212, FrameInterval=126941149148, FrameStartTime=16666666, SyncQueued=127395135400, SyncStart=127396342788, IssueDrawCommandsStart=127421243507, SwapBuffers=127521780693, FrameCompleted=127536498776, DequeueBufferDuration=2523, QueueBufferDuration=131190, GpuCompleted=127536498776, SwapBuffersCompleted=127526646044, DisplayPresentTime=0, CommandSubmissionCompleted=127521780693, 
+12-21 21:16:22.383  6276  6324 D EGL_emulation: app_time_stats: avg=180.53ms min=34.43ms max=488.58ms count=6
+12-21 21:16:22.675  6276  6306 D EGL_emulation: app_time_stats: avg=121.27ms min=37.43ms max=285.75ms count=11
+12-21 21:16:23.729  6276  6306 D EGL_emulation: app_time_stats: avg=526.80ms min=55.48ms max=998.12ms count=2
+12-21 21:16:25.726  6276  6379 D ProfileInstaller: Skipping profile installation for com.example.duohome
+12-21 21:16:25.729  6276  6306 D EGL_emulation: app_time_stats: avg=999.96ms min=999.80ms max=1000.13ms count=2
+12-21 21:16:27.745  6276  6306 D EGL_emulation: app_time_stats: avg=1008.22ms min=999.92ms max=1016.52ms count=2
+12-21 21:16:28.745  6276  6306 D EGL_emulation: app_time_stats: avg=999.98ms min=999.98ms max=999.98ms count=1
+12-21 21:16:29.745  6276  6306 D EGL_emulation: app_time_stats: avg=999.96ms min=999.96ms max=999.96ms count=1
+12-21 21:16:30.746  6276  6306 D EGL_emulation: app_time_stats: avg=1000.45ms min=1000.45ms max=1000.45ms count=1
+12-21 21:16:32.746  6276  6306 D EGL_emulation: app_time_stats: avg=999.84ms min=999.71ms max=999.97ms count=2
+12-21 21:16:34.745  6276  6306 D EGL_emulation: app_time_stats: avg=999.81ms min=999.64ms max=999.99ms count=2
+12-21 21:16:35.746  6276  6306 D EGL_emulation: app_time_stats: avg=1000.15ms min=1000.15ms max=1000.15ms count=1
+12-21 21:16:36.748  6276  6306 D EGL_emulation: app_time_stats: avg=1002.70ms min=1002.70ms max=1002.70ms count=1
+12-21 21:16:37.762  6276  6306 D EGL_emulation: app_time_stats: avg=1013.58ms min=1013.58ms max=1013.58ms count=1
+12-21 21:16:38.473  6276  6276 D AutofillManager: view not autofillable - not passing ime action check
+12-21 21:16:38.473  6276  6276 D AutofillManager: view not autofillable - not passing ime action check
+12-21 21:16:38.473  6276  6276 D YouTubeServiceManager: Starting...
+12-21 21:16:38.473  6276  6276 D YouTubeContentService: Starting...
+12-21 21:16:38.475  6276  6420 D YouTubeSignInService: Updating authorization header...
+12-21 21:16:38.475  6276  6420 E YouTubeSignInService: Access token is null!
+12-21 21:16:38.476  6276  6421 D YouTubeSignInService: Updating authorization header...
+12-21 21:16:38.476  6276  6421 E YouTubeSignInService: Access token is null!
+12-21 21:16:38.482  6276  6420 D AppServiceCoreCached: updateAppInfoData
+12-21 21:16:38.485  6276  6420 D TrafficStats: tagSocket(172) with statsTag=0xffffffff, statsUid=-1
+12-21 21:16:38.762  6276  6306 D EGL_emulation: app_time_stats: avg=314.17ms min=58.77ms max=733.74ms count=3
+12-21 21:16:39.105  6276  6420 E YouTubeContentService: emitGroupsPartial: groups are null or empty
+12-21 21:16:39.105  6276  6276 I SaraHome: list 0 done: 0 videos
+12-21 21:16:39.105  6276  6420 D YouTubeSignInService: Updating authorization header...
+12-21 21:16:39.105  6276  6420 E YouTubeSignInService: Access token is null!
+12-21 21:16:39.368  6276  6420 D YouTubeContentService: emitGroupsPartial: begin emitting group of type -1...
+12-21 21:16:39.368  6276  6276 I SaraHome: list 7 done: 0 videos
+12-21 21:16:39.763  6276  6306 D EGL_emulation: app_time_stats: avg=500.05ms min=381.92ms max=618.18ms count=2
+12-21 21:16:41.762  6276  6306 D EGL_emulation: app_time_stats: avg=999.91ms min=999.66ms max=1000.15ms count=2
+12-21 21:16:42.763  6276  6306 D EGL_emulation: app_time_stats: avg=1000.30ms min=1000.30ms max=1000.30ms count=1
+12-21 21:16:44.763  6276  6306 D EGL_emulation: app_time_stats: avg=999.91ms min=999.89ms max=999.94ms count=2
+12-21 21:16:46.763  6276  6306 D EGL_emulation: app_time_stats: avg=1000.01ms min=999.83ms max=1000.18ms count=2
+12-21 21:16:48.763  6276  6306 D EGL_emulation: app_time_stats: avg=999.85ms min=999.65ms max=1000.06ms count=2
+12-21 21:16:49.780  6276  6306 D EGL_emulation: app_time_stats: avg=1016.96ms min=1016.96ms max=1016.96ms count=1
+12-21 21:16:51.779  6276  6306 D EGL_emulation: app_time_stats: avg=999.75ms min=999.73ms max=999.78ms count=2
+12-21 21:16:52.780  6276  6306 D EGL_emulation: app_time_stats: avg=1000.70ms min=1000.70ms max=1000.70ms count=1
+12-21 21:16:54.779  6276  6306 D EGL_emulation: app_time_stats: avg=999.68ms min=999.20ms max=1000.15ms count=2
+12-21 21:16:56.780  6276  6306 D EGL_emulation: app_time_stats: avg=1000.01ms min=999.63ms max=1000.38ms count=2
+12-21 21:16:58.779  6276  6306 D EGL_emulation: app_time_stats: avg=999.80ms min=999.52ms max=1000.08ms count=2
+12-21 21:16:59.796  6276  6306 D EGL_emulation: app_time_stats: avg=1016.73ms min=1016.73ms max=1016.73ms count=1
+12-21 21:17:01.796  6276  6306 D EGL_emulation: app_time_stats: avg=666.77ms min=267.61ms max=1000.42ms count=3
+12-21 21:17:02.804  6276  6306 D EGL_emulation: app_time_stats: avg=1007.42ms min=1007.42ms max=1007.42ms count=1
+12-21 21:17:04.797  6276  6306 D EGL_emulation: app_time_stats: avg=996.57ms min=991.93ms max=1001.21ms count=2
