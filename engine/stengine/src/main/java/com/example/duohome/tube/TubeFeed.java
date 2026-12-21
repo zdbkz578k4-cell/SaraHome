@@ -7,7 +7,6 @@ import com.liskovsoft.googlecommon.common.locale.LocaleManager;
 import com.liskovsoft.mediaserviceinterfaces.ContentService;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
-import com.liskovsoft.mediaserviceinterfaces.data.SearchOptions;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
@@ -147,11 +146,11 @@ public final class TubeFeed {
     /**
      * Without an account YouTube may answer its sections with nothing (its trending page is gone, and the home
      * and topic rows are not always given to a box that is not signed in), while its search always answers: a
-     * section that comes back empty is filled from searches for it, recent videos first.
+     * section that comes back empty is filled from searches for it: recent videos, most viewed first.
      */
     private static Observable<List<MediaGroup>> source(int kind, int step, String query, List<String> channelIds) {
         ContentService content = YouTubeServiceManager.instance().getContentService();
-        if (step > 0 && !(kind == TRENDING && step == 1)) return searches(content, kind);
+        if (step > 0 && !(kind == TRENDING && step == 1)) return searches(kind);
         switch (kind) {
             case NEWS: return content.getNewsObserve();
             case SPORTS: return content.getSportsObserve();
@@ -165,36 +164,36 @@ public final class TubeFeed {
         }
     }
 
-    /** Two searches for the section, one after the other; one that fails or finds nothing is passed over. */
-    private static Observable<List<MediaGroup>> searches(ContentService content, int kind) {
+    /** Two searches for the section, most viewed first; one that fails or finds nothing is passed over. */
+    private static Observable<List<MediaGroup>> searches(int kind) {
         String[] words;
-        int options;
+        String filter;
         switch (kind) {
             case NEWS:
                 words = sEnglish ? new String[] {"news", "world news"} : new String[] {"أخبار السعودية", "أخبار"};
-                options = SearchOptions.UPLOAD_DATE_TODAY;
+                filter = TubeSearch.TODAY;
                 break;
             case SPORTS:
                 words = sEnglish ? new String[] {"match highlights", "football"} : new String[] {"ملخص مباراة", "دوري روشن"};
-                options = SearchOptions.UPLOAD_DATE_THIS_WEEK;
+                filter = TubeSearch.WEEK;
                 break;
             case LIVE:
                 words = sEnglish ? new String[] {"live", "live news"} : new String[] {"بث مباشر", "قناة مباشر"};
-                options = SearchOptions.FEATURE_LIVE;
+                filter = TubeSearch.LIVE;
                 break;
             case MUSIC:
                 words = sEnglish ? new String[] {"music video", "new songs"} : new String[] {"أغاني", "أغاني خليجية"};
-                options = SearchOptions.UPLOAD_DATE_THIS_MONTH;
+                filter = TubeSearch.MONTH;
                 break;
             case TRENDING:
             default:
-                words = sEnglish ? new String[] {"trending", "viral"} : new String[] {"ترند السعودية", "السعودية"};
-                options = SearchOptions.UPLOAD_DATE_THIS_WEEK;
+                words = sEnglish ? new String[] {"trending", "viral"} : new String[] {"السعودية", "ترند"};
+                filter = TubeSearch.WEEK;
                 break;
         }
         return Observable.concat(
-                content.getSearchObserve(words[0], options).onErrorResumeNext(Observable.<List<MediaGroup>>empty()),
-                content.getSearchObserve(words[1], options).onErrorResumeNext(Observable.<List<MediaGroup>>empty()));
+                TubeSearch.observe(words[0], filter).onErrorResumeNext(Observable.<List<MediaGroup>>empty()),
+                TubeSearch.observe(words[1], filter).onErrorResumeNext(Observable.<List<MediaGroup>>empty()));
     }
 
     private static void add(MediaGroup group, List<Video> out, Set<String> seen) {

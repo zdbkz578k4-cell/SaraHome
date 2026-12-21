@@ -32,3 +32,5 @@ S30	1280x720	ar	-	off	home +desc=يوتيوب +wait=25 +tap=1092:244:25, YouTube
 S31	1280x720	ar	-	off	home +desc=يوتيوب +wait=25 +press=1092:244, YouTube's page, then a long press on the first video: its menu (night)	21:30
 S32	1280x720	ar	-	off	home +desc=يوتيوب +wait=15 +then=الأخبار +after=20, YouTube's page: the news (night)	21:30
 S33	1280x720	ar	-	off	home +desc=يوتيوب +wait=10 +search=quran +after=20, YouTube's page: a search (day)	10:30
+S34	1280x720	ar	-	off	home +desc=يوتيوب +wait=15 +then=مباشر +after=20, YouTube's page: live now (day)	10:30
+S35	1280x720	ar	-	off	home +desc=يوتيوب +wait=15 +then=الموسيقى +after=20, YouTube's page: music (night)	21:30
