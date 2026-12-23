@@ -1,0 +1,38 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 909
+WaitTime: 920
+Complete
+S52 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S52 map: fix done
+S52 map: tap:300:440 done
+S52 map: wait:14 done
+S52 map: touch «ابدأ»
+S52 map: text:ابدأ done
+S52 map: wait:2 done
+S52 map: https://routing.openstreetmap.de/routed-car: 160 m
+S52 map: driving 13 seconds
+S52 map: drive:4000 done
+S52 map: location: last location=Location[gps 24.714755,46.674602 hAcc=5.0 et=+3m20s622ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S52 map: location: last location=null
+S52 map: location: 10192/com.example.duohome/869FC7CD Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S52 map: location: last location=Location[fused 24.714809,46.674584 hAcc=5.0 et=+3m20s622ms alt=600.0 vAcc=0.43333334 vel=11.326535 sAcc=0.5 bear=338.23093 bAcc=30.0]
+S52 map: location: 10192/com.example.duohome/869FC7CD Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S52 map: location: last location=Location[gps 24.714755,46.674602 hAcc=5.0 et=+3m20s622ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S52 map: location: 12-23 22:06:07.819: fused provider +registration 10192/com.example.duohome/BF53165E -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S52 map: location: 12-23 22:06:07.825: fused provider +registration 10192/com.example.duohome/B8FF86B1 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S52 Total frames rendered: 70
+S52 Janky frames: 70 (100.00%)
+S52 Janky frames (legacy): 61 (87.14%)
+S52 50th percentile: 1300ms
+S52 90th percentile: 2250ms
+S52 99th percentile: 3050ms
+S52 50th gpu percentile: 4950ms
+S52 90th gpu percentile: 4950ms
+S52 99th gpu percentile: 4950ms
+S52 1920x720 ar - drive=off: 493302 bytes
