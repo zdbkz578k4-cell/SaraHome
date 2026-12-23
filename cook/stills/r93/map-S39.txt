@@ -1,0 +1,48 @@
+12-24 01:05:57.187  6313  6364 I Mbgl-EGLConfigChooser: In emulator: false
+12-24 01:05:57.374  6313  6313 V Mbgl-ConnectivityReceiver: connected - true
+12-24 01:05:57.414  6313  6410 I Mbgl    : {TextureViewRend}[General]: GPU Identifier: Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+12-24 01:06:01.115  6313  6430 I Mbgl-HttpRequest: Request failed due to a connection error: Failed to connect to tiles.openfreemap.org/[2606:4700:20::ac43:4a38]:443 
+12-24 01:06:01.152  6313  6354 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/10317/7030.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-24 01:06:01.987  6313  6313 V Mbgl-ConnectivityReceiver: connected - true
+12-24 01:06:01.988  6313  6313 V Mbgl-ConnectivityReceiver: connected - true
+12-24 01:06:02.018  6313  6364 E Mbgl    : {TextureViewRend}[Style]: Failed to load tile 14/10317/7030=>16 for source omt: Failed to connect to tiles.openfreemap.org/[2606:4700:20::ac43:4a38]:443
+12-24 01:06:02.291  6313  6430 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-24 01:06:02.377  6313  6354 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/10317/7030.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-24 01:06:13.823  6313  6313 V Mbgl-ConnectivityReceiver: connected - true
+12-24 01:06:13.824  6313  6313 V Mbgl-ConnectivityReceiver: connected - true
+12-24 01:06:24.675  6313  6430 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-24 01:06:24.690  6313  6354 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/10/644/439.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-24 01:06:24.734  6313  6557 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-24 01:06:24.741  6313  6558 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-24 01:06:24.753  6313  6354 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/10317/7031.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-24 01:06:24.754  6313  6354 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/10318/7030.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-24 01:06:24.764  6313  6560 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-24 01:06:24.772  6313  6354 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/10318/7031.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-24 01:06:24.773  6313  6559 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-24 01:06:24.815  6313  6354 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/10316/7031.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-24 01:06:27.846  6313  6559 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-24 01:06:27.854  6313  6354 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/fonts/Noto%20Sans%20Bold/1536-1791.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-24 01:06:38.424  6313  6559 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-24 01:06:38.432  6313  6354 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/12/2578/1757.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-24 01:06:38.434  6313  6560 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-24 01:06:38.486  6313  6557 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-24 01:06:38.488  6313  6354 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/10315/7030.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-24 01:06:38.515  6313  6558 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-24 01:06:38.602  6313  6354 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/10315/7031.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-24 01:06:38.604  6313  6354 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/10315/7029.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-24 01:06:41.989  6313  6313 V Mbgl-ConnectivityReceiver: connected - true
+12-24 01:06:43.162  6313  6313 V Mbgl-ConnectivityReceiver: connected - true
+12-24 01:06:48.793  6313  6313 V Mbgl-ConnectivityReceiver: connected - true
+12-24 01:06:48.793  6313  6313 V Mbgl-ConnectivityReceiver: connected - true
+12-24 01:06:52.436  6313  6558 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-24 01:06:52.445  6313  6354 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/11/1289/878.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-24 01:06:54.863  6313  6557 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-24 01:06:54.868  6313  6558 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-24 01:06:54.880  6313  6430 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-24 01:06:54.882  6313  6559 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-24 01:06:54.885  6313  6560 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-24 01:06:54.892  6313  6354 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/10316/7029.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-24 01:06:54.893  6313  6354 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/11/1289/879.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-24 01:06:54.893  6313  6354 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/10318/7032.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-24 01:06:54.893  6313  6354 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/10317/7032.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-24 01:06:54.893  6313  6354 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/10317/7029.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
