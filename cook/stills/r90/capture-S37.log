@@ -1,0 +1,32 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1667
+WaitTime: 1670
+Complete
+S37 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S37 map: fix done
+S37 map: tap:150:300 done
+S37 map: wait:14 done
+S37 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m54s605ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S37 map: location: last location=null
+S37 map: location: 10192/com.example.duohome/81B455FD Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S37 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+2m54s605ms alt=600.0 vAcc=0.46666667 vel=0.0 sAcc=0.5]
+S37 map: location: 10192/com.example.duohome/81B455FD Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S37 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m54s605ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S37 map: location: 12-23 21:12:54.190: fused provider +registration 10192/com.example.duohome/F4C5DF50 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S37 map: location: 12-23 21:12:54.199: fused provider +registration 10192/com.example.duohome/F7A17299 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S37 Total frames rendered: 62
+S37 Janky frames: 62 (100.00%)
+S37 Janky frames (legacy): 22 (35.48%)
+S37 50th percentile: 89ms
+S37 90th percentile: 250ms
+S37 99th percentile: 1000ms
+S37 50th gpu percentile: 4950ms
+S37 90th gpu percentile: 4950ms
+S37 99th gpu percentile: 4950ms
+S37 1920x720 ar - drive=off: 980071 bytes

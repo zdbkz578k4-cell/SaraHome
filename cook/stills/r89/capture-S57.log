@@ -1,0 +1,49 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1216
+WaitTime: 1225
+Complete
+S57 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S57 map: fix done
+S57 map: drag:120:480:330:420 done
+S57 map: tap:90:450 done
+S57 map: wait:14 done
+S57 map: touch «ابدأ»
+S57 map: text:ابدأ done
+S57 map: wait:2 done
+S57 map: https://routing.openstreetmap.de/routed-car: 671 m
+S57 map: driving 10 seconds
+S57 map: drive:120 done
+S57 map: touch «الملاحة»
+S57 map: desc:الملاحة done
+S57 map: touch «افتح في خرائط قوقل»
+S57 map: text:افتح_في_خرائط_قوقل done
+S57 map: wait:8 done
+S57 map: front: topResumedActivity=ActivityRecord{77a45d7 u0 com.google.android.apps.maps/com.google.android.maps.MapsActivity t11}
+S57 map: front: Intent { act=android.intent.action.VIEW dat=google.navigation:q=24.714149,46.671529 flg=0x10000000 pkg=com.google.android.apps.maps cmp=com.google.android.apps.maps/com.google.android.maps.MapsActivity }
+S57 map: top done
+S57 map: home done
+S57 map: wait:3 done
+S57 map: location: last location=Location[gps 24.713193,46.674238 hAcc=5.0 et=+3m12s518ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S57 map: location: last location=null
+S57 map: location: last location=Location[fused 24.713277,46.674216 hAcc=5.0 et=+3m12s518ms alt=600.0 vAcc=0.425 vel=4.6695313 sAcc=0.5 bear=343.80502 bAcc=30.0]
+S57 map: location: last location=Location[gps 24.713193,46.674238 hAcc=5.0 et=+3m12s518ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S57 map: location: 12-23 21:04:50.380: fused provider +registration 10192/com.example.duohome/D574F12A -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S57 map: location: 12-23 21:04:50.609: fused provider +registration 10192/com.example.duohome/95661D2C -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S57 map: location: 12-23 21:04:50.613: gps provider +registration 10192/com.example.duohome/B0B8D0ED -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S57 map: location: 12-23 21:04:50.625: fused provider +registration 10192/com.example.duohome/B0B8D0ED -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S57 Total frames rendered: 191
+S57 Janky frames: 191 (100.00%)
+S57 Janky frames (legacy): 43 (22.51%)
+S57 50th percentile: 42ms
+S57 90th percentile: 89ms
+S57 99th percentile: 350ms
+S57 50th gpu percentile: 4950ms
+S57 90th gpu percentile: 4950ms
+S57 99th gpu percentile: 4950ms
+S57 1280x720 ar - drive=off: 662368 bytes
