@@ -1,0 +1,70 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+S64 mp3: made: public:7,305 mounted 9F2F-090E
+S64 mp3: disk disk:7,304, card: public:7,305 mounted 9F2F-090E
+S64 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 21.6 MB/s (1444608 bytes in 0.064s)
+S64 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/9F2F-090E/قصص مسموعة/رحلة الشمال - الجزء 2.mp3': remote fc
+S64 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/9F2F-090E/قصص مسموعة/رحلة الشمال - الجزء 10.mp3': remote f
+S64 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 566.9 MB/s (842688 bytes in 0.001s)
+S64 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/9F2F-090E/كتب صوتية/إدارة_الوقت_الفصل_1.mp3': remote fchow
+S64 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/9F2F-090E/كتب صوتية/إدارة_الوقت_الفصل_2.mp3': remote fchow
+S64 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/9F2F-090E/تسجيلات/مجلس الخميس.mp3': remote fchown failed: 
+S64 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/9F2F-090E/Lessons/01 - English lesson one.mp3': remote fch
+S64 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/9F2F-090E/Lessons/02 - English lesson two.mp3': remote fch
+S64 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/9F2F-090E/Lessons/03 - A long English lesson with a long n
+S64 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/9F2F-090E/مخفي/قصة قبل النوم.mp3': remote fchown failed: O
+S64 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 300.0 MB/s (240768 bytes in 0.001s)
+S64 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 712.8 MB/s (1083456 bytes in 0.001s)
+S64 mp3: Result: Bundle[{}]
+S64 mp3: Result: Bundle[{}]
+S64 mp3: Row: 0 _data=/storage/emulated/0/Music/متفرقات/وصفة القهوة.mp3, duration=240768
+S64 mp3: Row: 1 _data=/storage/emulated/0/Music/اجتماع الأحد.mp3, duration=1083456
+S64 mp3: Row: 2 _data=/storage/emulated/0/Music/ملف تالف.mp3, duration=NULL
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 914
+WaitTime: 974
+Complete
+S64 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S64 map: touch «القائمة السريعة»
+S64 map: desc:القائمة_السريعة done
+S64 map: touch «ملفات الصوت»
+S64 map: text:ملفات_الصوت done
+S64 map: wait:3 done
+S64 map: «بطاقة الذاكرة» not found
+S64 map: desc:بطاقة_الذاكرة done
+S64 map: «مجلس الخميس» not found
+S64 map: desc:مجلس_الخميس done
+S64 map: wait:5 done
+S64 map: heard: state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=30130, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+S64 map: heard: state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=30162, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+S64 map: heard: state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=34353, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+S64 map: heard: state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=34639, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+S64 map: heard: state=PlaybackState {state=NONE(0), position=0, buffered position=0, speed=1.0, updated=38260, actions=8192, custom actions=[], active item id=-1, error=null}
+S64 map: heard: state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=1.0, updated=40413, actions=11828, custom actions=[], active item id=-1, error=Please sign in to YouTube Music.}
+S64 map: 12-24 01:36:33.571  6605  6605 I SaraHome: sound files: 3 mp3, new drive: null
+S64 map: 12-24 01:36:34.805  6605  6605 I SaraHome: sound files: 3 mp3, new drive: null
+S64 map: 12-24 01:36:38.304  6605  6605 I SaraHome: sound files: 3 mp3, new drive: null
+S64 map: 12-24 01:36:45.306  6605  6605 I SaraHome: sound files: 3 mp3, new drive: null
+S64 map: heard done
+S64 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+3m26s677ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S64 map: location: last location=null
+S64 map: location: 10192/com.example.duohome/741AFD2E Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S64 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+3m26s677ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S64 map: location: 10192/com.example.duohome/741AFD2E Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S64 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+3m26s677ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S64 map: location: 12-23 22:35:07.851: fused provider +registration 10192/com.example.duohome/2F80FAA7 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S64 map: location: 12-23 22:35:07.878: fused provider +registration 10192/com.example.duohome/8C10EA16 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S64 Total frames rendered: 53
+S64 Janky frames: 52 (98.11%)
+S64 Janky frames (legacy): 17 (32.08%)
+S64 50th percentile: 93ms
+S64 90th percentile: 250ms
+S64 99th percentile: 600ms
+S64 50th gpu percentile: 4950ms
+S64 90th gpu percentile: 4950ms
+S64 99th gpu percentile: 4950ms
+S64 1920x720 ar - drive=off: 153968 bytes
