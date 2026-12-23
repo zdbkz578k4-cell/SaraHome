@@ -1,0 +1,607 @@
+12-24 01:23:08.695  6365  6365 I SaraHome: sound files: 0 mp3, new drive: null
+12-24 01:23:09.883  6365  6365 I SaraHome: sound files: 0 mp3, new drive: null
+12-24 01:23:13.382  6365  6365 I SaraHome: sound files: 0 mp3, new drive: null
+12-24 01:23:20.383  6365  6365 I SaraHome: sound files: 0 mp3, new drive: null
+12-24 01:23:25.233  6365  6365 I SaraHome: sound: the video takes the sound from no one
+12-24 01:23:32.265  6365  6365 W SaraHome: tube: Sign in to confirm you’re not a bot
+----
+12-24 01:23:11.856  6365  6384 D EGL_emulation: app_time_stats: avg=1145.28ms min=331.42ms max=1959.14ms count=2
+12-24 01:23:12.857  6365  6407 D EGL_emulation: app_time_stats: avg=104.45ms min=35.24ms max=154.58ms count=10
+12-24 01:23:12.911  6365  6384 D EGL_emulation: app_time_stats: avg=100.76ms min=66.28ms max=168.98ms count=10
+12-24 01:23:13.161  6365  6451 D ProfileInstaller: Skipping profile installation for com.example.duohome
+12-24 01:23:13.382  6365  6365 I SaraHome: sound files: 0 mp3, new drive: null
+12-24 01:23:20.383  6365  6365 I SaraHome: sound files: 0 mp3, new drive: null
+12-24 01:23:20.397  6365  6384 D EGL_emulation: app_time_stats: avg=3742.90ms min=483.14ms max=7002.66ms count=2
+12-24 01:23:25.233  6365  6365 I SaraHome: sound: the video takes the sound from no one
+12-24 01:23:25.235  6365  6488 D YouTubeServiceManager: Starting...
+12-24 01:23:25.240  6365  6488 D YouTubeSignInService: Updating authorization header...
+12-24 01:23:25.240  6365  6488 E YouTubeSignInService: Access token is null!
+12-24 01:23:25.240  6365  6489 D YouTubeSignInService: Updating authorization header...
+12-24 01:23:25.240  6365  6489 E YouTubeSignInService: Access token is null!
+12-24 01:23:25.241  6365  6488 W System.err: SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+12-24 01:23:25.241  6365  6488 W System.err: SLF4J: Defaulting to no-operation (NOP) logger implementation
+12-24 01:23:25.241  6365  6488 W System.err: SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+12-24 01:23:25.244  6365  6488 I WebViewFactory: Loading com.google.android.webview version 113.0.5672.136 (code 567263637)
+12-24 01:23:25.245  6365  6384 D EGL_emulation: app_time_stats: avg=4848.35ms min=4848.35ms max=4848.35ms count=1
+12-24 01:23:25.245  6365  6488 W ziparchive: Unable to open '/data/app/~~sM2taGBaxfg-OOysubvuyw==/com.google.android.trichromelibrary_567263637--0uqlDR6TCan5-L357df_w==/TrichromeLibrary.dm': No such file or directory
+12-24 01:23:25.245  6365  6488 W ziparchive: Unable to open '/data/app/~~sM2taGBaxfg-OOysubvuyw==/com.google.android.trichromelibrary_567263637--0uqlDR6TCan5-L357df_w==/TrichromeLibrary.dm': No such file or directory
+12-24 01:23:25.246  6365  6488 W example.duohome: Entry not found
+12-24 01:23:25.246  6365  6488 D nativeloader: Configuring clns-7 for other apk /data/app/~~sM2taGBaxfg-OOysubvuyw==/com.google.android.trichromelibrary_567263637--0uqlDR6TCan5-L357df_w==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~dWMxjgspVRBQ9PyWX29mRQ==/com.google.android.webview-MySKF1zITxles_Nz6D3Flw==/lib/x86_64:/data/app/~~dWMxjgspVRBQ9PyWX29mRQ==/com.google.android.webview-MySKF1zITxles_Nz6D3Flw==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~sM2taGBaxfg-OOysubvuyw==/com.google.android.trichromelibrary_567263637--0uqlDR6TCan5-L357df_w==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-24 01:23:25.247  6365  6488 D nativeloader: Configuring clns-8 for other apk /data/app/~~dWMxjgspVRBQ9PyWX29mRQ==/com.google.android.webview-MySKF1zITxles_Nz6D3Flw==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~dWMxjgspVRBQ9PyWX29mRQ==/com.google.android.webview-MySKF1zITxles_Nz6D3Flw==/lib/x86_64:/data/app/~~dWMxjgspVRBQ9PyWX29mRQ==/com.google.android.webview-MySKF1zITxles_Nz6D3Flw==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~sM2taGBaxfg-OOysubvuyw==/com.google.android.trichromelibrary_567263637--0uqlDR6TCan5-L357df_w==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-24 01:23:25.289  6365  6488 I cr_WVCFactoryProvider: Loaded version=113.0.5672.136 minSdkVersion=29 isBundle=false multiprocess=true packageId=2
+12-24 01:23:25.291  6365  6494 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.example.duohome/app_webview/variations_seed_new"
+12-24 01:23:25.291  6365  6494 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.example.duohome/app_webview/variations_seed"
+12-24 01:23:25.291  6365  6494 I cr_VariationsUtils: Requesting new seed from IVariationsSeedServer
+12-24 01:23:25.294  6365  6488 I cr_LibraryLoader: Successfully loaded native library
+12-24 01:23:25.294  6365  6488 I cr_CachingUmaRecorder: Flushed 8 samples from 8 histograms.
+12-24 01:23:25.307  6365  6488 W TvPoTokenProvider: tv_config doesn't contain the BotGuard challenge. Using /att/get
+12-24 01:23:25.312  6365  6503 D AppServiceCoreCached: updateAppInfoData
+12-24 01:23:25.334  6365  6502 D TrafficStats: tagSocket(133) with statsTag=0xffffffff, statsUid=-1
+12-24 01:23:25.336  6365  6503 D TrafficStats: tagSocket(135) with statsTag=0xffffffff, statsUid=-1
+12-24 01:23:25.346  6365  6365 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10192; state: ENABLED
+12-24 01:23:25.372  6365  6365 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-24 01:23:25.398  6365  6365 D CompatibilityChangeReporter: Compat change id reported: 214741472; UID 10192; state: ENABLED
+12-24 01:23:25.423  6365  6365 D TvPoTokenWebView4: loadHtmlAndObtainBotguard() called
+12-24 01:23:25.428  6365  6536 W cr_media: BLUETOOTH_CONNECT permission is missing.
+12-24 01:23:25.428  6365  6536 W cr_media: registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-24 01:23:25.561  6365  6599 D TvPoTokenWebView4: downloadAndRunBotguard() called
+12-24 01:23:25.629  6365  6599 D TvPoTokenWebView4: Using challenge from /att/get (legacy fallback)
+12-24 01:23:25.633  6365  6599 D TrafficStats: tagSocket(264) with statsTag=0xffffffff, statsUid=-1
+12-24 01:23:25.855  6365  6599 D TvPoTokenWebView4: botguardResponse: $Nqk5qc1RAAa96ggRnereAPhO8A3PrkynAEABpXc_lx_cK5Lx5hMC3z3BP1TaMdQ-NBoXUJSuQuqXH66K_IQUksl7Zqj7aQ-J9ok3PKiGu36RS-XrIs_0I20rngAAAEXOAAAAHvQBB-IASYEuSHd-r_sTcVD73U-fuQayOmPa_tuzzugfyuePQdzv3WLOJGvviDFw3McDHsM3puWvQ1IU960kGyoRVecDrtKEH0tSqyGbqbEFBCyNmR0DxHODWe1ivNxsl7xJjyiQDsw0E081Bq_jQtMHZ-D612GvYhpiw18i0ok99KuJ95u3qwGR9ozXGmilZjt5VIcj4L4Mww8brVLyY14VaD1jtyJX6-CxWNn1fH5D_xV3TzbMeyhPwpYlkIKVv3H0mXfPjbs9-j0pRe4c0b69Kd5ihogQtjsdu7BJvhmP_P9dvxWG7Q7cxtPEueyWMT9j2LpdpOUVvA1qGI3Vnlb61UfL8eKjMChHg2Bc5SbRM2F31zp8qgm9YVdx8BBrmmkqxmR47PJqdqBsebaO1Edz6a3h2O9U8bRDwnp6hCXwSHKBTEFxKcGu1ulP6GUG8eZpy8CFKTH2skE2FNvdY_9GTEXnaY2wUlhEKPvG82eT0Yqs60RHPG7qBt_Nbv5UCEssy2PgmySaLeEEBFP3Dn1tVDVfuoR4mEsq4YpPS6xpRAHUf28qoPp8Tvmidm37_Dho38K9xgVxotwaYs5Sy5IpHqi4aRZPZBt0iu01yHY-8-tdPLrjG011PZCVew8kyMhSyR7dQOVk6C5gm1f4ZWuY8ZiQpuZUn34qnRXJn_IDAkafaJ7f3qWpPfboEyCMsOyf48P-i-ez_8owvKTldymelpRztmGVFp1FhMcKB1n5_nbpspgff0KyZjS-6cyBZvHB28rsfEnau72kub-fEYXH-ICT8p0M6j5DKc9KufoUWD-vLednPSl8euwjgvg_rMlpWfaA3HEOMm3F5PDX6nYcPonab6RLFCd5xd3shHsQk--v3fYmbPlOkrPdiE7MAUZ7uImBX3-Xjv3_k1F60jKKA1Hg2wHjPWKfcK8tFvk8AtEh5Iu8OBH69XjjB0yJw1QdvqWp4QJYAAutLL4LllhcFaqYxnYTaQCkuG1RmiyTUDPeKLZrJELV4Vb0azyGhu9JN1N9sZZPh7e6erOwqRTKCdHcaYbGs49eLdxudtJbKDWaegCEqA5q-P-BxcvWaMfC33nHF3HHIDVs2sDg-cDjBpi2F-OK07df82zQME6Eq_86tbiVa10cw6ll_mNW3PIvIyinxnuv3TyM3vhjU6ill7inVDxJfwbbCf7RQvl43fFe4rgmbeJ2UUVDXPkVS61wL7px_PZQDOs0uDRePduSRDsZGYxjeFIZScCFwi5aokxxEE0dU0oew_KomH39khzkW5uy-LtINFyGjr8jNBc4diqPMiNAlypXVxU4sMYI3sFVedLzpY2rLsjk8gAJSURmM9KrPbH4-6TJ02v1nlW7AZWpddXer5Abfn2LELV5gJJ4Ol_59Z-eY9UFkP9b278VNOqL6UGNVT8ax2okxIkOJPfnqItbFGdjp6pjmV8mh2n9TqU_V6kEpAC0TjMPcD3Oq5socoXJ4yPftXM87TFqu6IP9KvuSE5ESLTrORyLQVLknyfv2z-utkPnNw8
+12-24 01:23:25.876  6365  6599 D TvPoTokenWebView4: GenerateIT response: ["0EpkB2iyegRet7ovMRWg1bi3rjEshIwOburLFmnMw0eFIEcrcktyxpbGV1ffHHfXcmZWubQsHqJAnOZxeKbB",43200,100]
+12-24 01:23:25.879  6365  6599 D TvPoTokenWebView4: initialization finished, expiration=43200s
+12-24 01:23:25.880  6365  6488 D TvPoTokenWebView4: generatePoToken() called with identifier HBoBCp47ml4=
+12-24 01:23:25.881  6365  6599 D TvPoTokenWebView4: Generated poToken (before decoding): identifier=HBoBCp47ml4= poTokenU8=50,87,193,191,53,139,96,52,143,105,193,128,229,193,4,51,231,219,187,187,107,60,218,27,190,124,97,106,141,60,206,5,163,237,77,177,91,97,171,34,230,165,2,248,176,171,39,31,253,34,179,121,163,77,55,99,80,117,182,104,71,237,54,141,59,69,223,29,117,23,134,69,247,207,0,60,215,157,201,161,70,9,173,70,143,43,25,146,126
+12-24 01:23:25.882  6365  6599 D TvPoTokenWebView4: Generated poToken: identifier=HBoBCp47ml4= poToken=MlfBvzWLYDSPacGA5cEEM-fbu7trPNobvnxhao08zgWj7U2xW2GrIualAviwqycf_SKzeaNNN2NQdbZoR-02jTtF3x11F4ZF988APNedyaFGCa1GjysZkn4=
+12-24 01:23:25.893  6365  6488 D JsRuntimeChalBaseJCP: Using challenge solver lib script v0.0.1 (source: builtin, variant: v8_npm)
+12-24 01:23:25.893  6365  6488 D JsRuntimeChalBaseJCP: Using challenge solver core script v0.0.1 (source: builtin, variant: unminified)
+12-24 01:23:28.112  6365  6384 D EGL_emulation: app_time_stats: avg=2866.81ms min=2866.81ms max=2866.81ms count=1
+12-24 01:23:28.193  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.adaptiveFormats[*]
+12-24 01:23:28.193  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.desktopLegacyAgeGateReason
+12-24 01:23:28.193  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.captionTracks[*]
+12-24 01:23:28.193  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.dashManifestUrl
+12-24 01:23:28.193  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.elements[*].endscreenElementRenderer
+12-24 01:23:28.193  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.startMs
+12-24 01:23:28.193  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.hlsManifestUrl
+12-24 01:23:28.193  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.playableInEmbed
+12-24 01:23:28.193  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.audioConfig.loudnessDb
+12-24 01:23:28.194  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcOfferRenderer.offerId
+12-24 01:23:28.194  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.paidContentOverlay.paidContentOverlayRenderer.text
+12-24 01:23:28.194  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerErrorMessageRenderer.subreason
+12-24 01:23:28.194  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsPlaybackUrl.baseUrl
+12-24 01:23:28.195  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.formats[*]
+12-24 01:23:28.195  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.serverAbrStreamingUrl
+12-24 01:23:28.195  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.liveBroadcastDetails.startTimestamp
+12-24 01:23:28.195  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerStoryboardSpecRenderer.spec
+12-24 01:23:28.195  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerLiveStoryboardSpecRenderer.spec
+12-24 01:23:28.195  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcTrailerRenderer.trailerVideoId
+12-24 01:23:28.195  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.translationLanguages[*]
+12-24 01:23:28.195  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.uploadDate
+12-24 01:23:28.195  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.videoDetails
+12-24 01:23:28.195  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.mediaCommonConfig.mediaUstreamerRequestConfig.videoPlaybackUstreamerConfig
+12-24 01:23:28.195  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:28.195  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:28.275  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.adaptiveFormats[*]
+12-24 01:23:28.275  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.desktopLegacyAgeGateReason
+12-24 01:23:28.275  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.captionTracks[*]
+12-24 01:23:28.275  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.dashManifestUrl
+12-24 01:23:28.275  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.elements[*].endscreenElementRenderer
+12-24 01:23:28.275  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.startMs
+12-24 01:23:28.275  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.hlsManifestUrl
+12-24 01:23:28.275  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.playableInEmbed
+12-24 01:23:28.275  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.audioConfig.loudnessDb
+12-24 01:23:28.275  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcOfferRenderer.offerId
+12-24 01:23:28.276  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.paidContentOverlay.paidContentOverlayRenderer.text
+12-24 01:23:28.276  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerErrorMessageRenderer.subreason
+12-24 01:23:28.276  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsPlaybackUrl.baseUrl
+12-24 01:23:28.276  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.formats[*]
+12-24 01:23:28.276  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.serverAbrStreamingUrl
+12-24 01:23:28.276  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.liveBroadcastDetails.startTimestamp
+12-24 01:23:28.276  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerStoryboardSpecRenderer.spec
+12-24 01:23:28.276  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerLiveStoryboardSpecRenderer.spec
+12-24 01:23:28.277  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcTrailerRenderer.trailerVideoId
+12-24 01:23:28.277  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.translationLanguages[*]
+12-24 01:23:28.277  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.uploadDate
+12-24 01:23:28.277  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.videoDetails
+12-24 01:23:28.277  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.mediaCommonConfig.mediaUstreamerRequestConfig.videoPlaybackUstreamerConfig
+12-24 01:23:28.277  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:28.277  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:29.262  6365  6384 D EGL_emulation: app_time_stats: avg=554.64ms min=39.15ms max=1070.13ms count=2
+12-24 01:23:29.792  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.adaptiveFormats[*]
+12-24 01:23:29.792  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.desktopLegacyAgeGateReason
+12-24 01:23:29.792  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.captionTracks[*]
+12-24 01:23:29.792  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.dashManifestUrl
+12-24 01:23:29.792  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.elements[*].endscreenElementRenderer
+12-24 01:23:29.792  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.startMs
+12-24 01:23:29.792  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.hlsManifestUrl
+12-24 01:23:29.792  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.playableInEmbed
+12-24 01:23:29.792  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.audioConfig.loudnessDb
+12-24 01:23:29.792  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcOfferRenderer.offerId
+12-24 01:23:29.792  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.paidContentOverlay.paidContentOverlayRenderer.text
+12-24 01:23:29.792  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerErrorMessageRenderer.subreason
+12-24 01:23:29.792  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsPlaybackUrl.baseUrl
+12-24 01:23:29.792  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.formats[*]
+12-24 01:23:29.792  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.serverAbrStreamingUrl
+12-24 01:23:29.792  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.liveBroadcastDetails.startTimestamp
+12-24 01:23:29.792  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerStoryboardSpecRenderer.spec
+12-24 01:23:29.793  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerLiveStoryboardSpecRenderer.spec
+12-24 01:23:29.793  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcTrailerRenderer.trailerVideoId
+12-24 01:23:29.793  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.translationLanguages[*]
+12-24 01:23:29.793  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.uploadDate
+12-24 01:23:29.793  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.videoDetails
+12-24 01:23:29.793  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.mediaCommonConfig.mediaUstreamerRequestConfig.videoPlaybackUstreamerConfig
+12-24 01:23:29.793  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:29.793  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:29.855  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.adaptiveFormats[*]
+12-24 01:23:29.855  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.desktopLegacyAgeGateReason
+12-24 01:23:29.855  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.captionTracks[*]
+12-24 01:23:29.855  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.dashManifestUrl
+12-24 01:23:29.855  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.elements[*].endscreenElementRenderer
+12-24 01:23:29.855  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.startMs
+12-24 01:23:29.855  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.hlsManifestUrl
+12-24 01:23:29.855  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.playableInEmbed
+12-24 01:23:29.855  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.audioConfig.loudnessDb
+12-24 01:23:29.856  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcOfferRenderer.offerId
+12-24 01:23:29.856  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.paidContentOverlay.paidContentOverlayRenderer.text
+12-24 01:23:29.856  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerErrorMessageRenderer.subreason
+12-24 01:23:29.856  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsPlaybackUrl.baseUrl
+12-24 01:23:29.856  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.formats[*]
+12-24 01:23:29.856  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.serverAbrStreamingUrl
+12-24 01:23:29.856  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.liveBroadcastDetails.startTimestamp
+12-24 01:23:29.856  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerStoryboardSpecRenderer.spec
+12-24 01:23:29.856  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerLiveStoryboardSpecRenderer.spec
+12-24 01:23:29.856  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcTrailerRenderer.trailerVideoId
+12-24 01:23:29.856  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.translationLanguages[*]
+12-24 01:23:29.856  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.uploadDate
+12-24 01:23:29.856  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.videoDetails
+12-24 01:23:29.856  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.mediaCommonConfig.mediaUstreamerRequestConfig.videoPlaybackUstreamerConfig
+12-24 01:23:29.856  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:29.857  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:30.115  6365  6365 D PoTokenWebView4: User agent: Mozilla/5.0 (Linux; Android 11; SHIELD Android TV Build/RQ1A.210105.003; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/113.0.5672.136 Mobile Safari/537.36 (the WebView's own: Mozilla/5.0 (Linux; Android 14; sdk_gphone64_x86_64 Build/UE1A.230829.050; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/113.0.5672.136 Safari/537.36, the same engine: false)
+12-24 01:23:30.115  6365  6365 D PoTokenWebView4: loadHtmlAndObtainBotguard() called
+12-24 01:23:30.192  6365  6599 D PoTokenWebView4: downloadAndRunBotguard() called
+12-24 01:23:30.453  6365  6599 D PoTokenWebView4: Using challenge from the homepage (patched)
+12-24 01:23:30.528  6365  6384 D EGL_emulation: app_time_stats: avg=601.12ms min=61.69ms max=1140.56ms count=2
+12-24 01:23:30.745  6365  6599 D PoTokenWebView4: botguardResponse: $x1g5WDxRAAa96ggRnereGONfCjwigjSnAEABpXc_l5SOHNFQDhPewyhBopRX8gdBywzby6wcqaxI2m39WMAtYOjgD8Ynaaf2W_-dP4lRXSacOs77ZbbursNKngAAANLOAAAACvQBB-IAVE3MxaTfpa3ai182B55nZQKVdAeoq_4oYaovpGSGFmJ9IiSvVru5LiGuQS1gk9dXxlSeqQaAUj3E3hwBd7e1qtGrugZtf3-Hn_JuotFgde6EKTCVgwUFRBomTooofk0olZFcDgJ_Bwh3HqQg4ohjZqnSB3QLuJaP6iN6DzqfO7n0BABoSmF7wbthD1fRZW1Jt1qcSRLYGhzEuDkUK2iqOZCS0mnhc9VDo_GzkjlXHNgS2vW-wruMR6zjIp52hDqq0quH5KdYEucODG3Msmd9lbWNlPORm6QpwE-wRrrw05gEaXqTaPt1G6i5j1s8H5qVhiRH7c42Ethy-F72ljXQ5L5HJbgND9QJ9ETj2FWcWZ8yoDKvvuctr1_V7ym_F1y2qk7vIuBmIrVpopD0Rjw-1FI3n3wsoy2J2Jzj63VayhMsNvdzKTF6POt-dXbB0D5f031pWazGEHbn2ckTN-9gaC7vE3vyzGBFvdjoKZBq5evpbUjn4U7eEDs1HOSHnSO-u5LwbXTLlLKLsc_lRNVCf1VGi5D1ujSaqvUWlAvEgVTSQRYGhxQ8BUTa6UMUeWQOKeHMOLRi5obRmig91ceO-geRD2rCxbg_0EWq1BQDTrUR_fN1WU7jJYc-Y6PCFXK17ci4Krr7r76PRWtkkNUVImcnrhvST5KPxeXcYZfHsfJEv6H4c7d03hFB9bxXVK7R_lHsCFuzvqehwXmpCqI0nErc-6ASpa8rANNIk6UVla0zFWJU3Fb_OqHmeMIvC-QxO5bIVBRzTxrUGZIsJEvo1WKCV2dV4foFhYjAux-kEeKDFs-j5IzkpL9OM1b-k24HtICaw_KKSgCLgEKTQvY4iBrUDpa9eH-NSsfFa6ciiH6PjnX0sICOXZuG9KIV6_fBw6czZcWNrLatAaSwExdr42gZ1JRqwaWWMG5LvIBee7aMHBjM-r7BjYgtJcvYnSEnjVXklMWv2AH1QVXaSPB3qrBd_Zn6WMiO0s1ddc5VX-uEibw1KClSUT6NKUZwD3_htSPiVf1tGiMFTndBrajJJIxuOKPIWAGId9G27YFPj_5OVgszYy3hUMTxHnXXMihTDFYxNtOZZgKlH4l6ljoAH0tr0tISFGPnh_X1JCeY-QSJEr3ADci7RI1ye3ZnzhjeY_aNbEmUfLSz4nb1AELC69CDjigiN4ym6la33xxnXgqmTKFO2G2uSOqiJSClXpwuLpkN9L02-y0e2Zm7-Xjg33gUcvDcc5ins7_JlP404MPDiklRSCiYPdr7fpMcZsdJSujjHVET_BoG2ZI0g3QsPymkYaiT0AwRLzA0oaxh6i9vfnihySEZOrDaXC4eTaz3HWN2WsMdnTmLH_tXtDhE-BNqsU91R1dhHZmYD3Nj-61b_k_h5ePncCBq6Y-qRQsl_TW0aFtEZzdD1o7VXHMO96tMvcOyyh4-VkpdJj3QTyXccDF2HTwUmWA3C5WaQdnxiMbDH_Ciky11lIGKZv4BubXyXX44mVRxH6y09zg_bGYQ_BSvyGpoKzSkW4mTOW4qiaHV8JlWQGvXyBZid1qx2Pr30F7ACHSxfCEfAcoFfMdI59cI-3P0BJyaBfO_nMhKQ2-m4oSa9k4V_J83yg_zWKG3U9mBmIjbqb-quf3u1Kd10tVek-J4KKInzjYMG5Cug7MLJW7dBE1t2Lk7LAzPoDkjAkGVa91SoldLQb1M94BpXtIEpCYW4NwF1IM_xBzD5Bc1rWNLz6l3gehq8hOFmcS9cbL5mcwfquSfmj2qcqSOEsbQwhC4TizVFEb9HCz3xU4i2Z-2PpEHUBhKXQ7dmHRNtvH3wm8tvalQ6legN-hA_IQEl7XAO1n401mXoy5Q_T96Gm18zYMONLjEBMbvtqih-PjBC07lzhxgRQxQ8U4vG016WeSprvZ21Go
+12-24 01:23:30.761  6365  6599 D PoTokenWebView4: GenerateIT response: ["iSYJozfrvm5+OBJ48KxuNNnDXVD+M2IdDHBVLwcQZRnkbvWvL9H8gcEYosULYDjjkbMLBthp6+FF6t7s6mc=",43200,100]
+12-24 01:23:30.763  6365  6599 D PoTokenWebView4: initialization finished, expiration=43200s
+12-24 01:23:30.763  6365  6488 D PoTokenWebView4: generatePoToken() called with identifier CgtyYzJCVkJ2eUlqMCjik7HZBjIKCgJVUxIEGgAgIg%3D%3D
+12-24 01:23:30.765  6365  6599 D PoTokenWebView4: Generated poToken (before decoding): identifier=CgtyYzJCVkJ2eUlqMCjik7HZBjIKCgJVUxIEGgAgIg%3D%3D poTokenU8=50,122,103,216,192,129,101,16,233,239,103,230,73,167,108,179,222,4,217,182,190,185,119,104,25,67,9,236,25,66,56,64,23,220,5,197,204,241,48,63,238,255,2,193,36,239,144,191,198,62,155,89,1,153,199,213,226,143,95,59,81,50,110,22,49,134,140,57,133,107,187,252,3,136,219,144,137,144,206,180,240,175,243,84,79,194,196,29,147,65,155,151,47,169,99,226,248,56,153,6,28,107,71,253,41,80,192,115,79,108,250,4,14,63,98,251,3,46,143,66,169,50,225,234
+12-24 01:23:30.765  6365  6599 D PoTokenWebView4: Generated poToken: identifier=CgtyYzJCVkJ2eUlqMCjik7HZBjIKCgJVUxIEGgAgIg%3D%3D poToken=Mnpn2MCBZRDp72fmSadss94E2ba-uXdoGUMJ7BlCOEAX3AXFzPEwP-7_AsEk75C_xj6bWQGZx9Xij187UTJuFjGGjDmFa7v8A4jbkImQzrTwr_NUT8LEHZNBm5cvqWPi-DiZBhxrR_0pUMBzT2z6BA4_YvsDLo9CqTLh6g==
+12-24 01:23:30.765  6365  6488 D PoTokenWebView4: generatePoToken() called with identifier aqz-KE-bpKQ
+12-24 01:23:30.766  6365  6599 D PoTokenWebView4: Generated poToken (before decoding): identifier=aqz-KE-bpKQ poTokenU8=50,85,98,148,17,84,100,4,139,59,98,170,152,114,109,167,188,208,220,250,111,108,118,124,123,151,12,160,200,151,57,84,117,8,0,137,29,36,49,43,140,43,7,141,245,58,145,171,164,234,158,21,208,76,198,193,128,91,90,119,128,231,111,2,83,82,137,117,84,190,186,232,97,92,137,205,199,46,45,119,20,86,59,205,28,180,173
+12-24 01:23:30.766  6365  6599 D PoTokenWebView4: Generated poToken: identifier=aqz-KE-bpKQ poToken=MlVilBFUZASLO2KqmHJtp7zQ3PpvbHZ8e5cMoMiXOVR1CACJHSQxK4wrB431OpGrpOqeFdBMxsGAW1p3gOdvAlNSiXVUvrroYVyJzccuLXcUVjvNHLSt
+12-24 01:23:30.766  6365  6488 D WebPoTokenProvider: poToken for aqz-KE-bpKQ: playerPot=MlVilBFUZASLO2KqmHJtp7zQ3PpvbHZ8e5cMoMiXOVR1CACJHSQxK4wrB431OpGrpOqeFdBMxsGAW1p3gOdvAlNSiXVUvrroYVyJzccuLXcUVjvNHLSt, streamingPot=Mnpn2MCBZRDp72fmSadss94E2ba-uXdoGUMJ7BlCOEAX3AXFzPEwP-7_AsEk75C_xj6bWQGZx9Xij187UTJuFjGGjDmFa7v8A4jbkImQzrTwr_NUT8LEHZNBm5cvqWPi-DiZBhxrR_0pUMBzT2z6BA4_YvsDLo9CqTLh6g==, visitor_data=CgtyYzJCVkJ2eUlqMCjik7HZBjIKCgJVUxIEGgAgIg%3D%3D
+12-24 01:23:30.922  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.adaptiveFormats[*]
+12-24 01:23:30.922  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.desktopLegacyAgeGateReason
+12-24 01:23:30.922  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.captionTracks[*]
+12-24 01:23:30.922  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.dashManifestUrl
+12-24 01:23:30.922  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.elements[*].endscreenElementRenderer
+12-24 01:23:30.922  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.startMs
+12-24 01:23:30.922  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.hlsManifestUrl
+12-24 01:23:30.922  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.playableInEmbed
+12-24 01:23:30.922  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.audioConfig.loudnessDb
+12-24 01:23:30.922  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcOfferRenderer.offerId
+12-24 01:23:30.922  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.paidContentOverlay.paidContentOverlayRenderer.text
+12-24 01:23:30.922  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerErrorMessageRenderer.subreason
+12-24 01:23:30.922  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsPlaybackUrl.baseUrl
+12-24 01:23:30.922  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.formats[*]
+12-24 01:23:30.922  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.serverAbrStreamingUrl
+12-24 01:23:30.922  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.liveBroadcastDetails.startTimestamp
+12-24 01:23:30.922  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerStoryboardSpecRenderer.spec
+12-24 01:23:30.922  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerLiveStoryboardSpecRenderer.spec
+12-24 01:23:30.923  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcTrailerRenderer.trailerVideoId
+12-24 01:23:30.923  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.translationLanguages[*]
+12-24 01:23:30.923  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.uploadDate
+12-24 01:23:30.923  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.videoDetails
+12-24 01:23:30.923  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.mediaCommonConfig.mediaUstreamerRequestConfig.videoPlaybackUstreamerConfig
+12-24 01:23:30.923  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:30.923  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:30.980  6365  6365 I chromium: [INFO:CONSOLE(1)] "Failed to create WebGPU Context Provider", source:  (1)
+12-24 01:23:31.018  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.adaptiveFormats[*]
+12-24 01:23:31.018  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.desktopLegacyAgeGateReason
+12-24 01:23:31.018  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.captionTracks[*]
+12-24 01:23:31.018  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.dashManifestUrl
+12-24 01:23:31.018  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.elements[*].endscreenElementRenderer
+12-24 01:23:31.018  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.startMs
+12-24 01:23:31.018  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.hlsManifestUrl
+12-24 01:23:31.018  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.playableInEmbed
+12-24 01:23:31.019  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.audioConfig.loudnessDb
+12-24 01:23:31.019  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcOfferRenderer.offerId
+12-24 01:23:31.019  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.paidContentOverlay.paidContentOverlayRenderer.text
+12-24 01:23:31.019  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerErrorMessageRenderer.subreason
+12-24 01:23:31.019  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsPlaybackUrl.baseUrl
+12-24 01:23:31.019  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.formats[*]
+12-24 01:23:31.019  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.serverAbrStreamingUrl
+12-24 01:23:31.019  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.liveBroadcastDetails.startTimestamp
+12-24 01:23:31.019  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerStoryboardSpecRenderer.spec
+12-24 01:23:31.019  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerLiveStoryboardSpecRenderer.spec
+12-24 01:23:31.019  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcTrailerRenderer.trailerVideoId
+12-24 01:23:31.019  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.translationLanguages[*]
+12-24 01:23:31.019  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.uploadDate
+12-24 01:23:31.019  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.videoDetails
+12-24 01:23:31.019  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.mediaCommonConfig.mediaUstreamerRequestConfig.videoPlaybackUstreamerConfig
+12-24 01:23:31.020  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:31.020  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:31.110  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.adaptiveFormats[*]
+12-24 01:23:31.110  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.desktopLegacyAgeGateReason
+12-24 01:23:31.110  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.captionTracks[*]
+12-24 01:23:31.110  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.dashManifestUrl
+12-24 01:23:31.110  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.elements[*].endscreenElementRenderer
+12-24 01:23:31.110  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.startMs
+12-24 01:23:31.110  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.hlsManifestUrl
+12-24 01:23:31.110  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.playableInEmbed
+12-24 01:23:31.110  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.audioConfig.loudnessDb
+12-24 01:23:31.110  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcOfferRenderer.offerId
+12-24 01:23:31.110  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.paidContentOverlay.paidContentOverlayRenderer.text
+12-24 01:23:31.111  6365  6488 D JsonPathTypeAdapter: TextItem: Path not found: $.simpleText
+12-24 01:23:31.111  6365  6488 D JsonPathTypeAdapter: TextItem: Path not found: $.runs[2].text
+12-24 01:23:31.111  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsPlaybackUrl.baseUrl
+12-24 01:23:31.111  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.formats[*]
+12-24 01:23:31.111  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.serverAbrStreamingUrl
+12-24 01:23:31.111  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.liveBroadcastDetails.startTimestamp
+12-24 01:23:31.111  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerStoryboardSpecRenderer.spec
+12-24 01:23:31.111  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerLiveStoryboardSpecRenderer.spec
+12-24 01:23:31.111  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcTrailerRenderer.trailerVideoId
+12-24 01:23:31.112  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.translationLanguages[*]
+12-24 01:23:31.112  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.uploadDate
+12-24 01:23:31.112  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.videoDetails
+12-24 01:23:31.112  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.mediaCommonConfig.mediaUstreamerRequestConfig.videoPlaybackUstreamerConfig
+12-24 01:23:31.112  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:31.112  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:31.162  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.adaptiveFormats[*]
+12-24 01:23:31.162  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.desktopLegacyAgeGateReason
+12-24 01:23:31.162  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.captionTracks[*]
+12-24 01:23:31.162  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.dashManifestUrl
+12-24 01:23:31.162  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.elements[*].endscreenElementRenderer
+12-24 01:23:31.162  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.startMs
+12-24 01:23:31.162  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.hlsManifestUrl
+12-24 01:23:31.162  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.playableInEmbed
+12-24 01:23:31.162  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.audioConfig.loudnessDb
+12-24 01:23:31.162  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcOfferRenderer.offerId
+12-24 01:23:31.163  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.paidContentOverlay.paidContentOverlayRenderer.text
+12-24 01:23:31.163  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerErrorMessageRenderer.subreason
+12-24 01:23:31.163  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsPlaybackUrl.baseUrl
+12-24 01:23:31.163  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.formats[*]
+12-24 01:23:31.163  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.serverAbrStreamingUrl
+12-24 01:23:31.163  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.liveBroadcastDetails.startTimestamp
+12-24 01:23:31.163  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerStoryboardSpecRenderer.spec
+12-24 01:23:31.163  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerLiveStoryboardSpecRenderer.spec
+12-24 01:23:31.163  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcTrailerRenderer.trailerVideoId
+12-24 01:23:31.163  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.translationLanguages[*]
+12-24 01:23:31.164  6365  6488 D JsonPathTypeAdapter: VideoDetails: Path not found: $.isLive
+12-24 01:23:31.164  6365  6488 D JsonPathTypeAdapter: VideoDetails: Path not found: $.isLiveDvrEnabled
+12-24 01:23:31.164  6365  6488 D JsonPathTypeAdapter: VideoDetails: Path not found: $.isLowLatencyLiveStream
+12-24 01:23:31.165  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.mediaCommonConfig.mediaUstreamerRequestConfig.videoPlaybackUstreamerConfig
+12-24 01:23:31.165  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:31.165  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:31.227  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.adaptiveFormats[*]
+12-24 01:23:31.227  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.desktopLegacyAgeGateReason
+12-24 01:23:31.227  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.captionTracks[*]
+12-24 01:23:31.227  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.dashManifestUrl
+12-24 01:23:31.227  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.elements[*].endscreenElementRenderer
+12-24 01:23:31.227  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.startMs
+12-24 01:23:31.227  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.hlsManifestUrl
+12-24 01:23:31.227  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.playableInEmbed
+12-24 01:23:31.227  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.audioConfig.loudnessDb
+12-24 01:23:31.227  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcOfferRenderer.offerId
+12-24 01:23:31.228  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.paidContentOverlay.paidContentOverlayRenderer.text
+12-24 01:23:31.228  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerErrorMessageRenderer.subreason
+12-24 01:23:31.228  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsPlaybackUrl.baseUrl
+12-24 01:23:31.228  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.formats[*]
+12-24 01:23:31.228  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.serverAbrStreamingUrl
+12-24 01:23:31.228  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.liveBroadcastDetails.startTimestamp
+12-24 01:23:31.228  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerStoryboardSpecRenderer.spec
+12-24 01:23:31.228  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerLiveStoryboardSpecRenderer.spec
+12-24 01:23:31.228  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcTrailerRenderer.trailerVideoId
+12-24 01:23:31.228  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.translationLanguages[*]
+12-24 01:23:31.228  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.uploadDate
+12-24 01:23:31.228  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.videoDetails
+12-24 01:23:31.228  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.mediaCommonConfig.mediaUstreamerRequestConfig.videoPlaybackUstreamerConfig
+12-24 01:23:31.228  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:31.228  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:31.303  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.adaptiveFormats[*]
+12-24 01:23:31.303  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.desktopLegacyAgeGateReason
+12-24 01:23:31.303  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.captionTracks[*]
+12-24 01:23:31.303  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.dashManifestUrl
+12-24 01:23:31.303  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.elements[*].endscreenElementRenderer
+12-24 01:23:31.303  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.startMs
+12-24 01:23:31.303  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.hlsManifestUrl
+12-24 01:23:31.303  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.playableInEmbed
+12-24 01:23:31.303  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.audioConfig.loudnessDb
+12-24 01:23:31.303  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcOfferRenderer.offerId
+12-24 01:23:31.303  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.paidContentOverlay.paidContentOverlayRenderer.text
+12-24 01:23:31.304  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerErrorMessageRenderer.subreason
+12-24 01:23:31.304  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsPlaybackUrl.baseUrl
+12-24 01:23:31.304  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.formats[*]
+12-24 01:23:31.304  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.serverAbrStreamingUrl
+12-24 01:23:31.304  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.liveBroadcastDetails.startTimestamp
+12-24 01:23:31.304  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerStoryboardSpecRenderer.spec
+12-24 01:23:31.304  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerLiveStoryboardSpecRenderer.spec
+12-24 01:23:31.304  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcTrailerRenderer.trailerVideoId
+12-24 01:23:31.304  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.translationLanguages[*]
+12-24 01:23:31.304  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.uploadDate
+12-24 01:23:31.304  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.videoDetails
+12-24 01:23:31.304  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.mediaCommonConfig.mediaUstreamerRequestConfig.videoPlaybackUstreamerConfig
+12-24 01:23:31.304  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:31.304  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:31.378  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.adaptiveFormats[*]
+12-24 01:23:31.378  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.desktopLegacyAgeGateReason
+12-24 01:23:31.378  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.captionTracks[*]
+12-24 01:23:31.378  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.dashManifestUrl
+12-24 01:23:31.378  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.elements[*].endscreenElementRenderer
+12-24 01:23:31.378  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.startMs
+12-24 01:23:31.378  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.hlsManifestUrl
+12-24 01:23:31.378  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.playableInEmbed
+12-24 01:23:31.378  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.audioConfig.loudnessDb
+12-24 01:23:31.378  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcOfferRenderer.offerId
+12-24 01:23:31.378  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.paidContentOverlay.paidContentOverlayRenderer.text
+12-24 01:23:31.378  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerErrorMessageRenderer.subreason
+12-24 01:23:31.378  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsPlaybackUrl.baseUrl
+12-24 01:23:31.378  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.formats[*]
+12-24 01:23:31.378  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.serverAbrStreamingUrl
+12-24 01:23:31.378  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.liveBroadcastDetails.startTimestamp
+12-24 01:23:31.378  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerStoryboardSpecRenderer.spec
+12-24 01:23:31.378  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerLiveStoryboardSpecRenderer.spec
+12-24 01:23:31.378  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcTrailerRenderer.trailerVideoId
+12-24 01:23:31.378  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.translationLanguages[*]
+12-24 01:23:31.378  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.uploadDate
+12-24 01:23:31.378  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.videoDetails
+12-24 01:23:31.379  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.mediaCommonConfig.mediaUstreamerRequestConfig.videoPlaybackUstreamerConfig
+12-24 01:23:31.379  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:31.379  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:31.454  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.adaptiveFormats[*]
+12-24 01:23:31.454  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.desktopLegacyAgeGateReason
+12-24 01:23:31.454  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.captionTracks[*]
+12-24 01:23:31.454  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.dashManifestUrl
+12-24 01:23:31.454  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.elements[*].endscreenElementRenderer
+12-24 01:23:31.454  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.startMs
+12-24 01:23:31.454  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.hlsManifestUrl
+12-24 01:23:31.454  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.playableInEmbed
+12-24 01:23:31.454  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.audioConfig.loudnessDb
+12-24 01:23:31.454  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcOfferRenderer.offerId
+12-24 01:23:31.454  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.paidContentOverlay.paidContentOverlayRenderer.text
+12-24 01:23:31.454  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerErrorMessageRenderer.subreason
+12-24 01:23:31.454  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsPlaybackUrl.baseUrl
+12-24 01:23:31.454  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.formats[*]
+12-24 01:23:31.454  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.serverAbrStreamingUrl
+12-24 01:23:31.454  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.liveBroadcastDetails.startTimestamp
+12-24 01:23:31.454  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerStoryboardSpecRenderer.spec
+12-24 01:23:31.454  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerLiveStoryboardSpecRenderer.spec
+12-24 01:23:31.454  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcTrailerRenderer.trailerVideoId
+12-24 01:23:31.454  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.translationLanguages[*]
+12-24 01:23:31.454  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.uploadDate
+12-24 01:23:31.454  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.videoDetails
+12-24 01:23:31.455  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.mediaCommonConfig.mediaUstreamerRequestConfig.videoPlaybackUstreamerConfig
+12-24 01:23:31.455  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:31.455  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:31.512  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.adaptiveFormats[*]
+12-24 01:23:31.512  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.desktopLegacyAgeGateReason
+12-24 01:23:31.512  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.captionTracks[*]
+12-24 01:23:31.512  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.dashManifestUrl
+12-24 01:23:31.512  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.elements[*].endscreenElementRenderer
+12-24 01:23:31.512  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.startMs
+12-24 01:23:31.512  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.hlsManifestUrl
+12-24 01:23:31.513  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.playableInEmbed
+12-24 01:23:31.513  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.audioConfig.loudnessDb
+12-24 01:23:31.513  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcOfferRenderer.offerId
+12-24 01:23:31.513  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.paidContentOverlay.paidContentOverlayRenderer.text
+12-24 01:23:31.513  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerErrorMessageRenderer.subreason
+12-24 01:23:31.513  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsPlaybackUrl.baseUrl
+12-24 01:23:31.513  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.formats[*]
+12-24 01:23:31.513  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.serverAbrStreamingUrl
+12-24 01:23:31.513  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.liveBroadcastDetails.startTimestamp
+12-24 01:23:31.513  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerStoryboardSpecRenderer.spec
+12-24 01:23:31.513  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerLiveStoryboardSpecRenderer.spec
+12-24 01:23:31.514  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcTrailerRenderer.trailerVideoId
+12-24 01:23:31.514  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.translationLanguages[*]
+12-24 01:23:31.514  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.uploadDate
+12-24 01:23:31.514  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.videoDetails
+12-24 01:23:31.514  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.mediaCommonConfig.mediaUstreamerRequestConfig.videoPlaybackUstreamerConfig
+12-24 01:23:31.514  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:31.514  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:31.574  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.adaptiveFormats[*]
+12-24 01:23:31.574  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.desktopLegacyAgeGateReason
+12-24 01:23:31.574  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.captionTracks[*]
+12-24 01:23:31.575  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.dashManifestUrl
+12-24 01:23:31.575  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.elements[*].endscreenElementRenderer
+12-24 01:23:31.575  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.startMs
+12-24 01:23:31.575  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.hlsManifestUrl
+12-24 01:23:31.575  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.playableInEmbed
+12-24 01:23:31.575  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.audioConfig.loudnessDb
+12-24 01:23:31.575  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcOfferRenderer.offerId
+12-24 01:23:31.575  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.paidContentOverlay.paidContentOverlayRenderer.text
+12-24 01:23:31.575  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerErrorMessageRenderer.subreason
+12-24 01:23:31.576  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsPlaybackUrl.baseUrl
+12-24 01:23:31.576  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.formats[*]
+12-24 01:23:31.576  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.serverAbrStreamingUrl
+12-24 01:23:31.576  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.liveBroadcastDetails.startTimestamp
+12-24 01:23:31.576  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerStoryboardSpecRenderer.spec
+12-24 01:23:31.576  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerLiveStoryboardSpecRenderer.spec
+12-24 01:23:31.576  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcTrailerRenderer.trailerVideoId
+12-24 01:23:31.576  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.translationLanguages[*]
+12-24 01:23:31.576  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.uploadDate
+12-24 01:23:31.576  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.videoDetails
+12-24 01:23:31.576  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.mediaCommonConfig.mediaUstreamerRequestConfig.videoPlaybackUstreamerConfig
+12-24 01:23:31.576  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:31.577  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:31.807  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.adaptiveFormats[*]
+12-24 01:23:31.807  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.desktopLegacyAgeGateReason
+12-24 01:23:31.807  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.captionTracks[*]
+12-24 01:23:31.807  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.dashManifestUrl
+12-24 01:23:31.807  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.elements[*].endscreenElementRenderer
+12-24 01:23:31.807  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.startMs
+12-24 01:23:31.807  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.hlsManifestUrl
+12-24 01:23:31.807  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.playableInEmbed
+12-24 01:23:31.807  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.audioConfig.loudnessDb
+12-24 01:23:31.807  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcOfferRenderer.offerId
+12-24 01:23:31.807  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.paidContentOverlay.paidContentOverlayRenderer.text
+12-24 01:23:31.808  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerErrorMessageRenderer.subreason
+12-24 01:23:31.808  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsPlaybackUrl.baseUrl
+12-24 01:23:31.808  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.formats[*]
+12-24 01:23:31.808  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.serverAbrStreamingUrl
+12-24 01:23:31.808  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.liveBroadcastDetails.startTimestamp
+12-24 01:23:31.808  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerStoryboardSpecRenderer.spec
+12-24 01:23:31.808  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerLiveStoryboardSpecRenderer.spec
+12-24 01:23:31.808  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcTrailerRenderer.trailerVideoId
+12-24 01:23:31.808  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.translationLanguages[*]
+12-24 01:23:31.808  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.uploadDate
+12-24 01:23:31.808  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.videoDetails
+12-24 01:23:31.808  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.mediaCommonConfig.mediaUstreamerRequestConfig.videoPlaybackUstreamerConfig
+12-24 01:23:31.809  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:31.809  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:31.887  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.adaptiveFormats[*]
+12-24 01:23:31.887  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.desktopLegacyAgeGateReason
+12-24 01:23:31.887  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.captionTracks[*]
+12-24 01:23:31.887  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.dashManifestUrl
+12-24 01:23:31.887  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.elements[*].endscreenElementRenderer
+12-24 01:23:31.887  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.startMs
+12-24 01:23:31.887  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.hlsManifestUrl
+12-24 01:23:31.887  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.playableInEmbed
+12-24 01:23:31.887  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.audioConfig.loudnessDb
+12-24 01:23:31.888  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcOfferRenderer.offerId
+12-24 01:23:31.888  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.paidContentOverlay.paidContentOverlayRenderer.text
+12-24 01:23:31.888  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerErrorMessageRenderer.subreason
+12-24 01:23:31.888  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsPlaybackUrl.baseUrl
+12-24 01:23:31.888  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.formats[*]
+12-24 01:23:31.888  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.serverAbrStreamingUrl
+12-24 01:23:31.888  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.liveBroadcastDetails.startTimestamp
+12-24 01:23:31.888  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerStoryboardSpecRenderer.spec
+12-24 01:23:31.888  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerLiveStoryboardSpecRenderer.spec
+12-24 01:23:31.889  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcTrailerRenderer.trailerVideoId
+12-24 01:23:31.889  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.translationLanguages[*]
+12-24 01:23:31.889  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.uploadDate
+12-24 01:23:31.889  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.videoDetails
+12-24 01:23:31.889  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.mediaCommonConfig.mediaUstreamerRequestConfig.videoPlaybackUstreamerConfig
+12-24 01:23:31.889  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:31.889  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:31.975  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.adaptiveFormats[*]
+12-24 01:23:31.975  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.desktopLegacyAgeGateReason
+12-24 01:23:31.975  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.captionTracks[*]
+12-24 01:23:31.975  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.dashManifestUrl
+12-24 01:23:31.975  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.elements[*].endscreenElementRenderer
+12-24 01:23:31.975  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.startMs
+12-24 01:23:31.975  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.hlsManifestUrl
+12-24 01:23:31.975  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.playableInEmbed
+12-24 01:23:31.976  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.audioConfig.loudnessDb
+12-24 01:23:31.976  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcOfferRenderer.offerId
+12-24 01:23:31.976  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.paidContentOverlay.paidContentOverlayRenderer.text
+12-24 01:23:31.976  6365  6488 D JsonPathTypeAdapter: TextItem: Path not found: $.simpleText
+12-24 01:23:31.976  6365  6488 D JsonPathTypeAdapter: TextItem: Path not found: $.runs[2].text
+12-24 01:23:31.976  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsPlaybackUrl.baseUrl
+12-24 01:23:31.976  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.formats[*]
+12-24 01:23:31.977  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.serverAbrStreamingUrl
+12-24 01:23:31.977  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.liveBroadcastDetails.startTimestamp
+12-24 01:23:31.977  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerStoryboardSpecRenderer.spec
+12-24 01:23:31.977  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerLiveStoryboardSpecRenderer.spec
+12-24 01:23:31.977  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcTrailerRenderer.trailerVideoId
+12-24 01:23:31.977  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.translationLanguages[*]
+12-24 01:23:31.977  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.uploadDate
+12-24 01:23:31.977  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.videoDetails
+12-24 01:23:31.977  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.mediaCommonConfig.mediaUstreamerRequestConfig.videoPlaybackUstreamerConfig
+12-24 01:23:31.977  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:31.977  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:32.030  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.adaptiveFormats[*]
+12-24 01:23:32.030  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.desktopLegacyAgeGateReason
+12-24 01:23:32.030  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.captionTracks[*]
+12-24 01:23:32.030  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.dashManifestUrl
+12-24 01:23:32.030  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.elements[*].endscreenElementRenderer
+12-24 01:23:32.031  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.startMs
+12-24 01:23:32.031  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.hlsManifestUrl
+12-24 01:23:32.031  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.playableInEmbed
+12-24 01:23:32.031  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.audioConfig.loudnessDb
+12-24 01:23:32.031  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcOfferRenderer.offerId
+12-24 01:23:32.031  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.paidContentOverlay.paidContentOverlayRenderer.text
+12-24 01:23:32.031  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerErrorMessageRenderer.subreason
+12-24 01:23:32.031  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsPlaybackUrl.baseUrl
+12-24 01:23:32.031  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.formats[*]
+12-24 01:23:32.031  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.serverAbrStreamingUrl
+12-24 01:23:32.031  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.liveBroadcastDetails.startTimestamp
+12-24 01:23:32.032  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerStoryboardSpecRenderer.spec
+12-24 01:23:32.032  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerLiveStoryboardSpecRenderer.spec
+12-24 01:23:32.032  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcTrailerRenderer.trailerVideoId
+12-24 01:23:32.032  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.translationLanguages[*]
+12-24 01:23:32.033  6365  6488 D JsonPathTypeAdapter: VideoDetails: Path not found: $.isLive
+12-24 01:23:32.033  6365  6488 D JsonPathTypeAdapter: VideoDetails: Path not found: $.isLiveDvrEnabled
+12-24 01:23:32.033  6365  6488 D JsonPathTypeAdapter: VideoDetails: Path not found: $.isLowLatencyLiveStream
+12-24 01:23:32.034  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.mediaCommonConfig.mediaUstreamerRequestConfig.videoPlaybackUstreamerConfig
+12-24 01:23:32.034  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:32.034  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:32.121  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.adaptiveFormats[*]
+12-24 01:23:32.121  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.desktopLegacyAgeGateReason
+12-24 01:23:32.121  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.captionTracks[*]
+12-24 01:23:32.121  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.dashManifestUrl
+12-24 01:23:32.121  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.elements[*].endscreenElementRenderer
+12-24 01:23:32.121  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.startMs
+12-24 01:23:32.121  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.hlsManifestUrl
+12-24 01:23:32.121  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.playableInEmbed
+12-24 01:23:32.121  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.audioConfig.loudnessDb
+12-24 01:23:32.121  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcOfferRenderer.offerId
+12-24 01:23:32.121  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.paidContentOverlay.paidContentOverlayRenderer.text
+12-24 01:23:32.121  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerErrorMessageRenderer.subreason
+12-24 01:23:32.122  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsPlaybackUrl.baseUrl
+12-24 01:23:32.122  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.formats[*]
+12-24 01:23:32.122  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.serverAbrStreamingUrl
+12-24 01:23:32.122  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.liveBroadcastDetails.startTimestamp
+12-24 01:23:32.122  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerStoryboardSpecRenderer.spec
+12-24 01:23:32.122  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerLiveStoryboardSpecRenderer.spec
+12-24 01:23:32.122  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcTrailerRenderer.trailerVideoId
+12-24 01:23:32.122  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.translationLanguages[*]
+12-24 01:23:32.122  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.uploadDate
+12-24 01:23:32.122  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.videoDetails
+12-24 01:23:32.122  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.mediaCommonConfig.mediaUstreamerRequestConfig.videoPlaybackUstreamerConfig
+12-24 01:23:32.123  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:32.123  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:32.203  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.adaptiveFormats[*]
+12-24 01:23:32.203  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.desktopLegacyAgeGateReason
+12-24 01:23:32.203  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.captionTracks[*]
+12-24 01:23:32.203  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.dashManifestUrl
+12-24 01:23:32.203  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.elements[*].endscreenElementRenderer
+12-24 01:23:32.203  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.startMs
+12-24 01:23:32.203  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.hlsManifestUrl
+12-24 01:23:32.203  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.playableInEmbed
+12-24 01:23:32.203  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.audioConfig.loudnessDb
+12-24 01:23:32.203  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcOfferRenderer.offerId
+12-24 01:23:32.203  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.paidContentOverlay.paidContentOverlayRenderer.text
+12-24 01:23:32.203  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerErrorMessageRenderer.subreason
+12-24 01:23:32.204  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsPlaybackUrl.baseUrl
+12-24 01:23:32.204  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.formats[*]
+12-24 01:23:32.204  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.serverAbrStreamingUrl
+12-24 01:23:32.204  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.liveBroadcastDetails.startTimestamp
+12-24 01:23:32.204  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerStoryboardSpecRenderer.spec
+12-24 01:23:32.204  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerLiveStoryboardSpecRenderer.spec
+12-24 01:23:32.204  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcTrailerRenderer.trailerVideoId
+12-24 01:23:32.204  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.translationLanguages[*]
+12-24 01:23:32.204  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.uploadDate
+12-24 01:23:32.204  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.videoDetails
+12-24 01:23:32.204  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.mediaCommonConfig.mediaUstreamerRequestConfig.videoPlaybackUstreamerConfig
+12-24 01:23:32.204  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:32.204  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:32.261  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.adaptiveFormats[*]
+12-24 01:23:32.261  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.desktopLegacyAgeGateReason
+12-24 01:23:32.261  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.captionTracks[*]
+12-24 01:23:32.262  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.dashManifestUrl
+12-24 01:23:32.262  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.elements[*].endscreenElementRenderer
+12-24 01:23:32.262  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.endscreen.endscreenRenderer.startMs
+12-24 01:23:32.262  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.hlsManifestUrl
+12-24 01:23:32.262  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.playableInEmbed
+12-24 01:23:32.262  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.audioConfig.loudnessDb
+12-24 01:23:32.262  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcOfferRenderer.offerId
+12-24 01:23:32.262  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.paidContentOverlay.paidContentOverlayRenderer.text
+12-24 01:23:32.262  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerErrorMessageRenderer.subreason
+12-24 01:23:32.263  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsPlaybackUrl.baseUrl
+12-24 01:23:32.263  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.formats[*]
+12-24 01:23:32.263  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.streamingData.serverAbrStreamingUrl
+12-24 01:23:32.263  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.liveBroadcastDetails.startTimestamp
+12-24 01:23:32.263  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerStoryboardSpecRenderer.spec
+12-24 01:23:32.263  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.storyboards.playerLiveStoryboardSpecRenderer.spec
+12-24 01:23:32.263  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playabilityStatus.errorScreen.playerLegacyDesktopYpcTrailerRenderer.trailerVideoId
+12-24 01:23:32.263  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.captions.playerCaptionsTracklistRenderer.translationLanguages[*]
+12-24 01:23:32.263  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.microformat.playerMicroformatRenderer.uploadDate
+12-24 01:23:32.263  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.videoDetails
+12-24 01:23:32.263  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playerConfig.mediaCommonConfig.mediaUstreamerRequestConfig.videoPlaybackUstreamerConfig
+12-24 01:23:32.264  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:32.264  6365  6488 D JsonPathTypeAdapter: VideoInfo: Path not found: $.playbackTracking.videostatsWatchtimeUrl.baseUrl
+12-24 01:23:32.265  6365  6365 W SaraHome: tube: Sign in to confirm you’re not a bot
+12-24 01:23:32.278  6365  6384 D EGL_emulation: app_time_stats: avg=846.39ms min=55.12ms max=1637.66ms count=2
+12-24 01:23:40.528  6365  6384 D EGL_emulation: app_time_stats: avg=8249.76ms min=8249.76ms max=8249.76ms count=1
