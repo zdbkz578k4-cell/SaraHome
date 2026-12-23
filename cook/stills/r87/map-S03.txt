@@ -1,7 +1,7 @@
-12-23 10:05:35.112  6235  6286 I Mbgl-EGLConfigChooser: In emulator: false
-12-23 10:05:35.250  6235  6302 I Mbgl    : {TextureViewRend}[General]: GPU Identifier: Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
-12-23 10:05:35.251  6235  6235 V Mbgl-ConnectivityReceiver: connected - true
-12-23 10:05:36.164  6235  6319 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
-12-23 10:05:36.196  6235  6276 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/fonts/Noto%20Sans%20Bold/0-255.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
-12-23 10:05:36.249  6235  6318 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
-12-23 10:05:36.269  6235  6276 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/10315/7030.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-23 10:17:45.309  6287  6331 I Mbgl-EGLConfigChooser: In emulator: false
+12-23 10:17:45.458  6287  6287 V Mbgl-ConnectivityReceiver: connected - true
+12-23 10:17:45.473  6287  6345 I Mbgl    : {TextureViewRend}[General]: GPU Identifier: Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+12-23 10:17:46.523  6287  6368 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-23 10:17:46.605  6287  6320 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/fonts/Noto%20Sans%20Bold/0-255.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-23 10:17:46.610  6287  6367 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-23 10:17:46.780  6287  6320 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/10315/7030.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
