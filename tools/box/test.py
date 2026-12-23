@@ -192,7 +192,7 @@ def until(cmd, want, s=12):
 def setup():
     log('android', sh('getprop ro.build.version.release'), sh('getprop ro.build.type'), 'adb.secure', sh('getprop ro.adb.secure'))
     sh('settings put global window_animation_scale 1; settings put global transition_animation_scale 1; '
-       'settings put global animator_duration_scale 1; settings put secure immersive_mode_confirmations confirmed; '
+       'settings put global animator_duration_scale 1; settings put secure immersive_mode_confirmations confirmed; settings put global hide_error_dialogs 1; '
        'settings put system accelerometer_rotation 0; wm size 1280x720; wm density 160; svc power stayon true')
     sh('logcat -G 16M')
     print(adb('install', '-r', '-g', APK, t=180))
@@ -210,7 +210,7 @@ def setup():
 WIRELESS = ('تصحيح الأخطاء اللاسلكي', 'Wireless debugging')
 USE = ('استخدام ميزة "تصحيح الأخطاء اللاسلكي"', 'Use wireless debugging')
 PAIR = ('إقران الجهاز باستخدام رمز الإقران', 'Pair device with pairing code')
-ALLOW = ('السماح', 'Allow')
+ALLOW = ('سماح', 'السماح', 'Allow')
 SET = 'com.android.settings'
 
 
@@ -320,8 +320,8 @@ def link(by):
         tap(use, 1100)
     time.sleep(2)
     shot('5-allow')
-    always = find('السماح دائمًا على هذه الشبكة', 'Always allow on this network')
-    check('Android asks about the network, with «always»', always is not None, words() if not always else always.text)
+    always = find('السماح باستخدام هذه الميزة على هذه الشبكة دائمًا', 'Always allow on this network')
+    check('Android asks about the network, with «always»', always is not None and 'دائمًا' in always.text, words() if not always else always.text)
     if always:
         tap(always)
         time.sleep(0.5)
