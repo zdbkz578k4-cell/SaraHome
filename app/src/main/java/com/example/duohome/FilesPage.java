@@ -58,7 +58,7 @@ final class FilesPage {
     private TextView empty;
     private ListView list;
     private EditText search;
-    /** The lines of the list: a place (Integer), or the files side by side in one row. */
+    /** The lines of the list: a place with its count (int[]), or the files side by side in one row (Track[]). */
     private final List<Object> lines = new ArrayList<>();
     private final Lines adapter = new Lines();
 
@@ -503,19 +503,20 @@ final class FilesPage {
         fillNotice();
 
         lines.clear();
-        int columns = wide ? 3 : 2, last = ALL;
+        int columns = wide ? 3 : 2;
+        int[] head = {ALL, 0};
         SoundFiles.Track[] row = null;
         int filled = 0, found = 0;
         for (SoundFiles.Track t : all) {
             if (wanted.isEmpty() ? place != ALL && t.place != place
                     : !RadioPage.plain(t.title + " " + t.folder).contains(wanted)) continue;
             found++;
-            if (t.place != last) {
-                last = t.place;
-                lines.add(new int[]{t.place, 0});
+            if (t.place != head[0]) {
+                head = new int[]{t.place, 0};
+                lines.add(head);
                 filled = columns;
             }
-            ((int[]) lines.get(lastPlace()))[1]++;
+            head[1]++;
             if (filled == columns) {
                 row = new SoundFiles.Track[columns];
                 lines.add(row);
@@ -528,13 +529,6 @@ final class FilesPage {
                 : !wanted.isEmpty() ? L10n.t("لا يوجد ملف بهذا الاسم. جرّب جزءًا من الاسم أو اسم المجلد.")
                 : L10n.t("لا توجد ملفات mp3 بعد. ضع بطاقة ذاكرة، أو وصّل فلاشًا، أو أرسل ملفات من الجوال من «استقبال ملفات» في القائمة."));
         adapter.notifyDataSetChanged();
-    }
-
-    /** Where the last place's own line stands in the list. */
-    private int lastPlace() {
-        int i = lines.size() - 1;
-        while (!(lines.get(i) instanceof int[])) i--;
-        return i;
     }
 
     /** Above the list: the permission that is missing, or a drive that waits for one. */

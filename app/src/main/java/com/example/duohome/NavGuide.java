@@ -41,6 +41,8 @@ final class NavGuide {
     private int state = NONE;
     private double toLat, toLng;
     private double carLat, carLng;
+    /** The way the car faced when the way was last asked for; below 0 when it was not known. */
+    private double facing = -1;
     private String name;
     private Route route;
     private Route.Spot spot;
@@ -234,18 +236,18 @@ final class NavGuide {
     private void ask(double lat, double lng, double heading) {
         final int mine = ++asked;
         waiting = true;
+        facing = heading;
         carLat = lat;
         carLng = lng;
         final String way = String.format(Locale.US, "%.6f,%.6f;%.6f,%.6f?overview=false&steps=true&geometries=polyline6",
                 lng, lat, toLng, toLat);
-        final String facing = heading >= 0
+        final String bearing = heading >= 0
                 ? String.format(Locale.US, "&bearings=%d,60;", Math.round(heading) % 360) : null;
         Net.run("route", () -> {
             Route r = null;
-            Exception why = null;
             // The way the car faces first (it cannot turn round on a highway); then from the nearest road.
-            String[] tries = facing != null
-                    ? new String[]{SERVERS[0] + way + facing, SERVERS[0] + way, SERVERS[1] + way}
+            String[] tries = bearing != null
+                    ? new String[]{SERVERS[0] + way + bearing, SERVERS[0] + way, SERVERS[1] + way}
                     : new String[]{SERVERS[0] + way, SERVERS[1] + way};
             for (String url : tries) {
                 if (mine != asked) return;
@@ -253,10 +255,9 @@ final class NavGuide {
                     r = Route.parse(Net.text(url, MAX_BYTES, "application/json"));
                     break;
                 } catch (Exception e) {
-                    why = e;
+                    Net.warn("route", e);
                 }
             }
-            if (r == null) Net.warn("route", why);
             final Route got = r;
             main.post(() -> answered(mine, got));
         });
@@ -267,6 +268,13 @@ final class NavGuide {
         waiting = false;
         if (r == null) {
             misses++;
+            if (state == ASKING && misses == 1) {
+                // The free service drops a request now and then: once more by itself before the driver is asked.
+                main.postDelayed(() -> {
+                    if (which == asked && state == ASKING) ask(carLat, carLng, facing);
+                }, 1500L);
+                return;
+            }
             againAt = SystemClock.elapsedRealtime() + Math.min(60_000L, 8_000L << Math.min(3, misses));
             if (state == ASKING) state = FAILED;
             tell(false);
