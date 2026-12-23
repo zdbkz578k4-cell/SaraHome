@@ -121,25 +121,32 @@ menu_at = None
 
 
 def menu():
-    """Opens the quick menu. The bar may be down, or go down while the screen is being read: its place is kept."""
+    """Opens the quick menu. The bar is down five seconds after the last touch, and reading the screen takes two: the
+    button's place is learned once, with the bar just brought up, and touched there from then on."""
     global menu_at
     for _ in range(5):
         nodes = dump()
         if find('إعدادات الجهاز', nodes=nodes):
             return True
+        no = find('Don’t allow', "Don't allow", 'عدم السماح', nodes=nodes)  # Android asks for a right at the start
+        if no:
+            tap(no)
+            time.sleep(1)
+            continue
         n = find('القائمة السريعة', nodes=nodes)
+        if not n:
+            pill = find(BAR, nodes=nodes)
+            if pill:
+                tap(pill)
+            else:
+                sh('input swipe 640 716 640 560 200')
+            time.sleep(0.9)
+            n = menu_at or find('القائمة السريعة')
         if n:
             menu_at = n
-        pill = find(BAR, nodes=nodes)
-        if pill:
-            tap(pill)
-        else:
-            sh('input swipe 640 716 640 560 200')
-        time.sleep(0.8)
-        if menu_at:
-            tap(menu_at)
-        if wait('إعدادات الجهاز', s=4):
-            return True
+            tap(n)
+            if wait('إعدادات الجهاز', s=5):
+                return True
     return check('the quick menu opens', False, words())
 
 
@@ -627,7 +634,7 @@ except Exception as e:  # what was learned so far is still written
     check('the test ran to its end', False, repr(e))
 shot('end')
 app = adb('logcat', '-d', '-v', 'time', t=60)
-keep = [l for l in app.split('\n') if re.search(r'SaraHome|FATAL|E/AndroidRuntime|AdbDebugging|ActivityTaskManager: (START|Displayed|Force)|am_crash|ANR in|adbd.*(pair|tls|auth)|NsdService', l) and 'uiautomator' not in l]
+keep = [l for l in app.split('\n') if re.search(r'SaraHome|FATAL|E/AndroidRuntime|AdbDebugging|ActivityTaskManager: (START|Displayed|Force)|am_crash|ANR in|adbd.*(pair|tls|auth)|NsdService', l) and 'uiautomator' not in l and ' key ' not in l]
 open(f'{OUT}/{PART}-log.txt', 'w', encoding='utf8').write('\n'.join(keep[-500:]))
 check('Sara Home did not crash', not re.search(r'Process: ' + re.escape(PKG), adb('logcat', '-d', '-b', 'crash', t=30)))
 log('failures:', fails)
