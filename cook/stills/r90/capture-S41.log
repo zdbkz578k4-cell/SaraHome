@@ -1,0 +1,39 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1447
+WaitTime: 1455
+Complete
+S41 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S41 map: fix done
+S41 map: drag:120:480:330:420 done
+S41 map: tap:90:450 done
+S41 map: wait:14 done
+S41 map: touch «ابدأ»
+S41 map: text:ابدأ done
+S41 map: wait:2 done
+S41 map: https://routing.openstreetmap.de/routed-car: 673 m
+S41 map: driving 20 seconds
+S41 map: drive:250 done
+S41 map: location: last location=Location[gps 24.712683,46.673080 hAcc=5.0 et=+3m22s671ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S41 map: location: last location=null
+S41 map: location: 10192/com.example.duohome/40A73A96 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S41 map: location: last location=Location[fused 24.712759,46.673083 hAcc=5.0 et=+3m22s671ms alt=600.0 vAcc=0.4125 vel=11.45043 sAcc=0.5 bear=267.8121 bAcc=30.0]
+S41 map: location: 10192/com.example.duohome/40A73A96 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S41 map: location: last location=Location[gps 24.712683,46.673080 hAcc=5.0 et=+3m22s671ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S41 map: location: 12-23 21:18:03.445: fused provider +registration 10192/com.example.duohome/C901192F -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S41 map: location: 12-23 21:18:03.874: fused provider +registration 10192/com.example.duohome/E66F8C96 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S41 Total frames rendered: 206
+S41 Janky frames: 206 (100.00%)
+S41 Janky frames (legacy): 79 (38.35%)
+S41 50th percentile: 73ms
+S41 90th percentile: 150ms
+S41 99th percentile: 450ms
+S41 50th gpu percentile: 4950ms
+S41 90th gpu percentile: 4950ms
+S41 99th gpu percentile: 4950ms
+S41 1280x720 ar - drive=off: 491188 bytes
