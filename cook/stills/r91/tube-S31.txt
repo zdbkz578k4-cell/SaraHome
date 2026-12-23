@@ -1,0 +1,100 @@
+12-24 00:41:34.957  6400  6400 I SaraHome: sound files: 0 mp3, new drive: null
+12-24 00:41:35.914  6400  6400 I SaraHome: sound files: 0 mp3, new drive: null
+12-24 00:41:39.415  6400  6400 I SaraHome: sound files: 0 mp3, new drive: null
+12-24 00:41:46.416  6400  6400 I SaraHome: sound files: 0 mp3, new drive: null
+12-24 00:41:52.355  6400  6400 I SaraHome: list 0.0 done: 0 videos
+12-24 00:41:52.462  6400  6400 I SaraHome: list 0.1 done: 0 videos
+12-24 00:41:53.332  6400  6400 I SaraHome: list 0.2: [6 «أخبار عالمية» 5 items → 5] [17 «بث مباشر» 5 items → 5] [5 «أبرز 20 فيديو موسيقيًا في منطقتك» 6 items → 6] [19 «الفيديوهات المقترحة» 5 items → 5] [6 «أهم الأخبار» 5 items → 1] [17 «لحظات مميّزة» 5 items → 5] [5 «أهمّ التصنيفات» 6 items → 0] [19 «بث مباشر الآن» 5 items → 4] [6 «مباشر الآن: أخبار» 2 items → 0] [17 «فيديوهات رائجة» 5 items → 3] [5 «موسيقى منشّطة» 6 items → 0] [19 «أحداث البث المباشر الأخيرة» 5 items → 5] [6 «أخبار محلية» 2 items → 2] [17 «من اللاعبين الرياضيين» 5 items → 5] [5 «قائمة الفيديوهات الموسيقية» 6 items → 2] [19 «أحداث البث المباشر القادمة» 5 items → 0] [6 «ترفيه» 2 items → 0] [17 «هل يتعذّر عليك العثور على فيديوهات لمشاهدتها؟» 2 items → 0] [5 «موسم الأعياد» 6 items → 0] [19 «بث مباشر الآن - أخبار» 2 items → 0] [6 «رياضة» 1 items → 0] [5 «إصدارات جديدة» 6 items → 0] [19 «بث مباشر الآن - ألعاب فيديو» 5 items → 0] [6 «هل يتعذّر عليك العثور على فيديوهات لمشاهدتها؟» 2 items → 0] [5 «أنجح الأغاني اليوم» 6 items → 0] [19 «مباشر الآن - أحداث رياضية» 5 items → 0] [5 «Throwbacks» 6 items → 0] [19 «هل يتعذّر عليك العثور على فيديوهات لمشاهدتها؟» 2 items → 0] [5 «Chill tunes» 6 items → 0] [5 «Feel-good» 6 items → 0] [5 «هل يتعذّر عليك العثور على فيديوهات لمشاهدتها؟» 2 items → 0]
+----
+--------- beginning of main
+12-24 00:41:32.995  6400  6400 I example.duohome: Using CollectorTypeCC GC.
+12-24 00:41:32.996  6400  6400 W example.duohome: Unexpected CPU variant for x86: x86_64.
+12-24 00:41:32.996  6400  6400 W example.duohome: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-24 00:41:33.113  6400  6400 E example.duohome: Not starting debugger since process cannot load the jdwp agent.
+12-24 00:41:33.164  6400  6400 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10192; state: ENABLED
+12-24 00:41:33.164  6400  6400 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10192; state: ENABLED
+12-24 00:41:33.173  6400  6400 D nativeloader: Configuring clns-6 for other apk /data/app/~~_BcWjjaQ-UBsFjmaUMFAgQ==/com.example.duohome-leAEpLJqdEUXS13lZdfb6w==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~_BcWjjaQ-UBsFjmaUMFAgQ==/com.example.duohome-leAEpLJqdEUXS13lZdfb6w==/lib/x86_64:/data/app/~~_BcWjjaQ-UBsFjmaUMFAgQ==/com.example.duohome-leAEpLJqdEUXS13lZdfb6w==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.example.duohome
+12-24 00:41:33.184  6400  6400 V GraphicsEnvironment: Currently set values for:
+12-24 00:41:33.184  6400  6400 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-24 00:41:33.184  6400  6400 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-24 00:41:33.190  6400  6400 V GraphicsEnvironment: ANGLE GameManagerService for com.example.duohome: false
+12-24 00:41:33.190  6400  6400 V GraphicsEnvironment: com.example.duohome is not listed in per-application setting
+12-24 00:41:33.190  6400  6400 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-24 00:41:33.272  6400  6424 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-24 00:41:33.273  6400  6424 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-24 00:41:33.274  6400  6424 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-24 00:41:33.391  6400  6400 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10192; state: ENABLED
+12-24 00:41:33.396  6400  6400 D CompatibilityChangeReporter: Compat change id reported: 210923482; UID 10192; state: ENABLED
+12-24 00:41:33.413  6400  6400 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-24 00:41:33.413  6400  6400 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-24 00:41:33.437  6400  6400 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10192; state: DISABLED
+12-24 00:41:33.437  6400  6400 W OpenGLRenderer: Unknown dataspace 0
+12-24 00:41:33.484  6400  6447 D TrafficStats: tagSocket(127) with statsTag=0xffffffff, statsUid=-1
+12-24 00:41:33.516  6400  6422 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-24 00:41:33.517  6400  6422 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-24 00:41:33.626  6400  6446 D CompatibilityChangeReporter: Compat change id reported: 247079863; UID 10192; state: ENABLED
+12-24 00:41:33.658  6400  6422 I Gralloc4: mapper 4.x is not supported
+12-24 00:41:33.810  6400  6422 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-24 00:41:33.812  6400  6444 I Mbgl-EGLConfigChooser: In emulator: false
+12-24 00:41:34.319  6400  6400 V Mbgl-ConnectivityReceiver: connected - true
+12-24 00:41:34.319  6400  6466 I Mbgl    : {TextureViewRend}[General]: GPU Identifier: Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+12-24 00:41:34.324  6400  6415 I OpenGLRenderer: Davey! duration=1074ms; Flags=1, FrameTimelineVsyncId=10324, IntendedVsync=121718965973, Vsync=121952299297, InputEventId=0, HandleInputStart=121962468403, AnimationStart=121962468793, PerformTraversalsStart=121962498067, DrawStart=122325933123, FrameDeadline=121735632639, FrameInterval=121961203523, FrameStartTime=16666666, SyncQueued=122326904602, SyncStart=122353023670, IssueDrawCommandsStart=122378198441, SwapBuffers=122800643080, FrameCompleted=122819556517, DequeueBufferDuration=3014, QueueBufferDuration=1079702, GpuCompleted=122819556517, SwapBuffersCompleted=122803834369, DisplayPresentTime=0, CommandSubmissionCompleted=122800643080, 
+12-24 00:41:34.329  6400  6400 I Choreographer: Skipped 51 frames!  The application may be doing too much work on its main thread.
+12-24 00:41:34.957  6400  6400 I SaraHome: sound files: 0 mp3, new drive: null
+12-24 00:41:35.422  6400  6444 D EGL_emulation: app_time_stats: avg=204.10ms min=48.40ms max=403.45ms count=7
+12-24 00:41:35.914  6400  6400 I SaraHome: sound files: 0 mp3, new drive: null
+12-24 00:41:35.923  6400  6422 D EGL_emulation: app_time_stats: avg=176.80ms min=26.02ms max=568.20ms count=9
+12-24 00:41:37.177  6400  6444 D EGL_emulation: app_time_stats: avg=877.35ms min=129.40ms max=1625.30ms count=2
+12-24 00:41:37.207  6400  6422 D EGL_emulation: app_time_stats: avg=1283.66ms min=1283.66ms max=1283.66ms count=1
+12-24 00:41:38.633  6400  6497 D ProfileInstaller: Skipping profile installation for com.example.duohome
+12-24 00:41:39.415  6400  6400 I SaraHome: sound files: 0 mp3, new drive: null
+12-24 00:41:39.423  6400  6422 D EGL_emulation: app_time_stats: avg=158.27ms min=49.98ms max=1237.31ms count=14
+12-24 00:41:46.416  6400  6400 I SaraHome: sound files: 0 mp3, new drive: null
+12-24 00:41:46.423  6400  6422 D EGL_emulation: app_time_stats: avg=7000.15ms min=7000.15ms max=7000.15ms count=1
+12-24 00:41:49.807  6400  6422 D EGL_emulation: app_time_stats: avg=3383.82ms min=3383.82ms max=3383.82ms count=1
+12-24 00:41:51.771  6400  6400 D AutofillManager: view not autofillable - not passing ime action check
+12-24 00:41:51.771  6400  6400 D AutofillManager: view not autofillable - not passing ime action check
+12-24 00:41:51.771  6400  6400 D YouTubeServiceManager: Starting...
+12-24 00:41:51.772  6400  6400 D YouTubeContentService: Starting...
+12-24 00:41:51.773  6400  6610 D YouTubeSignInService: Updating authorization header...
+12-24 00:41:51.773  6400  6610 E YouTubeSignInService: Access token is null!
+12-24 00:41:51.774  6400  6611 D YouTubeSignInService: Updating authorization header...
+12-24 00:41:51.774  6400  6611 E YouTubeSignInService: Access token is null!
+12-24 00:41:51.778  6400  6610 D AppServiceCoreCached: updateAppInfoData
+12-24 00:41:51.787  6400  6610 D TrafficStats: tagSocket(189) with statsTag=0xffffffff, statsUid=-1
+12-24 00:41:51.800  6400  6422 D EGL_emulation: app_time_stats: avg=983.08ms min=26.11ms max=1940.05ms count=2
+12-24 00:41:52.354  6400  6610 E YouTubeContentService: emitGroupsPartial: groups are null or empty
+12-24 00:41:52.355  6400  6400 I SaraHome: list 0.0 done: 0 videos
+12-24 00:41:52.355  6400  6610 D YouTubeSignInService: Updating authorization header...
+12-24 00:41:52.355  6400  6610 E YouTubeSignInService: Access token is null!
+12-24 00:41:52.462  6400  6610 D YouTubeContentService: emitGroupsPartial: begin emitting group of type -1...
+12-24 00:41:52.462  6400  6400 I SaraHome: list 0.1 done: 0 videos
+12-24 00:41:52.462  6400  6610 D YouTubeSignInService: Updating authorization header...
+12-24 00:41:52.462  6400  6610 E YouTubeSignInService: Access token is null!
+12-24 00:41:52.463  6400  6627 D YouTubeSignInService: Updating authorization header...
+12-24 00:41:52.463  6400  6627 E YouTubeSignInService: Access token is null!
+12-24 00:41:52.463  6400  6628 D YouTubeSignInService: Updating authorization header...
+12-24 00:41:52.463  6400  6628 E YouTubeSignInService: Access token is null!
+12-24 00:41:52.463  6400  6627 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 00:41:52.464  6400  6629 D YouTubeSignInService: Updating authorization header...
+12-24 00:41:52.464  6400  6629 E YouTubeSignInService: Access token is null!
+12-24 00:41:52.464  6400  6629 D TrafficStats: tagSocket(117) with statsTag=0xffffffff, statsUid=-1
+12-24 00:41:52.465  6400  6628 D TrafficStats: tagSocket(118) with statsTag=0xffffffff, statsUid=-1
+12-24 00:41:52.599  6400  6628 D YouTubeContentService: emitGroupsPartial: begin emitting group of type 5...
+12-24 00:41:52.721  6400  6629 D YouTubeContentService: emitGroupsPartial: begin emitting group of type 19...
+12-24 00:41:52.736  6400  6627 D YouTubeContentService: emitGroupsPartial: begin emitting group of type 17...
+12-24 00:41:52.750  6400  6610 D YouTubeContentService: emitGroupsPartial: begin emitting group of type 6...
+12-24 00:41:52.836  6400  6629 D YouTubeContentService: emitGroupsPartial: begin emitting group of type 19...
+12-24 00:41:52.928  6400  6628 D YouTubeContentService: emitGroupsPartial: begin emitting group of type 5...
+12-24 00:41:52.946  6400  6610 D YouTubeContentService: emitGroupsPartial: begin emitting group of type 6...
+12-24 00:41:53.071  6400  6628 D YouTubeContentService: emitGroupsPartial: begin emitting group of type 5...
+12-24 00:41:53.203  6400  6628 D YouTubeContentService: emitGroupsPartial: begin emitting group of type 5...
+12-24 00:41:53.332  6400  6400 I SaraHome: list 0.2: [6 «أخبار عالمية» 5 items → 5] [17 «بث مباشر» 5 items → 5] [5 «أبرز 20 فيديو موسيقيًا في منطقتك» 6 items → 6] [19 «الفيديوهات المقترحة» 5 items → 5] [6 «أهم الأخبار» 5 items → 1] [17 «لحظات مميّزة» 5 items → 5] [5 «أهمّ التصنيفات» 6 items → 0] [19 «بث مباشر الآن» 5 items → 4] [6 «مباشر الآن: أخبار» 2 items → 0] [17 «فيديوهات رائجة» 5 items → 3] [5 «موسيقى منشّطة» 6 items → 0] [19 «أحداث البث المباشر الأخيرة» 5 items → 5] [6 «أخبار محلية» 2 items → 2] [17 «من اللاعبين الرياضيين» 5 items → 5] [5 «قائمة الفيديوهات الموسيقية» 6 items → 2] [19 «أحداث البث المباشر القادمة» 5 items → 0] [6 «ترفيه» 2 items → 0] [17 «هل يتعذّر عليك العثور على فيديوهات لمشاهدتها؟» 2 items → 0] [5 «موسم الأعياد» 6 items → 0] [19 «بث مباشر الآن - أخبار» 2 items → 0] [6 «رياضة» 1 items → 0] [5 «إصدارات جديدة» 6 items → 0] [19 «بث مباشر الآن - ألعاب فيديو» 5 items → 0] [6 «هل يتعذّر عليك العثور على فيديوهات لمشاهدتها؟» 2 items → 0] [5 «أنجح الأغاني اليوم» 6 items → 0] [19 «مباشر الآن - أحداث رياضية» 5 items → 0] [5 «Throwbacks» 6 items → 0] [19 «هل يتعذّر عليك العثور على فيديوهات لمشاهدتها؟» 2 items → 0] [5 «Chill tunes» 6 items → 0] [5 «Feel-good» 6 items → 0] [5 «هل يتعذّر عليك العثور على فيديوهات لمشاهدتها؟» 2 items → 0]
+12-24 00:41:53.359  6400  6634 D TrafficStats: tagSocket(136) with statsTag=0xffffffff, statsUid=-1
+12-24 00:41:53.359  6400  6632 D TrafficStats: tagSocket(134) with statsTag=0xffffffff, statsUid=-1
+12-24 00:41:53.359  6400  6630 D TrafficStats: tagSocket(133) with statsTag=0xffffffff, statsUid=-1
+12-24 00:41:53.360  6400  6638 D TrafficStats: tagSocket(135) with statsTag=0xffffffff, statsUid=-1
+12-24 00:41:53.362  6400  6422 D EGL_emulation: app_time_stats: avg=364.91ms min=43.49ms max=1205.99ms count=4
+12-24 00:42:00.057  6400  6422 D EGL_emulation: app_time_stats: avg=419.16ms min=14.40ms max=5747.63ms count=15
+12-24 00:42:02.076  6400  6422 D EGL_emulation: app_time_stats: avg=2018.67ms min=2018.67ms max=2018.67ms count=1
+12-24 00:42:20.225  6400  6422 D EGL_emulation: app_time_stats: avg=9053.32ms min=51.36ms max=18055.29ms count=2
