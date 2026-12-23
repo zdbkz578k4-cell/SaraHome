@@ -1,57 +1,7 @@
-12-22 21:37:54.690 I/adbd    ( 1883): Waiting for persist.adb.tls_server.enable=1
-12-22 21:37:54.737 W/Looper  (  488): Slow delivery took 332ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=1
-12-22 21:37:54.907 I/adbd    ( 1883): adbd_auth: received a new framework connection
-12-22 21:37:54.908 I/adbd    ( 1883): adbd_auth: received new framework fd 19 (current = -1)
-12-22 21:37:55.081 I/adbd    ( 1883): Calling send_auth_request...
-12-22 21:37:55.104 I/adbd    ( 1883): adbd_auth: loading keys from /data/misc/adb/adb_keys
-12-22 21:37:55.163 I/adbd    ( 1883): adb client authorized
-12-22 21:38:03.745 E/AndroidRuntime( 1020): FATAL EXCEPTION: main
-12-22 21:38:03.745 E/AndroidRuntime( 1020): Process: com.google.android.apps.nexuslauncher, PID: 1020
-12-22 21:38:03.745 E/AndroidRuntime( 1020): android.view.InflateException: Binary XML file line #24 in com.google.android.apps.nexuslauncher:layout/transient_taskbar: Binary XML file line #24 in com.google.android.apps.nexuslauncher:layout/transient_taskbar: Error inflating class com.android.launcher3.taskbar.TaskbarView
-12-22 21:38:03.745 E/AndroidRuntime( 1020): Caused by: android.view.InflateException: Binary XML file line #24 in com.google.android.apps.nexuslauncher:layout/transient_taskbar: Error inflating class com.android.launcher3.taskbar.TaskbarView
-12-22 21:38:03.745 E/AndroidRuntime( 1020): Caused by: java.lang.reflect.InvocationTargetException
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at java.lang.reflect.Constructor.newInstance0(Native Method)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at java.lang.reflect.Constructor.newInstance(Constructor.java:343)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at android.view.LayoutInflater.createView(LayoutInflater.java:858)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at android.view.LayoutInflater.createViewFromTag(LayoutInflater.java:1010)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at android.view.LayoutInflater.createViewFromTag(LayoutInflater.java:965)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at android.view.LayoutInflater.rInflate(LayoutInflater.java:1127)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at android.view.LayoutInflater.rInflateChildren(LayoutInflater.java:1088)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at android.view.LayoutInflater.inflate(LayoutInflater.java:686)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at android.view.LayoutInflater.inflate(LayoutInflater.java:538)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at com.android.launcher3.taskbar.TaskbarActivityContext.<init>(Unknown Source:208)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at com.android.launcher3.taskbar.TaskbarManager.recreateTaskbar(Unknown Source:131)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at com.android.launcher3.taskbar.TaskbarManager.d(Unknown Source:11)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at N0.M.onDisplayInfoChanged(Unknown Source:2)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at com.android.launcher3.util.DisplayController.g(Unknown Source:28)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at W0.b.run(Unknown Source:30)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at com.android.launcher3.util.LooperExecutor.execute(Unknown Source:12)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at com.android.launcher3.util.DisplayController.handleInfoChange(Unknown Source:151)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at com.android.launcher3.util.DisplayController.onConfigurationChanged(Unknown Source:77)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at android.content.ComponentCallbacksController.lambda$dispatchConfigurationChanged$0(ComponentCallbacksController.java:91)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at android.content.ComponentCallbacksController$$ExternalSyntheticLambda2.accept(Unknown Source:4)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at android.content.ComponentCallbacksController.forAllComponentCallbacks(ComponentCallbacksController.java:124)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at android.content.ComponentCallbacksController.dispatchConfigurationChanged(ComponentCallbacksController.java:91)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at android.window.WindowContext.dispatchConfigurationChanged(WindowContext.java:142)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at android.window.WindowTokenClient.onConfigurationChanged(WindowTokenClient.java:253)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at android.window.WindowTokenClient$$ExternalSyntheticLambda1.accept(Unknown Source:16)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at com.android.internal.util.function.pooled.PooledLambdaImpl.doInvoke(PooledLambdaImpl.java:295)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at com.android.internal.util.function.pooled.PooledLambdaImpl.invoke(PooledLambdaImpl.java:204)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at com.android.internal.util.function.pooled.OmniFunction.run(OmniFunction.java:97)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at android.os.Handler.handleCallback(Handler.java:942)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at android.os.Handler.dispatchMessage(Handler.java:99)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at android.os.Looper.loopOnce(Looper.java:201)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at android.os.Looper.loop(Looper.java:288)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at android.app.ActivityThread.main(ActivityThread.java:7924)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at java.lang.reflect.Method.invoke(Native Method)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): Caused by: android.content.res.Resources$NotFoundException: Resource ID #0x7f0802b2
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at android.content.res.ResourcesImpl.getValueForDensity(ResourcesImpl.java:239)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at android.content.res.Resources.getDrawableForDensity(Resources.java:991)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at android.content.res.Resources.getDrawable(Resources.java:931)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at android.content.res.Resources.getDrawable(Resources.java:906)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at com.android.launcher3.taskbar.TaskbarView.<init>(SourceFile:26)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at com.android.launcher3.taskbar.TaskbarView.<init>(SourceFile:3)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	at com.android.launcher3.taskbar.TaskbarView.<init>(SourceFile:2)
-12-22 21:38:03.745 E/AndroidRuntime( 1020): 	... 36 more
+12-23 00:47:03.177 I/adbd    ( 2047): Waiting for persist.adb.tls_server.enable=1
+12-23 00:47:03.178 W/Looper  (  493): Slow delivery took 211ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=1
+12-23 00:47:03.218 I/adbd    ( 2047): adbd_auth: received a new framework connection
+12-23 00:47:03.218 I/adbd    ( 2047): adbd_auth: received new framework fd 18 (current = -1)
+12-23 00:47:03.526 I/adbd    ( 2047): Calling send_auth_request...
+12-23 00:47:03.685 I/adbd    ( 2047): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-23 00:47:03.689 I/adbd    ( 2047): adb client authorized
