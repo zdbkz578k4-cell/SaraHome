@@ -60,8 +60,10 @@ final class BoxPad {
         box = BoxLink.get(c);
         wm = (WindowManager) app.getSystemService(Context.WINDOW_SERVICE);
         finder = new BoxFinder(app, BoxFinder.PAIRING, p -> {
+            boolean first = port == 0 && p > 0;
             port = p;
             guide();
+            if (first && !busy) notice(null); // the digits are on the screen now: the notification shows itself again
         });
     }
 
@@ -119,7 +121,7 @@ final class BoxPad {
     private void guide() {
         if (busy || say == null || !typed.isEmpty()) return;
         say(port > 0 ? L10n.t("اكتب الأرقام الستة، ويبدأ الربط وحده.")
-                : box.wirelessOn() ? L10n.t("افتح «تصحيح الأخطاء اللاسلكي»، ثم «إقران الجهاز باستخدام رمز إقران»")
+                : box.wirelessOn() ? L10n.t("افتح «تصحيح الأخطاء اللاسلكي»، ثم «إقران الجهاز باستخدام رمز الإقران»")
                 : L10n.t("شغّل «تصحيح الأخطاء اللاسلكي» والعلبة على واي فاي، وعلّم على «السماح دائمًا»"), 0xFFBFDDE9);
     }
 
@@ -161,7 +163,8 @@ final class BoxPad {
             cells();
             if (answer == BoxLink.OK) {
                 say(L10n.t("تم الربط ✓"), 0xFF86EFAC);
-                L10n.toast(app, L10n.t("تم الربط ✓"), Toast.LENGTH_LONG).show();
+                boolean returns = Settings.canDrawOverlays(app); // only then may it bring Sara Home to the front
+                L10n.toast(app, L10n.t(returns ? "تم الربط ✓" : "تم الربط ✓ ارجع إلى سارة هوم"), Toast.LENGTH_LONG).show();
                 main.postDelayed(() -> {
                     close();
                     back();
@@ -199,9 +202,11 @@ final class BoxPad {
             Notification.Action write = new Notification.Action.Builder(Icon.createWithResource(app, R.drawable.ms_link),
                     L10n.t("اكتب الرمز"), reply)
                     .addRemoteInput(new RemoteInput.Builder(CODE).setLabel(L10n.t("ستة أرقام")).build()).build();
+            notes().cancel(NOTE); // so that it comes down over the settings each time, and not only the first
             notes().notify(NOTE, new Notification.Builder(app, CHANNEL).setSmallIcon(R.drawable.ms_link)
                     .setContentTitle(L10n.t("رمز الربط"))
-                    .setContentText(problem != null ? problem : L10n.t("افتح رمز الإقران في الإعدادات، ثم اكتبه هنا أو في النافذة"))
+                    .setContentText(problem != null ? problem : L10n.t(port > 0 ? "اكتب الأرقام الستة التي على الشاشة"
+                            : "افتح «إقران الجهاز باستخدام رمز الإقران»، ثم اكتبه هنا أو في النافذة"))
                     .addAction(write).setOngoing(true).build());
         } catch (Exception ignored) {
         }
@@ -213,7 +218,8 @@ final class BoxPad {
         public void onReceive(Context c, Intent i) {
             Bundle b = RemoteInput.getResultsFromIntent(i);
             CharSequence s = b == null ? null : b.getCharSequence(CODE);
-            if (s == null || open == null) return;
+            if (s == null) return;
+            if (open == null) open = new BoxPad(c); // Android closed Sara Home meanwhile; the port is searched for
             StringBuilder digits = new StringBuilder();
             for (int k = 0; k < s.length(); k++) {
                 int d = Character.digit(s.charAt(k), 10); // Arabic digits too

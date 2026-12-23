@@ -53,7 +53,7 @@ final class BoxPage {
     private LinearLayout card, panel;
     private View dialog;
     private int tab;
-    private boolean cable, busy, askedOver;
+    private boolean cable, busy, askedOver, askedNotes;
     private volatile boolean cablePort;
     private String shown = "";
     private List<BoxApps.App> list;
@@ -271,7 +271,7 @@ final class BoxPage {
                     : L10n.t("وصّل العلبة بالكابل واكتب فيه:") + " \u2066adb tcpip 5555\u2069");
         } else {
             step(1, at, L10n.t("تصحيح الأخطاء اللاسلكي"), L10n.t("شغّله من الإعدادات والعلبة على شبكة واي فاي"));
-            step(2, at, L10n.t("رمز الربط"), L10n.t("ستة أرقام تظهر في الإعدادات، وتكتبها في نافذة صغيرة فوقها"));
+            step(2, at, L10n.t("رمز الربط"), L10n.t("ستة أرقام تظهر في الإعدادات، وتكتبها في نافذة صغيرة أو في الإشعار"));
         }
         kit.hint(panel, DeckIcon.SHIELD, L10n.t("الربط بين سارة هوم والعلبة فقط، ولا يخرج منه شيء إلى الإنترنت · تلغيه متى شئت"));
     }
@@ -316,19 +316,31 @@ final class BoxPage {
             }
             toast("سيسألك أندرويد: فعّل «السماح دائمًا» ثم وافق");
             box.cable(ok -> linkedNow(ok, "لم يوافق أندرويد على الربط"));
-        } else if (!Settings.canDrawOverlays(tv.home) && !(askedOver && BoxPad.mayNotify(tv.home))) {
-            askedOver = true; // refused: the code is typed in the notification instead, where notifications are allowed
+        } else if (!askedOver && !Settings.canDrawOverlays(tv.home)) {
+            askedOver = true;
             toast("اسمح لـ سارة هوم بالظهور فوق التطبيقات لتكتب الرمز، ثم ارجع");
             settings(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + tv.home.getPackageName())));
+        } else if (!BoxPad.mayNotify(tv.home) && !(askedNotes && Settings.canDrawOverlays(tv.home))) {
+            // Many boxes' settings hide every window over them (Android 12 and later): the notification is then the way.
+            askedNotes = true;
+            toast("اسمح بإشعارات سارة هوم لتكتب الرمز فيها، ثم ارجع");
+            settings(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, tv.home.getPackageName()));
         } else {
             settings(developer("toggle_adb_wireless"));
             BoxPad.show(tv.home);
         }
     }
 
-    /** Android's developer options, at one of their rows. */
-    private static Intent developer(String row) {
-        return new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).putExtra(":settings:fragment_args_key", row);
+    /**
+     * Android's developer options, at one of their rows. Until its settings have been opened once with the options on,
+     * Android answers with an empty page that closes at once; the settings themselves are opened then.
+     */
+    private Intent developer(String row) {
+        Intent i = new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).putExtra(":settings:fragment_args_key", row);
+        android.content.pm.ResolveInfo r = tv.home.getPackageManager().resolveActivity(i, 0);
+        if (r == null || !r.activityInfo.name.endsWith("DisabledActivity")) return i;
+        toast("افتح «النظام» ثم «خيارات المطوّرين»");
+        return new Intent(Settings.ACTION_SETTINGS);
     }
 
     /** In a task of their own, as the home opens every app: the way back is then the home button too. */
@@ -817,7 +829,11 @@ final class BoxPage {
 
     /** A change waiting for its answer when Sara Home started again (a new size builds the home anew). */
     void unanswered() {
-        if (!prefs.contains("guard")) return;
+        if (!prefs.contains("guard")) {
+            if (prefs.getLong("reopen", 0) > System.currentTimeMillis()) open();
+            prefs.edit().remove("reopen").apply();
+            return;
+        }
         if (prefs.getLong("guard_until", 0) - System.currentTimeMillis() > 2000 && prefs.getLong("guard_until", 0)
                 - System.currentTimeMillis() <= BoxTweaks.ASK_MS) {
             tab = prefs.getString("guard", "").startsWith("app:") ? APPS : TWEAKS;
@@ -865,6 +881,8 @@ final class BoxPage {
         final String what = g.substring(g.indexOf(':') + 1);
         if (!well && g.startsWith("app:") && list != null) for (BoxApps.App a : list) if (a.pkg.equals(what)) a.on = true;
         if (!well && g.startsWith("app:")) apps.forget(what);
+        // The old size builds the home anew once more: the page comes back with it.
+        if (!well && g.startsWith("size:") && page != null) prefs.edit().putLong("reopen", System.currentTimeMillis() + 10000).commit();
         busy = true;
         tweaks.answer(well, g, ok -> {
             busy = false;

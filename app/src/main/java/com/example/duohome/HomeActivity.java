@@ -175,6 +175,8 @@ public class HomeActivity extends Activity {
 
     /** Location (prayer times, weather, night theme) and, on Android 13+, notifications (prayer and match alerts). */
     void requestStartupPermissions() {
+        // 5.6.0-car: a new display size builds the home anew with thirty seconds to answer in: nothing may cover that.
+        if (BoxLink.get(this).prefs.contains("guard")) return;
         ArrayList<String> wanted = new ArrayList<>();
         if (Places.wantsLocation(prefs) && !Places.permitted(this)) {
             wanted.add(android.Manifest.permission.ACCESS_FINE_LOCATION);

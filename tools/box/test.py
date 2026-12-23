@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """«تطوير العلبة» on a real Android 13 (a Play Store image: a user build, no root, debugging asks for permission, as on
 the box). Everything goes through the screen as the driver does it; what it did is then read with Android's own commands.
-Usage: tools/box/test.py <apk> <out-dir> <part>, part = link | tweaks | apps | cable."""
+Usage: tools/box/test.py <apk> <out-dir> <part>, part = link | pad | tweaks | apps | cable."""
 import os, re, subprocess, sys, time, urllib.request
 import xml.etree.ElementTree as ET
 
@@ -84,6 +84,15 @@ def tap(n, x=None):
     sh(f'input tap {x if x is not None else a} {b}')
 
 
+def deny():
+    """Answers «no» to a right Android asks for by itself."""
+    n = find('Don’t allow', "Don't allow", 'عدم السماح')
+    if n:
+        tap(n)
+        time.sleep(1.5)
+    return n is not None
+
+
 def front():
     return sh('dumpsys activity activities | grep -m1 ResumedActivity')[-120:]
 
@@ -99,6 +108,8 @@ def why(n=40):
 def press(*names, s=15, **k):
     """Taps the view with one of these names; a missing one is a failure with what was on the screen."""
     n = wait(*names, s=s, **k)
+    if not n and deny():
+        n = wait(*names, s=s, **k)
     if n and names[0] == 'افتح الإعداد':
         log('tap', names[0], n.l, n.t, n.r, n.b, n.pkg)
     if not n:
@@ -136,10 +147,8 @@ def menu():
         nodes = dump()
         if find('إعدادات الجهاز', nodes=nodes):
             return True
-        no = find('Don’t allow', "Don't allow", 'عدم السماح', nodes=nodes)  # Android asks for a right at the start
-        if no:
-            tap(no)
-            time.sleep(1)
+        if find('Don’t allow', "Don't allow", 'عدم السماح', nodes=nodes):
+            deny()
             continue
         n = find('القائمة السريعة', nodes=nodes)
         if not n:
@@ -188,17 +197,19 @@ def setup():
     sh('logcat -G 16M')
     print(adb('install', '-r', '-g', APK, t=180))
     sh(f'pm revoke {PKG} android.permission.POST_NOTIFICATIONS')  # one right for «صلاحيات كاملة» to give
-    sh('cmd locale set-app-locales com.android.settings --user 0 --locales ar-SA')
+    for p in (SET, UI):  # Android's own words in Arabic, as on the box
+        sh(f'cmd locale set-app-locales {p} --user 0 --locales ar-SA')
     log('wifi', until('dumpsys wifi | grep -m1 "mNetworkInfo\\|current SSID"', lambda s: 'CONNECTED' in s or 'SSID' in s, 20)[:160])
     home()
     time.sleep(12)
+    deny()
 
 
 # ------------------------------------------------------------------ the wireless link, through Android's own settings
 
 WIRELESS = ('تصحيح الأخطاء اللاسلكي', 'Wireless debugging')
 USE = ('استخدام ميزة "تصحيح الأخطاء اللاسلكي"', 'Use wireless debugging')
-PAIR = ('إقران الجهاز باستخدام رمز إقران', 'Pair device with pairing code')
+PAIR = ('إقران الجهاز باستخدام رمز الإقران', 'Pair device with pairing code')
 ALLOW = ('السماح', 'Allow')
 SET = 'com.android.settings'
 
@@ -212,75 +223,105 @@ def pad_keys(code):
     return True
 
 
-def code_on_screen():
-    for n in dump():
-        if n.pkg != PKG and re.fullmatch(r'\d{6}', n.text.strip()):
-            return n.text.strip()
+UI = 'com.android.systemui'
+
+
+def note_reply(code):
+    """Types the code in the notification: as it comes down by itself, or else from the pulled down list."""
+    n = wait('اكتب الرمز', pkg=UI, s=4)
+    log('the notification came down by itself:', n is not None)
+    if not n:
+        sh('cmd statusbar expand-notifications')
+        n = wait('اكتب الرمز', pkg=UI, s=8)
+        if not n:
+            log('notifications:', words())
+            shot('no-note')
+            return False
+    tap(n)
+    time.sleep(1.5)
+    sh('input text ' + code)
+    time.sleep(0.7)
+    shot('note-typed')
+    send = find('إرسال', 'Send', pkg=UI)
+    if send:
+        tap(send)
+    else:
+        sh('input keyevent 66')
+    time.sleep(1)
+    sh('cmd statusbar collapse')
+    return True
+
+
+def code_on_screen(s=12):
+    end = time.time() + s
+    while time.time() < end:
+        for n in dump():
+            if n.pkg == SET and re.fullmatch(r'\d{6}', n.text.strip()):
+                return n.text.strip()
+        time.sleep(0.7)
     return None
 
 
-def link(full=False):
+def scroll_to(*names):
+    for _ in range(14):
+        n = find(*names, pkg=SET)
+        if n and n.b < 700:
+            return n
+        sh('input swipe 900 600 900 250 250')
+        time.sleep(1)
+    return None
+
+
+def link(by):
+    """The wireless way, as the driver goes through it; the code typed in the notification («note») or in Sara Home's
+    window («pad»: Android 13's settings hide it, unless they are told not to, as older boxes' settings do not)."""
+    pad = by == 'pad'
+    sh(f'settings put secure secure_overlay_settings {int(pad)}')
+    sh(f'appops set {PKG} SYSTEM_ALERT_WINDOW deny')
     sh('settings put global development_settings_enabled 0')
     if not page():
         return False
-    if full:
-        check('step 1 is waiting', find('افتح الإعداد') is not None and find('ثلاث خطوات') is not None)
-        shot('1-link')
+    check('step 1 is waiting', find('افتح الإعداد') is not None and find('ثلاث خطوات') is not None)
+    shot('1-link')
     sh('settings put global development_settings_enabled 1')
     time.sleep(3)
-    if full:
-        check('step 1 done by itself', find('تمّت') is not None)
-        shot('2-step2')
+    check('step 1 done by itself', find('تمّت') is not None)
+    shot('2-step2')
     press('افتح الإعداد')
     time.sleep(4)
-    if not check('Android\'s page for the window opens', 'settings' in front(), front()):
-        why()
-        log('asked by the shell:', sh(f'am start -W -a android.settings.action.MANAGE_OVERLAY_PERMISSION -d package:{PKG}'))
-        time.sleep(3)
-        log('then in front:', front())
-        shot('3b-shell')
-    if full:
-        log('overlay page:', words())
-        shot('3-overlay')
+    check('Android\'s page for windows over others opens', 'settings' in front(), front())
+    shot('3-overlay')
     sh(f'appops set {PKG} SYSTEM_ALERT_WINDOW allow')
     home()
     press('افتح الإعداد')
-    time.sleep(5)
-    if not check('Android\'s developer options open', 'settings' in front(), front()):
+    time.sleep(4)
+    check('Android\'s page for Sara Home\'s notifications opens', 'settings' in front(), front())
+    shot('3-notifications')
+    sh(f'pm grant {PKG} android.permission.POST_NOTIFICATIONS')
+    for go in range(3):
+        home()
+        press('افتح الإعداد')
+        time.sleep(5)
+        log('in front:', front())
+        if find('خيارات المطورين', 'خيارات المطوّرين', 'Developer options') and 'DevelopmentSettings' in front():
+            break
+    if not check('Android\'s developer options open', 'DevelopmentSettings' in front(), front()):
         why()
-        log('asked by the shell:', sh('am start -W -a android.settings.APPLICATION_DEVELOPMENT_SETTINGS'))
-        time.sleep(3)
-        log('then in front:', front())
-        shot('4b-shell')
-    if full:
-        log('developer options:', words())
-        shot('4-developer')
-    check('the code window is over the settings', find('رمز الربط', pkg=PKG) is not None and find('5', pkg=PKG) is not None)
-    row = wait(*WIRELESS, pkg=SET, s=6)
-    if not row:
-        for _ in range(12):
-            sh('input swipe 900 600 900 250 250')
-            time.sleep(1)
-            row = find(*WIRELESS, pkg=SET)
-            if row:
-                break
-    if not check('the row «wireless debugging» has the name the page says', row is not None, '' if row else words()):
+    shot('4-developer')
+    if pad:
+        check('the code window is over the settings', find('5', pkg=PKG) is not None)
+    row = scroll_to(*WIRELESS)
+    if not check('the row «wireless debugging» has the name the page says', row is not None and 'اللاسلكي' in row.text, words() if not row else row.text):
         return False
-    tap(row, 800)
+    tap(row, 1000)
     time.sleep(2)
-    if full:
-        log('wireless page:', words())
-        shot('5-wireless')
     use = wait(*USE, pkg=SET, s=6)
     if use:
-        tap(use, 800)
+        tap(use, 1100)
     time.sleep(2)
-    if full:
-        log('after the switch:', words())
-        shot('6-allow')
+    shot('5-allow')
     always = find('السماح دائمًا على هذه الشبكة', 'Always allow on this network')
-    if full:
-        check('«always allow» has the name the page says', always is not None and 'السماح دائمًا' in always.text)
+    check('Android asks about the network, with «always»', always is not None, words() if not always else always.text)
     if always:
         tap(always)
         time.sleep(0.5)
@@ -289,43 +330,47 @@ def link(full=False):
         tap(ok)
     check('wireless debugging is on', until('settings get global adb_wifi_enabled', lambda s: s == '1') == '1')
     pair = wait(*PAIR, pkg=SET, s=10)
-    if not check('the row «pair with a code» has the name the page says', pair is not None, '' if pair else words()):
+    if not check('the row «pair with a code» has the name the page says', pair is not None and 'رمز الإقران' in pair.text, words() if not pair else pair.text):
         return False
-    tap(pair, 800)
-    code = None
-    for _ in range(10):
-        code = code_on_screen()
-        if code:
-            break
-        time.sleep(1)
+    tap(pair, 1100)
+    code = code_on_screen()
     if not check('Android shows six digits', code is not None, '' if code else words()):
         return False
-    if full:
-        shot('7-code')
-        check('a wrong code typed', pad_keys(str((int(code[0]) + 1) % 10) + code[1:]))
-        said = wait('الرمز غير صحيح. افتح رمزًا جديدًا واكتبه.', s=12)
-        check('a wrong code is refused, and said so', said is not None, '' if said else words())
-        shot('8-wrong')
-        log('after the wrong code:', words())
-        again = code_on_screen()
-        if not again:
-            close = find('حسنًا', 'OK', pkg=SET)
-            if close:
-                tap(close)
-                time.sleep(1)
-            pair = wait(*PAIR, pkg=SET, s=6)
-            if pair:
-                tap(pair, 800)
-                time.sleep(3)
-            again = code_on_screen()
-        code = again or code
-        for _ in range(8):  # the reason stays a few seconds
+    enter = pad_keys if pad else note_reply
+    shot('6-code')
+    wrong = str((int(code[0]) + 1) % 10) + code[1:]
+    check('a wrong code typed', enter(wrong))
+    no = 'الرمز غير صحيح. افتح رمزًا جديدًا واكتبه.'
+    if not pad:
+        time.sleep(3)
+    said = wait(no, s=10)
+    if not said and not pad:
+        sh('cmd statusbar expand-notifications')
+        said = wait(no, s=6)
+        sh('cmd statusbar collapse')
+    check('a wrong code is refused, and said so', said is not None, '' if said else words())
+    shot('7-wrong')
+    time.sleep(6)
+    again = code_on_screen(3)
+    if not again:
+        close = find('حسنًا', 'OK', 'Ok', pkg=SET)
+        log('after the wrong code:', words()[:200], '· a button to close it:', close is not None)
+        if close:
+            tap(close)
             time.sleep(1)
+        pair = wait(*PAIR, pkg=SET, s=6)
+        if pair:
+            tap(pair, 1100)
+        again = code_on_screen()
+    if not check('Android shows new digits', again is not None, '' if again else words()):
+        return False
+    time.sleep(1.5)
     at = time.time()
-    check('the code typed on the pad', pad_keys(code))
-    n = wait('مربوطة', s=25)
+    check('the right code typed', enter(again))
+    n = wait('مربوطة', s=30)
     if not check(f'linked, and Sara Home is back in front ({time.time() - at:.0f} s)', n is not None, '' if n else words()):
         shot('not-linked')
+        why()
         return False
     time.sleep(2)
     return True
@@ -333,10 +378,15 @@ def link(full=False):
 
 # ------------------------------------------------------------------ the parts
 
+def part_pad():
+    link('pad')
+    shot('8-linked')
+
+
 def part_link():
-    if not link(full=True):
+    if not link('note'):
         return
-    shot('9-linked')
+    shot('8-linked')
     check('the right to turn it on again was given', 'android.permission.WRITE_SECURE_SETTINGS: granted=true' in sh(f'dumpsys package {PKG}'))
     sh(f'am force-stop {PKG}')
     time.sleep(2)
@@ -425,7 +475,7 @@ def part_tweaks():
         time.sleep(1)
     check(f'nobody answered: back to 160 by itself after {time.time() - at:.0f} s', density() == 160, density())
     time.sleep(5)
-    check('the question is gone, the page is there', find(ASK) is None and wait('التعديلات', s=10) is not None)
+    check('the question is gone, the page is there', wait('التعديلات', s=12) is not None and find(ASK) is None)
     press('حجم العرض أصغر')
     check('smaller: asked', wait(ASK, s=20) is not None)
     press('كل شيء سليم')
@@ -654,7 +704,7 @@ def part_cable():
 
 setup()
 try:
-    {'link': part_link, 'tweaks': part_tweaks, 'apps': part_apps, 'cable': part_cable}[PART]()
+    {'link': part_link, 'pad': part_pad, 'tweaks': part_tweaks, 'apps': part_apps, 'cable': part_cable}[PART]()
 except Exception as e:  # what was learned so far is still written
     check('the test ran to its end', False, repr(e))
 shot('end')
