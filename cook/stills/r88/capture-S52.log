@@ -1,0 +1,28 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1280
+WaitTime: 1299
+Complete
+S52 prefs after launch: name="ui_language">ar name="tv_backdrop_id">- name="drive_mode">off 
+S52 map: fix done
+S52 map: tap:300:440 done
+S52 map: wait:14 done
+S52 map: «ابدأ» not found
+S52 map: text:ابدأ done
+S52 map: wait:2 done
+S52 map: no destination kept: not driving
+S52 Total frames rendered: 73
+S52 Janky frames: 71 (97.26%)
+S52 Janky frames (legacy): 25 (34.25%)
+S52 50th percentile: 133ms
+S52 90th percentile: 250ms
+S52 99th percentile: 950ms
+S52 50th gpu percentile: 4950ms
+S52 90th gpu percentile: 4950ms
+S52 99th gpu percentile: 4950ms
+S52 1920x720 ar - drive=off: 951103 bytes
