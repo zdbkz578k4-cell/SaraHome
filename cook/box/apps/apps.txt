@@ -1,22 +1,22 @@
-06:48:02 android 13 user adb.secure 1
-06:48:35 wifi 
-06:49:56 apps: تطوير العلبة · إغلاق · مربوطة · 0 · تطبيقات متوقفة · الإيقاف ليس حذفًا: التطبيق يبقى في العلبة، ويعود كما كان متى شغّلته. · التعديلات · تطبيقات الشركة · يمكن إيقافها · 14 · الأثقل على الذاكرة أولًا · Messages · يعمل · 80 م.ب · Gmail · يعمل · 57 م.ب · YouTube · يعمل · 56 م.ب · YouTube Music · يعمل · 48 م.ب · Photos · يعمل · 33 م.ب · Digital Wellbeing · Calendar · يعمل · 25 م.ب · Drive · Chrome · يعمل · 17 م.ب · Clock · يعمل · 14 م.ب · Camera · Android S Easter Egg · 12:49 · ص · الطقس · 13° · الأربعاء 23 ديسمبر · صافٍ · 18° / 7° · يوتيوب · المس لاختيار مقطع من يوتيوب · رجوع 10 ثوانٍ · تشغيل المقطع أو إيقافه · تقديم 10 ثوانٍ · ملء الشاشة · يُشغَّل الآن · إذاعة القرآن الكريم — تلاوات متنوعة · إذاعة مباشرة 24 ساعة · السابق · تشغيل أو إيقاف · التالي · ● مباشر · المصدر · القرآن · الإذاعة · تطبيق الصوت · التالية: إذاعة الشيخ ماهر المعيقلي · إظهار الشريط السفلي · Showing a Map created with MapLib
-06:49:58 OK   one of Google's spare apps is listed 
-06:50:04 OK   YouTube: the question is asked 
-06:50:04 OK   YouTube: stopped 
-06:50:31 OK   nobody answered: it runs again after 27 s 
-06:50:42 OK   stopped again 
-06:51:14 OK   Sara Home was closed by force: the box put it back alone after 32 s 
-06:52:45 OK   answered: it stays stopped 
-06:52:53 OK   all turned on again | package:com.android.nfc
-06:53:02 OK   the report is written 
-06:53:10 OK   the phone's address is shown 
-06:53:10 OK   the phone's page offers the report | function up(k){if(k>=i.files.length){b.disabled=false;b.textContent='أرسل المزيد';return}var f=i.files[k],s=rows[k].lastChild,x=new XMLHttpRequest();x.open('POST',location.pathname+'/up?name='+encodeURIComponent(f.name));x.upload.onprogress=function(e){if(e.lengthComputable)s.textContent=Math.round(e.loaded*100/e.total)+'%'};x.onload=function(){s.textContent=x.status==200?'✓':'✗';s.className=x.status==200?'ok':'er';up(k+1)};x.onerror=function(){s.textContent='✗';s.className='er';up(k+1)};x.send(f)}b.onclick=function(){b.disabled=true;b.textContent='جارٍ الإرسال…';up(0)};</script></body></html>
-06:53:10 OK   the report has its parts | 20104
-06:53:10 OK   no hardware address in it 
-06:53:10 OK   no network address in it 
-06:53:10 OK   no e-mail in it 
-06:53:45 chrome before: 2882
-06:54:11 OK   deeper clean closed the app for good | User 0: ceDataInode=123221 installed=true hidden=false suspended=false distractionFlags=0 stopped=true notLaunched=false enabled=0 instant=false virtual=false
-06:54:11 OK   Sara Home did not crash 
-06:54:11 failures: 0
+07:03:25 android 13 user adb.secure 1
+07:03:53 wifi 
+07:05:09 apps: تطوير العلبة · إغلاق · مربوطة · 0 · تطبيقات متوقفة · الإيقاف ليس حذفًا: التطبيق يبقى في العلبة، ويعود كما كان متى شغّلته. · التعديلات · تطبيقات الشركة · يمكن إيقافها · 14 · الأثقل على الذاكرة أولًا · Messages · يعمل · 82 م.ب · YouTube · يعمل · 62 م.ب · Gmail · يعمل · 57 م.ب · YouTube Music · يعمل · 46 م.ب · Photos · يعمل · 37 م.ب · Digital Wellbeing · يعمل · 35 م.ب · Drive · يعمل · 34 م.ب · Calendar · يعمل · 27 م.ب · Chrome · يعمل · 17 م.ب · Clock · يعمل · 14 م.ب · Camera · Android S Easter Egg · 11:05 · م · الطقس · 14° · الثلاثاء 22 ديسمبر · صافٍ · 18° / 7° · يوتيوب · المس لاختيار مقطع من يوتيوب · رجوع 10 ثوانٍ · تشغيل المقطع أو إيقافه · تقديم 10 ثوانٍ · ملء الشاشة · يُشغَّل الآن · إذاعة القرآن الكريم — تلاوات متنوعة · إذاعة مباشرة 24 ساعة · السابق · تشغيل أو إيقاف · التالي · ● مباشر · المصدر · القرآن · الإذاعة · تطبيق الصوت · التالية: إذاعة الشيخ ماهر المعيقلي · إظهار الشريط السفلي · S
+07:05:11 OK   one of Google's spare apps is listed 
+07:05:17 OK   YouTube: the question is asked 
+07:05:17 OK   YouTube: stopped 
+07:05:44 OK   nobody answered: it runs again after 28 s 
+07:05:56 OK   stopped again 
+07:06:27 OK   Sara Home was closed by force: the box put it back alone after 32 s 
+07:07:57 OK   answered: it stays stopped 
+07:08:05 OK   all turned on again | package:com.android.nfc
+07:08:14 OK   the report is written 
+07:08:21 OK   the phone's address is shown 
+07:08:21 OK   the phone's page offers the report | function up(k){if(k>=i.files.length){b.disabled=false;b.textContent='أرسل المزيد';return}var f=i.files[k],s=rows[k].lastChild,x=new XMLHttpRequest();x.open('POST',location.pathname+'/up?name='+encodeURIComponent(f.name));x.upload.onprogress=function(e){if(e.lengthComputable)s.textContent=Math.round(e.loaded*100/e.total)+'%'};x.onload=function(){s.textContent=x.status==200?'✓':'✗';s.className=x.status==200?'ok':'er';up(k+1)};x.onerror=function(){s.textContent='✗';s.className='er';up(k+1)};x.send(f)}b.onclick=function(){b.disabled=true;b.textContent='جارٍ الإرسال…';up(0)};</script></body></html>
+07:08:21 OK   the report has its parts | 22088
+07:08:21 OK   no hardware address in it 
+07:08:21 OK   no network address in it 
+07:08:21 OK   no e-mail in it 
+07:08:57 chrome before: 2922
+07:09:23 OK   deeper clean closed the app for good | User 0: ceDataInode=123221 installed=true hidden=false suspended=false distractionFlags=0 stopped=true notLaunched=false enabled=0 instant=false virtual=false
+07:09:23 OK   Sara Home did not crash 
+07:09:23 failures: 0
