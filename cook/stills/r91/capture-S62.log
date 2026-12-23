@@ -1,0 +1,74 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+S62 mp3: made: public:7,305 mounted 5A56-0819
+S62 mp3: disk disk:7,304, card: public:7,305 mounted 5A56-0819
+S62 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 22.9 MB/s (1444608 bytes in 0.060s)
+S62 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/5A56-0819/قصص مسموعة/رحلة الشمال - الجزء 2.mp3': remote fc
+S62 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 922.2 MB/s (1504800 bytes in 0.002s)
+S62 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 594.4 MB/s (842688 bytes in 0.001s)
+S62 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 838.2 MB/s (1865952 bytes in 0.002s)
+S62 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/5A56-0819/كتب صوتية/إدارة_الوقت_الفصل_2.mp3': remote fchow
+S62 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/5A56-0819/تسجيلات/مجلس الخميس.mp3': remote fchown failed: 
+S62 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/5A56-0819/Lessons/01 - English lesson one.mp3': remote fch
+S62 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 563.8 MB/s (782496 bytes in 0.001s)
+S62 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/5A56-0819/Lessons/03 - A long English lesson with a long n
+S62 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/5A56-0819/مخفي/قصة قبل النوم.mp3': remote fchown failed: O
+S62 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 373.6 MB/s (240768 bytes in 0.001s)
+S62 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 977.8 MB/s (1083456 bytes in 0.001s)
+S62 mp3: Result: Bundle[{}]
+S62 mp3: Result: Bundle[{}]
+S62 mp3: Row: 0 _data=/storage/emulated/0/Music/متفرقات/وصفة القهوة.mp3, duration=240768
+S62 mp3: Row: 1 _data=/storage/emulated/0/Music/اجتماع الأحد.mp3, duration=1083456
+S62 mp3: Row: 2 _data=/storage/emulated/0/Music/ملف تالف.mp3, duration=NULL
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 599
+WaitTime: 691
+Complete
+S62 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S62 map: heard: state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=24675, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+S62 map: heard: state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=24704, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+S62 map: heard: state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=27758, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+S62 map: heard: state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=27877, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+S62 map: heard: state=PlaybackState {state=NONE(0), position=0, buffered position=0, speed=1.0, updated=30322, actions=8192, custom actions=[], active item id=-1, error=null}
+S62 map: heard: state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=1.0, updated=34719, actions=11828, custom actions=[], active item id=-1, error=Please sign in to YouTube Music.}
+S62 map: 12-24 00:47:23.807  6329  6329 I SaraHome: sound files: 3 mp3, new drive: null
+S62 map: 12-24 00:47:25.110  6329  6329 I SaraHome: sound files: 3 mp3, new drive: null
+S62 map: 12-24 00:47:28.599  6329  6329 I SaraHome: sound files: 3 mp3, new drive: null
+S62 map: 12-24 00:47:35.600  6329  6329 I SaraHome: sound files: 3 mp3, new drive: null
+S62 map: heard done
+S62 map: touch «ملفات الصوت»
+S62 map: desc:ملفات_الصوت done
+S62 map: wait:6 done
+S62 map: heard: Media button session is com.example.duohome/SaraHomeQuran (userId=0)
+S62 map: heard: SaraHomeQuran com.example.duohome/SaraHomeQuran (userId=0)
+S62 map: heard: package=com.example.duohome
+S62 map: heard: launchIntent=PendingIntent{d605444: PendingIntentRecord{c48c92d com.example.duohome startActivity}}
+S62 map: heard: state=PlaybackState {state=PLAYING(3), position=0, buffered position=0, speed=1.0, updated=167749, actions=895, custom actions=[], active item id=-1, error=null}
+S62 map: heard: metadata: size=6, description=اجتماع الأحد, Music · ملفات العلبة, null
+S62 map: 12-24 00:47:23.807  6329  6329 I SaraHome: sound files: 3 mp3, new drive: null
+S62 map: 12-24 00:47:25.110  6329  6329 I SaraHome: sound files: 3 mp3, new drive: null
+S62 map: 12-24 00:47:28.599  6329  6329 I SaraHome: sound files: 3 mp3, new drive: null
+S62 map: 12-24 00:47:35.600  6329  6329 I SaraHome: sound files: 3 mp3, new drive: null
+S62 map: heard done
+S62 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m55s690ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S62 map: location: last location=null
+S62 map: location: 10192/com.example.duohome/B7E14B35 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S62 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+2m55s690ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S62 map: location: 10192/com.example.duohome/B7E14B35 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S62 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m55s690ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S62 map: location: 12-23 21:46:03.882: fused provider +registration 10192/com.example.duohome/D76D708A -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S62 map: location: 12-23 21:46:03.895: fused provider +registration 10192/com.example.duohome/2C2668AF -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S62 Total frames rendered: 142
+S62 Janky frames: 142 (100.00%)
+S62 Janky frames (legacy): 124 (87.32%)
+S62 50th percentile: 125ms
+S62 90th percentile: 200ms
+S62 99th percentile: 400ms
+S62 50th gpu percentile: 4950ms
+S62 90th gpu percentile: 4950ms
+S62 99th gpu percentile: 4950ms
+S62 1920x720 ar - drive=off: 843358 bytes
