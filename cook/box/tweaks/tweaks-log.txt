@@ -1,7 +1,0 @@
-12-23 00:47:03.177 I/adbd    ( 2047): Waiting for persist.adb.tls_server.enable=1
-12-23 00:47:03.178 W/Looper  (  493): Slow delivery took 211ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=1
-12-23 00:47:03.218 I/adbd    ( 2047): adbd_auth: received a new framework connection
-12-23 00:47:03.218 I/adbd    ( 2047): adbd_auth: received new framework fd 18 (current = -1)
-12-23 00:47:03.526 I/adbd    ( 2047): Calling send_auth_request...
-12-23 00:47:03.685 I/adbd    ( 2047): adbd_auth: loading keys from /data/misc/adb/adb_keys
-12-23 00:47:03.689 I/adbd    ( 2047): adb client authorized
