@@ -64,7 +64,10 @@ map_steps() {
       see) adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1
            echo "on screen: $(adb shell cat /data/local/tmp/ui.xml | grep -oE 'text="[^"]+"' | cut -c7- | tr '\n' ' ' | cut -c1-600)" ;;
       card) # in Android's folder window: the card in the side list, whatever it is called there
+            # Android 13 keeps the side list closed behind «Show roots».
+            map_view content-desc "Show roots"; sleep 2
             adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1
+            echo "side list: $(adb shell cat /data/local/tmp/ui.xml | grep -oE 'text="[^"]+"' | cut -c7- | tr '\n' ' ' | cut -c1-500)"
             map_view text "$(adb shell cat /data/local/tmp/ui.xml | grep -oiE 'text="[^"]*(sd card|sdcard|virtual)[^"]*"' | head -1 | cut -d'"' -f2)"; sleep 2 ;;
       heard) adb shell dumpsys media_session | grep -aE "$PKG|state=PlaybackState|description=" | head -6 | sed 's/^ */heard: /' | cut -c1-200
              adb shell logcat -d -s SaraHome:I | grep -a "sound files" | tail -4 ;;

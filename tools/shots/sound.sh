@@ -42,6 +42,10 @@ sound_files() {
   # Android's list leaves this folder out (.nomedia): only the folder's own permission reads it.
   sound_put 9 "$card/مخفي/قصة قبل النوم.mp3"
   adb shell "touch '$card/مخفي/.nomedia'"
+  # The same on the box itself, where Android's folder window opens.
+  adb shell "mkdir -p '/sdcard/خاص/حلقات' && touch '/sdcard/خاص/.nomedia'"
+  sound_put 9 "/sdcard/خاص/قصة قبل النوم.mp3"
+  sound_put 7 "/sdcard/خاص/حلقات/الحلقة 1.mp3"
   sound_put 4 "/sdcard/Music/متفرقات/وصفة القهوة.mp3"
   sound_put 18 "/sdcard/Music/اجتماع الأحد.mp3"
   echo "not a sound" > /tmp/broken.mp3; adb push /tmp/broken.mp3 "/sdcard/Music/ملف تالف.mp3" >/dev/null 2>&1

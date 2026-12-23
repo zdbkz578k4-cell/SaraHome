@@ -817,6 +817,10 @@ final class CarDeck implements NowPlaying.Listener {
         }
     }
 
+    private static String own(String name) {
+        return name.isEmpty() ? name : ArabicText.FSI + name + ArabicText.PDI;
+    }
+
     private void showNext(String name) {
         nextLine.setText(name);
         nextRow.setVisibility(name.isEmpty() ? View.GONE : View.VISIBLE);
@@ -1023,10 +1027,11 @@ final class CarDeck implements NowPlaying.Listener {
         QuranPlayer q = tv.quran;
         int mode = q.mode();
         boolean playing = q.isPlayingOrBuffering(), paused = q.isPaused(), file = mode == QuranPlayer.MODE_FILE;
-        // A file's name is shown as the driver wrote it, in any language of the home.
-        mTitle.setText(file ? q.currentTitle() : L10n.local(q.currentTitle()));
+        // A file's name is shown as the driver wrote it, in any language of the home, and in its own direction:
+        // «01 - English lesson one» would else read «English lesson one - 01» in the Arabic home.
+        mTitle.setText(file ? own(q.currentTitle()) : L10n.local(q.currentTitle()));
         mSub.setText(file ? q.currentSubtitle() : L10n.local(q.currentSubtitle()));
-        showNext(file ? q.nextName() : L10n.local(q.nextName()));
+        showNext(file ? own(q.nextName()) : L10n.local(q.nextName()));
         playBtn.setImageDrawable(new DeckIcon(home, playing ? DeckIcon.PAUSE : DeckIcon.PLAY, 0xFF0B1220, px(38)));
         ribbon.setMoving(playing);
 
