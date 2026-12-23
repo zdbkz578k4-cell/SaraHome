@@ -5,18 +5,18 @@ Starting: Intent { cmp=com.example.duohome/.HomeActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.example.duohome/.HomeActivity
-TotalTime: 931
-WaitTime: 936
+TotalTime: 1269
+WaitTime: 1271
 Complete
 S33 prefs after launch: name="ui_language">ar name="tv_backdrop_id">- name="drive_mode">off 
 S33 searched «quran»
-S33 Total frames rendered: 101
-S33 Janky frames: 100 (99.01%)
-S33 Janky frames (legacy): 42 (41.58%)
-S33 50th percentile: 48ms
-S33 90th percentile: 150ms
-S33 99th percentile: 400ms
+S33 Total frames rendered: 91
+S33 Janky frames: 91 (100.00%)
+S33 Janky frames (legacy): 38 (41.76%)
+S33 50th percentile: 97ms
+S33 90th percentile: 250ms
+S33 99th percentile: 700ms
 S33 50th gpu percentile: 4950ms
 S33 90th gpu percentile: 4950ms
 S33 99th gpu percentile: 4950ms
-S33 1280x720 ar - drive=off: 728476 bytes
+S33 1280x720 ar - drive=off: 787245 bytes
