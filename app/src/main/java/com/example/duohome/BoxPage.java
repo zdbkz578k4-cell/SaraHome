@@ -303,6 +303,7 @@ final class BoxPage {
 
     private void nextStep() {
         int at = step();
+        android.util.Log.i("SaraHome", "box: step " + at + (cable ? " cable" : " wireless"));
         if (at == 0) {
             toast("المس «رقم الإصدار» سبع مرات، ثم ارجع");
             settings(new Intent(Settings.ACTION_DEVICE_INFO_SETTINGS));
@@ -674,7 +675,7 @@ final class BoxPage {
         card.addView(big, top(38));
         card.addView(center(L10n.t(n == 1 ? "تطبيق متوقف" : n == 2 ? "تطبيقان متوقفان" : n > 10 ? "تطبيقًا متوقفًا" : "تطبيقات متوقفة"), 25, 0xFFFFFFFF, true), top(8));
         long kb = apps.saved();
-        if (kb > 0) card.addView(center(L10n.local(L10n.t("كانت تستعمل") + " " + RamCleaner.size(kb * 1024) + " " + L10n.t("من الذاكرة")), 17, 0xADFFFFFF, false), top(6));
+        if (kb > 0) card.addView(center(L10n.local(L10n.t(n == 1 ? "كان يستعمل" : "كانت تستعمل") + " " + RamCleaner.size(kb * 1024) + " " + L10n.t("من الذاكرة")), 17, 0xADFFFFFF, false), top(6));
         TextView p = center(L10n.t("الإيقاف ليس حذفًا: التطبيق يبقى في العلبة، ويعود كما كان متى شغّلته."), 16, 0xADFFFFFF, false);
         p.setLineSpacing(0, 1.3f);
         p.setPadding(px(18), px(13), px(18), px(13));

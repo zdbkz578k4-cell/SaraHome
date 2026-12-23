@@ -88,6 +88,14 @@ def front():
     return sh('dumpsys activity activities | grep -m1 ResumedActivity')[-120:]
 
 
+def why(n=40):
+    """What Android did in the last moments: the activities started, and what Sara Home and the settings said."""
+    lines = [l for l in adb('logcat', '-d', '-v', 'time', '-t', '3000').split('\n')
+             if re.search(r'ActivityTaskManager|ActivityManager|SaraHome|[Ss]ettings|Toast|FATAL|AndroidRuntime: ', l)
+             and not re.search(r'uiautomator|SettingsProvider|DeviceConfig', l)]
+    log('   what Android did:\n' + '\n'.join('      ' + l[:260] for l in lines[-n:]))
+
+
 def press(*names, s=15, **k):
     """Taps the view with one of these names; a missing one is a failure with what was on the screen."""
     n = wait(*names, s=s, **k)
@@ -225,7 +233,12 @@ def link(full=False):
         shot('2-step2')
     press('افتح الإعداد')
     time.sleep(4)
-    check('Android\'s page for the window opens', 'settings' in front(), front())
+    if not check('Android\'s page for the window opens', 'settings' in front(), front()):
+        why()
+        log('asked by the shell:', sh(f'am start -W -a android.settings.action.MANAGE_OVERLAY_PERMISSION -d package:{PKG}'))
+        time.sleep(3)
+        log('then in front:', front())
+        shot('3b-shell')
     if full:
         log('overlay page:', words())
         shot('3-overlay')
@@ -233,7 +246,12 @@ def link(full=False):
     home()
     press('افتح الإعداد')
     time.sleep(5)
-    check('Android\'s developer options open', 'settings' in front(), front())
+    if not check('Android\'s developer options open', 'settings' in front(), front()):
+        why()
+        log('asked by the shell:', sh('am start -W -a android.settings.APPLICATION_DEVELOPMENT_SETTINGS'))
+        time.sleep(3)
+        log('then in front:', front())
+        shot('4b-shell')
     if full:
         log('developer options:', words())
         shot('4-developer')
@@ -519,6 +537,12 @@ def part_apps():
     press('تطبيقات الشركة')
     wait('يمكن إيقافها', s=15)
     time.sleep(10)
+    if not find(pick):  # it uses no memory yet, so it is lower in the list
+        for _ in range(6):
+            sh('input swipe 440 600 440 330 300')
+            time.sleep(1)
+            if find(pick):
+                break
     press(pick)
     wait(ASK, s=12)
     press('كل شيء سليم')
@@ -544,7 +568,7 @@ def part_apps():
         adb('forward', 'tcp:18765', 'tcp:' + port)
         with urllib.request.urlopen('http://127.0.0.1:18765' + key, timeout=20) as r:
             html = r.read().decode()
-        check('the phone\'s page offers the report', key + '/report' in html)
+        check('the phone\'s page offers the report', key.strip('/') + '/report' in html, html[-600:])
         with urllib.request.urlopen('http://127.0.0.1:18765' + key + '/report', timeout=30) as r:
             text = r.read().decode('utf8', 'replace')
         check('the report has its parts', all(w in text for w in ('الذاكرة', 'التخزين', 'النظام')), len(text))
@@ -554,6 +578,7 @@ def part_apps():
         open(f'{OUT}/{PART}-report-start.txt', 'w', encoding='utf8').write(text[:6000])
 
     # Deeper clean: an app left in the background is really closed.
+    press('إغلاق')
     page()
     wait('مربوطة', s=20)
     press('تنظيف أعمق')
@@ -634,7 +659,7 @@ except Exception as e:  # what was learned so far is still written
     check('the test ran to its end', False, repr(e))
 shot('end')
 app = adb('logcat', '-d', '-v', 'time', t=60)
-keep = [l for l in app.split('\n') if re.search(r'SaraHome|FATAL|E/AndroidRuntime|AdbDebugging|ActivityTaskManager: (START|Displayed|Force)|am_crash|ANR in|adbd.*(pair|tls|auth)|NsdService', l) and 'uiautomator' not in l and ' key ' not in l]
+keep = [l for l in app.split('\n') if re.search(r'SaraHome|FATAL|E/AndroidRuntime|AdbDebugging|ActivityTaskManager.*(START|Displayed|Force)|am_crash|ANR in|adbd.*(pair|tls|auth)|NsdService', l) and 'uiautomator' not in l and ' key ' not in l]
 open(f'{OUT}/{PART}-log.txt', 'w', encoding='utf8').write('\n'.join(keep[-500:]))
 check('Sara Home did not crash', not re.search(r'Process: ' + re.escape(PKG), adb('logcat', '-d', '-b', 'crash', t=30)))
 log('failures:', fails)
