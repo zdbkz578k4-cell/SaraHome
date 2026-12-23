@@ -1,500 +1,61 @@
-12-23 00:17:50.774 I/adbd    ( 2138): host-12: read failed: Success
-12-23 00:17:50.774 I/adbd    ( 2138): host-12: connection terminated: read failed
-12-23 00:17:50.775 I/adbd    ( 2138): host-12: already offline
-12-23 00:17:50.775 I/adbd    ( 2138): host-12: write thread spawning
-12-23 00:17:50.775 I/adbd    ( 2138): destroying transport host-12
-12-23 00:17:50.775 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): stopping
-12-23 00:17:50.775 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): stopped
-12-23 00:17:50.775 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): destructing
-12-23 00:17:50.775 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): already stopped
-12-23 00:17:51.677 D/AndroidRuntime( 6428): Shutting down VM
-12-23 00:17:52.287 I/adbd    ( 2138): host-25: write thread spawning
-12-23 00:17:52.287 I/adbd    ( 2138): host-25: read thread spawning
-12-23 00:17:52.295 I/adbd    ( 2138): host-25: read failed: Success
-12-23 00:17:52.295 I/adbd    ( 2138): host-25: connection terminated: read failed
-12-23 00:17:52.295 I/adbd    ( 2138): host-25: already offline
-12-23 00:17:52.295 I/adbd    ( 2138): destroying transport host-25
-12-23 00:17:52.296 I/adbd    ( 2138): BlockingConnectionAdapter(host-25): stopping
-12-23 00:17:52.299 I/adbd    ( 2138): BlockingConnectionAdapter(host-25): stopped
-12-23 00:17:52.299 I/adbd    ( 2138): BlockingConnectionAdapter(host-25): destructing
-12-23 00:17:52.299 I/adbd    ( 2138): BlockingConnectionAdapter(host-25): already stopped
-12-23 00:17:52.901 D/AndroidRuntime( 6479): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-23 00:17:52.906 I/AndroidRuntime( 6479): Using default boot image
-12-23 00:17:52.906 I/AndroidRuntime( 6479): Leaving lock profiling enabled
-12-23 00:17:53.052 D/AndroidRuntime( 6479): Calling main entry com.android.commands.uiautomator.Launcher
-12-23 00:17:53.786 I/adbd    ( 2138): host-12: read thread spawning
-12-23 00:17:53.786 I/adbd    ( 2138): host-12: write thread spawning
-12-23 00:17:53.786 I/adbd    ( 2138): host-12: read failed: Success
-12-23 00:17:53.786 I/adbd    ( 2138): host-12: connection terminated: read failed
-12-23 00:17:53.787 I/adbd    ( 2138): host-12: already offline
-12-23 00:17:53.787 I/adbd    ( 2138): destroying transport host-12
-12-23 00:17:53.787 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): stopping
-12-23 00:17:53.787 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): stopped
-12-23 00:17:53.787 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): destructing
-12-23 00:17:53.787 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): already stopped
-12-23 00:17:54.088 D/AndroidRuntime( 6479): Shutting down VM
-12-23 00:17:55.032 D/AndroidRuntime( 6501): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-23 00:17:55.037 I/AndroidRuntime( 6501): Using default boot image
-12-23 00:17:55.037 I/AndroidRuntime( 6501): Leaving lock profiling enabled
-12-23 00:17:55.150 D/AndroidRuntime( 6501): Calling main entry com.android.commands.uiautomator.Launcher
-12-23 00:17:55.286 I/adbd    ( 2138): host-25: read thread spawning
-12-23 00:17:55.286 I/adbd    ( 2138): host-25: write thread spawning
-12-23 00:17:55.286 I/adbd    ( 2138): host-25: read failed: Success
-12-23 00:17:55.286 I/adbd    ( 2138): host-25: connection terminated: read failed
-12-23 00:17:55.286 I/adbd    ( 2138): host-25: already offline
-12-23 00:17:55.286 I/adbd    ( 2138): destroying transport host-25
-12-23 00:17:55.286 I/adbd    ( 2138): BlockingConnectionAdapter(host-25): stopping
-12-23 00:17:55.286 I/adbd    ( 2138): BlockingConnectionAdapter(host-25): stopped
-12-23 00:17:55.286 I/adbd    ( 2138): BlockingConnectionAdapter(host-25): destructing
-12-23 00:17:55.286 I/adbd    ( 2138): BlockingConnectionAdapter(host-25): already stopped
-12-23 00:17:56.202 D/AndroidRuntime( 6501): Shutting down VM
-12-23 00:17:56.255 I/adbd    ( 2138): jdwp connection from 6527
-12-23 00:17:56.320 I/AndroidRuntime( 6527): VM exiting with result code 0, cleanup skipped.
-12-23 00:17:56.353 I/adbd    ( 2138): jdwp connection from 6546
-12-23 00:17:56.400 I/AndroidRuntime( 6546): VM exiting with result code 0, cleanup skipped.
-12-23 00:17:56.443 I/adbd    ( 2138): jdwp connection from 6565
-12-23 00:17:56.493 I/AndroidRuntime( 6565): VM exiting with result code 0, cleanup skipped.
-12-23 00:17:56.516 I/adbd    ( 2138): jdwp connection from 6583
-12-23 00:17:56.573 I/AndroidRuntime( 6583): VM exiting with result code 0, cleanup skipped.
-12-23 00:17:56.608 I/adbd    ( 2138): jdwp connection from 6602
-12-23 00:17:56.657 I/AndroidRuntime( 6602): VM exiting with result code 0, cleanup skipped.
-12-23 00:17:56.787 I/adbd    ( 2138): host-12: write thread spawning
-12-23 00:17:56.787 I/adbd    ( 2138): host-12: read thread spawning
-12-23 00:17:56.787 I/adbd    ( 2138): host-12: read failed: Success
-12-23 00:17:56.787 I/adbd    ( 2138): host-12: connection terminated: read failed
-12-23 00:17:56.787 I/adbd    ( 2138): host-12: already offline
-12-23 00:17:56.787 I/adbd    ( 2138): destroying transport host-12
-12-23 00:17:56.787 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): stopping
-12-23 00:17:56.787 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): stopped
-12-23 00:17:56.787 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): destructing
-12-23 00:17:56.787 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): already stopped
-12-23 00:17:56.843 I/adbd    ( 2138): jdwp connection from 6622
-12-23 00:17:56.893 I/AndroidRuntime( 6622): VM exiting with result code 0, cleanup skipped.
-12-23 00:17:57.146 D/AndroidRuntime( 6643): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-23 00:17:57.150 I/AndroidRuntime( 6643): Using default boot image
-12-23 00:17:57.150 I/AndroidRuntime( 6643): Leaving lock profiling enabled
-12-23 00:17:57.233 I/adbd    ( 2138): jdwp connection from 6648
-12-23 00:17:57.276 D/AndroidRuntime( 6643): Calling main entry com.android.commands.uiautomator.Launcher
-12-23 00:17:57.291 I/AndroidRuntime( 6648): VM exiting with result code 0, cleanup skipped.
-12-23 00:17:57.519 I/adbd    ( 2138): jdwp connection from 6682
-12-23 00:17:57.571 I/AndroidRuntime( 6682): VM exiting with result code 0, cleanup skipped.
-12-23 00:17:58.291 I/adbd    ( 2138): host-25: write thread spawning
-12-23 00:17:58.293 I/adbd    ( 2138): host-25: read thread spawning
-12-23 00:17:58.293 I/adbd    ( 2138): host-25: read failed: Success
-12-23 00:17:58.293 I/adbd    ( 2138): host-25: connection terminated: read failed
-12-23 00:17:58.293 I/adbd    ( 2138): host-25: already offline
-12-23 00:17:58.293 I/adbd    ( 2138): destroying transport host-25
-12-23 00:17:58.293 I/adbd    ( 2138): BlockingConnectionAdapter(host-25): stopping
-12-23 00:17:58.293 I/adbd    ( 2138): BlockingConnectionAdapter(host-25): stopped
-12-23 00:17:58.293 I/adbd    ( 2138): BlockingConnectionAdapter(host-25): destructing
-12-23 00:17:58.293 I/adbd    ( 2138): BlockingConnectionAdapter(host-25): already stopped
-12-23 00:17:58.335 D/AndroidRuntime( 6643): Shutting down VM
-12-23 00:17:59.789 I/adbd    ( 2138): host-12: read thread spawning
-12-23 00:17:59.789 I/adbd    ( 2138): host-12: read failed: Success
-12-23 00:17:59.789 I/adbd    ( 2138): host-12: connection terminated: read failed
-12-23 00:17:59.789 I/adbd    ( 2138): host-12: write thread spawning
-12-23 00:17:59.791 I/adbd    ( 2138): host-12: already offline
-12-23 00:17:59.791 I/adbd    ( 2138): destroying transport host-12
-12-23 00:17:59.791 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): stopping
-12-23 00:17:59.791 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): stopped
-12-23 00:17:59.791 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): destructing
-12-23 00:17:59.791 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): already stopped
-12-23 00:17:59.811 D/AndroidRuntime( 6962): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-23 00:17:59.824 I/AndroidRuntime( 6962): Using default boot image
-12-23 00:17:59.824 I/AndroidRuntime( 6962): Leaving lock profiling enabled
-12-23 00:17:59.955 I/adbd    ( 2138): jdwp connection from 6972
-12-23 00:18:00.108 D/AndroidRuntime( 6962): Calling main entry com.android.commands.uiautomator.Launcher
-12-23 00:18:01.290 I/adbd    ( 2138): host-25: read thread spawning
-12-23 00:18:01.290 I/adbd    ( 2138): host-25: read failed: Success
-12-23 00:18:01.290 I/adbd    ( 2138): host-25: connection terminated: read failed
-12-23 00:18:01.290 I/adbd    ( 2138): host-25: already offline
-12-23 00:18:01.290 I/adbd    ( 2138): destroying transport host-25
-12-23 00:18:01.290 I/adbd    ( 2138): BlockingConnectionAdapter(host-25): stopping
-12-23 00:18:01.290 I/adbd    ( 2138): host-25: write thread spawning
-12-23 00:18:01.290 I/adbd    ( 2138): BlockingConnectionAdapter(host-25): stopped
-12-23 00:18:01.290 I/adbd    ( 2138): BlockingConnectionAdapter(host-25): destructing
-12-23 00:18:01.290 I/adbd    ( 2138): BlockingConnectionAdapter(host-25): already stopped
-12-23 00:18:01.800 I/adbd    ( 2138): jdwp connection from 7115
-12-23 00:18:02.254 D/AndroidRuntime( 6962): Shutting down VM
-12-23 00:18:02.789 I/adbd    ( 2138): host-31: read thread spawning
-12-23 00:18:02.789 I/adbd    ( 2138): host-31: read failed: Success
-12-23 00:18:02.789 I/adbd    ( 2138): host-31: connection terminated: read failed
-12-23 00:18:02.789 I/adbd    ( 2138): host-31: already offline
-12-23 00:18:02.789 I/adbd    ( 2138): destroying transport host-31
-12-23 00:18:02.789 I/adbd    ( 2138): BlockingConnectionAdapter(host-31): stopping
-12-23 00:18:02.790 I/adbd    ( 2138): host-31: write thread spawning
-12-23 00:18:02.790 I/adbd    ( 2138): BlockingConnectionAdapter(host-31): stopped
-12-23 00:18:02.790 I/adbd    ( 2138): BlockingConnectionAdapter(host-31): destructing
-12-23 00:18:02.790 I/adbd    ( 2138): BlockingConnectionAdapter(host-31): already stopped
-12-23 00:18:03.887 W/binder:2398_8( 2398): type=1400 audit(0.0:41): avc: denied { read } for name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=268 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
-12-23 00:18:03.891 W/binder:2398_8( 2398): type=1400 audit(0.0:42): avc: denied { read } for name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
-12-23 00:18:04.291 I/adbd    ( 2138): host-26: write thread spawning
-12-23 00:18:04.291 I/adbd    ( 2138): host-26: read thread spawning
-12-23 00:18:04.291 I/adbd    ( 2138): host-26: read failed: Success
-12-23 00:18:04.291 I/adbd    ( 2138): host-26: connection terminated: read failed
-12-23 00:18:04.291 I/adbd    ( 2138): host-26: already offline
-12-23 00:18:04.291 I/adbd    ( 2138): destroying transport host-26
-12-23 00:18:04.291 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): stopping
-12-23 00:18:04.291 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): stopped
-12-23 00:18:04.291 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): destructing
-12-23 00:18:04.291 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): already stopped
-12-23 00:18:04.501 D/AndroidRuntime( 7382): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-23 00:18:04.507 I/AndroidRuntime( 7382): Using default boot image
-12-23 00:18:04.507 I/AndroidRuntime( 7382): Leaving lock profiling enabled
-12-23 00:18:04.633 D/AndroidRuntime( 7382): Calling main entry com.android.commands.uiautomator.Launcher
-12-23 00:18:05.690 D/AndroidRuntime( 7382): Shutting down VM
-12-23 00:18:05.792 I/adbd    ( 2138): host-29: write thread spawning
-12-23 00:18:05.792 I/adbd    ( 2138): host-29: read thread spawning
-12-23 00:18:05.792 I/adbd    ( 2138): host-29: read failed: Success
-12-23 00:18:05.792 I/adbd    ( 2138): host-29: connection terminated: read failed
-12-23 00:18:05.792 I/adbd    ( 2138): host-29: already offline
-12-23 00:18:05.792 I/adbd    ( 2138): destroying transport host-29
-12-23 00:18:05.792 I/adbd    ( 2138): BlockingConnectionAdapter(host-29): stopping
-12-23 00:18:05.793 I/adbd    ( 2138): BlockingConnectionAdapter(host-29): stopped
-12-23 00:18:05.793 I/adbd    ( 2138): BlockingConnectionAdapter(host-29): destructing
-12-23 00:18:05.793 I/adbd    ( 2138): BlockingConnectionAdapter(host-29): already stopped
-12-23 00:18:07.293 I/adbd    ( 2138): host-26: read thread spawning
-12-23 00:18:07.293 I/adbd    ( 2138): host-26: write thread spawning
-12-23 00:18:07.293 I/adbd    ( 2138): host-26: read failed: Success
-12-23 00:18:07.293 I/adbd    ( 2138): host-26: connection terminated: read failed
-12-23 00:18:07.293 I/adbd    ( 2138): host-26: already offline
-12-23 00:18:07.293 I/adbd    ( 2138): destroying transport host-26
-12-23 00:18:07.293 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): stopping
-12-23 00:18:07.293 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): stopped
-12-23 00:18:07.293 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): destructing
-12-23 00:18:07.293 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): already stopped
-12-23 00:18:07.918 D/AndroidRuntime( 7521): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-23 00:18:07.922 I/AndroidRuntime( 7521): Using default boot image
-12-23 00:18:07.922 I/AndroidRuntime( 7521): Leaving lock profiling enabled
-12-23 00:18:08.049 D/AndroidRuntime( 7521): Calling main entry com.android.commands.uiautomator.Launcher
-12-23 00:18:08.794 I/adbd    ( 2138): host-29: write thread spawning
-12-23 00:18:08.794 I/adbd    ( 2138): host-29: read thread spawning
-12-23 00:18:08.794 I/adbd    ( 2138): host-29: read failed: Success
-12-23 00:18:08.794 I/adbd    ( 2138): host-29: connection terminated: read failed
-12-23 00:18:08.794 I/adbd    ( 2138): host-29: already offline
-12-23 00:18:08.794 I/adbd    ( 2138): destroying transport host-29
-12-23 00:18:08.794 I/adbd    ( 2138): BlockingConnectionAdapter(host-29): stopping
-12-23 00:18:08.794 I/adbd    ( 2138): BlockingConnectionAdapter(host-29): stopped
-12-23 00:18:08.794 I/adbd    ( 2138): BlockingConnectionAdapter(host-29): destructing
-12-23 00:18:08.794 I/adbd    ( 2138): BlockingConnectionAdapter(host-29): already stopped
-12-23 00:18:09.105 D/AndroidRuntime( 7521): Shutting down VM
-12-23 00:18:10.294 I/adbd    ( 2138): host-26: read thread spawning
-12-23 00:18:10.294 I/adbd    ( 2138): host-26: write thread spawning
-12-23 00:18:10.294 I/adbd    ( 2138): host-26: read failed: Success
-12-23 00:18:10.294 I/adbd    ( 2138): host-26: connection terminated: read failed
-12-23 00:18:10.294 I/adbd    ( 2138): host-26: already offline
-12-23 00:18:10.294 I/adbd    ( 2138): destroying transport host-26
-12-23 00:18:10.294 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): stopping
-12-23 00:18:10.295 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): stopped
-12-23 00:18:10.295 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): destructing
-12-23 00:18:10.295 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): already stopped
-12-23 00:18:11.354 D/AndroidRuntime( 7557): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-23 00:18:11.358 I/AndroidRuntime( 7557): Using default boot image
-12-23 00:18:11.359 I/AndroidRuntime( 7557): Leaving lock profiling enabled
-12-23 00:18:11.456 D/AndroidRuntime( 7557): Calling main entry com.android.commands.uiautomator.Launcher
-12-23 00:18:11.795 I/adbd    ( 2138): host-29: read thread spawning
-12-23 00:18:11.795 I/adbd    ( 2138): host-29: read failed: Success
-12-23 00:18:11.795 I/adbd    ( 2138): host-29: connection terminated: read failed
-12-23 00:18:11.795 I/adbd    ( 2138): host-29: already offline
-12-23 00:18:11.795 I/adbd    ( 2138): destroying transport host-29
-12-23 00:18:11.795 I/adbd    ( 2138): BlockingConnectionAdapter(host-29): stopping
-12-23 00:18:11.795 I/adbd    ( 2138): host-29: write thread spawning
-12-23 00:18:11.795 I/adbd    ( 2138): BlockingConnectionAdapter(host-29): stopped
-12-23 00:18:11.795 I/adbd    ( 2138): BlockingConnectionAdapter(host-29): destructing
-12-23 00:18:11.795 I/adbd    ( 2138): BlockingConnectionAdapter(host-29): already stopped
-12-23 00:18:12.622 D/AndroidRuntime( 7557): Shutting down VM
-12-23 00:18:12.759 W/binder:2398_2( 2398): type=1400 audit(0.0:43): avc: denied { read } for name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=268 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
-12-23 00:18:12.759 W/binder:2398_2( 2398): type=1400 audit(0.0:44): avc: denied { read } for name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
-12-23 00:18:13.005 I/AndroidRuntime( 6972): VM exiting with result code 0, cleanup skipped.
-12-23 00:18:13.124 I/adbd    ( 2138): jdwp connection from 7668
-12-23 00:18:13.236 I/AndroidRuntime( 7668): VM exiting with result code 0, cleanup skipped.
-12-23 00:18:13.302 I/adbd    ( 2138): host-26: read thread spawning
-12-23 00:18:13.302 I/adbd    ( 2138): host-26: read failed: Success
-12-23 00:18:13.302 I/adbd    ( 2138): host-26: connection terminated: read failed
-12-23 00:18:13.302 I/adbd    ( 2138): host-26: already offline
-12-23 00:18:13.302 I/adbd    ( 2138): destroying transport host-26
-12-23 00:18:13.302 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): stopping
-12-23 00:18:13.303 I/adbd    ( 2138): host-26: write thread spawning
-12-23 00:18:13.303 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): stopped
-12-23 00:18:13.303 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): destructing
-12-23 00:18:13.303 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): already stopped
-12-23 00:18:13.687 W/binder:2398_2( 2398): type=1400 audit(0.0:45): avc: denied { read } for name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=268 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
-12-23 00:18:13.695 W/binder:2398_2( 2398): type=1400 audit(0.0:46): avc: denied { read } for name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
-12-23 00:18:14.798 I/adbd    ( 2138): host-12: read thread spawning
-12-23 00:18:14.798 I/adbd    ( 2138): host-12: read failed: Success
-12-23 00:18:14.798 I/adbd    ( 2138): host-12: connection terminated: read failed
-12-23 00:18:14.798 I/adbd    ( 2138): host-12: already offline
-12-23 00:18:14.798 I/adbd    ( 2138): host-12: write thread spawning
-12-23 00:18:14.798 I/adbd    ( 2138): destroying transport host-12
-12-23 00:18:14.798 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): stopping
-12-23 00:18:14.799 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): stopped
-12-23 00:18:14.800 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): destructing
-12-23 00:18:14.800 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): already stopped
-12-23 00:18:15.017 D/AndroidRuntime( 7769): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-23 00:18:15.026 I/AndroidRuntime( 7769): Using default boot image
-12-23 00:18:15.026 I/AndroidRuntime( 7769): Leaving lock profiling enabled
-12-23 00:18:15.323 D/AndroidRuntime( 7769): Calling main entry com.android.commands.uiautomator.Launcher
-12-23 00:18:16.301 I/adbd    ( 2138): host-26: write thread spawning
-12-23 00:18:16.302 I/adbd    ( 2138): host-26: read thread spawning
-12-23 00:18:16.302 I/adbd    ( 2138): host-26: read failed: Success
-12-23 00:18:16.302 I/adbd    ( 2138): host-26: connection terminated: read failed
-12-23 00:18:16.302 I/adbd    ( 2138): host-26: already offline
-12-23 00:18:16.302 I/adbd    ( 2138): destroying transport host-26
-12-23 00:18:16.302 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): stopping
-12-23 00:18:16.303 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): stopped
-12-23 00:18:16.303 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): destructing
-12-23 00:18:16.303 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): already stopped
-12-23 00:18:16.447 D/AndroidRuntime( 7769): Shutting down VM
-12-23 00:18:17.805 I/adbd    ( 2138): host-12: write thread spawning
-12-23 00:18:17.805 I/adbd    ( 2138): host-12: read thread spawning
-12-23 00:18:17.805 I/adbd    ( 2138): host-12: read failed: Success
-12-23 00:18:17.805 I/adbd    ( 2138): host-12: connection terminated: read failed
-12-23 00:18:17.805 I/adbd    ( 2138): host-12: already offline
-12-23 00:18:17.805 I/adbd    ( 2138): destroying transport host-12
-12-23 00:18:17.805 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): stopping
-12-23 00:18:17.806 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): stopped
-12-23 00:18:17.806 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): destructing
-12-23 00:18:17.806 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): already stopped
-12-23 00:18:18.670 D/AndroidRuntime( 7843): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-23 00:18:18.674 I/AndroidRuntime( 7843): Using default boot image
-12-23 00:18:18.674 I/AndroidRuntime( 7843): Leaving lock profiling enabled
-12-23 00:18:18.816 D/AndroidRuntime( 7843): Calling main entry com.android.commands.uiautomator.Launcher
-12-23 00:18:19.306 I/adbd    ( 2138): host-26: write thread spawning
-12-23 00:18:19.306 I/adbd    ( 2138): host-26: read thread spawning
-12-23 00:18:19.306 I/adbd    ( 2138): host-26: read failed: Success
-12-23 00:18:19.306 I/adbd    ( 2138): host-26: connection terminated: read failed
-12-23 00:18:19.306 I/adbd    ( 2138): host-26: already offline
-12-23 00:18:19.306 I/adbd    ( 2138): destroying transport host-26
-12-23 00:18:19.306 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): stopping
-12-23 00:18:19.306 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): stopped
-12-23 00:18:19.306 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): destructing
-12-23 00:18:19.306 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): already stopped
-12-23 00:18:19.850 D/AndroidRuntime( 7843): Shutting down VM
-12-23 00:18:20.802 I/adbd    ( 2138): host-12: write thread spawning
-12-23 00:18:20.802 I/adbd    ( 2138): host-12: read thread spawning
-12-23 00:18:20.802 I/adbd    ( 2138): host-12: read failed: Success
-12-23 00:18:20.802 I/adbd    ( 2138): host-12: connection terminated: read failed
-12-23 00:18:20.802 I/adbd    ( 2138): host-12: already offline
-12-23 00:18:20.802 I/adbd    ( 2138): destroying transport host-12
-12-23 00:18:20.802 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): stopping
-12-23 00:18:20.802 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): stopped
-12-23 00:18:20.802 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): destructing
-12-23 00:18:20.802 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): already stopped
-12-23 00:18:22.059 I/adbd    ( 2138): jdwp connection from 7902
-12-23 00:18:22.064 D/AndroidRuntime( 7900): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-23 00:18:22.069 I/AndroidRuntime( 7900): Using default boot image
-12-23 00:18:22.069 I/AndroidRuntime( 7900): Leaving lock profiling enabled
-12-23 00:18:22.133 I/AndroidRuntime( 7902): VM exiting with result code 0, cleanup skipped.
-12-23 00:18:22.158 I/adbd    ( 2138): jdwp connection from 7927
-12-23 00:18:22.192 D/AndroidRuntime( 7900): Calling main entry com.android.commands.uiautomator.Launcher
-12-23 00:18:22.224 I/AndroidRuntime( 7927): VM exiting with result code 0, cleanup skipped.
-12-23 00:18:22.303 I/adbd    ( 2138): host-26: write thread spawning
-12-23 00:18:22.303 I/adbd    ( 2138): host-26: read thread spawning
-12-23 00:18:22.303 I/adbd    ( 2138): host-26: read failed: Success
-12-23 00:18:22.303 I/adbd    ( 2138): host-26: connection terminated: read failed
-12-23 00:18:22.303 I/adbd    ( 2138): host-26: already offline
-12-23 00:18:22.303 I/adbd    ( 2138): destroying transport host-26
-12-23 00:18:22.303 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): stopping
-12-23 00:18:22.303 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): stopped
-12-23 00:18:22.303 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): destructing
-12-23 00:18:22.303 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): already stopped
-12-23 00:18:23.232 D/AndroidRuntime( 7900): Shutting down VM
-12-23 00:18:23.804 I/adbd    ( 2138): host-12: write thread spawning
-12-23 00:18:23.804 I/adbd    ( 2138): host-12: read thread spawning
-12-23 00:18:23.804 I/adbd    ( 2138): host-12: read failed: Success
-12-23 00:18:23.804 I/adbd    ( 2138): host-12: connection terminated: read failed
-12-23 00:18:23.804 I/adbd    ( 2138): host-12: already offline
-12-23 00:18:23.804 I/adbd    ( 2138): destroying transport host-12
-12-23 00:18:23.804 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): stopping
-12-23 00:18:23.805 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): stopped
-12-23 00:18:23.805 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): destructing
-12-23 00:18:23.805 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): already stopped
-12-23 00:18:25.305 I/adbd    ( 2138): host-26: read thread spawning
-12-23 00:18:25.305 I/adbd    ( 2138): host-26: write thread spawning
-12-23 00:18:25.305 I/adbd    ( 2138): host-26: read failed: Success
-12-23 00:18:25.305 I/adbd    ( 2138): host-26: connection terminated: read failed
-12-23 00:18:25.305 I/adbd    ( 2138): host-26: already offline
-12-23 00:18:25.305 I/adbd    ( 2138): destroying transport host-26
-12-23 00:18:25.305 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): stopping
-12-23 00:18:25.306 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): stopped
-12-23 00:18:25.306 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): destructing
-12-23 00:18:25.306 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): already stopped
-12-23 00:18:25.434 D/AndroidRuntime( 7981): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-23 00:18:25.437 I/AndroidRuntime( 7981): Using default boot image
-12-23 00:18:25.437 I/AndroidRuntime( 7981): Leaving lock profiling enabled
-12-23 00:18:25.539 D/AndroidRuntime( 7981): Calling main entry com.android.commands.uiautomator.Launcher
-12-23 00:18:26.179 W/IntentService[D( 2398): type=1400 audit(0.0:47): avc: denied { read } for name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=268 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
-12-23 00:18:26.179 W/IntentService[D( 2398): type=1400 audit(0.0:48): avc: denied { read } for name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
-12-23 00:18:26.336 I/adbd    ( 2138): jdwp connection from 8032
-12-23 00:18:26.391 I/AndroidRuntime( 8032): VM exiting with result code 0, cleanup skipped.
-12-23 00:18:26.586 D/AndroidRuntime( 7981): Shutting down VM
-12-23 00:18:26.806 I/adbd    ( 2138): host-12: write thread spawning
-12-23 00:18:26.806 I/adbd    ( 2138): host-12: read thread spawning
-12-23 00:18:26.806 I/adbd    ( 2138): host-12: read failed: Success
-12-23 00:18:26.806 I/adbd    ( 2138): host-12: connection terminated: read failed
-12-23 00:18:26.806 I/adbd    ( 2138): host-12: already offline
-12-23 00:18:26.806 I/adbd    ( 2138): destroying transport host-12
-12-23 00:18:26.806 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): stopping
-12-23 00:18:26.806 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): stopped
-12-23 00:18:26.806 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): destructing
-12-23 00:18:26.806 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): already stopped
-12-23 00:18:28.308 I/adbd    ( 2138): host-26: read thread spawning
-12-23 00:18:28.308 I/adbd    ( 2138): host-26: write thread spawning
-12-23 00:18:28.308 I/adbd    ( 2138): host-26: read failed: Success
-12-23 00:18:28.308 I/adbd    ( 2138): host-26: connection terminated: read failed
-12-23 00:18:28.308 I/adbd    ( 2138): host-26: already offline
-12-23 00:18:28.308 I/adbd    ( 2138): destroying transport host-26
-12-23 00:18:28.308 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): stopping
-12-23 00:18:28.308 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): stopped
-12-23 00:18:28.308 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): destructing
-12-23 00:18:28.308 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): already stopped
-12-23 00:18:28.788 D/AndroidRuntime( 8085): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-23 00:18:28.792 I/AndroidRuntime( 8085): Using default boot image
-12-23 00:18:28.792 I/AndroidRuntime( 8085): Leaving lock profiling enabled
-12-23 00:18:28.900 D/AndroidRuntime( 8085): Calling main entry com.android.commands.uiautomator.Launcher
-12-23 00:18:29.809 I/adbd    ( 2138): host-12: read thread spawning
-12-23 00:18:29.809 I/adbd    ( 2138): host-12: write thread spawning
-12-23 00:18:29.809 I/adbd    ( 2138): host-12: read failed: Success
-12-23 00:18:29.809 I/adbd    ( 2138): host-12: connection terminated: read failed
-12-23 00:18:29.809 I/adbd    ( 2138): host-12: already offline
-12-23 00:18:29.809 I/adbd    ( 2138): destroying transport host-12
-12-23 00:18:29.809 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): stopping
-12-23 00:18:29.809 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): stopped
-12-23 00:18:29.809 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): destructing
-12-23 00:18:29.809 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): already stopped
-12-23 00:18:30.028 D/AndroidRuntime( 8085): Shutting down VM
-12-23 00:18:31.309 I/adbd    ( 2138): host-26: read thread spawning
-12-23 00:18:31.309 I/adbd    ( 2138): host-26: read failed: Success
-12-23 00:18:31.309 I/adbd    ( 2138): host-26: write thread spawning
-12-23 00:18:31.309 I/adbd    ( 2138): host-26: connection terminated: read failed
-12-23 00:18:31.309 I/adbd    ( 2138): host-26: already offline
-12-23 00:18:31.309 I/adbd    ( 2138): destroying transport host-26
-12-23 00:18:31.309 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): stopping
-12-23 00:18:31.310 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): stopped
-12-23 00:18:31.310 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): destructing
-12-23 00:18:31.310 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): already stopped
-12-23 00:18:32.259 D/AndroidRuntime( 8122): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-23 00:18:32.264 I/AndroidRuntime( 8122): Using default boot image
-12-23 00:18:32.264 I/AndroidRuntime( 8122): Leaving lock profiling enabled
-12-23 00:18:32.391 D/AndroidRuntime( 8122): Calling main entry com.android.commands.uiautomator.Launcher
-12-23 00:18:32.810 I/adbd    ( 2138): host-12: read thread spawning
-12-23 00:18:32.810 I/adbd    ( 2138): host-12: read failed: Success
-12-23 00:18:32.810 I/adbd    ( 2138): host-12: connection terminated: read failed
-12-23 00:18:32.811 I/adbd    ( 2138): host-12: already offline
-12-23 00:18:32.811 I/adbd    ( 2138): destroying transport host-12
-12-23 00:18:32.811 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): stopping
-12-23 00:18:32.813 I/adbd    ( 2138): host-12: write thread spawning
-12-23 00:18:32.813 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): stopped
-12-23 00:18:32.813 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): destructing
-12-23 00:18:32.813 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): already stopped
-12-23 00:18:33.545 D/AndroidRuntime( 8122): Shutting down VM
-12-23 00:18:34.312 I/adbd    ( 2138): host-26: read thread spawning
-12-23 00:18:34.312 I/adbd    ( 2138): host-26: read failed: Success
-12-23 00:18:34.312 I/adbd    ( 2138): host-26: connection terminated: read failed
-12-23 00:18:34.312 I/adbd    ( 2138): host-26: write thread spawning
-12-23 00:18:34.312 I/adbd    ( 2138): host-26: already offline
-12-23 00:18:34.312 I/adbd    ( 2138): destroying transport host-26
-12-23 00:18:34.312 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): stopping
-12-23 00:18:34.312 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): stopped
-12-23 00:18:34.312 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): destructing
-12-23 00:18:34.312 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): already stopped
-12-23 00:18:35.748 D/AndroidRuntime( 8217): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-23 00:18:35.752 I/AndroidRuntime( 8217): Using default boot image
-12-23 00:18:35.752 I/AndroidRuntime( 8217): Leaving lock profiling enabled
-12-23 00:18:35.814 I/adbd    ( 2138): host-12: write thread spawning
-12-23 00:18:35.814 I/adbd    ( 2138): host-12: read thread spawning
-12-23 00:18:35.814 I/adbd    ( 2138): host-12: read failed: Success
-12-23 00:18:35.814 I/adbd    ( 2138): host-12: connection terminated: read failed
-12-23 00:18:35.814 I/adbd    ( 2138): host-12: already offline
-12-23 00:18:35.814 I/adbd    ( 2138): destroying transport host-12
-12-23 00:18:35.814 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): stopping
-12-23 00:18:35.814 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): stopped
-12-23 00:18:35.814 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): destructing
-12-23 00:18:35.814 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): already stopped
-12-23 00:18:35.852 D/AndroidRuntime( 8217): Calling main entry com.android.commands.uiautomator.Launcher
-12-23 00:18:36.931 D/AndroidRuntime( 8217): Shutting down VM
-12-23 00:18:37.315 I/adbd    ( 2138): host-26: read thread spawning
-12-23 00:18:37.315 I/adbd    ( 2138): host-26: write thread spawning
-12-23 00:18:37.315 I/adbd    ( 2138): host-26: read failed: Success
-12-23 00:18:37.315 I/adbd    ( 2138): host-26: connection terminated: read failed
-12-23 00:18:37.315 I/adbd    ( 2138): host-26: already offline
-12-23 00:18:37.315 I/adbd    ( 2138): destroying transport host-26
-12-23 00:18:37.315 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): stopping
-12-23 00:18:37.315 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): stopped
-12-23 00:18:37.315 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): destructing
-12-23 00:18:37.315 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): already stopped
-12-23 00:18:38.815 I/adbd    ( 2138): host-12: read thread spawning
-12-23 00:18:38.815 I/adbd    ( 2138): host-12: write thread spawning
-12-23 00:18:38.815 I/adbd    ( 2138): host-12: read failed: Success
-12-23 00:18:38.815 I/adbd    ( 2138): host-12: connection terminated: read failed
-12-23 00:18:38.815 I/adbd    ( 2138): host-12: already offline
-12-23 00:18:38.815 I/adbd    ( 2138): destroying transport host-12
-12-23 00:18:38.815 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): stopping
-12-23 00:18:38.816 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): stopped
-12-23 00:18:38.816 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): destructing
-12-23 00:18:38.816 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): already stopped
-12-23 00:18:39.164 D/AndroidRuntime( 8248): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-23 00:18:39.168 I/AndroidRuntime( 8248): Using default boot image
-12-23 00:18:39.168 I/AndroidRuntime( 8248): Leaving lock profiling enabled
-12-23 00:18:39.267 D/AndroidRuntime( 8248): Calling main entry com.android.commands.uiautomator.Launcher
-12-23 00:18:40.304 D/AndroidRuntime( 8248): Shutting down VM
-12-23 00:18:40.320 I/adbd    ( 2138): host-26: write thread spawning
-12-23 00:18:40.321 I/adbd    ( 2138): host-26: read thread spawning
-12-23 00:18:40.321 I/adbd    ( 2138): host-26: read failed: Success
-12-23 00:18:40.321 I/adbd    ( 2138): host-26: connection terminated: read failed
-12-23 00:18:40.321 I/adbd    ( 2138): host-26: already offline
-12-23 00:18:40.321 I/adbd    ( 2138): destroying transport host-26
-12-23 00:18:40.321 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): stopping
-12-23 00:18:40.323 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): stopped
-12-23 00:18:40.323 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): destructing
-12-23 00:18:40.323 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): already stopped
-12-23 00:18:41.818 I/adbd    ( 2138): host-12: write thread spawning
-12-23 00:18:41.818 I/adbd    ( 2138): host-12: read thread spawning
-12-23 00:18:41.818 I/adbd    ( 2138): host-12: read failed: Success
-12-23 00:18:41.818 I/adbd    ( 2138): host-12: connection terminated: read failed
-12-23 00:18:41.818 I/adbd    ( 2138): host-12: already offline
-12-23 00:18:41.818 I/adbd    ( 2138): destroying transport host-12
-12-23 00:18:41.818 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): stopping
-12-23 00:18:41.818 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): stopped
-12-23 00:18:41.818 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): destructing
-12-23 00:18:41.818 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): already stopped
-12-23 00:18:42.479 D/AndroidRuntime( 8277): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-23 00:18:42.483 I/AndroidRuntime( 8277): Using default boot image
-12-23 00:18:42.483 I/AndroidRuntime( 8277): Leaving lock profiling enabled
-12-23 00:18:42.577 D/AndroidRuntime( 8277): Calling main entry com.android.commands.uiautomator.Launcher
-12-23 00:18:43.319 I/adbd    ( 2138): host-26: read thread spawning
-12-23 00:18:43.319 I/adbd    ( 2138): host-26: read failed: Success
-12-23 00:18:43.319 I/adbd    ( 2138): host-26: write thread spawning
-12-23 00:18:43.319 I/adbd    ( 2138): host-26: connection terminated: read failed
-12-23 00:18:43.319 I/adbd    ( 2138): host-26: already offline
-12-23 00:18:43.319 I/adbd    ( 2138): destroying transport host-26
-12-23 00:18:43.319 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): stopping
-12-23 00:18:43.319 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): stopped
-12-23 00:18:43.319 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): destructing
-12-23 00:18:43.319 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): already stopped
-12-23 00:18:43.621 D/AndroidRuntime( 8277): Shutting down VM
-12-23 00:18:44.524 D/AndroidRuntime( 8300): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-23 00:18:44.527 I/AndroidRuntime( 8300): Using default boot image
-12-23 00:18:44.527 I/AndroidRuntime( 8300): Leaving lock profiling enabled
-12-23 00:18:44.619 D/AndroidRuntime( 8300): Calling main entry com.android.commands.uiautomator.Launcher
-12-23 00:18:44.820 I/adbd    ( 2138): host-12: read thread spawning
-12-23 00:18:44.820 I/adbd    ( 2138): host-12: write thread spawning
-12-23 00:18:44.820 I/adbd    ( 2138): host-12: read failed: Success
-12-23 00:18:44.820 I/adbd    ( 2138): host-12: connection terminated: read failed
-12-23 00:18:44.820 I/adbd    ( 2138): host-12: already offline
-12-23 00:18:44.820 I/adbd    ( 2138): destroying transport host-12
-12-23 00:18:44.820 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): stopping
-12-23 00:18:44.820 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): stopped
-12-23 00:18:44.820 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): destructing
-12-23 00:18:44.820 I/adbd    ( 2138): BlockingConnectionAdapter(host-12): already stopped
-12-23 00:18:45.653 D/AndroidRuntime( 8300): Shutting down VM
-12-23 00:18:46.320 I/adbd    ( 2138): host-26: write thread spawning
-12-23 00:18:46.320 I/adbd    ( 2138): host-26: read thread spawning
-12-23 00:18:46.320 I/adbd    ( 2138): host-26: read failed: Success
-12-23 00:18:46.320 I/adbd    ( 2138): host-26: connection terminated: read failed
-12-23 00:18:46.320 I/adbd    ( 2138): host-26: already offline
-12-23 00:18:46.320 I/adbd    ( 2138): destroying transport host-26
-12-23 00:18:46.320 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): stopping
-12-23 00:18:46.321 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): stopped
-12-23 00:18:46.321 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): destructing
-12-23 00:18:46.321 I/adbd    ( 2138): BlockingConnectionAdapter(host-26): already stopped
+12-23 00:37:29.094 W/Looper  (  488): Slow delivery took 1571ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=2
+12-23 00:37:30.779 I/adbd    ( 1934): Waiting for persist.adb.tls_server.enable=1
+12-23 00:37:31.053 I/adbd    ( 2010): Waiting for persist.adb.tls_server.enable=1
+12-23 00:37:31.054 W/Looper  (  488): Slow delivery took 326ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=1
+12-23 00:37:31.055 I/adbd    ( 2010): adbd_auth: received a new framework connection
+12-23 00:37:31.056 I/adbd    ( 2010): adbd_auth: received new framework fd 18 (current = -1)
+12-23 00:37:31.187 I/adbd    ( 2010): Calling send_auth_request...
+12-23 00:37:31.202 I/adbd    ( 2010): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-23 00:37:31.205 I/adbd    ( 2010): adb client authorized
+12-23 00:37:38.233 I/WindowManager(  488): ANR in ActivityRecord{126969f u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity} t8}.  Reason: Application does not have a focused window
+12-23 00:37:45.796 E/AndroidRuntime( 1033): FATAL EXCEPTION: main
+12-23 00:37:45.796 E/AndroidRuntime( 1033): Process: com.google.android.apps.nexuslauncher, PID: 1033
+12-23 00:37:45.796 E/AndroidRuntime( 1033): android.view.InflateException: Binary XML file line #24 in com.google.android.apps.nexuslauncher:layout/transient_taskbar: Binary XML file line #24 in com.google.android.apps.nexuslauncher:layout/transient_taskbar: Error inflating class com.android.launcher3.taskbar.TaskbarView
+12-23 00:37:45.796 E/AndroidRuntime( 1033): Caused by: android.view.InflateException: Binary XML file line #24 in com.google.android.apps.nexuslauncher:layout/transient_taskbar: Error inflating class com.android.launcher3.taskbar.TaskbarView
+12-23 00:37:45.796 E/AndroidRuntime( 1033): Caused by: java.lang.reflect.InvocationTargetException
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at java.lang.reflect.Constructor.newInstance0(Native Method)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at java.lang.reflect.Constructor.newInstance(Constructor.java:343)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at android.view.LayoutInflater.createView(LayoutInflater.java:858)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at android.view.LayoutInflater.createViewFromTag(LayoutInflater.java:1010)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at android.view.LayoutInflater.createViewFromTag(LayoutInflater.java:965)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at android.view.LayoutInflater.rInflate(LayoutInflater.java:1127)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at android.view.LayoutInflater.rInflateChildren(LayoutInflater.java:1088)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at android.view.LayoutInflater.inflate(LayoutInflater.java:686)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at android.view.LayoutInflater.inflate(LayoutInflater.java:538)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at com.android.launcher3.taskbar.TaskbarActivityContext.<init>(Unknown Source:208)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at com.android.launcher3.taskbar.TaskbarManager.recreateTaskbar(Unknown Source:131)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at com.android.launcher3.taskbar.TaskbarManager.d(Unknown Source:11)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at N0.M.onDisplayInfoChanged(Unknown Source:2)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at com.android.launcher3.util.DisplayController.g(Unknown Source:28)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at W0.b.run(Unknown Source:30)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at com.android.launcher3.util.LooperExecutor.execute(Unknown Source:12)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at com.android.launcher3.util.DisplayController.handleInfoChange(Unknown Source:151)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at com.android.launcher3.util.DisplayController.onConfigurationChanged(Unknown Source:77)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at android.content.ComponentCallbacksController.lambda$dispatchConfigurationChanged$0(ComponentCallbacksController.java:91)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at android.content.ComponentCallbacksController$$ExternalSyntheticLambda2.accept(Unknown Source:4)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at android.content.ComponentCallbacksController.forAllComponentCallbacks(ComponentCallbacksController.java:124)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at android.content.ComponentCallbacksController.dispatchConfigurationChanged(ComponentCallbacksController.java:91)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at android.window.WindowContext.dispatchConfigurationChanged(WindowContext.java:142)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at android.window.WindowTokenClient.onConfigurationChanged(WindowTokenClient.java:253)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at android.window.WindowTokenClient$$ExternalSyntheticLambda1.accept(Unknown Source:16)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at com.android.internal.util.function.pooled.PooledLambdaImpl.doInvoke(PooledLambdaImpl.java:295)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at com.android.internal.util.function.pooled.PooledLambdaImpl.invoke(PooledLambdaImpl.java:204)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at com.android.internal.util.function.pooled.OmniFunction.run(OmniFunction.java:97)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at android.os.Handler.handleCallback(Handler.java:942)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at android.os.Looper.loopOnce(Looper.java:201)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at android.os.Looper.loop(Looper.java:288)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at android.app.ActivityThread.main(ActivityThread.java:7924)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at java.lang.reflect.Method.invoke(Native Method)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): Caused by: android.content.res.Resources$NotFoundException: Resource ID #0x7f0802b2
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at android.content.res.ResourcesImpl.getValueForDensity(ResourcesImpl.java:239)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at android.content.res.Resources.getDrawableForDensity(Resources.java:991)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at android.content.res.Resources.getDrawable(Resources.java:931)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at android.content.res.Resources.getDrawable(Resources.java:906)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at com.android.launcher3.taskbar.TaskbarView.<init>(SourceFile:26)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at com.android.launcher3.taskbar.TaskbarView.<init>(SourceFile:3)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	at com.android.launcher3.taskbar.TaskbarView.<init>(SourceFile:2)
+12-23 00:37:45.796 E/AndroidRuntime( 1033): 	... 36 more
+12-23 00:37:49.358 E/ActivityManager(  488): ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
