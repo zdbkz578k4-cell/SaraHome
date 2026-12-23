@@ -1,0 +1,39 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1273
+WaitTime: 1284
+Complete
+S55 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">en 
+S55 map: fix done
+S55 map: drag:1150:480:950:420 done
+S55 map: tap:1190:450 done
+S55 map: wait:14 done
+S55 map: touch «Start»
+S55 map: text:Start done
+S55 map: wait:2 done
+S55 map: https://routing.openstreetmap.de/routed-car: 528 m
+S55 map: driving 16 seconds
+S55 map: drive:200 done
+S55 map: location: last location=Location[gps 24.713960,46.676447 hAcc=5.0 et=+3m7s371ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S55 map: location: last location=null
+S55 map: location: 10192/com.example.duohome/EF6FB5A2 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S55 map: location: last location=Location[fused 24.713960,46.676447 hAcc=5.0 et=+3m7s371ms alt=600.0 vAcc=0.41875 vel=12.791565 sAcc=0.5 bear=64.51476 bAcc=30.0]
+S55 map: location: 10192/com.example.duohome/EF6FB5A2 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S55 map: location: last location=Location[gps 24.713960,46.676447 hAcc=5.0 et=+3m7s371ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S55 map: location: 12-23 21:41:33.019: fused provider +registration 10192/com.example.duohome/FA6C56EF -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S55 map: location: 12-23 21:41:33.051: fused provider +registration 10192/com.example.duohome/027F70D1 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S55 Total frames rendered: 253
+S55 Janky frames: 253 (100.00%)
+S55 Janky frames (legacy): 66 (26.09%)
+S55 50th percentile: 40ms
+S55 90th percentile: 97ms
+S55 99th percentile: 300ms
+S55 50th gpu percentile: 4950ms
+S55 90th gpu percentile: 4950ms
+S55 99th gpu percentile: 4950ms
+S55 1280x720 en - drive=off: 566498 bytes
