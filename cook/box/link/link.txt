@@ -1,33 +1,17 @@
-20:35:45 android 13 user adb.secure 1
-20:36:17 wifi 
-20:37:00 OK   step 1 is waiting 
-20:37:05 OK   step 1 done by itself 
-20:37:07 tap افتح الإعداد 890 604 1230 672 com.example.duohome
-20:37:12 OK   Android's page for windows over others opens | topResumedActivity=ActivityRecord{5ca7d76 u0 com.android.settings/.Settings$OverlaySettingsActivity} t10}
-20:37:17 tap افتح الإعداد 890 604 1230 672 com.example.duohome
-20:37:22 OK   Android's page for Sara Home's notifications opens | topResumedActivity=ActivityRecord{2b8faa1 u0 com.android.settings/.Settings$AppNotificationSettingsActivity} t10}
-20:37:26 tap افتح الإعداد 890 604 1230 672 com.example.duohome
-20:37:32 in front: topResumedActivity=ActivityRecord{43aaabb u0 com.android.settings/.Settings$DevelopmentSettingsDashboardActivity} t10}
-20:37:35 OK   Android's developer options open | topResumedActivity=ActivityRecord{43aaabb u0 com.android.settings/.Settings$DevelopmentSettingsDashboardActivity} t10}
-20:37:45 OK   the row «wireless debugging» has the name the page says | تصحيح الأخطاء اللاسلكي
-20:37:54 OK   Android asks about the network, with «always» | السماح باستخدام هذه الميزة على هذه الشبكة دائمًا
-20:37:57 OK   wireless debugging is on 
-20:38:00 OK   the row «pair with a code» has the name the page says | إقران الجهاز باستخدام رمز الإقران
-20:38:02 OK   Android shows six digits 
-20:38:04 the notification came down by itself: True
-20:38:11 OK   a wrong code typed 
-20:38:16 OK   a wrong code is refused, and said so 
-20:38:24 OK   Android shows new digits 
-20:38:30 the notification came down by itself: False
-20:38:40 OK   the right code typed 
-20:38:43 OK   linked, and Sara Home is back in front (18 s) 
-20:38:50 OK   the notification is gone 
-20:38:50 OK   the right to turn it on again was given 
-20:39:11 OK   linked again after Sara Home restarts 
-20:39:58 wireless debugging after the start: 0
-20:40:19 OK   linked again by itself after the box restarts 
-20:40:30 OK   unlinked: the first page is back 
-20:40:30 OK   wireless debugging is off again 
-20:40:30 OK   the right was given back 
-20:40:30 OK   Sara Home did not crash 
-20:40:30 failures: 0
+21:35:26 android 13 user adb.secure 1
+21:35:55 wifi 
+21:36:39 OK   step 1 is waiting 
+21:36:45 OK   step 1 done by itself 
+21:36:47 tap افتح الإعداد 890 604 1230 672 com.example.duohome
+21:36:52 OK   Android's page for windows over others opens | topResumedActivity=ActivityRecord{1fbfa2 u0 com.android.settings/.Settings$OverlaySettingsActivity} t10}
+21:36:57 tap افتح الإعداد 890 604 1230 672 com.example.duohome
+21:37:02 OK   Android's page for Sara Home's notifications opens | topResumedActivity=ActivityRecord{c02cc7d u0 com.android.settings/.Settings$AppNotificationSettingsActivity} t10}
+21:37:06 tap افتح الإعداد 890 604 1230 672 com.example.duohome
+21:37:12 in front: topResumedActivity=ActivityRecord{c2d6687 u0 com.android.settings/.Settings$DevelopmentSettingsDashboardActivity} t10}
+21:37:15 OK   Android's developer options open | topResumedActivity=ActivityRecord{c2d6687 u0 com.android.settings/.Settings$DevelopmentSettingsDashboardActivity} t10}
+21:37:24 OK   the row «wireless debugging» has the name the page says | تصحيح الأخطاء اللاسلكي
+21:37:45 FAIL Android asks about the network, with «always» | 
+21:38:02 FAIL wireless debugging is on | 
+21:38:19 FAIL the row «pair with a code» has the name the page says | 
+21:39:49 OK   Sara Home did not crash 
+21:39:49 failures: 3
