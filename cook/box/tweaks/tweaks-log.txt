@@ -1,0 +1,127 @@
+12-22 21:15:50.260 D/CompatConfig(  490): No directory /apex/com.android.adbd/etc/compatconfig, skipping
+12-22 21:15:50.411 D/PackageManager(  490): Directories scanned as system partitions: [/system:0, /vendor:524288, /odm:4194304, /oem:262144, /product:1048576, /system_ext:2097152, /apex/com.android.btservices:8388608, /apex/com.android.os.statsd:25165824, /apex/com.android.cellbroadcast:25165824, /apex/com.android.permission:25165824, /apex/com.android.wifi:25165824, /apex/com.android.media.swcodec:25165824, /apex/com.android.art:25165824, /apex/com.android.conscrypt:25165824, /apex/com.android.neuralnetworks:25165824, /apex/com.android.adbd:25165824, /apex/com.android.apex.cts.shim:8388608, /apex/com.android.vndk.v33:8388608, /apex/com.android.ipsec:25165824, /apex/com.android.uwb:25165824, /apex/com.android.ondevicepersonalization:25165824, /apex/com.android.runtime:8388608, /apex/com.android.scheduling:25165824, /apex/com.android.media:25165824, /apex/com.android.extservices:25165824, /apex/com.android.tethering:25165824, /apex/com.google.mainline.primary.libs:8388608, /apex/com.android.resolv:25165824, /apex/com.android.adservices:25165824, /apex/com.android.i18n:8388608, /apex/com.android.tzdata:8388608, /apex/com.android.appsearch:25165824, /apex/com.android.sdkext:25165824, /apex/com.android.mediaprovider:25165824]
+12-22 21:16:04.385 I/AndroidRuntime(  905): VM exiting with result code 0, cleanup skipped.
+12-22 21:16:10.781 W/Looper  (  490): Slow dispatch took 190ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=12
+12-22 21:16:11.002 D/vold_prepare_subdirs( 1580): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.adbd
+12-22 21:16:14.496 I/adbd    ( 2058): persist.adb.watchdog set to ''
+12-22 21:16:14.498 I/adbd    ( 2058): persist.sys.test_harness set to ''
+12-22 21:16:14.498 I/adbd    ( 2058): adb watchdog timeout set to 600 seconds
+12-22 21:16:14.511 W/Looper  (  490): Slow delivery took 240ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=1
+12-22 21:16:14.513 I/adbd    ( 2058): Waiting for persist.adb.tls_server.enable=1
+12-22 21:16:14.573 I/adbd    ( 2058): Setup mdns on port= 5555
+12-22 21:16:14.609 I/adbd    ( 2058): adbd_auth: received a new framework connection
+12-22 21:16:14.612 I/adbd    ( 2058): adbd listening on tcp:5555
+12-22 21:16:14.612 I/adbd    ( 2058): adbd listening on vsock:5555
+12-22 21:16:14.612 I/adbd    ( 2058): adbd started
+12-22 21:16:14.615 I/adbd    ( 2058): adbd_auth: received new framework fd 12 (current = -1)
+12-22 21:16:14.766 I/adbd    ( 2058): jdwp connection from 788
+12-22 21:16:15.165 I/adbd    ( 2058): host-19: read thread spawning
+12-22 21:16:15.165 I/adbd    ( 2058): host-19: write thread spawning
+12-22 21:16:15.167 I/adbd    ( 2058): host-21: write thread spawning
+12-22 21:16:15.187 I/adbd    ( 2058): host-21: read thread spawning
+12-22 21:16:15.187 I/adbd    ( 2058): host-21: already offline
+12-22 21:16:15.187 I/adbd    ( 2058): Calling send_auth_request...
+12-22 21:16:15.205 I/adbd    ( 2058): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-22 21:16:15.208 I/adbd    ( 2058): adb client authorized
+12-22 21:16:15.675 I/adbd    ( 2058): adbd mDNS service _adb._tcp registered: 1
+12-22 21:16:15.884 I/adbd    ( 2058): jdwp connection from 2333
+12-22 21:16:16.215 I/adbd    ( 2058): jdwp connection from 2388
+12-22 21:16:22.275 D/AndroidRuntime( 3060): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 21:16:22.284 I/AndroidRuntime( 3060): Using default boot image
+12-22 21:16:22.284 I/AndroidRuntime( 3060): Leaving lock profiling enabled
+12-22 21:16:22.443 D/AndroidRuntime( 3060): Calling main entry com.android.commands.svc.Svc
+12-22 21:16:22.446 D/AndroidRuntime( 3060): Shutting down VM
+12-22 21:16:22.450 I/AndroidRuntime( 3060): NOTE: attach of thread 'binder:3060_2' failed
+12-22 21:16:34.450 W/binder:2556_2( 2556): type=1400 audit(0.0:15): avc: denied { read } for name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=268 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-22 21:16:34.450 W/binder:2556_2( 2556): type=1400 audit(0.0:16): avc: denied { read } for name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-22 21:16:36.150 W/binder:2556_2( 2556): type=1400 audit(0.0:17): avc: denied { read } for name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=268 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-22 21:16:36.162 W/binder:2556_2( 2556): type=1400 audit(0.0:18): avc: denied { read } for name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-22 21:16:40.966 W/binder:2556_6( 2556): type=1400 audit(0.0:19): avc: denied { read } for name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=268 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-22 21:16:40.998 W/binder:2556_6( 2556): type=1400 audit(0.0:20): avc: denied { read } for name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-22 21:16:41.342 W/binder:2556_5( 2556): type=1400 audit(0.0:21): avc: denied { read } for name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=268 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-22 21:16:41.342 W/binder:2556_5( 2556): type=1400 audit(0.0:22): avc: denied { read } for name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-22 21:16:43.246 W/binder:2556_5( 2556): type=1400 audit(0.0:23): avc: denied { read } for name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=268 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-22 21:16:43.246 W/binder:2556_5( 2556): type=1400 audit(0.0:24): avc: denied { read } for name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-22 21:16:46.350 W/binder:2556_5( 2556): type=1400 audit(0.0:25): avc: denied { read } for name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=268 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-22 21:16:46.362 W/binder:2556_5( 2556): type=1400 audit(0.0:26): avc: denied { read } for name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-22 21:16:47.974 W/binder:2556_5( 2556): type=1400 audit(0.0:27): avc: denied { read } for name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=268 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-22 21:16:47.994 W/binder:2556_5( 2556): type=1400 audit(0.0:28): avc: denied { read } for name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-22 21:16:49.014 W/binder:2556_6( 2556): type=1400 audit(0.0:29): avc: denied { read } for name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=268 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-22 21:16:49.018 W/binder:2556_6( 2556): type=1400 audit(0.0:30): avc: denied { read } for name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-22 21:16:49.418 W/binder:2556_7( 2556): type=1400 audit(0.0:31): avc: denied { read } for name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=268 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-22 21:16:49.418 W/binder:2556_7( 2556): type=1400 audit(0.0:32): avc: denied { read } for name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-22 21:16:56.810 W/binder:2556_6( 2556): type=1400 audit(0.0:33): avc: denied { read } for name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=268 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-22 21:16:56.830 W/binder:2556_6( 2556): type=1400 audit(0.0:34): avc: denied { read } for name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-22 21:16:58.989 I/adbd    ( 2058): jdwp connection from 4976
+12-22 21:17:07.170 W/binder:2556_6( 2556): type=1400 audit(0.0:35): avc: denied { read } for name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=268 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-22 21:17:07.194 W/binder:2556_6( 2556): type=1400 audit(0.0:36): avc: denied { read } for name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-22 21:17:10.056 I/adbd    ( 2058): jdwp connection from 5589
+12-22 21:17:10.352 I/AndroidRuntime( 5589): VM exiting with result code 0, cleanup skipped.
+12-22 21:17:12.562 D/AndroidRuntime( 5687): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 21:17:12.634 I/AndroidRuntime( 5687): Using default boot image
+12-22 21:17:12.634 I/AndroidRuntime( 5687): Leaving lock profiling enabled
+12-22 21:17:13.428 D/AndroidRuntime( 5687): Calling main entry com.android.commands.uiautomator.Launcher
+12-22 21:17:13.868 I/adbd    ( 2058): jdwp connection from 5950
+12-22 21:17:17.017 D/AndroidRuntime( 5687): Shutting down VM
+12-22 21:17:17.106 W/binder:2556_3( 2556): type=1400 audit(0.0:37): avc: denied { read } for name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=268 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-22 21:17:17.134 W/binder:2556_3( 2556): type=1400 audit(0.0:38): avc: denied { read } for name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-22 21:17:17.369 I/adbd    ( 2058): jdwp connection from 6175
+12-22 21:17:18.554 D/AndroidRuntime( 6263): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 21:17:18.558 I/AndroidRuntime( 6263): Using default boot image
+12-22 21:17:18.558 I/AndroidRuntime( 6263): Leaving lock profiling enabled
+12-22 21:17:18.672 D/AndroidRuntime( 6263): Calling main entry com.android.commands.uiautomator.Launcher
+12-22 21:17:19.786 D/AndroidRuntime( 6263): Shutting down VM
+12-22 21:17:21.264 D/AndroidRuntime( 6456): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 21:17:21.269 I/AndroidRuntime( 6456): Using default boot image
+12-22 21:17:21.269 I/AndroidRuntime( 6456): Leaving lock profiling enabled
+12-22 21:17:21.483 D/AndroidRuntime( 6456): Calling main entry com.android.commands.uiautomator.Launcher
+12-22 21:17:23.385 D/AndroidRuntime( 6456): Shutting down VM
+12-22 21:17:24.807 D/AndroidRuntime( 6637): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 21:17:24.811 I/AndroidRuntime( 6637): Using default boot image
+12-22 21:17:24.811 I/AndroidRuntime( 6637): Leaving lock profiling enabled
+12-22 21:17:24.922 D/AndroidRuntime( 6637): Calling main entry com.android.commands.uiautomator.Launcher
+12-22 21:17:25.618 W/binder:2556_3( 2556): type=1400 audit(0.0:39): avc: denied { read } for name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=268 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-22 21:17:25.630 W/binder:2556_3( 2556): type=1400 audit(0.0:40): avc: denied { read } for name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-22 21:17:26.046 D/AndroidRuntime( 6637): Shutting down VM
+12-22 21:17:27.593 D/AndroidRuntime( 6783): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 21:17:27.599 I/AndroidRuntime( 6783): Using default boot image
+12-22 21:17:27.599 I/AndroidRuntime( 6783): Leaving lock profiling enabled
+12-22 21:17:27.765 D/AndroidRuntime( 6783): Calling main entry com.android.commands.uiautomator.Launcher
+12-22 21:17:28.822 W/binder:2556_7( 2556): type=1400 audit(0.0:41): avc: denied { read } for name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=268 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-22 21:17:28.822 W/binder:2556_7( 2556): type=1400 audit(0.0:42): avc: denied { read } for name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-22 21:17:29.527 D/AndroidRuntime( 6783): Shutting down VM
+12-22 21:17:30.721 I/AndroidRuntime( 5950): VM exiting with result code 0, cleanup skipped.
+12-22 21:17:30.951 I/adbd    ( 2058): jdwp connection from 6837
+12-22 21:17:30.990 D/AndroidRuntime( 6835): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 21:17:30.994 I/AndroidRuntime( 6835): Using default boot image
+12-22 21:17:30.994 I/AndroidRuntime( 6835): Leaving lock profiling enabled
+12-22 21:17:31.032 I/AndroidRuntime( 6837): VM exiting with result code 0, cleanup skipped.
+12-22 21:17:31.058 I/adbd    ( 2058): jdwp connection from 6855
+12-22 21:17:31.093 D/AndroidRuntime( 6835): Calling main entry com.android.commands.uiautomator.Launcher
+12-22 21:17:31.116 I/AndroidRuntime( 6855): VM exiting with result code 0, cleanup skipped.
+12-22 21:17:31.212 I/adbd    ( 2058): jdwp connection from 6889
+12-22 21:17:31.322 I/AndroidRuntime( 6889): VM exiting with result code 0, cleanup skipped.
+12-22 21:17:32.187 D/AndroidRuntime( 6835): Shutting down VM
+12-22 21:17:33.693 D/AndroidRuntime( 6964): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 21:17:33.695 I/adbd    ( 2058): jdwp connection from 6967
+12-22 21:17:33.697 I/AndroidRuntime( 6964): Using default boot image
+12-22 21:17:33.697 I/AndroidRuntime( 6964): Leaving lock profiling enabled
+12-22 21:17:33.743 I/AndroidRuntime( 6967): VM exiting with result code 0, cleanup skipped.
+12-22 21:17:33.765 I/adbd    ( 2058): jdwp connection from 6987
+12-22 21:17:33.790 D/AndroidRuntime( 6964): Calling main entry com.android.commands.uiautomator.Launcher
+12-22 21:17:33.821 I/AndroidRuntime( 6987): VM exiting with result code 0, cleanup skipped.
+12-22 21:17:34.823 D/AndroidRuntime( 6964): Shutting down VM
+12-22 21:17:36.257 D/AndroidRuntime( 7044): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 21:17:36.261 I/AndroidRuntime( 7044): Using default boot image
+12-22 21:17:36.261 I/AndroidRuntime( 7044): Leaving lock profiling enabled
+12-22 21:17:36.358 D/AndroidRuntime( 7044): Calling main entry com.android.commands.uiautomator.Launcher
+12-22 21:17:36.707 I/adbd    ( 2058): jdwp connection from 7061
+12-22 21:17:36.757 I/AndroidRuntime( 7061): VM exiting with result code 0, cleanup skipped.
+12-22 21:17:36.781 I/adbd    ( 2058): jdwp connection from 7079
+12-22 21:17:36.823 I/AndroidRuntime( 7079): VM exiting with result code 0, cleanup skipped.
+12-22 21:17:37.394 D/AndroidRuntime( 7044): Shutting down VM
+12-22 21:17:38.300 D/AndroidRuntime( 7103): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 21:17:38.304 I/AndroidRuntime( 7103): Using default boot image
+12-22 21:17:38.304 I/AndroidRuntime( 7103): Leaving lock profiling enabled
+12-22 21:17:38.392 D/AndroidRuntime( 7103): Calling main entry com.android.commands.uiautomator.Launcher
+12-22 21:17:39.450 D/AndroidRuntime( 7103): Shutting down VM
