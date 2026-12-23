@@ -5,23 +5,23 @@ Starting: Intent { cmp=com.example.duohome/.HomeActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.example.duohome/.HomeActivity
-TotalTime: 1118
-WaitTime: 1133
+TotalTime: 1302
+WaitTime: 1357
 Complete
 S08 prefs after launch: name="ui_language">ar name="tv_backdrop_id">- name="drive_mode">off 
-S08 drop address: http://10.0.2.16:8765/7b45f2066b08
+S08 drop address: http://10.0.2.16:8765/bf76668d77e0
 S08 drop page: أرسل إلى
 S08 drop small: ok
 S08 drop big: ok
 S08 drop wrong key: 404
-S08 drop saved: total 2944 -rwxrwx--- 1 u0_a179 media_rw 3000000 2026-12-23 08:24 trip-photo.jpg -rwxrwx--- 1 u0_a179 media_rw      20 2026-12-23 08:24 ملاحظة.txt 
-S08 Total frames rendered: 68
-S08 Janky frames: 66 (97.06%)
-S08 Janky frames (legacy): 31 (45.59%)
-S08 50th percentile: 36ms
-S08 90th percentile: 85ms
+S08 drop saved: total 2944 -rwxrwx--- 1 u0_a190 media_rw 3000000 2026-12-23 08:35 trip-photo.jpg -rwxrwx--- 1 u0_a190 media_rw      20 2026-12-23 08:35 ملاحظة.txt 
+S08 Total frames rendered: 75
+S08 Janky frames: 75 (100.00%)
+S08 Janky frames (legacy): 38 (50.67%)
+S08 50th percentile: 77ms
+S08 90th percentile: 150ms
 S08 99th percentile: 850ms
 S08 50th gpu percentile: 4950ms
 S08 90th gpu percentile: 4950ms
 S08 99th gpu percentile: 4950ms
-S08 1280x720 ar - drive=off: 46058 bytes
+S08 1280x720 ar - drive=off: 46223 bytes
