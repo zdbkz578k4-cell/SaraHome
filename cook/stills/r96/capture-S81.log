@@ -1,0 +1,36 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1042
+WaitTime: 1109
+Complete
+S81 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S81 map: touch «القائمة السريعة»
+S81 map: desc:القائمة_السريعة done
+S81 map: touch «إعدادات سارة هوم»
+S81 map: text:إعدادات_سارة_هوم done
+S81 map: wait:4 done
+S81 map: on screen: إعدادات سارة هوم للسيارة" المظهر" اللغة / Language" العربية" الألوان" تلقائي: فاتح بالنهار وأزرق بحري بالليل" البطاقات الزجاجية" تظهر الخريطة من خلف البطاقات وينكسر الضوء عند حوافها؛ أوقفها لتعود البطاقات المصمتة، أو إن بطؤت الخريطة" شفافية البطاقات" الليل 76% · النهار 70% · المس لضبطها على الشاشة الرئيسية" عدد أعمدة التطبيقات" 5 أعمدة في الصف (4 / 5 / 6)" 
+S81 map: see done
+S81 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m33s663ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S81 map: location: last location=null
+S81 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+2m33s663ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S81 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m33s663ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S81 map: location: 12-23 22:45:05.358: fused provider +registration 10192/com.example.duohome/27A692CB -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S81 map: location: 12-23 22:45:05.389: fused provider +registration 10192/com.example.duohome/2B403C30 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S81 map: location: 12-23 22:45:05.414: gps provider +registration 10192/com.example.duohome/8786D3A4 -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S81 map: location: 12-23 22:45:05.415: fused provider +registration 10192/com.example.duohome/8786D3A4 -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S81 Total frames rendered: 40
+S81 Janky frames: 40 (100.00%)
+S81 Janky frames (legacy): 32 (80.00%)
+S81 50th percentile: 97ms
+S81 90th percentile: 550ms
+S81 99th percentile: 1150ms
+S81 50th gpu percentile: 4950ms
+S81 90th gpu percentile: 4950ms
+S81 99th gpu percentile: 4950ms
+S81 1920x720 ar - drive=off: 75091 bytes
