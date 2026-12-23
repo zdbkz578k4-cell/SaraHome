@@ -984,8 +984,7 @@ final class CarDeck implements NowPlaying.Listener {
         }
         wxIcon.setImageResource(WeatherPage.icon(w.code, skyIsDay(home.prefs)));
         temp.setText(L10n.local(Math.round(w.temp) + "°"));
-        // A reading without the day's two ends (the service sent 0 and 0 once): the sky alone.
-        sky.setText(L10n.local(sky(w.code) + (w.max > w.min ? " · " + Math.round(w.max) + "° / " + Math.round(w.min) + "°" : "")));
+        sky.setText(L10n.local(sky(w.code) + (w.hasEnds() ? " · " + Math.round(w.max) + "° / " + Math.round(w.min) + "°" : "")));
     }
 
     /** The sky in words from the forecast's weather code (WMO). */

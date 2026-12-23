@@ -29,6 +29,11 @@ final class Weather {
             this.day = day;
             this.time = time;
         }
+
+        /** The day's highest and lowest are known: the service answers 0 and 0 now and then. */
+        boolean hasEnds() {
+            return max > min;
+        }
     }
 
     /** One hour of the forecast. */

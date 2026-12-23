@@ -78,8 +78,8 @@ final class WeatherPage {
         rLp.topMargin = tv.dpx(18);
         root.addView(row, rLp);
 
-        TextView foot = tv.dtext(L10n.local(L10n.t("العظمى") + " " + Math.round(w.max) + "° · " + L10n.t("الصغرى") + " "
-                + Math.round(w.min) + "°"), MenuStyle.SMALL, MenuStyle.c(0xFFB0BDD6), 600);
+        TextView foot = tv.dtext(!w.hasEnds() ? "" : L10n.local(L10n.t("العظمى") + " " + Math.round(w.max) + "° · "
+                + L10n.t("الصغرى") + " " + Math.round(w.min) + "°"), MenuStyle.SMALL, MenuStyle.c(0xFFB0BDD6), 600);
         LinearLayout fRow = new LinearLayout(c);
         fRow.setGravity(Gravity.CENTER_VERTICAL);
         fRow.addView(foot, new LinearLayout.LayoutParams(0, -2, 1f));
