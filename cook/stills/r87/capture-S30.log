@@ -5,18 +5,18 @@ Starting: Intent { cmp=com.example.duohome/.HomeActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.example.duohome/.HomeActivity
-TotalTime: 1524
-WaitTime: 1530
+TotalTime: 730
+WaitTime: 734
 Complete
 S30 prefs after launch: name="ui_language">ar name="tv_backdrop_id">- name="drive_mode">off 
 S30 tap at 1092,244
-S30 Total frames rendered: 104
-S30 Janky frames: 104 (100.00%)
-S30 Janky frames (legacy): 21 (20.19%)
+S30 Total frames rendered: 105
+S30 Janky frames: 105 (100.00%)
+S30 Janky frames (legacy): 22 (20.95%)
 S30 50th percentile: 46ms
-S30 90th percentile: 117ms
-S30 99th percentile: 600ms
+S30 90th percentile: 125ms
+S30 99th percentile: 350ms
 S30 50th gpu percentile: 4950ms
 S30 90th gpu percentile: 4950ms
 S30 99th gpu percentile: 4950ms
-S30 1280x720 ar - drive=off: 49244 bytes
+S30 1280x720 ar - drive=off: 56684 bytes
