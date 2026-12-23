@@ -1,10 +1,35 @@
-12-23 00:47:01.371 W/Looper  (  492): Slow delivery took 292ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=1
-12-23 00:47:01.385 I/adbd    ( 2058): Waiting for persist.adb.tls_server.enable=1
-12-23 00:47:01.592 I/adbd    ( 2058): adbd_auth: received a new framework connection
-12-23 00:47:01.594 I/adbd    ( 2058): adbd_auth: received new framework fd 18 (current = -1)
-12-23 00:47:01.801 I/adbd    ( 2058): Calling send_auth_request...
-12-23 00:47:01.833 I/adbd    ( 2058): adbd_auth: loading keys from /data/misc/adb/adb_keys
-12-23 00:47:01.867 I/adbd    ( 2058): adb client authorized
-12-23 00:50:09.896 W/dex2oat64(10249): Accessing hidden method Landroid/net/nsd/NsdManager;->registerServiceInfoCallback(Landroid/net/nsd/NsdServiceInfo;Ljava/util/concurrent/Executor;Landroid/net/nsd/NsdManager$ServiceInfoCallback;)V (blocked, linking, denied)
-12-23 00:50:09.911 W/dex2oat64(10249): Accessing hidden method Landroid/net/nsd/NsdServiceInfo;->getHostAddresses()Ljava/util/List; (blocked, linking, denied)
-12-23 00:50:09.911 W/dex2oat64(10249): Accessing hidden method Landroid/net/nsd/NsdServiceInfo;->setHostAddresses(Ljava/util/List;)V (blocked, linking, denied)
+12-22 21:57:01.099 W/Looper  (  491): Slow delivery took 1219ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=8
+12-22 21:57:02.567 I/adbd    ( 1854): Waiting for persist.adb.tls_server.enable=1
+12-22 21:57:02.754 I/adbd    ( 1989): Waiting for persist.adb.tls_server.enable=1
+12-22 21:57:02.773 W/Looper  (  491): Slow delivery took 224ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=1
+12-22 21:57:02.793 I/adbd    ( 1989): adbd_auth: received a new framework connection
+12-22 21:57:02.794 I/adbd    ( 1989): adbd_auth: received new framework fd 18 (current = -1)
+12-22 21:57:03.147 I/adbd    ( 1989): Calling send_auth_request...
+12-22 21:57:03.166 I/adbd    ( 1989): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-22 21:57:03.168 I/adbd    ( 1989): adb client authorized
+12-22 21:58:11.396 W/AdbDebuggingManager(  491): Read failed with count -1
+12-22 21:58:11.398 E/AdbDebuggingManager(  491): Caught an exception opening the socket: java.io.IOException: Connection refused
+12-22 21:58:11.456 I/adbd    ( 6998): Waiting for persist.adb.tls_server.enable=1
+12-22 21:58:12.659 I/adbd    ( 6998): Calling send_auth_request...
+12-22 21:58:12.661 I/adbd    ( 6998): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-22 21:58:12.663 I/adbd    ( 6998): adb client authorized
+12-22 21:58:13.398 I/adbd    ( 6998): adbd_auth: received a new framework connection
+12-22 21:58:13.398 I/adbd    ( 6998): adbd_auth: received new framework fd 26 (current = -1)
+12-22 21:58:13.398 I/adbd    ( 6998): adbd_auth: marking framework writable
+12-22 21:58:18.642 I/adbd    ( 6998): Calling send_auth_request...
+12-22 21:58:18.667 I/adbd    ( 6998): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-22 21:58:18.667 I/adbd    ( 6998): Calling send_auth_request...
+12-22 21:58:18.688 I/adbd    ( 6998): prompting user to authorize key
+12-22 21:58:18.688 I/adbd    ( 6998): adbd_auth: sending prompt with id 1
+12-22 21:58:18.688 I/adbd    ( 6998): adbd_auth: prompting user for adb authentication
+12-22 21:58:18.688 I/adbd    ( 6998): adbd_auth: marking framework writable
+12-22 21:58:18.688 D/AdbDebuggingManager(  491): Received public key: QAAAADuJUxoNmGUEVBYdFwxw4aPDx4x1HzZDgy12fGF4ktV6RoDYIPhX6UIXVAPab8JNHFXquy0rRq+n2TQux/On+irReDl3Nfeo4NnSj4y9hPriIyVH2GE866I+/bXM+609vajEG5T1sJC4Xq55Qgk9v5ctkOPIIfRR4LM3FuiNWQZDvTjfgSjvrxNGw3JwZZ5l+pJe8xyifZiJtNj3FJLIwIGQ0oc2HbSwUZsjnWh3tEcVeZKv2uZsQDDquIaBMRQzXivxUGkjueQGxdT/1NiAF3KQYMLzIl0cPuGHOGVNbXdEKAOXUYuaBjWRsUc2BMWdbeUcu0YM4aFyWh10obTHLYT+pbTLLErwJtSGYO7DypiDmR9M2wgT02NLCSN+G4+ojQbQ2dcMusYCfvFXx9R5AWjlmwUlO5R/Qx4iVQsRUOahlHObuy50k4JVdyzk58bdotaIEJbCe9iFXNmd+qQ5iEd0YDbwuIoyqX5/TGH7tNx4ajC7DbTNnBfeRxefv1J35thyKsFGDOMqyi4bV/pTTbZbTxLH4Rgj6KowUxXuT9vb5lEdwFEBb49wxjm4IT6dvkXCSfrz+IZ9wRl0ffLDT7QuxJEyf8/i/1UsQuNdiu8nFRELPVpz22+1teFiXd9FLgQNBk6cd5flNJaTicUjWCERKCdOAvlvGyM9oa8IXjItalVmLgEAAQA= SaraHome@box
+12-22 21:58:23.476 I/adbd    ( 6998): adbd_auth: received packet: OK
+12-22 21:58:23.476 I/adbd    ( 6998): adb client 1 authorized
+12-22 21:58:23.476 I/adbd    ( 6998): adbd_auth: no prompts to send
+12-22 21:58:23.476 I/adbd    ( 6998): adb client authorized
+12-22 21:58:23.477 I/SaraHome( 4782): box: linked on 5555
+12-22 22:00:04.377 I/adbd    ( 6998): Calling send_auth_request...
+12-22 22:00:04.383 I/adbd    ( 6998): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-22 22:00:04.383 I/adbd    ( 6998): adb client authorized
+12-22 22:00:04.385 I/SaraHome( 8193): box: linked on 5555

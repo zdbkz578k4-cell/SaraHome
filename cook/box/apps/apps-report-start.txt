@@ -1,0 +1,136 @@
+تقرير حالة العلبة — سارة هوم 5.6.0-car
+2026-12-22 22:02 · Android 13
+
+===== النظام =====
+Google
+sdk_gphone64_x86_64
+
+13
+TE1A.240213.009
+user
+5.15.119-android13-8-00034-gd34029c8258b-ab10871489
+ 22:02:39 up 6 min,  0 users,  load average: 0.36, 1.48, 0.97
+
+===== الشاشة =====
+Physical size: 1080x2400
+Override size: 1280x720
+Physical density: 420
+Override density: 160
+1
+1
+Night mode: no
+
+===== الذاكرة =====
+MemTotal:        4007912 kB
+MemFree:          375220 kB
+MemAvailable:    1879728 kB
+Buffers:           64460 kB
+Cached:          1925352 kB
+SwapCached:         4388 kB
+Active:          1175160 kB
+Inactive:        1835788 kB
+Active(anon):     192080 kB
+Inactive(anon):   855364 kB
+Active(file):     983080 kB
+Inactive(file):   980424 kB
+Unevictable:       10072 kB
+Mlocked:           10072 kB
+SwapTotal:       3005928 kB
+SwapFree:        2729704 kB
+Dirty:               132 kB
+Writeback:             0 kB
+AnonPages:       1027712 kB
+Mapped:          1026724 kB
+cat: /proc/swaps: Permission denied
+192m
+
+
+===== ما يستعمل الذاكرة =====
+Applications Memory Usage (in Kilobytes):
+Uptime: 363548 Realtime: 363548
+
+
+Total RSS by process:
+    360,440K: system (pid 491)
+    300,428K: com.google.android.googlequicksearchbox:search (pid 1776)
+    226,680K: com.google.android.gms (pid 5384)
+    226,200K: com.google.android.gms.persistent (pid 5385)
+    197,512K: com.android.systemui (pid 788)
+    189,700K: com.example.duohome (pid 8193 / activities)
+    189,504K: com.google.android.settings.intelligence (pid 6162)
+    186,584K: com.google.android.apps.messaging (pid 2487)
+    175,428K: com.google.android.gm (pid 5959)
+    169,728K: com.android.vending (pid 2071)
+    169,360K: com.google.android.gms.unstable (pid 2919)
+    160,072K: com.google.android.apps.maps (pid 4997)
+    158,652K: com.google.android.googlequicksearchbox (pid 4363)
+    155,960K: com.google.android.apps.nexuslauncher (pid 1047 / activities)
+    149,132K: com.google.android.apps.youtube.music (pid 1773)
+    143,872K: com.google.android.gms.ui (pid 6313)
+    142,496K: com.google.android.inputmethod.latin (pid 1495)
+    142,060K: com.android.settings (pid 1144)
+    141,728K: com.google.android.apps.docs (pid 4932)
+    134,412K: com.google.android.as (pid 1603)
+    129,632K: com.google.android.googlequicksearchbox:interactor (pid 1617)
+    121,892K: com.google.android.apps.messaging:rcs (pid 6894)
+    120,636K: com.google.android.permissioncontroller (pid 6109)
+    118,596K: com.google.android.calendar (pid 5055)
+    118,484K: com.google.android.apps.photos (pid 4003)
+    117,340K: com.google.android.apps.wellbeing (pid 1522)
+    115,896K: com.google.android.dialer (pid 1425)
+    114,744K: com.android.phone (pid 1007)
+    101,712K: com.android.vending:background (pid 3685)
+     99,696K: com.android.chrome (pid 3267)
+     99,564K: com.android.vending:instant_app_installer (pid 3407)
+     98,736K: zygote64 (pid 310)
+     97,532K: com.google.android.contacts (pid 2283)
+     95,880K: com.google.android.apps.wallpaper (pid 2606)
+     95,792K: com.google.android.ims (pid 2316)
+     95,736K: com.google.android.setupwizard (pid 1010)
+     95,268K: com.google.android.providers.media.module (pid 1611)
+     91,404K: com.android.networkstack.process (pid 933)
+     91,360K: com.google.android.deskclock (pid 1806)
+     91,044K: com.google.android.marvin.talkback (pid 6329)
+     90,392K: com.google.android.documentsui (pid 5325)
+     88,500K: com.google.android.bluetooth (pid 979)
+     87,068K: android.process.acore (pid 1939)
+     86,660K: android.process.media (pid 2040)
+     83,936K: com.android.remoteprovisioner (pid 3648)
+     81,532K: com.google.android.cellbroadcastreceiver (pid 1405)
+     80,984K: com.google.android.projection.gearhead:shared (pid 5248)
+     80,620K: com.android.traceur (pid 5364)
+     79,620K: com.google.process.gservices (pid 1609)
+     79,484K: com.google.android.configupdater (pid 5901)
+     78,616K: com.google.android.partnersetup (pid 3699)
+     77,052K: com.google.process.gapps (pid 1788)
+     76,696K: com.google.android.webview (pid 5226)
+     76,668K: com.android.emergency (pid 6299)
+     76,556K: com.google.android.as.oss (pid 2165)
+     75,472K: com.android.providers.calendar (pid 3815)
+     74,760K: com.google.android.webview:webview_service (pid 2533)
+     74,500K: com.android.managedprovisioning (pid 5614)
+     74,240K: com.android.camera2 (pid 5540)
+     73,804K: com.google.android.projection.gearhead:car (pid 3195)
+     73,384K: com.google.android.ext.services (pid 1502)
+     73,268K: com.google.android.packageinstaller (pid 4866)
+     72,460K: com.android.shell (pid 6221)
+     71,996K: com.android.dynsystem:dynsystem (pid 5595)
+     70,528K: com.android.imsserviceentitlement (pid 2100)
+Failed to write while dumping service meminfo: Broken pipe
+
+===== ما يستعمل المعالج =====
+Tasks: 330 total,   1 running, 329 sleeping,   0 stopped,   0 zombie
+  Mem:  4007912K total,  3656848K used,   351064K free,    64460K buffers
+ Swap:  3005928K total,   275968K used,  2729960K free,  1925488K cached
+400%cpu  50%user   0%nice  62%sys 288%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  491 system       18  -2  15G 336M 250M S 50.0   8.5   0:45.71 system_server
+  391 system       -3  -8  11G  16M  12M S  3.8   0.4   0:09.75 surfaceflinger
+  351 system       20   0  10G 3.9M 3.8M S  3.8   0.1   0:01.31 [بريد]-service.multihal
+  337 system       -3   0  11G 7.8M 5.9M S  3.8   0.2   0:09.34 [بريد]-service
+ 9261 shell        20   0  10G 5.1M 4.2M R  0.0   0.1   0:00.01 top -b -n 1 -m 25
+ 9259 shell        20   0  10G 3.2M 2.6M S  0.0   0.0   0:00.00 sh -c top -b -n 1 -m 25; cat /proc/loadavg
+ 9019 root         20   0    0    0    0 I  0.0   0.0   0:00.04 [kworker/1:1-events]
+ 8193 u0_a174      10 -10  13G 182M  98M S  0.0   4.6   0:04.22 com.example.duohome
+ 6998 shell        20   0  10G  10M 5.1M S  0.0   0.2   0:00.48 adbd --root_seclabel=u:r:su:s0
+ 6927 prng_seeder  20   0  
