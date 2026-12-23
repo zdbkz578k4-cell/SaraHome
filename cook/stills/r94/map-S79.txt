@@ -1,0 +1,23 @@
+12-24 01:17:16.639  6033  6075 I Mbgl-EGLConfigChooser: In emulator: false
+12-24 01:17:16.797  6033  6033 V Mbgl-ConnectivityReceiver: connected - true
+12-24 01:17:16.890  6033  6120 I Mbgl    : {TextureViewRend}[General]: GPU Identifier: Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+12-24 01:17:19.637  6033  6178 I Mbgl-HttpRequest: Request failed due to a connection error: Unable to resolve host "tiles.openfreemap.org": No address associated with hostname 
+12-24 01:17:19.637  6033  6065 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/10317/7030.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-24 01:17:19.661  6033  6075 E Mbgl    : {TextureViewRend}[Style]: Failed to load tile 14/10317/7030=>16 for source omt: Unable to resolve host "tiles.openfreemap.org": No address associated with hostname
+12-24 01:17:19.662  6033  6178 I Mbgl-HttpRequest: Request failed due to a connection error: Unable to resolve host "tiles.openfreemap.org": No address associated with hostname 
+12-24 01:17:19.677  6033  6065 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/10317/7030.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-24 01:17:20.680  6033  6178 I Mbgl-HttpRequest: Request failed due to a connection error: Unable to resolve host "tiles.openfreemap.org": No address associated with hostname 
+12-24 01:17:20.702  6033  6065 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/10317/7030.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-24 01:17:21.186  6033  6033 V Mbgl-ConnectivityReceiver: connected - true
+12-24 01:17:21.187  6033  6033 V Mbgl-ConnectivityReceiver: connected - true
+12-24 01:17:21.197  6033  6075 E Mbgl    : {TextureViewRend}[Style]: Failed to load tile 14/10317/7030=>15 for source omt: Unable to resolve host "tiles.openfreemap.org": No address associated with hostname
+12-24 01:17:21.304  6033  6178 I Mbgl-HttpRequest: Request failed due to a connection error: Unable to resolve host "tiles.openfreemap.org": No address associated with hostname 
+12-24 01:17:21.580  6033  6065 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/10317/7030.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-24 01:17:23.938  6033  6178 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-24 01:17:23.940  6033  6065 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/10317/7030.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-24 01:17:24.092  6033  6075 E Mbgl    : {TextureViewRend}[Style]: Failed to load tile 14/10317/7030=>14 for source omt: Unable to resolve host "tiles.openfreemap.org": No address associated with hostname
+12-24 01:17:24.154  6033  6178 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-24 01:17:24.279  6033  6065 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/13/5158/3515.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-24 01:17:31.688  6033  6033 V Mbgl-ConnectivityReceiver: connected - true
+12-24 01:17:31.688  6033  6033 V Mbgl-ConnectivityReceiver: connected - true
+12-24 01:17:54.172  6033  6033 V Mbgl-ConnectivityReceiver: connected - true
