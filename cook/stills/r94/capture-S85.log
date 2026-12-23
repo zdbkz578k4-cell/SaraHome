@@ -1,0 +1,38 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 587
+WaitTime: 588
+Complete
+S85 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S85 map: fix done
+S85 map: tap:150:300 done
+S85 map: wait:14 done
+S85 map: touch «ابدأ»
+S85 map: text:ابدأ done
+S85 map: wait:2 done
+S85 map: https://routing.openstreetmap.de/routed-car: 1156 m
+S85 map: driving 10 seconds
+S85 map: drive:120 done
+S85 map: location: last location=Location[gps 24.714435,46.674762 hAcc=5.0 et=+3m4s567ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S85 map: location: last location=null
+S85 map: location: 10174/com.example.duohome/3DD26FAA Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10174 com.example.duohome}]
+S85 map: location: last location=Location[fused 24.714515,46.674744 hAcc=5.0 et=+3m4s567ms alt=600.0 vAcc=0.4 vel=13.271752 sAcc=0.5 bear=344.71332 bAcc=30.0]
+S85 map: location: 10174/com.example.duohome/3DD26FAA Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10174 com.example.duohome}]
+S85 map: location: last location=Location[gps 24.714435,46.674762 hAcc=5.0 et=+3m4s567ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S85 map: location: 12-23 22:17:20.786: fused provider +registration 10174/com.example.duohome/2F353CCB -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S85 map: location: 12-23 22:17:20.808: fused provider +registration 10174/com.example.duohome/955E91FB -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S85 Total frames rendered: 91
+S85 Janky frames: 89 (97.80%)
+S85 Janky frames (legacy): 45 (49.45%)
+S85 50th percentile: 500ms
+S85 90th percentile: 600ms
+S85 99th percentile: 1050ms
+S85 50th gpu percentile: 4950ms
+S85 90th gpu percentile: 4950ms
+S85 99th gpu percentile: 4950ms
+S85 1920x720 ar - drive=off: 1004031 bytes
