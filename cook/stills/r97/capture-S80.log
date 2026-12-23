@@ -1,0 +1,42 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1013
+WaitTime: 1028
+Complete
+S80 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">en 
+S80 map: fix done
+S80 map: touch «Quick menu»
+S80 map: desc:Quick_menu done
+S80 map: touch «Sara Home settings»
+S80 map: text:Sara_Home_settings done
+S80 map: wait:4 done
+S80 map: touch «Card transparency»
+S80 map: text:Card_transparency done
+S80 map: wait:4 done
+S80 map: drag:690:321:448:321 done
+S80 map: wait:2 done
+S80 map: on screen: OpenFreeMap · © OpenMapTiles · © OpenStreetMap" Card transparency" For the night colours · the day has its own" 50%" Easier to read" Clearer glass" Done" Original 76%" 9:30" PM" 9°" Wednesday 23 December" Clear · 20° / 7°" Touch to choose a YouTube video" YouTube" Full screen" Quran Radio — various recitations" Live radio, 24 hours" Live" Quran" Radio" Next:" Sheikh Maher Al-Muaiqly radio" Maps" YT Music" YouTube" Phone" Calendar" Chrome" Clock" All apps" Menu" 
+S80 map: see done
+S80 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m55s676ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S80 map: location: last location=null
+S80 map: location: 10192/com.example.duohome/E00D8FBA Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S80 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+2m55s676ms alt=600.0 vAcc=0.4625 vel=0.0 sAcc=0.5]
+S80 map: location: 10192/com.example.duohome/E00D8FBA Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S80 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m55s676ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S80 map: location: 12-23 22:44:11.766: fused provider +registration 10192/com.example.duohome/84791258 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S80 map: location: 12-23 22:44:11.836: fused provider +registration 10192/com.example.duohome/58FB3568 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S80 Total frames rendered: 73
+S80 Janky frames: 60 (82.19%)
+S80 Janky frames (legacy): 49 (67.12%)
+S80 50th percentile: 129ms
+S80 90th percentile: 350ms
+S80 99th percentile: 750ms
+S80 50th gpu percentile: 4950ms
+S80 90th gpu percentile: 4950ms
+S80 99th gpu percentile: 4950ms
+S80 1280x720 en - drive=off: 634037 bytes
