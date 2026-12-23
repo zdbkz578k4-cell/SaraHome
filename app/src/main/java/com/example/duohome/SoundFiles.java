@@ -279,8 +279,10 @@ final class SoundFiles {
     /** Android's own folder window: for a drive that was just plugged in, or for any folder. */
     void askFolder(boolean drive) {
         forDrive = drive;
+        // A folder in the drive, not the drive itself: Android may refuse a whole drive («Can't use this folder»), as it
+        // does with a memory card.
         String how = drive
-                ? "اختر الفلاش من القائمة الجانبية، ثم «استخدام هذا المجلد»، ثم «السماح»"
+                ? "اختر الفلاش من القائمة الجانبية، ثم المجلد الذي فيه الملفات، ثم «استخدام هذا المجلد»، ثم «السماح»"
                 : "اختر المجلد، ثم «استخدام هذا المجلد»، ثم «السماح»";
         try {
             home.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
