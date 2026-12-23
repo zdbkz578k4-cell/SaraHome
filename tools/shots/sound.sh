@@ -5,7 +5,10 @@
 sound_put() { # minutes, then the path on the device
   local i; : > /tmp/sound.mp3
   for ((i = 0; i < $1; i++)); do cat "$HERE/sound/minute.mp3"; done >> /tmp/sound.mp3
-  adb push /tmp/sound.mp3 "$2" 2>&1 | tail -1 | cut -c1-120
+  # A memory card's own files have no owner to set, and adb gives up on a file whose owner it cannot set (r91): the
+  # sound goes to the device first and is copied there.
+  adb push /tmp/sound.mp3 /data/local/tmp/sound.mp3 2>&1 | grep -a error | cut -c1-120
+  adb shell "cp /data/local/tmp/sound.mp3 '$2' && ls -s '$2'" 2>&1 | cut -c1-120
 }
 
 sound_files() {
