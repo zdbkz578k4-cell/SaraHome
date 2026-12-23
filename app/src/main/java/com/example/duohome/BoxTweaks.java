@@ -106,7 +106,8 @@ final class BoxTweaks {
             return true;
         }, ok -> {
             if (ok != null && which == NIGHT) night(CarDeck.isDay(app.getSharedPreferences(HomeActivity.PREFS_NAME, 0)));
-            done.accept(ok != null && value(which) == value);
+            // The rights are taken a second later, and Sara Home is closed and opened with them.
+            done.accept(ok != null && (value(which) == value || which == RIGHTS && value == 0));
         });
     }
 

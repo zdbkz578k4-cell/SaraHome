@@ -603,7 +603,7 @@ final class BoxPage {
         t.setOnClickListener(v -> {
             if (busy) return;
             if (which == BoxTweaks.UPDATE && Build.VERSION.SDK_INT < 31) toast("يحتاج أندرويد 12 أو أحدث");
-            else if (which == BoxTweaks.RIGHTS && !on && prefs.getString("gave", "").isEmpty() && tweaks.given() == BoxTweaks.RIGHTS_ALL) fill();
+            else if (which == BoxTweaks.RIGHTS && on && prefs.getString("gave", "").isEmpty()) toast("منحتَها من نوافذ أندرويد، وتلغيها من إعدادات الجهاز");
             else set(which, on ? 0 : 1, t);
         });
         return t;

@@ -12,7 +12,7 @@ import java.util.function.Consumer;
 /**
  * 5.6.0-car: «تقرير عن حالة العلبة»: one text file with what tells why a box is slow or stops: its memory, its heat, what
  * works hardest, and the errors Android wrote down. Made only when asked for, kept on the box, and sent only by the
- * driver's hand. Addresses, networks' names and the box's own numbers are taken out before it is written.
+ * driver's hand. Addresses, places, networks' names and the box's own numbers are taken out before it is written.
  */
 final class BoxReport {
     private static final String[][] PARTS = {
@@ -61,6 +61,8 @@ final class BoxReport {
         return s.replaceAll("[\\w.+-]+@[\\w-]+\\.[\\w.]+", "[بريد]")
                 .replaceAll("(?i)\\b(?:[0-9a-f]{2}:){5}[0-9a-f]{2}\\b", "[عنوان جهاز]")
                 .replaceAll("\\b\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\b", "[عنوان شبكة]")
+                .replaceAll("(?i)\\b(?:fe80|f[cd][0-9a-f]{2}|2[0-9a-f]{3})::?[0-9a-f:]*:[0-9a-f]{1,4}\\b", "[عنوان شبكة]")
+                .replaceAll("-?\\b\\d{1,3}\\.\\d{5,}\\b", "[موقع]")
                 .replaceAll("(?i)((?:ssid|bssid|serial|imei|imsi|android_id|token|password|passwd)\\w*\\s*[=:]\\s*)(\"[^\"]*\"|\\S+)", "$1[محذوف]")
                 .replaceAll("\\+?\\b\\d{9,15}\\b", "[رقم]");
     }
