@@ -1,5 +1,5 @@
 تقرير حالة العلبة — سارة هوم 5.6.0-car
-2026-12-22 23:08 · Android 13
+2026-12-23 02:13 · Android 13
 
 ===== النظام =====
 Google
@@ -9,7 +9,7 @@ sdk_gphone64_x86_64
 TE1A.240213.009
 user
 5.15.119-android13-8-00034-gd34029c8258b-ab10871489
- 23:08:10 up 5 min,  0 users,  load average: 0.80, 3.36, 1.94
+ 02:13:05 up 5 min,  0 users,  load average: 1.41, 5.23, 2.97
 
 ===== الشاشة =====
 Physical size: 1080x2400
@@ -22,115 +22,115 @@ Night mode: no
 
 ===== الذاكرة =====
 MemTotal:        4007912 kB
-MemFree:          404428 kB
-MemAvailable:    1841132 kB
-Buffers:           65264 kB
-Cached:          1854368 kB
-SwapCached:         4336 kB
-Active:          1264960 kB
-Inactive:        1703312 kB
-Active(anon):     225148 kB
-Inactive(anon):   850476 kB
-Active(file):    1039812 kB
-Inactive(file):   852836 kB
-Unevictable:       10016 kB
-Mlocked:           10016 kB
+MemFree:          244480 kB
+MemAvailable:    1773476 kB
+Buffers:           65584 kB
+Cached:          1946724 kB
+SwapCached:         4228 kB
+Active:          1175872 kB
+Inactive:        1900300 kB
+Active(anon):     210816 kB
+Inactive(anon):   880820 kB
+Active(file):     965056 kB
+Inactive(file):  1019480 kB
+Unevictable:       10064 kB
+Mlocked:           10064 kB
 SwapTotal:       3005928 kB
-SwapFree:        2697704 kB
-Dirty:               268 kB
+SwapFree:        2709736 kB
+Dirty:               744 kB
 Writeback:             0 kB
-AnonPages:       1055132 kB
-Mapped:          1021280 kB
+AnonPages:       1070224 kB
+Mapped:          1057628 kB
 cat: /proc/swaps: Permission denied
 192m
 
 
 ===== ما يستعمل الذاكرة =====
 Applications Memory Usage (in Kilobytes):
-Uptime: 319569 Realtime: 319569
+Uptime: 340126 Realtime: 340126
 
 
 Total RSS by process:
-    378,924K: system (pid 491)
-    299,440K: com.google.android.googlequicksearchbox:search (pid 1676)
-    248,908K: com.google.android.gms.persistent (pid 7256)
-    237,260K: com.google.android.gms (pid 7343)
-    230,572K: com.android.systemui (pid 785)
-    194,648K: com.example.duohome (pid 9211 / activities)
-    187,208K: com.google.android.gms.unstable (pid 7531)
-    186,272K: com.google.android.apps.messaging (pid 3238)
-    181,252K: com.google.android.as (pid 1578)
-    174,972K: com.android.vending (pid 1995)
-    166,272K: com.google.android.gm (pid 5634)
-    166,104K: com.google.android.googlequicksearchbox (pid 5385)
-    160,476K: com.google.android.apps.maps (pid 4589)
-    156,956K: com.google.android.apps.nexuslauncher (pid 1037 / activities)
-    155,140K: com.google.android.apps.youtube.music (pid 1632)
-    150,796K: com.google.android.inputmethod.latin (pid 1525)
-    143,196K: com.android.settings (pid 1118)
-    142,712K: com.google.android.apps.docs (pid 4507)
-    132,476K: com.google.android.googlequicksearchbox:interactor (pid 1588)
-    130,296K: com.google.android.gms:car (pid 4331)
-    125,944K: com.google.android.apps.wellbeing (pid 1483)
-    124,508K: com.google.android.apps.photos (pid 4083)
-    121,536K: com.google.android.apps.messaging:rcs (pid 6780)
-    118,672K: com.android.vending:background (pid 3693)
-    116,608K: com.google.android.dialer (pid 1423)
-    116,284K: com.google.android.calendar (pid 4801)
-    110,968K: com.android.phone (pid 992)
-    110,876K: com.google.android.permissioncontroller (pid 5639)
-    104,836K: zygote64 (pid 309)
-    103,228K: com.android.vending:instant_app_installer (pid 3216)
-    101,696K: com.google.android.contacts (pid 2838)
-    101,492K: com.google.android.setupwizard (pid 993)
-    101,032K: com.google.android.ims (pid 2768)
-    100,716K: com.google.android.providers.media.module (pid 1580)
-    100,120K: com.android.chrome (pid 2922)
-     99,620K: com.google.android.apps.wallpaper (pid 2383)
-     95,164K: com.google.android.deskclock (pid 3244)
-     93,980K: com.android.networkstack.process (pid 950)
-     93,368K: com.google.android.settings.intelligence (pid 6009)
-     92,516K: com.google.android.bluetooth (pid 973)
-     91,712K: com.google.android.documentsui (pid 5065)
-     91,360K: com.google.android.as.oss (pid 2557)
-     91,328K: com.google.android.marvin.talkback (pid 5575)
-     91,056K: android.process.media (pid 2301)
-     90,252K: android.process.acore (pid 1790)
-     85,204K: com.android.remoteprovisioner (pid 3534)
-     84,844K: com.google.android.cellbroadcastreceiver (pid 1404)
-     82,200K: com.google.process.gservices (pid 1707)
-     81,552K: com.google.android.setupwizard:remote (pid 2263)
-     81,376K: com.google.android.partnersetup (pid 3798)
-     81,220K: com.google.android.configupdater (pid 5330)
-     80,916K: com.android.traceur (pid 5108)
-     80,840K: com.google.process.gapps (pid 1597)
-     80,532K: com.google.android.projection.gearhead:shared (pid 5458)
-     78,832K: com.android.providers.calendar (pid 4305)
-     78,064K: com.google.android.webview:webview_service (pid 2736)
-     76,780K: com.android.keychain (pid 1703)
-     76,688K: com.google.android.ext.services (pid 1481)
-     76,276K: com.android.emergency (pid 5548)
-     75,656K: com.google.android.webview (pid 6586)
-     75,128K: com.google.android.projection.gearhead:car (pid 3406)
-     74,704K: com.android.managedprovisioning (pid 3909)
-     73,820K: com.android.camera2 (pid 5152)
-     73,792K: com.android.imsserviceentitlement (pid 2206)
-     72,660K: com.android.externalstorage (pid 4010)
+    393,168K: system (pid 487)
+    300,128K: com.google.android.googlequicksearchbox:search (pid 1730)
+    267,752K: com.google.android.gms (pid 6500)
+    250,176K: com.google.android.gms.persistent (pid 6465)
+    240,784K: com.android.systemui (pid 783)
+    204,620K: com.google.android.settings.intelligence (pid 5925)
+    197,840K: com.google.android.gms.unstable (pid 6314)
+    194,664K: com.example.duohome (pid 9244 / activities)
+    189,572K: com.google.android.apps.messaging (pid 3354)
+    173,520K: com.google.android.gms.ui (pid 7680)
+    172,772K: com.android.vending (pid 2400)
+    163,440K: com.google.android.googlequicksearchbox (pid 5250)
+    161,420K: com.google.android.apps.maps (pid 5047)
+    156,880K: com.google.android.apps.youtube.music (pid 1726)
+    152,244K: com.google.android.inputmethod.latin (pid 1488)
+    149,296K: com.google.android.apps.nexuslauncher (pid 1035 / activities)
+    148,420K: com.android.settings (pid 1157)
+    142,924K: com.google.android.apps.docs (pid 4984)
+    142,660K: com.google.android.gm (pid 7395)
+    138,596K: com.google.android.permissioncontroller (pid 1489)
+    131,588K: com.google.android.gms:car (pid 4560)
+    127,388K: com.google.android.apps.photos (pid 3999)
+    126,472K: com.google.android.as (pid 1610)
+    126,388K: com.google.android.googlequicksearchbox:interactor (pid 1635)
+    125,216K: com.google.android.apps.wellbeing (pid 1520)
+    122,148K: com.google.android.dialer (pid 1435)
+    121,900K: com.google.android.apps.messaging:rcs (pid 5819)
+    119,232K: com.android.vending:background (pid 3741)
+    119,128K: com.google.android.calendar (pid 5166)
+    113,996K: com.android.phone (pid 1001)
+    111,484K: com.google.android.apps.restore (pid 7270)
+    110,744K: zygote64 (pid 310)
+    105,372K: com.android.vending:instant_app_installer (pid 3386)
+    102,580K: com.google.android.contacts (pid 2254)
+    102,380K: com.google.android.setupwizard (pid 1010)
+    101,456K: com.google.android.ims (pid 2985)
+    101,208K: com.android.chrome (pid 2722)
+    100,228K: com.google.android.apps.wallpaper (pid 2460)
+     99,208K: com.google.android.providers.media.module (pid 1612)
+     97,252K: com.google.android.deskclock (pid 3329)
+     95,184K: com.android.networkstack.process (pid 949)
+     93,564K: com.google.android.bluetooth (pid 972)
+     93,512K: com.google.android.documentsui (pid 5621)
+     91,464K: com.google.android.marvin.talkback (pid 7682)
+     91,212K: android.process.acore (pid 1745)
+     90,616K: android.process.media (pid 2008)
+     87,968K: com.google.android.cellbroadcastreceiver (pid 1377)
+     87,928K: com.android.remoteprovisioner (pid 4089)
+     82,724K: com.google.process.gservices (pid 1702)
+     81,892K: com.google.android.projection.gearhead:shared (pid 5373)
+     81,428K: com.google.android.partnersetup (pid 3787)
+     81,340K: com.android.traceur (pid 6958)
+     81,104K: com.google.android.as.oss (pid 2389)
+     81,080K: com.google.process.gapps (pid 1661)
+     80,932K: com.google.android.setupwizard:remote (pid 2514)
+     79,488K: com.google.android.configupdater (pid 7340)
+     79,168K: com.android.providers.calendar (pid 3909)
+     77,780K: com.google.android.projection.gearhead:car (pid 3539)
+     77,408K: com.android.emergency (pid 7661)
+     76,888K: com.google.android.webview (pid 5327)
+     76,740K: com.google.android.webview:webview_service (pid 3016)
+     76,520K: com.android.keychain (pid 1690)
+     76,408K: com.google.android.ext.services (pid 1519)
+     74,740K: com.android.camera2 (pid 7079)
+     74,228K: com.android.managedprovisioning (pid 1677)
 Failed to write while dumping service meminfo: Broken pipe
 
 ===== ما يستعمل المعالج =====
-Tasks: 340 total,   1 running, 339 sleeping,   0 stopped,   0 zombie
-  Mem:  4007912K total,  3634060K used,   373852K free,    65268K buffers
- Swap:  3005928K total,   307968K used,  2697960K free,  1854620K cached
-400%cpu  27%user   0%nice  46%sys 300%idle   0%iow   4%irq   4%sirq  19%host
+Tasks: 343 total,   1 running, 342 sleeping,   0 stopped,   0 zombie
+  Mem:  4007912K total,  3718332K used,   289580K free,    65412K buffers
+ Swap:  3005928K total,   298240K used,  2707688K free,  1926180K cached
+400%cpu  31%user   0%nice  42%sys 315%idle   0%iow   0%irq   0%sirq  12%host
   PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
-  491 system       18  -2  15G 354M 260M S 65.3   9.0   1:07.73 system_server
- 9894 shell        20   0  10G 5.0M 4.0M R  7.6   0.1   0:00.01 top -b -n 1 -m 25
- 9892 shell        20   0  10G 2.7M 2.3M S  0.0   0.0   0:00.00 sh -c top -b -n 1 -m 25; cat /proc/loadavg
- 9875 shell        20   0  13G 103M  76M S  0.0   2.6   0:00.12 uiautomator
- 9211 u0_a174      10 -10  13G 187M 100M S  0.0   4.7   0:04.95 com.example.duohome
- 8597 root          0 -20    0    0    0 I  0.0   0.0   0:00.02 [kworker/3:7H-kverityd]
- 7733 shell        20   0  10G 9.4M 5.0M S  0.0   0.2   0:00.55 adbd --root_seclabel=u:r:su:s0
- 7531 u0_a120      20   0  13G 177M 133M S  0.0   4.5   0:01.55 com.google.android.gms.unstable
- 7343 u0_a120      20   0  13G 226M 174M S  0.0   5.7   0:05.21 com.google.android.gms
- 7256 u0_a1
+  487 system       18  -2  15G 370M 274M S 69.2   9.4   1:26.31 system_server
+ 9953 shell        20   0  10G 4.9M 4.0M R  3.8   0.1   0:00.01 top -b -n 1 -m 25
+ 9728 root         20   0    0    0    0 I  3.8   0.0   0:00.06 [kworker/1:0-events]
+  376 system       -3  -8  11G  16M  12M S  3.8   0.4   0:14.03 surfaceflinger
+ 9951 shell        20   0  10G 2.8M 2.3M S  0.0   0.0   0:00.00 sh -c top -b -n 1 -m 25; cat /proc/loadavg
+ 9934 shell        20   0  13G 103M  76M S  0.0   2.6   0:00.12 uiautomator
+ 9244 u0_a174      10 -10  13G 186M  97M S  0.0   4.7   0:05.83 com.example.duohome
+ 7682 u0_a129      20   0  13G  86M  58M S  0.0   2.2   0:00.05 com.google.android.marvin.talkback
+ 7680 u0_a120      20   0  13G 165M 128M S  0.0   4.2   0:00.61 com.google.android.gms.ui
+ 7661 u0_a151      20   0 
