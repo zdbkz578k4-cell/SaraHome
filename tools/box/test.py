@@ -84,9 +84,15 @@ def tap(n, x=None):
     sh(f'input tap {x if x is not None else a} {b}')
 
 
+def front():
+    return sh('dumpsys activity activities | grep -m1 ResumedActivity')[-120:]
+
+
 def press(*names, s=15, **k):
     """Taps the view with one of these names; a missing one is a failure with what was on the screen."""
     n = wait(*names, s=s, **k)
+    if n and names[0] in ('افتح الإعداد', 'القائمة السريعة'):
+        log('tap', names[0], n.l, n.t, n.r, n.b, n.pkg)
     if not n:
         check('on screen: ' + ' / '.join(names), False, words())
         shot('missing-' + str(fails))
@@ -112,10 +118,19 @@ def home():
 
 def page():
     """Opens the page from the quick menu."""
-    home()
-    if not press('القائمة السريعة', s=25):
-        return False
-    return press('تطوير العلبة') and bool(wait('إغلاق', 'التعديلات', 'ثلاث خطوات', s=8))
+    for _ in range(4):  # the emulator is slow and may lose a touch; a page already open is left as it is
+        home()
+        if find('التعديلات', 'ثلاث خطوات'):
+            return True
+        if not press('القائمة السريعة', s=25):
+            return False
+        n = wait('تطوير العلبة', s=8)
+        if n:
+            tap(n)
+            if wait('التعديلات', 'ثلاث خطوات', s=8):
+                return True
+        log('the page did not open, again;', front())
+    return check('the page opens from the quick menu', False, words())
 
 
 def until(cmd, want, s=12):
@@ -133,8 +148,9 @@ def setup():
     sh('settings put global window_animation_scale 1; settings put global transition_animation_scale 1; '
        'settings put global animator_duration_scale 1; settings put secure immersive_mode_confirmations confirmed; '
        'settings put system accelerometer_rotation 0; wm size 1280x720; wm density 160; svc power stayon true')
+    sh('logcat -G 16M')
     print(adb('install', '-r', '-g', APK, t=180))
-    sh(f'pm revoke {PKG} android.permission.RECORD_AUDIO')
+    sh(f'pm revoke {PKG} android.permission.POST_NOTIFICATIONS')  # one right for «صلاحيات كاملة» to give
     sh('cmd locale set-app-locales com.android.settings --user 0 --locales ar-SA')
     log('wifi', until('dumpsys wifi | grep -m1 "mNetworkInfo\\|current SSID"', lambda s: 'CONNECTED' in s or 'SSID' in s, 20)[:160])
     home()
@@ -179,14 +195,16 @@ def link(full=False):
         check('step 1 done by itself', find('تمّت') is not None)
         shot('2-step2')
     press('افتح الإعداد')
-    time.sleep(2)
+    time.sleep(4)
+    check('Android\'s page for the window opens', 'settings' in front(), front())
     if full:
         log('overlay page:', words())
         shot('3-overlay')
     sh(f'appops set {PKG} SYSTEM_ALERT_WINDOW allow')
     home()
     press('افتح الإعداد')
-    time.sleep(3)
+    time.sleep(5)
+    check('Android\'s developer options open', 'settings' in front(), front())
     if full:
         log('developer options:', words())
         shot('4-developer')
@@ -311,8 +329,32 @@ def density():
 ASK = 'هل ما زال كل شيء يعمل؟'
 
 
+def link_cable():
+    """The computer's way, so that these parts do not wait for the wireless one."""
+    sh('settings put global development_settings_enabled 1')
+    if not page() or not press('عبر USB'):
+        return False
+    adb('tcpip', '5555')
+    time.sleep(5)
+    adb('wait-for-device', t=60)
+    for _ in range(3):
+        n = wait('اربط الآن', s=15)
+        if n:
+            tap(n)
+        ask = wait(*ALLOW, s=12)
+        if ask:
+            always = find('السماح دائمًا من هذا الكمبيوتر', 'Always allow from this computer')
+            if always:
+                tap(always)
+                time.sleep(0.5)
+            tap(ask)
+        if wait('مربوطة', s=12):
+            return True
+    return check('linked by the cable\'s way', False, words())
+
+
 def part_tweaks():
-    if not link():
+    if not link_cable():
         return
     shot('1-tweaks')
     press('سرعة الحركة فورية')
@@ -360,7 +402,7 @@ def part_tweaks():
 
     def rights():
         p = sh(f'dumpsys package {PKG}')
-        return ('RECORD_AUDIO: granted=true' in p, 'ACCESS_FINE_LOCATION: granted=true' in p,
+        return ('POST_NOTIFICATIONS: granted=true' in p, 'ACCESS_FINE_LOCATION: granted=true' in p,
                 PKG in sh('settings get secure enabled_notification_listeners'))
     log('rights before', rights())
     press('صلاحيات كاملة')
@@ -411,7 +453,7 @@ def off():
 
 def part_apps():
     before = off()
-    if not link():
+    if not link_cable():
         return
     press('تطبيقات الشركة')
     wait('يمكن إيقافها', s=15)
@@ -511,7 +553,8 @@ def part_cable():
     press('عبر USB')
     time.sleep(1)
     shot('1-before')
-    check('the command is on the page', wait('adb tcpip 5555', part=True, s=5) is not None)
+    # The emulator already listens there, as a box after the command: the page then says it has arrived.
+    check('the page tells the command, or that it arrived', wait('adb tcpip 5555', 'وصل الأمر', part=True, s=6) is not None, words()[:300])
     print(adb('tcpip', '5555'))
     time.sleep(6)
     adb('wait-for-device', t=60)
@@ -562,7 +605,7 @@ except Exception as e:  # what was learned so far is still written
     check('the test ran to its end', False, repr(e))
 shot('end')
 app = adb('logcat', '-d', '-v', 'time', t=60)
-keep = [l for l in app.split('\n') if 'SaraHome' in l or 'AndroidRuntime' in l or 'adbd' in l or 'AdbDebugging' in l]
+keep = [l for l in app.split('\n') if re.search(r'SaraHome|FATAL|E/AndroidRuntime|AdbDebugging|ActivityTaskManager: (START|Displayed|Force)|am_crash|ANR in|adbd.*(pair|tls|auth)|NsdService', l) and 'uiautomator' not in l]
 open(f'{OUT}/{PART}-log.txt', 'w', encoding='utf8').write('\n'.join(keep[-500:]))
 check('Sara Home did not crash', not re.search(r'Process: ' + re.escape(PKG), adb('logcat', '-d', '-b', 'crash', t=30)))
 log('failures:', fails)

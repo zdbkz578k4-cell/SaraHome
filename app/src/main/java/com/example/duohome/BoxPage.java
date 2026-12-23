@@ -99,6 +99,7 @@ final class BoxPage {
         LinearLayout col = new LinearLayout(tv.home);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(px(24), px(22), px(24), px(24));
+        col.setClipToPadding(false); // the cards' shadows
         col.addView(kit.head(DeckIcon.CHIP, 0xFF818CF8, 0xFF4338CA, L10n.t("تطوير العلبة"), null, 0, this::close),
                 new LinearLayout.LayoutParams(-1, -2));
         LinearLayout row = new LinearLayout(tv.home);
@@ -329,12 +330,14 @@ final class BoxPage {
         return new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).putExtra(":settings:fragment_args_key", row);
     }
 
+    /** In a task of their own, as the home opens every app: the way back is then the home button too. */
     private void settings(Intent i) {
         try {
-            tv.home.startActivity(i);
+            tv.home.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (Exception e) {
+            android.util.Log.w("SaraHome", "box: settings: " + e);
             try {
-                tv.home.startActivity(new Intent(Settings.ACTION_SETTINGS));
+                tv.home.startActivity(new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             } catch (Exception none) {
                 toast("لا توجد إعدادات على العلبة لهذا");
             }
@@ -1040,8 +1043,10 @@ final class BoxPage {
     private LinearLayout two(String name, float size, String text, float small, int smallColor) {
         LinearLayout w = new LinearLayout(tv.home);
         w.setOrientation(LinearLayout.VERTICAL);
-        w.addView(one(kit.label(name, size, kit.ink(), true)));
-        w.addView(one(kit.label(text, small, smallColor, false)));
+        TextView n = one(kit.label(name, size, kit.ink(), true)), t = one(kit.label(text, small, smallColor, false));
+        n.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START); // an English name begins where the Arabic ones do
+        w.addView(n, new LinearLayout.LayoutParams(-1, -2));
+        w.addView(t, new LinearLayout.LayoutParams(-1, -2));
         return w;
     }
 
