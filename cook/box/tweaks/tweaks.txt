@@ -1,33 +1,33 @@
-07:18:53 android 13 user adb.secure 1
-07:19:21 wifi 
-07:20:23 OK   instant: 0, 0, half | ['0', '0', '0.5']
-07:20:28 OK   normal again | ['1', '1', '1']
-07:20:33 OK   faster: half | ['0.5', '0.5', '0.5']
-07:20:39 OK   larger: the question is on the screen (Sara Home was rebuilt by Android) 
-07:20:39 OK   larger: 184 | 184
-07:21:06 OK   nobody answered: back to 160 by itself after 27 s | 160
-07:21:15 OK   the question is gone, the page is there 
-07:21:21 OK   smaller: asked 
-07:22:06 OK   answered: it stays at 136 after the time | 136
-07:22:17 OK   normal size again | 160
-07:22:20 OK   Sara Home is the home | com.example.duohome/.HomeActivity
-07:22:23 OK   the first home is back | com.google.android.apps.nexuslauncher/.NexusLauncherActivity
-07:22:26 rights before (False, True, False)
-07:22:33 OK   the rights were given with no window | (True, True, True)
-07:22:37 OK   kept in the background 
-07:22:40 OK   may update 
-07:22:43 OK   no more updates by itself 
-07:22:55 OK   Sara Home came back on the page 
-07:23:01 OK   may update, again 
-07:23:07 system now: Night mode: no
-07:23:23 OK   the system follows Sara Home to night | Night mode: no -> Night mode: yes
-07:24:00 OK   undo: speed | ['1', '1', '1']
-07:24:00 OK   undo: home | com.google.android.apps.nexuslauncher/.NexusLauncherActivity
-07:24:00 OK   undo: only the rights given here were taken | (False, True, False)
-07:24:00 OK   undo: background 
-07:24:00 OK   undo: update 
-07:24:00 OK   undo: night | Night mode: no -> Night mode: no
-07:24:04 OK   undo: the page is there, with nothing changed | تطوير العلبة · إغلاق · مربوطة · sdk_gphone64_x86_64 · أندرويد 13 · الذاكرة المتاحة · 2.2 من 4 ج.ب · التخزين المتاح · 4.8 من 6 ج.ب · الحرارة · 31 درجة · تعمل منذ · 5 د · تقرير عن حالة العلبة · تراجع عن كل التعديلات · التعديلات · تطبيقات الشركة · 0 مفعّلة · تبقى بعد إطفاء العلبة · سرعة الحركة · عادية · أسرع · فورية · حجم العرض · أصغر · عادي · أكبر · الواجهة الأساسية · سارة هوم بعد كل تشغيل · صلاحيات كاملة · بلا نوافذ سؤال · 3 من 5 · تنظيف أعمق · يُغلق التطبيق فعلًا ولا يعود وحده · لا تُغلق في الخلفية · الصوت والملاحة لا ينقطعان · الليل والنهار للنظام · كل التطبيقات تتبع سارة هوم · التحديث بلا سؤال · النسخة الجديدة بلمسة واحدة · لكل تعديل رجعة: أطفئ زرّه فيعود كما كان من الشركة · 11:24 · م · الطقس · 14° · الثلاثاء 22 ديسمبر · صافٍ · 18° / 7° · يوتيوب · المس لاختيار مقطع من يوتيوب · رجوع 10 ثوانٍ · تشغيل المقطع أو إيقافه · تقديم 10 ثوانٍ · ملء الشاشة · يُشغَّل الآن · إذاعة القرآن الكريم — تل
-07:24:04 OK   undo: Sara Home was opened again 
-07:24:05 OK   Sara Home did not crash 
-07:24:05 failures: 0
+20:35:45 android 13 user adb.secure 1
+20:36:21 wifi 
+20:37:31 OK   instant: 0, 0, half | ['0', '0', '0.5']
+20:37:38 OK   normal again | ['1', '1', '1']
+20:37:43 OK   faster: half | ['0.5', '0.5', '0.5']
+20:37:49 OK   larger: the question is on the screen (Sara Home was rebuilt by Android) 
+20:37:49 OK   larger: 184 | 184
+20:38:16 OK   nobody answered: back to 160 by itself after 26 s | 160
+20:38:25 OK   the question is gone, the page is there 
+20:38:31 OK   smaller: asked 
+20:39:16 OK   answered: it stays at 136 after the time | 136
+20:39:27 OK   normal size again | 160
+20:39:30 OK   Sara Home is the home | com.example.duohome/.HomeActivity
+20:39:33 OK   the first home is back | com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+20:39:36 rights before (False, True, False)
+20:39:43 OK   the rights were given with no window | (True, True, True)
+20:39:47 OK   kept in the background 
+20:39:50 OK   may update 
+20:39:53 OK   no more updates by itself 
+20:40:05 OK   Sara Home came back on the page 
+20:40:11 OK   may update, again 
+20:40:17 system now: Night mode: yes
+20:40:33 OK   the system follows Sara Home to day | Night mode: yes -> Night mode: no
+20:41:10 OK   undo: speed | ['1', '1', '1']
+20:41:10 OK   undo: home | com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+20:41:10 OK   undo: only the rights given here were taken | (False, True, False)
+20:41:10 OK   undo: background 
+20:41:10 OK   undo: update 
+20:41:10 OK   undo: night | Night mode: no -> Night mode: no
+20:41:15 OK   undo: the page is there, with nothing changed | تطوير العلبة · إغلاق · مربوطة · sdk_gphone64_x86_64 · أندرويد 13 · الذاكرة المتاحة · 2.1 من 4 ج.ب · التخزين المتاح · 4.7 من 6 ج.ب · الحرارة · 31 درجة · تعمل منذ · 5 د · تقرير عن حالة العلبة · تراجع عن كل التعديلات · التعديلات · تطبيقات الشركة · 0 مفعّلة · تبقى بعد إطفاء العلبة · سرعة الحركة · عادية · أسرع · فورية · حجم العرض · أصغر · عادي · أكبر · الواجهة الأساسية · سارة هوم بعد كل تشغيل · صلاحيات كاملة · بلا نوافذ سؤال · 3 من 5 · تنظيف أعمق · يُغلق التطبيق فعلًا ولا يعود وحده · لا تُغلق في الخلفية · الصوت والملاحة لا ينقطعان · الليل والنهار للنظام · كل التطبيقات تتبع سارة هوم · التحديث بلا سؤال · النسخة الجديدة بلمسة واحدة · لكل تعديل رجعة: أطفئ زرّه فيعود كما كان من الشركة · 3:41 · م · الطقس · 11° · الأربعاء 23 ديسمبر · صافٍ · 19° / 7° · يوتيوب · المس لاختيار مقطع من يوتيوب · رجوع 10 ثوانٍ · تشغيل المقطع أو إيقافه · تقديم 10 ثوانٍ · ملء الشاشة · يُشغَّل الآن · إذاعة القرآن الكريم — تلا
+20:41:15 OK   undo: Sara Home was opened again 
+20:41:16 OK   Sara Home did not crash 
+20:41:16 failures: 0
