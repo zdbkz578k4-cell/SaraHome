@@ -1,36 +1,44 @@
-12-23 00:04:57.421 W/Looper  (  493): Slow delivery took 202ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=12
-12-23 00:05:01.320 I/adbd    ( 1981): Waiting for persist.adb.tls_server.enable=1
-12-23 00:05:01.486 I/adbd    ( 2053): Waiting for persist.adb.tls_server.enable=1
-12-23 00:05:01.518 W/Looper  (  493): Slow delivery took 220ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=1
-12-23 00:05:01.518 I/adbd    ( 2053): adbd_auth: received a new framework connection
-12-23 00:05:01.519 I/adbd    ( 2053): adbd_auth: received new framework fd 18 (current = -1)
-12-23 00:05:02.000 I/adbd    ( 2053): Calling send_auth_request...
-12-23 00:05:02.018 I/adbd    ( 2053): adbd_auth: loading keys from /data/misc/adb/adb_keys
-12-23 00:05:02.022 I/adbd    ( 2053): adb client authorized
-12-23 00:06:21.857 W/AdbDebuggingManager(  493): Read failed with count -1
-12-23 00:06:21.861 E/AdbDebuggingManager(  493): Caught an exception opening the socket: java.io.IOException: Connection refused
-12-23 00:06:21.917 I/adbd    ( 7035): Waiting for persist.adb.tls_server.enable=1
-12-23 00:06:23.062 I/adbd    ( 7035): Calling send_auth_request...
-12-23 00:06:23.066 I/adbd    ( 7035): adbd_auth: loading keys from /data/misc/adb/adb_keys
-12-23 00:06:23.069 I/adbd    ( 7035): adb client authorized
-12-23 00:06:23.863 I/adbd    ( 7035): adbd_auth: received a new framework connection
-12-23 00:06:23.863 I/adbd    ( 7035): adbd_auth: received new framework fd 18 (current = -1)
-12-23 00:06:23.863 I/adbd    ( 7035): adbd_auth: marking framework writable
-12-23 00:06:29.454 I/adbd    ( 7035): Calling send_auth_request...
-12-23 00:06:29.464 I/adbd    ( 7035): adbd_auth: loading keys from /data/misc/adb/adb_keys
-12-23 00:06:29.464 I/adbd    ( 7035): Calling send_auth_request...
-12-23 00:06:29.472 I/adbd    ( 7035): prompting user to authorize key
-12-23 00:06:29.472 I/adbd    ( 7035): adbd_auth: sending prompt with id 1
-12-23 00:06:29.472 I/adbd    ( 7035): adbd_auth: prompting user for adb authentication
-12-23 00:06:29.472 I/adbd    ( 7035): adbd_auth: marking framework writable
-12-23 00:06:29.473 D/AdbDebuggingManager(  493): Received public key: QAAAAJPm0Zpl2ExPTPEC6LipIW7WEoj1Rn7q662yfw7XpCP7omB280j432hYFehrSeAz06qfHO6RgaI4a9W8aoPFeuyr69FDgtcD2/tG1uAqD2YzmaH8BJyQCYa/4XQPMNIZ+BFEeD2e/hiG8pT5jCrmBBmRNy6oM1d8YzmhXU9ptEiKsjO7/lMnvyZNAkSp19Xeedv1FnDS/r2p7+57Xbdp9a/n/Uro/yc5PrO1xJimKFgWvoDLrKdjQOBx5sGKWsqNA/vCfUYVR+rooj3RiE1e8L7D7T+hhs8LsE5x+A4fNlOesOw2WOCDbBgDfnCEcN/DWBUYrLoC7lYiJNiNSV7rrKO40cKtOp94TndNgJgOWJsaUmfsoLMaONFU2/pKy6n+hCSIME6Lk+db2LTTSCyE0stdGO6XGdDO0ZrN9aRRoSnp//qRm8hkSwnhlP5N6WYTAWggfPUTF0i8QkaCymO3o3Mll/7Oau1iJIOupMvIKAgHNFTKVRVuhnbUrqgqeoeHRk0PlzbvCKMKvBSt1aZ4FbFYoIu2kxts813HbVHkkdTdUDXrpRRaMxiLg57OeJVYpFxaGDlSMdCeFKedbuRnN3yqRBJgC35LnurgaSHjdavre7S6l+st1U4dxICnHwFROp0hDWzyZjATl0n1xmUDFTvs0KxkvFGSxuv9+d9e061REsELAQEAAQA= SaraHome@box
-12-23 00:06:34.890 I/adbd    ( 7035): adbd_auth: received packet: OK
-12-23 00:06:34.890 I/adbd    ( 7035): adb client 1 authorized
-12-23 00:06:34.890 I/adbd    ( 7035): adbd_auth: no prompts to send
-12-23 00:06:34.890 I/adbd    ( 7035): adb client authorized
-12-23 00:06:34.892 I/SaraHome( 5334): box: linked on 5555
-12-23 00:06:35.053 W/Looper  (  493): Slow dispatch took 131ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=8
-12-23 00:08:17.009 I/adbd    ( 7035): Calling send_auth_request...
-12-23 00:08:17.022 I/adbd    ( 7035): adbd_auth: loading keys from /data/misc/adb/adb_keys
-12-23 00:08:17.022 I/adbd    ( 7035): adb client authorized
-12-23 00:08:17.025 I/SaraHome( 9144): box: linked on 5555
+12-22 23:33:52.673 I/ActivityTaskManager(  486): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.setupwizard/.SetupWizardActivity (has extras)} from uid 0
+12-22 23:33:52.946 I/ActivityTaskManager(  486): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.settings/.FallbackHome (has extras)} from uid 0
+12-22 23:34:00.904 I/ActivityTaskManager(  486): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.sdksetup/.DefaultActivity (has extras)} from uid 0
+12-22 23:34:02.876 I/adbd    ( 1918): Waiting for persist.adb.tls_server.enable=1
+12-22 23:34:03.476 I/adbd    ( 1948): Waiting for persist.adb.tls_server.enable=1
+12-22 23:34:03.860 I/adbd    ( 1948): adbd_auth: received a new framework connection
+12-22 23:34:03.862 I/adbd    ( 1948): adbd_auth: received new framework fd 18 (current = -1)
+12-22 23:34:03.904 W/Looper  (  486): Slow delivery took 663ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=1
+12-22 23:34:03.904 W/Looper  (  486): Slow dispatch took 441ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=1
+12-22 23:34:04.067 I/adbd    ( 1948): Calling send_auth_request...
+12-22 23:34:04.122 I/adbd    ( 1948): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-22 23:34:04.128 I/adbd    ( 1948): adb client authorized
+12-22 23:34:05.879 I/ActivityTaskManager(  486): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+12-22 23:34:11.480 I/WindowManager(  486): ANR in ActivityRecord{330c676 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity} t8}.  Reason: Application does not have a focused window
+12-22 23:34:14.619 I/ActivityTaskManager(  486): START u0 {act=com.google.android.apps.tips.action.COVERSHEET flg=0x14000000 pkg=com.google.android.apps.tips} from uid 10157
+12-22 23:34:18.492 I/WindowManager(  486): ANR in ActivityRecord{330c676 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity} t8}.  Reason: Application does not have a focused window
+12-22 23:34:20.408 I/ActivityTaskManager(  486): Displayed com.google.android.apps.nexuslauncher/.NexusLauncherActivity: +14s513ms
+12-22 23:34:24.702 E/ActivityManager(  486): ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+12-22 23:34:50.693 I/ActivityTaskManager(  486): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
+12-22 23:34:52.388 I/ActivityTaskManager(  486): START u0 {act=android.content.pm.action.REQUEST_PERMISSIONS pkg=com.google.android.permissioncontroller cmp=com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity (has extras)} from uid 10174
+12-22 23:34:53.316 I/ActivityTaskManager(  486): Displayed com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity: +2s601ms
+12-22 23:35:01.428 W/ActivityTaskManager(  486): Force removing ActivityRecord{6bc76f3 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} t9}: app died, no saved state
+12-22 23:35:10.515 I/ActivityTaskManager(  486): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
+12-22 23:35:41.903 W/AdbDebuggingManager(  486): Read failed with count -1
+12-22 23:35:41.905 E/AdbDebuggingManager(  486): Caught an exception opening the socket: java.io.IOException: Connection refused
+12-22 23:35:41.981 I/adbd    ( 7361): Waiting for persist.adb.tls_server.enable=1
+12-22 23:35:43.119 I/adbd    ( 7361): Calling send_auth_request...
+12-22 23:35:43.121 I/adbd    ( 7361): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-22 23:35:43.125 I/adbd    ( 7361): adb client authorized
+12-22 23:35:43.906 I/adbd    ( 7361): adbd_auth: received a new framework connection
+12-22 23:35:43.907 I/adbd    ( 7361): adbd_auth: received new framework fd 26 (current = -1)
+12-22 23:35:43.907 I/adbd    ( 7361): adbd_auth: marking framework writable
+12-22 23:35:49.251 I/SaraHome( 5107): box: step 2 cable
+12-22 23:35:49.707 I/adbd    ( 7361): Calling send_auth_request...
+12-22 23:35:49.709 I/adbd    ( 7361): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-22 23:35:49.709 I/adbd    ( 7361): Calling send_auth_request...
+12-22 23:35:49.710 I/adbd    ( 7361): prompting user to authorize key
+12-22 23:35:49.710 I/adbd    ( 7361): adbd_auth: sending prompt with id 1
+12-22 23:35:49.710 I/adbd    ( 7361): adbd_auth: prompting user for adb authentication
+12-22 23:35:49.710 I/adbd    ( 7361): adbd_auth: marking framework writable
+12-22 23:35:49.710 D/AdbDebuggingManager(  486): Received public key: QAAAAClBhRLnFLPpVkHcYUS3X+bOrHP8IIP4YrwhIEYPBAFFDaPBMNT/ePLVsKZ9AggbuonVr+AoSWyxC9Ube9tpHqy/MuCCERMWihFXYy5NttQ6lBasQqaD2SDSri+Qdk72nvCDyeTG4g3YCMnw7qkbb5ZhiAzy6xOzwp1IYZC00BV3KgV+QJwJploPl0tFJip6IfxIqxA2QyzsELGNMG9b0AQoBGwX9zBfNcn8AX+ZZVt84vW31wymT2oQBIygtNzjRvVTf4XsyACoZltil2ZzyKvTWOvdlZLib9l9xiphocFhSmj5Ny6smSbVm0qqAIEuPalKGDCgHBBXl5BgmYvDy1Yrfq7CFgrVJMeh84KCCBGwVGrjWo1/7Kd0dKPMlzOHzdxE4CSTeRBDoOJZrTr49XhJvB2JHYcj0w0IA3rBYrCII+wLtKO65XdQ/aDhEaifYZjARzwjx0WCKxTmtlsAaVPOSeS+3cnnYZM9jemYnd540MwWNuKqvVvgs8v0zxsB4TUEC6R3m9nRyeits1TF7yjAUxB32Pe19EBwRxPSspEslXAfD0SKGezobCjPnh4mAe9AGazc48cR1l9thK9yvp2FBfHdvUEJpQNeUS6aJLrcIzOiA9gUwPJnvyEqns+ikIC7cDYsDirhS5n0bi1TxujJDcubYTcRhZWcj2kkFuLB4mmTdgEAAQA= SaraHome@box
+12-22 23:35:49.759 I/ActivityTaskManager(  486): START u0 {flg=0x10000000 cmp=com.android.systemui/.usb.UsbDebuggingActivity (has extras)} from uid 1000
+12-22 23:35:50.348 I/ActivityTaskManager(  486): Displayed com.android.systemui/.usb.UsbDebuggingActivity: +581ms
+12-22 23:36:49.716 W/SaraHome( 5107): box: java.net.SocketTimeoutException: Read timed out
