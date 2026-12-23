@@ -1,0 +1,67 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+S65 mp3: made: public:7,305 mounted 87CB-090D
+S65 mp3: disk disk:7,304, card: public:7,305 mounted 87CB-090D
+S65 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 328.6 MB/s (1444608 bytes in 0.004s)
+S65 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/87CB-090D/قصص مسموعة/رحلة الشمال - الجزء 2.mp3': remote fc
+S65 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 1191.8 MB/s (1504800 bytes in 0.001s)
+S65 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 837.3 MB/s (842688 bytes in 0.001s)
+S65 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/87CB-090D/كتب صوتية/إدارة_الوقت_الفصل_1.mp3': remote fchow
+S65 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/87CB-090D/كتب صوتية/إدارة_الوقت_الفصل_2.mp3': remote fchow
+S65 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 1989.3 MB/s (2889216 bytes in 0.001s)
+S65 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 682.2 MB/s (722304 bytes in 0.001s)
+S65 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/87CB-090D/Lessons/02 - English lesson two.mp3': remote fch
+S65 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/87CB-090D/Lessons/03 - A long English lesson with a long n
+S65 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/87CB-090D/مخفي/قصة قبل النوم.mp3': remote fchown failed: O
+S65 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 349.0 MB/s (240768 bytes in 0.001s)
+S65 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 1056.0 MB/s (1083456 bytes in 0.001s)
+S65 mp3: Result: Bundle[{}]
+S65 mp3: Result: Bundle[{}]
+S65 mp3: Row: 0 _data=/storage/emulated/0/Music/متفرقات/وصفة القهوة.mp3, duration=240768
+S65 mp3: Row: 1 _data=/storage/emulated/0/Music/اجتماع الأحد.mp3, duration=1083456
+S65 mp3: Row: 2 _data=/storage/emulated/0/Music/ملف تالف.mp3, duration=NULL
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 464
+WaitTime: 465
+Complete
+S65 prefs after launch: name="tv_backdrop_id">- name="drive_mode">off name="ui_language">ar 
+S65 map: touch «ملفات الصوت»
+S65 map: desc:ملفات_الصوت done
+S65 map: wait:6 done
+S65 map: touch «ملفات الصوت»
+S65 map: desc:ملفات_الصوت done
+S65 map: wait:3 done
+S65 map: play done
+S65 map: heard: Media button session is com.example.duohome/SaraHomeQuran (userId=0)
+S65 map: heard: SaraHomeQuran com.example.duohome/SaraHomeQuran (userId=0)
+S65 map: heard: package=com.example.duohome
+S65 map: heard: launchIntent=PendingIntent{a6806cc: PendingIntentRecord{e253d15 com.example.duohome startActivity}}
+S65 map: heard: state=PlaybackState {state=PAUSED(2), position=18490, buffered position=0, speed=0.0, updated=180224, actions=895, custom actions=[], active item id=-1, error=null}
+S65 map: heard: metadata: size=6, description=اجتماع الأحد, Music · ملفات العلبة, null
+S65 map: 12-24 01:36:06.800  6049  6049 I SaraHome: sound files: 3 mp3, new drive: null
+S65 map: 12-24 01:36:08.062  6049  6049 I SaraHome: sound files: 3 mp3, new drive: null
+S65 map: 12-24 01:36:11.561  6049  6049 I SaraHome: sound files: 3 mp3, new drive: null
+S65 map: 12-24 01:36:18.564  6049  6049 I SaraHome: sound files: 3 mp3, new drive: null
+S65 map: heard done
+S65 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+3m1s522ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S65 map: location: last location=null
+S65 map: location: 10192/com.example.duohome/4A7B03B5 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S65 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+3m1s522ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S65 map: location: 10192/com.example.duohome/4A7B03B5 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S65 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+3m1s522ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S65 map: location: 12-23 22:34:49.017: fused provider +registration 10192/com.example.duohome/8837CBA3 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S65 map: location: 12-23 22:34:49.021: fused provider +registration 10192/com.example.duohome/4C0C7AB8 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S65 Total frames rendered: 335
+S65 Janky frames: 333 (99.40%)
+S65 Janky frames (legacy): 317 (94.63%)
+S65 50th percentile: 93ms
+S65 90th percentile: 133ms
+S65 99th percentile: 200ms
+S65 50th gpu percentile: 4950ms
+S65 90th gpu percentile: 4950ms
+S65 99th gpu percentile: 4950ms
+S65 1280x720 ar - drive=off: 132890 bytes
