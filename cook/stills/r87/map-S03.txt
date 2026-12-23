@@ -1,7 +1,7 @@
-12-23 08:13:39.856  6243  6292 I Mbgl-EGLConfigChooser: In emulator: false
-12-23 08:13:39.968  6243  6243 V Mbgl-ConnectivityReceiver: connected - true
-12-23 08:13:40.010  6243  6307 I Mbgl    : {TextureViewRend}[General]: GPU Identifier: Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
-12-23 08:13:40.522  6243  6311 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
-12-23 08:13:40.552  6243  6282 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/10315/7030.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
-12-23 08:13:40.564  6243  6317 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
-12-23 08:13:40.577  6243  6282 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/fonts/Noto%20Sans%20Bold/0-255.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-23 08:23:23.558  6333  6375 I Mbgl-EGLConfigChooser: In emulator: false
+12-23 08:23:23.777  6333  6333 V Mbgl-ConnectivityReceiver: connected - true
+12-23 08:23:23.814  6333  6395 I Mbgl    : {TextureViewRend}[General]: GPU Identifier: Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+12-23 08:23:24.453  6333  6402 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-23 08:23:24.455  6333  6365 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/10315/7030.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-23 08:23:24.462  6333  6404 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-23 08:23:24.515  6333  6365 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/fonts/Noto%20Sans%20Bold/0-255.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
