@@ -5,18 +5,18 @@ Starting: Intent { cmp=com.example.duohome/.HomeActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.example.duohome/.HomeActivity
-TotalTime: 1505
-WaitTime: 1578
+TotalTime: 644
+WaitTime: 708
 Complete
 S27 prefs after launch: name="ui_language">ar name="tv_backdrop_id">- name="drive_mode">off 
 S27 hold «Chrome» found at: 350 187 483 313;389 277 443 304;520 619 594 699;520 680 594 699;
 S27 hold at 416,250
-S27 Total frames rendered: 46
-S27 Janky frames: 46 (100.00%)
-S27 Janky frames (legacy): 17 (36.96%)
-S27 50th percentile: 61ms
-S27 90th percentile: 150ms
-S27 99th percentile: 1050ms
+S27 Total frames rendered: 43
+S27 Janky frames: 43 (100.00%)
+S27 Janky frames (legacy): 11 (25.58%)
+S27 50th percentile: 31ms
+S27 90th percentile: 85ms
+S27 99th percentile: 450ms
 S27 50th gpu percentile: 4950ms
 S27 90th gpu percentile: 4950ms
 S27 99th gpu percentile: 4950ms
