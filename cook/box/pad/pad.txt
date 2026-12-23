@@ -1,26 +1,65 @@
-06:34:16 android 13 user adb.secure 1
-06:34:45 wifi 
-06:35:34 OK   step 1 is waiting 
-06:35:40 OK   step 1 done by itself 
-06:35:43 tap افتح الإعداد 890 604 1230 672 com.example.duohome
-06:35:48 OK   Android's page for windows over others opens | topResumedActivity=ActivityRecord{3762e99 u0 com.android.settings/.Settings$OverlaySettingsActivity} t10}
-06:35:52 tap افتح الإعداد 890 604 1230 672 com.example.duohome
-06:35:58 OK   Android's page for Sara Home's notifications opens | topResumedActivity=ActivityRecord{4006d0f u0 com.android.settings/.Settings$AppNotificationSettingsActivity} t10}
-06:36:03 tap افتح الإعداد 890 604 1230 672 com.example.duohome
-06:36:09 in front: topResumedActivity=ActivityRecord{c8cc209 u0 com.android.settings/.Settings$DevelopmentSettingsDashboardActivity} t10}
-06:36:12 OK   Android's developer options open | topResumedActivity=ActivityRecord{c8cc209 u0 com.android.settings/.Settings$DevelopmentSettingsDashboardActivity} t10}
-06:36:14 OK   the code window is over the settings 
-06:36:27 OK   the row «wireless debugging» has the name the page says | تصحيح الأخطاء اللاسلكي
-06:36:38 FAIL Android asks about the network, with «always» | ١٢:٣٦ · إشعار Android Setup: Finish setting up your sdk_gphone64_x86_64 · إشعار سارة هوم: رمز الربط · Android System notification: Configure physical keyboard · إشعار Google Play Protect: Google Play Protect is turned on · ‏إشارة Wi-Fi كاملة. · إشارة الهاتف كاملة. · جارٍ شحن البطارية، ١٠٠%. · هل تريد السماح باستخدام ميزة "تصحيح الأخطاء اللاسلكي" على هذه الشبكة؟ · ‏اسم الشبكة (SSID)
-"AndroidWifi"
-
-عنوان شبكة Wi‑Fi‏ (BSSID)
-02:15:b2:00:00:01 · السماح باستخدام هذه الميزة على هذه الشبكة دائمًا · إلغاء · سماح
-06:36:52 FAIL wireless debugging is on | 
-06:37:06 FAIL the row «pair with a code» has the name the page says | ١٢:٣٧ · إشعار Android Setup: Finish setting up your sdk_gphone64_x86_64 · إشعار سارة هوم: رمز الربط · Android System notification: Configure physical keyboard · إشعار Google Play Protect: Google Play Protect is turned on · ‏إشارة Wi-Fi كاملة. · إشارة الهاتف كاملة. · جارٍ شحن البطارية، ١٠٠%. · هل تريد السماح باستخدام ميزة "تصحيح الأخطاء اللاسلكي" على هذه الشبكة؟ · ‏اسم الشبكة (SSID)
-"AndroidWifi"
-
-عنوان شبكة Wi‑Fi‏ (BSSID)
-02:15:b2:00:00:01 · السماح باستخدام هذه الميزة على هذه الشبكة دائمًا · إلغاء · سماح
-06:37:07 OK   Sara Home did not crash 
-06:37:07 failures: 3
+06:48:17 android 13 user adb.secure 1
+06:48:48 wifi 
+06:49:37 OK   step 1 is waiting 
+06:49:42 OK   step 1 done by itself 
+06:49:45 tap افتح الإعداد 890 604 1230 672 com.example.duohome
+06:49:50 OK   Android's page for windows over others opens | topResumedActivity=ActivityRecord{41fa564 u0 com.android.settings/.Settings$OverlaySettingsActivity} t10}
+06:49:56 tap افتح الإعداد 890 604 1230 672 com.example.duohome
+06:50:01 OK   Android's page for Sara Home's notifications opens | topResumedActivity=ActivityRecord{fd28f5c u0 com.android.settings/.Settings$AppNotificationSettingsActivity} t10}
+06:50:06 tap افتح الإعداد 890 604 1230 672 com.example.duohome
+06:50:12 in front: topResumedActivity=ActivityRecord{782966a u0 com.android.settings/.Settings$DevelopmentSettingsDashboardActivity} t10}
+06:50:15 OK   Android's developer options open | topResumedActivity=ActivityRecord{782966a u0 com.android.settings/.Settings$DevelopmentSettingsDashboardActivity} t10}
+06:50:17 OK   the code window is over the settings 
+06:50:31 OK   the row «wireless debugging» has the name the page says | تصحيح الأخطاء اللاسلكي
+06:50:40 OK   Android asks about the network, with «always» | السماح باستخدام هذه الميزة على هذه الشبكة دائمًا
+06:50:44 OK   wireless debugging is on 
+06:50:47 OK   the row «pair with a code» has the name the page says | إقران الجهاز باستخدام رمز الإقران
+06:50:51 OK   Android shows six digits 
+06:50:56 FAIL a wrong code typed | 
+06:51:11 FAIL a wrong code is refused, and said so | ١:٥١ · Android Setup notification: App updates are ready · إشعار سارة هوم: رمز الربط · Android System notification: Configure physical keyboard · إشعار Google Play Protect: Google Play Protect is turned on · ‏إشارة Wi-Fi كاملة. · إشارة الهاتف تتكون من ثلاثة أشرطة. · جارٍ شحن البطارية، ١٠٠%. · رمز الربط · إغلاق · اكتب الأرقام الستة، ويبدأ الربط وحده. · 7 · 1 · 2 · 3 · 4 · 5 · 6 · 8 · 9 · 0 · مسح · الإقران مع الجهاز · ‏رمز إقران Wi‑Fi · 613421 · ‏عنوان IP والمنفذ · 10.0.2.16:35165 · إلغاء · تصحيح الأخطاء اللاسلكي · التنقل إلى أعلى · استخدام ميزة "تصحيح الأخطاء اللاسلكي" · اسم الجهاز · sdk_gphone64_x86_64 · 10.0.2.16:46719 · إقران الجهاز باستخدام رمز الاستجابة السريعة · إقران الأجهزة الجديدة باستخدام الماسح الضوئي لرموز الاستجابة السريعة · إقران الجهاز باستخدام رمز الإقران · إقران الأجهزة الجديدة باستخدام رمز مكوّن من 6 أعداد · الأجهزة المقترنة · runner@unknown · الإعدادات · بحث · ‏صورة الم
+06:51:19 OK   Android shows new digits 
+06:51:34 OK   the right code typed 
+06:52:08 FAIL linked, and Sara Home is back in front (45 s) | ١:٥٢ · Android Setup notification: App updates are ready · إشعار سارة هوم: رمز الربط · Android System notification: Configure physical keyboard · إشعار Google Play Protect: Google Play Protect is turned on · ‏إشارة Wi-Fi كاملة. · إشارة الهاتف كاملة. · جارٍ شحن البطارية، ١٠٠%. · رمز الربط · إغلاق · الرمز غير صحيح. افتح رمزًا جديدًا واكتبه. · 1 · 2 · 3 · 4 · 5 · 6 · 7 · 8 · 9 · 0 · مسح · الإقران مع الجهاز · ‏رمز إقران Wi‑Fi · 613421 · ‏عنوان IP والمنفذ · 10.0.2.16:35165 · إلغاء · تصحيح الأخطاء اللاسلكي · التنقل إلى أعلى · استخدام ميزة "تصحيح الأخطاء اللاسلكي" · اسم الجهاز · sdk_gphone64_x86_64 · 10.0.2.16:46719 · إقران الجهاز باستخدام رمز الاستجابة السريعة · إقران الأجهزة الجديدة باستخدام الماسح الضوئي لرموز الاستجابة السريعة · إقران الجهاز باستخدام رمز الإقران · إقران الأجهزة الجديدة باستخدام رمز مكوّن من 6 أعداد · الأجهزة المقترنة · runner@unknown · الإعدادات · بحث · ‏صورة الملف الشخصي، 
+06:52:08    what Android did:
+      12-23 01:52:04.945 I/AccessibilityNodeInfoDumper( 9216): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@b32b; boundsInParent: Rect(0, 0 - 417, 104); boundsInScreen: Rect(24, -1045 - 441, 88); packageName: com.android.settings; class
+      12-23 01:52:04.945 I/AccessibilityNodeInfoDumper( 9216): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@d133; boundsInParent: Rect(0, 0 - 457, 0); boundsInScreen: Rect(4, -1045 - 461, 88); packageName: com.android.settings; classNam
+      12-23 01:52:04.947 I/AccessibilityNodeInfoDumper( 9216): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@15fd9; boundsInParent: Rect(0, 0 - 417, 88); boundsInScreen: Rect(24, -957 - 441, 88); packageName: com.android.settings; classN
+      12-23 01:52:04.947 I/AccessibilityNodeInfoDumper( 9216): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1765f; boundsInParent: Rect(0, 0 - 417, 88); boundsInScreen: Rect(24, -869 - 441, 88); packageName: com.android.settings; classN
+      12-23 01:52:04.947 I/AccessibilityNodeInfoDumper( 9216): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@18ce5; boundsInParent: Rect(0, 0 - 417, 98); boundsInScreen: Rect(24, -771 - 441, 88); packageName: com.android.settings; classN
+      12-23 01:52:04.947 I/AccessibilityNodeInfoDumper( 9216): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1a36b; boundsInParent: Rect(0, 0 - 417, 88); boundsInScreen: Rect(24, -683 - 441, 88); packageName: com.android.settings; classN
+      12-23 01:52:04.947 I/AccessibilityNodeInfoDumper( 9216): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1b9f1; boundsInParent: Rect(0, 0 - 417, 88); boundsInScreen: Rect(24, -595 - 441, 88); packageName: com.android.settings; classN
+      12-23 01:52:04.947 I/AccessibilityNodeInfoDumper( 9216): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1d077; boundsInParent: Rect(0, 0 - 417, 88); boundsInScreen: Rect(24, -507 - 441, 88); packageName: com.android.settings; classN
+      12-23 01:52:04.947 I/AccessibilityNodeInfoDumper( 9216): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1e6fd; boundsInParent: Rect(0, 0 - 417, 88); boundsInScreen: Rect(24, -419 - 441, 88); packageName: com.android.settings; classN
+      12-23 01:52:04.947 I/AccessibilityNodeInfoDumper( 9216): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1fd83; boundsInParent: Rect(0, 0 - 417, 88); boundsInScreen: Rect(24, -331 - 441, 88); packageName: com.android.settings; classN
+      12-23 01:52:04.947 I/AccessibilityNodeInfoDumper( 9216): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@21409; boundsInParent: Rect(0, 0 - 417, 88); boundsInScreen: Rect(24, -243 - 441, 88); packageName: com.android.settings; classN
+      12-23 01:52:04.947 I/AccessibilityNodeInfoDumper( 9216): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@22a8f; boundsInParent: Rect(0, 0 - 417, 88); boundsInScreen: Rect(24, -155 - 441, 88); packageName: com.android.settings; classN
+      12-23 01:52:04.948 I/AccessibilityNodeInfoDumper( 9216): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@24115; boundsInParent: Rect(0, 0 - 417, 88); boundsInScreen: Rect(24, -67 - 441, 88); packageName: com.android.settings; classNa
+      12-23 01:52:04.949 I/AccessibilityNodeInfoDumper( 9216): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@25b5c; boundsInParent: Rect(0, 0 - 48, 32); boundsInScreen: Rect(393, -7 - 441, 88); packageName: com.android.settings; classNam
+      12-23 01:52:04.949 I/AccessibilityNodeInfoDumper( 9216): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@2669f; boundsInParent: Rect(0, 0 - 79, 28); boundsInScreen: Rect(290, -19 - 369, 88); packageName: com.android.settings; classNa
+      12-23 01:52:04.949 I/AccessibilityNodeInfoDumper( 9216): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@26a60; boundsInParent: Rect(0, 0 - 220, 19); boundsInScreen: Rect(149, 0 - 369, 88); packageName: com.android.settings; classNam
+      12-23 01:52:04.960 I/AccessibilityNodeInfoDumper( 9216): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@3134d; boundsInParent: Rect(0, 0 - 24, 24); boundsInScreen: Rect(393, 688 - 417, 688); packageName: com.android.settings; classN
+      12-23 01:52:04.963 I/AiAiEcho( 1669): Settings cha with uri: content://settings/secure/accessibility_enabled
+      12-23 01:52:05.997 I/AiAiEcho( 1669): Settings cha with uri: content://settings/secure/accessibility_enabled
+      12-23 01:52:06.003 I/AiAiEcho( 1669): Settings cha with uri: content://settings/secure/accessibility_enabled
+      12-23 01:52:07.024 I/AccessibilityNodeInfoDumper( 9240): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8f4b7; boundsInParent: Rect(1048576, 0 - 1048576, 28); boundsInScreen: Rect(1192, 42 - 1192, 70); packageName: com.android.setti
+      12-23 01:52:07.024 I/AccessibilityNodeInfoDumper( 9240): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@a06c0; boundsInParent: Rect(0, 0 - 0, 64); boundsInScreen: Rect(473, 24 - 473, 88); packageName: com.android.settings; className
+      12-23 01:52:07.041 I/AccessibilityNodeInfoDumper( 9240): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@b33a; boundsInParent: Rect(0, 0 - 417, 104); boundsInScreen: Rect(24, -1045 - 441, 88); packageName: com.android.settings; class
+      12-23 01:52:07.041 I/AccessibilityNodeInfoDumper( 9240): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@d142; boundsInParent: Rect(0, 0 - 457, 0); boundsInScreen: Rect(4, -1045 - 461, 88); packageName: com.android.settings; classNam
+      12-23 01:52:07.042 I/AccessibilityNodeInfoDumper( 9240): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@15fe8; boundsInParent: Rect(0, 0 - 417, 88); boundsInScreen: Rect(24, -957 - 441, 88); packageName: com.android.settings; classN
+      12-23 01:52:07.042 I/AccessibilityNodeInfoDumper( 9240): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1766e; boundsInParent: Rect(0, 0 - 417, 88); boundsInScreen: Rect(24, -869 - 441, 88); packageName: com.android.settings; classN
+      12-23 01:52:07.043 I/AccessibilityNodeInfoDumper( 9240): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@18cf4; boundsInParent: Rect(0, 0 - 417, 98); boundsInScreen: Rect(24, -771 - 441, 88); packageName: com.android.settings; classN
+      12-23 01:52:07.043 I/AccessibilityNodeInfoDumper( 9240): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1a37a; boundsInParent: Rect(0, 0 - 417, 88); boundsInScreen: Rect(24, -683 - 441, 88); packageName: com.android.settings; classN
+      12-23 01:52:07.044 I/AccessibilityNodeInfoDumper( 9240): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1ba00; boundsInParent: Rect(0, 0 - 417, 88); boundsInScreen: Rect(24, -595 - 441, 88); packageName: com.android.settings; classN
+      12-23 01:52:07.045 I/AccessibilityNodeInfoDumper( 9240): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1d086; boundsInParent: Rect(0, 0 - 417, 88); boundsInScreen: Rect(24, -507 - 441, 88); packageName: com.android.settings; classN
+      12-23 01:52:07.045 I/AccessibilityNodeInfoDumper( 9240): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1e70c; boundsInParent: Rect(0, 0 - 417, 88); boundsInScreen: Rect(24, -419 - 441, 88); packageName: com.android.settings; classN
+      12-23 01:52:07.046 I/AccessibilityNodeInfoDumper( 9240): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1fd92; boundsInParent: Rect(0, 0 - 417, 88); boundsInScreen: Rect(24, -331 - 441, 88); packageName: com.android.settings; classN
+      12-23 01:52:07.046 I/AccessibilityNodeInfoDumper( 9240): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@21418; boundsInParent: Rect(0, 0 - 417, 88); boundsInScreen: Rect(24, -243 - 441, 88); packageName: com.android.settings; classN
+      12-23 01:52:07.047 I/AccessibilityNodeInfoDumper( 9240): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@22a9e; boundsInParent: Rect(0, 0 - 417, 88); boundsInScreen: Rect(24, -155 - 441, 88); packageName: com.android.settings; classN
+      12-23 01:52:07.047 I/AccessibilityNodeInfoDumper( 9240): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@24124; boundsInParent: Rect(0, 0 - 417, 88); boundsInScreen: Rect(24, -67 - 441, 88); packageName: com.android.settings; classNa
+      12-23 01:52:07.048 I/AccessibilityNodeInfoDumper( 9240): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@25b6b; boundsInParent: Rect(0, 0 - 48, 32); boundsInScreen: Rect(393, -7 - 441, 88); packageName: com.android.settings; classNam
+      12-23 01:52:07.048 I/AccessibilityNodeInfoDumper( 9240): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@266ae; boundsInParent: Rect(0, 0 - 79, 28); boundsInScreen: Rect(290, -19 - 369, 88); packageName: com.android.settings; classNa
+      12-23 01:52:07.048 I/AccessibilityNodeInfoDumper( 9240): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@26a6f; boundsInParent: Rect(0, 0 - 220, 19); boundsInScreen: Rect(149, 0 - 369, 88); packageName: com.android.settings; classNam
+      12-23 01:52:07.060 I/AccessibilityNodeInfoDumper( 9240): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@3135c; boundsInParent: Rect(0, 0 - 24, 24); boundsInScreen: Rect(393, 688 - 417, 688); packageName: com.android.settings; classN
+      12-23 01:52:07.063 I/AiAiEcho( 1669): Settings cha with uri: content://settings/secure/accessibility_enabled
+06:52:09 OK   Sara Home did not crash 
+06:52:09 failures: 3
