@@ -1,0 +1,268 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+S75 mp3: usage: sm list-disks [adoptable]
+S75 mp3:        sm list-volumes [public|private|emulated|stub|all]
+S75 mp3:        sm has-adoptable
+S75 mp3:        sm get-primary-storage-uuid
+S75 mp3:        sm set-force-adoptable [on|off|default]
+S75 mp3:        sm set-virtual-disk [true|false]
+S75 mp3: 
+S75 mp3:        sm partition DISK [public|private|mixed] [ratio]
+S75 mp3:        sm mount VOLUME
+S75 mp3:        sm unmount VOLUME
+S75 mp3:        sm format VOLUME
+S75 mp3:        sm benchmark VOLUME
+S75 mp3:        sm idle-maint [run|abort]
+S75 mp3:        sm fstrim
+S75 mp3: 
+S75 mp3:        sm forget [UUID|all]
+S75 mp3: 
+S75 mp3:        sm set-emulate-fbe [true|false]
+S75 mp3: 
+S75 mp3:        sm start-checkpoint <num-retries>
+S75 mp3: 
+S75 mp3:        sm supports-checkpoint
+S75 mp3: 
+S75 mp3:        sm unmount-app-data-dirs PACKAGE_NAME PID USER_ID
+S75 mp3: 
+S75 mp3: made: 
+S75 mp3: usage: sm list-disks [adoptable]
+S75 mp3:        sm list-volumes [public|private|emulated|stub|all]
+S75 mp3:        sm has-adoptable
+S75 mp3:        sm get-primary-storage-uuid
+S75 mp3:        sm set-force-adoptable [on|off|default]
+S75 mp3:        sm set-virtual-disk [true|false]
+S75 mp3: 
+S75 mp3:        sm partition DISK [public|private|mixed] [ratio]
+S75 mp3:        sm mount VOLUME
+S75 mp3:        sm unmount VOLUME
+S75 mp3:        sm format VOLUME
+S75 mp3:        sm benchmark VOLUME
+S75 mp3:        sm idle-maint [run|abort]
+S75 mp3:        sm fstrim
+S75 mp3: 
+S75 mp3:        sm forget [UUID|all]
+S75 mp3: 
+S75 mp3:        sm set-emulate-fbe [true|false]
+S75 mp3: 
+S75 mp3:        sm start-checkpoint <num-retries>
+S75 mp3: 
+S75 mp3:        sm supports-checkpoint
+S75 mp3: 
+S75 mp3:        sm unmount-app-data-dirs PACKAGE_NAME PID USER_ID
+S75 mp3: 
+S75 mp3: usage: sm list-disks [adoptable]
+S75 mp3:        sm list-volumes [public|private|emulated|stub|all]
+S75 mp3:        sm has-adoptable
+S75 mp3:        sm get-primary-storage-uuid
+S75 mp3:        sm set-force-adoptable [on|off|default]
+S75 mp3:        sm set-virtual-disk [true|false]
+S75 mp3: 
+S75 mp3:        sm partition DISK [public|private|mixed] [ratio]
+S75 mp3:        sm mount VOLUME
+S75 mp3:        sm unmount VOLUME
+S75 mp3:        sm format VOLUME
+S75 mp3:        sm benchmark VOLUME
+S75 mp3:        sm idle-maint [run|abort]
+S75 mp3:        sm fstrim
+S75 mp3: 
+S75 mp3:        sm forget [UUID|all]
+S75 mp3: 
+S75 mp3:        sm set-emulate-fbe [true|false]
+S75 mp3: 
+S75 mp3:        sm start-checkpoint <num-retries>
+S75 mp3: 
+S75 mp3:        sm supports-checkpoint
+S75 mp3: 
+S75 mp3:        sm unmount-app-data-dirs PACKAGE_NAME PID USER_ID
+S75 mp3: 
+S75 mp3: disk , card: 
+S75 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 44.2 MB/s (1444608 bytes in 0.031s)
+S75 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 858.9 MB/s (1324224 bytes in 0.001s)
+S75 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 1011.9 MB/s (1504800 bytes in 0.001s)
+S75 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 698.9 MB/s (842688 bytes in 0.001s)
+S75 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 1059.4 MB/s (1865952 bytes in 0.002s)
+S75 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 1051.2 MB/s (1685376 bytes in 0.002s)
+S75 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 1224.1 MB/s (2889216 bytes in 0.002s)
+S75 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 525.0 MB/s (722304 bytes in 0.001s)
+S75 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 621.4 MB/s (782496 bytes in 0.001s)
+S75 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 1487.6 MB/s (3912480 bytes in 0.003s)
+S75 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 481.0 MB/s (541728 bytes in 0.001s)
+S75 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 241.6 MB/s (240768 bytes in 0.001s)
+S75 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 779.4 MB/s (1083456 bytes in 0.001s)
+S75 mp3: Result: Bundle[{}]
+S75 mp3: usage: adb shell content [subcommand] [options]
+S75 mp3: 
+S75 mp3: usage: adb shell content insert --uri <URI> [--user <USER_ID>] --bind <BINDING> [--bind <BINDING>...] [--extra <BINDING>
+S75 mp3:   <URI> a content provider URI.
+S75 mp3:   <BINDING> binds a typed value to a column and is formatted:
+S75 mp3:   <COLUMN_NAME>:<TYPE>:<COLUMN_VALUE> where:
+S75 mp3:   <TYPE> specifies data type such as:
+S75 mp3:   b - boolean, s - string, i - integer, l - long, f - float, d - double, n - null
+S75 mp3:   Note: Omit the value for passing an empty string, e.g column:s:
+S75 mp3:   Example:
+S75 mp3:   # Add "new_setting" secure setting with value "new_value".
+S75 mp3:   adb shell content insert --uri content://settings/secure --bind name:s:new_setting --bind value:s:new_value
+S75 mp3: 
+S75 mp3: usage: adb shell content update --uri <URI> [--user <USER_ID>] [--where <WHERE>] [--extra <BINDING>...]
+S75 mp3:   <WHERE> is a SQL style where clause in quotes (You have to escape single quotes - see example below).
+S75 mp3:   Example:
+S75 mp3:   # Change "new_setting" secure setting to "newer_value".
+S75 mp3:   adb shell content update --uri content://settings/secure --bind value:s:newer_value --where "name='new_setting'"
+S75 mp3: 
+S75 mp3: usage: adb shell content delete --uri <URI> [--user <USER_ID>] --bind <BINDING> [--bind <BINDING>...] [--where <WHERE>] 
+S75 mp3:   Example:
+S75 mp3:   # Remove "new_setting" secure setting.
+S75 mp3:   adb shell content delete --uri content://settings/secure --where "name='new_setting'"
+S75 mp3: 
+S75 mp3: usage: adb shell content query --uri <URI> [--user <USER_ID>] [--projection <PROJECTION>] [--where <WHERE>] [--sort <SOR
+S75 mp3:   <PROJECTION> is a list of colon separated column names and is formatted:
+S75 mp3:   <COLUMN_NAME>[:<COLUMN_NAME>...]
+S75 mp3:   <SORT_ORDER> is the order in which rows in the result should be sorted.
+S75 mp3:   Example:
+S75 mp3:   # Select "name" and "value" columns from secure settings where "name" is equal to "new_setting" and sort the result by
+S75 mp3:   adb shell content query --uri content://settings/secure --projection name:value --where "name='new_setting'" --sort "n
+S75 mp3: 
+S75 mp3: usage: adb shell content call --uri <URI> --method <METHOD> [--arg <ARG>]
+S75 mp3:        [--extra <BINDING> ...]
+S75 mp3:   <METHOD> is the name of a provider-defined method
+S75 mp3:   <ARG> is an optional string argument
+S75 mp3:   <BINDING> is like --bind above, typed data of the form <KEY>:{b,s,i,l,f,d}:<VAL>
+S75 mp3: 
+S75 mp3: usage: adb shell content read --uri <URI> [--user <USER_ID>]
+S75 mp3:   Example:
+S75 mp3:   adb shell 'content read --uri content://settings/system/ringtone_cache' > host.ogg
+S75 mp3: 
+S75 mp3: usage: adb shell content write --uri <URI> [--user <USER_ID>]
+S75 mp3:   Example:
+S75 mp3:   adb shell 'content write --uri content://settings/system/ringtone_cache' < host.ogg
+S75 mp3: 
+S75 mp3: usage: adb shell content gettype --uri <URI> [--user <USER_ID>]
+S75 mp3:   Example:
+S75 mp3:   adb shell content gettype --uri content://media/internal/audio/media/
+S75 mp3: 
+S75 mp3: 
+S75 mp3: [ERROR] No value for argument: --arg
+S75 mp3: Row: 0 _data=/storage/emulated/0/Music/متفرقات/وصفة القهوة.mp3, duration=240768
+S75 mp3: Row: 1 _data=/storage/emulated/0/Music/اجتماع الأحد.mp3, duration=1083456
+S75 mp3: Row: 2 _data=/storage/emulated/0/Music/ملف تالف.mp3, duration=NULL
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 511
+WaitTime: 526
+Complete
+S75 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S75 map: touch «ملفات الصوت»
+S75 map: desc:ملفات_الصوت done
+S75 map: wait:20 done
+S75 map: heard: Media button session is com.example.duohome/SaraHomeQuran (userId=0)
+S75 map: heard: SaraHomeQuran com.example.duohome/SaraHomeQuran (userId=0)
+S75 map: heard: package=com.example.duohome
+S75 map: heard: launchIntent=PendingIntent{e2c84c6: PendingIntentRecord{8d0c87 com.example.duohome startActivity}}
+S75 map: heard: state=PlaybackState {state=3, position=0, buffered position=0, speed=1.0, updated=195387, actions=895, custom actions=[], active item id=-1, error=null}
+S75 map: heard: metadata: size=6, description=اجتماع الأحد, Music · ملفات العلبة, null
+S75 map: 12-24 01:12:30.747  7958  7958 I SaraHome: sound files: 3 mp3, new drive: null
+S75 map: 12-24 01:12:31.730  7958  7958 I SaraHome: sound files: 3 mp3, new drive: null
+S75 map: 12-24 01:12:35.185  7958  7958 I SaraHome: sound files: 3 mp3, new drive: null
+S75 map: 12-24 01:12:42.147  7958  7958 I SaraHome: sound files: 3 mp3, new drive: null
+S75 map: heard done
+S75 map: usage: sm list-disks [adoptable]
+S75 map:        sm list-volumes [public|private|emulated|stub|all]
+S75 map:        sm has-adoptable
+S75 map:        sm get-primary-storage-uuid
+S75 map:        sm set-force-adoptable [on|off|default]
+S75 map:        sm set-virtual-disk [true|false]
+S75 map: 
+S75 map:        sm partition DISK [public|private|mixed] [ratio]
+S75 map:        sm mount VOLUME
+S75 map:        sm unmount VOLUME
+S75 map:        sm format VOLUME
+S75 map:        sm benchmark VOLUME
+S75 map:        sm idle-maint [run|abort]
+S75 map:        sm fstrim
+S75 map: 
+S75 map:        sm forget [UUID|all]
+S75 map: 
+S75 map:        sm set-emulate-fbe [true|false]
+S75 map: 
+S75 map:        sm start-checkpoint <num-retries>
+S75 map: 
+S75 map:        sm supports-checkpoint
+S75 map: 
+S75 map:        sm unmount-app-data-dirs PACKAGE_NAME PID USER_ID
+S75 map: 
+S75 map: eject done
+S75 map: wait:14 done
+S75 map: heard: Media button session is com.example.duohome/SaraHomeQuran (userId=0)
+S75 map: heard: SaraHomeQuran com.example.duohome/SaraHomeQuran (userId=0)
+S75 map: heard: package=com.example.duohome
+S75 map: heard: launchIntent=PendingIntent{e2c84c6: PendingIntentRecord{8d0c87 com.example.duohome startActivity}}
+S75 map: heard: state=PlaybackState {state=3, position=0, buffered position=0, speed=1.0, updated=195387, actions=895, custom actions=[], active item id=-1, error=null}
+S75 map: heard: metadata: size=6, description=اجتماع الأحد, Music · ملفات العلبة, null
+S75 map: 12-24 01:12:30.747  7958  7958 I SaraHome: sound files: 3 mp3, new drive: null
+S75 map: 12-24 01:12:31.730  7958  7958 I SaraHome: sound files: 3 mp3, new drive: null
+S75 map: 12-24 01:12:35.185  7958  7958 I SaraHome: sound files: 3 mp3, new drive: null
+S75 map: 12-24 01:12:42.147  7958  7958 I SaraHome: sound files: 3 mp3, new drive: null
+S75 map: heard done
+S75 map: usage: sm list-disks [adoptable]
+S75 map:        sm list-volumes [public|private|emulated|stub|all]
+S75 map:        sm has-adoptable
+S75 map:        sm get-primary-storage-uuid
+S75 map:        sm set-force-adoptable [on|off|default]
+S75 map:        sm set-virtual-disk [true|false]
+S75 map: 
+S75 map:        sm partition DISK [public|private|mixed] [ratio]
+S75 map:        sm mount VOLUME
+S75 map:        sm unmount VOLUME
+S75 map:        sm format VOLUME
+S75 map:        sm benchmark VOLUME
+S75 map:        sm idle-maint [run|abort]
+S75 map:        sm fstrim
+S75 map: 
+S75 map:        sm forget [UUID|all]
+S75 map: 
+S75 map:        sm set-emulate-fbe [true|false]
+S75 map: 
+S75 map:        sm start-checkpoint <num-retries>
+S75 map: 
+S75 map:        sm supports-checkpoint
+S75 map: 
+S75 map:        sm unmount-app-data-dirs PACKAGE_NAME PID USER_ID
+S75 map: 
+S75 map: insert done
+S75 map: wait:18 done
+S75 map: touch «ملفات الصوت»
+S75 map: desc:ملفات_الصوت done
+S75 map: wait:5 done
+S75 map: heard: Media button session is com.example.duohome/SaraHomeQuran (userId=0)
+S75 map: heard: SaraHomeQuran com.example.duohome/SaraHomeQuran (userId=0)
+S75 map: heard: package=com.example.duohome
+S75 map: heard: launchIntent=PendingIntent{e2c84c6: PendingIntentRecord{8d0c87 com.example.duohome startActivity}}
+S75 map: heard: state=PlaybackState {state=3, position=0, buffered position=0, speed=1.0, updated=195387, actions=895, custom actions=[], active item id=-1, error=null}
+S75 map: heard: metadata: size=6, description=اجتماع الأحد, Music · ملفات العلبة, null
+S75 map: 12-24 01:12:30.747  7958  7958 I SaraHome: sound files: 3 mp3, new drive: null
+S75 map: 12-24 01:12:31.730  7958  7958 I SaraHome: sound files: 3 mp3, new drive: null
+S75 map: 12-24 01:12:35.185  7958  7958 I SaraHome: sound files: 3 mp3, new drive: null
+S75 map: 12-24 01:12:42.147  7958  7958 I SaraHome: sound files: 3 mp3, new drive: null
+S75 map: heard done
+S75 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+4m23s672ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S75 map: location: last location=null
+S75 map: location: 10174/com.example.duohome/1F075448 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10174 com.example.duohome}]
+S75 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+4m23s672ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S75 map: location: 10174/com.example.duohome/1F075448 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10174 com.example.duohome}]
+S75 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+4m23s672ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S75 map: location: 12-23 22:10:49.160: fused provider +registration 10174/com.example.duohome/607D0F35 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S75 map: location: 12-23 22:10:49.448: fused provider +registration 10174/com.example.duohome/6F26C37E -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S75 Total frames rendered: 1083
+S75 Janky frames: 1081 (99.82%)
+S75 Janky frames (legacy): 1076 (99.35%)
+S75 50th percentile: 81ms
+S75 90th percentile: 117ms
+S75 99th percentile: 700ms
+S75 50th gpu percentile: 4950ms
+S75 90th gpu percentile: 4950ms
+S75 99th gpu percentile: 4950ms
+S75 1920x720 ar - drive=off: 151755 bytes
