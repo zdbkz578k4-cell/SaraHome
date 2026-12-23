@@ -597,7 +597,7 @@ final class MapBackdrop {
         double seconds = (now - backAt) / 1000.0;
         boolean fresh = backAt > 0 && seconds > 0.5 && seconds < 20;
         kmh = location.hasSpeed() ? location.getSpeed() * 3.6 : fresh ? gone / seconds * 3.6 : 0;
-        if (location.hasBearing()) {
+        if (location.hasBearing() && location.getBearing() != 0f) { // exactly 0 is what a GPS says when it does not know
             if (kmh > 5) heading = location.getBearing();
         } else if (fresh && gone > 8 && kmh > 5) {
             heading = (Math.toDegrees(Math.atan2((lng - backLng) * Math.cos(Math.toRadians(lat)), lat - backLat)) + 360) % 360;

@@ -79,7 +79,7 @@ final class CarDeck implements NowPlaying.Listener {
     private int liveColor;
     private final LinearLayout[] srcCards = new LinearLayout[3];
     /** The sources as buttons with their names; and as icons beside the dial while the map shows a way. */
-    private LinearLayout srcColumn, srcSmall;
+    private LinearLayout srcColumn, srcSmall, nextRow;
     private LinearLayout dockRow;
     private View dockBar, dockHandle;
     private boolean dockDown, revealing;
@@ -296,7 +296,6 @@ final class CarDeck implements NowPlaying.Listener {
 
         // On a screen wider than 1280 the sides stay near the dial, not out at the edges.
         float wider = Math.max(0f, (w / u - 1280f) / 2f);
-        int side = px(52 + wider);
         LinearLayout card = startCard();
         FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(px(330), -2, Gravity.TOP | Gravity.START);
         tl.setMarginStart(px(36 + wider));
@@ -304,9 +303,9 @@ final class CarDeck implements NowPlaying.Listener {
         view.addView(card, tl);
 
         srcColumn = sourcesColumn();
-        FrameLayout.LayoutParams sl = new FrameLayout.LayoutParams(px(290), -2, Gravity.TOP | Gravity.END);
-        sl.setMarginEnd(side);
-        sl.topMargin = px(84);
+        FrameLayout.LayoutParams sl = new FrameLayout.LayoutParams(px(310), -2, Gravity.TOP | Gravity.END);
+        sl.setMarginEnd(px(32 + wider));
+        sl.topMargin = px(wider > 80 ? 84 : 104); // under the compass where the screen is narrow
         view.addView(srcColumn, sl);
         srcSmall = sourcesSmall();
         FrameLayout.LayoutParams ml = new FrameLayout.LayoutParams(px(60), -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
@@ -337,6 +336,13 @@ final class CarDeck implements NowPlaying.Listener {
         GradientDrawable g = new GradientDrawable();
         g.setColor(color);
         g.setCornerRadius(px(radius));
+        return g;
+    }
+
+    /** The ground of the two cards beside the dial. */
+    private GradientDrawable cardGround() {
+        GradientDrawable g = fill(day ? (map() ? 0xF5FFFFFF : 0xE6FFFFFF) : (map() ? 0xEB0E1D33 : 0x14FFFFFF), 28);
+        if (!day) g.setStroke(Math.max(1, px(1)), 0x17FFFFFF);
         return g;
     }
 
@@ -379,9 +385,7 @@ final class CarDeck implements NowPlaying.Listener {
         LinearLayout card = new LinearLayout(home);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(px(16), px(14), px(16), px(16));
-        GradientDrawable bg = fill(day ? (map() ? 0xF5FFFFFF : 0xE6FFFFFF) : (map() ? 0xEB0E1D33 : 0x14FFFFFF), 28);
-        if (!day) bg.setStroke(Math.max(1, px(1)), 0x17FFFFFF);
-        card.setBackground(bg);
+        card.setBackground(cardGround());
         card.setElevation(px(day ? 6 : 0));
         card.setClickable(true); // its empty places are not the map's
 
@@ -601,23 +605,41 @@ final class CarDeck implements NowPlaying.Listener {
 
     // ---------------------------------------------------------------- the sources
 
+    /** The sources in one card with what comes next under them (the approved mockup «المصادر: بطاقة واحدة»). */
     private LinearLayout sourcesColumn() {
         LinearLayout col = new LinearLayout(home);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setClickable(true); // the gaps between them are not the map's
-        col.addView(text(L10n.t("المصدر"), 16, sub, false), new LinearLayout.LayoutParams(-1, -2));
+        col.setPadding(px(12), px(12), px(12), px(12));
+        col.setBackground(cardGround());
+        col.setElevation(px(day ? 6 : 0));
+        col.setClickable(true); // its empty places are not the map's
         srcCards[SRC_QURAN] = sourceCard(SRC_QURAN, DeckIcon.BOOK, L10n.t("القرآن"));
         srcCards[SRC_RADIO] = sourceCard(SRC_RADIO, DeckIcon.RADIO, L10n.t("الإذاعة"));
         srcCards[SRC_APP] = sourceCard(SRC_APP, DeckIcon.NOTE, L10n.t("تطبيق الصوت"));
-        for (LinearLayout c : srcCards) {
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, px(64));
-            lp.topMargin = px(12);
-            col.addView(c, lp);
-        }
-        nextLine = text("", 16, sub, false);
-        LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-1, -2);
-        nl.topMargin = px(20);
-        col.addView(nextLine, nl);
+        for (LinearLayout c : srcCards) col.addView(c, new LinearLayout.LayoutParams(-1, px(66)));
+
+        nextRow = new LinearLayout(home);
+        nextRow.setOrientation(LinearLayout.VERTICAL);
+        View line = new View(home);
+        line.setBackgroundColor(day ? 0x140F172A : 0x14FFFFFF);
+        LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-1, Math.max(1, px(1)));
+        ll.setMargins(px(8), px(10), px(8), px(10));
+        nextRow.addView(line, ll);
+        LinearLayout row = new LinearLayout(home);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(px(16), 0, px(14), 0);
+        ImageView ic = new ImageView(home);
+        ic.setImageDrawable(new DeckIcon(home, DeckIcon.NEXT, sub, px(20)));
+        row.addView(ic, new LinearLayout.LayoutParams(px(20), px(20)));
+        LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(-2, -2);
+        wl.setMarginStart(px(10));
+        row.addView(text(L10n.t("التالية:"), 16, sub, false), wl);
+        nextLine = text("", 16, day ? 0xFF334155 : 0xFFE2E8F0, true);
+        LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(0, -2, 1f);
+        nl.setMarginStart(px(6));
+        row.addView(nextLine, nl);
+        nextRow.addView(row, new LinearLayout.LayoutParams(-1, px(32)));
+        col.addView(nextRow, new LinearLayout.LayoutParams(-1, -2));
         return col;
     }
 
@@ -627,14 +649,17 @@ final class CarDeck implements NowPlaying.Listener {
         c.setGravity(Gravity.CENTER_VERTICAL);
         c.setPadding(px(18), 0, px(18), 0);
         c.setTag(icon);
-        ImageView ic = new ImageView(home);
-        c.addView(ic, new LinearLayout.LayoutParams(px(22), px(22)));
-        TextView name = text(label, 19, ink, false);
+        c.addView(new ImageView(home), new LinearLayout.LayoutParams(px(26), px(26)));
+        TextView name = text(label, 20, ink, false);
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(0, -2, 1f);
         nl.setMarginStart(px(14));
         c.addView(name, nl);
-        TextView state = text("", 14, ink, false);
-        c.addView(state, new LinearLayout.LayoutParams(-2, -2));
+        // At the row's end: the bars of a sound while it plays, «متوقف» while it is paused.
+        ImageView bars = new ImageView(home);
+        bars.setImageDrawable(new DeckIcon(home, DeckIcon.EQ, 0xFFFFFFFF, px(22)));
+        bars.setContentDescription(L10n.t("يعمل"));
+        c.addView(bars, new LinearLayout.LayoutParams(px(22), px(22)));
+        c.addView(text(L10n.t("متوقف"), 14, 0xD9FFFFFF, false), new LinearLayout.LayoutParams(-2, -2));
         clickable(c, label, v -> sourceTap(which));
         return c;
     }
@@ -680,18 +705,22 @@ final class CarDeck implements NowPlaying.Listener {
             if (c == null) continue;
             boolean on = i == active;
             int fg = on ? 0xFFFFFFFF : ink;
-            ground(c, on);
+            c.setBackground(on ? gradient(deep[0], deep[2], 20) : null);
             ImageView small = (ImageView) srcSmall.getChildAt(i);
             ground(small, on);
             small.setImageDrawable(new DeckIcon(home, (Integer) small.getTag(), fg, px(26)));
-            ((ImageView) c.getChildAt(0)).setImageDrawable(new DeckIcon(home, (Integer) c.getTag(), fg, px(22)));
+            ((ImageView) c.getChildAt(0)).setImageDrawable(new DeckIcon(home, (Integer) c.getTag(), fg, px(26)));
             TextView name = (TextView) c.getChildAt(1);
             name.setTextColor(fg);
             name.setTypeface(Fonts.of(on ? 700 : 400));
-            TextView state = (TextView) c.getChildAt(2);
-            state.setTextColor(0xD9FFFFFF);
-            state.setText(on && playing ? L10n.t("يعمل") : on && paused ? L10n.t("متوقف") : "");
+            c.getChildAt(2).setVisibility(on && playing ? View.VISIBLE : View.GONE);
+            c.getChildAt(3).setVisibility(on && paused && !playing ? View.VISIBLE : View.GONE);
         }
+    }
+
+    private void showNext(String name) {
+        nextLine.setText(name);
+        nextRow.setVisibility(name.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
     // ---------------------------------------------------------------- the apps
@@ -904,14 +933,13 @@ final class CarDeck implements NowPlaying.Listener {
             mTitle.setText(nonEmpty(np.title(), src));
             mSub.setText(nonEmpty(np.artist(), src));
             bmp = np.art();
-            nextLine.setText("");
+            showNext("");
         } else {
             playing = q.isPlayingOrBuffering();
             paused = q.isPaused();
             mTitle.setText(L10n.local(q.currentTitle()));
             mSub.setText(L10n.local(q.currentSubtitle()));
-            String next = q.nextName();
-            nextLine.setText(next.isEmpty() ? "" : L10n.t("التالية:") + " " + L10n.local(next));
+            showNext(L10n.local(q.nextName()));
         }
         playBtn.setImageDrawable(new DeckIcon(home, playing ? DeckIcon.PAUSE : DeckIcon.PLAY, 0xFF0B1220, px(38)));
         ribbon.setMoving(playing);
