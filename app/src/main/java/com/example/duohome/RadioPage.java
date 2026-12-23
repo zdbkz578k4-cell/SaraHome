@@ -742,7 +742,7 @@ final class RadioPage {
     }
 
     /** A name as it is compared: without the marks and the letters' variants people do not type. */
-    private static String plain(String s) {
+    static String plain(String s) {
         StringBuilder b = new StringBuilder();
         for (char c : s.toLowerCase(Locale.ROOT).toCharArray()) {
             if (c >= '\u064B' && c <= '\u0652' || c == '\u0640') continue;

@@ -119,7 +119,9 @@ final class RearScreen implements DisplayManager.DisplayListener {
     private void update() {
         if (stage == null) return;
         if (quran.mode() != QuranPlayer.MODE_SURAH) {
-            stage.set(L10n.t("إذاعة القرآن الكريم"), quran.currentTitle(), "", "");
+            int mode = quran.mode();
+            stage.set(L10n.t(mode == QuranPlayer.MODE_FILE ? "ملفات الصوت" : mode == QuranPlayer.MODE_FM ? "الإذاعات"
+                    : "إذاعة القرآن الكريم"), quran.currentTitle(), "", "");
             return;
         }
         int surah = quran.surahNumber();

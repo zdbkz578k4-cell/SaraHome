@@ -60,3 +60,19 @@ S58	1280x720	ar	-	off	home at night: guiding, a touch on the turns: all the butt
 S59	1920x720	ar	-	off	home by day, wide, a surah playing: its time and length beside the ring +surah=36:server8.mp3quran.net/afs +desc=تشغيل_أو_إيقاف +wait=8	10:30
 S60	1920x720	ar	-	off	home by day, wide, Riyadh radio playing: the badge «مباشر» +fm=riyadh +desc=تشغيل_أو_إيقاف +wait=6	10:30
 S61	1280x720	en	-	off	home, English, Riyadh radio playing: the badge «Live» +fm=riyadh +desc=Play_or_pause +wait=6	21:30
+S62	1920x720	ar	-	off	home at night, wide: a touch on «ملفات الصوت», the first file plays +mp3 +map=heard;desc:ملفات_الصوت;wait:6;heard	21:30
+S63	1920x720	ar	-	off	the files' page at night, wide, a file playing (the second touch opens it) +mp3 +map=desc:ملفات_الصوت;wait:5;desc:ملفات_الصوت;wait:5;heard	21:30
+S64	1920x720	ar	-	off	the files' page by day, wide: the card's files only, then a file touched +mp3 +map=desc:القائمة_السريعة;text:ملفات_الصوت;wait:3;desc:بطاقة_الذاكرة;desc:مجلس_الخميس;wait:5;heard	10:30
+S65	1280x720	ar	-	off	the files' page at night, narrow, paused +mp3 +map=desc:ملفات_الصوت;wait:6;desc:ملفات_الصوت;wait:3;play;heard	21:30
+S66	1280x720	ar	-	off	home by day: files there, the Quran radio heard: the row with its count +mp3 +map=play;wait:6;heard	10:30
+S67	1280x720	en	-	off	home at night, English, a file playing +mp3 +map=desc:Audio_files;wait:5;next;next;wait:3;heard	21:30
+S68	1920x720	ar	-	off	home at night, wide: «فلاش جديد» waits for the permission +usb	21:30
+S69	1280x720	ar	-	off	home by day: «فلاش جديد» touched: Android's window to choose the drive +usb +map=desc:فلاش_جديد;wait:5;top;see	10:30
+S70	1280x720	ar	-	off	that window left without a choice: the row goes, and how to add it later is said +usb +map=desc:فلاش_جديد;wait:4;back;back	21:30
+S71	1920x720	en	-	off	the files' page, English, by day, wide: a search +mp3 +map=desc:Audio_files;wait:4;desc:Audio_files;wait:3;tap:1650:82;type:lesson;wait:2	10:30
+S72	1280x720	ar	-	off	menu>ملفات الصوت, the files' page with no files (day)	10:30
+S73	1280x720	ar	-	off	a file that is not a sound is passed over: the next one plays +mp3 +map=desc:القائمة_السريعة;text:ملفات_الصوت;wait:3;desc:ملفات_العلبة;wait:1;desc:ملف_تالف;wait:5;heard	21:30
+S74	1920x720	ar	-	off	home by day, wide: the card taken out while a file plays: quiet, back to the Quran +mp3 +map=desc:ملفات_الصوت;wait:6;heard;eject;wait:12;heard	10:30
+S75	1920x720	ar	-	off	Android 13: the card taken out and put back: the last file from where it stopped +mp3 +map=desc:ملفات_الصوت;wait:20;heard;eject;wait:14;heard;insert;wait:18;desc:ملفات_الصوت;wait:5;heard	21:30
+S76	1280x720	ar	-	off	Android 13: «أضف مجلدًا»: Android's window, a folder Android's list leaves out +mp3 +map=desc:القائمة_السريعة;text:ملفات_الصوت;wait:3;desc:أضف_مجلدًا;wait:5;top;see	10:30
+S77	1280x720	ar	-	off	Android 13: that folder chosen and allowed: its file is in the list +mp3 +map=desc:القائمة_السريعة;text:ملفات_الصوت;wait:3;desc:أضف_مجلدًا;wait:5;card;text:مخفي;see;text:USE_THIS_FOLDER;see;text:ALLOW;wait:5;heard	21:30

@@ -1,7 +1,6 @@
 package com.example.duohome;
 
 import android.Manifest;
-import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Outline;
 import android.graphics.drawable.Drawable;
@@ -37,9 +36,9 @@ import java.util.Locale;
 final class CarDeck implements NowPlaying.Listener {
     /** The dial's face radius and its centre's height, in points of a 1280×720 screen. */
     private static final float R = 232f, CY = 304f;
-    private static final int SRC_QURAN = 0, SRC_RADIO = 1, SRC_APP = 2;
+    private static final int SRC_QURAN = 0, SRC_RADIO = 1, SRC_FILES = 2;
     private static final String PREF_MIC_ASKED = "rec_audio_asked";
-    static final int REQUEST_MIC = 1002;
+    static final int REQUEST_ONCE = 1002;
     /** The bottom bar goes down after a few seconds without a touch (on unless turned off in the settings). */
     static final String PREF_DOCK_HIDE = "dock_autohide";
     private static final long DOCK_IDLE_MS = 5000L;
@@ -63,7 +62,9 @@ final class CarDeck implements NowPlaying.Listener {
     private boolean day = true;
     private boolean resumed;
     private boolean covered;
-    private boolean micAsked;
+    private boolean asked;
+    /** The last sound heard was another app's: the wheel's play brings it back. */
+    private boolean appLast;
     private int lastMinute = -1;
 
     // The colours of the moment (set by palette()).
@@ -109,15 +110,13 @@ final class CarDeck implements NowPlaying.Listener {
     CarDeck(CarHome tv) {
         this.tv = tv;
         this.home = tv.home;
-        this.np = new NowPlaying(home, home.prefs, this);
+        this.np = new NowPlaying(home, this);
         this.video = new VideoCard(tv);
         this.osmand = new OsmAndLink(home, this::navChanged);
         this.nav = new NavStrip(home, osmand, tv.map, this::fitVideo);
         if (tv.map != null) tv.map.setNavListener(this::navChanged);
         this.audio = new AudioLevel(home, () -> {
-            if (!resumed) return -1;
-            if (showsApp()) return np.playing() ? 0 : -1;
-            return tv.quran.audioSessionId();
+            return resumed ? tv.quran.audioSessionId() : -1;
         });
         view = new FrameLayout(home) {
             // Every touch on the home holds the bottom bar up a while; with the bar down, a touch or a swipe at the
@@ -163,7 +162,7 @@ final class CarDeck implements NowPlaying.Listener {
         handler.removeCallbacks(tick);
         handler.postDelayed(tick, 1000L);
         setDockDown(false, false);
-        askMicOnce();
+        askOnce();
     }
 
     void pause() {
@@ -186,12 +185,14 @@ final class CarDeck implements NowPlaying.Listener {
         build();
     }
 
+    /** Another app's sound started or stopped: only the wheel's keys follow it (the dial is the home's own). */
     @Override
     public void nowPlayingChanged() {
-        updateMedia();
+        if (np.playing()) appLast = true;
     }
 
     void mediaChanged() {
+        if (tv.quran.isPlayingOrBuffering()) appLast = false;
         updateMedia();
     }
 
@@ -201,27 +202,34 @@ final class CarDeck implements NowPlaying.Listener {
     }
 
     /**
-     * The wave follows the sound only with the «تسجيل الصوت» permission (nothing is recorded): asked once, a moment
-     * after the home shows. A request that came back empty (another request was open) is asked again next time.
+     * Two permissions, each asked once, a moment after the home shows: «تسجيل الصوت», with which the wave follows the
+     * sound (nothing is recorded), and reading the MP3 files. A request that came back empty (another request was
+     * open) is asked again next time.
      */
-    private void askMicOnce() {
-        if (micAsked || AudioLevel.permitted(home) || home.prefs.getBoolean(PREF_MIC_ASKED, false)) return;
-        micAsked = true;
+    private void askOnce() {
+        if (asked) return;
+        final List<String> ask = new ArrayList<>();
+        if (!AudioLevel.permitted(home) && !home.prefs.getBoolean(PREF_MIC_ASKED, false)) ask.add(Manifest.permission.RECORD_AUDIO);
+        if (!tv.sounds.permitted() && !home.prefs.getBoolean(SoundFiles.PREF_ASKED, false)) ask.add(SoundFiles.permission());
+        if (ask.isEmpty()) return;
+        asked = true;
         handler.postDelayed(() -> {
             if (!resumed) {
-                micAsked = false;
+                asked = false;
                 return;
             }
             try {
-                home.requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQUEST_MIC);
+                home.requestPermissions(ask.toArray(new String[0]), REQUEST_ONCE);
             } catch (Exception ignored) {
             }
         }, 2500L);
     }
 
     /** The answer came back (allowed or not): not asked again. */
-    static void micAnswered(HomeActivity home, String[] permissions) {
-        if (permissions != null && permissions.length > 0) home.prefs.edit().putBoolean(PREF_MIC_ASKED, true).apply();
+    static void answered(HomeActivity home, String[] permissions) {
+        for (String p : permissions) {
+            home.prefs.edit().putBoolean(p.equals(Manifest.permission.RECORD_AUDIO) ? PREF_MIC_ASKED : SoundFiles.PREF_ASKED, true).apply();
+        }
     }
 
     /** Day from sunrise to sunset as the forecast last said; 6:00 to 18:00 when it has not said yet. */
@@ -615,7 +623,7 @@ final class CarDeck implements NowPlaying.Listener {
         col.setClickable(true); // its empty places are not the map's
         srcCards[SRC_QURAN] = sourceCard(SRC_QURAN, DeckIcon.BOOK, L10n.t("القرآن"));
         srcCards[SRC_RADIO] = sourceCard(SRC_RADIO, DeckIcon.RADIO, L10n.t("الإذاعة"));
-        srcCards[SRC_APP] = sourceCard(SRC_APP, DeckIcon.NOTE, L10n.t("تطبيق الصوت"));
+        srcCards[SRC_FILES] = sourceCard(SRC_FILES, DeckIcon.NOTE, L10n.t("ملفات الصوت"));
         for (LinearLayout c : srcCards) col.addView(c, new LinearLayout.LayoutParams(-1, px(66)));
 
         nextRow = new LinearLayout(home);
@@ -650,16 +658,27 @@ final class CarDeck implements NowPlaying.Listener {
         c.setPadding(px(18), 0, px(18), 0);
         c.setTag(icon);
         c.addView(new ImageView(home), new LinearLayout.LayoutParams(px(26), px(26)));
-        TextView name = text(label, 20, ink, false);
+        // The name; under the files' one, how many there are.
+        LinearLayout words = new LinearLayout(home);
+        words.setOrientation(LinearLayout.VERTICAL);
+        words.addView(text(label, 20, ink, false));
+        TextView small = text("", 14, sub, false);
+        small.setIncludeFontPadding(false);
+        small.setVisibility(View.GONE);
+        words.addView(small);
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(0, -2, 1f);
         nl.setMarginStart(px(14));
-        c.addView(name, nl);
+        c.addView(words, nl);
         // At the row's end: the bars of a sound while it plays, «متوقف» while it is paused.
         ImageView bars = new ImageView(home);
         bars.setImageDrawable(new DeckIcon(home, DeckIcon.EQ, 0xFFFFFFFF, px(22)));
         bars.setContentDescription(L10n.t("يعمل"));
         c.addView(bars, new LinearLayout.LayoutParams(px(22), px(22)));
         c.addView(text(L10n.t("متوقف"), 14, 0xD9FFFFFF, false), new LinearLayout.LayoutParams(-2, -2));
+        ImageView folder = new ImageView(home);
+        folder.setImageDrawable(new DeckIcon(home, DeckIcon.FOLDER, sub, px(24)));
+        folder.setVisibility(View.GONE);
+        c.addView(folder, new LinearLayout.LayoutParams(px(24), px(24)));
         clickable(c, label, v -> sourceTap(which));
         return c;
     }
@@ -699,10 +718,36 @@ final class CarDeck implements NowPlaying.Listener {
         }
     }
 
+    /**
+     * The files' row: gone while there are none; «فلاش جديد» while a drive waits for the driver's permission (and
+     * nothing of the files is heard); the count under the name while something else is heard.
+     */
+    private void filesRow(boolean active) {
+        int n = tv.sounds.tracks().size();
+        boolean drive = tv.sounds.hasNewDrive() && !active, shown = active || drive || n > 0;
+        LinearLayout c = srcCards[SRC_FILES];
+        ImageView icon = (ImageView) srcSmall.getChildAt(SRC_FILES);
+        c.setVisibility(shown ? View.VISIBLE : View.GONE);
+        icon.setVisibility(shown ? View.VISIBLE : View.GONE);
+        int type = drive ? DeckIcon.DISK : DeckIcon.NOTE;
+        c.setTag(type);
+        icon.setTag(type);
+        String name = L10n.t(drive ? "فلاش جديد" : "ملفات الصوت");
+        c.setContentDescription(name);
+        icon.setContentDescription(name);
+        LinearLayout words = (LinearLayout) c.getChildAt(1);
+        ((TextView) words.getChildAt(0)).setText(name);
+        TextView small = (TextView) words.getChildAt(1);
+        small.setText(drive ? L10n.t("المس لقراءة ملفاته") : SoundFiles.count(n));
+        small.setVisibility(active ? View.GONE : View.VISIBLE);
+        c.getChildAt(4).setVisibility(drive ? View.VISIBLE : View.GONE);
+    }
+
     private void paintSources(int active, boolean playing, boolean paused) {
+        if (srcCards[SRC_FILES] == null) return;
+        filesRow(active == SRC_FILES);
         for (int i = 0; i < srcCards.length; i++) {
             LinearLayout c = srcCards[i];
-            if (c == null) continue;
             boolean on = i == active;
             int fg = on ? 0xFFFFFFFF : ink;
             c.setBackground(on ? gradient(deep[0], deep[2], 20) : null);
@@ -710,7 +755,7 @@ final class CarDeck implements NowPlaying.Listener {
             ground(small, on);
             small.setImageDrawable(new DeckIcon(home, (Integer) small.getTag(), fg, px(26)));
             ((ImageView) c.getChildAt(0)).setImageDrawable(new DeckIcon(home, (Integer) c.getTag(), fg, px(26)));
-            TextView name = (TextView) c.getChildAt(1);
+            TextView name = (TextView) ((LinearLayout) c.getChildAt(1)).getChildAt(0);
             name.setTextColor(fg);
             name.setTypeface(Fonts.of(on ? 700 : 400));
             c.getChildAt(2).setVisibility(on && playing ? View.VISIBLE : View.GONE);
@@ -901,59 +946,43 @@ final class CarDeck implements NowPlaying.Listener {
 
     // ---------------------------------------------------------------- media
 
-    /** True: an app or an outside source (its session); false: the launcher's own player. */
-    /** True while the dial shows another app's sound (it plays, or nothing of the home's own plays). */
-    boolean showsApp() {
+    /**
+     * True while the wheel's keys are another app's: it plays, or it was the last one heard and nothing of the home's
+     * own took its place. The dial itself shows and moves only the home's own sources (5.7.0-car).
+     */
+    boolean appHasWheel() {
         if (!np.has()) return false;
         if (np.playing()) return true;
         QuranPlayer q = tv.quran;
-        return !(q.isPlayingOrBuffering() || q.isPaused());
+        return appLast && !(q.isPlayingOrBuffering() || q.isPaused());
     }
 
     private int activeSource() {
-        if (showsApp()) return SRC_APP;
-        return tv.quran.mode() == QuranPlayer.MODE_FM ? SRC_RADIO : SRC_QURAN;
-    }
-
-    private static String nonEmpty(String s, String fallback) {
-        return TextUtils.isEmpty(s) ? fallback : s;
+        int mode = tv.quran.mode();
+        return mode == QuranPlayer.MODE_FM ? SRC_RADIO : mode == QuranPlayer.MODE_FILE ? SRC_FILES : SRC_QURAN;
     }
 
     private void updateMedia() {
         if (mTitle == null) return;
-        boolean app = showsApp();
-        boolean playing, paused;
-        Bitmap bmp = null;
         QuranPlayer q = tv.quran;
         int mode = q.mode();
-        if (app) {
-            playing = np.playing();
-            paused = !playing;
-            String src = np.label(np.source());
-            mTitle.setText(nonEmpty(np.title(), src));
-            mSub.setText(nonEmpty(np.artist(), src));
-            bmp = np.art();
-            showNext("");
-        } else {
-            playing = q.isPlayingOrBuffering();
-            paused = q.isPaused();
-            mTitle.setText(L10n.local(q.currentTitle()));
-            mSub.setText(L10n.local(q.currentSubtitle()));
-            showNext(L10n.local(q.nextName()));
-        }
+        boolean playing = q.isPlayingOrBuffering(), paused = q.isPaused(), file = mode == QuranPlayer.MODE_FILE;
+        // A file's name is shown as the driver wrote it, in any language of the home.
+        mTitle.setText(file ? q.currentTitle() : L10n.local(q.currentTitle()));
+        mSub.setText(file ? q.currentSubtitle() : L10n.local(q.currentSubtitle()));
+        showNext(file ? q.nextName() : L10n.local(q.nextName()));
         playBtn.setImageDrawable(new DeckIcon(home, playing ? DeckIcon.PAUSE : DeckIcon.PLAY, 0xFF0B1220, px(38)));
         ribbon.setMoving(playing);
 
-        // The colours: a cover's, the station's own, the Quran's gold, or pink and violet.
+        // The colours: the station's own, the files' violet, or the Quran's gold.
         int logo = 0, drawing = 0;
         String key;
         int[] w, d;
-        if (bmp != null) {
-            int base = HomeColors.cover(bmp);
-            w = HomeColors.triad(base);
-            d = HomeColors.brand(base)[1];
-            key = "cover" + System.identityHashCode(bmp);
-        } else if (!app && mode == QuranPlayer.MODE_FM && RadioStations.byId(q.fmId()) != null) {
+        if (file) {
+            w = FilesPage.WAVE;
+            d = FilesPage.GROUND;
+            key = "files";
+        } else if (mode == QuranPlayer.MODE_FM && RadioStations.byId(q.fmId()) != null) {
             RadioStations.Station st = RadioStations.byId(q.fmId());
             int b = RadioStations.brand(st.id);
             if (b == 0) b = RadioStations.COLORS[Math.max(0, Math.min(RadioStations.COLORS.length - 1, st.tab))][0];
@@ -962,15 +991,11 @@ final class CarDeck implements NowPlaying.Listener {
             d = bd[1];
             logo = RadioStations.logo(home, st.id);
             key = "fm" + st.id;
-        } else if (!app) {
+        } else {
             w = new int[]{0xFFFFE29A, 0xFFF59E0B, 0xFFEA580C};
             d = new int[]{0xFFB45309, 0xFFD97706, 0xFF92400E};
             drawing = q.drawing();
             key = "quran" + mode + drawing;
-        } else {
-            w = new int[]{0xFFF472B6, 0xFFA855F7, 0xFF3B82F6};
-            d = new int[]{0xFF7C3AED, 0xFF9333EA, 0xFF4C1D95};
-            key = "plain";
         }
         if (!key.equals(mediaKey)) {
             mediaKey = key;
@@ -983,24 +1008,19 @@ final class CarDeck implements NowPlaying.Listener {
                 playBtn.setOutlineSpotShadowColor(w[1]);
                 playBtn.setOutlineAmbientShadowColor(w[1]);
             }
-            if (bmp != null) {
-                art.setScaleType(ImageView.ScaleType.CENTER_CROP);
-                art.setImageBitmap(bmp);
-                artBox.setBackground(fill(0x26FFFFFF, 20));
-            } else if (logo != 0) {
+            if (logo != 0) {
                 art.setScaleType(ImageView.ScaleType.CENTER_CROP);
                 art.setImageResource(logo);
                 artBox.setBackground(fill(0xFFFFFFFF, 20));
             } else {
                 art.setScaleType(ImageView.ScaleType.CENTER);
-                int icon = app ? DeckIcon.NOTE : mode == QuranPlayer.MODE_FM ? DeckIcon.RADIO : DeckIcon.BOOK;
+                int icon = file ? DeckIcon.NOTE : mode == QuranPlayer.MODE_FM ? DeckIcon.RADIO : DeckIcon.BOOK;
                 art.setImageDrawable(new DeckIcon(home, icon, 0xFFFFFFFF, px(36)));
-                artBox.setBackground(app || mode == QuranPlayer.MODE_FM ? gradient(w[1], d[2], 20) : gradient(0xFFFCD34D, 0xFFD97706, 20));
+                artBox.setBackground(file ? gradient(0xFFC084FC, 0xFF6D28D9, 20)
+                        : mode == QuranPlayer.MODE_FM ? gradient(w[1], d[2], 20) : gradient(0xFFFCD34D, 0xFFD97706, 20));
             }
-        } else if (bmp != null) {
-            art.setImageBitmap(bmp);
         }
-        paintSources(app ? SRC_APP : mode == QuranPlayer.MODE_FM ? SRC_RADIO : SRC_QURAN, playing, paused);
+        paintSources(activeSource(), playing, paused);
         updateBar();
     }
 
@@ -1030,32 +1050,23 @@ final class CarDeck implements NowPlaying.Listener {
         float f = -1f;
         boolean live = false;
         String a = "", b = "";
-        if (showsApp()) {
-            long d = np.duration(), p = np.position();
-            if (d > 0 && p >= 0) {
-                f = p / (float) d;
-                a = clockText(p);
-                b = clockText(d);
-            }
-        } else {
-            QuranPlayer q = tv.quran;
-            int d = q.durationMs();
-            if (q.mode() == QuranPlayer.MODE_SURAH && d > 0 && (q.isPlayingOrBuffering() || q.isPaused())) {
-                int p = q.positionMs();
-                f = p / (float) d;
-                a = clockText(p);
-                b = clockText(d);
-            } else if (q.mode() == QuranPlayer.MODE_FM || q.mode() == QuranPlayer.MODE_RADIO) {
-                live = true;
-            }
+        QuranPlayer q = tv.quran;
+        int d = q.durationMs();
+        if (!q.holds()) {
+            live = true;
+        } else if (d > 0 && (q.isPlayingOrBuffering() || q.isPaused())) {
+            int p = q.positionMs();
+            f = p / (float) d;
+            a = clockText(p);
+            b = clockText(d);
         }
         dial.setProgress(f, live);
-        tStart.setText(a);
+        put(tStart, a);
         tStart.setVisibility(a.isEmpty() ? View.GONE : View.VISIBLE);
-        tEnd.setText(b);
+        put(tEnd, b);
         tEnd.setVisibility(b.isEmpty() ? View.GONE : View.VISIBLE);
         liveBadge.setVisibility(live ? View.VISIBLE : View.GONE);
-        int red = tv.quran.isPlayingOrBuffering() ? 0xFFDC2626 : 0xFF475569;
+        int red = q.isPlayingOrBuffering() ? 0xFFDC2626 : 0xFF475569;
         if (live && red != liveColor) {
             liveColor = red;
             GradientDrawable bg = fill(red, 999);
@@ -1064,39 +1075,42 @@ final class CarDeck implements NowPlaying.Listener {
         }
     }
 
+    /** New words only: the same ones again would lay the screen out once more each second. */
+    static void put(TextView t, String words) {
+        if (!TextUtils.equals(t.getText(), words)) t.setText(words);
+    }
+
     /** 5:12, or 1:05:12 past the hour (Western digits, as the whole home). */
-    private static String clockText(long ms) {
+    static String clockText(long ms) {
         long s = Math.max(0L, ms / 1000L);
         if (s >= 3600) return String.format(Locale.US, "%d:%02d:%02d", s / 3600, (s / 60) % 60, s % 60);
         return String.format(Locale.US, "%d:%02d", s / 60, s % 60);
     }
 
     private void mediaPlayPause() {
-        if (showsApp()) np.playPause();
-        else tv.quran.togglePlayPause();
+        tv.quran.togglePlayPause();
         handler.postDelayed(this::updateMedia, 300L);
     }
 
     /**
-     * 5.3.2-car: the wheel's play / pause / stop while the dial shows an app go to that app, as the dial's own button
-     * does (they went to the Quran player, even with another app's song on the dial). Stop pauses: a session's
+     * The wheel's play / pause / stop for another app's sound ({@link #appHasWheel}). Stop pauses: a session's
      * controls have no stop the app keeps its place with.
      */
     void appKey(int code) {
         boolean play = code == android.view.KeyEvent.KEYCODE_MEDIA_PLAY
                 || (code == android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE && !np.playing());
         if (np.playing() != play) np.playPause();
-        handler.postDelayed(this::updateMedia, 300L);
     }
 
-    /** The dial's «السابق» / «التالي», and the steering wheel's. */
-    void mediaStep(boolean next) {
-        if (showsApp()) {
-            if (next) np.next();
-            else np.previous();
-        } else {
-            tv.quran.skip(next);
-        }
+    /** The steering wheel's «السابق» / «التالي»: another app's while its sound is heard, else the dial's. */
+    void wheelStep(boolean next) {
+        if (!appHasWheel()) mediaStep(next);
+        else if (next) np.next();
+        else np.previous();
+    }
+
+    private void mediaStep(boolean next) {
+        tv.quran.skip(next);
         handler.postDelayed(this::updateMedia, 300L);
     }
 
@@ -1106,22 +1120,23 @@ final class CarDeck implements NowPlaying.Listener {
             openSource(which);
             return;
         }
+        if (which == SRC_FILES && tv.sounds.hasNewDrive()) {
+            tv.sounds.askFolder(true);
+            return;
+        }
         if (which == SRC_QURAN) {
             tv.quran.playQuran();
         } else if (which == SRC_RADIO) {
             tv.quran.playFm();
-        } else if (np.has()) {
-            if (!np.playing()) np.playPause();
         } else {
-            tv.openAllApps();
+            tv.quran.playFiles();
         }
         handler.postDelayed(this::updateMedia, 300L);
     }
 
     private void openSource(int which) {
-        if (which == SRC_APP) {
-            if (np.has()) np.openSource(np.source());
-            else tv.openAllApps();
+        if (which == SRC_FILES) {
+            tv.filesPage.open();
         } else if (which == SRC_RADIO) {
             tv.radioPage.open();
         } else {
@@ -1135,24 +1150,6 @@ final class CarDeck implements NowPlaying.Listener {
             int ar = (a >> 16) & 0xFF, ag = (a >> 8) & 0xFF, ab = a & 0xFF;
             int br = (b >> 16) & 0xFF, bg = (b >> 8) & 0xFF, bb = b & 0xFF;
             return 0xFF000000 | (Math.round(ar + (br - ar) * t) << 16) | (Math.round(ag + (bg - ag) * t) << 8) | Math.round(ab + (bb - ab) * t);
-        }
-
-        static double luminance(int c) {
-            return (0.299 * ((c >> 16) & 0xFF) + 0.587 * ((c >> 8) & 0xFF) + 0.114 * (c & 0xFF)) / 255.0;
-        }
-
-        /** Three bright neighbours of one colour for the light wave: itself lit up, and its hue turned each way. */
-        static int[] triad(int c) {
-            float[] hsv = new float[3];
-            Color.colorToHSV(c, hsv);
-            float sat = Math.max(0.55f, Math.min(0.9f, hsv[1] + 0.2f));
-            int[] out = new int[3];
-            float[] turn = {0f, 38f, -42f};
-            float[] val = {1f, 0.95f, 0.9f};
-            for (int i = 0; i < 3; i++) {
-                out[i] = Color.HSVToColor(new float[]{(hsv[0] + turn[i] + 360f) % 360f, i == 0 ? sat * 0.8f : sat, val[i]});
-            }
-            return out;
         }
 
         /**
@@ -1170,33 +1167,6 @@ final class CarDeck implements NowPlaying.Listener {
 
         private static int hsv(float h, float s, float v) {
             return Color.HSVToColor(new float[]{(h + 360f) % 360f, s, v});
-        }
-
-        /** Dark enough for white words. */
-        static int deepen(int c) {
-            return luminance(c) > 0.5 ? mix(c, 0xFF000000, 0.4f) : c | 0xFF000000;
-        }
-
-        /** A cover's colour: the average of its colourful pixels (a 24×24 sample), deepened for white words. */
-        static int cover(Bitmap b) {
-            try {
-                Bitmap s = Bitmap.createScaledBitmap(b, 24, 24, true);
-                long r = 0, g = 0, bl = 0, n = 0;
-                for (int y = 0; y < 24; y++) {
-                    for (int x = 0; x < 24; x++) {
-                        int c = s.getPixel(x, y);
-                        int cr = Color.red(c), cg = Color.green(c), cb = Color.blue(c);
-                        int weight = 1 + (Math.max(cr, Math.max(cg, cb)) - Math.min(cr, Math.min(cg, cb))) / 16;
-                        r += cr * weight;
-                        g += cg * weight;
-                        bl += cb * weight;
-                        n += weight;
-                    }
-                }
-                return deepen(0xFF000000 | ((int) (r / n) << 16) | ((int) (g / n) << 8) | (int) (bl / n));
-            } catch (Exception e) {
-                return 0xFF6D28D9;
-            }
         }
     }
 }

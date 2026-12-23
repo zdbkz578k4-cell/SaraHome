@@ -64,7 +64,7 @@ final class BoxTweaks {
         return n;
     }
 
-    static final int RIGHTS_ALL = 5;
+    static final int RIGHTS_ALL = 6;
 
     /** The rights Sara Home's features ask for, one window each: how many it has, of {@link #RIGHTS_ALL}. */
     int given() {
@@ -75,6 +75,7 @@ final class BoxTweaks {
         Map<String, Boolean> m = new LinkedHashMap<>();
         m.put("location", has(Manifest.permission.ACCESS_FINE_LOCATION));
         m.put("sound", has(Manifest.permission.RECORD_AUDIO));
+        m.put("files", has(SoundFiles.permission()));
         m.put("notes", Build.VERSION.SDK_INT < 33 || has(Manifest.permission.POST_NOTIFICATIONS));
         String on = Settings.Secure.getString(app.getContentResolver(), "enabled_notification_listeners");
         m.put("playing", on != null && on.contains(pkg + "/"));
@@ -91,6 +92,7 @@ final class BoxTweaks {
         switch (right) {
             case "location": return pm + "ACCESS_FINE_LOCATION; " + pm + "ACCESS_COARSE_LOCATION";
             case "sound": return pm + "RECORD_AUDIO";
+            case "files": return "pm " + (give ? "grant " : "revoke ") + pkg + " " + SoundFiles.permission();
             case "notes": return pm + "POST_NOTIFICATIONS";
             case "playing": return "cmd notification " + (give ? "allow" : "disallow") + "_listener " + pkg + "/" + pkg + ".SaraMediaListener";
             default: return "appops set " + pkg + " SYSTEM_ALERT_WINDOW " + (give ? "allow" : "default");

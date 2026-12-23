@@ -7,13 +7,20 @@
 #   go:LON:LAT        straight there at 13 m a second (the way the car goes is known after it)
 #   wait:SECONDS
 #   top               which app is in front and what it was opened with
-#   home              the box's home button
+#   home              back to Sara Home (the emulator's own home button opens its own launcher)
+#   play  next  back  the wheel's play and next keys, and the box's back button
+#   type:WORDS        typed where the cursor is (Latin letters)
+#   eject  insert     the memory card of «+mp3» taken out, and put back
+#   see               the words on the screen
+#   card              the memory card, in Android's folder window
+#   heard             what Android says is played, and how many files Sara Home has
 MAP_LON=46.6753; MAP_LAT=24.7136
 
 map_fix() { "$ADB_BIN" emu geo fix "$1" "$2" 600 10 "${3:-0}" >/dev/null 2>&1; }
 
 map_view() { # what to look for ("text" or "content-desc") and its words
-  adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1
+  # While a time counts on the screen the dump may never find it at rest: the one before it is used then.
+  adb shell uiautomator dump /data/local/tmp/ui.xml 2>&1 | grep -a ERROR
   local n; n="$(adb shell cat /data/local/tmp/ui.xml | tr '>' '\n' | grep "$1=\"$2" \
     | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | head -1 | grep -oE '[0-9]+' | tr '\n' ' ')"
   local x1 y1 x2 y2; read -r x1 y1 x2 y2 <<< "$n"
@@ -47,7 +54,20 @@ map_steps() {
       desc) map_view content-desc "${a//_/ }"; sleep 2 ;;
       wait) sleep "$a" ;;
       top) adb shell dumpsys activity activities | grep -E "topResumedActivity|dat=google.navigation" | head -3 | sed 's/^ */front: /' ;;
-      home) adb shell input keyevent KEYCODE_HOME; sleep 2 ;;
+      home) timeout 60 "$ADB_BIN" shell am start -W -n $PKG/.HomeActivity | grep -aE "LaunchState|Activity:"; sleep 2 ;;
+      play) adb shell input keyevent KEYCODE_MEDIA_PLAY_PAUSE; sleep 2 ;;
+      next) adb shell input keyevent KEYCODE_MEDIA_NEXT; sleep 2 ;;
+      type) adb shell input text "$a"; sleep 2 ;;
+      back) adb shell input keyevent KEYCODE_BACK; sleep 2 ;;
+      eject) adb shell sm unmount "$SOUND_CARD"; sleep 1 ;;
+      insert) adb shell sm mount "$SOUND_CARD"; sleep 1 ;;
+      see) adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1
+           echo "on screen: $(adb shell cat /data/local/tmp/ui.xml | grep -oE 'text="[^"]+"' | cut -c7- | tr '\n' ' ' | cut -c1-600)" ;;
+      card) # in Android's folder window: the card in the side list, whatever it is called there
+            adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1
+            map_view text "$(adb shell cat /data/local/tmp/ui.xml | grep -oiE 'text="[^"]*(sd card|sdcard|virtual)[^"]*"' | head -1 | cut -d'"' -f2)"; sleep 2 ;;
+      heard) adb shell dumpsys media_session | grep -aE "$PKG|state=PlaybackState|description=" | head -6 | sed 's/^ */heard: /' | cut -c1-200
+             adb shell logcat -d -s SaraHome:I | grep -a "sound files" | tail -4 ;;
       go)
         python3 -I - "$MAP_LON" "$MAP_LAT" "$a" "$b" > /tmp/go.txt <<'PY'
 import math, sys

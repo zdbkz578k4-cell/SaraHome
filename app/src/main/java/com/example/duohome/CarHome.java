@@ -70,6 +70,9 @@ final class CarHome {
     private int lastColumns = -1;
     /** The radio stations' page while it is open, kept in step with the player. */
     final RadioPage radioPage;
+    /** The MP3 files of the drive, the card and the box, and their page. */
+    final SoundFiles sounds;
+    final FilesPage filesPage;
     final QuranLibrary library;
     /** The passengers' screen on a second display. */
     final RearScreen rear;
@@ -114,6 +117,9 @@ final class CarHome {
         this.quran = new QuranPlayer(home, home.prefs);
         this.library = new QuranLibrary(this);
         this.radioPage = new RadioPage(this);
+        this.sounds = new SoundFiles(home, this::soundFilesChanged);
+        quran.setFiles(sounds);
+        this.filesPage = new FilesPage(this);
         this.rear = new RearScreen(this);
         this.theme = CarBackdrops.byId(CarBackdrops.resolveThemeId(home.prefs, System.currentTimeMillis()));
         if (!home.prefs.getBoolean("car_v500_cleanup", false)) {
@@ -199,6 +205,7 @@ final class CarHome {
             if (deck != null) deck.mediaChanged();
             library.refresh();
             radioPage.refresh();
+            filesPage.refresh();
         });
 
         map = MapBackdrop.create(home);
@@ -207,6 +214,14 @@ final class CarHome {
         view.addView(deck.view, new FrameLayout.LayoutParams(-1, -1));
         applyBackdropTheme();
         view.post(boxPage::unanswered);
+        sounds.start();
+    }
+
+    /** An MP3 file came or went (a card, a drive, a folder): the player first, then what shows them. */
+    private void soundFilesChanged() {
+        quran.filesChanged();
+        deck.mediaChanged();
+        filesPage.filesChanged();
     }
 
     /** The box's apps in the driver's order (the home's dock shows the first ones). */
@@ -248,10 +263,10 @@ final class CarHome {
                 deck.video.key(code);
                 return true;
             }
-            // 5.3.2-car: while the dial shows another app, the wheel's play / pause / stop are that app's.
+            // While another app's sound is heard, the wheel's play / pause / stop are that app's.
             if ((code == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || code == KeyEvent.KEYCODE_MEDIA_PLAY
                     || code == KeyEvent.KEYCODE_MEDIA_PAUSE || code == KeyEvent.KEYCODE_MEDIA_STOP)
-                    && deck != null && deck.showsApp()) {
+                    && deck != null && deck.appHasWheel()) {
                 deck.appKey(code);
                 return true;
             }
@@ -275,7 +290,7 @@ final class CarHome {
             // step, so the wheel did nothing while the home was in front).
             if (code == KeyEvent.KEYCODE_MEDIA_NEXT || code == KeyEvent.KEYCODE_MEDIA_PREVIOUS) {
                 boolean next = code == KeyEvent.KEYCODE_MEDIA_NEXT;
-                if (deck != null) deck.mediaStep(next);
+                if (deck != null) deck.wheelStep(next);
                 else quran.skip(next);
                 return true;
             }
@@ -479,6 +494,7 @@ final class CarHome {
                 {light ? DeckIcon.MOON : DeckIcon.SUN, light ? L10n.t("الوضع الليلي") : L10n.t("الوضع النهاري"), null,
                         0xFFF59E0B, (Runnable) this::toggleDayNight},
                 {DeckIcon.DOWNLOAD, L10n.t("استقبال ملفات"), L10n.t("من الجوال"), 0xFF22C55E, (Runnable) files::open},
+                {DeckIcon.NOTE, L10n.t("ملفات الصوت"), null, 0xFFA855F7, (Runnable) filesPage::open},
                 {DeckIcon.BOLT, L10n.t("تنظيف الذاكرة"), null, 0xFFF43F5E, (Runnable) ram::open},
                 {DeckIcon.WIFI, L10n.t("واي فاي"), null, 0xFF3B82F6, (Runnable) this::openWifi},
                 {DeckIcon.CHIP, L10n.t("تطوير العلبة"), null, 0xFF6366F1, (Runnable) boxPage::open},
@@ -492,7 +508,7 @@ final class CarHome {
         showTileMenu(L10n.t("القائمة"), tiles);
     }
 
-    /** A menu of tiles, four to a row: {icon, label, small line or null, colour, action}. */
+    /** A menu of tiles, four to a row (five when there are more than eight): {icon, label, small line or null, colour, action}. */
     private void showTileMenu(String title, Object[][] tiles) {
         if (home.tvDialog != null && home.tvDialog.isShowing()) {
             try { home.tvDialog.dismiss(); } catch (Exception ignored) {}
@@ -537,7 +553,7 @@ final class CarHome {
         hl.bottomMargin = dpx(12);
         root.addView(head, hl);
 
-        final int cols = 4;
+        final int cols = tiles.length > 8 ? 5 : 4;
         // Two rows of tiles always fit the window, whatever the screen's height.
         int rows = (tiles.length + cols - 1) / cols;
         int room = Math.round(dm.heightPixels * 0.80f) - dpx(18 + 48 + 14 + MenuStyle.PANEL_PAD) - dpx(12) * (rows - 1);
@@ -1031,6 +1047,7 @@ final class CarHome {
         if (map != null) map.resume();
         deck.resume();
         radioPage.setShown(true);
+        filesPage.setShown(true);
         showing = true;
         widgets.resume();
         boxPage.resumed();
@@ -1067,6 +1084,7 @@ final class CarHome {
         handler.removeCallbacks(networkLater);
         deck.pause();
         radioPage.setShown(false);
+        filesPage.setShown(false);
         if (map != null) map.pause();
         widgets.pause();
         showing = false;
@@ -1091,6 +1109,7 @@ final class CarHome {
         files.close();
         boxPage.close();
         pause();
+        sounds.destroy();
         deck.destroy();
         if (map != null) map.destroy();
         handler.removeCallbacksAndMessages(null);
@@ -1134,6 +1153,8 @@ final class CarHome {
             library.close();
         } else if (radioPage.showing()) {
             radioPage.back();
+        } else if (filesPage.showing()) {
+            filesPage.back();
         } else if (boxPage.showing()) {
             boxPage.back();
         } else if (ram.showing()) {

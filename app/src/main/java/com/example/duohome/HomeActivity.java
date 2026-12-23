@@ -307,8 +307,13 @@ public class HomeActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == CarDeck.REQUEST_MIC) {
-            CarDeck.micAnswered(this, permissions);
+        if (requestCode == CarDeck.REQUEST_ONCE) {
+            CarDeck.answered(this, permissions);
+            if (tv != null) tv.sounds.rescan(0L);
+            return;
+        }
+        if (requestCode == SoundFiles.REQUEST_READ) {
+            if (tv != null && permissions.length > 0) tv.sounds.readAnswered();
             return;
         }
         if (requestCode != 1001) return;
@@ -344,7 +349,9 @@ public class HomeActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (tv != null) tv.widgets.result(requestCode, resultCode);
+        if (tv == null) return;
+        if (requestCode == SoundFiles.REQUEST_FOLDER) tv.sounds.folderAnswered(resultCode, data);
+        else tv.widgets.result(requestCode, resultCode);
     }
 
     @Override

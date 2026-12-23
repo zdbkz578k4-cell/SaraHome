@@ -3,69 +3,30 @@ package com.example.duohome;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
-import android.content.pm.ApplicationInfo;
-import android.content.pm.PackageManager;
-import android.graphics.Bitmap;
-import android.media.MediaMetadata;
 import android.media.session.MediaController;
 import android.media.session.MediaSessionManager;
 import android.media.session.PlaybackState;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.SystemClock;
 import android.provider.Settings;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 4.8.6-car: «يُشغَّل الآن». What another app or source plays (Spotify, Anghami, YouTube Music, the phone over
- * Bluetooth, a USB or FM player ...), read from Android's media sessions, with its controls.
+ * What another app plays (Apple Music, Spotify, the phone over Bluetooth ...), read from Android's media sessions.
+ * 5.7.0-car: the dial no longer shows it. It serves the steering wheel's buttons while such a sound is heard, the
+ * video (which gives the sound back to whom it took it from) and «تنظيف الذاكرة» (an app that plays is left alone).
  *
- * Several sources can be active at once: the one chosen last stays (PREF_SOURCE), else the one playing, else the
- * newest. Sara Home's own player is left out (the Quran card shows it). Nothing starts by itself.
+ * Several can be active at once: the one playing is followed, then the one followed before, then the newest.
  */
 final class NowPlaying {
     interface Listener {
         void nowPlayingChanged();
     }
 
-    static final String PREF_SOURCE = "np_source";
-    /** The Bluetooth stack's own session: what the phone streams to the box. */
-    private static final String[] BLUETOOTH = {"com.android.bluetooth", "com.google.android.bluetooth"};
-
-    /**
-     * Players with a known name and a fixed place at the top of «المصادر» (only those installed are shown). Every other
-     * audio app on the box is found as well ({@link #installedPlayers}); this list only names and orders the common ones.
-     */
-    static final String[][] KNOWN = {
-            // Music
-            {"com.spotify.music", "Spotify"},
-            {"com.anghami", "أنغامي"},
-            {"com.google.android.apps.youtube.music", "YouTube Music"},
-            {"com.apple.android.music", "Apple Music"},
-            {"deezer.android.app", "Deezer"},
-            {"com.soundcloud.android", "SoundCloud"},
-            {"com.amazon.mp3", "Amazon Music"},
-            {"com.aspiro.tidal", "TIDAL"},
-            {"com.google.android.youtube", "YouTube"},
-            // Podcasts, audiobooks and radio
-            {"au.com.shiftyjelly.pocketcasts", "Pocket Casts"},
-            {"fm.castbox.audiobook.radio.podcast", "Castbox"},
-            {"com.bambuna.podcastaddict", "Podcast Addict"},
-            {"com.audible.application", "Audible"},
-            {"grit.storytel.app", "Storytel"},
-            {"tunein.player", "TuneIn"},
-            // Files on the box or a USB stick
-            {"org.videolan.vlc", "VLC"},
-            {"com.maxmpz.audioplayer", "Poweramp"},
-            {"com.sec.android.app.music", "Samsung Music"},
-    };
-
     private final Context context;
-    private final SharedPreferences prefs;
     private final Listener listener;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private MediaSessionManager manager;
@@ -83,19 +44,13 @@ final class NowPlaying {
         }
 
         @Override
-        public void onMetadataChanged(MediaMetadata metadata) {
-            listener.nowPlayingChanged();
-        }
-
-        @Override
         public void onSessionDestroyed() {
             refresh();
         }
     };
 
-    NowPlaying(Context context, SharedPreferences prefs, Listener listener) {
+    NowPlaying(Context context, Listener listener) {
         this.context = context;
-        this.prefs = prefs;
         this.listener = listener;
     }
 
@@ -160,10 +115,6 @@ final class NowPlaying {
         started = false;
     }
 
-    boolean started() {
-        return started;
-    }
-
     private void refresh() {
         if (!started || manager == null) return;
         try {
@@ -182,9 +133,8 @@ final class NowPlaying {
             }
         }
         MediaController next = null;
-        String chosen = prefs.getString(PREF_SOURCE, "");
         for (MediaController c : sessions) {
-            if (c.getPackageName().equals(chosen)) next = c;
+            if (current != null && c.getSessionToken().equals(current.getSessionToken())) next = c;
         }
         if (next == null || !isPlaying(next)) {
             for (MediaController c : sessions) {
@@ -223,18 +173,7 @@ final class NowPlaying {
         if (current != null) current.registerCallback(callback, handler);
     }
 
-    /** The user picked a source in «المصادر»: it stays the one shown while it lives. */
-    void choose(String pkg) {
-        prefs.edit().putString(PREF_SOURCE, pkg).apply();
-        for (MediaController c : sessions) {
-            if (c.getPackageName().equals(pkg)) {
-                follow(c);
-                break;
-            }
-        }
-        listener.nowPlayingChanged();
-    }
-
+    /** Every app with a sound of its own now, playing or paused. */
     List<String> activeSources() {
         List<String> out = new ArrayList<>();
         for (MediaController c : sessions) {
@@ -247,33 +186,6 @@ final class NowPlaying {
         return current != null && current.getMetadata() != null;
     }
 
-    String source() {
-        return current != null ? current.getPackageName() : null;
-    }
-
-    static boolean isBluetooth(String pkg) {
-        for (String b : BLUETOOTH) {
-            if (b.equals(pkg)) return true;
-        }
-        return false;
-    }
-
-    /** A source's name for the chip: «بلوتوث (الجوال)», or the app's own name. */
-    String label(String pkg) {
-        if (pkg == null) return "";
-        if (isBluetooth(pkg)) return L10n.t("بلوتوث (الجوال)");
-        for (String[] k : KNOWN) {
-            if (k[0].equals(pkg)) return L10n.t(k[1]);
-        }
-        try {
-            PackageManager pm = context.getPackageManager();
-            ApplicationInfo ai = pm.getApplicationInfo(pkg, 0);
-            return String.valueOf(pm.getApplicationLabel(ai));
-        } catch (Exception e) {
-            return pkg;
-        }
-    }
-
     private static boolean isPlaying(MediaController c) {
         PlaybackState s = c.getPlaybackState();
         return s != null && (s.getState() == PlaybackState.STATE_PLAYING || s.getState() == PlaybackState.STATE_BUFFERING);
@@ -281,53 +193,6 @@ final class NowPlaying {
 
     boolean playing() {
         return current != null && isPlaying(current);
-    }
-
-    private String text(String key) {
-        MediaMetadata m = current != null ? current.getMetadata() : null;
-        if (m == null) return "";
-        CharSequence v = m.getText(key);
-        return v == null ? "" : v.toString().trim();
-    }
-
-    String title() {
-        String t = text(MediaMetadata.METADATA_KEY_TITLE);
-        return t.isEmpty() ? text(MediaMetadata.METADATA_KEY_DISPLAY_TITLE) : t;
-    }
-
-    String artist() {
-        String a = text(MediaMetadata.METADATA_KEY_ARTIST);
-        if (a.isEmpty()) a = text(MediaMetadata.METADATA_KEY_ALBUM_ARTIST);
-        if (a.isEmpty()) a = text(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE);
-        String album = text(MediaMetadata.METADATA_KEY_ALBUM);
-        if (!album.isEmpty() && !album.equals(a)) a = a.isEmpty() ? album : a + " · " + album;
-        return a;
-    }
-
-    Bitmap art() {
-        MediaMetadata m = current != null ? current.getMetadata() : null;
-        if (m == null) return null;
-        Bitmap b = m.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
-        if (b == null) b = m.getBitmap(MediaMetadata.METADATA_KEY_ART);
-        if (b == null) b = m.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON);
-        return b;
-    }
-
-    long duration() {
-        MediaMetadata m = current != null ? current.getMetadata() : null;
-        return m == null ? 0L : Math.max(0L, m.getLong(MediaMetadata.METADATA_KEY_DURATION));
-    }
-
-    /** Where the track is now: the last reported position moved on by the time since, at the playing speed. */
-    long position() {
-        PlaybackState s = current != null ? current.getPlaybackState() : null;
-        if (s == null || s.getPosition() < 0) return -1L;
-        long pos = s.getPosition();
-        if (s.getState() == PlaybackState.STATE_PLAYING) {
-            pos += (long) ((SystemClock.elapsedRealtime() - s.getLastPositionUpdateTime()) * s.getPlaybackSpeed());
-        }
-        long d = duration();
-        return d > 0 ? Math.min(pos, d) : pos;
     }
 
     void playPause() {
@@ -358,58 +223,4 @@ final class NowPlaying {
             Net.warn("now playing previous", e);
         }
     }
-
-    void seek(long ms) {
-        try {
-            if (current != null) current.getTransportControls().seekTo(Math.max(0L, ms));
-        } catch (Exception e) {
-            Net.warn("now playing seek", e);
-        }
-    }
-
-    /**
-     * 4.8.6-car: «شغّل»: asks an app that is not playing to play, the way a play button on the wheel does, so its last
-     * album or episode starts without leaving the home. If no session of it shows within three seconds (the app
-     * does not take the button, or needs its screen first), its screen opens instead.
-     */
-    void resume(String pkg) {
-        long now = android.os.SystemClock.uptimeMillis();
-        try {
-            for (int action : new int[]{android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.ACTION_UP}) {
-                Intent i = new Intent(Intent.ACTION_MEDIA_BUTTON).setPackage(pkg);
-                i.putExtra(Intent.EXTRA_KEY_EVENT, new android.view.KeyEvent(now, now, action,
-                        android.view.KeyEvent.KEYCODE_MEDIA_PLAY, 0));
-                context.sendBroadcast(i);
-            }
-        } catch (Exception e) {
-            Net.warn("now playing resume " + pkg, e);
-        }
-        handler.postDelayed(() -> {
-            if (!activeSources().contains(pkg)) openSource(pkg);
-            else choose(pkg);
-        }, 3000L);
-    }
-
-    /** Opens the source's own app (a Bluetooth stream has none: the Bluetooth settings instead). */
-    void openSource(String pkg) {
-        try {
-            Intent i;
-            if (isBluetooth(pkg)) {
-                i = new Intent(Settings.ACTION_BLUETOOTH_SETTINGS);
-            } else {
-                i = context.getPackageManager().getLaunchIntentForPackage(pkg);
-            }
-            if (i != null) context.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        } catch (Exception e) {
-            Net.warn("now playing open " + pkg, e);
-        }
-    }
-
-    /**
-     * 4.8.6-car: every audio app installed on the box, not only the known ones: what declares itself a media player the
-     * way Android Auto finds them (a MediaBrowserService), what answers the media buttons, and what sits in the
-     * «Music» category. The known players come first in their order; the rest follow by name. Only apps that can be
-     * opened are offered; Sara Home itself and the Bluetooth stack (offered on its own row) are left out.
-     */
-
 }

@@ -194,6 +194,17 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     <int name=\"tv_quran_surah_num\" value=\"${sk%%:*}\" />
     <string name=\"tv_quran_reciter_server\">https://${sk#*:}/</string>"
   fi
+  # «+usb»: a USB drive that waits for the driver's permission («فلاش جديد»).
+  if [[ "$note" == *+usb* ]]; then
+    keys="$keys
+    <string name=\"usb_demo\">1:1</string>"
+  fi
+  # «+mp3»: MP3 files on a memory card and on the box (sound.sh), there before the home opens.
+  if [[ "$note" == *+mp3* ]]; then
+    . "$HERE/sound.sh"
+    sound_files 2>&1 | sed "s/^/$shot mp3: /" >>"$log"
+    SOUND_CARD="$(adb shell sm list-volumes public | tr -d '\r' | head -1 | cut -d' ' -f1)"
+  fi
   # «+favs=ID:ID»: the favourite stations; «+heard=ID:ID»: the ones heard last.
   if [[ "$note" == *+favs=* ]]; then
     fv="${note#*+favs=}"; fv="${fv%%[ ,]*}"
@@ -215,7 +226,7 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     adb shell cmd notification allow_listener $PKG/$PKG.SaraMediaListener >>"$log" 2>&1
   fi
   printf '%s\n' "$keys" | timeout 30 adb shell "cat > /data/local/tmp/keys.xml"
-  adb shell "rm -f $DATA/*.bak; grep -vE 'name=\"(ui_language|tv_backdrop_id|tv_day_night_mode|drive_mode|sky_at|np_front|park_[a-z]+|trip_stats|speed_alert|mt_[a-z_]+|greet_[a-z]+|standby_min|fuel_[a-z]+|valet_[a-z]+|rem_[a-z_]+|prof_[a-z_0-9]+|tv_quran_[a-z_]+|radio_[a-z_]+|map_way_up|nav_to|ram_keep|tube_[a-z_]+|dock_[a-z]+|nav_demo|editorial_v470|bg_manual_v481|car_gps_init_v457)\"' /data/local/tmp/base.xml | grep -v '</map>' > $DATA/duo_home.xml; cat /data/local/tmp/keys.xml >> $DATA/duo_home.xml; echo '</map>' >> $DATA/duo_home.xml"
+  adb shell "rm -f $DATA/*.bak; grep -vE 'name=\"(ui_language|tv_backdrop_id|tv_day_night_mode|drive_mode|sky_at|np_front|park_[a-z]+|trip_stats|speed_alert|mt_[a-z_]+|greet_[a-z]+|standby_min|fuel_[a-z]+|valet_[a-z]+|rem_[a-z_]+|prof_[a-z_0-9]+|tv_quran_[a-z_]+|radio_[a-z_]+|map_way_up|nav_to|ram_keep|tube_[a-z_]+|dock_[a-z]+|nav_demo|usb_demo|sound_[a-z_]+|editorial_v470|bg_manual_v481|car_gps_init_v457)\"' /data/local/tmp/base.xml | grep -v '</map>' > $DATA/duo_home.xml; cat /data/local/tmp/keys.xml >> $DATA/duo_home.xml; echo '</map>' >> $DATA/duo_home.xml"
   owner="$(adb shell stat -c %u /data/data/$PKG | tr -d '\r')"
   adb shell "chown -R $owner:$owner /data/data/$PKG/shared_prefs; restorecon -R /data/data/$PKG/shared_prefs" >/dev/null 2>&1
   adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1

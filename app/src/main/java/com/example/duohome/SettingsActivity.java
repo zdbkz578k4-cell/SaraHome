@@ -172,10 +172,10 @@ public class SettingsActivity extends Activity {
         row(apps, L10n.t("النسخ الاحتياطي والاستعادة (JSON)"), L10n.t("حفظ واستعادة كل إعداداتك"), null, v -> pickBackupMenu());
         row(apps, getString(R.string.set_default_home), getString(isDefault ? R.string.default_on : R.string.default_off), null,
                 v -> DefaultHome.ask(this));
-        // «يُشغَّل الآن» (Spotify, Anghami, the phone over Bluetooth ...) needs the notification access.
+        // The wheel's buttons, the video and the memory cleaner follow the other apps' sound with the notification access.
         boolean npOn = NowPlaying.permitted(this);
-        row(apps, L10n.t("يُشغَّل الآن: التطبيقات والبلوتوث"), npOn
-                        ? L10n.t("مسموح: تظهر في بطاقة التشغيل أغاني أي تطبيق أو الجوال عبر البلوتوث · المس للتغيير")
+        row(apps, L10n.t("أزرار المقود مع التطبيقات والبلوتوث"), npOn
+                        ? L10n.t("مسموح: أزرار المقود تتحكم في التطبيق أو الجوال الذي يُسمع الآن · المس للتغيير")
                         : L10n.t("المس لتسمح بالوصول إلى الإشعارات (مرة واحدة)؛ لا تُقرأ الإشعارات ولا تُحفظ، يُقرأ ما يُشغَّل فقط"),
                 null, v -> {
                     try {
