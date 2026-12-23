@@ -95,6 +95,12 @@ final class PageKit {
         page.setElevation(px(20));
     }
 
+    /** Lets the shadows of a page's cards fall outside their rows, instead of being cut at the edge. */
+    static void shadows(LinearLayout col) {
+        col.setClipToPadding(false);
+        col.setClipChildren(false);
+    }
+
     /**
      * The head: the badge (an icon on a gradient), the title, a count when there is one, and the round close button.
      */

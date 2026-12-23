@@ -103,6 +103,7 @@ final class QuranLibrary {
         LinearLayout col = new LinearLayout(home);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(px(24), px(22), px(24), px(20));
+        PageKit.shadows(col);
         col.addView(kit.head(DeckIcon.BOOK, 0xFFFBBF24, 0xFFD97706, L10n.t("مكتبة القرآن"), null, 0, this::close),
                 new LinearLayout.LayoutParams(-1, -2));
 

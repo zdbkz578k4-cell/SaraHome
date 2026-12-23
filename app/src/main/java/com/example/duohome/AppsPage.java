@@ -86,6 +86,7 @@ final class AppsPage {
         LinearLayout col = new LinearLayout(tv.home);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(px(24), px(22), px(24), px(20));
+        PageKit.shadows(col);
         col.addView(kit.head(DeckIcon.APPS, 0xFF60A5FA, 0xFF2563EB, L10n.t("كل التطبيقات"),
                 String.valueOf(all.size()), PageKit.BLUE, this::close), new LinearLayout.LayoutParams(-1, -2));
 

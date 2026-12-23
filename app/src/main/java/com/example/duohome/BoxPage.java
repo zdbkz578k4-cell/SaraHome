@@ -99,7 +99,7 @@ final class BoxPage {
         LinearLayout col = new LinearLayout(tv.home);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(px(24), px(22), px(24), px(24));
-        col.setClipToPadding(false); // the cards' shadows
+        PageKit.shadows(col);
         col.addView(kit.head(DeckIcon.CHIP, 0xFF818CF8, 0xFF4338CA, L10n.t("تطوير العلبة"), null, 0, this::close),
                 new LinearLayout.LayoutParams(-1, -2));
         LinearLayout row = new LinearLayout(tv.home);

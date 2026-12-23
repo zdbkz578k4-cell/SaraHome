@@ -173,6 +173,7 @@ final class RamCleaner {
         LinearLayout col = new LinearLayout(tv.home);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(px(24), px(22), px(24), px(20));
+        PageKit.shadows(col);
         LinearLayout head = kit.head(DeckIcon.FLASH, 0xFFFB7185, 0xFFE11D48, L10n.t("تنظيف الذاكرة"), null, 0, this::close);
         col.addView(head, new LinearLayout.LayoutParams(-1, -2));
 

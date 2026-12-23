@@ -133,6 +133,7 @@ final class TubePage {
         LinearLayout col = new LinearLayout(tv.home);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(px(24), px(22), px(24), px(20));
+        PageKit.shadows(col);
         col.addView(head(), new LinearLayout.LayoutParams(-1, -2));
 
         LinearLayout panel = kit.panelBox();
