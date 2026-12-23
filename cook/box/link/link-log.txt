@@ -1,11 +1,13 @@
-12-23 00:47:11.663 W/Looper  (  492): Slow delivery took 237ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=2
-12-23 00:47:14.548 I/adbd    ( 2110): Waiting for persist.adb.tls_server.enable=1
-12-23 00:47:14.572 E/AdbDebuggingManager(  492): Caught an exception opening the socket: java.io.IOException: Connection refused
-12-23 00:47:15.145 I/adbd    ( 2110): Calling send_auth_request...
-12-23 00:47:15.187 I/adbd    ( 2110): adbd_auth: loading keys from /data/misc/adb/adb_keys
-12-23 00:47:15.198 I/adbd    ( 2110): adb client authorized
-12-23 00:47:16.672 I/adbd    ( 2110): adbd_auth: received a new framework connection
-12-23 00:47:16.672 I/adbd    ( 2110): adbd_auth: received new framework fd 24 (current = -1)
-12-23 00:47:16.672 I/adbd    ( 2110): adbd_auth: marking framework writable
-12-23 00:47:16.672 D/AdbDebuggingManager(  492): Received connected key message: QAAAABWACrLDsKqsocXncaA8O9ZDWsdENL6Myfjp6VfK7KTEkgv9iti7kWDzOPPhUuTi7g5ZT6xvdmV3N3QwlluwmhG4vOb2RtqukQuyHLM94TATyUFEkneoDMgAQ1HK8FDR8cm8KNNmhVMKVEJjvE1yAxybVazjgFAU2wpA+XRN2cKti7bMtAWTNboAPGZCEa2YrXUxC3/qeCnnoMrBNYiirbNXJa5FevhEfJK9LqHCU7rvJFTJ/SC3tNaM1Xl4hOROxrWBHYi3wR77ivR+pXbg4bIi6TYzJm7vevnN+pRazpdQMXZIE6uhBnl7p+ty1oxzKJlP/DJNrph0GX07BD/iHrSDUaW3Ae2FsSI4nbRy8JKUMquqGzED31h3xUIAOw0iFaqVH7DNDGaPQBPJSq4MEW4AxI6FS5jhPFA/utBcCa8ynJZ2I3uXkzODC8CLaJoCMyGtpdJU3T9pthdJaeXDyHI5Ksg7q/otXFj/ljhDpb7NRo1tzcB73U3KhVR/oHrT9n8NnPaBJSjnrq3jmK8dW8IAmiDN/dCpVqbdXuxgYYBCw3Prks/cCF/ehCs+EUgQY1siZFjvUUqxTU5SnqkxUDKe+5w2qPUYk/7t6rscZ1lXPnAexa3WBFqhwisURKNVkNTRQ/3o7B0MVMsMUG6EDAJlyJKWQP8oVYCDIisI7AqmLRSXTQEAAQA= runner@unknown
-12-23 00:47:16.709 D/AdbDebuggingManager(  492): Logging key QAAAABWACrLDsKqsocXncaA8O9ZDWsdENL6Myfjp6VfK7KTEkgv9iti7kWDzOPPhUuTi7g5ZT6xvdmV3N3QwlluwmhG4vOb2RtqukQuyHLM94TATyUFEkneoDMgAQ1HK8FDR8cm8KNNmhVMKVEJjvE1yAxybVazjgFAU2wpA+XRN2cKti7bMtAWTNboAPGZCEa2YrXUxC3/qeCnnoMrBNYiirbNXJa5FevhEfJK9LqHCU7rvJFTJ/SC3tNaM1Xl4hOROxrWBHYi3wR77ivR+pXbg4bIi6TYzJm7vevnN+pRazpdQMXZIE6uhBnl7p+ty1oxzKJlP/DJNrph0GX07BD/iHrSDUaW3Ae2FsSI4nbRy8JKUMquqGzED31h3xUIAOw0iFaqVH7DNDGaPQBPJSq4MEW4AxI6FS5jhPFA/utBcCa8ynJZ2I3uXkzODC8CLaJoCMyGtpdJU3T9pthdJaeXDyHI5Ksg7q/otXFj/ljhDpb7NRo1tzcB73U3KhVR/oHrT9n8NnPaBJSjnrq3jmK8dW8IAmiDN/dCpVqbdXuxgYYBCw3Prks/cCF/ehCs+EUgQY1siZFjvUUqxTU5SnqkxUDKe+5w2qPUYk/7t6rscZ1lXPnAexa3WBFqhwisURKNVkNTRQ/3o7B0MVMsMUG6EDAJlyJKWQP8oVYCDIisI7AqmLRSXTQEAAQA= runner@unknown, state = 4, alwaysAllow = true, lastConnectionTime = 1798004836709, authWindow = 604800000
+12-23 00:56:57.957 W/Looper  (  491): Slow dispatch took 216ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=8
+12-23 00:57:01.293 I/adbd    ( 2057): Waiting for persist.adb.tls_server.enable=1
+12-23 00:57:01.322 W/Looper  (  491): Slow delivery took 260ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=1
+12-23 00:57:01.325 I/adbd    ( 2057): adbd_auth: received a new framework connection
+12-23 00:57:01.326 I/adbd    ( 2057): adbd_auth: received new framework fd 18 (current = -1)
+12-23 00:57:01.760 I/adbd    ( 2057): Calling send_auth_request...
+12-23 00:57:01.836 I/adbd    ( 2057): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-23 00:57:01.839 I/adbd    ( 2057): adb client authorized
+12-23 00:57:08.397 I/WindowManager(  491): ANR in ActivityRecord{f4dd8fb u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity} t8}.  Reason: Application does not have a focused window
+12-23 00:57:26.822 E/ActivityManager(  491): ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+12-23 00:58:48.332 E/MDnsManager(  491): 	at android.net.connectivity.com.android.server.NsdService$NsdStateMachine.maybeStartDaemon(Unknown Source:41)
+12-23 00:58:48.332 E/MDnsManager(  491): 	at android.net.connectivity.com.android.server.NsdService$NsdStateMachine.-$$Nest$mmaybeStartDaemon(Unknown Source:0)
+12-23 00:58:48.332 E/MDnsManager(  491): 	at android.net.connectivity.com.android.server.NsdService$NsdStateMachine$EnabledState.processMessage(Unknown Source:1089)
