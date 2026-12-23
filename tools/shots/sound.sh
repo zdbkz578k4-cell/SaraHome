@@ -12,9 +12,11 @@ sound_put() { # minutes, then the path on the device
 }
 
 sound_files() {
-  adb shell sm set-virtual-disk true; sleep 4
+  adb shell sm set-virtual-disk true
   local disk vol i
-  disk="$(adb shell sm list-disks | tr -d '\r' | head -1)"
+  # The disk is a file Android makes first: seconds on Android 14, longer on 13 (r95: none yet after 4 s).
+  for i in $(seq 30); do sleep 3; disk="$(adb shell sm list-disks | tr -d '\r' | head -1)"; [[ -n "$disk" ]] && break; done
+  [[ -n "$disk" ]] || { echo "error: no virtual disk after 90 s"; adb shell sm list-volumes all; }
   adb shell sm partition "$disk" public; sleep 3
   vol="$(adb shell sm list-volumes public | tr -d '\r' | head -1)"; echo "made: $vol"
   if [[ "$vol" != *" mounted "* ]]; then
