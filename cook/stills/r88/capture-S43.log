@@ -1,0 +1,26 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 883
+WaitTime: 885
+Complete
+S43 prefs after launch: name="ui_language">ar name="tv_backdrop_id">- name="drive_mode">off 
+S43 map: fix done
+S43 map: go:46.6762:24.7146 done
+S43 map: touch «البوصلة»
+S43 map: desc:البوصلة done
+S43 map: wait:3 done
+S43 Total frames rendered: 74
+S43 Janky frames: 74 (100.00%)
+S43 Janky frames (legacy): 13 (17.57%)
+S43 50th percentile: 40ms
+S43 90th percentile: 81ms
+S43 99th percentile: 600ms
+S43 50th gpu percentile: 4950ms
+S43 90th gpu percentile: 4950ms
+S43 99th gpu percentile: 4950ms
+S43 1920x720 ar - drive=off: 1006877 bytes
