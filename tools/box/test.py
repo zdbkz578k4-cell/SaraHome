@@ -91,7 +91,7 @@ def front():
 def press(*names, s=15, **k):
     """Taps the view with one of these names; a missing one is a failure with what was on the screen."""
     n = wait(*names, s=s, **k)
-    if n and names[0] in ('افتح الإعداد', 'القائمة السريعة'):
+    if n and names[0] == 'افتح الإعداد':
         log('tap', names[0], n.l, n.t, n.r, n.b, n.pkg)
     if not n:
         check('on screen: ' + ' / '.join(names), False, words())
@@ -116,19 +116,41 @@ def home():
     time.sleep(2)
 
 
+BAR = 'إظهار الشريط السفلي'  # the pill left when the bar goes down, 5 s after the last touch
+menu_at = None
+
+
+def menu():
+    """Opens the quick menu. The bar may be down, or go down while the screen is being read: its place is kept."""
+    global menu_at
+    for _ in range(5):
+        nodes = dump()
+        if find('إعدادات الجهاز', nodes=nodes):
+            return True
+        n = find('القائمة السريعة', nodes=nodes)
+        if n:
+            menu_at = n
+        pill = find(BAR, nodes=nodes)
+        if pill:
+            tap(pill)
+        else:
+            sh('input swipe 640 716 640 560 200')
+        time.sleep(0.8)
+        if menu_at:
+            tap(menu_at)
+        if wait('إعدادات الجهاز', s=4):
+            return True
+    return check('the quick menu opens', False, words())
+
+
 def page():
-    """Opens the page from the quick menu."""
-    for _ in range(4):  # the emulator is slow and may lose a touch; a page already open is left as it is
+    """Opens the page from the quick menu; one already open is left as it is."""
+    for _ in range(3):
         home()
         if find('التعديلات', 'ثلاث خطوات'):
             return True
-        if not press('القائمة السريعة', s=25):
-            return False
-        n = wait('تطوير العلبة', s=8)
-        if n:
-            tap(n)
-            if wait('التعديلات', 'ثلاث خطوات', s=8):
-                return True
+        if menu() and press('تطوير العلبة') and wait('التعديلات', 'ثلاث خطوات', s=8):
+            return True
         log('the page did not open, again;', front())
     return check('the page opens from the quick menu', False, words())
 
@@ -421,7 +443,7 @@ def part_tweaks():
     time.sleep(2)
     shot('5-all-on')
     press('إغلاق')
-    press('القائمة السريعة')
+    menu()
     n = wait('الوضع الليلي', 'الوضع النهاري')
     to_night = n is not None and 'الليلي' in (n.text + n.desc)
     if n:
@@ -535,7 +557,7 @@ def part_apps():
     home()
     log('chrome before:', sh('pidof com.android.chrome'))
     press('إغلاق', s=5)
-    press('القائمة السريعة')
+    menu()
     press('تنظيف الذاكرة')
     time.sleep(4)
     shot('6-clean')
@@ -583,7 +605,7 @@ def part_cable():
     check('linked again after Sara Home restarts', wait('مربوطة', s=20) is not None)
     # The same page by day, and in English
     press('إغلاق')
-    press('القائمة السريعة')
+    menu()
     n = wait('الوضع الليلي', 'الوضع النهاري')
     if n:
         tap(n)
