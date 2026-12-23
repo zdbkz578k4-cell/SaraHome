@@ -624,8 +624,10 @@ def part_apps():
     check('answered: it stays stopped', p in off())
     shot('3-stopped')
     press('أعد تشغيل الكل')
-    time.sleep(5)
-    check('all turned on again', off() == before, off())
+    # Android turns some of its own off by itself (NFC, where there is none): only what the page stopped counts.
+    at = time.time()
+    now = until('pm list packages -d', lambda s: p not in s, 20)
+    check(f'all turned on again after {time.time() - at:.0f} s', p not in now, f'off before: {before.split()} · now: {now.split()}')
 
     # The report
     press('التعديلات')
