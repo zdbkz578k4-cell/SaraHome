@@ -1,33 +1,33 @@
-07:03:28 android 13 user adb.secure 1
-07:03:57 wifi 
-07:04:40 OK   step 1 is waiting 
-07:04:46 OK   step 1 done by itself 
-07:04:48 tap افتح الإعداد 890 604 1230 672 com.example.duohome
-07:04:53 OK   Android's page for windows over others opens | topResumedActivity=ActivityRecord{1693610 u0 com.android.settings/.Settings$OverlaySettingsActivity} t10}
-07:04:58 tap افتح الإعداد 890 604 1230 672 com.example.duohome
-07:05:03 OK   Android's page for Sara Home's notifications opens | topResumedActivity=ActivityRecord{6ee4116 u0 com.android.settings/.Settings$AppNotificationSettingsActivity} t10}
-07:05:07 tap افتح الإعداد 890 604 1230 672 com.example.duohome
-07:05:13 in front: topResumedActivity=ActivityRecord{2ed48be u0 com.android.settings/.Settings$DevelopmentSettingsDashboardActivity} t10}
-07:05:16 OK   Android's developer options open | topResumedActivity=ActivityRecord{2ed48be u0 com.android.settings/.Settings$DevelopmentSettingsDashboardActivity} t10}
-07:05:25 OK   the row «wireless debugging» has the name the page says | تصحيح الأخطاء اللاسلكي
-07:05:34 OK   Android asks about the network, with «always» | السماح باستخدام هذه الميزة على هذه الشبكة دائمًا
-07:05:38 OK   wireless debugging is on 
-07:05:40 OK   the row «pair with a code» has the name the page says | إقران الجهاز باستخدام رمز الإقران
-07:05:44 OK   Android shows six digits 
-07:05:46 the notification came down by itself: True
-07:05:53 OK   a wrong code typed 
-07:05:58 OK   a wrong code is refused, and said so 
-07:06:06 OK   Android shows new digits 
-07:06:12 the notification came down by itself: False
-07:06:21 OK   the right code typed 
-07:06:25 OK   linked, and Sara Home is back in front (17 s) 
-07:06:32 OK   the notification is gone 
-07:06:32 OK   the right to turn it on again was given 
-07:06:53 OK   linked again after Sara Home restarts 
-07:07:40 wireless debugging after the start: 0
-07:08:05 OK   linked again by itself after the box restarts 
-07:08:16 OK   unlinked: the first page is back 
-07:08:16 OK   wireless debugging is off again 
-07:08:16 OK   the right was given back 
-07:08:16 OK   Sara Home did not crash 
-07:08:16 failures: 0
+07:07:44 android 13 user adb.secure 1
+07:08:16 wifi 
+07:09:00 OK   step 1 is waiting 
+07:09:06 OK   step 1 done by itself 
+07:09:09 tap افتح الإعداد 890 604 1230 672 com.example.duohome
+07:09:14 OK   Android's page for windows over others opens | topResumedActivity=ActivityRecord{cb00278 u0 com.android.settings/.Settings$OverlaySettingsActivity} t10}
+07:09:20 tap افتح الإعداد 890 604 1230 672 com.example.duohome
+07:09:25 OK   Android's page for Sara Home's notifications opens | topResumedActivity=ActivityRecord{85ebc5d u0 com.android.settings/.Settings$AppNotificationSettingsActivity} t10}
+07:09:30 tap افتح الإعداد 890 604 1230 672 com.example.duohome
+07:09:36 in front: topResumedActivity=ActivityRecord{88ba6d5 u0 com.android.settings/.Settings$DevelopmentSettingsDashboardActivity} t10}
+07:09:39 OK   Android's developer options open | topResumedActivity=ActivityRecord{88ba6d5 u0 com.android.settings/.Settings$DevelopmentSettingsDashboardActivity} t10}
+07:09:48 OK   the row «wireless debugging» has the name the page says | تصحيح الأخطاء اللاسلكي
+07:09:57 OK   Android asks about the network, with «always» | السماح باستخدام هذه الميزة على هذه الشبكة دائمًا
+07:10:00 OK   wireless debugging is on 
+07:10:03 OK   the row «pair with a code» has the name the page says | إقران الجهاز باستخدام رمز الإقران
+07:10:06 OK   Android shows six digits 
+07:10:08 the notification came down by itself: True
+07:10:15 OK   a wrong code typed 
+07:10:20 OK   a wrong code is refused, and said so 
+07:10:28 OK   Android shows new digits 
+07:10:34 the notification came down by itself: False
+07:10:43 OK   the right code typed 
+07:10:46 OK   linked, and Sara Home is back in front (17 s) 
+07:10:53 OK   the notification is gone 
+07:10:53 OK   the right to turn it on again was given 
+07:11:16 OK   linked again after Sara Home restarts 
+07:12:02 wireless debugging after the start: 0
+07:12:21 OK   linked again by itself after the box restarts 
+07:12:32 OK   unlinked: the first page is back 
+07:12:32 OK   wireless debugging is off again 
+07:12:32 OK   the right was given back 
+07:12:32 OK   Sara Home did not crash 
+07:12:32 failures: 0
