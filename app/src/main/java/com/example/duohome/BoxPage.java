@@ -830,8 +830,7 @@ final class BoxPage {
     /** A change waiting for its answer when Sara Home started again (a new size builds the home anew). */
     void unanswered() {
         if (!prefs.contains("guard")) {
-            if (prefs.getLong("reopen", 0) > System.currentTimeMillis()) open();
-            prefs.edit().remove("reopen").apply();
+            if (tweaks.reopens()) open();
             return;
         }
         if (prefs.getLong("guard_until", 0) - System.currentTimeMillis() > 2000 && prefs.getLong("guard_until", 0)
@@ -882,7 +881,7 @@ final class BoxPage {
         if (!well && g.startsWith("app:") && list != null) for (BoxApps.App a : list) if (a.pkg.equals(what)) a.on = true;
         if (!well && g.startsWith("app:")) apps.forget(what);
         // The old size builds the home anew once more: the page comes back with it.
-        if (!well && g.startsWith("size:") && page != null) prefs.edit().putLong("reopen", System.currentTimeMillis() + 10000).commit();
+        if (!well && g.startsWith("size:") && page != null) tweaks.reopen();
         busy = true;
         tweaks.answer(well, g, ok -> {
             busy = false;

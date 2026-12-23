@@ -163,6 +163,7 @@ final class BoxPad {
             cells();
             if (answer == BoxLink.OK) {
                 say(L10n.t("تم الربط ✓"), 0xFF86EFAC);
+                linked();
                 boolean returns = Settings.canDrawOverlays(app); // only then may it bring Sara Home to the front
                 L10n.toast(app, L10n.t(returns ? "تم الربط ✓" : "تم الربط ✓ ارجع إلى سارة هوم"), Toast.LENGTH_LONG).show();
                 main.postDelayed(() -> {
@@ -171,7 +172,7 @@ final class BoxPad {
                 }, 900);
                 return;
             }
-            String why = L10n.t(answer == BoxLink.WRONG_CODE ? "الرمز غير صحيح. افتح رمزًا جديدًا واكتبه."
+            String why = L10n.t(answer == BoxLink.WRONG_CODE ? "الرمز غير صحيح. اكتب الرمز الظاهر الآن في الإعدادات."
                     : "لم يظهر رمز الإقران. اترك صفحته مفتوحة وأعد كتابته.");
             say(why, 0xFFFDA4AF);
             notice(why);
@@ -208,6 +209,18 @@ final class BoxPad {
                     .setContentText(problem != null ? problem : L10n.t(port > 0 ? "اكتب الأرقام الستة التي على الشاشة"
                             : "افتح «إقران الجهاز باستخدام رمز الإقران»، ثم اكتبه هنا أو في النافذة"))
                     .addAction(write).setOngoing(true).build());
+        } catch (Exception ignored) {
+        }
+    }
+
+    /**
+     * Android keeps a notification that was answered, with the answer in it, until the app has said something new in
+     * it: so it says that it is linked, and goes.
+     */
+    private void linked() {
+        try {
+            notes().notify(NOTE, new Notification.Builder(app, CHANNEL).setSmallIcon(R.drawable.ms_link)
+                    .setContentTitle(L10n.t("تم الربط ✓")).setOnlyAlertOnce(true).setTimeoutAfter(3000).build());
         } catch (Exception ignored) {
         }
     }

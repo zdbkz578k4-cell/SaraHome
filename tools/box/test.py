@@ -215,11 +215,20 @@ SET = 'com.android.settings'
 
 
 def pad_keys(code):
+    keys = {}
+    for _ in range(4):  # one look for all of them: the digits typed stand in the boxes above the keys
+        for n in dump():
+            if n.pkg == PKG and re.fullmatch(r'\d', n.text.strip()) and (n.text not in keys or n.t > keys[n.text].t):
+                keys[n.text.strip()] = n
+        if len(keys) == 10:
+            break
+        log('keys seen:', sorted(keys))
+        time.sleep(1)
+    if len(keys) < 10:
+        return False
     for d in code:
-        n = find(d, pkg=PKG)
-        if not n:
-            return False
-        tap(n)
+        tap(keys[d])
+        time.sleep(0.4)
     return True
 
 
@@ -340,7 +349,7 @@ def link(by):
     shot('6-code')
     wrong = str((int(code[0]) + 1) % 10) + code[1:]
     check('a wrong code typed', enter(wrong))
-    no = 'الرمز غير صحيح. افتح رمزًا جديدًا واكتبه.'
+    no = 'الرمز غير صحيح. اكتب الرمز الظاهر الآن في الإعدادات.'
     if not pad:
         time.sleep(3)
     said = wait(no, s=10)
@@ -386,6 +395,9 @@ def part_pad():
 def part_link():
     if not link('note'):
         return
+    time.sleep(3)
+    left = find('رمز الربط', 'اكتب الرمز', pkg=UI)
+    check('the notification is gone', left is None, '' if not left else left.text)
     shot('8-linked')
     check('the right to turn it on again was given', 'android.permission.WRITE_SECURE_SETTINGS: granted=true' in sh(f'dumpsys package {PKG}'))
     sh(f'am force-stop {PKG}')
@@ -454,6 +466,7 @@ def part_tweaks():
     if not link_cable():
         return
     shot('1-tweaks')
+    night = sh('cmd uimode night')
     press('سرعة الحركة فورية')
     time.sleep(2)
     check('instant: 0, 0, half', scales() == ['0', '0', '0.5'], scales())
@@ -510,6 +523,14 @@ def part_tweaks():
     check('kept in the background', PKG in until('dumpsys deviceidle whitelist', lambda s: PKG in s))
     press('التحديث بلا سؤال')
     check('may update', 'allow' in until(f'appops get {PKG} REQUEST_INSTALL_PACKAGES', lambda s: 'allow' in s))
+    # Android closes Sara Home when this one is taken: it must come back by itself, on the page.
+    press('التحديث بلا سؤال')
+    check('no more updates by itself', 'allow' not in until(f'appops get {PKG} REQUEST_INSTALL_PACKAGES', lambda s: 'allow' not in s))
+    time.sleep(8)
+    check('Sara Home came back on the page', wait('التحديث بلا سؤال', s=15) is not None, '' if find('التحديث بلا سؤال') else words())
+    wait('مربوطة', s=20)
+    press('التحديث بلا سؤال')
+    check('may update, again', 'allow' in until(f'appops get {PKG} REQUEST_INSTALL_PACKAGES', lambda s: 'allow' in s))
     press('الليل والنهار للنظام')
     time.sleep(3)
     first = sh('cmd uimode night')
@@ -541,6 +562,9 @@ def part_tweaks():
     check('undo: only the rights given here were taken', rights() == (False, True, False), rights())
     check('undo: background', PKG not in sh('dumpsys deviceidle whitelist'))
     check('undo: update', 'allow' not in sh(f'appops get {PKG} REQUEST_INSTALL_PACKAGES'))
+    check('undo: night', sh('cmd uimode night') == night, f'{night} -> ' + sh('cmd uimode night'))
+    check('undo: the page is there, with nothing changed', wait('التعديلات', s=12) is not None, words())
+    shot('8-undone')
     check('undo: Sara Home was opened again', PKG in sh('dumpsys activity activities | grep -m1 ResumedActivity'))
 
 
@@ -709,7 +733,7 @@ except Exception as e:  # what was learned so far is still written
     check('the test ran to its end', False, repr(e))
 shot('end')
 app = adb('logcat', '-d', '-v', 'time', t=60)
-keep = [l for l in app.split('\n') if re.search(r'SaraHome|FATAL|E/AndroidRuntime|AdbDebugging|ActivityTaskManager.*(START|Displayed|Force)|am_crash|ANR in|adbd.*(pair|tls|auth)|NsdService', l) and 'uiautomator' not in l and ' key ' not in l]
+keep = [l for l in app.split('\n') if re.search(r'SaraHome|FATAL|E/AndroidRuntime|AdbDebugging|ActivityTaskManager.*(START|Displayed|Force)|am_crash|ANR in|Killing \d+:com.example.duohome|adbd.*(pair|tls|auth)|NsdService', l) and 'uiautomator' not in l and ' key ' not in l]
 open(f'{OUT}/{PART}-log.txt', 'w', encoding='utf8').write('\n'.join(keep[-500:]))
 check('Sara Home did not crash', not re.search(r'Process: ' + re.escape(PKG), adb('logcat', '-d', '-b', 'crash', t=30)))
 log('failures:', fails)

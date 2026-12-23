@@ -106,8 +106,8 @@ final class BoxTweaks {
             return true;
         }, ok -> {
             if (ok != null && which == NIGHT) night(CarDeck.isDay(app.getSharedPreferences(HomeActivity.PREFS_NAME, 0)));
-            // The rights are taken a second later, and Sara Home is closed and opened with them.
-            done.accept(ok != null && (value(which) == value || which == RIGHTS && value == 0));
+            // These two are taken a second later, and Sara Home is closed and opened with them.
+            done.accept(ok != null && (value(which) == value || (which == RIGHTS || which == UPDATE) && value == 0));
         });
     }
 
@@ -139,8 +139,8 @@ final class BoxTweaks {
                 }
                 break;
             case RIGHTS: {
-                StringBuilder cmd = new StringBuilder(), gave = new StringBuilder(prefs.getString("gave", ""));
                 if (on) {
+                    StringBuilder cmd = new StringBuilder(), gave = new StringBuilder(prefs.getString("gave", ""));
                     for (Map.Entry<String, Boolean> r : rights().entrySet()) {
                         if (r.getValue()) continue;
                         cmd.append(change(r.getKey(), true)).append("; ");
@@ -149,11 +149,7 @@ final class BoxTweaks {
                     if (cmd.length() > 0) box.sh(cmd.toString());
                     ed.putString("gave", gave.toString());
                 } else {
-                    // Only what was given here. Android closes an app that loses a right, so the box does it alone
-                    // and opens Sara Home again.
-                    for (String r : gave.toString().trim().split(" ")) if (!r.isEmpty()) cmd.append(change(r, false)).append("; ");
-                    prefs.edit().remove("gave").commit();
-                    if (cmd.length() > 0) alone("sleep 1; " + cmd + "sleep 1; am start -n " + pkg + "/.HomeActivity");
+                    closing(taken());
                 }
                 break;
             }
@@ -161,7 +157,8 @@ final class BoxTweaks {
                 box.sh("dumpsys deviceidle whitelist " + (on ? "+" : "-") + pkg);
                 break;
             case UPDATE:
-                box.sh("appops set " + pkg + " REQUEST_INSTALL_PACKAGES " + (on ? "allow" : "default"));
+                if (on) box.sh(update(true));
+                else closing(update(false));
                 break;
             case DEEP:
                 ed.putBoolean("deep", on);
@@ -180,7 +177,35 @@ final class BoxTweaks {
         ed.commit();
     }
 
-    /** «تراجع عن كل التعديلات»: all of these as the company had them (the rights last: they restart Sara Home). */
+    private String update(boolean may) {
+        return "appops set " + pkg + " REQUEST_INSTALL_PACKAGES " + (may ? "allow; " : "default; ");
+    }
+
+    /** The commands that take back the rights given here, and only those. */
+    private String taken() {
+        StringBuilder cmd = new StringBuilder();
+        for (String r : prefs.getString("gave", "").trim().split(" ")) if (!r.isEmpty()) cmd.append(change(r, false)).append("; ");
+        prefs.edit().remove("gave").commit();
+        return cmd.toString();
+    }
+
+    /** Android closes an app that loses a right: the box takes it alone, then opens Sara Home again, on this page. */
+    private void closing(String cmd) throws Exception {
+        if (cmd.isEmpty()) return;
+        reopen();
+        alone("sleep 1; " + cmd + "sleep 1; am start -n " + pkg + "/.HomeActivity");
+    }
+
+    /** The page comes back by itself when Sara Home is built anew within the next seconds. */
+    void reopen() {
+        prefs.edit().putLong("reopen", System.currentTimeMillis() + 12000).commit();
+    }
+
+    boolean reopens() {
+        return prefs.getLong("reopen", 0) > System.currentTimeMillis();
+    }
+
+    /** «تراجع عن كل التعديلات»: all of these as the company had them (what closes Sara Home comes last, in one go). */
     void undoAll(Consumer<Boolean> done) {
         box.run(b -> {
             for (String s : SCALES) {
@@ -190,15 +215,19 @@ final class BoxTweaks {
                 prefs.edit().remove(s).apply();
             }
             for (int i = HOME; i < COUNT; i++) {
-                if (i == RIGHTS || !prefs.getBoolean("did" + i, false)) continue; // on before this page: the driver's own
+                if (i == RIGHTS || i == UPDATE || !prefs.getBoolean("did" + i, false)) continue; // on before this page: the driver's own
                 try {
                     apply(i, 0);
                 } catch (IllegalStateException noOtherHome) {
                     // Sara Home is the only home here: it stays
                 }
             }
-            if (value(SIZE) != NORMAL_SIZE) apply(SIZE, NORMAL_SIZE);
-            apply(RIGHTS, 0);
+            if (value(SIZE) != NORMAL_SIZE) {
+                reopen();
+                apply(SIZE, NORMAL_SIZE);
+            }
+            closing((prefs.getBoolean("did" + UPDATE, false) ? update(false) : "") + taken());
+            prefs.edit().remove("did" + UPDATE).remove("did" + RIGHTS).commit();
             return true;
         }, ok -> done.accept(ok != null));
     }
