@@ -1,51 +1,105 @@
-12-22 22:48:06.497 I/ActivityTaskManager(  493): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.setupwizard/.SetupWizardActivity (has extras)} from uid 0
-12-22 22:48:06.773 I/ActivityTaskManager(  493): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.settings/.FallbackHome (has extras)} from uid 0
-12-22 22:48:13.452 I/ActivityTaskManager(  493): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.sdksetup/.DefaultActivity (has extras)} from uid 0
-12-22 22:48:14.988 I/adbd    ( 2106): Waiting for persist.adb.tls_server.enable=1
-12-22 22:48:15.308 I/adbd    ( 2160): Waiting for persist.adb.tls_server.enable=1
-12-22 22:48:15.347 W/Looper  (  493): Slow delivery took 388ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=1
-12-22 22:48:15.347 I/adbd    ( 2160): adbd_auth: received a new framework connection
-12-22 22:48:15.348 I/adbd    ( 2160): adbd_auth: received new framework fd 18 (current = -1)
-12-22 22:48:15.459 I/ActivityTaskManager(  493): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
-12-22 22:48:15.868 I/adbd    ( 2160): Calling send_auth_request...
-12-22 22:48:15.881 I/adbd    ( 2160): adbd_auth: loading keys from /data/misc/adb/adb_keys
-12-22 22:48:15.884 I/adbd    ( 2160): adb client authorized
-12-22 22:48:16.608 I/ActivityTaskManager(  493): START u0 {act=com.google.android.apps.tips.action.COVERSHEET flg=0x14000000 pkg=com.google.android.apps.tips} from uid 10157
-12-22 22:48:53.981 I/ActivityTaskManager(  493): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
-12-22 22:48:55.133 I/ActivityTaskManager(  493): START u0 {act=android.content.pm.action.REQUEST_PERMISSIONS pkg=com.google.android.permissioncontroller cmp=com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity (has extras)} from uid 10174
-12-22 22:48:56.302 I/ActivityTaskManager(  493): Displayed com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity: +2s282ms
-12-22 22:49:14.637 I/ActivityTaskManager(  493): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
-12-22 22:49:44.772 W/AdbDebuggingManager(  493): Read failed with count -1
-12-22 22:49:44.778 E/AdbDebuggingManager(  493): Caught an exception opening the socket: java.io.IOException: Connection refused
-12-22 22:49:44.819 I/adbd    ( 7046): Waiting for persist.adb.tls_server.enable=1
-12-22 22:49:45.885 I/adbd    ( 7046): Calling send_auth_request...
-12-22 22:49:45.887 I/adbd    ( 7046): adbd_auth: loading keys from /data/misc/adb/adb_keys
-12-22 22:49:45.889 I/adbd    ( 7046): adb client authorized
-12-22 22:49:46.779 I/adbd    ( 7046): adbd_auth: received a new framework connection
-12-22 22:49:46.779 I/adbd    ( 7046): adbd_auth: received new framework fd 15 (current = -1)
-12-22 22:49:46.779 I/adbd    ( 7046): adbd_auth: marking framework writable
-12-22 22:49:59.337 I/SaraHome( 4671): box: step 2 cable
-12-22 22:49:59.533 I/adbd    ( 7046): Calling send_auth_request...
-12-22 22:49:59.536 I/adbd    ( 7046): adbd_auth: loading keys from /data/misc/adb/adb_keys
-12-22 22:49:59.537 I/adbd    ( 7046): Calling send_auth_request...
-12-22 22:49:59.543 I/adbd    ( 7046): prompting user to authorize key
-12-22 22:49:59.543 I/adbd    ( 7046): adbd_auth: sending prompt with id 1
-12-22 22:49:59.543 I/adbd    ( 7046): adbd_auth: prompting user for adb authentication
-12-22 22:49:59.543 I/adbd    ( 7046): adbd_auth: marking framework writable
-12-22 22:49:59.543 D/AdbDebuggingManager(  493): Received public key: QAAAAD0ljEXrJVgicfpI0TtkoMkKUUw9RekrZ1Wcjj2klYIVg2asw7rMRFU0pn6fmtR8Up92VyjaYpvMGlT73+lzQN7CBAQ64457TLxfzsOgTzbkzG9UcnIptBsAwRvyZtSQWfIzoMGcNI3gaMlqBymV4hvmTn+UW6MjcGiRTYD2xGp2zJb/zGvEVpv5QSjFk6V/je/w3PO/fIUt3/dioZQcWvq/0M7aloNPQdyMoUKMN/hgaWZBvMEE2i0C/7tlR5B0exGG64pWaizZtMp8S+36Bto3G80/09z7XeViJdhRgasnMBoZj6dcvFRF8gB/8opwBpHnzccIQI11ohmqEa40SHzGn8WchwQq3ZlZ+l9Q13MkMby5BnmM6A8Tbv5XWMZhwRlgzg+Tv7lEQUAxn9wHZZzkyNfUNVZ8TeZvLeEQVkCYIq4GhwvVkMAf0Pi6vnALQwje5KpOjxSzSBHVFOkRvn4CJB2xWLvycy4ioAgvroXdcOvMVKFYPnFi8WrauXA7CbuvF6hcnXLTHW+kZQRPYWaMpBI1U5CYT2x+3xvc9mMYo+xNMkzD9HNfUq/z2Jwyg0psr4Nwb4uUBfyAihpHrrhBfhhwL0O8dmRdt4Bt0TTWyKbSFrjqaOZCVUeDMLvpoYi2pu0v38yF933cvklxyxQ0X6gbIF4/G/6oi7qYDQ4ri2gCQAEAAQA= SaraHome@box
-12-22 22:49:59.548 I/ActivityTaskManager(  493): START u0 {flg=0x10000000 cmp=com.android.systemui/.usb.UsbDebuggingActivity (has extras)} from uid 1000
-12-22 22:50:00.078 I/ActivityTaskManager(  493): Displayed com.android.systemui/.usb.UsbDebuggingActivity: +508ms
-12-22 22:50:10.999 I/adbd    ( 7046): adbd_auth: received packet: OK
-12-22 22:50:10.999 I/adbd    ( 7046): adb client 1 authorized
-12-22 22:50:10.999 I/adbd    ( 7046): adbd_auth: no prompts to send
-12-22 22:50:10.999 I/adbd    ( 7046): adb client authorized
-12-22 22:50:11.000 I/SaraHome( 4671): box: linked on 5555
-12-22 22:50:22.359 W/ActivityTaskManager(  493): Force removing ActivityRecord{5308d0 u0 com.example.duohome/.HomeActivity} t9 f}}: app died, no saved state
-12-22 22:50:22.434 I/ActivityTaskManager(  493): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
-12-22 22:50:22.771 I/ActivityTaskManager(  493): START u0 {act=android.content.pm.action.REQUEST_PERMISSIONS pkg=com.google.android.permissioncontroller cmp=com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity (has extras)} from uid 10174
-12-22 22:50:23.706 I/ActivityTaskManager(  493): Displayed com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity: +1s251ms
-12-22 22:50:40.009 I/adbd    ( 7046): Calling send_auth_request...
-12-22 22:50:40.029 I/adbd    ( 7046): adbd_auth: loading keys from /data/misc/adb/adb_keys
-12-22 22:50:40.029 I/adbd    ( 7046): adb client authorized
-12-22 22:50:40.030 I/SaraHome( 7968): box: linked on 5555
-12-22 22:50:58.805 I/ActivityTaskManager(  493): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
+12-22 23:03:23.164 I/ActivityTaskManager(  489): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.setupwizard/.SetupWizardActivity (has extras)} from uid 0
+12-22 23:03:23.404 I/ActivityTaskManager(  489): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.settings/.FallbackHome (has extras)} from uid 0
+12-22 23:03:29.760 W/Looper  (  489): Slow dispatch took 104ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=12
+12-22 23:03:29.902 W/Looper  (  489): Slow dispatch took 140ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=8
+12-22 23:03:30.669 I/ActivityTaskManager(  489): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.sdksetup/.DefaultActivity (has extras)} from uid 0
+12-22 23:03:31.416 W/Looper  (  489): Slow delivery took 212ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=1
+12-22 23:03:31.435 I/adbd    ( 1944): Waiting for persist.adb.tls_server.enable=1
+12-22 23:03:31.476 I/adbd    ( 1944): adbd_auth: received a new framework connection
+12-22 23:03:31.477 I/adbd    ( 1944): adbd_auth: received new framework fd 16 (current = -1)
+12-22 23:03:31.812 I/adbd    ( 1944): Calling send_auth_request...
+12-22 23:03:31.836 I/adbd    ( 1944): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-22 23:03:31.845 I/adbd    ( 1944): adb client authorized
+12-22 23:03:32.101 I/ActivityTaskManager(  489): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+12-22 23:03:34.036 I/ActivityTaskManager(  489): START u0 {act=com.google.android.apps.tips.action.COVERSHEET flg=0x14000000 pkg=com.google.android.apps.tips} from uid 10157
+12-22 23:03:35.306 I/ActivityTaskManager(  489): Displayed com.google.android.apps.nexuslauncher/.NexusLauncherActivity: +3s162ms
+12-22 23:03:39.951 E/AndroidRuntime( 1046): FATAL EXCEPTION: main
+12-22 23:03:39.951 E/AndroidRuntime( 1046): Process: com.google.android.apps.nexuslauncher, PID: 1046
+12-22 23:03:39.951 E/AndroidRuntime( 1046): android.view.InflateException: Binary XML file line #24 in com.google.android.apps.nexuslauncher:layout/transient_taskbar: Binary XML file line #24 in com.google.android.apps.nexuslauncher:layout/transient_taskbar: Error inflating class com.android.launcher3.taskbar.TaskbarView
+12-22 23:03:39.951 E/AndroidRuntime( 1046): Caused by: android.view.InflateException: Binary XML file line #24 in com.google.android.apps.nexuslauncher:layout/transient_taskbar: Error inflating class com.android.launcher3.taskbar.TaskbarView
+12-22 23:03:39.951 E/AndroidRuntime( 1046): Caused by: java.lang.reflect.InvocationTargetException
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at java.lang.reflect.Constructor.newInstance0(Native Method)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at java.lang.reflect.Constructor.newInstance(Constructor.java:343)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at android.view.LayoutInflater.createView(LayoutInflater.java:858)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at android.view.LayoutInflater.createViewFromTag(LayoutInflater.java:1010)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at android.view.LayoutInflater.createViewFromTag(LayoutInflater.java:965)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at android.view.LayoutInflater.rInflate(LayoutInflater.java:1127)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at android.view.LayoutInflater.rInflateChildren(LayoutInflater.java:1088)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at android.view.LayoutInflater.inflate(LayoutInflater.java:686)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at android.view.LayoutInflater.inflate(LayoutInflater.java:538)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at com.android.launcher3.taskbar.TaskbarActivityContext.<init>(Unknown Source:208)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at com.android.launcher3.taskbar.TaskbarManager.recreateTaskbar(Unknown Source:131)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at com.android.launcher3.taskbar.TaskbarManager.d(Unknown Source:11)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at N0.M.onDisplayInfoChanged(Unknown Source:2)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at com.android.launcher3.util.DisplayController.g(Unknown Source:28)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at W0.b.run(Unknown Source:30)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at com.android.launcher3.util.LooperExecutor.execute(Unknown Source:12)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at com.android.launcher3.util.DisplayController.handleInfoChange(Unknown Source:151)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at com.android.launcher3.util.DisplayController.onConfigurationChanged(Unknown Source:77)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at android.content.ComponentCallbacksController.lambda$dispatchConfigurationChanged$0(ComponentCallbacksController.java:91)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at android.content.ComponentCallbacksController$$ExternalSyntheticLambda2.accept(Unknown Source:4)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at android.content.ComponentCallbacksController.forAllComponentCallbacks(ComponentCallbacksController.java:124)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at android.content.ComponentCallbacksController.dispatchConfigurationChanged(ComponentCallbacksController.java:91)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at android.window.WindowContext.dispatchConfigurationChanged(WindowContext.java:142)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at android.window.WindowTokenClient.onConfigurationChanged(WindowTokenClient.java:253)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at android.window.WindowTokenClient$$ExternalSyntheticLambda1.accept(Unknown Source:16)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at com.android.internal.util.function.pooled.PooledLambdaImpl.doInvoke(PooledLambdaImpl.java:295)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at com.android.internal.util.function.pooled.PooledLambdaImpl.invoke(PooledLambdaImpl.java:204)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at com.android.internal.util.function.pooled.OmniFunction.run(OmniFunction.java:97)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at android.os.Handler.handleCallback(Handler.java:942)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at android.os.Looper.loopOnce(Looper.java:201)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at android.os.Looper.loop(Looper.java:288)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at android.app.ActivityThread.main(ActivityThread.java:7924)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at java.lang.reflect.Method.invoke(Native Method)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): Caused by: android.content.res.Resources$NotFoundException: Resource ID #0x7f0802b2
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at android.content.res.ResourcesImpl.getValueForDensity(ResourcesImpl.java:239)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at android.content.res.Resources.getDrawableForDensity(Resources.java:991)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at android.content.res.Resources.getDrawable(Resources.java:931)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at android.content.res.Resources.getDrawable(Resources.java:906)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at com.android.launcher3.taskbar.TaskbarView.<init>(SourceFile:26)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at com.android.launcher3.taskbar.TaskbarView.<init>(SourceFile:3)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	at com.android.launcher3.taskbar.TaskbarView.<init>(SourceFile:2)
+12-22 23:03:39.951 E/AndroidRuntime( 1046): 	... 36 more
+12-22 23:04:08.929 I/ActivityTaskManager(  489): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
+12-22 23:04:09.730 I/ActivityTaskManager(  489): START u0 {act=android.content.pm.action.REQUEST_PERMISSIONS pkg=com.google.android.permissioncontroller cmp=com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity (has extras)} from uid 10174
+12-22 23:04:10.743 I/ActivityTaskManager(  489): Displayed com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity: +1s790ms
+12-22 23:04:17.312 W/ActivityTaskManager(  489): Force removing ActivityRecord{27d75c4 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} t9}: app died, no saved state
+12-22 23:04:27.392 I/ActivityTaskManager(  489): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
+12-22 23:04:57.360 W/AdbDebuggingManager(  489): Read failed with count -1
+12-22 23:04:57.361 E/AdbDebuggingManager(  489): Caught an exception opening the socket: java.io.IOException: Connection refused
+12-22 23:04:57.436 I/adbd    ( 7361): Waiting for persist.adb.tls_server.enable=1
+12-22 23:04:58.446 I/adbd    ( 7361): Calling send_auth_request...
+12-22 23:04:58.448 I/adbd    ( 7361): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-22 23:04:58.450 I/adbd    ( 7361): adb client authorized
+12-22 23:04:59.362 I/adbd    ( 7361): adbd_auth: received a new framework connection
+12-22 23:04:59.362 I/adbd    ( 7361): adbd_auth: received new framework fd 15 (current = -1)
+12-22 23:04:59.362 I/adbd    ( 7361): adbd_auth: marking framework writable
+12-22 23:05:10.758 I/SaraHome( 4862): box: step 2 cable
+12-22 23:05:11.019 I/adbd    ( 7361): Calling send_auth_request...
+12-22 23:05:11.024 I/adbd    ( 7361): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-22 23:05:11.024 I/adbd    ( 7361): Calling send_auth_request...
+12-22 23:05:11.025 I/adbd    ( 7361): prompting user to authorize key
+12-22 23:05:11.025 I/adbd    ( 7361): adbd_auth: sending prompt with id 1
+12-22 23:05:11.025 I/adbd    ( 7361): adbd_auth: prompting user for adb authentication
+12-22 23:05:11.025 I/adbd    ( 7361): adbd_auth: marking framework writable
+12-22 23:05:11.025 D/AdbDebuggingManager(  489): Received public key: QAAAAOc8pcMp6a0y17ltepeI3IPe5J5sGr9ymI9gVEWhxgLnJGisAN5V6RwrAzZAPCbBtj34w+OAg+TPkGrANnYzDCxNuYfcozzZ9THmL4iktZMzijh/eqPzDC3c/LKAH+JIRL3wViyYujnoP7666rWeIOuo6cky24Ooh4Jozp7sJHaFbSDmNw6oc1uBaDp1WT667UL2PQzDt+nLQY4KBAdlHKifZHrN0Uo94sroS/qm2/J0f5tu//pPPPRgz8VUPSRXGb+gK5I/SZkI8Uv05Nlg+xZCbci1CikWw0K64KCKymXsXbgjQum9YcqHKptRVsQVVr0Jhk5ae9HXmWby0YoKJ+W6/Fne/412uWKDK/eEyxUOXdM0P47DCqxTX8PSKyUatpuJwA/a+1zrY8UZFUMjAc8CFDceviYExmpVVv2ReHgXZqayEVycXdMWotZqeBG9R6BfAuhFszZWOyIZEQls3z6KcfsC/amZKEOCwC3UFq/7LQWtJng1DSBGY4qvSaWfMJUXkBMxJFlE4N5AOScvUx73FpRsyFVAQKz0fOzf8o6joTr8t3h+kJ57Cr1F7UVR0mwdiRPwcGfX6ooyZck+p1UwtUNcNG5+YHh2rKzls3xC3bxlry0bo/486LbKO/5x/4A0N/xrVc30M0uP31N/yNaeM+tc77wtbMaW+UmdhtlBbLqQMgEAAQA= SaraHome@box
+12-22 23:05:11.030 I/ActivityTaskManager(  489): START u0 {flg=0x10000000 cmp=com.android.systemui/.usb.UsbDebuggingActivity (has extras)} from uid 1000
+12-22 23:05:11.559 I/ActivityTaskManager(  489): Displayed com.android.systemui/.usb.UsbDebuggingActivity: +522ms
+12-22 23:05:22.250 I/adbd    ( 7361): adbd_auth: received packet: OK
+12-22 23:05:22.250 I/adbd    ( 7361): adb client 1 authorized
+12-22 23:05:22.250 I/adbd    ( 7361): adbd_auth: no prompts to send
+12-22 23:05:22.250 I/adbd    ( 7361): adb client authorized
+12-22 23:05:22.254 I/SaraHome( 4862): box: linked on 5555
+12-22 23:05:30.767 I/ActivityManager(  489): Killing 4862:com.example.duohome/u0a174 (adj 0): stop com.example.duohome due to from pid 8020
+12-22 23:05:30.768 W/ActivityTaskManager(  489): Force removing ActivityRecord{d7e213c u0 com.example.duohome/.HomeActivity} t9 f}}: app died, no saved state
+12-22 23:05:30.831 I/ActivityTaskManager(  489): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
+12-22 23:05:31.125 I/ActivityTaskManager(  489): START u0 {act=android.content.pm.action.REQUEST_PERMISSIONS pkg=com.google.android.permissioncontroller cmp=com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity (has extras)} from uid 10174
+12-22 23:05:31.877 I/ActivityTaskManager(  489): Displayed com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity: +966ms
+12-22 23:05:49.037 I/adbd    ( 7361): Calling send_auth_request...
+12-22 23:05:49.064 I/adbd    ( 7361): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-22 23:05:49.064 I/adbd    ( 7361): adb client authorized
+12-22 23:05:49.066 I/SaraHome( 8035): box: linked on 5555
+12-22 23:06:07.336 I/ActivityTaskManager(  489): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
