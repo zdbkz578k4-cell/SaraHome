@@ -1,0 +1,41 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1026
+WaitTime: 1034
+Complete
+S58 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S58 map: fix done
+S58 map: drag:120:480:330:420 done
+S58 map: tap:90:450 done
+S58 map: wait:14 done
+S58 map: touch «ابدأ»
+S58 map: text:ابدأ done
+S58 map: wait:2 done
+S58 map: https://routing.openstreetmap.de/routed-car: 671 m
+S58 map: driving 10 seconds
+S58 map: drive:120 done
+S58 map: touch «الملاحة»
+S58 map: desc:الملاحة done
+S58 map: location: last location=Location[gps 24.713193,46.674238 hAcc=5.0 et=+3m1s674ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S58 map: location: last location=null
+S58 map: location: 10192/com.example.duohome/35A8EDD6 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S58 map: location: last location=Location[fused 24.713193,46.674238 hAcc=5.0 et=+3m1s674ms alt=600.0 vAcc=0.42708334 vel=0.49358967 sAcc=0.5 bear=177.98036 bAcc=30.0]
+S58 map: location: 10192/com.example.duohome/35A8EDD6 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S58 map: location: last location=Location[gps 24.713193,46.674238 hAcc=5.0 et=+3m1s674ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S58 map: location: 12-23 21:04:43.945: fused provider +registration 10192/com.example.duohome/C04E98E7 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S58 map: location: 12-23 21:04:43.991: fused provider +registration 10192/com.example.duohome/2737720D -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S58 Total frames rendered: 207
+S58 Janky frames: 206 (99.52%)
+S58 Janky frames (legacy): 51 (24.64%)
+S58 50th percentile: 34ms
+S58 90th percentile: 73ms
+S58 99th percentile: 300ms
+S58 50th gpu percentile: 4950ms
+S58 90th gpu percentile: 4950ms
+S58 99th gpu percentile: 4950ms
+S58 1280x720 ar - drive=off: 674281 bytes
