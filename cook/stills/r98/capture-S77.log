@@ -1,0 +1,91 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+S77 mp3: made: public:7,257 mounted 2BC1-091F
+S77 mp3: disk disk:7,256, card: public:7,257 mounted 2BC1-091F
+S77 mp3: 1424 /mnt/media_rw/2BC1-091F/قصص مسموعة/رحلة الشمال - الجزء 1.mp3
+S77 mp3: 1296 /mnt/media_rw/2BC1-091F/قصص مسموعة/رحلة الشمال - الجزء 2.mp3
+S77 mp3: 1472 /mnt/media_rw/2BC1-091F/قصص مسموعة/رحلة الشمال - الجزء 10.mp3
+S77 mp3: 832 /mnt/media_rw/2BC1-091F/قصص مسموعة/حكايات الجدة.mp3
+S77 mp3: 1824 /mnt/media_rw/2BC1-091F/كتب صوتية/إدارة_الوقت_الفصل_1.mp3
+S77 mp3: 1648 /mnt/media_rw/2BC1-091F/كتب صوتية/إدارة_الوقت_الفصل_2.mp3
+S77 mp3: 2832 /mnt/media_rw/2BC1-091F/تسجيلات/مجلس الخميس.mp3
+S77 mp3: 720 /mnt/media_rw/2BC1-091F/Lessons/01 - English lesson one.mp3
+S77 mp3: 768 /mnt/media_rw/2BC1-091F/Lessons/02 - English lesson two.mp3
+S77 mp3: 3824 /mnt/media_rw/2BC1-091F/Lessons/03 - A long English lesson with a long name.mp3
+S77 mp3: 544 /mnt/media_rw/2BC1-091F/مخفي/قصة قبل النوم.mp3
+S77 mp3: 240 /sdcard/Music/متفرقات/وصفة القهوة.mp3
+S77 mp3: 1064 /sdcard/Music/اجتماع الأحد.mp3
+S77 mp3: Result: Bundle[{}]
+S77 mp3: Result: Bundle[{}]
+S77 mp3: Row: 0 _data=/storage/emulated/0/Music/متفرقات/وصفة القهوة.mp3, duration=240768
+S77 mp3: Row: 1 _data=/storage/emulated/0/Music/اجتماع الأحد.mp3, duration=1083456
+S77 mp3: Row: 2 _data=/storage/emulated/0/Music/ملف تالف.mp3, duration=NULL
+S77 mp3: Row: 3 _data=/storage/2BC1-091F/قصص مسموعة/رحلة الشمال - الجزء 1.mp3, duration=1444608
+S77 mp3: Row: 4 _data=/storage/2BC1-091F/قصص مسموعة/رحلة الشمال - الجزء 2.mp3, duration=1324224
+S77 mp3: Row: 5 _data=/storage/2BC1-091F/قصص مسموعة/رحلة الشمال - الجزء 10.mp3, duration=1504800
+S77 mp3: Row: 6 _data=/storage/2BC1-091F/قصص مسموعة/حكايات الجدة.mp3, duration=842688
+S77 mp3: Row: 7 _data=/storage/2BC1-091F/كتب صوتية/إدارة_الوقت_الفصل_1.mp3, duration=1865952
+S77 mp3: Row: 8 _data=/storage/2BC1-091F/كتب صوتية/إدارة_الوقت_الفصل_2.mp3, duration=1685376
+S77 mp3: Row: 9 _data=/storage/2BC1-091F/تسجيلات/مجلس الخميس.mp3, duration=2889216
+S77 mp3: Row: 10 _data=/storage/2BC1-091F/Lessons/01 - English lesson one.mp3, duration=722304
+S77 mp3: Row: 11 _data=/storage/2BC1-091F/Lessons/02 - English lesson two.mp3, duration=782496
+S77 mp3: Row: 12 _data=/storage/2BC1-091F/Lessons/03 - A long English lesson with a long name.mp3, duration=3912480
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 687
+WaitTime: 687
+Complete
+S77 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S77 map: touch «القائمة السريعة»
+S77 map: desc:القائمة_السريعة done
+S77 map: touch «ملفات الصوت»
+S77 map: text:ملفات_الصوت done
+S77 map: wait:3 done
+S77 map: touch «أضف مجلدًا»
+S77 map: desc:أضف_مجلدًا done
+S77 map: wait:5 done
+S77 map: touch «»
+S77 map: card done
+S77 map: «مخفي» not found
+S77 map: text:مخفي done
+S77 map: on screen: sdk_gphone64_x86_64" DCIM" Files in DCIM" DCIM" No items" USE THIS FOLDER" 
+S77 map: see done
+S77 map: touch «USE THIS FOLDER»
+S77 map: text:USE_THIS_FOLDER done
+S77 map: on screen: Allow Sara Home to access files in DCIM?" This will let Sara Home access current and future content stored in DCIM." CANCEL" ALLOW" 
+S77 map: see done
+S77 map: touch «ALLOW»
+S77 map: text:ALLOW done
+S77 map: wait:5 done
+S77 map: heard: state=PlaybackState {state=7, position=0, buffered position=0, speed=0.0, updated=37143, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+S77 map: heard: state=PlaybackState {state=7, position=0, buffered position=0, speed=0.0, updated=37161, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+S77 map: heard: state=PlaybackState {state=0, position=0, buffered position=0, speed=1.0, updated=39983, actions=8192, custom actions=[], active item id=-1, error=null}
+S77 map: heard: state=PlaybackState {state=0, position=0, buffered position=0, speed=0.0, updated=42353, actions=2409991, custom actions=[Action:mName='Rewind 10 seconds, mIcon=2131234345, mExtras=null, Action
+S77 map: heard: metadata: size=0, description=null, null, null
+S77 map: heard: state=PlaybackState {state=0, position=0, buffered position=0, speed=1.0, updated=49261, actions=11828, custom actions=[], active item id=-1, error=null}
+S77 map: 12-24 01:53:33.849  7983  7983 I SaraHome: sound files: 13 mp3, new drive: null
+S77 map: 12-24 01:53:36.971  7983  7983 I SaraHome: sound files: 13 mp3, new drive: null
+S77 map: 12-24 01:53:43.958  7983  7983 I SaraHome: sound files: 13 mp3, new drive: null
+S77 map: 12-24 01:54:29.361  7983  7983 I SaraHome: sound files: 13 mp3, new drive: null
+S77 map: heard done
+S77 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+3m56s696ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S77 map: location: last location=null
+S77 map: location: 10174/com.example.duohome/B22D7569 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10174 com.example.duohome}]
+S77 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+3m56s696ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S77 map: location: 10174/com.example.duohome/B22D7569 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10174 com.example.duohome}]
+S77 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+3m56s696ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S77 map: location: 12-23 22:52:01.968: fused provider +registration 10174/com.example.duohome/B591FC2C -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S77 map: location: 12-23 22:52:02.029: fused provider +registration 10174/com.example.duohome/22799E73 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S77 Total frames rendered: 48
+S77 Janky frames: 46 (95.83%)
+S77 Janky frames (legacy): 27 (56.25%)
+S77 50th percentile: 200ms
+S77 90th percentile: 700ms
+S77 99th percentile: 1000ms
+S77 50th gpu percentile: 4950ms
+S77 90th gpu percentile: 4950ms
+S77 99th gpu percentile: 4950ms
+S77 1280x720 ar - drive=off: 172655 bytes
