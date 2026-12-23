@@ -15,6 +15,7 @@ import android.graphics.Shader;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
+import android.location.LocationRequest;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -104,13 +105,15 @@ final class MapBackdrop {
     private long drawnAt;
     private long touchedAt = -1;
     private Runnable navListener;
+    /** When the GPS last gave a place (nanoseconds since the box started), or 0. */
+    private long gpsAt;
 
     private final Runnable back = this::follow;
 
     private final LocationListener moved = new LocationListener() {
         @Override
         public void onLocationChanged(Location location) {
-            located(location);
+            heard(location);
         }
 
         @Override
@@ -585,7 +588,6 @@ final class MapBackdrop {
     // ---------------------------------------------------------------- following the car
 
     private void located(Location location) {
-        if (location == null) return;
         boolean first = !live;
         lat = location.getLatitude();
         lng = location.getLongitude();
@@ -620,28 +622,44 @@ final class MapBackdrop {
                 || home.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
     }
 
+    /**
+     * The box's own GPS first; the fused (or network) place fills in where the GPS is silent. 5.7.0-car: the fused
+     * provider alone was asked before, for «balanced» places, which need not start the GPS at all.
+     */
     private void listen() {
         if (!permitted()) return;
         LocationManager m = home.getSystemService(LocationManager.class);
         if (m == null) return;
         locations = m;
         boolean precise = home.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
-        String provider;
-        if (Build.VERSION.SDK_INT >= 31 && m.isProviderEnabled(LocationManager.FUSED_PROVIDER)) {
-            provider = LocationManager.FUSED_PROVIDER;
-        } else if (precise && m.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-            provider = LocationManager.GPS_PROVIDER;
-        } else if (m.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-            provider = LocationManager.NETWORK_PROVIDER;
-        } else {
-            return;
-        }
+        if (precise) ask(m, LocationManager.GPS_PROVIDER);
+        if (Build.VERSION.SDK_INT < 31 || !ask(m, LocationManager.FUSED_PROVIDER)) ask(m, LocationManager.NETWORK_PROVIDER);
+    }
+
+    private boolean ask(LocationManager m, String provider) {
         try {
+            if (!m.isProviderEnabled(provider)) return false;
             Location last = m.getLastKnownLocation(provider);
-            if (last != null && System.currentTimeMillis() - last.getTime() < 10 * 60_000L) located(last);
-            m.requestLocationUpdates(provider, 1000L, 3f, moved, Looper.getMainLooper());
-        } catch (SecurityException | IllegalArgumentException ignored) {
+            if (last != null && System.currentTimeMillis() - last.getTime() < 10 * 60_000L) heard(last);
+            if (Build.VERSION.SDK_INT >= 31) {
+                m.requestLocationUpdates(provider, new LocationRequest.Builder(1000L)
+                        .setQuality(LocationRequest.QUALITY_HIGH_ACCURACY)
+                        .setMinUpdateDistanceMeters(3f).build(), home.getMainExecutor(), moved);
+            } else {
+                m.requestLocationUpdates(provider, 1000L, 3f, moved, Looper.getMainLooper());
+            }
+            return true;
+        } catch (SecurityException | IllegalArgumentException e) {
+            return false;
         }
+    }
+
+    /** One place at a time: while the GPS speaks, the other provider's places would make the car jump beside it. */
+    private void heard(Location location) {
+        long at = location.getElapsedRealtimeNanos();
+        if (LocationManager.GPS_PROVIDER.equals(location.getProvider())) gpsAt = at;
+        else if (gpsAt > 0 && at - gpsAt < 10_000_000_000L) return;
+        located(location);
     }
 
     private void stopListening() {

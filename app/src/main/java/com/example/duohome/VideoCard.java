@@ -63,6 +63,7 @@ final class VideoCard implements CardTube.Listener {
     private float u = 1f;
     private boolean day = true;
     private int ink, sub;
+    private FrameLayout box;
     private AspectFrame frame;
     private TextureView screen;
     private TextView titleView, timeView, hintView;
@@ -121,7 +122,7 @@ final class VideoCard implements CardTube.Listener {
         LinearLayout col = new LinearLayout(home);
         col.setOrientation(LinearLayout.VERTICAL);
 
-        FrameLayout box = new FrameLayout(home);
+        box = new FrameLayout(home);
         box.setBackgroundColor(0xFF05080F);
         rounded(box, 18);
         frame = new AspectFrame(home);
@@ -206,6 +207,13 @@ final class VideoCard implements CardTube.Listener {
         if (tube != null && full == null) tube.attach(screen);
         paint();
         return col;
+    }
+
+    /** The picture's height on the card, in the home's units. */
+    void setHeight(float units) {
+        if (box == null || box.getLayoutParams().height == px(units)) return;
+        box.getLayoutParams().height = px(units);
+        box.requestLayout();
     }
 
     private void rounded(View v, float radius) {

@@ -3,6 +3,7 @@ package com.example.duohome;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.BitmapShader;
 import android.graphics.BlurMaskFilter;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -160,9 +161,16 @@ final class DialFace extends View {
             artRes = drawing;
         }
         if (art == null) return;
+        // Painted as a circle: beyond the face there is nothing to lay it on, and its black would show over the map.
+        BitmapShader s = new BitmapShader(art, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+        Matrix m = new Matrix();
+        m.setRectToRect(new RectF(0, 0, art.getWidth(), art.getHeight()),
+                new RectF(cx - radius, cy - radius, cx + radius, cy + radius), Matrix.ScaleToFit.FILL);
+        s.setLocalMatrix(m);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        p.setShader(s);
         p.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SCREEN));
-        c.drawBitmap(art, null, new RectF(cx - radius, cy - radius, cx + radius, cy + radius), p);
+        c.drawCircle(cx, cy, radius, p);
     }
 
     private void drawFace(Canvas c, float cx, float cy) {

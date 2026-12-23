@@ -626,6 +626,7 @@ final class RadioPage {
         LinearLayout words = new LinearLayout(home);
         words.setOrientation(LinearLayout.VERTICAL);
         TextView n = kit.label(L10n.local(e.name()), wide ? 19 : 18, kit.ink(), true);
+        n.setTextDirection(L10n.textDir()); // a Latin name begins beside its picture too
         n.setSingleLine(true);
         n.setEllipsize(TextUtils.TruncateAt.END);
         words.addView(n, new LinearLayout.LayoutParams(-1, -2));
@@ -664,6 +665,7 @@ final class RadioPage {
         float side = wide ? 96 : 84;
         c.addView(logo(e, side, side * 0.27f), new LinearLayout.LayoutParams(px(side), px(side)));
         TextView n = kit.label(L10n.local(e.name()), wide ? 18 : 17, kit.ink(), true);
+        n.setTextDirection(L10n.textDir()); // a Latin name begins beside its picture too
         n.setGravity(Gravity.CENTER);
         n.setSingleLine(true);
         n.setEllipsize(TextUtils.TruncateAt.END);

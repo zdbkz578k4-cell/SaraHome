@@ -54,3 +54,9 @@ S52	1920x720	ar	-	off	home at night, wide: the way driven to its end: «وصلت
 S53	1920x720	ar	-	off	home at night, wide: 60 m along the way, then off it: a new way +map=fix;tap:150:300;wait:14;text:ابدأ;wait:2;drive:60;go:46.6775:24.7110;wait:4	21:30
 S54	1280x720	ar	-	off	settings +scroll=8 +then=عن_الرسومات, the settings: where the drawings came from (night)	21:30
 S55	1280x720	en	-	off	home, English, by day: the way, «Start», then 200 m driven +map=fix;drag:1150:480:950:420;tap:1190:450;wait:14;text:Start;wait:2;drive:200	10:30
+S56	1920x720	ar	-	off	home at night, wide: the place, then «افتح في خرائط قوقل»: Google Maps in front +map=fix;tap:150:300;wait:14;text:افتح_في_خرائط_قوقل;wait:12;top	21:30
+S57	1280x720	ar	-	off	home by day: guiding, a touch on the turns, «افتح في خرائط قوقل», then home again: nothing guides +map=fix;drag:120:480:330:420;tap:90:450;wait:14;text:ابدأ;wait:2;drive:120;desc:الملاحة;text:افتح_في_خرائط_قوقل;wait:8;top;home;wait:3	10:30
+S58	1280x720	ar	-	off	home at night: guiding, a touch on the turns: all the buttons, the card above the dock +map=fix;drag:120:480:330:420;tap:90:450;wait:14;text:ابدأ;wait:2;drive:120;desc:الملاحة	21:30
+S59	1920x720	ar	-	off	home by day, wide, a surah playing: its time and length beside the ring +surah=36:server8.mp3quran.net/afs +desc=تشغيل_أو_إيقاف +wait=8	10:30
+S60	1920x720	ar	-	off	home by day, wide, Riyadh radio playing: the badge «مباشر» +fm=riyadh +desc=تشغيل_أو_إيقاف +wait=6	10:30
+S61	1280x720	en	-	off	home, English, Riyadh radio playing: the badge «Live» +fm=riyadh +desc=Play_or_pause +wait=6	21:30

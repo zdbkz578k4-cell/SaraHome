@@ -75,7 +75,8 @@ final class CarDeck implements NowPlaying.Listener {
     private LightRibbon ribbon;
     private FrameLayout artBox;
     private ImageView art, playBtn;
-    private TextView mTitle, mSub, tStart, tEnd, nextLine;
+    private TextView mTitle, mSub, tStart, tEnd, liveBadge, nextLine;
+    private int liveColor;
     private final LinearLayout[] srcCards = new LinearLayout[3];
     /** The sources as buttons with their names; and as icons beside the dial while the map shows a way. */
     private LinearLayout srcColumn, srcSmall;
@@ -111,7 +112,7 @@ final class CarDeck implements NowPlaying.Listener {
         this.np = new NowPlaying(home, home.prefs, this);
         this.video = new VideoCard(tv);
         this.osmand = new OsmAndLink(home, this::navChanged);
-        this.nav = new NavStrip(home, osmand, tv.map);
+        this.nav = new NavStrip(home, osmand, tv.map, this::fitVideo);
         if (tv.map != null) tv.map.setNavListener(this::navChanged);
         this.audio = new AudioLevel(home, () -> {
             if (!resumed) return -1;
@@ -280,6 +281,7 @@ final class CarDeck implements NowPlaying.Listener {
         u = Math.min(w / 1280f, h / 720f);
         palette();
         mediaKey = null;
+        liveColor = 0;
         view.removeAllViews();
         GradientDrawable bg = new GradientDrawable();
         bg.setGradientType(GradientDrawable.RADIAL_GRADIENT);
@@ -433,10 +435,16 @@ final class CarDeck implements NowPlaying.Listener {
     /** The way's strip on the card; and, for a way on the home's own map, the sources make room for it. */
     private void navChanged() {
         nav.update();
+        fitVideo();
         if (srcColumn == null) return;
         boolean small = tv.map != null && tv.map.guide.active();
         srcColumn.setVisibility(small ? View.GONE : View.VISIBLE);
         srcSmall.setVisibility(small ? View.VISIBLE : View.GONE);
+    }
+
+    /** The picture gives way while the strip shows all its buttons, so the card stays above the dock. */
+    private void fitVideo() {
+        video.setHeight(nav.tall() ? 120 : 170);
     }
 
     // ---------------------------------------------------------------- the dial
@@ -528,11 +536,12 @@ final class CarDeck implements NowPlaying.Listener {
         cl.topMargin = px(half + R - 62);
         box.addView(ctl, cl);
 
-        // The time gone and the length at the ring's two ends; «مباشر» for a live station.
-        tStart = timeLabel(half, START_ANGLE, -12);
-        tEnd = timeLabel(half, END_ANGLE, 12);
-        box.addView(tStart);
-        box.addView(tEnd);
+        // The time gone and the length at the ring's two ends; the badge «مباشر» for a live station.
+        tStart = timeLabel();
+        tEnd = timeLabel();
+        liveBadge = liveBadge();
+        box.addView(atRingEnd(half, START_ANGLE, -12, tStart));
+        box.addView(atRingEnd(half, END_ANGLE, 12, tEnd, liveBadge));
 
         ribbon.setShown(resumed && !covered);
         return box;
@@ -540,17 +549,42 @@ final class CarDeck implements NowPlaying.Listener {
 
     private static final float START_ANGLE = 135f, END_ANGLE = 45f;
 
-    private TextView timeLabel(float half, float angle, float shift) {
-        TextView t = text("", 15, sub, false);
-        t.setGravity(Gravity.CENTER);
-        t.setTextDirection(View.TEXT_DIRECTION_LTR);
+    /** A place at one end of the ring, with the words shown there in its middle. */
+    private FrameLayout atRingEnd(float half, float angle, float shift, TextView... words) {
         double a = Math.toRadians(angle);
         float x = half + (R + 44) * (float) Math.cos(a) + shift;
         float y = half + (R + 44) * (float) Math.sin(a) + 6;
-        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(100), px(24), Gravity.TOP | Gravity.LEFT);
-        p.leftMargin = px(x - 50);
-        p.topMargin = px(y - 12);
-        t.setLayoutParams(p);
+        FrameLayout place = new FrameLayout(home);
+        for (TextView w : words) place.addView(w, new FrameLayout.LayoutParams(-2, px(w == liveBadge ? 46 : 36), Gravity.CENTER));
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(140), px(46), Gravity.TOP | Gravity.LEFT);
+        p.leftMargin = px(x - 70);
+        p.topMargin = px(y - 23);
+        place.setLayoutParams(p);
+        return place;
+    }
+
+    /** A time beside the ring, over the map's streets: white on a dark ground, as the badge beside it. */
+    private TextView timeLabel() {
+        TextView t = text("", 18, 0xFFFFFFFF, true);
+        t.setGravity(Gravity.CENTER);
+        t.setTextDirection(View.TEXT_DIRECTION_LTR);
+        t.setPadding(px(13), 0, px(13), 0);
+        t.setBackground(fill(0xE605070D, 999));
+        t.setVisibility(View.GONE);
+        return t;
+    }
+
+    /** «مباشر», white on red while the station is heard and grey while it is stopped (the approved mockup). */
+    private TextView liveBadge() {
+        TextView t = text(L10n.t("مباشر"), 21, 0xFFFFFFFF, true);
+        t.setGravity(Gravity.CENTER);
+        t.setLayoutDirection(L10n.rtl() ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        t.setPaddingRelative(px(20), 0, px(19), 0);
+        GradientDrawable dot = fill(0xFFFFFFFF, 999);
+        dot.setBounds(0, 0, px(11), px(11));
+        t.setCompoundDrawablesRelative(dot, null, null, null);
+        t.setCompoundDrawablePadding(px(9));
+        t.setVisibility(View.GONE);
         return t;
     }
 
@@ -989,12 +1023,16 @@ final class CarDeck implements NowPlaying.Listener {
         }
         dial.setProgress(f, live);
         tStart.setText(a);
-        if (live) {
-            tEnd.setText("● " + L10n.t("مباشر"));
-            tEnd.setTextColor(0xFFF87171);
-        } else {
-            tEnd.setText(b);
-            tEnd.setTextColor(sub);
+        tStart.setVisibility(a.isEmpty() ? View.GONE : View.VISIBLE);
+        tEnd.setText(b);
+        tEnd.setVisibility(b.isEmpty() ? View.GONE : View.VISIBLE);
+        liveBadge.setVisibility(live ? View.VISIBLE : View.GONE);
+        int red = tv.quran.isPlayingOrBuffering() ? 0xFFDC2626 : 0xFF475569;
+        if (live && red != liveColor) {
+            liveColor = red;
+            GradientDrawable bg = fill(red, 999);
+            bg.setStroke(px(3), 0xFF05070D);
+            liveBadge.setBackground(bg);
         }
     }
 

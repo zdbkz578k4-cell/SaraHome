@@ -6,6 +6,8 @@
 #   drive:METRES      along the way to the app's own destination, 13 m a second, as the same road service gives it
 #   go:LON:LAT        straight there at 13 m a second (the way the car goes is known after it)
 #   wait:SECONDS
+#   top               which app is in front and what it was opened with
+#   home              the box's home button
 MAP_LON=46.6753; MAP_LAT=24.7136
 
 map_fix() { "$ADB_BIN" emu geo fix "$1" "$2" 600 10 "${3:-0}" >/dev/null 2>&1; }
@@ -44,6 +46,8 @@ map_steps() {
       text) map_view text "${a//_/ }"; sleep 2 ;;
       desc) map_view content-desc "${a//_/ }"; sleep 2 ;;
       wait) sleep "$a" ;;
+      top) adb shell dumpsys activity activities | grep -E "topResumedActivity|dat=google.navigation" | head -3 | sed 's/^ */front: /' ;;
+      home) adb shell input keyevent KEYCODE_HOME; sleep 2 ;;
       go)
         python3 -I - "$MAP_LON" "$MAP_LAT" "$a" "$b" > /tmp/go.txt <<'PY'
 import math, sys
@@ -61,4 +65,6 @@ PY
     esac
     echo "$step done"
   done
+  # What the box's own location service had for the home: its request and the last places.
+  adb shell dumpsys location | grep -aE "last location=|$PKG.*Request" | head -8 | sed 's/^ */location: /' | cut -c1-220
 }
