@@ -1,0 +1,116 @@
+12-23 08:18:16.744  6304  6304 I SaraHome: sound: the video takes the sound from no one
+----
+--------- beginning of main
+12-23 08:17:58.548  6304  6304 I example.duohome: Using CollectorTypeCC GC.
+12-23 08:17:58.548  6304  6304 W example.duohome: Unexpected CPU variant for x86: x86_64.
+12-23 08:17:58.548  6304  6304 W example.duohome: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-23 08:17:58.554  6304  6304 E example.duohome: Not starting debugger since process cannot load the jdwp agent.
+12-23 08:17:58.594  6304  6304 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10192; state: ENABLED
+12-23 08:17:58.594  6304  6304 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10192; state: ENABLED
+12-23 08:17:58.611  6304  6304 D nativeloader: Configuring clns-6 for other apk /data/app/~~MIgD2hyVEeXrFk5zVkERJQ==/com.example.duohome-D6WC2n28pnR_sKsl0MF9wQ==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~MIgD2hyVEeXrFk5zVkERJQ==/com.example.duohome-D6WC2n28pnR_sKsl0MF9wQ==/lib/x86_64:/data/app/~~MIgD2hyVEeXrFk5zVkERJQ==/com.example.duohome-D6WC2n28pnR_sKsl0MF9wQ==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.example.duohome
+12-23 08:17:58.709  6304  6304 V GraphicsEnvironment: Currently set values for:
+12-23 08:17:58.709  6304  6304 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-23 08:17:58.709  6304  6304 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-23 08:17:58.709  6304  6304 V GraphicsEnvironment: ANGLE GameManagerService for com.example.duohome: false
+12-23 08:17:58.709  6304  6304 V GraphicsEnvironment: com.example.duohome is not listed in per-application setting
+12-23 08:17:58.709  6304  6304 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-23 08:17:58.811  6304  6327 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-23 08:17:58.812  6304  6327 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-23 08:17:58.817  6304  6327 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-23 08:17:58.881  6304  6304 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10192; state: ENABLED
+12-23 08:17:58.900  6304  6304 D CompatibilityChangeReporter: Compat change id reported: 210923482; UID 10192; state: ENABLED
+12-23 08:17:58.948  6304  6304 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-23 08:17:58.948  6304  6304 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-23 08:17:59.047  6304  6304 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10192; state: DISABLED
+12-23 08:17:59.047  6304  6304 W OpenGLRenderer: Unknown dataspace 0
+12-23 08:17:59.121  6304  6348 D TrafficStats: tagSocket(119) with statsTag=0xffffffff, statsUid=-1
+12-23 08:17:59.224  6304  6346 D CompatibilityChangeReporter: Compat change id reported: 247079863; UID 10192; state: ENABLED
+12-23 08:17:59.317  6304  6324 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-23 08:17:59.317  6304  6324 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 08:17:59.412  6304  6324 I Gralloc4: mapper 4.x is not supported
+12-23 08:17:59.465  6304  6324 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-23 08:17:59.467  6304  6344 I Mbgl-EGLConfigChooser: In emulator: false
+12-23 08:17:59.612  6304  6304 V Mbgl-ConnectivityReceiver: connected - true
+12-23 08:17:59.613  6304  6355 I OpenGLRenderer: Davey! duration=870ms; Flags=1, FrameTimelineVsyncId=10484, IntendedVsync=125795713460, Vsync=126179046778, InputEventId=0, HandleInputStart=126208279797, AnimationStart=126208280754, PerformTraversalsStart=126208308341, DrawStart=126532093831, FrameDeadline=125812380126, FrameInterval=126194669537, FrameStartTime=16666666, SyncQueued=126533201934, SyncStart=126540511657, IssueDrawCommandsStart=126546467177, SwapBuffers=126637139169, FrameCompleted=126673121139, DequeueBufferDuration=2465, QueueBufferDuration=123630, GpuCompleted=126673121139, SwapBuffersCompleted=126656678014, DisplayPresentTime=0, CommandSubmissionCompleted=126637139169, 
+12-23 08:17:59.660  6304  6365 I Mbgl    : {TextureViewRend}[General]: GPU Identifier: Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+12-23 08:18:00.875  6304  6344 D EGL_emulation: app_time_stats: avg=185.75ms min=47.33ms max=418.66ms count=7
+12-23 08:18:01.320  6304  6324 D EGL_emulation: app_time_stats: avg=161.74ms min=29.36ms max=700.03ms count=10
+12-23 08:18:02.332  6304  6324 D EGL_emulation: app_time_stats: avg=237.32ms min=39.05ms max=704.38ms count=4
+12-23 08:18:04.332  6304  6324 D EGL_emulation: app_time_stats: avg=999.85ms min=999.80ms max=999.91ms count=2
+12-23 08:18:04.965  6304  6386 D ProfileInstaller: Skipping profile installation for com.example.duohome
+12-23 08:18:05.333  6304  6324 D EGL_emulation: app_time_stats: avg=1000.68ms min=1000.68ms max=1000.68ms count=1
+12-23 08:18:07.332  6304  6324 D EGL_emulation: app_time_stats: avg=999.62ms min=999.19ms max=1000.05ms count=2
+12-23 08:18:09.348  6304  6324 D EGL_emulation: app_time_stats: avg=1008.26ms min=999.80ms max=1016.72ms count=2
+12-23 08:18:10.348  6304  6324 D EGL_emulation: app_time_stats: avg=1000.04ms min=1000.04ms max=1000.04ms count=1
+12-23 08:18:11.349  6304  6324 D EGL_emulation: app_time_stats: avg=999.96ms min=999.96ms max=999.96ms count=1
+12-23 08:18:13.348  6304  6324 D EGL_emulation: app_time_stats: avg=999.95ms min=999.85ms max=1000.04ms count=2
+12-23 08:18:14.349  6304  6324 D EGL_emulation: app_time_stats: avg=1000.67ms min=1000.67ms max=1000.67ms count=1
+12-23 08:18:16.349  6304  6324 D EGL_emulation: app_time_stats: avg=999.76ms min=999.72ms max=999.79ms count=2
+12-23 08:18:16.744  6304  6304 I SaraHome: sound: the video takes the sound from no one
+12-23 08:18:16.746  6304  6422 D YouTubeServiceManager: Starting...
+12-23 08:18:16.757  6304  6422 D YouTubeSignInService: Updating authorization header...
+12-23 08:18:16.757  6304  6422 E YouTubeSignInService: Access token is null!
+12-23 08:18:16.757  6304  6423 D YouTubeSignInService: Updating authorization header...
+12-23 08:18:16.757  6304  6423 E YouTubeSignInService: Access token is null!
+12-23 08:18:16.758  6304  6422 W System.err: SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+12-23 08:18:16.758  6304  6422 W System.err: SLF4J: Defaulting to no-operation (NOP) logger implementation
+12-23 08:18:16.758  6304  6422 W System.err: SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+12-23 08:18:16.770  6304  6422 I WebViewFactory: Loading com.google.android.webview version 113.0.5672.136 (code 567263637)
+12-23 08:18:16.771  6304  6422 W ziparchive: Unable to open '/data/app/~~TVg7Z4Q5MDEdefW5jNrwHQ==/com.google.android.trichromelibrary_567263637-TDQ1JwPCULlhzYI5Ln9neQ==/TrichromeLibrary.dm': No such file or directory
+12-23 08:18:16.771  6304  6422 W ziparchive: Unable to open '/data/app/~~TVg7Z4Q5MDEdefW5jNrwHQ==/com.google.android.trichromelibrary_567263637-TDQ1JwPCULlhzYI5Ln9neQ==/TrichromeLibrary.dm': No such file or directory
+12-23 08:18:16.771  6304  6422 W example.duohome: Entry not found
+12-23 08:18:16.772  6304  6422 D nativeloader: Configuring clns-7 for other apk /data/app/~~TVg7Z4Q5MDEdefW5jNrwHQ==/com.google.android.trichromelibrary_567263637-TDQ1JwPCULlhzYI5Ln9neQ==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~ZVJ-HhAlq83YCno-pexlZg==/com.google.android.webview-admpyqp0CuuFQQzrYLILag==/lib/x86_64:/data/app/~~ZVJ-HhAlq83YCno-pexlZg==/com.google.android.webview-admpyqp0CuuFQQzrYLILag==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~TVg7Z4Q5MDEdefW5jNrwHQ==/com.google.android.trichromelibrary_567263637-TDQ1JwPCULlhzYI5Ln9neQ==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-23 08:18:16.778  6304  6422 D nativeloader: Configuring clns-8 for other apk /data/app/~~ZVJ-HhAlq83YCno-pexlZg==/com.google.android.webview-admpyqp0CuuFQQzrYLILag==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~ZVJ-HhAlq83YCno-pexlZg==/com.google.android.webview-admpyqp0CuuFQQzrYLILag==/lib/x86_64:/data/app/~~ZVJ-HhAlq83YCno-pexlZg==/com.google.android.webview-admpyqp0CuuFQQzrYLILag==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~TVg7Z4Q5MDEdefW5jNrwHQ==/com.google.android.trichromelibrary_567263637-TDQ1JwPCULlhzYI5Ln9neQ==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-23 08:18:16.817  6304  6422 I cr_WVCFactoryProvider: Loaded version=113.0.5672.136 minSdkVersion=29 isBundle=false multiprocess=true packageId=2
+12-23 08:18:16.820  6304  6429 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.example.duohome/app_webview/variations_seed_new"
+12-23 08:18:16.820  6304  6429 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.example.duohome/app_webview/variations_seed"
+12-23 08:18:16.821  6304  6429 I cr_VariationsUtils: Requesting new seed from IVariationsSeedServer
+12-23 08:18:16.824  6304  6422 I cr_LibraryLoader: Successfully loaded native library
+12-23 08:18:16.824  6304  6422 I cr_CachingUmaRecorder: Flushed 8 samples from 8 histograms.
+12-23 08:18:16.826  6304  6422 W TvPoTokenProvider: tv_config doesn't contain the BotGuard challenge. Using /att/get
+12-23 08:18:16.826  6304  6436 D AppServiceCoreCached: updateAppInfoData
+12-23 08:18:16.829  6304  6435 D TrafficStats: tagSocket(181) with statsTag=0xffffffff, statsUid=-1
+12-23 08:18:16.830  6304  6436 D TrafficStats: tagSocket(182) with statsTag=0xffffffff, statsUid=-1
+12-23 08:18:16.896  6304  6304 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10192; state: ENABLED
+12-23 08:18:16.912  6304  6304 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-23 08:18:16.958  6304  6304 D CompatibilityChangeReporter: Compat change id reported: 214741472; UID 10192; state: ENABLED
+12-23 08:18:16.981  6304  6304 D TvPoTokenWebView4: loadHtmlAndObtainBotguard() called
+12-23 08:18:16.986  6304  6470 W cr_media: BLUETOOTH_CONNECT permission is missing.
+12-23 08:18:16.986  6304  6470 W cr_media: registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-23 08:18:17.114  6304  6535 D TvPoTokenWebView4: downloadAndRunBotguard() called
+12-23 08:18:17.148  6304  6535 D TvPoTokenWebView4: Using challenge from /att/get (legacy fallback)
+12-23 08:18:17.155  6304  6535 D TrafficStats: tagSocket(266) with statsTag=0xffffffff, statsUid=-1
+12-23 08:18:17.345  6304  6535 D TvPoTokenWebView4: botguardResponse: $tyg5KExRAAa96ggRneretULkLgk75GanAEABpXc_l4X8UP9Vzsgy3P7dKF0RdDOAJawN1Pc0AvVAcy8TtixvfZBnz6NnRQ28Sl63NpI2MUojumd8uKifnHp5ngAAAETOAAAAI_QBB-IASeodhkZbkHj4DLSMKZQgVtoJz8344XXCwazIoCvP_Naw08IiwRIIbKgxJJMLb4mOBy72IUmxyUIr0ZOjkQHZZiuXWJHLPGZwMl0FBB5zk0RCS64WB4xTzPgIqAOcqD1OtaaO58Vo1r84xdavYkfsTkgfQfSgS_KlV98T8lMY4JzVNHhdJbh62CYkzW-Ttp2BIePlHgZiS0pHfnpIuLa21uQkPyYrsCw-kvcZvg7S8FX7GMKPa6QrWwzs4iERh7B6Cn3I2g6tQfUPcdnVrHrtrtBRYbg06hDFdIMnf7I__ltUzOAZ9THVPm7oMZA4k_glapWwXhp-L-ZIkrpDEwUKD5OIb4tZ8tbHqTp4RD2uPK1cYmI8RwhoXcNFEwpUu-rRotfqF4yYdTgp1yYiXRPq_Bc8Am7_O4mJJVeXaEcOzSdX2-1UigjBnw1_BYUSaBGNe9cgTJW1A3yvp6LMJRSelrw5G-HDRF6b0Im-KrmKPux2Ess4xi_U4CC72xTBe6KJ-Ic_1oTyaQWB1OZ2Jsejw2anokrR-32ph1vAMIV_785X5G1Nmx7yWmK0sJu3oXth2HuluXCSl6PZhSmtUwFSes0pjdwYpTx7aaJuiw9vsbXn_I_CrBmYzd12QDBdbat1Cf_0d1jP5zV-3I8HqcVliFzy-Rxm7K1dRjqZyVKkuAI7MsWw7G_ucYmezxUA4m1uZ1R0ryO0zwXz2eeyo-_iGGXks_4Vd_0KAvtMDo6A-srC1_CamoSnJ682fFkwClHDzIU3OeC7ceUDzxD96DPTZLTomOD7prpBqYbdADDPdFBvbGwKUXnVza_Wf6XyRqygwiAFjLTnF6D-PU1OLiliw-kH4qvWn6KKaiemScvzdpWDPPM88vfdpqyeSKM6LfRO6jUztau-w05zSfwua1NKyjkn2qF8dh2a46EG2a34XOtz2ns5K4gy42g0wxR5rhHgZpCFB8Lh5jYE6RiuT0oc2bah05TjTNEGDlb8TXIjG7lMvGYuo96j9g7IzGZmn00yj9PEcIOmkWEFtRlsu40zaUs2W1shj86fsup4Sz5X3vbQOHA716KxVpo7VLno7qHgLw-0OjvW2o89xm8CoDwPaUhUKOHEcfNOBr3VZKjBNO_6kOkODnc1ueg4yOwvPCpV_nmzDImh9gcdPS4_QRe1zS_FZLH7j8ZuYGRUCJwNW8WYsRAXjq-2Ll76VPqJLif8CH-xVfEm3y5YU9D38hMNinQPBwSz6qu5_VYJtBey5xQI_OGbOgvJVsxFBIt0-4f3Da_tWr2-lE_BudvchcG4D-h0LpBmcsGKYD-OQJAgVnX_QEZo_okX8l29QRuMTmVzcEcOpcr68YKkIIenRRx-6W6AZlxDcBajP8AQkmOzvhJm1rY0Xyjy9kc91fzxCr9IM_C24LTBKhl01p-BpvOM-0QNLdwsBxW_UWDW4AHZlpljABFf6i57E9r3RJf-wMz5YuU_r5azFbrTdl2MvAiYNdVnryypkslfDYDx
+12-23 08:18:17.349  6304  6324 D EGL_emulation: app_time_stats: avg=500.22ms min=403.48ms max=596.95ms count=2
+12-23 08:18:17.374  6304  6535 D TvPoTokenWebView4: GenerateIT response: ["n6/rwFfyjzd+aWR68THTfvZEljCHTp75EVQT08NCiQMQWnDXYG8vWHrjEXwJ6Si3hvbm0iAIhQ2+9oYmP3Dceg==",43200,100]
+12-23 08:18:17.381  6304  6535 D TvPoTokenWebView4: initialization finished, expiration=43200s
+12-23 08:18:17.381  6304  6422 D TvPoTokenWebView4: generatePoToken() called with identifier tXv0vf_SJVo=
+12-23 08:18:17.384  6304  6535 D TvPoTokenWebView4: Generated poToken (before decoding): identifier=tXv0vf_SJVo= poTokenU8=50,88,150,38,108,228,202,21,223,124,150,102,243,75,33,213,136,142,25,17,18,141,174,111,46,77,69,88,154,160,92,37,88,50,8,223,125,176,217,198,28,62,31,37,124,190,186,194,191,19,185,126,22,7,219,105,214,149,190,145,234,18,44,199,255,116,19,43,210,18,76,51,224,12,74,92,16,237,220,117,52,11,39,46,8,238,44,136,168,185
+12-23 08:18:17.384  6304  6535 D TvPoTokenWebView4: Generated poToken: identifier=tXv0vf_SJVo= poToken=MliWJmzkyhXffJZm80sh1YiOGRESja5vLk1FWJqgXCVYMgjffbDZxhw-HyV8vrrCvxO5fhYH22nWlb6R6hIsx_90EyvSEkwz4AxKXBDt3HU0CycuCO4siKi5
+12-23 08:18:17.399  6304  6422 D JsRuntimeChalBaseJCP: Using challenge solver lib script v0.0.1 (source: builtin, variant: v8_npm)
+12-23 08:18:17.400  6304  6422 D JsRuntimeChalBaseJCP: Using challenge solver core script v0.0.1 (source: builtin, variant: unminified)
+12-23 08:18:19.352  6304  6324 D EGL_emulation: app_time_stats: avg=1001.28ms min=999.35ms max=1003.20ms count=2
+12-23 08:18:21.349  6304  6324 D EGL_emulation: app_time_stats: avg=998.32ms min=997.38ms max=999.26ms count=2
+12-23 08:18:22.349  6304  6324 D EGL_emulation: app_time_stats: avg=1000.20ms min=1000.20ms max=1000.20ms count=1
+12-23 08:18:24.366  6304  6324 D EGL_emulation: app_time_stats: avg=1008.35ms min=999.57ms max=1017.13ms count=2
+12-23 08:18:26.365  6304  6324 D EGL_emulation: app_time_stats: avg=999.81ms min=999.71ms max=999.90ms count=2
+12-23 08:18:26.386  6304  6422 E VideoInfoService: Can't get video info. videoId: aqz-KE-bpKQ
+12-23 08:18:28.365  6304  6324 D EGL_emulation: app_time_stats: avg=999.98ms min=999.88ms max=1000.08ms count=2
+12-23 08:18:29.366  6304  6324 D EGL_emulation: app_time_stats: avg=1000.09ms min=1000.09ms max=1000.09ms count=1
+12-23 08:18:31.366  6304  6324 D EGL_emulation: app_time_stats: avg=1000.05ms min=999.88ms max=1000.21ms count=2
+12-23 08:18:32.666  6304  6422 E VideoInfoService: Can't get video info. videoId: aqz-KE-bpKQ
+12-23 08:18:32.696  6304  6422 D TrafficStats: tagSocket(125) with statsTag=0xffffffff, statsUid=-1
+12-23 08:18:33.366  6304  6324 D EGL_emulation: app_time_stats: avg=999.90ms min=999.87ms max=999.93ms count=2
+12-23 08:18:34.369  6304  6324 D EGL_emulation: app_time_stats: avg=1003.26ms min=1003.26ms max=1003.26ms count=1
+12-23 08:18:36.365  6304  6324 D EGL_emulation: app_time_stats: avg=998.07ms min=996.76ms max=999.38ms count=2
+12-23 08:18:37.366  6304  6324 D EGL_emulation: app_time_stats: avg=1000.09ms min=1000.09ms max=1000.09ms count=1
+12-23 08:18:39.370  6304  6324 D EGL_emulation: app_time_stats: avg=1002.25ms min=999.70ms max=1004.81ms count=2
+12-23 08:18:40.382  6304  6324 D EGL_emulation: app_time_stats: avg=1011.77ms min=1011.77ms max=1011.77ms count=1
+12-23 08:18:41.385  6304  6324 D EGL_emulation: app_time_stats: avg=1002.84ms min=1002.84ms max=1002.84ms count=1
+12-23 08:18:43.382  6304  6324 D EGL_emulation: app_time_stats: avg=998.47ms min=997.28ms max=999.67ms count=2
+12-23 08:18:43.750  6304  6422 E VideoInfoService: Can't get video info. videoId: aqz-KE-bpKQ
+12-23 08:18:43.755  6304  6422 D TrafficStats: tagSocket(125) with statsTag=0xffffffff, statsUid=-1
+12-23 08:18:44.383  6304  6324 D EGL_emulation: app_time_stats: avg=1001.11ms min=1001.11ms max=1001.11ms count=1
+12-23 08:18:46.383  6304  6324 D EGL_emulation: app_time_stats: avg=999.80ms min=998.91ms max=1000.70ms count=2
+12-23 08:18:48.382  6304  6324 D EGL_emulation: app_time_stats: avg=999.62ms min=999.59ms max=999.64ms count=2
+12-23 08:18:49.382  6304  6324 D EGL_emulation: app_time_stats: avg=1000.13ms min=1000.13ms max=1000.13ms count=1
