@@ -16,14 +16,22 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      # A change to the test alone takes the APK built before from the same sources.
+      - id: built
+        uses: actions/cache@v4
         with:
-          submodules: recursive
-      - uses: actions/setup-java@v4
+          path: /tmp/box.apk
+          key: box-apk-${{ hashFiles('app/**', 'engine/stengine/**', '*.gradle', 'gradle/**', 'gradle.properties', 'build-apk.sh') }}
+      - if: steps.built.outputs.cache-hit != 'true'
+        run: git submodule update --init --recursive --depth 1
+      - if: steps.built.outputs.cache-hit != 'true'
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
           cache: gradle
       - name: Install SDK Platform 37.0 & Build Tools 37.0.0
+        if: steps.built.outputs.cache-hit != 'true'
         run: |
           SDK_MGR="$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")"
           if [ ! -x "$SDK_MGR" ]; then
@@ -32,6 +40,7 @@ jobs:
           yes | "$SDK_MGR" --licenses > /dev/null || true
           "$SDK_MGR" "platforms;android-37.0" "build-tools;37.0.0"
       - name: Build (unsigned, then a throwaway debug key)
+        if: steps.built.outputs.cache-hit != 'true'
         env:
           SARA_ABIS: x86_64
         run: |
@@ -50,7 +59,7 @@ jobs:
   box:
     needs: apk
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -67,6 +76,28 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Drive the page
+        continue-on-error: true
+        timeout-minutes: 25
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis_playstore
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disable-animations: false
+          emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 tools/box/test.py /tmp/box.apk box-out ${{ matrix.part }}
+      # Sometimes the emulator does not start at all; then nothing was written.
+      - name: Was there an emulator
+        id: saw
+        run: |
+          [ -s "box-out/${{ matrix.part }}.txt" ] && echo "ok=yes" >> "$GITHUB_OUTPUT" && exit 0
+          pkill -9 -f qemu-system || true
+          adb kill-server || true
+      - name: Drive the page (again, on a fresh emulator)
+        if: steps.saw.outputs.ok != 'yes'
         continue-on-error: true
         timeout-minutes: 25
         uses: reactivecircus/android-emulator-runner@v2
