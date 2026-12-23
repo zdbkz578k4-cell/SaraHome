@@ -43,6 +43,8 @@ import org.maplibre.android.style.sources.GeoJsonSource;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -71,6 +73,9 @@ final class MapBackdrop {
 
     final FrameLayout view;
     final NavGuide guide;
+    /** The map with the car on it, without the buttons: what is seen through the glass cards. */
+    private final FrameLayout scene;
+    private MapGlass glass;
     private final HomeActivity home;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final MapView map;
@@ -164,12 +169,14 @@ final class MapBackdrop {
                 return super.dispatchTouchEvent(e);
             }
         };
-        view.addView(map, new FrameLayout.LayoutParams(-1, -1));
+        scene = new FrameLayout(home);
+        view.addView(scene, new FrameLayout.LayoutParams(-1, -1));
+        scene.addView(map, new FrameLayout.LayoutParams(-1, -1));
 
         car = new CarMarker(home);
         int box = Math.round(150 * u);
         // Placed from the left edge whatever the language (its place is worked out in screen pixels).
-        view.addView(car, new FrameLayout.LayoutParams(box, box, Gravity.TOP | Gravity.LEFT));
+        scene.addView(car, new FrameLayout.LayoutParams(box, box, Gravity.TOP | Gravity.LEFT));
 
         credit = new TextView(home);
         credit.setText(CREDIT);
@@ -179,7 +186,7 @@ final class MapBackdrop {
         FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.START);
         cl.setMarginStart(Math.round(12 * u));
         cl.bottomMargin = Math.round(6 * u);
-        view.addView(credit, cl);
+        scene.addView(credit, cl);
         view.setLayoutDirection(L10n.dir());
 
         // The compass at the corner away from the card; «مكاني» under it, or beside it where the sources are under it.
@@ -312,6 +319,7 @@ final class MapBackdrop {
         car.setDay(d);
         compass.setDay(d);
         locate.setDay(d);
+        if (glass != null) glass.setDay(d);
         if (ml == null) return;
         String json = asset(d ? "map/day.json" : "map/night.json");
         if (json == null) return;
@@ -321,6 +329,33 @@ final class MapBackdrop {
             style = s;
             drawWay();
         });
+    }
+
+    /** The home's cards and the map's buttons as glass, or on their own grounds; true when they are glass. */
+    boolean useGlass(boolean on) {
+        if (on && glass == null) {
+            glass = MapGlass.create(scene, home.prefs, u, asset("map/glass.agsl"));
+            if (glass != null && day != null) glass.setDay(day);
+        } else if (!on && glass != null) {
+            glass.remove();
+            glass = null;
+        }
+        compass.setGlass(glass != null);
+        locate.setGlass(glass != null);
+        return glass != null;
+    }
+
+    MapGlass glass() {
+        return glass;
+    }
+
+    /** The home's cards the map is seen through, with the map's own two buttons. */
+    void setPanes(List<MapGlass.Pane> cards) {
+        if (glass == null) return;
+        List<MapGlass.Pane> all = new ArrayList<>(cards);
+        all.add(new MapGlass.Pane(compass, Float.MAX_VALUE, true));
+        all.add(new MapGlass.Pane(locate, Float.MAX_VALUE, true));
+        glass.setPanes(all.toArray(new MapGlass.Pane[0]));
     }
 
     private String asset(String path) {

@@ -63,6 +63,8 @@ final class VideoCard implements CardTube.Listener {
     private float u = 1f;
     private boolean day = true;
     private int ink, sub;
+    /** The ground of the small buttons under the picture. */
+    private int buttons;
     private FrameLayout box;
     private AspectFrame frame;
     private TextureView screen;
@@ -114,7 +116,8 @@ final class VideoCard implements CardTube.Listener {
     }
 
     /** The video part of the start card: the picture, the title and time, the buttons. */
-    View build(float u, boolean day, int ink, int sub) {
+    View build(float u, boolean day, int ink, int sub, int buttons) {
+        this.buttons = buttons;
         this.u = u;
         this.day = day;
         this.ink = ink;
@@ -190,7 +193,7 @@ final class VideoCard implements CardTube.Listener {
         fs.setOrientation(LinearLayout.HORIZONTAL);
         fs.setGravity(Gravity.CENTER);
         fs.setPadding(px(14), 0, px(14), 0);
-        fs.setBackground(fill(day ? 0xFFF1F5F9 : 0x1AFFFFFF, 999));
+        fs.setBackground(fill(buttons, 999));
         ImageView fi = new ImageView(home);
         fi.setImageDrawable(new DeckIcon(home, DeckIcon.FULLSCREEN, ink, px(22)));
         fs.addView(fi, new LinearLayout.LayoutParams(px(22), px(22)));
@@ -261,7 +264,7 @@ final class VideoCard implements CardTube.Listener {
         ImageView b = new ImageView(home);
         b.setScaleType(ImageView.ScaleType.CENTER);
         b.setImageDrawable(new DeckIcon(home, icon, ink, px(24)));
-        b.setBackground(fill(day ? 0xFFF1F5F9 : 0x1AFFFFFF, 999));
+        b.setBackground(fill(buttons, 999));
         clickable(b, desc, click);
         b.setLayoutParams(new LinearLayout.LayoutParams(px(size), px(size)));
         return b;

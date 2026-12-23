@@ -69,6 +69,11 @@ final class CarDeck implements NowPlaying.Listener {
 
     // The colours of the moment (set by palette()).
     private int ink, sub;
+    /** The cards are clear glass over the map (MapGlass) and have no ground of their own. */
+    private boolean glass;
+    /** «شفافية البطاقات» while it is open; asked for by the settings before the home was back. */
+    private GlassPanel glassPanel;
+    private boolean glassAsked;
 
     private TextView clock, ampm, date, temp, sky;
     private ImageView wxIcon;
@@ -93,7 +98,9 @@ final class CarDeck implements NowPlaying.Listener {
     private int[] wave = {0xFFFFE29A, 0xFFF59E0B, 0xFFEA580C};
     private int[] deep = {0xFFB45309, 0xFFD97706, 0xFF92400E};
 
-    private final Runnable dropDock = () -> setDockDown(true, true);
+    private final Runnable dropDock = () -> {
+        if (glassPanel == null) setDockDown(true, true);
+    };
 
     private final Runnable tick = new Runnable() {
         @Override
@@ -157,8 +164,9 @@ final class CarDeck implements NowPlaying.Listener {
         np.start();
         osmand.start();
         if (ribbon != null) ribbon.setShown(!covered);
-        if (isDay(home.prefs) != builtDay) build();
+        if (isDay(home.prefs) != builtDay || map() && MapGlass.on(home.prefs) != glass) build();
         refresh();
+        if (glassAsked) view.post(this::openGlassPanel);
         handler.removeCallbacks(tick);
         handler.postDelayed(tick, 1000L);
         setDockDown(false, false);
@@ -277,6 +285,13 @@ final class CarDeck implements NowPlaying.Listener {
             ink = 0xFFFFFFFF;
             sub = 0xA6FFFFFF;
         }
+        if (glass) sub = day ? 0xFF334155 : 0xFFCBD5E1; // the streets are behind the small words
+    }
+
+    /** The ground of the small buttons on a card. */
+    private int buttons() {
+        if (glass) return day ? 0x8CFFFFFF : 0x24FFFFFF;
+        return day ? 0xFFF1F5F9 : 0x1CFFFFFF;
     }
 
     void build() {
@@ -287,7 +302,12 @@ final class CarDeck implements NowPlaying.Listener {
         day = isDay(home.prefs);
         builtDay = day;
         u = Math.min(w / 1280f, h / 720f);
+        if (map()) {
+            tv.map.setDay(day);
+            glass = tv.map.useGlass(MapGlass.on(home.prefs));
+        }
         palette();
+        glassPanel = null;
         mediaKey = null;
         liveColor = 0;
         view.removeAllViews();
@@ -298,7 +318,6 @@ final class CarDeck implements NowPlaying.Listener {
         bg.setColors(day ? new int[]{0xFFFFFFFF, 0xFFEEF2F7, 0xFFDCE4EE} : new int[]{0xFF0F2440, 0xFF081426, 0xFF040A15});
         // With the live map the home is drawn over it; without (no map on this box) on its own backdrop.
         view.setBackground(tv.map != null ? null : bg);
-        if (tv.map != null) tv.map.setDay(day);
 
         view.addView(dialBox(), dialParams());
 
@@ -330,12 +349,44 @@ final class CarDeck implements NowPlaying.Listener {
         hl.bottomMargin = px(8);
         view.addView(dockHandle, hl);
         setDockDown(dockDown, false);
+        if (glass) {
+            List<MapGlass.Pane> panes = new ArrayList<>();
+            panes.add(new MapGlass.Pane(card, px(28), false));
+            panes.add(new MapGlass.Pane(srcColumn, px(28), false));
+            panes.add(new MapGlass.Pane(dockBar, px(30), false));
+            for (int i = 0; i < srcSmall.getChildCount(); i++) panes.add(new MapGlass.Pane(srcSmall.getChildAt(i), px(20), true));
+            tv.map.setPanes(panes);
+        }
 
         navChanged();
         refresh();
     }
 
-    /** The live map is behind the home: the cards are drawn nearly solid so the streets do not show through. */
+    // ---------------------------------------------------------------- the glass's slider
+
+    /** The settings' row «شفافية البطاقات»: the slider opens here, over the cards it changes, once the home is back. */
+    void askGlassPanel() {
+        glassAsked = true;
+    }
+
+    private void openGlassPanel() {
+        glassAsked = false;
+        if (!glass || !resumed || glassPanel != null) return;
+        setDockDown(false, false);
+        glassPanel = new GlassPanel(home, tv.map.glass(), day, u, px(CY), this::closeGlassPanel);
+        view.addView(glassPanel.view, new FrameLayout.LayoutParams(-1, -1));
+    }
+
+    /** True when it was open. */
+    boolean closeGlassPanel() {
+        if (glassPanel == null) return false;
+        view.removeView(glassPanel.view);
+        glassPanel = null;
+        holdDock();
+        return true;
+    }
+
+    /** The live map is behind the home: cards that are not glass are nearly solid, so no street shows through them. */
     private boolean map() {
         return tv.map != null;
     }
@@ -347,8 +398,9 @@ final class CarDeck implements NowPlaying.Listener {
         return g;
     }
 
-    /** The ground of the two cards beside the dial. */
+    /** The ground of the two cards beside the dial; none on glass, which the map draws under them. */
     private GradientDrawable cardGround() {
+        if (glass) return null;
         GradientDrawable g = fill(day ? (map() ? 0xF5FFFFFF : 0xE6FFFFFF) : (map() ? 0xEB0E1D33 : 0x14FFFFFF), 28);
         if (!day) g.setStroke(Math.max(1, px(1)), 0x17FFFFFF);
         return g;
@@ -394,7 +446,7 @@ final class CarDeck implements NowPlaying.Listener {
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(px(16), px(14), px(16), px(16));
         card.setBackground(cardGround());
-        card.setElevation(px(day ? 6 : 0));
+        card.setElevation(px(day && !glass ? 6 : 0));
         card.setClickable(true); // its empty places are not the map's
 
         LinearLayout top = new LinearLayout(home);
@@ -436,11 +488,11 @@ final class CarDeck implements NowPlaying.Listener {
 
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-1, -2);
         nl.topMargin = px(10);
-        card.addView(nav.build(u, day, ink, sub), nl);
+        card.addView(nav.build(u, day, ink, sub, glass, buttons()), nl);
 
         LinearLayout.LayoutParams vl = new LinearLayout.LayoutParams(-1, -2);
         vl.topMargin = px(12);
-        card.addView(video.build(u, day, ink, sub), vl);
+        card.addView(video.build(u, day, ink, sub, buttons()), vl);
         return card;
     }
 
@@ -619,7 +671,7 @@ final class CarDeck implements NowPlaying.Listener {
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(px(12), px(12), px(12), px(12));
         col.setBackground(cardGround());
-        col.setElevation(px(day ? 6 : 0));
+        col.setElevation(px(day && !glass ? 6 : 0));
         col.setClickable(true); // its empty places are not the map's
         srcCards[SRC_QURAN] = sourceCard(SRC_QURAN, DeckIcon.BOOK, L10n.t("القرآن"));
         srcCards[SRC_RADIO] = sourceCard(SRC_RADIO, DeckIcon.RADIO, L10n.t("الإذاعة"));
@@ -704,6 +756,8 @@ final class CarDeck implements NowPlaying.Listener {
         GradientDrawable bg;
         if (on) {
             bg = gradient(deep[0], deep[2], 20);
+        } else if (glass) {
+            bg = null;
         } else if (day) {
             bg = fill(map() ? 0xF2FFFFFF : 0xBFFFFFFF, 20);
         } else {
@@ -775,10 +829,12 @@ final class CarDeck implements NowPlaying.Listener {
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.TOP);
         bar.setPadding(px(22), px(12), px(22), px(8));
-        GradientDrawable bg = fill(day ? (map() ? 0xEBFFFFFF : 0xB3FFFFFF) : (map() ? 0xE60B1A2E : 0x0DFFFFFF), 30);
-        if (!day) bg.setStroke(Math.max(1, px(1)), 0x14FFFFFF);
-        bar.setBackground(bg);
-        if (day) bar.setElevation(px(6));
+        if (!glass) {
+            GradientDrawable bg = fill(day ? (map() ? 0xEBFFFFFF : 0xB3FFFFFF) : (map() ? 0xE60B1A2E : 0x0DFFFFFF), 30);
+            if (!day) bg.setStroke(Math.max(1, px(1)), 0x14FFFFFF);
+            bar.setBackground(bg);
+            if (day) bar.setElevation(px(6));
+        }
         bar.setClickable(true); // the gaps between the apps are not the map's
         dockRow = bar;
         fillDock();
@@ -869,7 +925,7 @@ final class CarDeck implements NowPlaying.Listener {
         dockRow.addView(line, ll);
 
         FrameLayout all = new FrameLayout(home);
-        all.setBackground(fill(day ? 0xFFFFFFFF : 0x12FFFFFF, 18));
+        all.setBackground(fill(glass ? buttons() : day ? 0xFFFFFFFF : 0x12FFFFFF, 18));
         ImageView ai = new ImageView(home);
         ai.setScaleType(ImageView.ScaleType.CENTER);
         ai.setImageDrawable(new DeckIcon(home, DeckIcon.APPS, ink, px(26)));

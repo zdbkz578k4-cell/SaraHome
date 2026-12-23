@@ -150,6 +150,20 @@ public class SettingsActivity extends Activity {
                     bumpStamp();
                     build();
                 }));
+        if (MapGlass.possible()) {
+            boolean glass = MapGlass.on(prefs);
+            toggle(look, L10n.t("البطاقات الزجاجية"),
+                    L10n.t("تظهر الخريطة من خلف البطاقات وينكسر الضوء عند حوافها؛ أوقفها لتعود البطاقات المصمتة، أو إن بطؤت الخريطة"),
+                    glass, true, (button, on) -> {
+                        prefs.edit().putBoolean(MapGlass.PREF, on).apply();
+                        content.post(this::build);
+                    });
+            if (glass) {
+                row(look, L10n.t("شفافية البطاقات"), L10n.t("الليل") + " " + MapGlass.clear(prefs, false) + "% · " + L10n.t("النهار") + " "
+                        + MapGlass.clear(prefs, true) + "% · " + L10n.t("المس لضبطها على الشاشة الرئيسية"), null,
+                        v -> startActivity(new Intent(this, HomeActivity.class).putExtra(HomeActivity.EXTRA_GLASS, true)));
+            }
+        }
         int cols = Math.max(4, Math.min(6, prefs.getInt(CarBackdrops.PREF_COLUMNS, 5)));
         row(look, L10n.t("عدد أعمدة التطبيقات"), cols + L10n.t(" أعمدة في الصف (4 / 5 / 6)"), null, v -> pickColumns());
         toggle(look, L10n.t("أيقونات التطبيقات الموحّدة"), L10n.t("كل تطبيق في مربع بلونه وعلامته بالأبيض؛ أوقفها لتعود أيقوناته الأصلية"),

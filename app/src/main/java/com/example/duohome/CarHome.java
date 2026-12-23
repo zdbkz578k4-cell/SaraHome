@@ -1093,6 +1093,7 @@ final class CarHome {
 
     void home() {
         scroll.smoothScrollTo(0, 0);
+        deck.closeGlassPanel();
     }
 
     /** Back from OnBackInvokedCallback (Android 16+), where the Back key is no longer sent as a key. */
@@ -1140,6 +1141,7 @@ final class CarHome {
             deck.video.closeFull();
             return true;
         }
+        if (deck != null && deck.closeGlassPanel()) return true;
         if (movingAppKey != null) {
             finishMoveMode(false);
             return true;

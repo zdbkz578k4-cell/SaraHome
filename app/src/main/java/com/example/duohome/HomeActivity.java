@@ -50,6 +50,8 @@ import java.util.concurrent.Executors;
  * Sara Home car edition: the launcher activity that hosts the car home screen.
  */
 public class HomeActivity extends Activity {
+    /** From the settings: the home opens with the slider of its glass cards. */
+    static final String EXTRA_GLASS = "glass";
     /** The installed version, read from the system (one place to change it: the build files). */
     static volatile String VERSION_NAME = "";
     static final String PREFS_NAME = "duo_home";
@@ -342,6 +344,7 @@ public class HomeActivity extends Activity {
         }
         if (tv != null) {
             tv.home();
+            if (intent.getBooleanExtra(EXTRA_GLASS, false)) tv.deck.askGlassPanel();
         }
     }
 

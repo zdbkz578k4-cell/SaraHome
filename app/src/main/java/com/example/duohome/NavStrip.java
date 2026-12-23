@@ -36,6 +36,8 @@ final class NavStrip {
     private float u;
     private boolean day;
     private int ink, sub;
+    /** The colour under the way's words. */
+    private int ground;
 
     private LinearLayout box;
     private LinearLayout strip;
@@ -71,10 +73,12 @@ final class NavStrip {
         return Math.round(units * u);
     }
 
-    View build(float u, boolean day, int ink, int sub) {
+    /** {@code glass}: the card is clear glass, and what stands on it is seen through too. */
+    View build(float u, boolean day, int ink, int sub, boolean glass, int buttons) {
         this.u = u;
         this.day = day;
         this.ink = ink;
+        this.ground = glass ? (day ? 0x80FFFFFF : 0x551E6A94) : day ? 0xFFE3F1F6 : 0x2638BDF8;
         this.sub = sub;
         shownIcon = -1;
         lastState = -1;
@@ -87,7 +91,7 @@ final class NavStrip {
         strip.setGravity(Gravity.CENTER_VERTICAL);
         strip.setPadding(px(14), px(12), px(16), px(12));
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(day ? 0xFFE3F1F6 : 0x2638BDF8);
+        bg.setColor(ground);
         bg.setCornerRadius(px(22));
         strip.setBackground(bg);
         arrow = new ImageView(home);
@@ -138,7 +142,7 @@ final class NavStrip {
         LinearLayout two = new LinearLayout(home);
         TextView end = button(L10n.t("إنهاء التنقل"), 0xFFFFFFFF, 0xFFEF4444, () -> map.guide.stop());
         two.addView(end, new LinearLayout.LayoutParams(0, px(48), 1f));
-        TextView whole = button(L10n.t("المسار كاملًا"), ink, day ? 0xFFF1F5F9 : 0x1CFFFFFF, () -> {
+        TextView whole = button(L10n.t("المسار كاملًا"), ink, buttons, () -> {
             less.run();
             map.wholeWay();
         });
@@ -146,7 +150,7 @@ final class NavStrip {
         wl.setMarginStart(px(9));
         two.addView(whole, wl);
         more.addView(two, new LinearLayout.LayoutParams(-1, -2));
-        googleTurns = googleButton(day ? 0xFFF1F5F9 : 0x1CFFFFFF);
+        googleTurns = googleButton(buttons);
         more.addView(googleTurns, googleRow());
         LinearLayout.LayoutParams mol = new LinearLayout.LayoutParams(-1, -2);
         mol.topMargin = px(9);
@@ -158,7 +162,7 @@ final class NavStrip {
         allow.setGravity(Gravity.CENTER);
         allow.setPadding(px(12), px(8), px(12), px(8));
         GradientDrawable ab = new GradientDrawable();
-        ab.setColor(day ? 0xFFE3F1F6 : 0x2638BDF8);
+        ab.setColor(ground);
         ab.setCornerRadius(px(999));
         allow.setBackground(ab);
         allow.setContentDescription(L10n.t("السماح في OsmAnd"));
@@ -178,7 +182,7 @@ final class NavStrip {
         place.setOrientation(LinearLayout.VERTICAL);
         place.setPadding(px(14), px(13), px(14), px(13));
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(day ? 0xFFE3F1F6 : 0x2638BDF8);
+        bg.setColor(ground);
         bg.setCornerRadius(px(22));
         place.setBackground(bg);
         LinearLayout top = new LinearLayout(home);

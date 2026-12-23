@@ -76,3 +76,11 @@ S74	1920x720	ar	-	off	home by day, wide: the card taken out while a file plays: 
 S75	1920x720	ar	-	off	Android 13: the card taken out and put back: the last file from where it stopped +mp3 +map=desc:ملفات_الصوت;wait:20;heard;eject;wait:14;heard;insert;wait:18;desc:ملفات_الصوت;wait:5;heard	21:30
 S76	1280x720	ar	-	off	Android 13: «أضف مجلدًا»: Android's window, a folder Android's list leaves out +mp3 +map=desc:القائمة_السريعة;text:ملفات_الصوت;wait:3;desc:أضف_مجلدًا;wait:5;top;see	10:30
 S77	1280x720	ar	-	off	Android 13: that folder chosen and allowed: its file is in the list +mp3 +map=desc:القائمة_السريعة;text:ملفات_الصوت;wait:3;desc:أضف_مجلدًا;wait:5;card;text:مخفي;see;text:USE_THIS_FOLDER;see;text:ALLOW;wait:5;heard	21:30
+S78	1920x720	ar	-	off	the glass slider at night, wide, opened from the settings +map=fix;desc:القائمة_السريعة;text:إعدادات_سارة_هوم;wait:4;text:شفافية_البطاقات;wait:4;see	21:30
+S79	1920x720	ar	-	off	the glass slider by day, wide, moved to the clearest +map=fix;desc:القائمة_السريعة;text:إعدادات_سارة_هوم;wait:4;text:شفافية_البطاقات;wait:4;drag:960:288:772:288;wait:2;see	10:30
+S80	1280x720	en	-	off	the glass slider at night, English, moved to the fullest, then kept +map=fix;desc:Quick_menu;text:Sara_Home_settings;wait:4;text:Card_transparency;wait:4;drag:640:288:448:288;wait:2;see	21:30
+S81	1920x720	ar	-	off	the settings: the glass cards and how clear they are +map=desc:القائمة_السريعة;text:إعدادات_سارة_هوم;wait:4;see	21:30
+S82	1920x720	ar	-	off	home at night, wide, the glass turned off: solid cards +noglass +map=fix;wait:4	21:30
+S83	1920x720	ar	-	off	Android 13: the glass cards at night, wide +map=fix;wait:6	21:30
+S84	1920x720	ar	-	off	Android 13: the glass cards by day, wide, the bottom bar gone down +dockhide +map=fix;wait:10	10:30
+S85	1920x720	ar	-	off	Android 13: the glass while it guides: the strip and the small sources +map=fix;tap:150:300;wait:14;text:ابدأ;wait:2;drive:120	10:30

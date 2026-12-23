@@ -1,0 +1,89 @@
+// 5.7.0-car: the home's glass cards (the approved mockup «البطاقات الزجاجية»), drawn on the map itself.
+// Under a card the map is seen through thick glass: its streets bend towards the rim, with a thin rainbow and a line of
+// light there; the middle is a little soft, so the words on it stay clear. Outside the cards the map is as it was, but
+// for their shadows. MapGlass.java gives the places.
+uniform shader map;
+uniform float2 size;       // of the map, in pixels
+uniform float u;           // pixels to one of the home's units
+uniform float4 place[8];   // a card's middle, and half its width and height
+uniform float3 look[8];    // its corners' radius, how much of it shows (0 to 1), and how far its glass bends (0 to 1)
+uniform float tint;        // how much of the ground's colour lies on the glass
+uniform float3 ground;
+uniform float day;         // 1 by day, 0 by night
+
+// How far a point is from a card's edge: below 0 inside.
+float edge(float2 p, float2 h, float r) {
+    float2 q = abs(p) - h + r;
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+}
+
+float3 seen(float2 at) {
+    return map.eval(clamp(at, float2(0.5), size - 0.5)).rgb;
+}
+
+float3 glass(float2 at, float2 p, float2 h, float r, float bends, float d) {
+    // Which way the nearest edge is.
+    float2 q = abs(p) - h + r;
+    float2 n = q.x > 0.0 && q.y > 0.0 ? normalize(q) : (q.x > q.y ? float2(1.0, 0.0) : float2(0.0, 1.0));
+    n *= float2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0);
+    // The rim's curve: 1 at the edge, 0 where the glass is flat.
+    float k = pow(clamp(1.0 + d / min(30.0 * u * bends, r), 0.0, 1.0), 2.2);
+    float2 bend = n * k * 66.0 * u * bends;
+    float3 c = float3(0.0);
+    float2 o = float2(1.0, 0.0);
+    if (k > 0.01) {
+        // The rim: clear, red bent the most and blue the least.
+        float soft = mix(5.2, 1.8, min(k * 1.6, 1.0) * 0.9) * u;
+        for (int i = 0; i < 7; i++) {
+            o = float2(o.x * -0.7374 - o.y * 0.6755, o.x * 0.6755 + o.y * -0.7374);
+            float2 s = at + o * soft * sqrt((float(i) + 0.5) / 7.0);
+            c += float3(seen(s - bend * 1.09).r, seen(s - bend).g, seen(s - bend * 0.91).b);
+        }
+        c /= 7.0;
+    } else {
+        // Weighed towards the middle, so a street's name behind the words fades without leaving dots.
+        float all = 0.0;
+        for (int i = 0; i < 18; i++) {
+            o = float2(o.x * -0.7374 - o.y * 0.6755, o.x * 0.6755 + o.y * -0.7374);
+            float far = (float(i) + 0.5) / 18.0;
+            float w = 1.0 - 0.75 * far;
+            c += seen(at + o * 6.4 * u * sqrt(far)) * w;
+            all += w;
+        }
+        c /= all;
+    }
+    float grey = dot(c, float3(0.3, 0.59, 0.11));
+    c = clamp(grey + (c - grey) * 1.35, 0.0, 1.0);
+    c = mix(c, ground, tint * (1.0 - 0.45 * k));
+    // The light comes from above, on the left.
+    float lit = dot(n, float2(-0.55, -0.83));
+    c *= 1.0 - day * pow(k, 1.3) * 0.16 * (1.0 - max(lit, 0.0));
+    float rim = clamp(1.0 - abs(d + 1.1 * u) / (1.3 * u), 0.0, 1.0) * (0.22 + 0.78 * pow(abs(lit), 1.8)) * mix(1.0, 1.25, day);
+    float glow = pow(k, 1.5) * (0.04 + 0.24 * pow(max(lit, 0.0), 2.0) + 0.12 * pow(max(-lit, 0.0), 3.0));
+    return mix(c, float3(1.0), clamp(rim + glow, 0.0, 1.0));
+}
+
+half4 main(float2 at) {
+    float4 bare = map.eval(at);
+    float3 c = bare.rgb;
+    float shade = 0.0;
+    float3 pane = float3(0.0);
+    float part = 0.0;
+    for (int i = 0; i < 8; i++) {
+        float2 p = at - place[i].xy;
+        float2 h = place[i].zw;
+        float shown = look[i].y;
+        if (shown > 0.0 && abs(p.x) < h.x + 34.0 * u && abs(p.y) < h.y + 46.0 * u) {
+            float r = look[i].x;
+            float d = edge(p, h, r);
+            float under = edge(p - float2(0.0, 10.0 * u), h, r);
+            shade = max(shade, shown * (1.0 - smoothstep(-20.0 * u, 22.0 * u, under)));
+            if (d < 0.5) {
+                pane = glass(at, p, h, r, look[i].z, d);
+                part = shown * clamp(0.5 - d, 0.0, 1.0);
+            }
+        }
+    }
+    c *= 1.0 - 0.27 * shade;
+    return half4(float4(mix(c, pane, part), mix(bare.a, 1.0, part)));
+}

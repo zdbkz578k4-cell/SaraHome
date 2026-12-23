@@ -76,6 +76,11 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     keys="$keys
     <boolean name=\"dock_autohide\" value=\"false\" />"
   fi
+  # «+noglass»: the cards on their own grounds, as they are when «البطاقات الزجاجية» is turned off.
+  if [[ "$note" == *+noglass* ]]; then
+    keys="$keys
+    <boolean name=\"glass_on\" value=\"false\" />"
+  fi
   # «np ...»: the right card's slot on «يُشغَّل الآن»; «np granted ...» also gives the notification access first.
   if [[ "$note" == np* ]]; then
     keys="$keys

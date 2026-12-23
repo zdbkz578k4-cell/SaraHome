@@ -14,17 +14,17 @@ final class MapButtons {
     private MapButtons() {
     }
 
-    /** A round button of the map: white by day, deep blue by night, with its drawing inside. */
+    /** A round button of the map: white by day, deep blue by night (or the home's glass), with its drawing inside. */
     static final class Round extends FrameLayout {
         private final Mark mark;
         private final float u;
+        private boolean glass;
 
         Round(Context context, boolean compass, float unit, String name, Runnable click) {
             super(context);
             u = unit;
             mark = compass ? new Compass(context) : new Locate(context);
             addView(mark, new FrameLayout.LayoutParams(-1, -1));
-            setElevation(6 * u);
             setClickable(true);
             setContentDescription(name);
             setOnClickListener(v -> {
@@ -33,14 +33,24 @@ final class MapButtons {
             });
         }
 
+        void setGlass(boolean on) {
+            glass = on;
+            setDay(mark.day);
+        }
+
         void setDay(boolean day) {
+            mark.day = day;
+            mark.invalidate();
+            setElevation(glass ? 0 : 6 * u); // the glass draws its own shadow
+            if (glass) {
+                setBackground(null);
+                return;
+            }
             GradientDrawable g = new GradientDrawable();
             g.setShape(GradientDrawable.OVAL);
             g.setColor(day ? 0xFFFFFFFF : 0xFF14243D);
             if (!day) g.setStroke(Math.max(1, Math.round(1.5f * u)), 0x22FFFFFF);
             setBackground(g);
-            mark.day = day;
-            mark.invalidate();
         }
 
         /** The compass's needle points to the north: the map's bearing turned back. */
