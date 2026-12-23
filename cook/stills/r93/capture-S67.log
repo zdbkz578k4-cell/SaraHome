@@ -1,0 +1,186 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+S67 mp3: usage: sm list-disks [adoptable]
+S67 mp3:        sm list-volumes [public|private|emulated|stub|all]
+S67 mp3:        sm has-adoptable
+S67 mp3:        sm get-primary-storage-uuid
+S67 mp3:        sm set-force-adoptable [on|off|default]
+S67 mp3:        sm set-virtual-disk [true|false]
+S67 mp3: 
+S67 mp3:        sm partition DISK [public|private|mixed] [ratio]
+S67 mp3:        sm mount VOLUME
+S67 mp3:        sm unmount VOLUME
+S67 mp3:        sm format VOLUME
+S67 mp3:        sm benchmark VOLUME
+S67 mp3:        sm idle-maint [run|abort]
+S67 mp3:        sm fstrim
+S67 mp3: 
+S67 mp3:        sm forget [UUID|all]
+S67 mp3: 
+S67 mp3:        sm start-checkpoint <num-retries>
+S67 mp3: 
+S67 mp3:        sm supports-checkpoint
+S67 mp3: 
+S67 mp3:        sm unmount-app-data-dirs PACKAGE_NAME PID USER_ID
+S67 mp3: 
+S67 mp3: made: 
+S67 mp3: usage: sm list-disks [adoptable]
+S67 mp3:        sm list-volumes [public|private|emulated|stub|all]
+S67 mp3:        sm has-adoptable
+S67 mp3:        sm get-primary-storage-uuid
+S67 mp3:        sm set-force-adoptable [on|off|default]
+S67 mp3:        sm set-virtual-disk [true|false]
+S67 mp3: 
+S67 mp3:        sm partition DISK [public|private|mixed] [ratio]
+S67 mp3:        sm mount VOLUME
+S67 mp3:        sm unmount VOLUME
+S67 mp3:        sm format VOLUME
+S67 mp3:        sm benchmark VOLUME
+S67 mp3:        sm idle-maint [run|abort]
+S67 mp3:        sm fstrim
+S67 mp3: 
+S67 mp3:        sm forget [UUID|all]
+S67 mp3: 
+S67 mp3:        sm start-checkpoint <num-retries>
+S67 mp3: 
+S67 mp3:        sm supports-checkpoint
+S67 mp3: 
+S67 mp3:        sm unmount-app-data-dirs PACKAGE_NAME PID USER_ID
+S67 mp3: 
+S67 mp3: usage: sm list-disks [adoptable]
+S67 mp3:        sm list-volumes [public|private|emulated|stub|all]
+S67 mp3:        sm has-adoptable
+S67 mp3:        sm get-primary-storage-uuid
+S67 mp3:        sm set-force-adoptable [on|off|default]
+S67 mp3:        sm set-virtual-disk [true|false]
+S67 mp3: 
+S67 mp3:        sm partition DISK [public|private|mixed] [ratio]
+S67 mp3:        sm mount VOLUME
+S67 mp3:        sm unmount VOLUME
+S67 mp3:        sm format VOLUME
+S67 mp3:        sm benchmark VOLUME
+S67 mp3:        sm idle-maint [run|abort]
+S67 mp3:        sm fstrim
+S67 mp3: 
+S67 mp3:        sm forget [UUID|all]
+S67 mp3: 
+S67 mp3:        sm start-checkpoint <num-retries>
+S67 mp3: 
+S67 mp3:        sm supports-checkpoint
+S67 mp3: 
+S67 mp3:        sm unmount-app-data-dirs PACKAGE_NAME PID USER_ID
+S67 mp3: 
+S67 mp3: disk , card: 
+S67 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 47.9 MB/s (1444608 bytes in 0.029s)
+S67 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 779.0 MB/s (1324224 bytes in 0.002s)
+S67 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 1098.7 MB/s (1504800 bytes in 0.001s)
+S67 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 619.4 MB/s (842688 bytes in 0.001s)
+S67 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 1062.6 MB/s (1865952 bytes in 0.002s)
+S67 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 1104.3 MB/s (1685376 bytes in 0.001s)
+S67 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 1341.0 MB/s (2889216 bytes in 0.002s)
+S67 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 595.5 MB/s (722304 bytes in 0.001s)
+S67 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 640.5 MB/s (782496 bytes in 0.001s)
+S67 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 1474.1 MB/s (3912480 bytes in 0.003s)
+S67 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 437.9 MB/s (541728 bytes in 0.001s)
+S67 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 328.8 MB/s (240768 bytes in 0.001s)
+S67 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 723.1 MB/s (1083456 bytes in 0.001s)
+S67 mp3: Result: Bundle[{}]
+S67 mp3: usage: adb shell content [subcommand] [options]
+S67 mp3: 
+S67 mp3: usage: adb shell content insert --uri <URI> [--user <USER_ID>] --bind <BINDING> [--bind <BINDING>...] [--extra <BINDING>
+S67 mp3:   <URI> a content provider URI.
+S67 mp3:   <BINDING> binds a typed value to a column and is formatted:
+S67 mp3:   <COLUMN_NAME>:<TYPE>:<COLUMN_VALUE> where:
+S67 mp3:   <TYPE> specifies data type such as:
+S67 mp3:   b - boolean, s - string, i - integer, l - long, f - float, d - double, n - null
+S67 mp3:   Note: Omit the value for passing an empty string, e.g column:s:
+S67 mp3:   Example:
+S67 mp3:   # Add "new_setting" secure setting with value "new_value".
+S67 mp3:   adb shell content insert --uri content://settings/secure --bind name:s:new_setting --bind value:s:new_value
+S67 mp3: 
+S67 mp3: usage: adb shell content update --uri <URI> [--user <USER_ID>] [--where <WHERE>] [--extra <BINDING>...]
+S67 mp3:   <WHERE> is a SQL style where clause in quotes (You have to escape single quotes - see example below).
+S67 mp3:   Example:
+S67 mp3:   # Change "new_setting" secure setting to "newer_value".
+S67 mp3:   adb shell content update --uri content://settings/secure --bind value:s:newer_value --where "name='new_setting'"
+S67 mp3: 
+S67 mp3: usage: adb shell content delete --uri <URI> [--user <USER_ID>] --bind <BINDING> [--bind <BINDING>...] [--where <WHERE>] 
+S67 mp3:   Example:
+S67 mp3:   # Remove "new_setting" secure setting.
+S67 mp3:   adb shell content delete --uri content://settings/secure --where "name='new_setting'"
+S67 mp3: 
+S67 mp3: usage: adb shell content query --uri <URI> [--user <USER_ID>] [--projection <PROJECTION>] [--where <WHERE>] [--sort <SOR
+S67 mp3:   <PROJECTION> is a list of colon separated column names and is formatted:
+S67 mp3:   <COLUMN_NAME>[:<COLUMN_NAME>...]
+S67 mp3:   <SORT_ORDER> is the order in which rows in the result should be sorted.
+S67 mp3:   Example:
+S67 mp3:   # Select "name" and "value" columns from secure settings where "name" is equal to "new_setting" and sort the result by
+S67 mp3:   adb shell content query --uri content://settings/secure --projection name:value --where "name='new_setting'" --sort "n
+S67 mp3: 
+S67 mp3: usage: adb shell content call --uri <URI> --method <METHOD> [--arg <ARG>]
+S67 mp3:        [--extra <BINDING> ...]
+S67 mp3:   <METHOD> is the name of a provider-defined method
+S67 mp3:   <ARG> is an optional string argument
+S67 mp3:   <BINDING> is like --bind above, typed data of the form <KEY>:{b,s,i,l,f,d}:<VAL>
+S67 mp3: 
+S67 mp3: usage: adb shell content read --uri <URI> [--user <USER_ID>]
+S67 mp3:   Example:
+S67 mp3:   adb shell 'content read --uri content://settings/system/ringtone_cache' > host.ogg
+S67 mp3: 
+S67 mp3: usage: adb shell content write --uri <URI> [--user <USER_ID>]
+S67 mp3:   Example:
+S67 mp3:   adb shell 'content write --uri content://settings/system/ringtone_cache' < host.ogg
+S67 mp3: 
+S67 mp3: usage: adb shell content gettype --uri <URI> [--user <USER_ID>]
+S67 mp3:   Example:
+S67 mp3:   adb shell content gettype --uri content://media/internal/audio/media/
+S67 mp3: 
+S67 mp3: 
+S67 mp3: [ERROR] No value for argument: --arg
+S67 mp3: Row: 0 _data=/storage/emulated/0/Music/متفرقات/وصفة القهوة.mp3, duration=240768
+S67 mp3: Row: 1 _data=/storage/emulated/0/Music/اجتماع الأحد.mp3, duration=1083456
+S67 mp3: Row: 2 _data=/storage/emulated/0/Music/ملف تالف.mp3, duration=NULL
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 856
+WaitTime: 864
+Complete
+S67 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">en 
+S67 map: touch «Audio files»
+S67 map: desc:Audio_files done
+S67 map: wait:5 done
+S67 map: next done
+S67 map: next done
+S67 map: wait:3 done
+S67 map: heard: Media button session is com.example.duohome/SaraHomeQuran (userId=0)
+S67 map: heard: SaraHomeQuran com.example.duohome/SaraHomeQuran (userId=0)
+S67 map: heard: package=com.example.duohome
+S67 map: heard: launchIntent=PendingIntent{ea6a230: PendingIntentRecord{37ddea9 com.example.duohome startActivity}}
+S67 map: heard: state=PlaybackState {state=PLAYING(3), position=0, buffered position=0, speed=1.0, updated=202097, actions=895, custom actions=[], active item id=-1, error=null}
+S67 map: heard: metadata: size=6, description=اجتماع الأحد, Music · Files on the box, null
+S67 map: 12-24 01:13:44.845  6820  6820 I SaraHome: sound files: 3 mp3, new drive: null
+S67 map: 12-24 01:13:46.816  6820  6820 I SaraHome: sound files: 3 mp3, new drive: null
+S67 map: 12-24 01:13:49.163  6820  6820 I SaraHome: sound files: 3 mp3, new drive: null
+S67 map: 12-24 01:13:56.148  6820  6820 I SaraHome: sound files: 3 mp3, new drive: null
+S67 map: heard done
+S67 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+3m26s637ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S67 map: location: last location=null
+S67 map: location: 10192/com.example.duohome/7650B8B8 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S67 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+3m26s637ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S67 map: location: 10192/com.example.duohome/7650B8B8 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S67 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+3m26s637ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S67 map: location: 12-23 22:12:04.965: fused provider +registration 10192/com.example.duohome/CAC0AD08 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S67 map: location: 12-23 22:12:05.017: fused provider +registration 10192/com.example.duohome/1B20B734 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S67 Total frames rendered: 213
+S67 Janky frames: 212 (99.53%)
+S67 Janky frames (legacy): 208 (97.65%)
+S67 50th percentile: 150ms
+S67 90th percentile: 200ms
+S67 99th percentile: 1050ms
+S67 50th gpu percentile: 4950ms
+S67 90th gpu percentile: 4950ms
+S67 99th gpu percentile: 4950ms
+S67 1280x720 en - drive=off: 684297 bytes
