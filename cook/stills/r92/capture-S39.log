@@ -1,0 +1,39 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1027
+WaitTime: 1037
+Complete
+S39 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S39 map: fix done
+S39 map: tap:1750:560 done
+S39 map: wait:14 done
+S39 map: touch «ابدأ»
+S39 map: text:ابدأ done
+S39 map: wait:2 done
+S39 map: https://routing.openstreetmap.de/routed-car: 2308 m
+S39 map: driving 16 seconds
+S39 map: drive:200 done
+S39 map: tap:1440:180 done
+S39 map: location: last location=Location[gps 24.713960,46.676447 hAcc=5.0 et=+3m7s652ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S39 map: location: last location=null
+S39 map: location: 10192/com.example.duohome/A686BC8D Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S39 map: location: last location=Location[fused 24.714063,46.676493 hAcc=5.0 et=+3m7s652ms alt=600.0 vAcc=0.425 vel=14.877817 sAcc=0.5 bear=32.094753 bAcc=30.0]
+S39 map: location: 10192/com.example.duohome/A686BC8D Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S39 map: location: last location=Location[gps 24.713960,46.676447 hAcc=5.0 et=+3m7s652ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S39 map: location: 12-23 22:26:31.251: fused provider +registration 10192/com.example.duohome/2348CC0F -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S39 map: location: 12-23 22:26:31.276: fused provider +registration 10192/com.example.duohome/85BCB008 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S39 Total frames rendered: 190
+S39 Janky frames: 189 (99.47%)
+S39 Janky frames (legacy): 51 (26.84%)
+S39 50th percentile: 61ms
+S39 90th percentile: 133ms
+S39 99th percentile: 500ms
+S39 50th gpu percentile: 4950ms
+S39 90th gpu percentile: 4950ms
+S39 99th gpu percentile: 4950ms
+S39 1920x720 ar - drive=off: 1009741 bytes
