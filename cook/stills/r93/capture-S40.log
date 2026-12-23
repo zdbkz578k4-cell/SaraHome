@@ -1,0 +1,33 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1023
+WaitTime: 1029
+Complete
+S40 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S40 map: fix done
+S40 map: drag:120:480:330:420 done
+S40 map: tap:90:450 done
+S40 map: wait:14 done
+S40 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m42s687ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S40 map: location: last location=null
+S40 map: location: 10192/com.example.duohome/16F0A51E Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S40 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+2m42s687ms alt=600.0 vAcc=0.46458334 vel=0.0 sAcc=0.5]
+S40 map: location: 10192/com.example.duohome/16F0A51E Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S40 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m42s687ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S40 map: location: 12-23 21:55:01.750: fused provider +registration 10192/com.example.duohome/1E3622AB -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S40 map: location: 12-23 21:55:01.771: fused provider +registration 10192/com.example.duohome/551D39F5 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S40 Total frames rendered: 49
+S40 Janky frames: 49 (100.00%)
+S40 Janky frames (legacy): 18 (36.73%)
+S40 50th percentile: 300ms
+S40 90th percentile: 650ms
+S40 99th percentile: 700ms
+S40 50th gpu percentile: 4950ms
+S40 90th gpu percentile: 4950ms
+S40 99th gpu percentile: 4950ms
+S40 1280x720 ar - drive=off: 857622 bytes
