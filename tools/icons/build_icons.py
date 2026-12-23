@@ -45,6 +45,14 @@ MATERIAL = {
     'history': 'history-rounded', 'news': 'newspaper-rounded', 'sport': 'sports-soccer-rounded',
     'live': 'sensors-rounded', 'library': 'video-library-rounded', 'follow': 'person-add-rounded',
     'unfollow': 'person-remove-rounded',
+    # the box's page («تطوير العلبة»)
+    'chip': 'memory-rounded', 'link': 'link-rounded', 'linkoff': 'link-off-rounded', 'undo': 'undo-rounded',
+    'report': 'description-rounded', 'home': 'home-rounded', 'key': 'key-rounded', 'motion': 'animation-rounded',
+    'aspect': 'aspect-ratio-rounded', 'daynight': 'routine-rounded', 'update': 'system-update-alt-rounded',
+    'lock': 'lock-rounded', 'power': 'power-settings-new-rounded', 'help': 'help-rounded', 'erase': 'backspace-rounded',
+    'heat': 'thermostat-rounded', 'clock': 'schedule-rounded', 'disk': 'hard-drive-rounded', 'speed': 'speed-rounded',
+    'car': 'directions-car-rounded', 'bluetooth': 'bluetooth-rounded', 'screen': 'tv-rounded', 'cable': 'usb-rounded',
+    'share': 'share', 'phone': 'smartphone',
     # the system's apps
     'call': 'call-rounded', 'person': 'person-rounded', 'alarm': 'alarm-rounded', 'camera': 'photo-camera-rounded',
     'folder': 'folder-rounded', 'image': 'image-rounded', 'calculate': 'calculate-rounded', 'sms': 'sms-rounded',

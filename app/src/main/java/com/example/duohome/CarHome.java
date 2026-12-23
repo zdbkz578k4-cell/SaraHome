@@ -75,6 +75,8 @@ final class CarHome {
     final RearScreen rear;
     final Widgets widgets = new Widgets(this);
     final RamCleaner ram = new RamCleaner(this);
+    /** 5.6.0-car: «تطوير العلبة»: what no screen of the box offers, over a link to the box itself. */
+    final BoxPage boxPage;
     final AppsPage appsPage = new AppsPage(this);
     /** 5.5.0-car: YouTube's page, opened from the video card. */
     final TubePage tubePage = new TubePage(this);
@@ -108,6 +110,7 @@ final class CarHome {
 
     CarHome(HomeActivity home) {
         this.home = home;
+        this.boxPage = new BoxPage(this);
         this.quran = new QuranPlayer(home, home.prefs);
         this.library = new QuranLibrary(this);
         this.rear = new RearScreen(this);
@@ -201,6 +204,7 @@ final class CarHome {
         deck = new CarDeck(this);
         view.addView(deck.view, new FrameLayout.LayoutParams(-1, -1));
         applyBackdropTheme();
+        view.post(boxPage::unanswered);
     }
 
     /** The box's apps in the driver's order (the home's dock shows the first ones). */
@@ -475,6 +479,7 @@ final class CarHome {
                 {DeckIcon.DOWNLOAD, L10n.t("استقبال ملفات"), L10n.t("من الجوال"), 0xFF22C55E, (Runnable) files::open},
                 {DeckIcon.BOLT, L10n.t("تنظيف الذاكرة"), null, 0xFFF43F5E, (Runnable) ram::open},
                 {DeckIcon.WIFI, L10n.t("واي فاي"), null, 0xFF3B82F6, (Runnable) this::openWifi},
+                {DeckIcon.CHIP, L10n.t("تطوير العلبة"), null, 0xFF6366F1, (Runnable) boxPage::open},
                 {DeckIcon.PIN, L10n.t("مدينة الطقس"), city, 0xFF06B6D4,
                         (Runnable) () -> { listBack = this::openQuickMenu; openCityPicker(false); }},
                 {DeckIcon.GEAR, L10n.t("إعدادات سارة هوم"), null, 0xFF8B5CF6,
@@ -1012,6 +1017,7 @@ final class CarHome {
             theme = CarBackdrops.byId(resolved);
             applyBackdropTheme();
             appsChanged();
+            boxPage.tweaks.night(theme.light);
         }
         if (deck != null) deck.refresh();
     }
@@ -1024,6 +1030,7 @@ final class CarHome {
         deck.resume();
         showing = true;
         widgets.resume();
+        boxPage.resumed();
         // The network refreshes wait for the first frame, so the home shows at once and fills in after.
         handler.removeCallbacks(networkLater);
         handler.postDelayed(networkLater, 400L);
@@ -1078,6 +1085,7 @@ final class CarHome {
     /** The activity is going away: stop the timers and release the player. */
     void destroy() {
         files.close();
+        boxPage.close();
         pause();
         deck.destroy();
         if (map != null) map.destroy();
@@ -1118,6 +1126,8 @@ final class CarHome {
             appsPage.back();
         } else if (library.showing()) {
             library.close();
+        } else if (boxPage.showing()) {
+            boxPage.back();
         } else if (ram.showing()) {
             ram.close();
         } else if (files.showing()) {

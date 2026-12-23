@@ -149,10 +149,19 @@ final class RamCleaner {
                 } catch (Exception ignored) {
                 }
             }
-            handler.postDelayed(() -> {
+            Runnable measure = () -> handler.postDelayed(() -> {
                 busy = false;
                 done.accept(Math.max(0, memory()[0] - before));
             }, 1500L);
+            // 5.6.0-car: «تنظيف أعمق»: the same apps closed for good, so none comes back by itself.
+            BoxLink box = BoxLink.get(tv.home);
+            StringBuilder close = new StringBuilder();
+            if (box.prefs.getBoolean("deep", false)) {
+                BoxApps safe = new BoxApps(box);
+                for (String p : pkgs) if (safe.mayClose(p)) close.append("am force-stop ").append(p).append("; ");
+            }
+            if (close.length() == 0) measure.run();
+            else box.run(b -> b.sh(close.toString(), 30000), r -> measure.run());
         });
     }
 

@@ -60,6 +60,8 @@ final class FileDrop {
     private volatile ServerSocket server;
     private ExecutorService pool;
     private String key;
+    /** 5.6.0-car: a file of the box offered to the phone (the box's report), or null. */
+    private File offered;
     private final List<Received> received = new ArrayList<>();
 
     private static final class Received {
@@ -190,8 +192,15 @@ final class FileDrop {
         start();
     }
 
+    /** 5.6.0-car: the page opened to give the phone one file: its page then starts with a download button. */
+    void give(File f) {
+        open();
+        offered = f;
+    }
+
     void close() {
         stop();
+        offered = null;
         if (page == null) return;
         tv.view.removeView(page);
         page = null;
@@ -213,7 +222,7 @@ final class FileDrop {
         Bitmap b = QrCode.bitmap(url, px(274));
         qr.setImageBitmap(b);
         address.setText(url);
-        status.setText(L10n.t("جاهز للاستقبال · يتوقف عند إغلاق الصفحة"));
+        status.setText(L10n.t(offered != null ? "صوّر الرمز، ثم اضغط «نزّل التقرير» في جوالك" : "جاهز للاستقبال · يتوقف عند إغلاق الصفحة"));
     }
 
     private void fillList() {
@@ -334,6 +343,11 @@ final class FileDrop {
             String k = key;
             if ("GET".equals(method) && path.equals("/" + k)) {
                 send(out, "200 OK", "text/html; charset=utf-8", phonePage().getBytes(StandardCharsets.UTF_8));
+            } else if ("GET".equals(method) && path.equals("/" + k + "/report") && offered != null) {
+                out.write("HTTP/1.1 200 OK\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Disposition: attachment; filename=\"".getBytes(StandardCharsets.US_ASCII));
+                out.write((offered.getName() + "\"\r\nContent-Length: " + offered.length() + "\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
+                java.nio.file.Files.copy(offered.toPath(), out);
+                out.flush();
             } else if ("POST".equals(method) && path.equals("/" + k + "/up") && length >= 0) {
                 String name = "file";
                 for (String kv : query.split("&")) {
@@ -445,6 +459,26 @@ final class FileDrop {
         }
     }
 
+    /** Keeps a copy of a file in «التنزيلات/SaraHome» and gives its address for other apps; null where that fails. */
+    static Uri keep(android.content.Context c, File f, String mime) {
+        if (Build.VERSION.SDK_INT < 29) return null;
+        ContentResolver cr = c.getContentResolver();
+        try {
+            ContentValues v = new ContentValues();
+            v.put(MediaStore.MediaColumns.DISPLAY_NAME, f.getName());
+            v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+            v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/" + FOLDER);
+            Uri uri = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+            if (uri == null) return null;
+            try (OutputStream os = cr.openOutputStream(uri)) {
+                java.nio.file.Files.copy(f.toPath(), os);
+            }
+            return uri;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     /** The car's IPv4 address on Wi-Fi or on a hotspot (wlan first). */
     private static String ownAddress() {
         String best = null;
@@ -478,6 +512,9 @@ final class FileDrop {
                 + ".f{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid #ffffff12;font-size:15px}"
                 + ".f span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ok{color:#7BD88F}.er{color:#FF8A80}"
                 + "</style></head><body><div class=c><h1>أرسل إلى <b>سارة هوم</b></h1><p>اختر ما تريد وسيصل إلى السيارة مباشرة</p>"
+                + (offered == null ? "" : "<a href='" + key + "/report' download style='display:block;margin:0 0 16px;padding:16px;"
+                + "border-radius:999px;background:#22C55E;color:#052E16;text-align:center;font-weight:700;font-size:18px;"
+                + "text-decoration:none'>⬇ نزّل تقرير العلبة</a>")
                 + "<label for=i>📁 اختر الملفات</label><input id=i type=file multiple><div id=l></div>"
                 + "<button id=b disabled>أرسل</button></div><script>"
                 + "var i=document.getElementById('i'),l=document.getElementById('l'),b=document.getElementById('b'),rows=[];"

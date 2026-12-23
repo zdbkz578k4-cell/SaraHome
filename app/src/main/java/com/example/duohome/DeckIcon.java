@@ -21,7 +21,12 @@ final class DeckIcon extends Drawable {
             T_ROUND_LEFT = 42, T_ROUND_RIGHT = 43, T_OFF_ROUTE = 44, EQ = 45, STAR = 46, STAR_OFF = 47, SURAHS = 48,
             SAVED = 49, SAVE = 50, TOUCH = 51, TOP = 52, INFO = 53, HIDE = 54, PERSON = 55, TRASH = 56,
             SEARCH = 57, FIRE = 58, SUBS = 59, HISTORY = 60, NEWS = 61, SPORT = 62, LIVE = 63, LIBRARY = 64,
-            FOLLOW = 65, UNFOLLOW = 66;
+            FOLLOW = 65, UNFOLLOW = 66,
+            // the box's page
+            CHIP = 67, LINK = 68, LINK_OFF = 69, UNDO = 70, REPORT = 71, HOME = 72, KEY = 73, MOTION
+            = 74, ASPECT = 75, DAY_NIGHT = 76, UPDATE = 77, LOCK = 78, POWER = 79, HELP = 80, ERASE
+            = 81, HEAT = 82, CLOCK = 83, DISK = 84, SPEED = 85, CAR = 86, BLUETOOTH = 87, SCREEN =
+            88, CABLE = 89, SHARE = 90, PHONE = 91;
     private final Drawable glyph;
     private final int size;
     /** The play controls sit small in their square; they are drawn larger to weigh the same as the rest. */
@@ -98,6 +103,31 @@ final class DeckIcon extends Drawable {
             case LIBRARY: return R.drawable.ms_library;
             case FOLLOW: return R.drawable.ms_follow;
             case UNFOLLOW: return R.drawable.ms_unfollow;
+            case CHIP: return R.drawable.ms_chip;
+            case LINK: return R.drawable.ms_link;
+            case LINK_OFF: return R.drawable.ms_linkoff;
+            case UNDO: return R.drawable.ms_undo;
+            case REPORT: return R.drawable.ms_report;
+            case HOME: return R.drawable.ms_home;
+            case KEY: return R.drawable.ms_key;
+            case MOTION: return R.drawable.ms_motion;
+            case ASPECT: return R.drawable.ms_aspect;
+            case DAY_NIGHT: return R.drawable.ms_daynight;
+            case UPDATE: return R.drawable.ms_update;
+            case LOCK: return R.drawable.ms_lock;
+            case POWER: return R.drawable.ms_power;
+            case HELP: return R.drawable.ms_help;
+            case ERASE: return R.drawable.ms_erase;
+            case HEAT: return R.drawable.ms_heat;
+            case CLOCK: return R.drawable.ms_clock;
+            case DISK: return R.drawable.ms_disk;
+            case SPEED: return R.drawable.ms_speed;
+            case CAR: return R.drawable.ms_car;
+            case BLUETOOTH: return R.drawable.ms_bluetooth;
+            case SCREEN: return R.drawable.ms_screen;
+            case CABLE: return R.drawable.ms_cable;
+            case SHARE: return R.drawable.ms_share;
+            case PHONE: return R.drawable.ms_phone;
             case NOTE:
             default: return R.drawable.ms_music;
         }

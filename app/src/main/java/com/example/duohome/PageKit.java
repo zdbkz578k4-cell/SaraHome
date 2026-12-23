@@ -15,7 +15,7 @@ import android.widget.TextView;
  * Sizes are in the pages' design units: 1280 × 720, scaled to the screen.
  */
 final class PageKit {
-    static final int AMBER = 0, BLUE = 1, GREEN = 2, ROSE = 3;
+    static final int AMBER = 0, BLUE = 1, GREEN = 2, ROSE = 3, INDIGO = 4;
 
     final CarHome tv;
 
@@ -54,13 +54,14 @@ final class PageKit {
         return light() ? 0x120F172A : 0x14FFFFFF;
     }
 
-    /** A count's or a tag's colour on its own soft ground: amber, blue, green or rose. */
+    /** A count's or a tag's colour on its own soft ground: amber, blue, green, rose or indigo. */
     int tone(int which) {
         boolean d = light();
         switch (which) {
             case BLUE: return d ? 0xFF2563EB : 0xFF93C5FD;
             case GREEN: return d ? 0xFF16A34A : 0xFF86EFAC;
             case ROSE: return d ? 0xFFE11D48 : 0xFFFDA4AF;
+            case INDIGO: return d ? 0xFF4F46E5 : 0xFFC7D2FE;
             default: return d ? 0xFFB45309 : 0xFFFCD34D;
         }
     }
@@ -70,6 +71,7 @@ final class PageKit {
             case BLUE: return 0x243B82F6;
             case GREEN: return 0x2622C55E;
             case ROSE: return 0x24F43F5E;
+            case INDIGO: return 0x29818CF8;
             default: return 0x24F59E0B;
         }
     }
