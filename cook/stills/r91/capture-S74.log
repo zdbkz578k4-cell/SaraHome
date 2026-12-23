@@ -1,0 +1,76 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+S74 mp3: made: public:7,305 mounted 3815-081B
+S74 mp3: disk disk:7,304, card: public:7,305 mounted 3815-081B
+S74 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 31.3 MB/s (1444608 bytes in 0.044s)
+S74 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/3815-081B/قصص مسموعة/رحلة الشمال - الجزء 2.mp3': remote fc
+S74 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 1033.4 MB/s (1504800 bytes in 0.001s)
+S74 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 677.7 MB/s (842688 bytes in 0.001s)
+S74 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/3815-081B/كتب صوتية/إدارة_الوقت_الفصل_1.mp3': remote fchow
+S74 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 1083.7 MB/s (1685376 bytes in 0.001s)
+S74 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 1777.7 MB/s (2889216 bytes in 0.002s)
+S74 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/3815-081B/Lessons/01 - English lesson one.mp3': remote fch
+S74 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/3815-081B/Lessons/02 - English lesson two.mp3': remote fch
+S74 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/3815-081B/Lessons/03 - A long English lesson with a long n
+S74 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/3815-081B/مخفي/قصة قبل النوم.mp3': remote fchown failed: O
+S74 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 318.4 MB/s (240768 bytes in 0.001s)
+S74 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 829.9 MB/s (1083456 bytes in 0.001s)
+S74 mp3: Result: Bundle[{}]
+S74 mp3: Result: Bundle[{}]
+S74 mp3: Row: 0 _data=/storage/emulated/0/Music/متفرقات/وصفة القهوة.mp3, duration=240768
+S74 mp3: Row: 1 _data=/storage/emulated/0/Music/اجتماع الأحد.mp3, duration=1083456
+S74 mp3: Row: 2 _data=/storage/emulated/0/Music/ملف تالف.mp3, duration=NULL
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 445
+WaitTime: 486
+Complete
+S74 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S74 map: touch «ملفات الصوت»
+S74 map: desc:ملفات_الصوت done
+S74 map: wait:6 done
+S74 map: heard: Media button session is com.example.duohome/SaraHomeQuran (userId=0)
+S74 map: heard: SaraHomeQuran com.example.duohome/SaraHomeQuran (userId=0)
+S74 map: heard: package=com.example.duohome
+S74 map: heard: launchIntent=PendingIntent{9bfb874: PendingIntentRecord{e8d119d com.example.duohome startActivity}}
+S74 map: heard: state=PlaybackState {state=PLAYING(3), position=0, buffered position=0, speed=1.0, updated=166190, actions=895, custom actions=[], active item id=-1, error=null}
+S74 map: heard: metadata: size=6, description=اجتماع الأحد, Music · ملفات العلبة, null
+S74 map: 12-24 00:49:48.915  6249  6249 I SaraHome: sound files: 3 mp3, new drive: null
+S74 map: 12-24 00:49:50.201  6249  6249 I SaraHome: sound files: 3 mp3, new drive: null
+S74 map: 12-24 00:49:53.720  6249  6249 I SaraHome: sound files: 3 mp3, new drive: null
+S74 map: 12-24 00:50:00.702  6249  6249 I SaraHome: sound files: 3 mp3, new drive: null
+S74 map: heard done
+S74 map: eject done
+S74 map: wait:12 done
+S74 map: heard: Media button session is com.example.duohome/SaraHomeQuran (userId=0)
+S74 map: heard: SaraHomeQuran com.example.duohome/SaraHomeQuran (userId=0)
+S74 map: heard: package=com.example.duohome
+S74 map: heard: launchIntent=PendingIntent{9bfb874: PendingIntentRecord{e8d119d com.example.duohome startActivity}}
+S74 map: heard: state=PlaybackState {state=PLAYING(3), position=0, buffered position=0, speed=1.0, updated=166190, actions=895, custom actions=[], active item id=-1, error=null}
+S74 map: heard: metadata: size=6, description=اجتماع الأحد, Music · ملفات العلبة, null
+S74 map: 12-24 00:49:53.720  6249  6249 I SaraHome: sound files: 3 mp3, new drive: null
+S74 map: 12-24 00:50:00.702  6249  6249 I SaraHome: sound files: 3 mp3, new drive: null
+S74 map: 12-24 00:50:15.204  6249  6249 I SaraHome: sound files: 3 mp3, new drive: null
+S74 map: 12-24 00:50:15.473  6249  6249 I SaraHome: sound files: 3 mp3, new drive: null
+S74 map: heard done
+S74 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+3m7s723ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S74 map: location: last location=null
+S74 map: location: 10192/com.example.duohome/12EADF93 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S74 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+3m7s723ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S74 map: location: 10192/com.example.duohome/12EADF93 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S74 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+3m7s723ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S74 map: location: 12-23 21:48:29.968: fused provider +registration 10192/com.example.duohome/BC4E66AA -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S74 map: location: 12-23 21:48:30.077: fused provider +registration 10192/com.example.duohome/EDDE0919 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S74 Total frames rendered: 347
+S74 Janky frames: 347 (100.00%)
+S74 Janky frames (legacy): 331 (95.39%)
+S74 50th percentile: 101ms
+S74 90th percentile: 150ms
+S74 99th percentile: 250ms
+S74 50th gpu percentile: 4950ms
+S74 90th gpu percentile: 4950ms
+S74 99th gpu percentile: 4950ms
+S74 1920x720 ar - drive=off: 865368 bytes
