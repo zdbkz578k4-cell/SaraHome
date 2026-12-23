@@ -1,0 +1,58 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+S71 mp3: made: public:7,305 mounted 87A9-08F4
+S71 mp3: disk disk:7,304, card: public:7,305 mounted 87A9-08F4
+S71 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 37.1 MB/s (1444608 bytes in 0.037s)
+S71 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/87A9-08F4/قصص مسموعة/رحلة الشمال - الجزء 2.mp3': remote fc
+S71 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/87A9-08F4/قصص مسموعة/رحلة الشمال - الجزء 10.mp3': remote f
+S71 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/87A9-08F4/قصص مسموعة/حكايات الجدة.mp3': remote fchown fail
+S71 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/87A9-08F4/كتب صوتية/إدارة_الوقت_الفصل_1.mp3': remote fchow
+S71 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/87A9-08F4/كتب صوتية/إدارة_الوقت_الفصل_2.mp3': remote fchow
+S71 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/87A9-08F4/تسجيلات/مجلس الخميس.mp3': remote fchown failed: 
+S71 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/87A9-08F4/Lessons/01 - English lesson one.mp3': remote fch
+S71 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 562.3 MB/s (782496 bytes in 0.001s)
+S71 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/87A9-08F4/Lessons/03 - A long English lesson with a long n
+S71 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/87A9-08F4/مخفي/قصة قبل النوم.mp3': remote fchown failed: O
+S71 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 267.1 MB/s (240768 bytes in 0.001s)
+S71 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 762.8 MB/s (1083456 bytes in 0.001s)
+S71 mp3: Result: Bundle[{}]
+S71 mp3: Result: Bundle[{}]
+S71 mp3: Row: 0 _data=/storage/emulated/0/Music/متفرقات/وصفة القهوة.mp3, duration=240768
+S71 mp3: Row: 1 _data=/storage/emulated/0/Music/اجتماع الأحد.mp3, duration=1083456
+S71 mp3: Row: 2 _data=/storage/emulated/0/Music/ملف تالف.mp3, duration=NULL
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 595
+WaitTime: 609
+Complete
+S71 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">en 
+S71 map: touch «Audio files»
+S71 map: desc:Audio_files done
+S71 map: wait:4 done
+S71 map: touch «Audio files»
+S71 map: desc:Audio_files done
+S71 map: wait:3 done
+S71 map: tap:1650:82 done
+S71 map: type:lesson done
+S71 map: wait:2 done
+S71 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+3m6s707ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S71 map: location: last location=null
+S71 map: location: 10192/com.example.duohome/E766A242 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S71 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+3m6s707ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S71 map: location: 10192/com.example.duohome/E766A242 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S71 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+3m6s707ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S71 map: location: 12-23 22:09:45.437: fused provider +registration 10192/com.example.duohome/1EE5DA8D -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S71 map: location: 12-23 22:09:45.459: fused provider +registration 10192/com.example.duohome/540AAD04 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S71 Total frames rendered: 350
+S71 Janky frames: 350 (100.00%)
+S71 Janky frames (legacy): 345 (98.57%)
+S71 50th percentile: 133ms
+S71 90th percentile: 200ms
+S71 99th percentile: 950ms
+S71 50th gpu percentile: 4950ms
+S71 90th gpu percentile: 4950ms
+S71 99th gpu percentile: 4950ms
+S71 1920x720 en - drive=off: 97556 bytes
