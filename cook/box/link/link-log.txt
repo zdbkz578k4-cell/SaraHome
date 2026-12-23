@@ -1,13 +1,12 @@
-12-23 00:56:57.957 W/Looper  (  491): Slow dispatch took 216ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=8
-12-23 00:57:01.293 I/adbd    ( 2057): Waiting for persist.adb.tls_server.enable=1
-12-23 00:57:01.322 W/Looper  (  491): Slow delivery took 260ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=1
-12-23 00:57:01.325 I/adbd    ( 2057): adbd_auth: received a new framework connection
-12-23 00:57:01.326 I/adbd    ( 2057): adbd_auth: received new framework fd 18 (current = -1)
-12-23 00:57:01.760 I/adbd    ( 2057): Calling send_auth_request...
-12-23 00:57:01.836 I/adbd    ( 2057): adbd_auth: loading keys from /data/misc/adb/adb_keys
-12-23 00:57:01.839 I/adbd    ( 2057): adb client authorized
-12-23 00:57:08.397 I/WindowManager(  491): ANR in ActivityRecord{f4dd8fb u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity} t8}.  Reason: Application does not have a focused window
-12-23 00:57:26.822 E/ActivityManager(  491): ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
-12-23 00:58:48.332 E/MDnsManager(  491): 	at android.net.connectivity.com.android.server.NsdService$NsdStateMachine.maybeStartDaemon(Unknown Source:41)
-12-23 00:58:48.332 E/MDnsManager(  491): 	at android.net.connectivity.com.android.server.NsdService$NsdStateMachine.-$$Nest$mmaybeStartDaemon(Unknown Source:0)
-12-23 00:58:48.332 E/MDnsManager(  491): 	at android.net.connectivity.com.android.server.NsdService$NsdStateMachine$EnabledState.processMessage(Unknown Source:1089)
+12-23 00:04:38.692 I/adbd    ( 1880): Waiting for persist.adb.tls_server.enable=1
+12-23 00:04:38.823 I/adbd    ( 1923): Waiting for persist.adb.tls_server.enable=1
+12-23 00:04:38.855 I/adbd    ( 1923): adbd_auth: received a new framework connection
+12-23 00:04:38.855 I/adbd    ( 1923): adbd_auth: received new framework fd 18 (current = -1)
+12-23 00:04:38.858 I/adbd    ( 1923): Calling send_auth_request...
+12-23 00:04:38.872 I/adbd    ( 1923): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-23 00:04:38.875 I/adbd    ( 1923): adb client authorized
+12-23 00:04:45.474 I/WindowManager(  488): ANR in ActivityRecord{3020afb u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity} t8}.  Reason: Application does not have a focused window
+12-23 00:04:54.608 E/ActivityManager(  488): ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+12-23 00:06:14.193 E/MDnsManager(  488): 	at android.net.connectivity.com.android.server.NsdService$NsdStateMachine.maybeStartDaemon(Unknown Source:41)
+12-23 00:06:14.193 E/MDnsManager(  488): 	at android.net.connectivity.com.android.server.NsdService$NsdStateMachine.-$$Nest$mmaybeStartDaemon(Unknown Source:0)
+12-23 00:06:14.193 E/MDnsManager(  488): 	at android.net.connectivity.com.android.server.NsdService$NsdStateMachine$EnabledState.processMessage(Unknown Source:1089)
