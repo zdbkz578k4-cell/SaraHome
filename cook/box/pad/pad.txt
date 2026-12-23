@@ -1,24 +1,24 @@
-07:04:39 android 13 user adb.secure 1
-07:05:11 wifi 
-07:06:07 OK   step 1 is waiting 
-07:06:12 OK   step 1 done by itself 
-07:06:14 tap افتح الإعداد 890 604 1230 672 com.example.duohome
-07:06:19 OK   Android's page for windows over others opens | topResumedActivity=ActivityRecord{bfa6430 u0 com.android.settings/.Settings$OverlaySettingsActivity} t10}
-07:06:24 tap افتح الإعداد 890 604 1230 672 com.example.duohome
-07:06:29 OK   Android's page for Sara Home's notifications opens | topResumedActivity=ActivityRecord{7a8f761 u0 com.android.settings/.Settings$AppNotificationSettingsActivity} t10}
-07:06:33 tap افتح الإعداد 890 604 1230 672 com.example.duohome
-07:06:39 in front: topResumedActivity=ActivityRecord{ed1e230 u0 com.android.settings/.Settings$DevelopmentSettingsDashboardActivity} t10}
-07:06:42 OK   Android's developer options open | topResumedActivity=ActivityRecord{ed1e230 u0 com.android.settings/.Settings$DevelopmentSettingsDashboardActivity} t10}
-07:06:44 OK   the code window is over the settings 
-07:06:53 OK   the row «wireless debugging» has the name the page says | تصحيح الأخطاء اللاسلكي
-07:07:02 OK   Android asks about the network, with «always» | السماح باستخدام هذه الميزة على هذه الشبكة دائمًا
-07:07:05 OK   wireless debugging is on 
-07:07:08 OK   the row «pair with a code» has the name the page says | إقران الجهاز باستخدام رمز الإقران
-07:07:11 OK   Android shows six digits 
-07:07:15 OK   a wrong code typed 
-07:07:18 OK   a wrong code is refused, and said so 
-07:07:26 OK   Android shows new digits 
-07:07:32 OK   the right code typed 
-07:07:38 OK   linked, and Sara Home is back in front (11 s) 
-07:07:42 OK   Sara Home did not crash 
-07:07:42 failures: 0
+07:19:04 android 13 user adb.secure 1
+07:19:33 wifi 
+07:20:15 OK   step 1 is waiting 
+07:20:20 OK   step 1 done by itself 
+07:20:22 tap افتح الإعداد 890 604 1230 672 com.example.duohome
+07:20:27 OK   Android's page for windows over others opens | topResumedActivity=ActivityRecord{95a02fd u0 com.android.settings/.Settings$OverlaySettingsActivity} t10}
+07:20:32 tap افتح الإعداد 890 604 1230 672 com.example.duohome
+07:20:37 OK   Android's page for Sara Home's notifications opens | topResumedActivity=ActivityRecord{438ebb1 u0 com.android.settings/.Settings$AppNotificationSettingsActivity} t10}
+07:20:41 tap افتح الإعداد 890 604 1230 672 com.example.duohome
+07:20:47 in front: topResumedActivity=ActivityRecord{1f05929 u0 com.android.settings/.Settings$DevelopmentSettingsDashboardActivity} t10}
+07:20:49 OK   Android's developer options open | topResumedActivity=ActivityRecord{1f05929 u0 com.android.settings/.Settings$DevelopmentSettingsDashboardActivity} t10}
+07:20:51 OK   the code window is over the settings 
+07:21:00 OK   the row «wireless debugging» has the name the page says | تصحيح الأخطاء اللاسلكي
+07:21:09 OK   Android asks about the network, with «always» | السماح باستخدام هذه الميزة على هذه الشبكة دائمًا
+07:21:12 OK   wireless debugging is on 
+07:21:15 OK   the row «pair with a code» has the name the page says | إقران الجهاز باستخدام رمز الإقران
+07:21:18 OK   Android shows six digits 
+07:21:23 OK   a wrong code typed 
+07:21:25 OK   a wrong code is refused, and said so 
+07:21:33 OK   Android shows new digits 
+07:21:39 OK   the right code typed 
+07:21:42 OK   linked, and Sara Home is back in front (8 s) 
+07:21:45 OK   Sara Home did not crash 
+07:21:45 failures: 0
