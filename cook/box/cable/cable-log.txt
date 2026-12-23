@@ -1,17 +1,33 @@
-12-22 23:38:13.707 I/adbd    ( 2001): Waiting for persist.adb.tls_server.enable=1
-12-22 23:38:13.811 I/adbd    ( 2001): adbd_auth: received a new framework connection
-12-22 23:38:13.812 I/adbd    ( 2001): adbd_auth: received new framework fd 18 (current = -1)
-12-22 23:38:14.003 I/adbd    ( 2001): Calling send_auth_request...
-12-22 23:38:14.068 I/adbd    ( 2001): adbd_auth: loading keys from /data/misc/adb/adb_keys
-12-22 23:38:14.071 I/adbd    ( 2001): adb client authorized
-12-22 23:40:10.958 W/AdbDebuggingManager(  488): Read failed with count -1
-12-22 23:40:10.969 E/AdbDebuggingManager(  488): Caught an exception opening the socket: java.io.IOException: Connection refused
-12-22 23:40:11.026 I/adbd    ( 8107): Waiting for persist.adb.tls_server.enable=1
-12-22 23:40:12.060 I/adbd    ( 8107): Calling send_auth_request...
-12-22 23:40:12.062 I/adbd    ( 8107): adbd_auth: loading keys from /data/misc/adb/adb_keys
-12-22 23:40:12.064 I/adbd    ( 8107): adb client authorized
-12-22 23:40:12.970 I/adbd    ( 8107): adbd_auth: received a new framework connection
-12-22 23:40:12.971 I/adbd    ( 8107): adbd_auth: received new framework fd 26 (current = -1)
-12-22 23:40:12.971 I/adbd    ( 8107): adbd_auth: marking framework writable
-12-22 23:40:12.971 D/AdbDebuggingManager(  488): Received connected key message: QAAAAIca2FfJdMI3aGEdgY/wfHCNrcBUt81daxqqTLPZ+ZJQ/5VkwEiAsXW+AjuG0mZHc6fAraLXdRhK6x7TIO7nCPeVoJCRdqEJ/5SNb+0g4vn25A/0YpMpczQe8JDcYhmpscTJwg2ZulPZgZsQsPk+bqqkv3gNdQ5SM9g1bYZnhgyRPwdnfXXFN5AOvN0/ZaG3dwLuvrHAQLEHyVeEfBeLzNWHt0jiAHxhK4h2aozZ9kKfzZhu1Rgxvk3xZrwfltDZxPu5sMTLNHfmn+W1T11grd26fD87hQWX0LLve6dmYXRENVOXqS2Cfm17D3z0YhVLmaVX8Gitpot9gKCo8425uslhnEXRHHRUjlAd2xAurdfvJuYS3Xqn4pEkNZNUBR/TsHK7b/Nr2a8yzl+Lw7zvYdon1ZEH5Xc17k7qo6daCMlZKOLlTCrJv0E9jtgZkjreQpFl/VmNmJT4SyXOj1R1RZTYyIJ/Gs60947jaeH1PAqGnxqJATGQaYqcwNt4ESt4kos0Eusx6Oy4+yO1fjOhrI10/fyk27sAkQ5cQJlt1LzacJNtSBhKx6o7GCNAlFnZqs2gfCObmJ0yq4+R9SNkkXGj2aWSzvKB9Rm8vp6es7OEdiHWNmRImlKl+Ycoc1MJGx5yCfl0FhWq5JqQNbfwHpXH6AD7/yVXTy78hasnZm7d8qGmPQEAAQA= runner@unknown
-12-22 23:40:12.971 D/AdbDebuggingManager(  488): Logging key QAAAAIca2FfJdMI3aGEdgY/wfHCNrcBUt81daxqqTLPZ+ZJQ/5VkwEiAsXW+AjuG0mZHc6fAraLXdRhK6x7TIO7nCPeVoJCRdqEJ/5SNb+0g4vn25A/0YpMpczQe8JDcYhmpscTJwg2ZulPZgZsQsPk+bqqkv3gNdQ5SM9g1bYZnhgyRPwdnfXXFN5AOvN0/ZaG3dwLuvrHAQLEHyVeEfBeLzNWHt0jiAHxhK4h2aozZ9kKfzZhu1Rgxvk3xZrwfltDZxPu5sMTLNHfmn+W1T11grd26fD87hQWX0LLve6dmYXRENVOXqS2Cfm17D3z0YhVLmaVX8Gitpot9gKCo8425uslhnEXRHHRUjlAd2xAurdfvJuYS3Xqn4pEkNZNUBR/TsHK7b/Nr2a8yzl+Lw7zvYdon1ZEH5Xc17k7qo6daCMlZKOLlTCrJv0E9jtgZkjreQpFl/VmNmJT4SyXOj1R1RZTYyIJ/Gs60947jaeH1PAqGnxqJATGQaYqcwNt4ESt4kos0Eusx6Oy4+yO1fjOhrI10/fyk27sAkQ5cQJlt1LzacJNtSBhKx6o7GCNAlFnZqs2gfCObmJ0yq4+R9SNkkXGj2aWSzvKB9Rm8vp6es7OEdiHWNmRImlKl+Ycoc1MJGx5yCfl0FhWq5JqQNbfwHpXH6AD7/yVXTy78hasnZm7d8qGmPQEAAQA= runner@unknown, state = 4, alwaysAllow = true, lastConnectionTime = 1798004412971, authWindow = 604800000
+12-23 00:57:01.882 I/adbd    ( 1888): Waiting for persist.adb.tls_server.enable=1
+12-23 00:57:01.884 I/adbd    ( 1888): adbd_auth: received a new framework connection
+12-23 00:57:01.886 W/Looper  (  489): Slow delivery took 224ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=1
+12-23 00:57:01.886 I/adbd    ( 1888): adbd_auth: received new framework fd 12 (current = -1)
+12-23 00:57:02.432 I/adbd    ( 1888): Calling send_auth_request...
+12-23 00:57:02.456 I/adbd    ( 1888): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-23 00:57:02.459 I/adbd    ( 1888): adb client authorized
+12-23 00:58:25.282 W/AdbDebuggingManager(  489): Read failed with count -1
+12-23 00:58:25.286 E/AdbDebuggingManager(  489): Caught an exception opening the socket: java.io.IOException: Connection refused
+12-23 00:58:25.337 I/adbd    ( 7328): Waiting for persist.adb.tls_server.enable=1
+12-23 00:58:26.504 I/adbd    ( 7328): Calling send_auth_request...
+12-23 00:58:26.506 I/adbd    ( 7328): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-23 00:58:26.509 I/adbd    ( 7328): adb client authorized
+12-23 00:58:27.286 I/adbd    ( 7328): adbd_auth: received a new framework connection
+12-23 00:58:27.287 I/adbd    ( 7328): adbd_auth: received new framework fd 26 (current = -1)
+12-23 00:58:27.287 I/adbd    ( 7328): adbd_auth: marking framework writable
+12-23 00:58:38.503 I/adbd    ( 7328): Calling send_auth_request...
+12-23 00:58:38.505 I/adbd    ( 7328): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-23 00:58:38.505 I/adbd    ( 7328): Calling send_auth_request...
+12-23 00:58:38.507 I/adbd    ( 7328): prompting user to authorize key
+12-23 00:58:38.507 I/adbd    ( 7328): adbd_auth: sending prompt with id 1
+12-23 00:58:38.507 I/adbd    ( 7328): adbd_auth: prompting user for adb authentication
+12-23 00:58:38.507 I/adbd    ( 7328): adbd_auth: marking framework writable
+12-23 00:58:38.507 D/AdbDebuggingManager(  489): Received public key: QAAAAE84Au9RIdZr9pUFhRdqWBBJD7yV98zsWDzmWiC4mrGeU00lrmaLixhBnmFBfgssRCLyhHEDn9cSEySlLJcOlTqwXRwCaUBcMKwiGhUhyhgJ+Ote7urUGRM/upRL9IgxyOnwJ2KFFrXw87nzZBBD9tGp+Kv1Y3V2iFaNst4hAgTT7j9Zq0QgjwC7hwJAjE3WltCTcDkJK1rn3yBG/BGVlXxa8c1l9HslN6iLzrQ4LYNH7SOgLEyeUk8LlWvvFa3Qd+1PslwQu1aqHt42NLDUoODeRvNqwS+gCdIQYX+11uEGwH23Xnh8HJgpYzNOL+O/qZ+zwO4+bjEAp5ClaSyKm5PsfLyGx/uWknEsJcp/MebBmbu0y2xpM3jt+iWrmsj0vSA/SkwEgdGP3hcggH04/8e8xUGgTmlOgEReasIa1lUn9afXzOFjITfpcmDzwgs190ha5qneD6KdCOqVp8mZyVkcAHvsRKA7uCMbXZI0LbBilbh1CsZ8dnY4VXmxgFiub3xtjXY1hfUFUWdJ7V2UmEHwQC6IH1HYogh5088kJmI8uiNDUIaO4tCXcqxsoyRIgLH3tWx+b8YXutLrGfhc1NcJib4uPKcN+3cKNaAYsc4b/0FfEv1w0hc6cVta705Zf0UeSE0+EOe38ZR4izKS02YcIv6++wYiINX0xM+9eZbxon7dagEAAQA= SaraHome@box
+12-23 00:58:49.510 I/adbd    ( 7328): adbd_auth: received packet: OK
+12-23 00:58:49.510 I/adbd    ( 7328): adb client 1 authorized
+12-23 00:58:49.510 I/adbd    ( 7328): adbd_auth: no prompts to send
+12-23 00:58:49.520 I/adbd    ( 7328): adb client authorized
+12-23 00:58:49.521 I/SaraHome( 4852): box: linked on 5555
+12-23 00:59:12.960 I/adbd    ( 7328): Calling send_auth_request...
+12-23 00:59:12.967 I/adbd    ( 7328): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-23 00:59:12.968 I/adbd    ( 7328): adb client authorized
+12-23 00:59:12.968 I/SaraHome( 7884): box: linked on 5555
