@@ -1,0 +1,41 @@
+06:04:42 android 13 user adb.secure 1
+06:05:18 wifi 
+06:06:20 OK   instant: 0, 0, half | ['0', '0', '0.5']
+06:06:25 OK   normal again | ['1', '1', '1']
+06:06:31 OK   faster: half | ['0.5', '0.5', '0.5']
+06:06:58 FAIL larger: the question is on the screen (Sara Home was rebuilt by Android) | Allow Sara Home to send you notifications? · Allow · Don’t allow
+06:06:58 OK   larger: 184 | 184
+06:07:04 OK   nobody answered: back to 160 by itself after 5 s | 160
+06:07:23 FAIL the question is gone, the page is there | 
+06:07:42 FAIL on screen: حجم العرض أصغر | Allow Sara Home to send you notifications? · Allow · Don’t allow
+06:08:03 FAIL smaller: asked | 
+06:08:22 FAIL on screen: كل شيء سليم | Allow Sara Home to send you notifications? · Allow · Don’t allow
+06:09:04 FAIL answered: it stays at 136 after the time | 160
+06:09:23 FAIL on screen: حجم العرض عادي | Allow Sara Home to send you notifications? · Allow · Don’t allow
+06:10:05 FAIL on screen: كل شيء سليم | Allow Sara Home to send you notifications? · Allow · Don’t allow
+06:10:07 OK   normal size again | 160
+06:10:26 FAIL on screen: الواجهة الأساسية | Allow Sara Home to send you notifications? · Allow · Don’t allow
+06:10:39 FAIL Sara Home is the home | com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+06:10:57 FAIL on screen: الواجهة الأساسية | Allow Sara Home to send you notifications? · Allow · Don’t allow
+06:10:58 OK   the first home is back | com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+06:11:16 FAIL on screen: الواجهة الأساسية | Allow Sara Home to send you notifications? · Allow · Don’t allow
+06:11:29 rights before (False, True, False)
+06:11:48 FAIL on screen: صلاحيات كاملة | Allow Sara Home to send you notifications? · Allow · Don’t allow
+06:11:52 FAIL the rights were given with no window | (False, True, False)
+06:12:11 FAIL on screen: لا تُغلق في الخلفية | Allow Sara Home to send you notifications? · Allow · Don’t allow
+06:12:23 FAIL kept in the background | 
+06:12:42 FAIL on screen: التحديث بلا سؤال | Allow Sara Home to send you notifications? · Allow · Don’t allow
+06:12:54 FAIL may update | 
+06:13:13 FAIL on screen: الليل والنهار للنظام | Allow Sara Home to send you notifications? · Allow · Don’t allow
+06:13:16 system now: Night mode: no
+06:13:35 FAIL on screen: تنظيف أعمق | Allow Sara Home to send you notifications? · Allow · Don’t allow
+06:13:56 FAIL on screen: إغلاق | Allow Sara Home to send you notifications? · Allow · Don’t allow
+06:14:21 FAIL the system follows Sara Home to night | Night mode: no -> Night mode: no
+06:14:58 OK   undo: speed | ['1', '1', '1']
+06:14:58 OK   undo: home | com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+06:14:59 OK   undo: only the rights given here were taken | (False, True, False)
+06:14:59 OK   undo: background 
+06:14:59 OK   undo: update 
+06:14:59 OK   undo: Sara Home was opened again 
+06:14:59 OK   Sara Home did not crash 
+06:14:59 failures: 22

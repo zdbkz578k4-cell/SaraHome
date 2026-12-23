@@ -1,0 +1,28 @@
+12-23 00:04:37.782 I/adbd    ( 2103): Waiting for persist.adb.tls_server.enable=1
+12-23 00:04:37.821 I/adbd    ( 2103): adbd_auth: received a new framework connection
+12-23 00:04:37.822 I/adbd    ( 2103): adbd_auth: received new framework fd 12 (current = -1)
+12-23 00:04:38.326 I/adbd    ( 2103): Calling send_auth_request...
+12-23 00:04:38.347 I/adbd    ( 2103): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-23 00:04:38.350 I/adbd    ( 2103): adb client authorized
+12-23 00:05:58.716 W/AdbDebuggingManager(  491): Read failed with count -1
+12-23 00:05:58.719 E/AdbDebuggingManager(  491): Caught an exception opening the socket: java.io.IOException: Connection refused
+12-23 00:05:58.795 I/adbd    ( 7293): Waiting for persist.adb.tls_server.enable=1
+12-23 00:05:59.858 I/adbd    ( 7293): Calling send_auth_request...
+12-23 00:05:59.863 I/adbd    ( 7293): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-23 00:05:59.868 I/adbd    ( 7293): adb client authorized
+12-23 00:06:00.720 I/adbd    ( 7293): adbd_auth: received a new framework connection
+12-23 00:06:00.720 I/adbd    ( 7293): adbd_auth: received new framework fd 15 (current = -1)
+12-23 00:06:00.720 I/adbd    ( 7293): adbd_auth: marking framework writable
+12-23 00:06:05.964 I/adbd    ( 7293): Calling send_auth_request...
+12-23 00:06:05.966 I/adbd    ( 7293): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-23 00:06:05.966 I/adbd    ( 7293): Calling send_auth_request...
+12-23 00:06:05.966 I/adbd    ( 7293): prompting user to authorize key
+12-23 00:06:05.966 I/adbd    ( 7293): adbd_auth: sending prompt with id 1
+12-23 00:06:05.966 I/adbd    ( 7293): adbd_auth: prompting user for adb authentication
+12-23 00:06:05.966 I/adbd    ( 7293): adbd_auth: marking framework writable
+12-23 00:06:05.966 D/AdbDebuggingManager(  491): Received public key: QAAAAJvFgJdt5+dHkIcNq+HI5y908nJ0g1oo64Pw/OhpB34aM8fGZ9mOuQIX+TeISN7F8/isv32SbKMS33kh+knj/cPNIkQGAOxVFQ/WaDZ3LSrweLF5PnWeqv6KR5RwVTKq8lFwtku4AbmJ2iIEqGeqTC+e2ch8xZhXqFHGQGauv+KRRk7Mt01+J1r+Bn+kgotL+jBlgpOSSmp2miWAcQ0Ods3+Je56t1OmX7chg6Y+pYZAGc/xr9MDudGi5sPIbUBfk4Eegv1Mn0+ncdIHpWxY1m0EzM+BGYdkES6z/OGb9pyljqUs+e+byr1ucq/133ogo81rwLAsA64bNSQf1ixC4KDLunTJRJnNWHQSjCetaDDQSwZlWqhRYHqnA6Av5x21aSIsSgMxlYV8MFYxWmPC2dz035wc854iJczGTkQhggD50atkXmEnuiDtVZYL5Av1ga+UZfUBrLK5j/YjeQ3+0BJW+D2hQ3Y88iWFpex9x8IS9S4OUfM/OiJc+0fD4eTXZ4UVmCc+QoeW7ZyqIPgRl1lV6l4fT04klFN97pHRbt3jUxX/KmMKTB9nZe7CCH3B5jvOyzCiOzOBOdngA2PVRqDkb0cHMoSyaU5tLY8xz2txemqPuv0ceowvK7lo4X3iEWWiXHwBL9P+k3W6W+NumDLsmD21B6YWFMLKf3DD/rQKq6LxbAEAAQA= SaraHome@box
+12-23 00:06:11.757 I/adbd    ( 7293): adbd_auth: received packet: OK
+12-23 00:06:11.757 I/adbd    ( 7293): adb client 1 authorized
+12-23 00:06:11.757 I/adbd    ( 7293): adbd_auth: no prompts to send
+12-23 00:06:11.758 I/adbd    ( 7293): adb client authorized
+12-23 00:06:11.759 I/SaraHome( 5449): box: linked on 5555
