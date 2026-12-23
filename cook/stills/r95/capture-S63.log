@@ -1,0 +1,76 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+S63 mp3: made: public:7,305 mounted 03F3-0912
+S63 mp3: disk disk:7,304, card: public:7,305 mounted 03F3-0912
+S63 mp3: 1424 /mnt/media_rw/03F3-0912/قصص مسموعة/رحلة الشمال - الجزء 1.mp3
+S63 mp3: 1296 /mnt/media_rw/03F3-0912/قصص مسموعة/رحلة الشمال - الجزء 2.mp3
+S63 mp3: 1472 /mnt/media_rw/03F3-0912/قصص مسموعة/رحلة الشمال - الجزء 10.mp3
+S63 mp3: 832 /mnt/media_rw/03F3-0912/قصص مسموعة/حكايات الجدة.mp3
+S63 mp3: 1824 /mnt/media_rw/03F3-0912/كتب صوتية/إدارة_الوقت_الفصل_1.mp3
+S63 mp3: 1648 /mnt/media_rw/03F3-0912/كتب صوتية/إدارة_الوقت_الفصل_2.mp3
+S63 mp3: 2832 /mnt/media_rw/03F3-0912/تسجيلات/مجلس الخميس.mp3
+S63 mp3: 720 /mnt/media_rw/03F3-0912/Lessons/01 - English lesson one.mp3
+S63 mp3: 768 /mnt/media_rw/03F3-0912/Lessons/02 - English lesson two.mp3
+S63 mp3: 3824 /mnt/media_rw/03F3-0912/Lessons/03 - A long English lesson with a long name.mp3
+S63 mp3: 544 /mnt/media_rw/03F3-0912/مخفي/قصة قبل النوم.mp3
+S63 mp3: 240 /sdcard/Music/متفرقات/وصفة القهوة.mp3
+S63 mp3: 1064 /sdcard/Music/اجتماع الأحد.mp3
+S63 mp3: Result: Bundle[{}]
+S63 mp3: Result: Bundle[{}]
+S63 mp3: Row: 0 _data=/storage/emulated/0/Music/متفرقات/وصفة القهوة.mp3, duration=240768
+S63 mp3: Row: 1 _data=/storage/emulated/0/Music/اجتماع الأحد.mp3, duration=1083456
+S63 mp3: Row: 2 _data=/storage/emulated/0/Music/ملف تالف.mp3, duration=NULL
+S63 mp3: Row: 3 _data=/storage/03F3-0912/قصص مسموعة/رحلة الشمال - الجزء 1.mp3, duration=1444608
+S63 mp3: Row: 4 _data=/storage/03F3-0912/قصص مسموعة/رحلة الشمال - الجزء 2.mp3, duration=1324224
+S63 mp3: Row: 5 _data=/storage/03F3-0912/قصص مسموعة/رحلة الشمال - الجزء 10.mp3, duration=1504800
+S63 mp3: Row: 6 _data=/storage/03F3-0912/قصص مسموعة/حكايات الجدة.mp3, duration=842688
+S63 mp3: Row: 7 _data=/storage/03F3-0912/كتب صوتية/إدارة_الوقت_الفصل_1.mp3, duration=1865952
+S63 mp3: Row: 8 _data=/storage/03F3-0912/كتب صوتية/إدارة_الوقت_الفصل_2.mp3, duration=1685376
+S63 mp3: Row: 9 _data=/storage/03F3-0912/تسجيلات/مجلس الخميس.mp3, duration=2889216
+S63 mp3: Row: 10 _data=/storage/03F3-0912/Lessons/01 - English lesson one.mp3, duration=722304
+S63 mp3: Row: 11 _data=/storage/03F3-0912/Lessons/02 - English lesson two.mp3, duration=782496
+S63 mp3: Row: 12 _data=/storage/03F3-0912/Lessons/03 - A long English lesson with a long name.mp3, duration=3912480
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 492
+WaitTime: 497
+Complete
+S63 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S63 map: touch «ملفات الصوت»
+S63 map: desc:ملفات_الصوت done
+S63 map: wait:5 done
+S63 map: touch «ملفات الصوت»
+S63 map: desc:ملفات_الصوت done
+S63 map: wait:5 done
+S63 map: heard: Media button session is com.example.duohome/SaraHomeQuran (userId=0)
+S63 map: heard: SaraHomeQuran com.example.duohome/SaraHomeQuran (userId=0)
+S63 map: heard: package=com.example.duohome
+S63 map: heard: launchIntent=PendingIntent{c8355bd: PendingIntentRecord{53947b2 com.example.duohome startActivity}}
+S63 map: heard: state=PlaybackState {state=PLAYING(3), position=0, buffered position=0, speed=1.0, updated=164081, actions=895, custom actions=[], active item id=-1, error=null}
+S63 map: heard: metadata: size=6, description=01 - English lesson one, Lessons · بطاقة الذاكرة, null
+S63 map: 12-24 01:40:49.420  6741  6741 I SaraHome: sound files: 13 mp3, new drive: null
+S63 map: 12-24 01:40:49.978  6741  6741 I SaraHome: sound files: 13 mp3, new drive: null
+S63 map: 12-24 01:40:52.950  6741  6741 I SaraHome: sound files: 13 mp3, new drive: null
+S63 map: 12-24 01:40:59.887  6741  6741 I SaraHome: sound files: 13 mp3, new drive: null
+S63 map: heard done
+S63 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+3m3s710ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S63 map: location: last location=null
+S63 map: location: 10192/com.example.duohome/54BA776A Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S63 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+3m3s710ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S63 map: location: 10192/com.example.duohome/54BA776A Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S63 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+3m3s710ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S63 map: location: 12-23 22:39:28.035: gps provider +registration 10192/com.example.duohome/99348C1E -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S63 map: location: 12-23 22:39:28.123: gps provider +registration 10192/com.example.duohome/F38E5CC0 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S63 Total frames rendered: 285
+S63 Janky frames: 285 (100.00%)
+S63 Janky frames (legacy): 280 (98.25%)
+S63 50th percentile: 117ms
+S63 90th percentile: 150ms
+S63 99th percentile: 750ms
+S63 50th gpu percentile: 4950ms
+S63 90th gpu percentile: 4950ms
+S63 99th gpu percentile: 4950ms
+S63 1920x720 ar - drive=off: 215531 bytes
