@@ -136,6 +136,9 @@ final class QuranPlayer {
     private static final String PREF_FAV_RECITERS = "tv_quran_fav_reciters";
     private static final String PREF_FM_ID = "radio_fm_id";
     private static final String PREF_FM_FAVS = "radio_fm_favs";
+    /** The stations heard last, the newest first: a station's id, or the address of one of the Quran radios. */
+    private static final String PREF_RECENT = "radio_recent";
+    private static final int RECENT_KEPT = 8;
 
     private static final String FALLBACK_RADIO_URL = "https://backup.qurango.net/radio/mix";
     /** A pause longer than this frees the player (memory, connection); the place stays for the resume. */
@@ -411,6 +414,22 @@ final class QuranPlayer {
         return L10n.local(L10n.t("المفضلة ") + (i + 1) + L10n.t(" من ") + fmFavs.size());
     }
 
+    List<String> recentStations() {
+        List<String> out = new ArrayList<>();
+        for (String s : prefs.getString(PREF_RECENT, "").split("\\|")) {
+            if (!s.isEmpty()) out.add(s);
+        }
+        return out;
+    }
+
+    private void remember(String station) {
+        List<String> last = recentStations();
+        last.remove(station);
+        last.add(0, station);
+        if (last.size() > RECENT_KEPT) last = last.subList(0, RECENT_KEPT);
+        prefs.edit().putString(PREF_RECENT, TextUtils.join("|", last)).apply();
+    }
+
     void selectFm(String id, boolean autoPlay) {
         if (RadioStations.byId(id) == null) return;
         if (mode != MODE_FM) {
@@ -421,6 +440,7 @@ final class QuranPlayer {
         fmId = id;
         prefs.edit().putInt(PREF_MODE, mode).putString(PREF_FM_ID, fmId).apply();
         if (autoPlay) {
+            remember(id);
             playCurrent();
         } else {
             notifyChanged();
@@ -633,6 +653,12 @@ final class QuranPlayer {
         return ring;
     }
 
+    /** The drawing of the reciter chosen now, for the dial (Reciters); 0 for the radios of many voices. */
+    int drawing() {
+        if (mode == MODE_RADIO) return Reciters.drawing(radios.get(clamp(radioIndex, 0, radios.size() - 1)).url);
+        return mode == MODE_SURAH ? Reciters.drawing(reciters.get(clamp(reciterIndex, 0, reciters.size() - 1)).server) : 0;
+    }
+
     /** What «التالي» plays: the next station or surah, for the line under the sources on the home ("" for none). */
     String nextName() {
         if (mode == MODE_FM) {
@@ -785,6 +811,7 @@ final class QuranPlayer {
                 .putString(PREF_RADIO_URL, radios.get(radioIndex).url)
                 .apply();
         if (autoPlay) {
+            remember(radios.get(radioIndex).url);
             playCurrent();
         } else {
             notifyChanged();

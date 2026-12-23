@@ -56,13 +56,13 @@ final class CarDeck implements NowPlaying.Listener {
     /** OsmAnd's next turn, through «جسر OsmAnd», on top of the card. */
     final OsmAndLink osmand;
     private final NavStrip nav;
-    private View headTop, headSecond, navBox;
 
     private float u = 1f;
     private int builtW, builtH;
     private boolean builtDay;
     private boolean day = true;
     private boolean resumed;
+    private boolean covered;
     private boolean micAsked;
     private int lastMinute = -1;
 
@@ -77,11 +77,16 @@ final class CarDeck implements NowPlaying.Listener {
     private ImageView art, playBtn;
     private TextView mTitle, mSub, tStart, tEnd, nextLine;
     private final LinearLayout[] srcCards = new LinearLayout[3];
+    /** The sources as buttons with their names; and as icons beside the dial while the map shows a way. */
+    private LinearLayout srcColumn, srcSmall;
     private LinearLayout dockRow;
     private View dockBar, dockHandle;
     private boolean dockDown, revealing;
     /** The apps the bottom bar shows now, by key, in its order («كل التطبيقات» shows them first). */
     final List<String> docked = new ArrayList<>();
+    // Where the name and the wave stand on the dial: lower while a reciter's drawing is behind them.
+    private FrameLayout.LayoutParams ribbonPlace;
+    private LinearLayout.LayoutParams titlePlace, subPlace;
     private String mediaKey;
     private int[] wave = {0xFFFFE29A, 0xFFF59E0B, 0xFFEA580C};
     private int[] deep = {0xFFB45309, 0xFFD97706, 0xFF92400E};
@@ -106,7 +111,8 @@ final class CarDeck implements NowPlaying.Listener {
         this.np = new NowPlaying(home, home.prefs, this);
         this.video = new VideoCard(tv);
         this.osmand = new OsmAndLink(home, this::navChanged);
-        this.nav = new NavStrip(home, osmand);
+        this.nav = new NavStrip(home, osmand, tv.map);
+        if (tv.map != null) tv.map.setNavListener(this::navChanged);
         this.audio = new AudioLevel(home, () -> {
             if (!resumed) return -1;
             if (showsApp()) return np.playing() ? 0 : -1;
@@ -150,7 +156,7 @@ final class CarDeck implements NowPlaying.Listener {
         resumed = true;
         np.start();
         osmand.start();
-        if (ribbon != null) ribbon.setShown(true);
+        if (ribbon != null) ribbon.setShown(!covered);
         if (isDay(home.prefs) != builtDay) build();
         refresh();
         handler.removeCallbacks(tick);
@@ -237,6 +243,17 @@ final class CarDeck implements NowPlaying.Listener {
         return h >= 6 && h < 18;
     }
 
+    /** The sound's level, for the wave on the radio page. */
+    LightRibbon.Levels levels() {
+        return audio::level;
+    }
+
+    /** A page with a wave of its own is over the home: the home's rests until it closes. */
+    void setCovered(boolean on) {
+        covered = on;
+        if (ribbon != null) ribbon.setShown(resumed && !covered);
+    }
+
     // ================================================================ build
 
     private int px(float units) {
@@ -284,11 +301,16 @@ final class CarDeck implements NowPlaying.Listener {
         tl.topMargin = px(56);
         view.addView(card, tl);
 
-        LinearLayout src = sourcesColumn();
+        srcColumn = sourcesColumn();
         FrameLayout.LayoutParams sl = new FrameLayout.LayoutParams(px(290), -2, Gravity.TOP | Gravity.END);
         sl.setMarginEnd(side);
         sl.topMargin = px(84);
-        view.addView(src, sl);
+        view.addView(srcColumn, sl);
+        srcSmall = sourcesSmall();
+        FrameLayout.LayoutParams ml = new FrameLayout.LayoutParams(px(60), -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        ml.topMargin = px(170);
+        view.addView(srcSmall, ml);
+        srcSmall.setTranslationX((L10n.rtl() ? -1 : 1) * px(R + 86));
 
         FrameLayout.LayoutParams dl = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         dl.bottomMargin = px(14);
@@ -300,6 +322,7 @@ final class CarDeck implements NowPlaying.Listener {
         view.addView(dockHandle, hl);
         setDockDown(dockDown, false);
 
+        navChanged();
         refresh();
     }
 
@@ -358,6 +381,7 @@ final class CarDeck implements NowPlaying.Listener {
         if (!day) bg.setStroke(Math.max(1, px(1)), 0x17FFFFFF);
         card.setBackground(bg);
         card.setElevation(px(day ? 6 : 0));
+        card.setClickable(true); // its empty places are not the map's
 
         LinearLayout top = new LinearLayout(home);
         top.setOrientation(LinearLayout.HORIZONTAL);
@@ -383,7 +407,6 @@ final class CarDeck implements NowPlaying.Listener {
         clickable(wx, L10n.t("الطقس"), v -> WeatherPage.open(tv));
         top.addView(wx, new LinearLayout.LayoutParams(-2, -2));
         card.addView(top, new LinearLayout.LayoutParams(-1, -2));
-        headTop = top;
 
         LinearLayout second = new LinearLayout(home);
         second.setOrientation(LinearLayout.HORIZONTAL);
@@ -396,33 +419,24 @@ final class CarDeck implements NowPlaying.Listener {
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, -2);
         sl.topMargin = px(4);
         card.addView(second, sl);
-        headSecond = second;
 
-        navBox = nav.build(u, day, ink, sub);
-        card.addView(navBox, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-1, -2);
+        nl.topMargin = px(10);
+        card.addView(nav.build(u, day, ink, sub), nl);
 
         LinearLayout.LayoutParams vl = new LinearLayout.LayoutParams(-1, -2);
         vl.topMargin = px(12);
         card.addView(video.build(u, day, ink, sub), vl);
-        navChanged();
         return card;
     }
 
-    /** While OsmAnd guides, its next turn takes the clock's place on top of the card. */
+    /** The way's strip on the card; and, for a way on the home's own map, the sources make room for it. */
     private void navChanged() {
-        if (navBox == null) return;
-        boolean guiding = nav.update();
-        int head = guiding ? View.GONE : View.VISIBLE;
-        if (headTop.getVisibility() != head) {
-            headTop.setVisibility(head);
-            headSecond.setVisibility(head);
-        }
-        LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) navBox.getLayoutParams();
-        int top = guiding ? 0 : px(10);
-        if (lp.topMargin != top) {
-            lp.topMargin = top;
-            navBox.setLayoutParams(lp);
-        }
+        nav.update();
+        if (srcColumn == null) return;
+        boolean small = tv.map != null && tv.map.guide.active();
+        srcColumn.setVisibility(small ? View.GONE : View.VISIBLE);
+        srcSmall.setVisibility(small ? View.VISIBLE : View.GONE);
     }
 
     // ---------------------------------------------------------------- the dial
@@ -442,6 +456,8 @@ final class CarDeck implements NowPlaying.Listener {
 
         dial = new DialFace(home);
         dial.setGeometry(R * u, u, day);
+        // A touch on the dial's face is not one on the map behind it; outside the ring it is.
+        dial.setOnTouchListener((v, e) -> Math.hypot(e.getX() - v.getWidth() / 2f, e.getY() - v.getHeight() / 2f) < (R + 14) * u);
         box.addView(dial, new FrameLayout.LayoutParams(-1, -1));
 
         // The light wave in a round window inside the face.
@@ -457,9 +473,9 @@ final class CarDeck implements NowPlaying.Listener {
         box.addView(window, new FrameLayout.LayoutParams(win, win, Gravity.CENTER));
         ribbon = new LightRibbon(home);
         ribbon.setLevels(audio::level, l -> dial.setLevel(l));
-        FrameLayout.LayoutParams rl = new FrameLayout.LayoutParams(-1, px(190));
-        rl.topMargin = px(R - 12);
-        window.addView(ribbon, rl);
+        ribbonPlace = new FrameLayout.LayoutParams(-1, px(190));
+        ribbonPlace.topMargin = px(R - 12);
+        window.addView(ribbon, ribbonPlace);
 
         // What plays: its picture, its name and the line under it.
         LinearLayout words = new LinearLayout(home);
@@ -478,14 +494,14 @@ final class CarDeck implements NowPlaying.Listener {
         mTitle.setSingleLine(false);
         mTitle.setMaxLines(1);
         mTitle.setAutoSizeTextTypeUniformWithConfiguration(px(20), px(34), 1, TypedValue.COMPLEX_UNIT_PX);
-        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, px(44));
-        tl.topMargin = px(14);
-        words.addView(mTitle, tl);
+        titlePlace = new LinearLayout.LayoutParams(-1, px(44));
+        titlePlace.topMargin = px(14);
+        words.addView(mTitle, titlePlace);
         mSub = text("", 18, 0xB3FFFFFF, false);
         mSub.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-1, -2);
-        ml.topMargin = px(8);
-        words.addView(mSub, ml);
+        subPlace = new LinearLayout.LayoutParams(-1, -2);
+        subPlace.topMargin = px(8);
+        words.addView(mSub, subPlace);
         clickable(words, L10n.t("يُشغَّل الآن"), v -> openSource(activeSource()));
         FrameLayout.LayoutParams wl = new FrameLayout.LayoutParams(px(340), -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         wl.topMargin = px(44 + 44);
@@ -518,7 +534,7 @@ final class CarDeck implements NowPlaying.Listener {
         box.addView(tStart);
         box.addView(tEnd);
 
-        ribbon.setShown(resumed);
+        ribbon.setShown(resumed && !covered);
         return box;
     }
 
@@ -554,6 +570,7 @@ final class CarDeck implements NowPlaying.Listener {
     private LinearLayout sourcesColumn() {
         LinearLayout col = new LinearLayout(home);
         col.setOrientation(LinearLayout.VERTICAL);
+        col.setClickable(true); // the gaps between them are not the map's
         col.addView(text(L10n.t("المصدر"), 16, sub, false), new LinearLayout.LayoutParams(-1, -2));
         srcCards[SRC_QURAN] = sourceCard(SRC_QURAN, DeckIcon.BOOK, L10n.t("القرآن"));
         srcCards[SRC_RADIO] = sourceCard(SRC_RADIO, DeckIcon.RADIO, L10n.t("الإذاعة"));
@@ -588,27 +605,51 @@ final class CarDeck implements NowPlaying.Listener {
         return c;
     }
 
+    private LinearLayout sourcesSmall() {
+        LinearLayout col = new LinearLayout(home);
+        col.setOrientation(LinearLayout.VERTICAL);
+        for (int i = 0; i < srcCards.length; i++) {
+            final int which = i;
+            ImageView b = new ImageView(home);
+            b.setScaleType(ImageView.ScaleType.CENTER);
+            b.setTag(srcCards[i].getTag());
+            clickable(b, String.valueOf(srcCards[i].getContentDescription()), v -> sourceTap(which));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(60), px(60));
+            if (i > 0) lp.topMargin = px(12);
+            col.addView(b, lp);
+        }
+        return col;
+    }
+
+    /** A source's ground: the colour of what plays for the one in use, the card's for the rest. */
+    private void ground(View c, boolean on) {
+        GradientDrawable bg;
+        if (on) {
+            bg = gradient(deep[0], deep[2], 20);
+        } else if (day) {
+            bg = fill(map() ? 0xF2FFFFFF : 0xBFFFFFFF, 20);
+        } else {
+            bg = fill(map() ? 0xE60E1D33 : 0x0FFFFFFF, 20);
+            bg.setStroke(Math.max(1, px(1)), 0x17FFFFFF);
+        }
+        c.setBackground(bg);
+        c.setElevation(on ? px(8) : 0);
+        if (Build.VERSION.SDK_INT >= 28) {
+            c.setOutlineSpotShadowColor(on ? wave[1] : Color.BLACK);
+            c.setOutlineAmbientShadowColor(on ? wave[1] : Color.BLACK);
+        }
+    }
+
     private void paintSources(int active, boolean playing, boolean paused) {
         for (int i = 0; i < srcCards.length; i++) {
             LinearLayout c = srcCards[i];
             if (c == null) continue;
             boolean on = i == active;
             int fg = on ? 0xFFFFFFFF : ink;
-            GradientDrawable bg;
-            if (on) {
-                bg = gradient(deep[0], deep[2], 20);
-            } else if (day) {
-                bg = fill(map() ? 0xF2FFFFFF : 0xBFFFFFFF, 20);
-            } else {
-                bg = fill(map() ? 0xE60E1D33 : 0x0FFFFFFF, 20);
-                bg.setStroke(Math.max(1, px(1)), 0x17FFFFFF);
-            }
-            c.setBackground(bg);
-            c.setElevation(on ? px(8) : 0);
-            if (Build.VERSION.SDK_INT >= 28) {
-                c.setOutlineSpotShadowColor(on ? wave[1] : Color.BLACK);
-                c.setOutlineAmbientShadowColor(on ? wave[1] : Color.BLACK);
-            }
+            ground(c, on);
+            ImageView small = (ImageView) srcSmall.getChildAt(i);
+            ground(small, on);
+            small.setImageDrawable(new DeckIcon(home, (Integer) small.getTag(), fg, px(26)));
             ((ImageView) c.getChildAt(0)).setImageDrawable(new DeckIcon(home, (Integer) c.getTag(), fg, px(22)));
             TextView name = (TextView) c.getChildAt(1);
             name.setTextColor(fg);
@@ -630,6 +671,7 @@ final class CarDeck implements NowPlaying.Listener {
         if (!day) bg.setStroke(Math.max(1, px(1)), 0x14FFFFFF);
         bar.setBackground(bg);
         if (day) bar.setElevation(px(6));
+        bar.setClickable(true); // the gaps between the apps are not the map's
         dockRow = bar;
         fillDock();
         return bar;
@@ -841,7 +883,7 @@ final class CarDeck implements NowPlaying.Listener {
         ribbon.setMoving(playing);
 
         // The colours: a cover's, the station's own, the Quran's gold, or pink and violet.
-        int logo = 0;
+        int logo = 0, drawing = 0;
         String key;
         int[] w, d;
         if (bmp != null) {
@@ -861,7 +903,8 @@ final class CarDeck implements NowPlaying.Listener {
         } else if (!app) {
             w = new int[]{0xFFFFE29A, 0xFFF59E0B, 0xFFEA580C};
             d = new int[]{0xFFB45309, 0xFFD97706, 0xFF92400E};
-            key = "quran" + mode;
+            drawing = q.drawing();
+            key = "quran" + mode + drawing;
         } else {
             w = new int[]{0xFFF472B6, 0xFFA855F7, 0xFF3B82F6};
             d = new int[]{0xFF7C3AED, 0xFF9333EA, 0xFF4C1D95};
@@ -873,6 +916,7 @@ final class CarDeck implements NowPlaying.Listener {
             deep = d;
             ribbon.setColors(w[0], w[1], w[2]);
             dial.setColors(w[0], w[1], w[2], d[2]);
+            behind(drawing, mode == QuranPlayer.MODE_RADIO);
             if (Build.VERSION.SDK_INT >= 28) {
                 playBtn.setOutlineSpotShadowColor(w[1]);
                 playBtn.setOutlineAmbientShadowColor(w[1]);
@@ -896,6 +940,27 @@ final class CarDeck implements NowPlaying.Listener {
         }
         paintSources(app ? SRC_APP : mode == QuranPlayer.MODE_FM ? SRC_RADIO : SRC_QURAN, playing, paused);
         updateBar();
+    }
+
+    /**
+     * A reciter's drawing on the dial takes the small picture's place: the name comes down under his face, with the
+     * wave under it. A radio's name says who he is; under a surah's name his own stays.
+     */
+    private void behind(int drawing, boolean radio) {
+        boolean on = drawing != 0;
+        dial.setDrawing(drawing);
+        artBox.setVisibility(on ? View.GONE : View.VISIBLE);
+        mSub.setVisibility(on && radio ? View.GONE : View.VISIBLE);
+        mSub.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(on ? 16 : 18));
+        mTitle.setAutoSizeTextTypeUniformWithConfiguration(px(18), px(on ? 28 : 34), 1, TypedValue.COMPLEX_UNIT_PX);
+        mTitle.setShadowLayer(on ? px(9) : 0, 0, on ? px(1) : 0, on ? 0xFF05070D : 0);
+        mSub.setShadowLayer(on ? px(7) : 0, 0, on ? px(1) : 0, on ? 0xFF05070D : 0);
+        titlePlace.topMargin = px(!on ? 14 : radio ? 196 : 184);
+        subPlace.topMargin = px(on ? -3 : 8);
+        ribbonPlace.topMargin = px(on ? R + 10 : R - 12);
+        mTitle.setLayoutParams(titlePlace);
+        mSub.setLayoutParams(subPlace);
+        ribbon.setLayoutParams(ribbonPlace);
     }
 
     private void updateBar() {
@@ -992,7 +1057,7 @@ final class CarDeck implements NowPlaying.Listener {
             if (np.has()) np.openSource(np.source());
             else tv.openAllApps();
         } else if (which == SRC_RADIO) {
-            RadioPage.open(tv);
+            tv.radioPage.open();
         } else {
             tv.library.open(QuranLibrary.tabFor(tv.quran));
         }

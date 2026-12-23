@@ -178,6 +178,7 @@ final class TubePage {
     private View head() {
         LinearLayout head = new LinearLayout(tv.home);
         head.setGravity(Gravity.CENTER_VERTICAL);
+        PageKit.shadows(head);
         ImageView badge = kit.icon(DeckIcon.VIDEO, 0xFFFFFFFF, 28);
         badge.setBackground(PageKit.gradient(0xFFF87171, 0xFFDC2626, px(16)));
         head.addView(badge, new LinearLayout.LayoutParams(px(48), px(48)));

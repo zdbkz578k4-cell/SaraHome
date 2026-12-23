@@ -104,6 +104,7 @@ final class BoxPage {
                 new LinearLayout.LayoutParams(-1, -2));
         LinearLayout row = new LinearLayout(tv.home);
         row.setPadding(0, px(16), 0, 0);
+        PageKit.shadows(row);
         card = new LinearLayout(tv.home);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setGravity(Gravity.CENTER_HORIZONTAL);

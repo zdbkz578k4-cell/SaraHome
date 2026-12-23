@@ -2,12 +2,15 @@ package com.example.duohome;
 
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.BlurMaskFilter;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.DashPathEffect;
 import android.graphics.Matrix;
 import android.graphics.Paint;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffXfermode;
 import android.graphics.RadialGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
@@ -34,7 +37,12 @@ final class DialFace extends View {
     private float progress = -1f;
     private boolean live;
     private float level;
+    /** The reciter's drawing on the face (Reciters), or 0. */
+    private int drawing;
 
+    /** The drawing as it was read last: the face is drawn again on every step of a surah's ring. */
+    private Bitmap art;
+    private int artRes;
     private Bitmap face;
     private boolean faceDirty = true;
 
@@ -59,6 +67,14 @@ final class DialFace extends View {
         c2 = b;
         c3 = c;
         deep = deepColor;
+        faceDirty = true;
+        invalidate();
+    }
+
+    /** A reciter's pencil drawing on the face, behind the wave; 0 for none. */
+    void setDrawing(int res) {
+        if (res == drawing) return;
+        drawing = res;
         faceDirty = true;
         invalidate();
     }
@@ -135,16 +151,31 @@ final class DialFace extends View {
         }
     }
 
+    /** The drawing is silver on black at its place in the face: laid with SCREEN, only its strokes show. */
+    private void drawReciter(Canvas c, float cx, float cy) {
+        if (art == null || artRes != drawing) {
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inScaled = false;
+            art = BitmapFactory.decodeResource(getResources(), drawing, o);
+            artRes = drawing;
+        }
+        if (art == null) return;
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        p.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SCREEN));
+        c.drawBitmap(art, null, new RectF(cx - radius, cy - radius, cx + radius, cy + radius), p);
+    }
+
     private void drawFace(Canvas c, float cx, float cy) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         // The rim, then the face: the colour of what plays glows from above the middle into the dark.
         p.setColor(0xFF05070D);
         c.drawCircle(cx, cy, radius + 2 * u, p);
-        int glow = CarDeck.HomeColors.mix(deep, 0xFF05070D, 0.45f);
+        int glow = CarDeck.HomeColors.mix(deep, 0xFF05070D, drawing != 0 ? 0.71f : 0.45f);
         p.setShader(new RadialGradient(cx, cy - radius * 0.16f, radius, new int[]{glow, 0xFF05070D, 0xFF05070D},
                 new float[]{0f, 0.7f, 1f}, Shader.TileMode.CLAMP));
         c.drawCircle(cx, cy, radius, p);
         p.setShader(null);
+        if (drawing != 0) drawReciter(c, cx, cy);
 
         float rr = radius - 8 * u;
         RectF oval = new RectF(cx - rr, cy - rr, cx + rr, cy + rr);

@@ -24,8 +24,8 @@ SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$ROOT/../.android-sdk}}"
 # apksigner checks the result; Gradle (wrapper 9.9.2, Android Gradle 9.5.3) does the build.
 BUILD_TOOLS_VERSION=37.0.0
 # versionCode / versionName: keep equal to BUILD_VERSION.txt and app/build.gradle (checked below).
-VERSION_CODE=140
-VERSION_NAME=5.6.0-car
+VERSION_CODE=141
+VERSION_NAME=5.7.0-car
 
 BT="$SDK/build-tools/$BUILD_TOOLS_VERSION"
 PROPS_FILE="$ROOT/keystore.properties"

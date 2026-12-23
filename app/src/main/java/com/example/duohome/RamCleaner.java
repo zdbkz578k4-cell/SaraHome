@@ -179,6 +179,7 @@ final class RamCleaner {
 
         LinearLayout main = new LinearLayout(tv.home);
         main.setPadding(0, px(16), 0, 0);
+        PageKit.shadows(main);
 
         // The dark card: the ring, what is free, what was freed, and the button. Dark in both looks, like the
         // home's player.

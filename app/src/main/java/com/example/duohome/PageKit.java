@@ -1,5 +1,12 @@
 package com.example.duohome;
 
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.RadialGradient;
+import android.graphics.Shader;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
 import android.view.Gravity;
@@ -95,7 +102,7 @@ final class PageKit {
         page.setElevation(px(20));
     }
 
-    /** Lets the shadows of a page's cards fall outside their rows, instead of being cut at the edge. */
+    /** Lets the shadows of what stands in a column or a row fall outside it, instead of being cut at its edge. */
     static void shadows(LinearLayout col) {
         col.setClipToPadding(false);
         col.setClipChildren(false);
@@ -107,6 +114,7 @@ final class PageKit {
     LinearLayout head(int icon, int from, int to, String title, String count, int countTone, Runnable close) {
         LinearLayout head = new LinearLayout(tv.home);
         head.setGravity(Gravity.CENTER_VERTICAL);
+        shadows(head);
         ImageView badge = new ImageView(tv.home);
         badge.setScaleType(ImageView.ScaleType.CENTER);
         badge.setImageDrawable(new DeckIcon(tv.home, icon, 0xFFFFFFFF, px(28)));
@@ -196,6 +204,69 @@ final class PageKit {
     }
 
     // ---------------------------------------------------------------- pieces
+
+    /**
+     * The dark card behind what is heard now, with a light in its colour around the art: the Quran's gold, or a
+     * station's own colour. Drawn in software into a bitmap: the emulator's GPU fails on gradient shaders.
+     */
+    static final class GlowCard extends FrameLayout {
+        private final int radius;
+        private int top = 0xFF2A1C0A, middle = 0xFF120C06, low = 0xFF07060A, glow = 0x4DFBBF24;
+        private Bitmap art;
+        private View glowAt;
+        private int glowY = -1;
+
+        GlowCard(Context c, int radius) {
+            super(c);
+            this.radius = radius;
+            setWillNotDraw(false);
+            clip(this, radius);
+            setElevation(radius * 8f / 30f);
+        }
+
+        void glowAround(View v) {
+            glowAt = v;
+        }
+
+        /** The card in a station's deep colour. */
+        void setColours(int deep) {
+            top = CarDeck.HomeColors.mix(deep, 0xFF05070D, 0.62f);
+            middle = CarDeck.HomeColors.mix(deep, 0xFF05070D, 0.82f);
+            low = 0xFF05070D;
+            glow = (deep & 0x00FFFFFF) | 0xCC000000;
+            art = null;
+            invalidate();
+        }
+
+        @Override
+        protected void onSizeChanged(int w, int h, int ow, int oh) {
+            art = null;
+        }
+
+        @Override
+        protected void onDraw(Canvas c) {
+            int w = getWidth(), h = getHeight();
+            if (w <= 0 || h <= 0) return;
+            int gy = h / 4;
+            if (glowAt != null && glowAt.getHeight() > 0) {
+                View p = (View) glowAt.getParent();
+                gy = p.getTop() + glowAt.getTop() + glowAt.getHeight() / 2;
+            }
+            if (art == null || gy != glowY) {
+                glowY = gy;
+                art = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                Canvas k = new Canvas(art);
+                Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+                p.setShader(new LinearGradient(0, 0, 0, h, new int[]{top, middle, low},
+                        new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
+                k.drawRect(0, 0, w, h, p);
+                float r = Math.max(1, radius * 250f / 30f);
+                p.setShader(new RadialGradient(w / 2f, gy, r, new int[]{glow, glow & 0x00FFFFFF}, null, Shader.TileMode.CLAMP));
+                k.drawCircle(w / 2f, gy, r, p);
+            }
+            c.drawBitmap(art, 0, 0, null);
+        }
+    }
 
     static GradientDrawable round(int color, int radius) {
         GradientDrawable g = new GradientDrawable();

@@ -14,15 +14,21 @@ import java.util.Date;
 import java.util.Locale;
 
 /**
- * 5.4.0-car: the top of the start card while OsmAnd guides (the approved mockup «SmartTube مثبت داخل البطاقة ·
- * مع الملاحة»): the next turn's arrow, how far it is and the street after it; the arrival time and what is left
- * on the other side. A touch brings OsmAnd to the front. While OsmAnd has not yet allowed the bridge, a slim
- * line asks for it instead.
+ * 5.4.0-car: the way's strip on the start card (the approved mockups «SmartTube مثبت داخل البطاقة · مع الملاحة» and
+ * «التنقل من الخلفية»). While something guides: the next turn's arrow, how far it is and the street after it; the
+ * arrival time and what is left on the other side.
+ *
+ * Two things guide: the home's own way to a place touched on the map (NavGuide), and OsmAnd through its bridge. The
+ * home's own comes first: the place with «ابدأ» and «إلغاء», then the turns; a touch on them offers to end the
+ * guidance or to see the whole way. For OsmAnd's turns a touch brings OsmAnd to the front. While OsmAnd has not yet
+ * allowed the bridge, a slim line asks for it instead.
  */
 final class NavStrip {
 
     private final HomeActivity home;
     private final OsmAndLink link;
+    /** The map behind the home, or null where there is none. */
+    private final MapBackdrop map;
     private float u;
     private boolean day;
     private int ink, sub;
@@ -34,10 +40,20 @@ final class NavStrip {
     private LinearLayout endCol;
     private TextView allow;
     private int shownIcon = -1;
+    // The place touched on the map, before the guidance starts and when it ends.
+    private LinearLayout place, placeButtons;
+    private TextView placeName, placeNote, go;
+    // Under the turns, for a while after a touch on them.
+    private LinearLayout more;
+    private static final long MORE_MS = 7000L;
+    private final Runnable less = () -> {
+        if (more != null) more.setVisibility(View.GONE);
+    };
 
-    NavStrip(HomeActivity home, OsmAndLink link) {
+    NavStrip(HomeActivity home, OsmAndLink link, MapBackdrop map) {
         this.home = home;
         this.link = link;
+        this.map = map;
     }
 
     private int px(float units) {
@@ -52,6 +68,7 @@ final class NavStrip {
         shownIcon = -1;
         box = new LinearLayout(home);
         box.setOrientation(LinearLayout.VERTICAL);
+        box.addView(placeCard(), new LinearLayout.LayoutParams(-1, -2));
 
         strip = new LinearLayout(home);
         strip.setOrientation(LinearLayout.HORIZONTAL);
@@ -93,9 +110,32 @@ final class NavStrip {
         strip.setClickable(true);
         strip.setOnClickListener(v -> {
             CarUi.squash(v);
-            link.openOsmAnd();
+            if (map == null || !map.guide.active()) {
+                link.openOsmAnd();
+                return;
+            }
+            box.removeCallbacks(less);
+            boolean open = more.getVisibility() == View.VISIBLE;
+            more.setVisibility(open ? View.GONE : View.VISIBLE);
+            if (!open) box.postDelayed(less, MORE_MS);
         });
         box.addView(strip, new LinearLayout.LayoutParams(-1, -2));
+
+        more = new LinearLayout(home);
+        more.setOrientation(LinearLayout.HORIZONTAL);
+        TextView end = button(L10n.t("إنهاء التنقل"), 0xFFFFFFFF, 0xFFEF4444, () -> map.guide.stop());
+        more.addView(end, new LinearLayout.LayoutParams(0, px(48), 1f));
+        TextView whole = button(L10n.t("المسار كاملًا"), ink, day ? 0xFFF1F5F9 : 0x1CFFFFFF, () -> {
+            less.run();
+            map.wholeWay();
+        });
+        LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(0, px(48), 1f);
+        wl.setMarginStart(px(9));
+        more.addView(whole, wl);
+        LinearLayout.LayoutParams mol = new LinearLayout.LayoutParams(-1, -2);
+        mol.topMargin = px(9);
+        box.addView(more, mol);
+        more.setVisibility(View.GONE);
 
         allow = text(13, day ? 0xFF0E7490 : 0xFF67E8F9, true);
         allow.setText(L10n.t("اسمح في OsmAnd ليظهر المنعطف التالي هنا"));
@@ -116,6 +156,93 @@ final class NavStrip {
         return box;
     }
 
+    /** The place touched on the map: its street, the time and the distance, and «ابدأ» / «إلغاء». */
+    private View placeCard() {
+        place = new LinearLayout(home);
+        place.setOrientation(LinearLayout.VERTICAL);
+        place.setPadding(px(14), px(13), px(14), px(13));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(day ? 0xFFE3F1F6 : 0x2638BDF8);
+        bg.setCornerRadius(px(22));
+        place.setBackground(bg);
+        LinearLayout top = new LinearLayout(home);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView pin = new ImageView(home);
+        pin.setScaleType(ImageView.ScaleType.CENTER);
+        pin.setImageDrawable(new DeckIcon(home, DeckIcon.PIN, 0xFFFFFFFF, px(26)));
+        GradientDrawable pg = new GradientDrawable();
+        pg.setColor(0xFFEF4444);
+        pg.setCornerRadius(px(14));
+        pin.setBackground(pg);
+        top.addView(pin, new LinearLayout.LayoutParams(px(42), px(42)));
+        LinearLayout words = new LinearLayout(home);
+        words.setOrientation(LinearLayout.VERTICAL);
+        placeName = text(20, ink, true);
+        words.addView(placeName, new LinearLayout.LayoutParams(-1, -2));
+        placeNote = text(15, sub, false);
+        LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-1, -2);
+        nl.topMargin = px(5);
+        words.addView(placeNote, nl);
+        LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(0, -2, 1f);
+        wl.setMarginStart(px(11));
+        top.addView(words, wl);
+        place.addView(top, new LinearLayout.LayoutParams(-1, -2));
+
+        placeButtons = new LinearLayout(home);
+        go = button("", 0xFFFFFFFF, 0xFF2563EB, () -> {
+            if (map.guide.state() == NavGuide.FAILED) map.retry();
+            else map.guide.start();
+        });
+        placeButtons.addView(go, new LinearLayout.LayoutParams(0, px(48), 1f));
+        TextView cancel = button(L10n.t("إلغاء"), ink, day ? 0xFFFFFFFF : 0x1CFFFFFF, () -> map.guide.stop());
+        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(px(84), px(48));
+        cl.setMarginStart(px(9));
+        placeButtons.addView(cancel, cl);
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-1, -2);
+        bl.topMargin = px(12);
+        place.addView(placeButtons, bl);
+        return place;
+    }
+
+    private TextView button(String name, int color, int ground, Runnable click) {
+        TextView b = text(17, color, true);
+        b.setText(name);
+        b.setGravity(Gravity.CENTER);
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(ground);
+        g.setCornerRadius(px(999));
+        b.setBackground(g);
+        b.setClickable(true);
+        b.setOnClickListener(v -> {
+            CarUi.squash(v);
+            click.run();
+        });
+        return b;
+    }
+
+    /** The home's own way, before and after its guidance; true when it is what the strip shows. */
+    private boolean updatePlace() {
+        NavGuide g = map == null ? null : map.guide;
+        int state = g == null ? NavGuide.NONE : g.state();
+        boolean shown = state != NavGuide.NONE && state != NavGuide.GUIDING;
+        place.setVisibility(shown ? View.VISIBLE : View.GONE);
+        if (state != NavGuide.GUIDING) less.run();
+        if (!shown) return false;
+        placeName.setText(g.name() != null ? g.name() : L10n.t("المكان المحدد"));
+        boolean ready = state == NavGuide.READY, failed = state == NavGuide.FAILED;
+        if (ready && g.route() != null) {
+            placeNote.setText(minutes(g.route().secondsLeft(0)) + " · " + meters((int) Math.round(g.route().metres())));
+        } else {
+            placeNote.setText(failed ? L10n.t("لم يُرسم المسار. تأكد من الإنترنت")
+                    : state == NavGuide.ARRIVED ? L10n.t("وصلت إلى الوجهة") : L10n.t("يُرسم المسار الآن"));
+        }
+        placeButtons.setVisibility(state == NavGuide.ARRIVED ? View.GONE : View.VISIBLE);
+        go.setText(failed ? L10n.t("أعد المحاولة") : L10n.t("ابدأ"));
+        go.setEnabled(ready || failed);
+        go.setAlpha(ready || failed ? 1f : 0.45f);
+        return true;
+    }
+
     private TextView text(float size, int color, boolean bold) {
         TextView t = new TextView(home);
         t.setTextColor(color);
@@ -128,16 +255,16 @@ final class NavStrip {
         return t;
     }
 
-    /** Shows OsmAnd's last word; true while it guides (the card then hides its clock row). */
-    boolean update() {
-        if (box == null) return false;
-        OsmAndLink.Turn t = link.turn();
+    /** Shows the way's last word: the home's own, else OsmAnd's. */
+    void update() {
+        if (box == null) return;
+        boolean own = updatePlace();
+        OsmAndLink.Turn t = own ? null : map != null && map.guide.active() ? map.guide.turn() : link.turn();
         boolean guiding = t != null;
         strip.setVisibility(guiding ? View.VISIBLE : View.GONE);
-        allow.setVisibility(!guiding && link.state() == OsmAndLink.NOT_ALLOWED ? View.VISIBLE : View.GONE);
-        box.setVisibility(strip.getVisibility() == View.VISIBLE || allow.getVisibility() == View.VISIBLE
-                ? View.VISIBLE : View.GONE);
-        if (!guiding) return false;
+        allow.setVisibility(!own && !guiding && link.state() == OsmAndLink.NOT_ALLOWED ? View.VISIBLE : View.GONE);
+        box.setVisibility(own || guiding || allow.getVisibility() == View.VISIBLE ? View.VISIBLE : View.GONE);
+        if (!guiding) return;
 
         int icon = icon(t.type);
         if (icon != shownIcon) {
@@ -162,7 +289,6 @@ final class NavStrip {
             arrival.setText(L10n.t("الوصول") + " " + clock);
             left.setText(minutes(t.leftTime) + " · " + meters(t.leftDistance));
         }
-        return true;
     }
 
     /** What comes after the turn: the street when OsmAnd knows it, else the turn in words. */
@@ -217,7 +343,7 @@ final class NavStrip {
     /** 350 م, 1.2 كم, 14 كم. */
     private static String meters(int m) {
         if (m < 1000) {
-            int r = m < 100 ? Math.round(m / 10f) * 10 : Math.round(m / 50f) * 50;
+            int r = m < 300 ? Math.round(m / 10f) * 10 : Math.round(m / 50f) * 50;
             return r + " " + unit("م", "m");
         }
         if (m < 10_000) {

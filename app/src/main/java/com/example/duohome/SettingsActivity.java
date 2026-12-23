@@ -212,6 +212,11 @@ public class SettingsActivity extends Activity {
         // 4. حول التطبيق
         LinearLayout about = group(getString(R.string.about));
         row(about, getString(R.string.app_name), getString(R.string.version_label, HomeActivity.VERSION_NAME), null, null);
+        row(about, L10n.t("عن الرسومات"), L10n.t("مصادر رسومات المقرئين ورخصها"), null, v -> new AlertDialog.Builder(this, MenuStyle.dialogTheme(this))
+                .setTitle(L10n.t("عن الرسومات"))
+                .setMessage(L10n.t("رُسمت من صور برخص حرة في مكتبة ويكيميديا كومنز، وعُدّلت: قُصّت وحُوّلت إلى رسم بالقلم الرصاص. الرسومات المأخوذة من صور برخصة CC BY-SA متاحة بالرخصة نفسها.")
+                        + "\n\n" + Reciters.credits())
+                .setPositiveButton(L10n.t("إغلاق"), null).show());
         row(about, L10n.t("فحص التحديثات المباشرة (GitHub Releases)"), L10n.t("التحقق من وجود إصدار أحدث لنسخة السيارة على ") + CarUpdater.REPO,
                 null, v -> CarUpdater.checkNow(this, prefs));
         toggle(about, L10n.t("التحديث التلقائي"), L10n.t("فحص يومي على شبكة غير محدودة، وتثبيت بعد التحقق من البصمة والتوقيع، والسيارة متوقفة فقط"),

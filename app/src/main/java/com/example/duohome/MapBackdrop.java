@@ -1,21 +1,25 @@
 package com.example.duohome;
 
 import android.Manifest;
-import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.PointF;
 import android.graphics.RadialGradient;
+import android.graphics.RectF;
 import android.graphics.Shader;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -23,52 +27,90 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import org.maplibre.android.MapLibre;
 import org.maplibre.android.camera.CameraPosition;
 import org.maplibre.android.camera.CameraUpdateFactory;
 import org.maplibre.android.geometry.LatLng;
+import org.maplibre.android.gestures.RotateGestureDetector;
 import org.maplibre.android.maps.MapLibreMap;
 import org.maplibre.android.maps.MapLibreMapOptions;
 import org.maplibre.android.maps.MapView;
 import org.maplibre.android.maps.Style;
+import org.maplibre.android.style.sources.GeoJsonSource;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.util.Locale;
 
 /**
  * 5.4.0-car: the live map behind the home (the approved mockup «SmartTube مثبت داخل البطاقة · مع الملاحة»).
  *
  * MapLibre draws OpenStreetMap from OpenFreeMap (free, no key) in the home's own day and night looks
- * (assets/map, made by tools/map/make_styles.py). The map is north up and follows the car: the car stays low on
- * the side away from the card, its arrow turns with the way the car goes, and the map comes closer in town and
- * draws back on the highway. It does not take touches: everything on the home stays where the driver expects it.
+ * (assets/map, made by tools/map/make_styles.py). The map follows the car: the car stays low on the side away from
+ * the card, its arrow turns with the way the car goes, and the map comes closer in town and draws back on the highway.
+ *
+ * 5.7.0-car: the map takes the touches the home does not (the approved mockups «التنقل من الخلفية» and «البوصلة»).
+ * A touch on a place draws the way to it (NavGuide); one finger moves the map, two bring it closer or turn it, and
+ * «مكاني» brings it back to the car. The compass turns the map between north up and the car's way up.
  */
 final class MapBackdrop {
 
     /** Where the car sits on the screen, as parts of its width (from the card's far side) and height. */
     private static final float CAR_X = 0.19f;
     private static final float CAR_Y = 0.77f;
+    /** With the car's way up the map leans forward, to show more of the road ahead. */
+    private static final double TILT = 48;
+    private static final String PREF_UP = "map_way_up";
+    /** A map moved by hand goes back to the car after this long without a touch. */
+    private static final long BACK_MS = 40_000L, BACK_GUIDING_MS = 15_000L;
+    private static final String CREDIT = "OpenFreeMap · © OpenMapTiles · © OpenStreetMap";
+    private static final String NOTHING = "{\"type\":\"FeatureCollection\",\"features\":[]}";
 
     final FrameLayout view;
+    final NavGuide guide;
     private final HomeActivity home;
+    private final Handler handler = new Handler(Looper.getMainLooper());
     private final MapView map;
     private final CarMarker car;
+    private final MapButtons.Round compass, locate;
     private final TextView credit;
     private final float u;
     private MapLibreMap ml;
+    private Style style;
     private Boolean day;
     private boolean running;
     private boolean live;
     private double lat;
     private double lng;
-    private double zoom = 15.5;
+    /** The way the car goes, in degrees; below 0 while it is not known. */
+    private double heading = -1;
+    private double kmh;
     private LocationManager locations;
+    /** The last places used to work out the speed and the way, for a box that gives neither. */
+    private double backLat, backLng;
+    private long backAt;
+
+    /** The driver moved the map: it stays where it was put, and the car moves on it. */
+    private boolean free;
+    /** Turned by two fingers: the compass's next touch sets it straight. */
+    private boolean turned;
+    /** The map is on its way back to the car: until it is there the car is drawn at its place on the map. */
+    private boolean settling;
+    private boolean wayUp;
+    private boolean guideWayUp = true;
+    private int guideState = NavGuide.NONE;
+    private long drawnAt;
+    private long touchedAt = -1;
+    private Runnable navListener;
+
+    private final Runnable back = this::follow;
 
     private final LocationListener moved = new LocationListener() {
         @Override
         public void onLocationChanged(Location location) {
-            follow(location);
+            located(location);
         }
 
         @Override
@@ -99,6 +141,7 @@ final class MapBackdrop {
         DisplayMetrics dm = home.getResources().getDisplayMetrics();
         u = Math.max(1f, Math.min(dm.widthPixels / 1280f, dm.heightPixels / 720f));
         boolean startDay = CarDeck.isDay(home.prefs);
+        wayUp = home.prefs.getBoolean(PREF_UP, false);
         MapLibre.getInstance(home.getApplicationContext());
         MapLibreMapOptions options = new MapLibreMapOptions()
                 .textureMode(true)
@@ -109,21 +152,15 @@ final class MapBackdrop {
                 .compassEnabled(false);
         map = new MapView(home, options);
         map.onCreate(null);
+        map.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
 
         view = new FrameLayout(home) {
-            // The map does not move under a finger: touches go on to the home as before.
             @Override
-            public boolean onInterceptTouchEvent(MotionEvent e) {
-                return true;
-            }
-
-            @SuppressLint("ClickableViewAccessibility")
-            @Override
-            public boolean onTouchEvent(MotionEvent e) {
-                return false;
+            public boolean dispatchTouchEvent(MotionEvent e) {
+                if (e.getActionMasked() == MotionEvent.ACTION_DOWN) touchedAt = e.getDownTime();
+                return super.dispatchTouchEvent(e);
             }
         };
-        view.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         view.addView(map, new FrameLayout.LayoutParams(-1, -1));
 
         car = new CarMarker(home);
@@ -132,7 +169,7 @@ final class MapBackdrop {
         view.addView(car, new FrameLayout.LayoutParams(box, box, Gravity.TOP | Gravity.LEFT));
 
         credit = new TextView(home);
-        credit.setText("OpenFreeMap · © OpenMapTiles · © OpenStreetMap");
+        credit.setText(CREDIT);
         credit.setTextSize(TypedValue.COMPLEX_UNIT_PX, 9 * u);
         credit.setTypeface(Fonts.of(400));
         credit.setTextDirection(View.TEXT_DIRECTION_LTR);
@@ -142,31 +179,85 @@ final class MapBackdrop {
         view.addView(credit, cl);
         view.setLayoutDirection(L10n.dir());
 
+        // The compass at the corner away from the card; «مكاني» under it, or beside it where the sources are under it.
+        boolean wide = dm.widthPixels > dm.heightPixels * 2.1f;
+        int size = Math.round((wide ? 68 : 58) * u), edge = Math.round((wide ? 34 : 20) * u);
+        compass = new MapButtons.Round(home, true, u, L10n.t("البوصلة"), this::tapCompass);
+        FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(size, size, Gravity.TOP | Gravity.END);
+        bl.setMarginEnd(edge);
+        bl.topMargin = edge;
+        view.addView(compass, bl);
+        locate = new MapButtons.Round(home, false, u, L10n.t("مكاني"), this::follow);
+        FrameLayout.LayoutParams ll = new FrameLayout.LayoutParams(size, size, Gravity.TOP | Gravity.END);
+        int next = edge + size + Math.round(14 * u);
+        ll.setMarginEnd(wide ? edge : next);
+        ll.topMargin = wide ? next : edge;
+        view.addView(locate, ll);
+        locate.setVisibility(View.GONE);
+
+        guide = new NavGuide(home);
+        guide.setListener(this::guideChanged);
+
         double[] here = Places.here(home.prefs);
         lat = here[0];
         lng = here[1];
         map.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             if (r - l != or - ol || b - t != ob - ot) {
-                placeCar();
-                camera(false);
+                camera(0);
+                place();
             }
         });
         map.addOnDidFailLoadingMapListener(why -> android.util.Log.w("SaraHome", "map: failed: " + why));
         map.getMapAsync(m -> {
             ml = m;
-            m.getUiSettings().setAllGesturesEnabled(false);
             m.getUiSettings().setAttributionEnabled(false);
             m.getUiSettings().setLogoEnabled(false);
             m.getUiSettings().setCompassEnabled(false);
+            m.getUiSettings().setTiltGesturesEnabled(false);
             map.setMaximumFps(30);
             m.setMinZoomPreference(3);
             m.setMaxZoomPreference(18);
+            m.addOnCameraMoveStartedListener(why -> {
+                if (why == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) byHand();
+            });
+            m.addOnCameraMoveListener(this::place);
+            m.addOnCameraIdleListener(() -> {
+                if (free) waitBack();
+            });
+            m.addOnRotateListener(new MapLibreMap.OnRotateListener() {
+                @Override
+                public void onRotateBegin(RotateGestureDetector d) {
+                    turned = true;
+                }
+
+                @Override
+                public void onRotate(RotateGestureDetector d) {
+                }
+
+                @Override
+                public void onRotateEnd(RotateGestureDetector d) {
+                }
+            });
+            m.addOnMapClickListener(p -> {
+                // While it guides, a touch by mistake does not throw the way away: a long one chooses another place.
+                if (guide.state() != NavGuide.GUIDING) goTo(p);
+                return true;
+            });
+            m.addOnMapLongClickListener(p -> {
+                goTo(p);
+                return true;
+            });
             Boolean d = day;
             day = null;
             setDay(d != null ? d : startDay);
-            camera(false);
+            camera(0);
         });
         setDay(startDay);
+    }
+
+    /** Told whenever the way, the next turn or its distance changed. */
+    void setNavListener(Runnable r) {
+        navListener = r;
     }
 
     // ---------------------------------------------------------------- life
@@ -180,14 +271,20 @@ final class MapBackdrop {
             double[] here = Places.here(home.prefs);
             lat = here[0];
             lng = here[1];
-            camera(false);
         }
+        if (guide.state() != NavGuide.READY) {
+            free = false;
+            turned = false;
+            camera(0);
+        }
+        place();
         listen();
     }
 
     void pause() {
         if (!running) return;
         running = false;
+        handler.removeCallbacks(back);
         stopListening();
         map.onPause();
         map.onStop();
@@ -210,11 +307,17 @@ final class MapBackdrop {
         day = d;
         credit.setTextColor(d ? 0x99334155 : 0x99B8C6DA);
         car.setDay(d);
+        compass.setDay(d);
+        locate.setDay(d);
         if (ml == null) return;
         String json = asset(d ? "map/day.json" : "map/night.json");
         if (json == null) return;
         if (L10n.isEnglish()) json = json.replace("\"name:ar\"", "\"name:en\"");
-        ml.setStyle(new Style.Builder().fromJson(json));
+        style = null;
+        ml.setStyle(new Style.Builder().fromJson(json).withImage("pin", pin()), s -> {
+            style = s;
+            drawWay();
+        });
     }
 
     private String asset(String path) {
@@ -229,54 +332,287 @@ final class MapBackdrop {
         }
     }
 
-    // ---------------------------------------------------------------- following the car
+    /** The red pin on the place touched, its foot at the bottom of the picture. */
+    private Bitmap pin() {
+        Bitmap b = Bitmap.createBitmap(Math.round(54 * u), Math.round(70 * u), Bitmap.Config.ARGB_8888);
+        b.setDensity(Math.round(160 * u));
+        Canvas c = new Canvas(b);
+        c.scale(u, u);
+        Path p = new Path();
+        p.moveTo(27, 67);
+        p.cubicTo(27, 67, 50, 42, 50, 26);
+        p.arcTo(new RectF(4, 3, 50, 49), 0, -180);
+        p.cubicTo(4, 42, 27, 67, 27, 67);
+        p.close();
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setColor(0xFFEF4444);
+        paint.setShadowLayer(3, 0, 1.5f, 0x66000000);
+        c.drawPath(p, paint);
+        paint.clearShadowLayer();
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(3);
+        paint.setStrokeJoin(Paint.Join.ROUND);
+        paint.setColor(Color.WHITE);
+        c.drawPath(p, paint);
+        paint.setStyle(Paint.Style.FILL);
+        c.drawCircle(27, 26, 9, paint);
+        return b;
+    }
+
+    // ---------------------------------------------------------------- the camera
 
     /** The car's place on the screen: low, on the side away from the card. */
     private float carX(int w) {
         return (L10n.rtl() ? CAR_X : 1f - CAR_X) * w;
     }
 
-    private void placeCar() {
-        int w = map.getWidth(), h = map.getHeight();
-        if (w == 0 || h == 0) return;
-        car.setTranslationX(carX(w) - car.getLayoutParams().width / 2f);
-        car.setTranslationY(CAR_Y * h - car.getLayoutParams().height / 2f);
+    private boolean wayUp() {
+        return guide.state() == NavGuide.GUIDING ? guideWayUp : wayUp;
     }
 
-    private void camera(boolean ease) {
-        if (ml == null) return;
+    /** The map round the car, unless the driver moved it. */
+    private void camera(int ms) {
+        if (free) return;
         int w = map.getWidth(), h = map.getHeight();
         if (w == 0 || h == 0) return;
-        float x = carX(w), y = CAR_Y * h;
-        // The camera's middle is moved to the car's place on the screen by padding the far sides.
+        boolean up = wayUp();
+        // Closer in town, farther on the highway.
+        double zoom = !live ? 15.5 : (up ? 16.5 : 16.0) - Math.max(0, Math.min(2, (kmh - 20) / 40));
+        look(lat, lng, zoom, up && heading >= 0 ? heading : 0, up ? TILT : 0, carX(w), CAR_Y * h, ms);
+    }
+
+    /** Puts a place of the map at a point of the screen. */
+    private void look(double toLat, double toLng, double zoom, double bearing, double tilt, float x, float y, int ms) {
+        int w = map.getWidth(), h = map.getHeight();
+        if (ml == null || w == 0 || h == 0) return;
+        // The camera's middle is moved to the point on the screen by padding the far sides.
         double left = Math.max(0, 2 * x - w), right = Math.max(0, w - 2 * x);
         double top = Math.max(0, 2 * y - h), bottom = Math.max(0, h - 2 * y);
         CameraPosition pos = new CameraPosition.Builder()
-                .target(new LatLng(lat, lng))
+                .target(new LatLng(toLat, toLng))
                 .zoom(zoom)
-                .bearing(0)
-                .tilt(0)
+                .bearing(bearing)
+                .tilt(tilt)
                 .padding(left, top, right, bottom)
                 .build();
-        if (ease) {
-            ml.easeCamera(CameraUpdateFactory.newCameraPosition(pos), 900);
+        if (ms > 0) {
+            ml.easeCamera(CameraUpdateFactory.newCameraPosition(pos), ms, new MapLibreMap.CancelableCallback() {
+                @Override
+                public void onCancel() {
+                }
+
+                @Override
+                public void onFinish() {
+                    settling = false;
+                    place();
+                }
+            });
         } else {
+            settling = false;
             ml.moveCamera(CameraUpdateFactory.newCameraPosition(pos));
         }
     }
 
-    private void follow(Location location) {
+    /** The car, its arrow and the compass where the camera now has them. */
+    private void place() {
+        int w = map.getWidth(), h = map.getHeight();
+        if (w == 0 || h == 0) return;
+        float x = carX(w), y = CAR_Y * h, bearing = 0;
+        if (ml != null) {
+            bearing = (float) ml.getCameraPosition().bearing;
+            if (free || settling) {
+                PointF p = ml.getProjection().toScreenLocation(new LatLng(lat, lng));
+                x = p.x;
+                y = p.y;
+            }
+        }
+        compass.setBearing(bearing);
+        car.setRotation(heading >= 0 ? (float) heading - bearing : 0);
+        car.setTranslationX(x - car.getLayoutParams().width / 2f);
+        car.setTranslationY(y - car.getLayoutParams().height / 2f);
+        int see = free ? View.VISIBLE : View.GONE;
+        if (locate.getVisibility() != see) locate.setVisibility(see);
+    }
+
+    /** True when the finger now on the screen came down on the map (the home's sideways swipe leaves it alone). */
+    boolean took(long downTime) {
+        return touchedAt == downTime;
+    }
+
+    private void byHand() {
+        free = true;
+        settling = false;
+        waitBack();
+        place();
+    }
+
+    /** Back to the car by itself after a while; not while the driver looks at a way before starting it. */
+    private void waitBack() {
+        handler.removeCallbacks(back);
+        int s = guide.state();
+        if (s == NavGuide.ASKING || s == NavGuide.READY || s == NavGuide.FAILED) return;
+        handler.postDelayed(back, s == NavGuide.GUIDING ? BACK_GUIDING_MS : BACK_MS);
+    }
+
+    /** «مكاني»: the map goes back to the car and follows it. */
+    private void follow() {
+        handler.removeCallbacks(back);
+        if (free) settling = true;
+        free = false;
+        turned = false;
+        camera(700);
+        place();
+    }
+
+    /** The compass: a map turned by hand goes back to the north; else north up and the car's way up take turns. */
+    private void tapCompass() {
+        boolean up = !turned && !wayUp();
+        turned = false;
+        if (guide.state() == NavGuide.GUIDING) {
+            guideWayUp = up;
+        } else {
+            wayUp = up;
+            home.prefs.edit().putBoolean(PREF_UP, up).apply();
+        }
+        if (up || !free) {
+            follow();
+        } else if (ml != null) {
+            CameraPosition now = ml.getCameraPosition();
+            ml.easeCamera(CameraUpdateFactory.newCameraPosition(
+                    new CameraPosition.Builder(now).bearing(0).tilt(0).build()), 500);
+        }
+    }
+
+    // ---------------------------------------------------------------- the way to a place
+
+    private void goTo(LatLng p) {
+        if (!live) {
+            L10n.toast(home, L10n.t("لم يصل موقع السيارة بعد. انتظر الإشارة ثم المس المكان"), Toast.LENGTH_LONG).show();
+            return;
+        }
+        guide.to(p.getLatitude(), p.getLongitude(), lat, lng, kmh > 5 ? heading : -1);
+    }
+
+    /** «أعد المحاولة» after the service did not answer. */
+    void retry() {
+        guide.again(lat, lng, kmh > 5 ? heading : -1);
+    }
+
+    private void guideChanged(boolean newWay) {
+        int before = guideState;
+        guideState = guide.state();
+        if (newWay || before != guideState) {
+            drawWay();
+            credit.setText(guide.route() != null ? CREDIT + " · OSRM" : CREDIT);
+        }
+        if (before != guideState) {
+            if (guideState == NavGuide.READY) {
+                wholeWay();
+            } else if (guideState == NavGuide.GUIDING) {
+                guideWayUp = true;
+                snap();
+                follow();
+            } else if (guideState == NavGuide.NONE || guideState == NavGuide.ARRIVED) {
+                follow();
+            }
+        }
+        if (navListener != null) navListener.run();
+    }
+
+    /** The way (what is left of it) and the pin, on the map. */
+    private void drawWay() {
+        if (style == null) return;
+        drawnAt = SystemClock.elapsedRealtime();
+        GeoJsonSource line = style.getSourceAs("route"), end = style.getSourceAs("pin");
+        Route r = guide.route();
+        if (line != null) line.setGeoJson(r == null ? NOTHING : r.line(guide.spot()));
+        if (end != null) {
+            end.setGeoJson(!guide.active() ? NOTHING : String.format(Locale.US,
+                    "{\"type\":\"Point\",\"coordinates\":[%.6f,%.6f]}", guide.toLng(), guide.toLat()));
+        }
+    }
+
+    /** The whole way, north up, on the free part of the map beside the dial. */
+    void wholeWay() {
+        Route r = guide.route();
+        int w = map.getWidth(), h = map.getHeight();
+        if (r == null || w == 0 || h == 0) return;
+        double x0 = 1, x1 = 0, y0 = 1, y1 = 0;
+        int from = guide.spot() != null && guide.state() == NavGuide.GUIDING ? guide.spot().leg : 0;
+        for (int i = from; i < r.lat.length; i++) {
+            double x = (r.lng[i] + 180) / 360, y = mercator(r.lat[i]);
+            x0 = Math.min(x0, x);
+            x1 = Math.max(x1, x);
+            y0 = Math.min(y0, y);
+            y1 = Math.max(y1, y);
+        }
+        // The home's own measures (CarDeck): the small sources stand 348 from the middle, the bottom bar takes 116.
+        float k = Math.min(w / 1280f, h / 720f);
+        float left = 130 * k, right = w / 2f - 388 * k, top = 120 * k, bottom = h - 160 * k;
+        if (right - left < 260 * k) {
+            left = 44 * k;
+            top = 170 * k;
+        }
+        double world = 512 * u;
+        double zoom = Math.log(Math.min((right - left) / Math.max(1e-9, (x1 - x0) * world),
+                (bottom - top) / Math.max(1e-9, (y1 - y0) * world))) / Math.log(2);
+        double y = Math.PI * (1 - (y0 + y1));
+        float mid = (left + right) / 2;
+        free = true;
+        turned = false;
+        settling = false;
+        look(Math.toDegrees(Math.atan(Math.sinh(y))), (x0 + x1) / 2 * 360 - 180, Math.min(16.5, Math.max(3, zoom)), 0, 0,
+                L10n.rtl() ? mid : w - mid, (top + bottom) / 2, 700);
+        waitBack();
+        place();
+    }
+
+    /** A latitude's place on the square map of the world, 0 at the top to 1. */
+    private static double mercator(double lat) {
+        double s = Math.sin(Math.toRadians(lat));
+        return 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI);
+    }
+
+    /** While it guides, the car is drawn on the road of the way, not beside it. */
+    private void snap() {
+        Route.Spot s = guide.spot();
+        if (guide.state() != NavGuide.GUIDING || s == null || s.off > 25) return;
+        lat = s.lat;
+        lng = s.lng;
+        if (heading < 0 || kmh < 5 || Math.abs(((s.bearing - heading + 540) % 360) - 180) < 60) heading = s.bearing;
+    }
+
+    // ---------------------------------------------------------------- following the car
+
+    private void located(Location location) {
         if (location == null) return;
+        boolean first = !live;
         lat = location.getLatitude();
         lng = location.getLongitude();
-        boolean wasLive = live;
         live = true;
-        float kmh = location.hasSpeed() ? location.getSpeed() * 3.6f : 0f;
-        // Closer in town, farther on the highway.
-        zoom = 16.0 - Math.max(0f, Math.min(2f, (kmh - 20f) / 40f));
-        if (location.hasBearing() && kmh > 5f) car.setHeading(location.getBearing());
+        long now = location.getElapsedRealtimeNanos() / 1_000_000L;
+        double gone = Route.metresBetween(backLat, backLng, lat, lng);
+        double seconds = (now - backAt) / 1000.0;
+        boolean fresh = backAt > 0 && seconds > 0.5 && seconds < 20;
+        kmh = location.hasSpeed() ? location.getSpeed() * 3.6 : fresh ? gone / seconds * 3.6 : 0;
+        if (location.hasBearing()) {
+            if (kmh > 5) heading = location.getBearing();
+        } else if (fresh && gone > 8 && kmh > 5) {
+            heading = (Math.toDegrees(Math.atan2((lng - backLng) * Math.cos(Math.toRadians(lat)), lat - backLat)) + 360) % 360;
+        }
+        if (backAt == 0 || gone > 8 || seconds >= 20) {
+            backLat = lat;
+            backLng = lng;
+            backAt = now;
+        }
+        guide.moved(lat, lng, kmh > 5 ? heading : -1);
+        snap();
         car.setLive(true);
-        camera(wasLive);
+        // A long way is long to hand to the map: it is cut behind the car less often.
+        if (guide.state() == NavGuide.GUIDING && SystemClock.elapsedRealtime() - drawnAt
+                > (guide.route().lat.length > 3000 ? 5000L : 900L)) drawWay();
+        camera(first ? 0 : 900);
+        place();
     }
 
     private boolean permitted() {
@@ -302,7 +638,7 @@ final class MapBackdrop {
         }
         try {
             Location last = m.getLastKnownLocation(provider);
-            if (last != null && System.currentTimeMillis() - last.getTime() < 10 * 60_000L) follow(last);
+            if (last != null && System.currentTimeMillis() - last.getTime() < 10 * 60_000L) located(last);
             m.requestLocationUpdates(provider, 1000L, 3f, moved, Looper.getMainLooper());
         } catch (SecurityException | IllegalArgumentException ignored) {
         }
@@ -320,25 +656,19 @@ final class MapBackdrop {
     // ---------------------------------------------------------------- the car
 
     /**
-     * The car on the map: a white disc with a blue arrow and a soft beam the way it goes. Grey and without the beam
-     * while the place is only the city's (no fix from the box yet).
+     * The car on the map: a white disc with a blue arrow and a soft beam the way it goes (the view itself is turned).
+     * Grey and without the beam while the place is only the city's (no fix from the box yet).
      */
     private static final class CarMarker extends View {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path arrow = new Path();
         private final Path beam = new Path();
-        private float heading;
         private boolean live;
         private boolean day = true;
 
         CarMarker(Context context) {
             super(context);
             setLayerType(LAYER_TYPE_SOFTWARE, null);
-        }
-
-        void setHeading(float degrees) {
-            heading = degrees;
-            invalidate();
         }
 
         void setLive(boolean l) {
@@ -357,8 +687,6 @@ final class MapBackdrop {
             float cx = getWidth() / 2f, cy = getHeight() / 2f;
             float s = getWidth() / 150f;
             int blue = live ? 0xFF1E88E5 : 0xFF94A3B8;
-            c.save();
-            c.rotate(heading, cx, cy);
             if (live) {
                 beam.reset();
                 beam.moveTo(cx, cy);
@@ -372,7 +700,6 @@ final class MapBackdrop {
                 c.drawPath(beam, paint);
                 paint.setShader(null);
             }
-            c.restore();
 
             paint.setStyle(Paint.Style.FILL);
             paint.setColor(live ? (day ? 0x332F80ED : 0x404FA8F5) : 0x2294A3B8);
@@ -382,8 +709,6 @@ final class MapBackdrop {
             c.drawCircle(cx, cy, 24 * s, paint);
             paint.clearShadowLayer();
 
-            c.save();
-            c.rotate(heading, cx, cy);
             arrow.reset();
             arrow.moveTo(cx, cy - 14 * s);
             arrow.lineTo(cx + 10 * s, cy + 12 * s);
@@ -392,7 +717,6 @@ final class MapBackdrop {
             arrow.close();
             paint.setColor(blue);
             c.drawPath(arrow, paint);
-            c.restore();
         }
     }
 }

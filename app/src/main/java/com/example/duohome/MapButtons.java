@@ -1,0 +1,127 @@
+package com.example.duohome;
+
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.drawable.GradientDrawable;
+import android.view.View;
+import android.widget.FrameLayout;
+
+/** 5.7.0-car: the map's two round buttons, drawn as in the approved mockup: the compass and «مكاني». */
+final class MapButtons {
+
+    private MapButtons() {
+    }
+
+    /** A round button of the map: white by day, deep blue by night, with its drawing inside. */
+    static final class Round extends FrameLayout {
+        private final Mark mark;
+        private final float u;
+
+        Round(Context context, boolean compass, float unit, String name, Runnable click) {
+            super(context);
+            u = unit;
+            mark = compass ? new Compass(context) : new Locate(context);
+            addView(mark, new FrameLayout.LayoutParams(-1, -1));
+            setElevation(6 * u);
+            setClickable(true);
+            setContentDescription(name);
+            setOnClickListener(v -> {
+                CarUi.squash(v);
+                click.run();
+            });
+        }
+
+        void setDay(boolean day) {
+            GradientDrawable g = new GradientDrawable();
+            g.setShape(GradientDrawable.OVAL);
+            g.setColor(day ? 0xFFFFFFFF : 0xFF14243D);
+            if (!day) g.setStroke(Math.max(1, Math.round(1.5f * u)), 0x22FFFFFF);
+            setBackground(g);
+            mark.day = day;
+            mark.invalidate();
+        }
+
+        /** The compass's needle points to the north: the map's bearing turned back. */
+        void setBearing(float degrees) {
+            if (mark.getRotation() != -degrees) mark.setRotation(-degrees);
+        }
+    }
+
+    private abstract static class Mark extends View {
+        final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        final Path path = new Path();
+        boolean day = true;
+
+        Mark(Context context) {
+            super(context);
+        }
+    }
+
+    private static final class Compass extends Mark {
+        Compass(Context context) {
+            super(context);
+        }
+
+        @Override
+        protected void onDraw(Canvas c) {
+            // The drawing's own units: a circle of 119 across, so its marks stay clear of the button's edge.
+            float s = Math.min(getWidth(), getHeight()) / 119f;
+            c.translate(getWidth() / 2f, getHeight() / 2f);
+            c.scale(s, s);
+            p.setStyle(Paint.Style.STROKE);
+            p.setColor(day ? 0xFF94A3B8 : 0xFF7F93B0);
+            for (int i = 0; i < 12; i++) {
+                boolean quarter = i % 3 == 0;
+                p.setStrokeWidth(quarter ? 3 : 2);
+                c.save();
+                c.rotate(i * 30);
+                c.drawLine(0, -49, 0, quarter ? -42 : -45, p);
+                c.restore();
+            }
+            p.setStyle(Paint.Style.FILL);
+            half(c, -39, 15, 0xFFEF4444);
+            half(c, -39, -15, 0xFFDC2626);
+            half(c, 39, 15, day ? 0xFFCBD5E1 : 0xFFE2E8F0);
+            half(c, 39, -15, day ? 0xFF94A3B8 : 0xFFB6C2D2);
+            p.setColor(day ? 0xFFFFFFFF : 0xFF14243D);
+            c.drawCircle(0, 0, 4, p);
+        }
+
+        private void half(Canvas c, float tip, float side, int color) {
+            path.rewind();
+            path.moveTo(0, tip);
+            path.lineTo(side, 0);
+            path.lineTo(0, 0);
+            path.close();
+            p.setColor(color);
+            c.drawPath(path, p);
+        }
+    }
+
+    private static final class Locate extends Mark {
+        Locate(Context context) {
+            super(context);
+        }
+
+        @Override
+        protected void onDraw(Canvas c) {
+            float s = Math.min(getWidth(), getHeight()) / 48f;
+            c.translate(getWidth() / 2f, getHeight() / 2f);
+            c.scale(s, s);
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(0xFF3B82F6);
+            c.drawCircle(0, 0, 4, p);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(2);
+            p.setStrokeCap(Paint.Cap.ROUND);
+            p.setColor(day ? 0xFF334155 : 0xFFCBD5E1);
+            c.drawCircle(0, 0, 7.5f, p);
+            c.drawLine(0, -10.5f, 0, -7.5f, p);
+            c.drawLine(0, 7.5f, 0, 10.5f, p);
+            c.drawLine(-10.5f, 0, -7.5f, 0, p);
+            c.drawLine(7.5f, 0, 10.5f, 0, p);
+        }
+    }
+}

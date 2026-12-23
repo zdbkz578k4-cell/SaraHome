@@ -1,0 +1,64 @@
+# 5.7.0-car: the steps of «+map=» for capture.sh (sourced): the box's place, touches on the map, and a drive.
+#   fix[:LON:LAT]     the emulator's GPS stands there (Olaya, Riyadh, unless given) for a few seconds
+#   tap:X:Y  long:X:Y  drag:X1:Y1:X2:Y2   one finger, in the screen's pixels
+#   turn:X:Y:DEGREES  zoom:X:Y:TIMES      two fingers round X,Y (Fingers.java)
+#   text:WORDS  desc:WORDS                a touch on the view with that text or description (_ is a space)
+#   drive:METRES      along the way to the app's own destination, 13 m a second, as the same road service gives it
+#   go:LON:LAT        straight there at 13 m a second (the way the car goes is known after it)
+#   wait:SECONDS
+MAP_LON=46.6753; MAP_LAT=24.7136
+
+map_fix() { "$ADB_BIN" emu geo fix "$1" "$2" 600 10 "${3:-0}" >/dev/null 2>&1; }
+
+map_view() { # what to look for ("text" or "content-desc") and its words
+  adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1
+  local n; n="$(adb shell cat /data/local/tmp/ui.xml | tr '>' '\n' | grep "$1=\"$2" \
+    | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | head -1 | grep -oE '[0-9]+' | tr '\n' ' ')"
+  local x1 y1 x2 y2; read -r x1 y1 x2 y2 <<< "$n"
+  if [[ -n "${y2:-}" ]]; then echo "touch «$2»"; adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2)); else echo "«$2» not found"; fi
+}
+
+map_fingers() {
+  if ! adb shell ls /data/local/tmp/fingers.dex >/dev/null 2>&1; then
+    local w; w="$(mktemp -d)"; local sdk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+    javac -d "$w" -cp "$(ls -d "$sdk"/platforms/android-*/android.jar | sort -V | tail -1)" "$HERE/Fingers.java" \
+      && "$(ls -d "$sdk"/build-tools/*/d8 | sort -V | tail -1)" --min-api 30 --output "$w" "$w"/*.class \
+      && adb push "$w/classes.dex" /data/local/tmp/fingers.dex >/dev/null
+  fi
+  adb shell CLASSPATH=/data/local/tmp/fingers.dex app_process / Fingers "$@"
+}
+
+map_steps() {
+  local step a b c d
+  IFS=';' read -ra steps <<< "$1"
+  for step in "${steps[@]}"; do
+    IFS=: read -r what a b c d <<< "$step"
+    case "$what" in
+      fix) MAP_LON="${a:-$MAP_LON}"; MAP_LAT="${b:-$MAP_LAT}"
+           for i in 1 2 3 4 5 6; do map_fix "$MAP_LON" "$MAP_LAT"; sleep 1; done ;;
+      tap) adb shell input tap "$a" "$b"; sleep 1 ;;
+      long) adb shell input swipe "$a" "$b" "$a" "$b" 900; sleep 1 ;;
+      drag) adb shell input swipe "$a" "$b" "$c" "$d" 700; sleep 1 ;;
+      turn) map_fingers turn "$a" "$b" "$c"; sleep 1 ;;
+      zoom) map_fingers zoom "$a" "$b" "$c"; sleep 1 ;;
+      text) map_view text "${a//_/ }"; sleep 2 ;;
+      desc) map_view content-desc "${a//_/ }"; sleep 2 ;;
+      wait) sleep "$a" ;;
+      go)
+        python3 -I - "$MAP_LON" "$MAP_LAT" "$a" "$b" > /tmp/go.txt <<'PY'
+import math, sys
+x, y, tx, ty = map(float, sys.argv[1:])
+n = max(1, round(math.hypot((tx - x) * 101000, (ty - y) * 110574) / 13))
+for i in range(1, n + 1): print(f"{x + (tx - x) * i / n:.6f} {y + (ty - y) * i / n:.6f}")
+PY
+        while read -r lon lat <&4; do map_fix "$lon" "$lat" 25; MAP_LON="$lon"; MAP_LAT="$lat"; sleep 1; done 4< /tmp/go.txt ;;
+      drive)
+        local to; to="$(adb shell cat /data/data/$PKG/shared_prefs/duo_home.xml | grep -oE 'name="nav_to">[^<]*' | sed 's/.*">//' | tr -d '\r')"
+        if [[ -z "$to" ]]; then echo "no destination kept: not driving"; continue; fi
+        python3 -I "$HERE/drive.py" "$MAP_LON" "$MAP_LAT" "$(cut -d'|' -f3 <<< "$to")" "$(cut -d'|' -f2 <<< "$to")" "$a" > /tmp/drive.txt
+        echo "driving $(wc -l < /tmp/drive.txt) seconds"
+        while read -r lon lat <&4; do map_fix "$lon" "$lat" 25; MAP_LON="$lon"; MAP_LAT="$lat"; sleep 1; done 4< /tmp/drive.txt ;;
+    esac
+    echo "$step done"
+  done
+}

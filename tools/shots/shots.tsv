@@ -35,3 +35,22 @@ S33	1280x720	ar	-	off	home +desc=يوتيوب +wait=10 +search=quran +after=20, 
 S34	1280x720	ar	-	off	home +desc=يوتيوب +wait=15 +then=مباشر +after=20, YouTube's page: live now (day)	10:30
 S35	1280x720	ar	-	off	home +desc=يوتيوب +wait=15 +then=الموسيقى +after=20, YouTube's page: music (night)	21:30
 S36	1280x720	ar	-	off	home +desc=يوتيوب +wait=25 +press=1092:244 +item=1092:452:8 +then=قنواتي +after=20, YouTube's page: a long press, «تابع القناة», then «قنواتي» with its videos (day)	10:30
+S37	1920x720	ar	-	off	home at night, wide: a touch on the map draws the way to that place +map=fix;tap:150:300;wait:14	21:30
+S38	1920x720	ar	-	off	home at night, wide: the way, «ابدأ», then 350 m driven along it +map=fix;tap:150:300;wait:14;text:ابدأ;wait:2;drive:350	21:30
+S39	1920x720	ar	-	off	home by day, wide: the way, «ابدأ», then 200 m driven, and a touch on the turns +map=fix;tap:1750:560;wait:14;text:ابدأ;wait:2;drive:200;tap:1440:180	10:30
+S40	1280x720	ar	-	off	home at night: the map moved by a finger, then a touch draws the way +map=fix;drag:120:480:330:420;tap:90:450;wait:14	21:30
+S41	1280x720	ar	-	off	home by day: the way, «ابدأ», then 250 m driven +map=fix;drag:120:480:330:420;tap:90:450;wait:14;text:ابدأ;wait:2;drive:250	10:30
+S42	1920x720	ar	-	off	home by day, wide: the map turned by two fingers: the compass turns and «مكاني» shows +map=fix;turn:200:420:50;wait:2	10:30
+S43	1920x720	ar	-	off	home at night, wide: 130 m to the north-east, then the compass: the car's way up +map=fix;go:46.6762:24.7146;desc:البوصلة;wait:3	21:30
+S44	1920x720	ar	-	off	home at night, wide: the map moved by a finger, then «مكاني» brings it back +map=fix;drag:200:420:420:250;wait:1;desc:مكاني;wait:3	21:30
+S45	1920x720	ar	-	off	tab>الإذاعة +fm=riyadh +desc=تشغيل_أو_إيقاف, the radio page, wide (night)	21:30
+S46	1920x720	ar	-	off	tab>الإذاعة +fm=mbcfm +favs=riyadh:mbcfm:arabiya:skynews:kuwait:makkah:panorama +heard=mbcfm:riyadh:arabiya +desc=تشغيل_أو_إيقاف, the radio page, wide (day)	10:30
+S47	1280x720	ar	-	off	tab>الإذاعة +fm=riyadh +then=السعودية, the radio page: the Saudi stations first (day)	10:30
+S48	1280x720	ar	-	off	tab>الإذاعة +fm=riyadh +search=mbc@280:82, the radio page: a search (night)	21:30
+S49	1920x720	ar	-	off	home at night, wide, a reciter's radio playing: his pencil drawing behind the wave +voice=abdulrahman_alsudaes +desc=تشغيل_أو_إيقاف +wait=5	21:30
+S50	1280x720	ar	-	off	home by day, El-Minshawi's radio playing: his pencil drawing +voice=mohammed_siddiq_alminshawi +desc=تشغيل_أو_إيقاف +wait=5	10:30
+S51	1280x720	ar	-	off	home at night, a surah by Al-Ajmi: his drawing, the surah's name and his own +surah=36:server10.mp3quran.net/ajm +desc=تشغيل_أو_إيقاف +wait=8	21:30
+S52	1920x720	ar	-	off	home at night, wide: the way driven to its end: «وصلت» +map=fix;tap:300:440;wait:14;text:ابدأ;wait:2;drive:4000	21:30
+S53	1920x720	ar	-	off	home at night, wide: 60 m along the way, then off it: a new way +map=fix;tap:150:300;wait:14;text:ابدأ;wait:2;drive:60;go:46.6775:24.7110;wait:4	21:30
+S54	1280x720	ar	-	off	settings +scroll=8 +then=عن_الرسومات, the settings: where the drawings came from (night)	21:30
+S55	1280x720	en	-	off	home, English, by day: the way, «Start», then 200 m driven +map=fix;drag:1150:480:950:420;tap:1190:450;wait:14;text:Start;wait:2;drive:200	10:30

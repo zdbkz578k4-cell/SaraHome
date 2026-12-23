@@ -252,7 +252,7 @@ public class HomeActivity extends Activity {
             long dt = ev.getEventTime() - swipeAt;
             swipeAt = 0;
             float min = getResources().getDisplayMetrics().widthPixels * 0.22f;
-            if (Math.abs(dx) > min && Math.abs(dx) > Math.abs(dy) * 2.2f && dt < 450 && tv.swipeHome()) {
+            if (Math.abs(dx) > min && Math.abs(dx) > Math.abs(dy) * 2.2f && dt < 450 && tv.swipeHome(ev.getDownTime())) {
                 tv.widgets.open();
                 android.view.MotionEvent cancel = android.view.MotionEvent.obtain(ev);
                 cancel.setAction(android.view.MotionEvent.ACTION_CANCEL);

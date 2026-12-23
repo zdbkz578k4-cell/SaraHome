@@ -1,14 +1,9 @@
 package com.example.duohome;
 
 import android.content.Context;
-import android.graphics.Bitmap;
 import android.graphics.Canvas;
-import android.graphics.LinearGradient;
-import android.graphics.Outline;
 import android.graphics.Paint;
-import android.graphics.RadialGradient;
 import android.graphics.RectF;
-import android.graphics.Shader;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
@@ -18,7 +13,6 @@ import android.text.TextUtils;
 import android.text.style.ImageSpan;
 import android.view.Gravity;
 import android.view.View;
-import android.view.ViewOutlineProvider;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -109,6 +103,7 @@ final class QuranLibrary {
 
         LinearLayout main = new LinearLayout(home);
         main.setPadding(0, px(16), 0, 0);
+        PageKit.shadows(main);
         main.addView(hero(), new LinearLayout.LayoutParams(px(430), -1));
 
         panel = kit.panelBox();
@@ -168,7 +163,7 @@ final class QuranLibrary {
     // ================================================================ the card of what is heard now
 
     private View hero() {
-        HeroCard card = new HeroCard(home);
+        PageKit.GlowCard card = new PageKit.GlowCard(home, px(30));
         LinearLayout c = new LinearLayout(home);
         c.setOrientation(LinearLayout.VERTICAL);
         c.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -267,7 +262,6 @@ final class QuranLibrary {
         fav.setClickable(true);
         fav.setOnClickListener(v -> {
             boolean added = quran.toggleCurrentFavorite();
-            tv.favouriteChanged();
             CarUi.pulse(favourite);
             L10n.toast(home, added ? L10n.t("تمت الإضافة إلى المفضلة") : L10n.t("تمت الإزالة من المفضلة"), Toast.LENGTH_SHORT).show();
             refreshHero();
@@ -687,7 +681,6 @@ final class QuranLibrary {
             toggle.run();
             paint.run();
             CarUi.pulse(s);
-            tv.favouriteChanged();
             refreshHero();
             if (tab == TAB_FAVOURITES) fillList(false);
         });
@@ -696,68 +689,6 @@ final class QuranLibrary {
     }
 
     // ================================================================ pieces
-
-    /**
-     * The dark card behind what is heard now: deep brown to black, with the gold light around the art. Drawn in
-     * software into a bitmap: the emulator's GPU fails on gradient shaders.
-     */
-    private final class HeroCard extends FrameLayout {
-        private Bitmap art;
-        private View glowAt;
-        private int glowY = -1;
-
-        HeroCard(Context c) {
-            super(c);
-            setWillNotDraw(false);
-            setOutlineProvider(new ViewOutlineProvider() {
-                @Override
-                public void getOutline(View v, Outline o) {
-                    o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), px(30));
-                }
-            });
-            setElevation(px(8));
-        }
-
-        void glowAround(View v) {
-            glowAt = v;
-        }
-
-        @Override
-        protected void onSizeChanged(int w, int h, int ow, int oh) {
-            art = null;
-        }
-
-        @Override
-        protected void onDraw(Canvas c) {
-            int w = getWidth(), h = getHeight();
-            if (w <= 0 || h <= 0) return;
-            int gy = h / 4;
-            if (glowAt != null && glowAt.getHeight() > 0) {
-                View p = (View) glowAt.getParent();
-                gy = p.getTop() + glowAt.getTop() + glowAt.getHeight() / 2;
-            }
-            if (art == null || gy != glowY) {
-                glowY = gy;
-                Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-                Canvas k = new Canvas(b);
-                Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-                RectF box = new RectF(0, 0, w, h);
-                p.setShader(new LinearGradient(0, 0, 0, h, new int[]{0xFF2A1C0A, 0xFF120C06, 0xFF07060A},
-                        new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
-                k.drawRoundRect(box, px(30), px(30), p);
-                float r = Math.max(1, px(250));
-                p.setShader(new RadialGradient(w / 2f, gy, r, new int[]{0x4DFBBF24, 0x00FBBF24}, null, Shader.TileMode.CLAMP));
-                k.save();
-                android.graphics.Path clip = new android.graphics.Path();
-                clip.addRoundRect(box, px(30), px(30), android.graphics.Path.Direction.CW);
-                k.clipPath(clip);
-                k.drawCircle(w / 2f, gy, r, p);
-                k.restore();
-                art = b;
-            }
-            c.drawBitmap(art, 0, 0, null);
-        }
-    }
 
     /** The bar of a surah's progress, from left to right: the track and the gold fill. */
     private final class Progress extends View {

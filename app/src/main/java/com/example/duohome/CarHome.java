@@ -69,7 +69,7 @@ final class CarHome {
 
     private int lastColumns = -1;
     /** The radio stations' page while it is open, kept in step with the player. */
-    RadioPage radioPage;
+    final RadioPage radioPage;
     final QuranLibrary library;
     /** The passengers' screen on a second display. */
     final RearScreen rear;
@@ -113,6 +113,7 @@ final class CarHome {
         this.boxPage = new BoxPage(this);
         this.quran = new QuranPlayer(home, home.prefs);
         this.library = new QuranLibrary(this);
+        this.radioPage = new RadioPage(this);
         this.rear = new RearScreen(this);
         this.theme = CarBackdrops.byId(CarBackdrops.resolveThemeId(home.prefs, System.currentTimeMillis()));
         if (!home.prefs.getBoolean("car_v500_cleanup", false)) {
@@ -197,6 +198,7 @@ final class CarHome {
         quran.setListener(() -> {
             if (deck != null) deck.mediaChanged();
             library.refresh();
+            radioPage.refresh();
         });
 
         map = MapBackdrop.create(home);
@@ -1028,6 +1030,7 @@ final class CarHome {
         rear.start();
         if (map != null) map.resume();
         deck.resume();
+        radioPage.setShown(true);
         showing = true;
         widgets.resume();
         boxPage.resumed();
@@ -1063,6 +1066,7 @@ final class CarHome {
     void pause() {
         handler.removeCallbacks(networkLater);
         deck.pause();
+        radioPage.setShown(false);
         if (map != null) map.pause();
         widgets.pause();
         showing = false;
@@ -1094,7 +1098,9 @@ final class CarHome {
         quran.destroy();
     }
 
-    boolean swipeHome() {
+    boolean swipeHome(long downTime) {
+        // 5.7.0-car: a finger that came down on the map moves the map; from the dial or the cards it opens the widgets.
+        if (map != null && map.took(downTime)) return false;
         return home.hasWindowFocus() && !widgets.showing() && !ram.showing() && !files.showing()
                 && !pageOpen();
     }
@@ -1126,6 +1132,8 @@ final class CarHome {
             appsPage.back();
         } else if (library.showing()) {
             library.close();
+        } else if (radioPage.showing()) {
+            radioPage.back();
         } else if (boxPage.showing()) {
             boxPage.back();
         } else if (ram.showing()) {
@@ -1386,10 +1394,6 @@ final class CarHome {
         t.setSingleLine(true);
         b.addView(t, new LinearLayout.LayoutParams(-2, -2));
         return b;
-    }
-
-    /** A favourite was starred or unstarred (the pages show it themselves now). */
-    void favouriteChanged() {
     }
 
     // ---------------------------------------------------------------- 4.8.1: the Quran card's tools

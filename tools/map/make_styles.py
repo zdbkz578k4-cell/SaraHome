@@ -26,6 +26,7 @@ LOOKS = {
         major="#FBE6A4", major_case="#EBCB73", motorway="#F8D47A", motorway_case="#DDB052",
         rail="#CDD3DC", border="#B7C0CD",
         road_text="#5B6B80", place_text="#334155", water_text="#5F86B4", halo="#FFFFFF",
+        route="#3B82F6", route_case="#1D4ED8",
     ),
     "night": dict(
         bg="#0A1628", green="#0D2430", water="#050E1B", building="#10203A", building_line="#162A4A",
@@ -33,6 +34,7 @@ LOOKS = {
         major="#34476A", major_case="#0A1628", motorway="#7A6230", motorway_case="#0A1628",
         rail="#1C2C46", border="#2C3E5C",
         road_text="#8FA3C0", place_text="#B8C6DA", water_text="#4E6E96", halo="#0A1628",
+        route="#4C9BFF", route_case="#0B3A8F",
     ),
 }
 
@@ -67,7 +69,15 @@ def road(id_, classes, color, stops, minzoom=0, case=False):
     return layer
 
 
+def route_line(id_, color, stops):
+    """The way drawn on the map; the app fills the "route" source (MapBackdrop)."""
+    return {"id": id_, "type": "line", "source": "route",
+            "layout": {"line-cap": "round", "line-join": "round"},
+            "paint": {"line-color": color, "line-width": width(stops)}}
+
+
 def style(name, c):
+    route_w = [(8, 5.0), (14, 8.0), (16, 14.0), (18, 22.0)]
     minor_w = [(12, 0.5), (14, 2.0), (16, 6.0), (18, 16.0)]
     mid_w = [(9, 0.6), (12, 1.6), (14, 4.0), (16, 9.0), (18, 20.0)]
     major_w = [(6, 0.6), (10, 1.8), (13, 4.0), (16, 11.0), (18, 24.0)]
@@ -103,6 +113,8 @@ def style(name, c):
         road("mid", MID, c["mid"], mid_w, 9),
         road("major", MAJOR, c["major"], major_w, 6),
         road("motorway", MOTORWAY, c["motorway"], moto_w, 5),
+        route_line("route-case", c["route_case"], [(z, w + 5.0) for z, w in route_w]),
+        route_line("route-line", c["route"], route_w),
         {"id": "water-name", "type": "symbol", "source": "omt", "source-layer": "water_name", "minzoom": 10,
          "layout": {"text-field": NAME, "text-font": REGULAR, "text-size": 12},
          "paint": {"text-color": c["water_text"], "text-halo-color": c["halo"], "text-halo-width": 1.2}},
@@ -123,12 +135,18 @@ def style(name, c):
          "layout": {"text-field": NAME, "text-font": BOLD,
                     "text-size": ["interpolate", ["linear"], ["zoom"], 6, 13, 12, 18]},
          "paint": {"text-color": c["place_text"], "text-halo-color": c["halo"], "text-halo-width": 2.0}},
+        # The place touched on the map; the app gives the "pin" picture and fills the source.
+        {"id": "pin", "type": "symbol", "source": "pin",
+         "layout": {"icon-image": "pin", "icon-anchor": "bottom", "icon-allow-overlap": True,
+                    "icon-ignore-placement": True}},
     ]
+    empty = {"type": "geojson", "data": {"type": "FeatureCollection", "features": []}}
     return {
         "version": 8,
         "name": "sara-" + name,
         "sources": {"omt": {"type": "vector", "url": TILES,
-                            "attribution": "OpenFreeMap © OpenMapTiles © OpenStreetMap"}},
+                            "attribution": "OpenFreeMap © OpenMapTiles © OpenStreetMap"},
+                    "route": empty, "pin": empty},
         "glyphs": GLYPHS,
         "layers": layers,
     }

@@ -180,6 +180,31 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     keys="$keys
     <string name=\"nav_demo\">$nv</string>"
   fi
+  # «+voice=KEY»: a reciter's Quran radio is the one loaded; «+surah=N:SERVER»: surah N by the reciter of that address.
+  if [[ "$note" == *+voice=* ]]; then
+    vk="${note#*+voice=}"; vk="${vk%%[ ,]*}"
+    keys="$keys
+    <int name=\"tv_quran_mode\" value=\"0\" />
+    <string name=\"tv_quran_radio_url\">https://backup.qurango.net/radio/$vk</string>"
+  fi
+  if [[ "$note" == *+surah=* ]]; then
+    sk="${note#*+surah=}"; sk="${sk%%[ ,]*}"
+    keys="$keys
+    <int name=\"tv_quran_mode\" value=\"1\" />
+    <int name=\"tv_quran_surah_num\" value=\"${sk%%:*}\" />
+    <string name=\"tv_quran_reciter_server\">https://${sk#*:}/</string>"
+  fi
+  # «+favs=ID:ID»: the favourite stations; «+heard=ID:ID»: the ones heard last.
+  if [[ "$note" == *+favs=* ]]; then
+    fv="${note#*+favs=}"; fv="${fv%%[ ,]*}"
+    keys="$keys
+    <string name=\"radio_fm_favs\">${fv//:/|}</string>"
+  fi
+  if [[ "$note" == *+heard=* ]]; then
+    fv="${note#*+heard=}"; fv="${fv%%[ ,]*}"
+    keys="$keys
+    <string name=\"radio_recent\">${fv//:/|}</string>"
+  fi
   # «+keep=PKG:PKG»: the apps protected from the memory cleaning (its «لا تُلمس» group).
   if [[ "$note" == *+keep=* ]]; then
     kp="${note#*+keep=}"; kp="${kp%%[ ,]*}"
@@ -190,7 +215,7 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     adb shell cmd notification allow_listener $PKG/$PKG.SaraMediaListener >>"$log" 2>&1
   fi
   printf '%s\n' "$keys" | timeout 30 adb shell "cat > /data/local/tmp/keys.xml"
-  adb shell "rm -f $DATA/*.bak; grep -vE 'name=\"(ui_language|tv_backdrop_id|tv_day_night_mode|drive_mode|sky_at|np_front|park_[a-z]+|trip_stats|speed_alert|mt_[a-z_]+|greet_[a-z]+|standby_min|fuel_[a-z]+|valet_[a-z]+|rem_[a-z_]+|prof_[a-z_0-9]+|tv_quran_mode|radio_fm_id|ram_keep|tube_[a-z_]+|dock_[a-z]+|nav_demo|editorial_v470|bg_manual_v481|car_gps_init_v457)\"' /data/local/tmp/base.xml | grep -v '</map>' > $DATA/duo_home.xml; cat /data/local/tmp/keys.xml >> $DATA/duo_home.xml; echo '</map>' >> $DATA/duo_home.xml"
+  adb shell "rm -f $DATA/*.bak; grep -vE 'name=\"(ui_language|tv_backdrop_id|tv_day_night_mode|drive_mode|sky_at|np_front|park_[a-z]+|trip_stats|speed_alert|mt_[a-z_]+|greet_[a-z]+|standby_min|fuel_[a-z]+|valet_[a-z]+|rem_[a-z_]+|prof_[a-z_0-9]+|tv_quran_[a-z_]+|radio_[a-z_]+|map_way_up|nav_to|ram_keep|tube_[a-z_]+|dock_[a-z]+|nav_demo|editorial_v470|bg_manual_v481|car_gps_init_v457)\"' /data/local/tmp/base.xml | grep -v '</map>' > $DATA/duo_home.xml; cat /data/local/tmp/keys.xml >> $DATA/duo_home.xml; echo '</map>' >> $DATA/duo_home.xml"
   owner="$(adb shell stat -c %u /data/data/$PKG | tr -d '\r')"
   adb shell "chown -R $owner:$owner /data/data/$PKG/shared_prefs; restorecon -R /data/data/$PKG/shared_prefs" >/dev/null 2>&1
   adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
@@ -265,6 +290,11 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     adb shell input tap "$tx" "$ty"
     sleep "${tws:-4}"
   fi
+  # «... +map=STEP;STEP;…»: the map behind the home, step by step (map.sh).
+  if [[ "$note" == *+map=* ]]; then
+    ms="${note#*+map=}"; ms="${ms%%[ ,]*}"
+    ( . "$HERE/map.sh"; map_steps "$ms" ) 2>&1 | sed "s/^/$shot map: /" >>"$log"
+  fi
   # A shot whose note starts with «menu» opens the quick menu first (the round button found by its description);
   # «menu>words» then taps the row that starts with those words (a list opened from the menu).
   # «tab>WORD»: taps the bottom-bar button WORD and stops there. «car>words»: «سيارتي», then the row (as menu>).
@@ -316,6 +346,11 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     adb shell input keyevent "KEYCODE_$kn"
     sleep 4
   fi
+  # «... +scroll=N»: the page is brought up N times (its last rows).
+  if [[ "$note" == *+scroll=* ]]; then
+    sn="${note#*+scroll=}"; sn="${sn%%[ ,]*}"
+    for try in $(seq "$sn"); do adb shell input swipe 640 600 640 120 250; sleep 1; done
+  fi
   # «... +then=WORDS»: after the menu, taps the view whose text starts with WORDS (underscores are spaces).
   if [[ "$note" == *+then=* ]]; then
     tw="${note#*+then=}"; tw="${tw%%[ ,]*}"; tw="${tw//_/ }"
@@ -350,10 +385,12 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     fi
     sleep 3
   fi
-  # «... +search=WORDS»: a touch on YouTube's search field, the words typed (Latin letters), then Enter.
+  # «... +search=WORDS[@X:Y]»: a touch on the search field (YouTube's, or the one at X,Y), the words typed (Latin
+  # letters), then Enter.
   if [[ "$note" == *+search=* ]]; then
-    sq="${note#*+search=}"; sq="${sq%%[ ,]*}"
-    adb shell input tap 600 83
+    sq="${note#*+search=}"; sq="${sq%%[ ,]*}"; sp=600:83
+    [[ "$sq" == *@* ]] && sp="${sq#*@}" && sq="${sq%@*}"
+    adb shell input tap "${sp%%:*}" "${sp#*:}"
     sleep 2
     adb shell input text "$sq"
     adb shell input keyevent KEYCODE_ENTER
