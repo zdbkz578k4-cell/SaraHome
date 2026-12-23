@@ -1,0 +1,34 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1194
+WaitTime: 1199
+Complete
+S43 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S43 map: fix done
+S43 map: go:46.6762:24.7146 done
+S43 map: touch «البوصلة»
+S43 map: desc:البوصلة done
+S43 map: wait:3 done
+S43 map: location: last location=Location[gps 24.714600,46.676200 hAcc=5.0 et=+2m55s685ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S43 map: location: last location=null
+S43 map: location: 10192/com.example.duohome/13F69CE8 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S43 map: location: last location=Location[fused 24.714687,46.676210 hAcc=5.0 et=+2m55s685ms alt=600.0 vAcc=0.45625 vel=6.4536905 sAcc=0.5 bear=5.018153 bAcc=30.0]
+S43 map: location: 10192/com.example.duohome/13F69CE8 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S43 map: location: last location=Location[gps 24.714600,46.676200 hAcc=5.0 et=+2m55s685ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S43 map: location: 12-23 22:31:50.946: fused provider +registration 10192/com.example.duohome/10129B00 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S43 map: location: 12-23 22:31:50.992: fused provider +registration 10192/com.example.duohome/07AD2530 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S43 Total frames rendered: 99
+S43 Janky frames: 99 (100.00%)
+S43 Janky frames (legacy): 35 (35.35%)
+S43 50th percentile: 93ms
+S43 90th percentile: 200ms
+S43 99th percentile: 800ms
+S43 50th gpu percentile: 4950ms
+S43 90th gpu percentile: 4950ms
+S43 99th gpu percentile: 4950ms
+S43 1920x720 ar - drive=off: 1051983 bytes
