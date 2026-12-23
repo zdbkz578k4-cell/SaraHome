@@ -65,25 +65,35 @@ float3 glass(float2 at, float2 p, float2 h, float r, float bends, float d) {
 
 half4 main(float2 at) {
     float4 bare = map.eval(at);
-    float3 c = bare.rgb;
     float shade = 0.0;
-    float3 pane = float3(0.0);
+    // The card over this point, if there is one. Its glass is worked out once, after the loop: a phone's or a box's
+    // graphics chip writes a loop out in full, and eight whole glasses in it are far slower.
+    float2 p = float2(0.0);
+    float2 h = float2(1.0);
+    float r = 1.0;
+    float bends = 1.0;
+    float d = 1.0;
     float part = 0.0;
     for (int i = 0; i < 8; i++) {
-        float2 p = at - place[i].xy;
-        float2 h = place[i].zw;
+        float2 q = at - place[i].xy;
+        float2 wide = place[i].zw;
         float shown = look[i].y;
-        if (shown > 0.0 && abs(p.x) < h.x + 34.0 * u && abs(p.y) < h.y + 46.0 * u) {
-            float r = look[i].x;
-            float d = edge(p, h, r);
-            float under = edge(p - float2(0.0, 10.0 * u), h, r);
+        if (shown > 0.0 && abs(q.x) < wide.x + 34.0 * u && abs(q.y) < wide.y + 46.0 * u) {
+            float turn = look[i].x;
+            float under = edge(q - float2(0.0, 10.0 * u), wide, turn);
             shade = max(shade, shown * (1.0 - smoothstep(-20.0 * u, 22.0 * u, under)));
-            if (d < 0.5) {
-                pane = glass(at, p, h, r, look[i].z, d);
-                part = shown * clamp(0.5 - d, 0.0, 1.0);
+            float far = edge(q, wide, turn);
+            if (far < 0.5) {
+                p = q;
+                h = wide;
+                r = turn;
+                bends = look[i].z;
+                d = far;
+                part = shown * clamp(0.5 - far, 0.0, 1.0);
             }
         }
     }
-    c *= 1.0 - 0.27 * shade;
-    return half4(float4(mix(c, pane, part), mix(bare.a, 1.0, part)));
+    float3 c = bare.rgb * (1.0 - 0.27 * shade);
+    if (part <= 0.0) return half4(float4(c, bare.a));
+    return half4(float4(mix(c, glass(at, p, h, r, bends, d), part), mix(bare.a, 1.0, part)));
 }
