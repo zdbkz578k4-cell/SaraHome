@@ -1,0 +1,26 @@
+06:34:16 android 13 user adb.secure 1
+06:34:45 wifi 
+06:35:34 OK   step 1 is waiting 
+06:35:40 OK   step 1 done by itself 
+06:35:43 tap افتح الإعداد 890 604 1230 672 com.example.duohome
+06:35:48 OK   Android's page for windows over others opens | topResumedActivity=ActivityRecord{3762e99 u0 com.android.settings/.Settings$OverlaySettingsActivity} t10}
+06:35:52 tap افتح الإعداد 890 604 1230 672 com.example.duohome
+06:35:58 OK   Android's page for Sara Home's notifications opens | topResumedActivity=ActivityRecord{4006d0f u0 com.android.settings/.Settings$AppNotificationSettingsActivity} t10}
+06:36:03 tap افتح الإعداد 890 604 1230 672 com.example.duohome
+06:36:09 in front: topResumedActivity=ActivityRecord{c8cc209 u0 com.android.settings/.Settings$DevelopmentSettingsDashboardActivity} t10}
+06:36:12 OK   Android's developer options open | topResumedActivity=ActivityRecord{c8cc209 u0 com.android.settings/.Settings$DevelopmentSettingsDashboardActivity} t10}
+06:36:14 OK   the code window is over the settings 
+06:36:27 OK   the row «wireless debugging» has the name the page says | تصحيح الأخطاء اللاسلكي
+06:36:38 FAIL Android asks about the network, with «always» | ١٢:٣٦ · إشعار Android Setup: Finish setting up your sdk_gphone64_x86_64 · إشعار سارة هوم: رمز الربط · Android System notification: Configure physical keyboard · إشعار Google Play Protect: Google Play Protect is turned on · ‏إشارة Wi-Fi كاملة. · إشارة الهاتف كاملة. · جارٍ شحن البطارية، ١٠٠%. · هل تريد السماح باستخدام ميزة "تصحيح الأخطاء اللاسلكي" على هذه الشبكة؟ · ‏اسم الشبكة (SSID)
+"AndroidWifi"
+
+عنوان شبكة Wi‑Fi‏ (BSSID)
+02:15:b2:00:00:01 · السماح باستخدام هذه الميزة على هذه الشبكة دائمًا · إلغاء · سماح
+06:36:52 FAIL wireless debugging is on | 
+06:37:06 FAIL the row «pair with a code» has the name the page says | ١٢:٣٧ · إشعار Android Setup: Finish setting up your sdk_gphone64_x86_64 · إشعار سارة هوم: رمز الربط · Android System notification: Configure physical keyboard · إشعار Google Play Protect: Google Play Protect is turned on · ‏إشارة Wi-Fi كاملة. · إشارة الهاتف كاملة. · جارٍ شحن البطارية، ١٠٠%. · هل تريد السماح باستخدام ميزة "تصحيح الأخطاء اللاسلكي" على هذه الشبكة؟ · ‏اسم الشبكة (SSID)
+"AndroidWifi"
+
+عنوان شبكة Wi‑Fi‏ (BSSID)
+02:15:b2:00:00:01 · السماح باستخدام هذه الميزة على هذه الشبكة دائمًا · إلغاء · سماح
+06:37:07 OK   Sara Home did not crash 
+06:37:07 failures: 3
