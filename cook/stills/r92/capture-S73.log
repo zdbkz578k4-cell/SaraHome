@@ -1,0 +1,71 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+S73 mp3: made: public:7,305 mounted 0C17-0910
+S73 mp3: disk disk:7,304, card: public:7,305 mounted 0C17-0910
+S73 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 36.9 MB/s (1444608 bytes in 0.037s)
+S73 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/0C17-0910/قصص مسموعة/رحلة الشمال - الجزء 2.mp3': remote fc
+S73 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/0C17-0910/قصص مسموعة/رحلة الشمال - الجزء 10.mp3': remote f
+S73 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 492.7 MB/s (842688 bytes in 0.002s)
+S73 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/0C17-0910/كتب صوتية/إدارة_الوقت_الفصل_1.mp3': remote fchow
+S73 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 468.6 MB/s (1685376 bytes in 0.003s)
+S73 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/0C17-0910/تسجيلات/مجلس الخميس.mp3': remote fchown failed: 
+S73 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/0C17-0910/Lessons/01 - English lesson one.mp3': remote fch
+S73 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/0C17-0910/Lessons/02 - English lesson two.mp3': remote fch
+S73 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/0C17-0910/Lessons/03 - A long English lesson with a long n
+S73 mp3: adb: error: failed to copy '/tmp/sound.mp3' to '/mnt/media_rw/0C17-0910/مخفي/قصة قبل النوم.mp3': remote fchown failed: O
+S73 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 275.5 MB/s (240768 bytes in 0.001s)
+S73 mp3: /tmp/sound.mp3: 1 file pushed, 0 skipped. 508.5 MB/s (1083456 bytes in 0.002s)
+S73 mp3: Result: Bundle[{}]
+S73 mp3: Result: Bundle[{}]
+S73 mp3: Row: 0 _data=/storage/emulated/0/Music/متفرقات/وصفة القهوة.mp3, duration=240768
+S73 mp3: Row: 1 _data=/storage/emulated/0/Music/اجتماع الأحد.mp3, duration=1083456
+S73 mp3: Row: 2 _data=/storage/emulated/0/Music/ملف تالف.mp3, duration=NULL
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 688
+WaitTime: 690
+Complete
+S73 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S73 map: touch «القائمة السريعة»
+S73 map: desc:القائمة_السريعة done
+S73 map: touch «ملفات الصوت»
+S73 map: text:ملفات_الصوت done
+S73 map: wait:3 done
+S73 map: touch «ملفات العلبة»
+S73 map: desc:ملفات_العلبة done
+S73 map: wait:1 done
+S73 map: touch «ملف تالف»
+S73 map: desc:ملف_تالف done
+S73 map: wait:5 done
+S73 map: heard: Media button session is com.example.duohome/SaraHomeQuran (userId=0)
+S73 map: heard: SaraHomeQuran com.example.duohome/SaraHomeQuran (userId=0)
+S73 map: heard: package=com.example.duohome
+S73 map: heard: launchIntent=PendingIntent{754602a: PendingIntentRecord{eb5ee1b com.example.duohome startActivity}}
+S73 map: heard: state=PlaybackState {state=PLAYING(3), position=0, buffered position=0, speed=1.0, updated=185643, actions=895, custom actions=[], active item id=-1, error=null}
+S73 map: heard: metadata: size=6, description=اجتماع الأحد, Music · ملفات العلبة, null
+S73 map: 12-24 01:38:51.939  6579  6579 I SaraHome: sound files: 3 mp3, new drive: null
+S73 map: 12-24 01:38:53.220  6579  6579 I SaraHome: sound files: 3 mp3, new drive: null
+S73 map: 12-24 01:38:56.725  6579  6579 I SaraHome: sound files: 3 mp3, new drive: null
+S73 map: 12-24 01:39:03.755  6579  6579 I SaraHome: sound files: 3 mp3, new drive: null
+S73 map: heard done
+S73 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+3m10s610ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S73 map: location: last location=null
+S73 map: location: 10192/com.example.duohome/7322F16F Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S73 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+3m10s610ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S73 map: location: 10192/com.example.duohome/7322F16F Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S73 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+3m10s610ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S73 map: location: 12-23 22:37:30.423: fused provider +registration 10192/com.example.duohome/61F76704 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S73 map: location: 12-23 22:37:30.427: fused provider +registration 10192/com.example.duohome/F7B2C92E -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S73 Total frames rendered: 133
+S73 Janky frames: 133 (100.00%)
+S73 Janky frames (legacy): 105 (78.95%)
+S73 50th percentile: 150ms
+S73 90th percentile: 200ms
+S73 99th percentile: 350ms
+S73 50th gpu percentile: 4950ms
+S73 90th gpu percentile: 4950ms
+S73 99th gpu percentile: 4950ms
+S73 1280x720 ar - drive=off: 127912 bytes
