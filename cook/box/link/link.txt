@@ -1,25 +1,32 @@
-06:33:41 android 13 user adb.secure 1
-06:34:07 wifi 
-06:34:50 OK   step 1 is waiting 
-06:34:56 OK   step 1 done by itself 
-06:34:58 tap افتح الإعداد 911 610 1232 674 com.example.duohome
-06:35:03 OK   Android's page for windows over others opens | topResumedActivity=ActivityRecord{362fe2b u0 com.android.settings/.Settings$OverlaySettingsActivity} t10}
-06:35:08 tap افتح الإعداد 911 610 1232 674 com.example.duohome
-06:35:13 OK   Android's page for Sara Home's notifications opens | topResumedActivity=ActivityRecord{5c95ca u0 com.android.settings/.Settings$AppNotificationSettingsActivity} t10}
-06:35:17 tap افتح الإعداد 911 610 1232 674 com.example.duohome
-06:35:23 in front: topResumedActivity=ActivityRecord{8d78f96 u0 com.android.settings/.Settings$DevelopmentSettingsDashboardActivity} t10}
-06:35:26 OK   Android's developer options open | topResumedActivity=ActivityRecord{8d78f96 u0 com.android.settings/.Settings$DevelopmentSettingsDashboardActivity} t10}
-06:35:35 OK   the row «wireless debugging» has the name the page says | تصحيح الأخطاء اللاسلكي
-06:35:46 FAIL Android asks about the network, with «always» | ١٢:٣٥ · إشعار Android Setup: Finish setting up your sdk_gphone64_x86_64 · إشعار سارة هوم: رمز الربط · Android System notification: Configure physical keyboard · إشعار Google Play Protect: Google Play Protect is turned on · ‏إشارة Wi-Fi كاملة. · إشارة الهاتف كاملة. · جارٍ شحن البطارية، ١٠٠%. · هل تريد السماح باستخدام ميزة "تصحيح الأخطاء اللاسلكي" على هذه الشبكة؟ · ‏اسم الشبكة (SSID)
-"AndroidWifi"
-
-عنوان شبكة Wi‑Fi‏ (BSSID)
-02:15:b2:00:00:01 · السماح باستخدام هذه الميزة على هذه الشبكة دائمًا · إلغاء · سماح
-06:36:00 FAIL wireless debugging is on | 
-06:36:14 FAIL the row «pair with a code» has the name the page says | ١٢:٣٦ · إشعار Android Setup: Finish setting up your sdk_gphone64_x86_64 · إشعار سارة هوم: رمز الربط · Android System notification: Configure physical keyboard · إشعار Google Play Protect: Google Play Protect is turned on · ‏إشارة Wi-Fi كاملة. · إشارة الهاتف كاملة. · جارٍ شحن البطارية، ١٠٠%. · هل تريد السماح باستخدام ميزة "تصحيح الأخطاء اللاسلكي" على هذه الشبكة؟ · ‏اسم الشبكة (SSID)
-"AndroidWifi"
-
-عنوان شبكة Wi‑Fi‏ (BSSID)
-02:15:b2:00:00:01 · السماح باستخدام هذه الميزة على هذه الشبكة دائمًا · إلغاء · سماح
-06:36:14 OK   Sara Home did not crash 
-06:36:14 failures: 3
+06:48:08 android 13 user adb.secure 1
+06:48:44 wifi 
+06:49:28 OK   step 1 is waiting 
+06:49:34 OK   step 1 done by itself 
+06:49:37 tap افتح الإعداد 911 610 1232 674 com.example.duohome
+06:49:42 OK   Android's page for windows over others opens | topResumedActivity=ActivityRecord{2b86242 u0 com.android.settings/.Settings$OverlaySettingsActivity} t10}
+06:49:48 tap افتح الإعداد 911 610 1232 674 com.example.duohome
+06:49:53 OK   Android's page for Sara Home's notifications opens | topResumedActivity=ActivityRecord{a8050c6 u0 com.android.settings/.Settings$AppNotificationSettingsActivity} t10}
+06:49:58 tap افتح الإعداد 911 610 1232 674 com.example.duohome
+06:50:04 in front: topResumedActivity=ActivityRecord{8ed5c11 u0 com.android.settings/.Settings$DevelopmentSettingsDashboardActivity} t10}
+06:50:07 OK   Android's developer options open | topResumedActivity=ActivityRecord{8ed5c11 u0 com.android.settings/.Settings$DevelopmentSettingsDashboardActivity} t10}
+06:50:17 OK   the row «wireless debugging» has the name the page says | تصحيح الأخطاء اللاسلكي
+06:50:27 OK   Android asks about the network, with «always» | السماح باستخدام هذه الميزة على هذه الشبكة دائمًا
+06:50:31 OK   wireless debugging is on 
+06:50:33 OK   the row «pair with a code» has the name the page says | إقران الجهاز باستخدام رمز الإقران
+06:50:37 OK   Android shows six digits 
+06:50:39 the notification came down by itself: True
+06:50:47 OK   a wrong code typed 
+06:50:52 OK   a wrong code is refused, and said so 
+06:51:01 OK   Android shows new digits 
+06:51:07 the notification came down by itself: False
+06:51:16 OK   the right code typed 
+06:51:20 OK   linked, and Sara Home is back in front (18 s) 
+06:51:23 OK   the right to turn it on again was given 
+06:51:49 OK   linked again after Sara Home restarts 
+06:52:35 wireless debugging after the start: 0
+06:52:57 OK   linked again by itself after the box restarts 
+06:53:07 OK   unlinked: the first page is back 
+06:53:07 OK   wireless debugging is off again 
+06:53:07 OK   the right was given back 
+06:53:07 OK   Sara Home did not crash 
+06:53:07 failures: 0

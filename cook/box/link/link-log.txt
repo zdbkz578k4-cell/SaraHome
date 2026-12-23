@@ -1,43 +1,23 @@
-12-23 00:33:29.899 I/ActivityTaskManager(  487): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.setupwizard/.SetupWizardActivity (has extras)} from uid 0
-12-23 00:33:30.118 I/ActivityTaskManager(  487): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.settings/.FallbackHome (has extras)} from uid 0
-12-23 00:33:33.420 I/ActivityTaskManager(  487): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.sdksetup/.DefaultActivity (has extras)} from uid 0
-12-23 00:33:34.187 W/Looper  (  487): Slow delivery took 313ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=1
-12-23 00:33:34.187 E/AdbDebuggingManager(  487): Caught an exception opening the socket: java.io.IOException: Connection refused
-12-23 00:33:34.203 I/adbd    ( 1899): Waiting for persist.adb.tls_server.enable=1
-12-23 00:33:34.395 I/adbd    ( 1899): Calling send_auth_request...
-12-23 00:33:34.413 I/adbd    ( 1899): adbd_auth: loading keys from /data/misc/adb/adb_keys
-12-23 00:33:34.415 I/adbd    ( 1899): adb client authorized
-12-23 00:33:34.960 I/ActivityTaskManager(  487): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
-12-23 00:33:34.987 I/ActivityTaskManager(  487): START u0 {act=com.google.android.apps.tips.action.COVERSHEET flg=0x14000000 pkg=com.google.android.apps.tips} from uid 10157
-12-23 00:33:36.189 I/adbd    ( 1899): adbd_auth: received a new framework connection
-12-23 00:33:36.245 I/adbd    ( 1899): adbd_auth: received new framework fd 23 (current = -1)
-12-23 00:33:36.245 I/adbd    ( 1899): adbd_auth: marking framework writable
-12-23 00:33:38.776 I/ActivityTaskManager(  487): Displayed com.google.android.apps.nexuslauncher/.NexusLauncherActivity: +3s808ms
-12-23 00:34:07.462 I/ActivityTaskManager(  487): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
-12-23 00:34:08.051 I/ActivityTaskManager(  487): START u0 {act=android.content.pm.action.REQUEST_PERMISSIONS pkg=com.google.android.permissioncontroller cmp=com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity (has extras)} from uid 10174
-12-23 00:34:09.138 I/ActivityTaskManager(  487): Displayed com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity: +1s607ms
-12-23 00:34:27.262 I/ActivityTaskManager(  487): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
-12-23 00:34:58.098 I/SaraHome( 5737): box: step 1 wireless
-12-23 00:34:58.102 I/ActivityTaskManager(  487): START u0 {act=android.settings.action.MANAGE_OVERLAY_PERMISSION dat=package: flg=0x10000000 cmp=com.android.settings/.Settings$OverlaySettingsActivity} from uid 10174
-12-23 00:34:58.162 I/ActivityTaskManager(  487): START u0 {act=android.settings.SETTINGS_EMBED_DEEP_LINK_ACTIVITY flg=0x2000000 pkg=com.android.settings cmp=com.android.settings/.homepage.DeepLinkHomepageActivity (has extras)} from uid 1000
-12-23 00:34:58.472 I/ActivityTaskManager(  487): START u0 {act=android.settings.action.MANAGE_OVERLAY_PERMISSION dat=package: flg=0x2000000 cmp=com.android.settings/.Settings$OverlaySettingsActivity (has extras)} from uid 1000
-12-23 00:34:59.326 I/ActivityTaskManager(  487): Displayed com.android.settings/.Settings$OverlaySettingsActivity: +1s179ms
-12-23 00:35:03.264 I/ActivityTaskManager(  487): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
-12-23 00:35:08.165 I/SaraHome( 5737): box: step 1 wireless
-12-23 00:35:08.170 I/ActivityTaskManager(  487): START u0 {act=android.settings.APP_NOTIFICATION_SETTINGS flg=0x10000000 cmp=com.android.settings/.Settings$AppNotificationSettingsActivity (has extras)} from uid 10174
-12-23 00:35:08.314 I/ActivityTaskManager(  487): START u0 {act=android.settings.SETTINGS_EMBED_DEEP_LINK_ACTIVITY flg=0x2000000 pkg=com.android.settings cmp=com.android.settings/.homepage.DeepLinkHomepageActivity (has extras)} from uid 1000
-12-23 00:35:08.431 I/ActivityTaskManager(  487): START u0 {act=android.settings.APP_NOTIFICATION_SETTINGS flg=0x2400000 cmp=com.android.settings/.Settings$AppNotificationSettingsActivity (has extras)} from uid 1000
-12-23 00:35:08.751 I/ActivityTaskManager(  487): Displayed com.android.settings/.Settings$AppNotificationSettingsActivity: +576ms
-12-23 00:35:13.324 I/ActivityTaskManager(  487): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
-12-23 00:35:17.548 I/SaraHome( 5737): box: step 1 wireless
-12-23 00:35:17.549 I/ActivityTaskManager(  487): START u0 {act=android.settings.APPLICATION_DEVELOPMENT_SETTINGS flg=0x10000000 cmp=com.android.settings/.Settings$DevelopmentSettingsDashboardActivity (has extras)} from uid 10174
-12-23 00:35:17.666 E/MDnsManager(  487): 	at android.net.connectivity.com.android.server.NsdService$NsdStateMachine.maybeStartDaemon(Unknown Source:41)
-12-23 00:35:17.666 E/MDnsManager(  487): 	at android.net.connectivity.com.android.server.NsdService$NsdStateMachine.-$$Nest$mmaybeStartDaemon(Unknown Source:0)
-12-23 00:35:17.666 E/MDnsManager(  487): 	at android.net.connectivity.com.android.server.NsdService$NsdStateMachine$EnabledState.processMessage(Unknown Source:1089)
-12-23 00:35:17.697 I/ActivityTaskManager(  487): START u0 {act=android.settings.SETTINGS_EMBED_DEEP_LINK_ACTIVITY flg=0x2000000 pkg=com.android.settings cmp=com.android.settings/.homepage.DeepLinkHomepageActivity (has extras)} from uid 1000
-12-23 00:35:17.843 I/ActivityTaskManager(  487): START u0 {act=android.settings.APPLICATION_DEVELOPMENT_SETTINGS flg=0x2400000 cmp=com.android.settings/.Settings$DevelopmentSettingsDashboardActivity (has extras)} from uid 1000
-12-23 00:35:18.447 I/ActivityTaskManager(  487): Displayed com.android.settings/.Settings$DevelopmentSettingsDashboardActivity: +894ms
-12-23 00:35:35.617 I/ActivityTaskManager(  487): START u0 {act=android.intent.action.MAIN cmp=com.android.settings/.SubSettings (has extras)} from uid 1000
-12-23 00:35:35.869 I/ActivityTaskManager(  487): Displayed com.android.settings/.SubSettings: +250ms
-12-23 00:35:39.692 I/ActivityTaskManager(  487): START u0 {flg=0x10000000 cmp=com.android.systemui/.wifi.WifiDebuggingActivity (has extras)} from uid 1000
-12-23 00:35:39.793 I/ActivityTaskManager(  487): Displayed com.android.systemui/.wifi.WifiDebuggingActivity: +87ms
+12-23 06:52:02.903 I/adbd    (  393): Waiting for persist.adb.tls_server.enable=1
+12-23 06:52:02.903 I/adbd    (  393): persist.adb.tls_server.enable changed to 1
+12-23 06:52:02.934 I/adbd    (  393): Waiting for persist.adb.tls_server.enable=0
+12-23 06:52:03.199 I/adbd    (  393): Calling send_auth_request...
+12-23 06:52:03.206 I/adbd    (  393): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-23 06:52:03.212 I/adbd    (  393): adb client authorized
+12-23 06:52:03.935 I/adbd    (  393): adbd mDNS service _adb-tls-connect._tcp registered: 1
+12-23 06:52:07.307 I/ActivityTaskManager(  497): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.settings/.FallbackHome (has extras)} from uid 0
+12-23 06:52:09.819 W/AdbDebuggingManager(  497): Ignoring tag 'keyStore'. Not recognized.
+12-23 06:52:09.819 I/adbd    (  393): adbd_auth: received a new framework connection
+12-23 06:52:09.820 I/adbd    (  393): adbd_auth: received new framework fd 25 (current = -1)
+12-23 06:52:09.820 I/adbd    (  393): adbd_auth: marking framework writable
+12-23 06:52:09.931 I/AdbDebuggingManager(  497): Not connected to any wireless network. Not enabling adbwifi.
+12-23 06:52:09.931 W/Looper  (  497): Slow dispatch took 112ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=11
+12-23 06:52:10.412 I/adbd    (  393): persist.adb.tls_server.enable changed to 0
+12-23 06:52:10.415 I/adbd    (  393): Waiting for persist.adb.tls_server.enable=1
+12-23 06:52:10.583 I/ActivityTaskManager(  497): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+12-23 06:52:35.927 I/ActivityTaskManager(  497): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
+12-23 06:52:37.460 I/ActivityTaskManager(  497): Displayed com.example.duohome/.HomeActivity: +1s428ms
+12-23 06:52:51.367 I/adbd    (  393): Calling send_auth_request...
+12-23 06:52:51.461 I/adbd    (  393): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-23 06:52:51.462 I/adbd    (  393): adb client authorized
+12-23 06:52:51.469 I/SaraHome( 4478): box: linked on 5555
