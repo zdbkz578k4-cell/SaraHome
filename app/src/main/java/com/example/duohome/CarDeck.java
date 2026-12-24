@@ -211,7 +211,7 @@ final class CarDeck implements NowPlaying.Listener {
 
     /**
      * Two permissions, each asked once, a moment after the home shows: «تسجيل الصوت», with which the wave follows the
-     * sound (nothing is recorded), and reading the MP3 files. A request that came back empty (another request was
+     * sound (nothing is recorded), and reading the sound files. A request that came back empty (another request was
      * open) is asked again next time.
      */
     private void askOnce() {

@@ -5,7 +5,7 @@
        a sound's level; nothing is recorded and the microphone is not used. -->
   <uses-permission android:name="android.permission.RECORD_AUDIO"/>
   <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
-  <!-- 5.7.0-car: «ملفات الصوت»: the MP3 files of a memory card and of the box itself -->
+  <!-- 5.7.0-car: «ملفات الصوت»: the sound files of a memory card and of the box itself -->
   <uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>
   <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>

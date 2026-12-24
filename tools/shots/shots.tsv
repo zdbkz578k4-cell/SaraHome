@@ -90,3 +90,5 @@ S88	1920x720	ar	-	off	that tile tapped last night: the morning is light by itsel
 S89	1920x720	ar	-	off	the tile tapped tonight for the day colours: still light tonight +tapped=day:0 +map=fix;wait:3	21:30
 S90	1920x720	ar	-	off	Android 13: the box's clock 12 hours wrong: the colours by the internet's, then the settings' line +map=clock:12;desc:القائمة_السريعة;text:إعدادات_سارة_هوم;wait:4;see	
 S91	1920x720	ar	-	off	Android 13: the same without the internet: the network time Android keeps +map=clock:12:off;wait:3	
+S92	1920x720	ar	-	off	Android 13: every kind of sound from the downloads plays; the video is not listed +mp3 +map=desc:القائمة_السريعة;text:ملفات_الصوت;wait:3;desc:ملفات_العلبة;wait:2;see;desc:نوع_aac;wait:4;heard;desc:نوع_amr;wait:4;heard;desc:نوع_flac;wait:4;heard;desc:نوع_m4a;wait:4;heard	21:30
+S93	1920x720	ar	-	off	the same, the other kinds +mp3 +map=desc:القائمة_السريعة;text:ملفات_الصوت;wait:3;desc:ملفات_العلبة;wait:2;see;desc:نوع_m4b;wait:4;heard;desc:نوع_ogg;wait:4;heard;desc:نوع_opus;wait:4;heard;desc:نوع_wav;wait:4;heard	10:30

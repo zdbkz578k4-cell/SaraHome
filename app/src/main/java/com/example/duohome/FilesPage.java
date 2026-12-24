@@ -30,7 +30,7 @@ import java.util.Map;
 
 /**
  * 5.7.0-car: «ملفات الصوت» (the approved mockup): the file heard now at the start with its time and its buttons, the
- * MP3 files of the drive, the card and the box beside it, each place under its own line. A touch on a file plays it.
+ * sound files of the drive, the card and the box beside it, each place under its own line. A touch on a file plays it.
  */
 final class FilesPage {
     private static final int LIGHT = 0xFFC084FC, VIOLET = 0xFFA855F7, DEEP = 0xFF6D28D9;
@@ -527,7 +527,7 @@ final class FilesPage {
         empty.setVisibility(found == 0 ? View.VISIBLE : View.GONE);
         empty.setText(!tv.sounds.scanned() ? L10n.t("تُقرأ الملفات…")
                 : !wanted.isEmpty() ? L10n.t("لا يوجد ملف بهذا الاسم. جرّب جزءًا من الاسم أو اسم المجلد.")
-                : L10n.t("لا توجد ملفات mp3 بعد. ضع بطاقة ذاكرة، أو وصّل فلاشًا، أو أرسل ملفات من الجوال من «استقبال ملفات» في القائمة."));
+                : L10n.t("لا توجد ملفات صوتية بعد. ضع بطاقة ذاكرة، أو وصّل فلاشًا، أو أرسل ملفات من الجوال من «استقبال ملفات» في القائمة."));
         adapter.notifyDataSetChanged();
     }
 

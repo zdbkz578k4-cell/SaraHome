@@ -48,6 +48,9 @@ sound_files() {
   sound_put 7 "/sdcard/خاص/حلقات/الحلقة 1.mp3"
   sound_put 4 "/sdcard/Music/متفرقات/وصفة القهوة.mp3"
   sound_put 18 "/sdcard/Music/اجتماع الأحد.mp3"
+  # One of every kind where a download lands, and a video, which must stay out of the list.
+  local k; adb shell mkdir -p /sdcard/Download
+  for k in "$HERE"/sound/kinds/*; do adb push "$k" "/sdcard/Download/نوع ${k##*.}.${k##*.}" 2>&1 | grep -a error | cut -c1-120; done
   echo "not a sound" > /tmp/broken.mp3; adb push /tmp/broken.mp3 "/sdcard/Music/ملف تالف.mp3" >/dev/null 2>&1
   for i in external_primary "$(tr 'A-Z' 'a-z' <<< "$id")"; do
     adb shell content call --uri content://media --method scan_volume --arg "$i" 2>&1 | cut -c1-120

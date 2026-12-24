@@ -41,7 +41,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * 5.7.0-car: «ملفات الصوت»: the MP3 files (only those) the box can reach.
+ * 5.7.0-car: «ملفات الصوت»: the sound files (only sound, never a video) the box can reach. 5.7.1: every kind Android
+ * plays by itself, not MP3 alone.
  *
  * - The box's own memory and a memory card come from Android's list of sounds (MediaStore), by themselves.
  * - A USB drive: Android 13 mounts it but shows it to apps only when the maker marked it so (StorageManagerService,
@@ -52,6 +53,12 @@ import java.util.concurrent.Executors;
  * All reading is off the main thread; what it finds is handed over whole on the main thread.
  */
 final class SoundFiles {
+    /**
+     * The kinds, by the end of the name: those of Android's own list of what it plays, and their other usual names (m4b,
+     * oga, opus). Not mp4, 3gp, mkv and webm, which are mostly video, nor wma, which Android does not play.
+     */
+    private static final Set<String> KINDS = new HashSet<>(java.util.Arrays.asList(
+            "mp3", "m4a", "m4b", "aac", "wav", "ogg", "oga", "opus", "flac", "amr"));
     /** Where a file is, in the page's order. */
     static final int USB = 0, CARD = 1, BOX = 2;
     static final int REQUEST_FOLDER = 1003, REQUEST_READ = 1004;
@@ -62,7 +69,7 @@ final class SoundFiles {
     private static final String FOLDERS = "com.android.externalstorage.documents";
     private static final int MOST = 5000, DEEPEST = 8;
 
-    /** One MP3 file. Its name is the file's own, as the driver named it, not what is written inside it. */
+    /** One sound file. Its name is the file's own, as the driver named it, not what is written inside it. */
     static final class Track {
         /** The same for the same file whatever way it was found: the volume and the path on it. */
         final String key;
@@ -158,13 +165,13 @@ final class SoundFiles {
 
     private static String tidy(String fileName) {
         String s = fileName;
-        if (mp3(s)) s = s.substring(0, s.length() - 4);
+        if (sound(s)) s = s.substring(0, s.lastIndexOf('.'));
         s = s.replace('_', ' ').replaceAll("\\s+", " ").trim();
         return s.isEmpty() ? fileName : s;
     }
 
-    static boolean mp3(String name) {
-        return name != null && name.toLowerCase(Locale.ROOT).endsWith(".mp3");
+    private static boolean sound(String name) {
+        return name != null && KINDS.contains(name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT));
     }
 
     // ================================================================ life
@@ -385,9 +392,9 @@ final class SoundFiles {
                 places = index;
                 newDrive = drive;
                 scanned = true;
-                android.util.Log.i("SaraHome", "sound files: " + all.size() + " mp3, new drive: " + drive);
+                android.util.Log.i("SaraHome", "sound files: " + all.size() + ", new drive: " + drive);
                 if (addedCount == 0) {
-                    L10n.toast(home, L10n.t("لا توجد ملفات mp3 في هذا المجلد"), Toast.LENGTH_LONG).show();
+                    L10n.toast(home, L10n.t("لا توجد ملفات صوتية في هذا المجلد"), Toast.LENGTH_LONG).show();
                 }
                 changed.run();
                 if (again) {
@@ -432,10 +439,10 @@ final class SoundFiles {
     private void fromAndroid(Map<String, Track> found, Map<String, Integer> volumes) {
         Uri base = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
         String[] columns = {MediaStore.Audio.Media._ID, MediaStore.Audio.Media.DATA, MediaStore.Audio.Media.DURATION};
-        try (Cursor c = home.getContentResolver().query(base, columns, MediaStore.Audio.Media.DATA + " LIKE '%.mp3'", null, null)) {
+        try (Cursor c = home.getContentResolver().query(base, columns, null, null, null)) {
             while (c != null && c.moveToNext() && found.size() < MOST) {
                 String path = c.getString(1);
-                if (!mp3(path) || !path.startsWith("/storage/")) continue;
+                if (!sound(path) || !path.startsWith("/storage/")) continue;
                 // The apps' own folders and Android's tones are not the driver's files.
                 if (path.contains("/Android/") || path.contains("/Ringtones/") || path.contains("/Notifications/")
                         || path.contains("/Alarms/")) continue;
@@ -464,7 +471,7 @@ final class SoundFiles {
                 placeOf(volume, volumes), inside, ms > 0 ? ms : kept.getLong(key, 0L)));
     }
 
-    /** The files under an allowed folder; how many MP3 it holds, or -1 when it is not there now (the drive is out). */
+    /** The files under an allowed folder; how many it holds, or -1 when it is not there now (the drive is out). */
     private int fromFolder(Uri tree, Map<String, Track> found, Map<String, Integer> volumes) {
         String root = DocumentsContract.getTreeDocumentId(tree);
         boolean files = FOLDERS.equals(tree.getAuthority());
@@ -486,7 +493,7 @@ final class SoundFiles {
                     String inside = at[1].isEmpty() ? name : at[1] + "/" + name;
                     if (DocumentsContract.Document.MIME_TYPE_DIR.equals(c.getString(2))) {
                         if (depth < DEEPEST && !name.equals("Android")) todo.add(new String[]{id, inside, String.valueOf(depth + 1)});
-                    } else if (mp3(name)) {
+                    } else if (sound(name)) {
                         seen++;
                         // The path on the volume, so a file Android listed too is not shown twice.
                         String whole = files ? id.substring(id.indexOf(':') + 1) : inside;

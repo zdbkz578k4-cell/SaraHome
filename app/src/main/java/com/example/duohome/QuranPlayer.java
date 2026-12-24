@@ -43,7 +43,7 @@ final class QuranPlayer {
     static final int MODE_SURAH = 1;
     /** 4.6.2-car: one of the Arab radio stations ({@link RadioStations}); live, like the Quran radios. */
     static final int MODE_FM = 2;
-    /** 5.7.0-car: an MP3 file of a drive, a card or the box ({@link SoundFiles}). */
+    /** 5.7.0-car: a sound file of a drive, a card or the box ({@link SoundFiles}). */
     static final int MODE_FILE = 3;
 
     /** A surah or a file: something with a place, held when paused (a live station stops instead). */
@@ -489,7 +489,7 @@ final class QuranPlayer {
         return nowFav;
     }
 
-    // ---------------------------------------------------------------- the MP3 files (5.7.0-car)
+    // ---------------------------------------------------------------- the sound files (5.7.0-car)
 
     void setFiles(SoundFiles files) {
         this.files = files;
@@ -1169,7 +1169,7 @@ final class QuranPlayer {
                 headers.put("User-Agent", "SaraHome/" + HomeActivity.VERSION_NAME + " (Android)");
                 mp.setDataSource(appContext, android.net.Uri.parse(url), headers);
             } else if (url.startsWith("content:")) {
-                mp.setDataSource(appContext, android.net.Uri.parse(url)); // an MP3 file (SoundFiles)
+                mp.setDataSource(appContext, android.net.Uri.parse(url)); // a sound file (SoundFiles)
             } else {
                 mp.setDataSource(url);
             }

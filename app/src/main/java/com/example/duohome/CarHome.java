@@ -70,7 +70,7 @@ final class CarHome {
     private int lastColumns = -1;
     /** The radio stations' page while it is open, kept in step with the player. */
     final RadioPage radioPage;
-    /** The MP3 files of the drive, the card and the box, and their page. */
+    /** The sound files of the drive, the card and the box, and their page. */
     final SoundFiles sounds;
     final FilesPage filesPage;
     final QuranLibrary library;
@@ -217,7 +217,7 @@ final class CarHome {
         sounds.start();
     }
 
-    /** An MP3 file came or went (a card, a drive, a folder): the player first, then what shows them. */
+    /** A sound file came or went (a card, a drive, a folder): the player first, then what shows them. */
     private void soundFilesChanged() {
         quran.filesChanged();
         deck.mediaChanged();
