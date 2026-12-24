@@ -1,0 +1,33 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 992
+WaitTime: 1037
+Complete
+S102 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S102 map: fix done
+S102 map: wait:4 done
+S102 map: touch «المباريات»
+S102 map: desc:المباريات done
+S102 map: wait:4 done
+S102 map: on screen: 9:30" م" 20°" الخميس 24 ديسمبر" غائم جزئيًا · 20° / 7°" المس لاختيار مقطع من يوتيوب" يوتيوب" ملء الشاشة" إذاعة القرآن الكريم — تلاوات متنوعة" إذاعة مباشرة 24 ساعة" مباشر" القرآن" الإذاعة" المباريات" د 45+2" الدرعية" 1" –" 1" الشباب" القادسية" الخليج" 2" 0" استراحة" برايتون" مانشستر يونايتد" 2" 0" استراحة" نوتنغهام فورست" فولهام" 2" 1" استراحة" ليفربول" كوفنتري سيتي" 1" 0" د 45+2" Maps" YT Music" YouTube" Phone" Calendar" Chrome" Clock" Contacts" Drive" كل التطبيقات" القائمة" OpenFreeMap · © OpenMapTiles · © OpenStreetMap" 
+S102 map: see done
+S102 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m1s666ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S102 map: location: last location=null
+S102 map: location: 10192/com.example.duohome/0AEBFD37 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S102 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+2m1s666ms alt=600.0 vAcc=0.46458334 vel=0.0 sAcc=0.5]
+S102 map: location: 10192/com.example.duohome/0AEBFD37 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S102 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m1s666ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S102 map: location: 12-24 11:15:10.956: fused provider +registration 10192/com.example.duohome/02553E8C -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S102 map: location: 12-24 11:15:11.096: fused provider +registration 10192/com.example.duohome/291D889E -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S102 Total frames rendered: 36
+S102 Janky frames: 35 (97.22%)
+S102 Janky frames (legacy): 25 (69.44%)
+S102 50th percentile: 200ms
+S102 90th percentile: 950ms
+S102 99th percentile: 1200ms
+S102 50th gpu percentile: 4950ms
+S102 90th gpu percentile: 4950ms
+S102 99th gpu percentile: 4950ms
+S102 1920x720 ar - drive=off: 1045102 bytes
