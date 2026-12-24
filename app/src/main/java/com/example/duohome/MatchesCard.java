@@ -178,9 +178,11 @@ final class MatchesCard {
         TextPaint p = text("", size, ink, true).getPaint();
         float first = p.measureText(one), second = p.measureText(two);
         if (first + second > room * 0.97f) size = Math.max(13f, size * room * 0.97f / (first + second));
+        // The score in the middle where both names leave it there; else what is left over goes to both alike.
         boolean even = Math.max(first, second) < room * 0.48f;
+        float spare = Math.max(0f, room - first - second) / 2f;
         clubs.addView(new Crest(tv.home, tv.matches, m.home, day), new LinearLayout.LayoutParams(px(30), px(30)));
-        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(0, -2, even ? 1f : first);
+        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(0, -2, even ? 1f : first + spare);
         hl.setMarginStart(px(6));
         clubs.addView(text(one, size, ink, true), hl);
         LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-2, -2);
@@ -188,7 +190,7 @@ final class MatchesCard {
         clubs.addView(middle, ml);
         TextView other = text(two, size, ink, true);
         other.setGravity(Gravity.END);
-        LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(0, -2, even ? 1f : second);
+        LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(0, -2, even ? 1f : second + spare);
         al.setMarginEnd(px(6));
         clubs.addView(other, al);
         clubs.addView(new Crest(tv.home, tv.matches, m.away, day), new LinearLayout.LayoutParams(px(30), px(30)));

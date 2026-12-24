@@ -480,6 +480,7 @@ final class CarDeck implements NowPlaying.Listener {
         wx.setGravity(Gravity.CENTER_VERTICAL);
         wxIcon = new ImageView(home);
         wxIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        if (day) wxIcon.setColorFilter(WeatherPage.ON_LIGHT);
         wx.addView(wxIcon, new LinearLayout.LayoutParams(px(34), px(34)));
         temp = text("", 24, ink, true);
         LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-2, -2);

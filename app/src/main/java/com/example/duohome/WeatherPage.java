@@ -3,6 +3,7 @@ package com.example.duohome;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.ColorMatrixColorFilter;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.WindowManager;
@@ -126,6 +127,7 @@ final class WeatherPage {
         cell.addView(tv.dtext(time, MenuStyle.SMALL, marked ? MenuStyle.c(0xFFFFD27A) : MenuStyle.c(0xFFB0BDD6), 600));
         ImageView icon = new ImageView(c);
         icon.setImageResource(icon(code, day));
+        if (!MenuStyle.dark()) icon.setColorFilter(ON_LIGHT);
         icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
         LinearLayout.LayoutParams iLp = new LinearLayout.LayoutParams(tv.dpx(56), tv.dpx(56));
         iLp.topMargin = tv.dpx(4);
@@ -141,6 +143,13 @@ final class WeatherPage {
         if (row.getChildCount() > 0) lp.setMarginStart(tv.dpx(10));
         row.addView(cell, lp);
     }
+
+    /** For a light card: the white cloud becomes blue (what is white loses red and green), the yellow sun stays as it is. */
+    static final ColorMatrixColorFilter ON_LIGHT = new ColorMatrixColorFilter(new float[]{
+            1, 0, -0.38f, 0, 0,
+            0, 1, -0.26f, 0, 0,
+            0, 0, 0.9f, 0, 0,
+            0, 0, 0, 1, 0});
 
     /** The sky as a Meteocons picture (Bas Milius, MIT), still: drawable-nodpi/wx_*.webp. */
     static int icon(int code, boolean day) {
