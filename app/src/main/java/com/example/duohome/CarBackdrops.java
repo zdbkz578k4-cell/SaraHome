@@ -15,6 +15,8 @@ import android.view.View;
 final class CarBackdrops {
     static final String PREF_COLUMNS = "tv_grid_columns";
     static final String PREF_DAY_NIGHT_MODE = "tv_day_night_mode"; // auto | day | night
+    /** What the quick menu's tile asked for, and the day or the night it was asked in (CarDeck.stretch). */
+    static final String PREF_DAY_NIGHT_TAPPED = "tv_day_night_tapped";
 
     static final String DAY_ID = "sara_day";
     static final String NIGHT_ID = "sara_night";

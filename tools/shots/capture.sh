@@ -71,6 +71,16 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     keys="$keys
     <long name=\"sky_at\" value=\"$ms\" />"
   fi
+  # «+always=night»: the colours as one tap on the quick menu left them until 5.7.0.
+  if [[ "$note" == *+always=* ]]; then
+    v="${note#*+always=}"; keys="${keys/>manual</>${v%% *}<}"
+  fi
+  # «+tapped=night:-1»: that tile tapped for the night colours in the night of so many days from today (0: this one).
+  if [[ "$note" == *+tapped=* ]]; then
+    v="${note#*+tapped=}"; v="${v%% *}"
+    keys="$keys
+    <string name=\"tv_day_night_tapped\">${v%%:*}@n$(TZ=Asia/Riyadh date -d "${v##*:} day" +%Y-%-j)</string>"
+  fi
   # The bottom bar goes down 5 s after the last touch: the shots keep it up (their taps need it), except «+dockhide».
   if [[ "$note" != *+dockhide* ]]; then
     keys="$keys
@@ -231,7 +241,7 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     adb shell cmd notification allow_listener $PKG/$PKG.SaraMediaListener >>"$log" 2>&1
   fi
   printf '%s\n' "$keys" | timeout 30 adb shell "cat > /data/local/tmp/keys.xml"
-  adb shell "rm -f $DATA/*.bak; grep -vE 'name=\"(ui_language|tv_backdrop_id|tv_day_night_mode|drive_mode|sky_at|np_front|park_[a-z]+|trip_stats|speed_alert|mt_[a-z_]+|greet_[a-z]+|standby_min|fuel_[a-z]+|valet_[a-z]+|rem_[a-z_]+|prof_[a-z_0-9]+|tv_quran_[a-z_]+|radio_[a-z_]+|map_way_up|nav_to|ram_keep|tube_[a-z_]+|dock_[a-z]+|nav_demo|usb_demo|sound_[a-z_]+|editorial_v470|bg_manual_v481|car_gps_init_v457)\"' /data/local/tmp/base.xml | grep -v '</map>' > $DATA/duo_home.xml; cat /data/local/tmp/keys.xml >> $DATA/duo_home.xml; echo '</map>' >> $DATA/duo_home.xml"
+  adb shell "rm -f $DATA/*.bak; grep -vE 'name=\"(ui_language|tv_backdrop_id|tv_day_night_mode|tv_day_night_tapped|daynight_v571|drive_mode|sky_at|np_front|park_[a-z]+|trip_stats|speed_alert|mt_[a-z_]+|greet_[a-z]+|standby_min|fuel_[a-z]+|valet_[a-z]+|rem_[a-z_]+|prof_[a-z_0-9]+|tv_quran_[a-z_]+|radio_[a-z_]+|map_way_up|nav_to|ram_keep|tube_[a-z_]+|dock_[a-z]+|nav_demo|usb_demo|sound_[a-z_]+|editorial_v470|bg_manual_v481|car_gps_init_v457)\"' /data/local/tmp/base.xml | grep -v '</map>' > $DATA/duo_home.xml; cat /data/local/tmp/keys.xml >> $DATA/duo_home.xml; echo '</map>' >> $DATA/duo_home.xml"
   owner="$(adb shell stat -c %u /data/data/$PKG | tr -d '\r')"
   adb shell "chown -R $owner:$owner /data/data/$PKG/shared_prefs; restorecon -R /data/data/$PKG/shared_prefs" >/dev/null 2>&1
   adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1

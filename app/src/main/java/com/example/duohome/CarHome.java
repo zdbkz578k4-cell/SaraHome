@@ -635,11 +635,11 @@ final class CarHome {
     }
 
     /**
-     * 5.0.0-car: light by day and sea blue by night on their own; one tap fixes the other one until the next
-     * sunrise or sunset would bring it anyway («تلقائي» again from the settings).
+     * 5.0.0-car: light by day and sea blue by night on their own; one tap shows the other one until the next
+     * sunrise or sunset. (5.7.1: it was kept for good, so one tap at night left the screen dark at noon.)
      */
     void toggleDayNight() {
-        home.prefs.edit().putString(CarBackdrops.PREF_DAY_NIGHT_MODE, theme.light ? "night" : "day").apply();
+        CarDeck.tapDayNight(home.prefs, !theme.light);
         refreshInfo();
     }
 

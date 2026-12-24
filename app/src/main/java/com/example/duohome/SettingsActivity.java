@@ -146,7 +146,8 @@ public class SettingsActivity extends Activity {
         int dnIdx = "day".equals(dnNow) ? 1 : "night".equals(dnNow) ? 2 : 0;
         row(look, L10n.t("الألوان"), dnNames[dnIdx], null,
                 v -> showMenuDialog(L10n.t("الألوان"), dnNames, which -> {
-                    prefs.edit().putString(CarBackdrops.PREF_DAY_NIGHT_MODE, dnIds[which]).apply();
+                    prefs.edit().putString(CarBackdrops.PREF_DAY_NIGHT_MODE, dnIds[which])
+                            .remove(CarBackdrops.PREF_DAY_NIGHT_TAPPED).apply();
                     bumpStamp();
                     build();
                 }));

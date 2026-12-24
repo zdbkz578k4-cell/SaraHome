@@ -119,6 +119,10 @@ public class HomeActivity extends Activity {
         if (!prefs.getBoolean("daynight_v500", false)) {
             prefs.edit().putBoolean("daynight_v500", true).putString(CarBackdrops.PREF_DAY_NIGHT_MODE, "auto").apply();
         }
+        // 5.7.1-car: until now one tap on the quick menu's tile was kept as «always»: that is undone once.
+        if (!prefs.getBoolean("daynight_v571", false)) {
+            prefs.edit().putBoolean("daynight_v571", true).putString(CarBackdrops.PREF_DAY_NIGHT_MODE, "auto").apply();
+        }
         getWindow().getDecorView().setLayoutDirection(L10n.dir());
         SaraMotion.watch(this); // 4.8.0: one motion level for the app (full / calm while driving / off)
 
