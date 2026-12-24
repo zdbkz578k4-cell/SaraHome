@@ -1,87 +1,81 @@
-12-23 16:39:40.125 I/ActivityTaskManager(  493): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.setupwizard/.SetupWizardActivity (has extras)} from uid 0
-12-23 16:39:40.383 I/ActivityTaskManager(  493): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.settings/.FallbackHome (has extras)} from uid 0
-12-23 16:39:44.509 I/ActivityTaskManager(  493): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.sdksetup/.DefaultActivity (has extras)} from uid 0
-12-23 16:39:44.912 I/adbd    ( 1792): Waiting for persist.adb.tls_server.enable=1
-12-23 16:39:45.090 E/AdbDebuggingManager(  493): Caught an exception opening the socket: java.io.IOException: Connection refused
-12-23 16:39:45.106 I/adbd    ( 1853): Waiting for persist.adb.tls_server.enable=1
-12-23 16:39:45.247 I/ActivityTaskManager(  493): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
-12-23 16:39:45.420 I/adbd    ( 1853): Calling send_auth_request...
-12-23 16:39:45.436 I/adbd    ( 1853): adbd_auth: loading keys from /data/misc/adb/adb_keys
-12-23 16:39:45.439 I/adbd    ( 1853): adb client authorized
-12-23 16:39:46.363 I/ActivityTaskManager(  493): Displayed com.google.android.apps.nexuslauncher/.NexusLauncherActivity: +1s111ms
-12-23 16:39:46.906 I/ActivityTaskManager(  493): START u0 {act=com.google.android.apps.tips.action.COVERSHEET flg=0x14000000 pkg=com.google.android.apps.tips} from uid 10157
-12-23 16:39:47.200 I/adbd    ( 1853): adbd_auth: received a new framework connection
-12-23 16:39:47.207 I/adbd    ( 1853): adbd_auth: received new framework fd 26 (current = -1)
-12-23 16:39:47.207 I/adbd    ( 1853): adbd_auth: marking framework writable
-12-23 16:39:48.841 W/Looper  (  493): Slow dispatch took 723ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=8
-12-23 16:40:18.947 I/ActivityTaskManager(  493): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
-12-23 16:40:19.798 I/ActivityTaskManager(  493): START u0 {act=android.content.pm.action.REQUEST_PERMISSIONS pkg=com.google.android.permissioncontroller cmp=com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity (has extras)} from uid 10174
-12-23 16:40:20.519 I/ActivityTaskManager(  493): Displayed com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity: +1s512ms
-12-23 16:40:22.551 I/SaraHome( 5344): sound files: 0 mp3, new drive: null
-12-23 16:40:22.766 I/SaraHome( 5344): sound files: 0 mp3, new drive: null
-12-23 16:40:23.084 W/ActivityTaskManager(  493): Force removing ActivityRecord{97f9563 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} t9}: app died, no saved state
-12-23 16:40:25.797 I/SaraHome( 5344): sound files: 0 mp3, new drive: null
-12-23 16:40:33.206 I/SaraHome( 5344): sound files: 0 mp3, new drive: null
-12-23 16:40:36.909 I/ActivityTaskManager(  493): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
-12-23 16:41:10.718 I/SaraHome( 5344): box: step 1 wireless
-12-23 16:41:10.727 I/ActivityTaskManager(  493): START u0 {act=android.settings.action.MANAGE_OVERLAY_PERMISSION dat=package: flg=0x10000000 cmp=com.android.settings/.Settings$OverlaySettingsActivity} from uid 10174
-12-23 16:41:11.025 I/ActivityTaskManager(  493): START u0 {act=android.settings.SETTINGS_EMBED_DEEP_LINK_ACTIVITY flg=0x2000000 pkg=com.android.settings cmp=com.android.settings/.homepage.DeepLinkHomepageActivity (has extras)} from uid 1000
-12-23 16:41:11.233 I/ActivityTaskManager(  493): START u0 {act=android.settings.action.MANAGE_OVERLAY_PERMISSION dat=package: flg=0x2000000 cmp=com.android.settings/.Settings$OverlaySettingsActivity (has extras)} from uid 1000
-12-23 16:41:12.230 I/ActivityTaskManager(  493): Displayed com.android.settings/.Settings$OverlaySettingsActivity: +1s462ms
-12-23 16:41:15.956 I/ActivityTaskManager(  493): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
-12-23 16:41:20.698 I/SaraHome( 5344): box: step 1 wireless
-12-23 16:41:20.709 I/ActivityTaskManager(  493): START u0 {act=android.settings.APP_NOTIFICATION_SETTINGS flg=0x10000000 cmp=com.android.settings/.Settings$AppNotificationSettingsActivity (has extras)} from uid 10174
-12-23 16:41:20.837 I/ActivityTaskManager(  493): START u0 {act=android.settings.SETTINGS_EMBED_DEEP_LINK_ACTIVITY flg=0x2000000 pkg=com.android.settings cmp=com.android.settings/.homepage.DeepLinkHomepageActivity (has extras)} from uid 1000
-12-23 16:41:21.280 I/ActivityTaskManager(  493): START u0 {act=android.settings.APP_NOTIFICATION_SETTINGS flg=0x2400000 cmp=com.android.settings/.Settings$AppNotificationSettingsActivity (has extras)} from uid 1000
-12-23 16:41:21.676 E/ActivityManager(  493): ANR in com.google.android.gms.persistent
-12-23 16:41:21.880 I/ActivityTaskManager(  493): Displayed com.android.settings/.Settings$AppNotificationSettingsActivity: +1s163ms
-12-23 16:41:25.794 I/ActivityTaskManager(  493): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
-12-23 16:41:30.768 I/SaraHome( 5344): box: step 1 wireless
-12-23 16:41:30.769 I/ActivityTaskManager(  493): START u0 {act=android.settings.APPLICATION_DEVELOPMENT_SETTINGS flg=0x10000000 cmp=com.android.settings/.Settings$DevelopmentSettingsDashboardActivity (has extras)} from uid 10174
-12-23 16:41:30.940 E/MDnsManager(  493): 	at android.net.connectivity.com.android.server.NsdService$NsdStateMachine.maybeStartDaemon(Unknown Source:41)
-12-23 16:41:30.940 E/MDnsManager(  493): 	at android.net.connectivity.com.android.server.NsdService$NsdStateMachine.-$$Nest$mmaybeStartDaemon(Unknown Source:0)
-12-23 16:41:30.940 E/MDnsManager(  493): 	at android.net.connectivity.com.android.server.NsdService$NsdStateMachine$EnabledState.processMessage(Unknown Source:1089)
-12-23 16:41:31.011 I/ActivityTaskManager(  493): START u0 {act=android.settings.SETTINGS_EMBED_DEEP_LINK_ACTIVITY flg=0x2000000 pkg=com.android.settings cmp=com.android.settings/.homepage.DeepLinkHomepageActivity (has extras)} from uid 1000
-12-23 16:41:31.124 I/ActivityTaskManager(  493): START u0 {act=android.settings.APPLICATION_DEVELOPMENT_SETTINGS flg=0x2400000 cmp=com.android.settings/.Settings$DevelopmentSettingsDashboardActivity (has extras)} from uid 1000
-12-23 16:41:32.134 I/ActivityTaskManager(  493): Displayed com.android.settings/.Settings$DevelopmentSettingsDashboardActivity: +1s345ms
-12-23 16:41:51.188 I/ActivityTaskManager(  493): START u0 {act=android.intent.action.MAIN cmp=com.android.settings/.SubSettings (has extras)} from uid 1000
-12-23 16:41:51.682 I/ActivityTaskManager(  493): Displayed com.android.settings/.SubSettings: +492ms
-12-23 16:41:55.453 I/ActivityTaskManager(  493): START u0 {flg=0x10000000 cmp=com.android.systemui/.wifi.WifiDebuggingActivity (has extras)} from uid 1000
-12-23 16:41:55.705 I/ActivityTaskManager(  493): Displayed com.android.systemui/.wifi.WifiDebuggingActivity: +226ms
-12-23 16:42:03.357 I/adbd    ( 1853): persist.adb.tls_server.enable changed to 1
-12-23 16:42:03.387 I/adbd    ( 1853): Waiting for persist.adb.tls_server.enable=0
-12-23 16:42:03.395 I/adbd    ( 1853): adbd mDNS service _adb-tls-connect._tcp registered: 1
-12-23 16:42:03.497 W/AdbDebuggingManager(  493): Ignoring tag 'keyStore'. Not recognized.
-12-23 16:42:04.390 W/AdbDebuggingManager(  493): Ignoring tag 'keyStore'. Not recognized.
-12-23 16:42:07.089 I/AdbDebuggingManager-JNI(  493): Waiting for pairing server to complete
-12-23 16:42:08.010 E/NsdServiceInfo(  493): While parsing txt records (pos = 1): Zero sized txt record
-12-23 16:42:08.012 E/NsdService(  493): id 5 for 612 has no client mapping
-12-23 16:42:08.012 E/NsdService(  493): Unhandled { when=-1ms what=20 arg1=612 arg2=5 obj=android.net.connectivity.android.net.mdns.aidl.GetAddressInfo{id: 5, result: 612, hostname: Android.local., address: fec0::5054:ff:fe12:3456, interfaceIdx: 15, netId: 101} target=android.net.connectivity.com.android.internal.util.StateMachine$SmHandler }
-12-23 16:42:08.012 E/NsdService(  493): id 5 for 612 has no client mapping
-12-23 16:42:08.013 E/NsdService(  493): Unhandled { when=-1ms what=20 arg1=612 arg2=5 obj=android.net.connectivity.android.net.mdns.aidl.GetAddressInfo{id: 5, result: 612, hostname: Android.local., address: fe80::5054:ff:fe12:3456, interfaceIdx: 15, netId: 101} target=android.net.connectivity.com.android.internal.util.StateMachine$SmHandler }
-12-23 16:42:08.026 E/NsdServiceInfo(  493): While parsing txt records (pos = 1): Zero sized txt record
-12-23 16:42:08.030 E/NsdService(  493): id 7 for 612 has no client mapping
-12-23 16:42:08.030 E/NsdService(  493): Unhandled { when=-3ms what=20 arg1=612 arg2=7 obj=android.net.connectivity.android.net.mdns.aidl.GetAddressInfo{id: 7, result: 612, hostname: Android.local., address: fec0::66b3:74c2:30fe:e6f0, interfaceIdx: 16, netId: 100} target=android.net.connectivity.com.android.internal.util.StateMachine$SmHandler }
-12-23 16:42:08.030 E/NsdService(  493): id 7 for 612 has no client mapping
-12-23 16:42:08.030 E/NsdService(  493): Unhandled { when=-3ms what=20 arg1=612 arg2=7 obj=android.net.connectivity.android.net.mdns.aidl.GetAddressInfo{id: 7, result: 612, hostname: Android.local., address: fe80::aa53:f6c2:3862:dfc6, interfaceIdx: 16, netId: 100} target=android.net.connectivity.com.android.internal.util.StateMachine$SmHandler }
-12-23 16:42:08.030 E/NsdService(  493): id 7 for 612 has no client mapping
-12-23 16:42:08.030 E/NsdService(  493): Unhandled { when=-3ms what=20 arg1=612 arg2=7 obj=android.net.connectivity.android.net.mdns.aidl.GetAddressInfo{id: 7, result: 612, hostname: Android.local., address: fec0::60a3:5858:e265:1866, interfaceIdx: 16, netId: 100} target=android.net.connectivity.com.android.internal.util.StateMachine$SmHandler }
-12-23 16:42:31.402 E/NsdService(  493): id 10 for 612 has no client mapping
-12-23 16:42:31.402 E/NsdService(  493): Unhandled { when=0 what=20 arg1=612 arg2=10 obj=android.net.connectivity.android.net.mdns.aidl.GetAddressInfo{id: 10, result: 612, hostname: Android.local., address: fec0::5054:ff:fe12:3456, interfaceIdx: 15, netId: 101} target=android.net.connectivity.com.android.internal.util.StateMachine$SmHandler }
-12-23 16:42:31.402 E/NsdService(  493): id 10 for 612 has no client mapping
-12-23 16:42:31.403 E/NsdService(  493): Unhandled { when=0 what=20 arg1=612 arg2=10 obj=android.net.connectivity.android.net.mdns.aidl.GetAddressInfo{id: 10, result: 612, hostname: Android.local., address: fe80::5054:ff:fe12:3456, interfaceIdx: 15, netId: 101} target=android.net.connectivity.com.android.internal.util.StateMachine$SmHandler }
-12-23 16:42:31.404 E/NsdService(  493): id 12 for 612 has no client mapping
-12-23 16:42:31.404 E/NsdService(  493): Unhandled { when=0 what=20 arg1=612 arg2=12 obj=android.net.connectivity.android.net.mdns.aidl.GetAddressInfo{id: 12, result: 612, hostname: Android.local., address: fec0::66b3:74c2:30fe:e6f0, interfaceIdx: 16, netId: 100} target=android.net.connectivity.com.android.internal.util.StateMachine$SmHandler }
-12-23 16:42:31.405 E/NsdService(  493): id 12 for 612 has no client mapping
-12-23 16:42:31.405 E/NsdService(  493): Unhandled { when=0 what=20 arg1=612 arg2=12 obj=android.net.connectivity.android.net.mdns.aidl.GetAddressInfo{id: 12, result: 612, hostname: Android.local., address: fe80::aa53:f6c2:3862:dfc6, interfaceIdx: 16, netId: 100} target=android.net.connectivity.com.android.internal.util.StateMachine$SmHandler }
-12-23 16:42:31.405 E/NsdService(  493): id 12 for 612 has no client mapping
-12-23 16:42:31.405 E/NsdService(  493): Unhandled { when=0 what=20 arg1=612 arg2=12 obj=android.net.connectivity.android.net.mdns.aidl.GetAddressInfo{id: 12, result: 612, hostname: Android.local., address: fec0::60a3:5858:e265:1866, interfaceIdx: 16, netId: 100} target=android.net.connectivity.com.android.internal.util.StateMachine$SmHandler }
-12-23 16:42:31.749 I/adbd    ( 1853): adbd_auth: loading keys from /data/misc/adb/adb_keys
-12-23 16:42:31.754 I/adbd    ( 1853): [server]: Starting adbwifi tls handshake
-12-23 16:42:31.776 I/adbd    ( 1853): adbd_auth: loading keys from /data/misc/adb/adb_keys
-12-23 16:42:31.776 I/adbd    ( 1853): auth_key doesn't match [QAAAAFF3LmVPzsb6c6WuA1i2Dlq/4whCmAntn19nGiHtgwiCgDjFfm54mKdpEuWQ8nt4z69kwpEA0ddptBh53Y64dEnQRh48AHh/oJOWMRsQ4mDzKtgo6Rtuzzhzdu0x08SSkoQWLf6vJyQ40jzIV9N2Op4yEDg4SOrSyEXRCdwdDkofLq7ZgkgFLUeytruMxWcw9FOU9FK/ykOgzEGiDTzMHW5RPjXNMVqqAgelgPCWc5wy/Y1QxA9YAIEQevaGv3QxqjRt6hzf1PA7ABiGSbB/p5oKm7jjh3pAXtlbh4kGdm5BkNdIQT63xXfD8I1Pk50JgvQpjH3HPR0Ses9SuhdWxIsv/22zvr40rBG3OcI3MCIgNqLcxeOm3XxjD5odcTeoZsyLEdGOwvVfzwvMC3lipoliYlXscjB97CtFqWEK9brKuPc2trbHQcY5lN0M+xub6/ypBDMYuUYq73paeAJ8kXNzlV0yeRnpEEDbUIFvqxbnpf6HQOUM/6LJ+TpDhgIpeIxi77ZAFW+VLx1CT+J4j5AeVAKBvI4GF63EV2G17htOO4mtiSmal9jni6JjOXtXs0uHgoF4UpXW/BQFZOfttnp4t1n+yH8+SRiJ0mG/yY0CmHnVnP0gfoPrbp8ycV4chpPE9Q2mkenr3WDenfDFCXtbR2iTG6gbltm8uwHgCRgo+Sd7gAEAAQA= runner@unknown]
-12-23 16:42:31.776 I/adbd    ( 1853): Matched auth_key=QAAAAOmbpeOnEx1TRit2DPPeUxySHa0Ap928hdUz4RaiHZ8PVYa6+Xq1SEAUTjp2KaPz7Z1ALdEQKKX5294YysIqgBbhcz/KterdsTLFBvvuumXb8gnPClBsN+bNPx6lSqQsSKXMZKDISadhonSeD9X0XTjQctY1s6ddsHZylf9oAf4koQAuC9dkHde/ZUzVw4xp+3rdsRFFjDXPyMQZOC1Jldy80hMf+b3s2Ekl5H88j1DXuD0yPa8DDQycmhIK5muFXpWITDfYleMTPwedBQHF+qBjmFdM3vMcrJpNLVni2MdB9rfzSZhbRTbtClc9Epzk/A4xh+ygpkxlYEATaC058oe/fU6QqXNZzlmU5FvB9jAYijWtQ0UW506U4mbxAqwvPJDypAymFd3OwDOOMIOwyCuvHwxeFMNtdTj6gRfYIzqeM17vyypfOdhZqoBMM05CNCTwPqVCbQwtK/Rpdbv2xtTMgKA0WQ6upno3IhrBNbC2wc9pjvwjla5cYOzxhVDpaiZmGyw/XJHFq2gYkE/GeiDEaBiS6Hwz805h6OvTyrHXkkHT1IiFk3g1Umo2B5qMhZdrVxkJeQqgbZUf6rlqipnc3/L2ls1f42S1E6gvXSqTLndpmkWpyg9ITWuvTYxbkRxjcZzHhl4C6BHmiko4xvAYpTm1mOSlIoA+qUYoU4Okdj7PWgEAAQA= SaraHome@box
-12-23 16:42:31.777 I/adbd    ( 1853): auth_key=QAAAAOmbpeOnEx1TRit2DPPeUxySHa0Ap928hdUz4RaiHZ8PVYa6+Xq1SEAUTjp2KaPz7Z1ALdEQKKX5294YysIqgBbhcz/KterdsTLFBvvuumXb8gnPClBsN+bNPx6lSqQsSKXMZKDISadhonSeD9X0XTjQctY1s6ddsHZylf9oAf4koQAuC9dkHde/ZUzVw4xp+3rdsRFFjDXPyMQZOC1Jldy80hMf+b3s2Ekl5H88j1DXuD0yPa8DDQycmhIK5muFXpWITDfYleMTPwedBQHF+qBjmFdM3vMcrJpNLVni2MdB9rfzSZhbRTbtClc9Epzk/A4xh+ygpkxlYEATaC058oe/fU6QqXNZzlmU5FvB9jAYijWtQ0UW506U4mbxAqwvPJDypAymFd3OwDOOMIOwyCuvHwxeFMNtdTj6gRfYIzqeM17vyypfOdhZqoBMM05CNCTwPqVCbQwtK/Rpdbv2xtTMgKA0WQ6upno3IhrBNbC2wc9pjvwjla5cYOzxhVDpaiZmGyw/XJHFq2gYkE/GeiDEaBiS6Hwz805h6OvTyrHXkkHT1IiFk3g1Umo2B5qMhZdrVxkJeQqgbZUf6rlqipnc3/L2ls1f42S1E6gvXSqTLndpmkWpyg9ITWuvTYxbkRxjcZzHhl4C6BHmiko4xvAYpTm1mOSlIoA+qUYoU4Okdj7PWgEAAQA= SaraHome@box
-12-23 16:42:31.777 I/adbd    ( 1853): adbd_auth: marking framework writable
-12-23 16:42:31.777 I/SaraHome( 5344): box: linked on 46367
-12-23 16:42:32.783 I/ActivityTaskManager(  493): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 10174
+12-24 02:41:43.509 I/ActivityTaskManager(  488): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.setupwizard/.SetupWizardActivity (has extras)} from uid 0
+12-24 02:41:43.745 I/ActivityTaskManager(  488): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.settings/.FallbackHome (has extras)} from uid 0
+12-24 02:41:48.012 I/ActivityTaskManager(  488): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.sdksetup/.DefaultActivity (has extras)} from uid 0
+12-24 02:41:48.628 I/adbd    ( 1858): Waiting for persist.adb.tls_server.enable=1
+12-24 02:41:48.644 W/Looper  (  488): Slow delivery took 216ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=1
+12-24 02:41:48.654 I/adbd    ( 1858): adbd_auth: received a new framework connection
+12-24 02:41:48.655 I/adbd    ( 1858): adbd_auth: received new framework fd 18 (current = -1)
+12-24 02:41:49.212 I/adbd    ( 1858): Calling send_auth_request...
+12-24 02:41:49.234 I/adbd    ( 1858): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-24 02:41:49.244 I/adbd    ( 1858): adb client authorized
+12-24 02:41:49.411 I/ActivityTaskManager(  488): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+12-24 02:41:51.535 I/ActivityTaskManager(  488): START u0 {act=com.google.android.apps.tips.action.COVERSHEET flg=0x14000000 pkg=com.google.android.apps.tips} from uid 10157
+12-24 02:41:52.508 I/ActivityTaskManager(  488): Displayed com.google.android.apps.nexuslauncher/.NexusLauncherActivity: +2s886ms
+12-24 02:42:23.978 I/ActivityTaskManager(  488): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
+12-24 02:42:24.677 I/ActivityTaskManager(  488): START u0 {act=android.content.pm.action.REQUEST_PERMISSIONS pkg=com.google.android.permissioncontroller cmp=com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity (has extras)} from uid 10174
+12-24 02:42:25.376 I/ActivityTaskManager(  488): Displayed com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity: +1s346ms
+12-24 02:42:27.766 I/SaraHome( 5562): sound files: 0, new drive: null
+12-24 02:42:28.027 I/SaraHome( 5562): sound files: 0, new drive: null
+12-24 02:42:30.668 I/SaraHome( 5562): sound files: 0, new drive: null
+12-24 02:42:37.662 I/SaraHome( 5562): sound files: 0, new drive: null
+12-24 02:42:43.957 I/ActivityTaskManager(  488): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
+12-24 02:43:24.009 I/SaraHome( 5562): box: step 1 wireless
+12-24 02:43:24.015 I/ActivityTaskManager(  488): START u0 {act=android.settings.action.MANAGE_OVERLAY_PERMISSION dat=package: flg=0x10000000 cmp=com.android.settings/.Settings$OverlaySettingsActivity} from uid 10174
+12-24 02:43:24.049 I/ActivityTaskManager(  488): START u0 {act=android.settings.SETTINGS_EMBED_DEEP_LINK_ACTIVITY flg=0x2000000 pkg=com.android.settings cmp=com.android.settings/.homepage.DeepLinkHomepageActivity (has extras)} from uid 1000
+12-24 02:43:24.190 I/ActivityTaskManager(  488): START u0 {act=android.settings.action.MANAGE_OVERLAY_PERMISSION dat=package: flg=0x2000000 cmp=com.android.settings/.Settings$OverlaySettingsActivity (has extras)} from uid 1000
+12-24 02:43:25.193 I/ActivityTaskManager(  488): Displayed com.android.settings/.Settings$OverlaySettingsActivity: +1s171ms
+12-24 02:43:29.349 I/ActivityTaskManager(  488): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
+12-24 02:43:34.298 I/SaraHome( 5562): box: step 1 wireless
+12-24 02:43:34.301 I/ActivityTaskManager(  488): START u0 {act=android.settings.APP_NOTIFICATION_SETTINGS flg=0x10000000 cmp=com.android.settings/.Settings$AppNotificationSettingsActivity (has extras)} from uid 10174
+12-24 02:43:34.686 I/ActivityTaskManager(  488): START u0 {act=android.settings.SETTINGS_EMBED_DEEP_LINK_ACTIVITY flg=0x2000000 pkg=com.android.settings cmp=com.android.settings/.homepage.DeepLinkHomepageActivity (has extras)} from uid 1000
+12-24 02:43:34.849 I/ActivityTaskManager(  488): START u0 {act=android.settings.APP_NOTIFICATION_SETTINGS flg=0x2400000 cmp=com.android.settings/.Settings$AppNotificationSettingsActivity (has extras)} from uid 1000
+12-24 02:43:35.451 I/ActivityTaskManager(  488): Displayed com.android.settings/.Settings$AppNotificationSettingsActivity: +1s130ms
+12-24 02:43:39.170 I/ActivityTaskManager(  488): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
+12-24 02:43:43.559 I/SaraHome( 5562): box: step 1 wireless
+12-24 02:43:43.560 I/ActivityTaskManager(  488): START u0 {act=android.settings.APPLICATION_DEVELOPMENT_SETTINGS flg=0x10000000 cmp=com.android.settings/.Settings$DevelopmentSettingsDashboardActivity (has extras)} from uid 10174
+12-24 02:43:43.672 E/MDnsManager(  488): 	at android.net.connectivity.com.android.server.NsdService$NsdStateMachine.maybeStartDaemon(Unknown Source:41)
+12-24 02:43:43.672 E/MDnsManager(  488): 	at android.net.connectivity.com.android.server.NsdService$NsdStateMachine.-$$Nest$mmaybeStartDaemon(Unknown Source:0)
+12-24 02:43:43.672 E/MDnsManager(  488): 	at android.net.connectivity.com.android.server.NsdService$NsdStateMachine$EnabledState.processMessage(Unknown Source:1089)
+12-24 02:43:43.723 I/ActivityTaskManager(  488): START u0 {act=android.settings.SETTINGS_EMBED_DEEP_LINK_ACTIVITY flg=0x2000000 pkg=com.android.settings cmp=com.android.settings/.homepage.DeepLinkHomepageActivity (has extras)} from uid 1000
+12-24 02:43:43.864 I/ActivityTaskManager(  488): START u0 {act=android.settings.APPLICATION_DEVELOPMENT_SETTINGS flg=0x2400000 cmp=com.android.settings/.Settings$DevelopmentSettingsDashboardActivity (has extras)} from uid 1000
+12-24 02:43:44.658 I/ActivityTaskManager(  488): Displayed com.android.settings/.Settings$DevelopmentSettingsDashboardActivity: +1s95ms
+12-24 02:44:03.245 I/ActivityTaskManager(  488): START u0 {act=android.intent.action.MAIN cmp=com.android.settings/.SubSettings (has extras)} from uid 1000
+12-24 02:44:03.609 I/ActivityTaskManager(  488): Displayed com.android.settings/.SubSettings: +351ms
+12-24 02:44:07.456 I/ActivityTaskManager(  488): START u0 {flg=0x10000000 cmp=com.android.systemui/.wifi.WifiDebuggingActivity (has extras)} from uid 1000
+12-24 02:44:07.471 W/AdbDebuggingManager(  488): Ignoring tag 'keyStore'. Not recognized.
+12-24 02:44:07.666 I/ActivityTaskManager(  488): Displayed com.android.systemui/.wifi.WifiDebuggingActivity: +187ms
+12-24 02:44:15.233 I/adbd    ( 1858): persist.adb.tls_server.enable changed to 1
+12-24 02:44:15.237 I/adbd    ( 1858): adbd mDNS service _adb-tls-connect._tcp registered: 1
+12-24 02:44:15.245 I/adbd    ( 1858): Waiting for persist.adb.tls_server.enable=0
+12-24 02:44:15.402 W/AdbDebuggingManager(  488): Ignoring tag 'keyStore'. Not recognized.
+12-24 02:44:18.843 I/AdbDebuggingManager-JNI(  488): Waiting for pairing server to complete
+12-24 02:44:19.819 E/NsdServiceInfo(  488): While parsing txt records (pos = 1): Zero sized txt record
+12-24 02:44:19.819 E/NsdService(  488): id 5 for 612 has no client mapping
+12-24 02:44:19.819 E/NsdService(  488): Unhandled { when=0 what=20 arg1=612 arg2=5 obj=android.net.connectivity.android.net.mdns.aidl.GetAddressInfo{id: 5, result: 612, hostname: Android.local., address: fe80::5054:ff:fe12:3456, interfaceIdx: 15, netId: 101} target=android.net.connectivity.com.android.internal.util.StateMachine$SmHandler }
+12-24 02:44:19.819 E/NsdService(  488): id 5 for 612 has no client mapping
+12-24 02:44:19.819 E/NsdService(  488): Unhandled { when=-1ms what=20 arg1=612 arg2=5 obj=android.net.connectivity.android.net.mdns.aidl.GetAddressInfo{id: 5, result: 612, hostname: Android.local., address: fec0::5054:ff:fe12:3456, interfaceIdx: 15, netId: 101} target=android.net.connectivity.com.android.internal.util.StateMachine$SmHandler }
+12-24 02:44:19.822 E/NsdServiceInfo(  488): While parsing txt records (pos = 1): Zero sized txt record
+12-24 02:44:19.822 E/NsdService(  488): id 7 for 612 has no client mapping
+12-24 02:44:19.822 E/NsdService(  488): Unhandled { when=0 what=20 arg1=612 arg2=7 obj=android.net.connectivity.android.net.mdns.aidl.GetAddressInfo{id: 7, result: 612, hostname: Android.local., address: fec0::45e4:e071:9cac:70c6, interfaceIdx: 16, netId: 100} target=android.net.connectivity.com.android.internal.util.StateMachine$SmHandler }
+12-24 02:44:19.823 E/NsdService(  488): id 7 for 612 has no client mapping
+12-24 02:44:19.823 E/NsdService(  488): Unhandled { when=0 what=20 arg1=612 arg2=7 obj=android.net.connectivity.android.net.mdns.aidl.GetAddressInfo{id: 7, result: 612, hostname: Android.local., address: fe80::5c3f:8ccf:9a8c:ffa8, interfaceIdx: 16, netId: 100} target=android.net.connectivity.com.android.internal.util.StateMachine$SmHandler }
+12-24 02:44:19.823 E/NsdService(  488): id 7 for 612 has no client mapping
+12-24 02:44:19.823 E/NsdService(  488): Unhandled { when=0 what=20 arg1=612 arg2=7 obj=android.net.connectivity.android.net.mdns.aidl.GetAddressInfo{id: 7, result: 612, hostname: Android.local., address: fec0::af4a:1c8e:7d71:a254, interfaceIdx: 16, netId: 100} target=android.net.connectivity.com.android.internal.util.StateMachine$SmHandler }
+12-24 02:44:42.637 E/NsdService(  488): id 10 for 612 has no client mapping
+12-24 02:44:42.637 E/NsdService(  488): Unhandled { when=-3ms what=20 arg1=612 arg2=10 obj=android.net.connectivity.android.net.mdns.aidl.GetAddressInfo{id: 10, result: 612, hostname: Android.local., address: fe80::5054:ff:fe12:3456, interfaceIdx: 15, netId: 101} target=android.net.connectivity.com.android.internal.util.StateMachine$SmHandler }
+12-24 02:44:42.637 E/NsdService(  488): id 10 for 612 has no client mapping
+12-24 02:44:42.637 E/NsdService(  488): Unhandled { when=-3ms what=20 arg1=612 arg2=10 obj=android.net.connectivity.android.net.mdns.aidl.GetAddressInfo{id: 10, result: 612, hostname: Android.local., address: fec0::5054:ff:fe12:3456, interfaceIdx: 15, netId: 101} target=android.net.connectivity.com.android.internal.util.StateMachine$SmHandler }
+12-24 02:44:42.642 E/NsdService(  488): id 12 for 612 has no client mapping
+12-24 02:44:42.642 E/NsdService(  488): Unhandled { when=-1ms what=20 arg1=612 arg2=12 obj=android.net.connectivity.android.net.mdns.aidl.GetAddressInfo{id: 12, result: 612, hostname: Android.local., address: fec0::45e4:e071:9cac:70c6, interfaceIdx: 16, netId: 100} target=android.net.connectivity.com.android.internal.util.StateMachine$SmHandler }
+12-24 02:44:42.642 E/NsdService(  488): id 12 for 612 has no client mapping
+12-24 02:44:42.642 E/NsdService(  488): Unhandled { when=-1ms what=20 arg1=612 arg2=12 obj=android.net.connectivity.android.net.mdns.aidl.GetAddressInfo{id: 12, result: 612, hostname: Android.local., address: fe80::5c3f:8ccf:9a8c:ffa8, interfaceIdx: 16, netId: 100} target=android.net.connectivity.com.android.internal.util.StateMachine$SmHandler }
+12-24 02:44:42.642 E/NsdService(  488): id 12 for 612 has no client mapping
+12-24 02:44:42.642 E/NsdService(  488): Unhandled { when=-1ms what=20 arg1=612 arg2=12 obj=android.net.connectivity.android.net.mdns.aidl.GetAddressInfo{id: 12, result: 612, hostname: Android.local., address: fec0::af4a:1c8e:7d71:a254, interfaceIdx: 16, netId: 100} target=android.net.connectivity.com.android.internal.util.StateMachine$SmHandler }
+12-24 02:44:42.746 I/adbd    ( 1858): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-24 02:44:42.757 I/adbd    ( 1858): [server]: Starting adbwifi tls handshake
+12-24 02:44:42.767 I/adbd    ( 1858): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-24 02:44:42.767 I/adbd    ( 1858): Matched auth_key=QAAAAKcXTE3p3zzePJozbOGaig+hjcju+9u2KhKHbJ0qiNtcxrj1TUaKuYSJGosNxNv1dwG/9vAe5t312zf0Y/KDJA7rNYytEaLru4i7STDQ5Sui/8+X4xBD7TfAKLrEla1KY1SrL06xLUKiGMLG9uwv2p+Ajl4qGk+D7hcmxlRiclt4qo2QnwU2+rIW9IMPTZTmMEcB4WS3FfHuhlR8DEQwqQM4BtrBx51JFjZT5rhcqgMG+g2CQdrxmS+W3FhYCQFBTfWSSetp6IvZ5InfV+csbPHelOmeRFx0+x7hO9Zo7SHliFmTr3orqMfpuRm6S6d++sgSl7WcLeesvcozWC+b/hTr5ULa+B3fXjqZo+JYA57ptZ9J+Gp0Dbz+4Ao+pMB3oo/uaotw8jFESqnZgxjiJALJXyXlWfY9y52Fc0bqPuUMsbLEZMi5f8KgICYC+gL7HlGKA+RoCy4E8ZsOs6d1lXje6NkqUiv3L1IJ/CchpIswdfo49QP22hFmCOADXjZBPmkl/nHqdmDxCEqsURPxNK/SOxT936DGbtcopuYbMTvcSBELz661Q2UnrT12eGWekp38XBFj/WtExPW+ZCuyKh/h7Ny2d/q3s6lmHKnYxr/FRu8tSY18EJ184L8uxfjYlgJ1ZD5Qc+kSxLdvaNbuPGH9TKxVVhsi49mokm4BlNePEDkjrwEAAQA= SaraHome@box
+12-24 02:44:42.767 I/adbd    ( 1858): auth_key=QAAAAKcXTE3p3zzePJozbOGaig+hjcju+9u2KhKHbJ0qiNtcxrj1TUaKuYSJGosNxNv1dwG/9vAe5t312zf0Y/KDJA7rNYytEaLru4i7STDQ5Sui/8+X4xBD7TfAKLrEla1KY1SrL06xLUKiGMLG9uwv2p+Ajl4qGk+D7hcmxlRiclt4qo2QnwU2+rIW9IMPTZTmMEcB4WS3FfHuhlR8DEQwqQM4BtrBx51JFjZT5rhcqgMG+g2CQdrxmS+W3FhYCQFBTfWSSetp6IvZ5InfV+csbPHelOmeRFx0+x7hO9Zo7SHliFmTr3orqMfpuRm6S6d++sgSl7WcLeesvcozWC+b/hTr5ULa+B3fXjqZo+JYA57ptZ9J+Gp0Dbz+4Ao+pMB3oo/uaotw8jFESqnZgxjiJALJXyXlWfY9y52Fc0bqPuUMsbLEZMi5f8KgICYC+gL7HlGKA+RoCy4E8ZsOs6d1lXje6NkqUiv3L1IJ/CchpIswdfo49QP22hFmCOADXjZBPmkl/nHqdmDxCEqsURPxNK/SOxT936DGbtcopuYbMTvcSBELz661Q2UnrT12eGWekp38XBFj/WtExPW+ZCuyKh/h7Ny2d/q3s6lmHKnYxr/FRu8tSY18EJ184L8uxfjYlgJ1ZD5Qc+kSxLdvaNbuPGH9TKxVVhsi49mokm4BlNePEDkjrwEAAQA= SaraHome@box
+12-24 02:44:42.768 I/adbd    ( 1858): adbd_auth: marking framework writable
+12-24 02:44:42.769 I/SaraHome( 5562): box: linked on 44881
+12-24 02:44:43.720 I/ActivityTaskManager(  488): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 10174
