@@ -1,6 +1,7 @@
 package com.example.duohome;
 
 import android.animation.ValueAnimator;
+import android.text.TextPaint;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
@@ -164,23 +165,28 @@ final class MatchesCard {
         if (m == null) return;
 
         LinearLayout clubs = line();
-        LinearLayout home = line(), away = line();
-        home.addView(new Crest(tv.home, tv.matches, m.home, day), new LinearLayout.LayoutParams(px(30), px(30)));
-        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(0, -2, 1f);
-        hl.setMarginStart(px(7));
-        home.addView(text(tv.matches.small(m.home), 16.5f, ink, true), hl);
-        TextView other = text(tv.matches.small(m.away), 16.5f, ink, true);
-        other.setGravity(Gravity.END);
-        away.addView(other, new LinearLayout.LayoutParams(0, -2, 1f));
-        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(px(30), px(30));
-        cl.setMarginStart(px(7));
-        away.addView(new Crest(tv.home, tv.matches, m.away, day), cl);
-        clubs.addView(home, new LinearLayout.LayoutParams(-2, -2, 1f));
         View middle = m.live(now) ? goals(kit, m, 21) : text(L10n.t("ضد"), 14, sub, false);
+        middle.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        String one = tv.matches.small(m.home), two = tv.matches.small(m.away);
+        // The names share what the crests and the score leave them, in smaller letters where they need more.
+        float room = px(CarDeck.SOURCES_WIDE - 24 - 32 - 2 * 36 - 2 * 6) - middle.getMeasuredWidth(), size = 16.5f;
+        TextPaint p = text("", size, ink, true).getPaint();
+        float first = p.measureText(one), second = p.measureText(two);
+        if (first + second > room * 0.97f) size = Math.max(13f, size * room * 0.97f / (first + second));
+        boolean even = Math.max(first, second) < room * 0.48f;
+        clubs.addView(new Crest(tv.home, tv.matches, m.home, day), new LinearLayout.LayoutParams(px(30), px(30)));
+        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(0, -2, even ? 1f : first);
+        hl.setMarginStart(px(6));
+        clubs.addView(text(one, size, ink, true), hl);
         LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-2, -2);
-        ml.setMargins(px(8), 0, px(8), 0);
+        ml.setMargins(px(6), 0, px(6), 0);
         clubs.addView(middle, ml);
-        clubs.addView(away, new LinearLayout.LayoutParams(-2, -2, 1f));
+        TextView other = text(two, size, ink, true);
+        other.setGravity(Gravity.END);
+        LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(0, -2, even ? 1f : second);
+        al.setMarginEnd(px(6));
+        clubs.addView(other, al);
+        clubs.addView(new Crest(tv.home, tv.matches, m.away, day), new LinearLayout.LayoutParams(px(30), px(30)));
         LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-1, px(32));
         l.topMargin = px(8);
         head.addView(clubs, l);

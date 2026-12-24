@@ -31,7 +31,7 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 sleep 20  # let the stock launcher settle so it does not raise an ANR dialog over the shots
 adb shell appops set $PKG SCHEDULE_EXACT_ALARM allow >/dev/null 2>&1 || true
 log="$OUT/capture-${ONLY:-all}.log"; : > "$log"
-# One plain first run, so the app's own one-time migrations (editorial_v470 and the rest) have written their flags;
+# One plain first run, so the app's own one-time migrations (car_v500_cleanup and the rest) have written their flags;
 # every shot then edits only its keys in that file. A bare file would be "migrated" back to the default theme.
 DATA=/data/data/$PKG/shared_prefs
 timeout 60 adb shell am start -W -n $PKG/.HomeActivity >/dev/null 2>&1
@@ -40,13 +40,16 @@ adb shell am force-stop $PKG
 # A slow emulator can be stopped before the first run writes its flags: then «editorial_v470» ran inside the shot
 # and turned a night shot into the day backdrop (r29 S19, S23). Wait for the flag, and launch again once if missing.
 for try in 1 2 3; do
-  adb shell "grep -q editorial_v470 $DATA/duo_home.xml" 2>/dev/null && break
+  adb shell "grep -q car_v500_cleanup $DATA/duo_home.xml" 2>/dev/null && break
   echo "first run: migration flags not written yet (try $try)" >>"$log"
   timeout 60 adb shell am start -W -n $PKG/.HomeActivity >/dev/null 2>&1
   sleep 15
 done
 adb shell am force-stop $PKG
-adb shell "cp $DATA/duo_home.xml /data/local/tmp/base.xml" || echo "no base prefs" >>"$log"
+if ! adb shell "cp $DATA/duo_home.xml /data/local/tmp/base.xml"; then
+  echo "no base prefs" >>"$log"
+  adb shell "echo '<map>' > /data/local/tmp/base.xml"
+fi
 # The shot list is read on fd 3: every adb shell below would otherwise swallow the rest of it from stdin.
 while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
   case "$shot" in ''|'#'*) continue ;; esac

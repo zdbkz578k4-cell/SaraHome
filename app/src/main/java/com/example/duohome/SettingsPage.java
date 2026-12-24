@@ -114,7 +114,7 @@ final class SettingsPage {
         LinearLayout row = new LinearLayout(home);
         PageKit.shadows(row);
         boolean wide = tv.view.getWidth() > tv.view.getHeight() * 2.1f;
-        row.addView(sections(), new LinearLayout.LayoutParams(px(wide ? 380 : 304), -1));
+        row.addView(sections(wide), new LinearLayout.LayoutParams(px(wide ? 380 : 304), -1));
         LinearLayout body = section == LOOK ? look() : section == APPS ? apps() : section == PLACE ? place() : section == SAVED ? saved() : about();
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(0, -1, 1f);
         bl.setMarginStart(px(18));
@@ -125,7 +125,7 @@ final class SettingsPage {
         page.addView(col, new FrameLayout.LayoutParams(-1, -1));
     }
 
-    private View sections() {
+    private View sections(boolean wide) {
         LinearLayout list = column();
         list.setPadding(px(14), px(14), px(14), px(14));
         list.setBackground(PageKit.round(kit.panel(), px(30)));
@@ -142,7 +142,7 @@ final class SettingsPage {
             row.addView(icon, new LinearLayout.LayoutParams(px(52), px(52)));
             LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, -2, 1f);
             tl.setMarginStart(px(15));
-            row.addView(one(kit.label(L10n.t(NAMES[i]), 20, on ? onAccent() : kit.ink(), true)), tl);
+            row.addView(one(kit.label(L10n.t(NAMES[i]), wide ? 20 : 18, on ? onAccent() : kit.ink(), true)), tl);
             if (!on && waits(i)) {
                 View dot = new View(home);
                 dot.setBackground(PageKit.round(kit.tone(PageKit.AMBER), px(9)));
@@ -188,7 +188,7 @@ final class SettingsPage {
                 fill();
             };
             String note = !glass ? L10n.t("تظهر الخريطة من خلف البطاقات")
-                    : String.format(Locale.US, L10n.t("الشفافية: الليل %1$d%% · النهار %2$d%%"), MapGlass.clear(prefs, false), MapGlass.clear(prefs, true));
+                    : String.format(Locale.US, L10n.t("الشفافية: الليل %1$d%% · النهار %2$d%%"), MapGlass.clear(prefs, false), MapGlass.clear(prefs, true)).replaceAll(" (\\d)", "\u00A0$1"); // a number stays by its word
             View set = button(L10n.t("اضبط"), DeckIcon.SLIDERS, false, () -> {
                 close();
                 tv.deck.openGlassPanel();
@@ -578,8 +578,10 @@ final class SettingsPage {
     }
 
     private void tell(String title, String words) {
-        new AlertDialog.Builder(home, MenuStyle.dialogTheme(home)).setTitle(L10n.t(title)).setMessage(words)
+        AlertDialog box = new AlertDialog.Builder(home, MenuStyle.dialogTheme(home)).setTitle(L10n.t(title)).setMessage(words)
                 .setPositiveButton(L10n.t("إغلاق"), null).show();
+        TextView text = box.findViewById(android.R.id.message);
+        if (text != null) text.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START); // the English lines under their Arabic ones
     }
 
     private String sources() {
@@ -618,7 +620,7 @@ final class SettingsPage {
     }
 
     private LinearLayout.LayoutParams after() {
-        LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-2, -2);
+        LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-2, px(52));
         l.setMarginStart(px(12));
         return l;
     }
@@ -663,6 +665,7 @@ final class SettingsPage {
         words.addView(one(kit.label(title, dense ? 21 : 24, kit.ink(), true)), new LinearLayout.LayoutParams(-1, -2));
         TextView small = kit.label(note, dense ? 16 : 18, kit.sub(), false);
         small.setMaxLines(3);
+        small.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START); // «Language» stands under «اللغة», not across from it
         small.setEllipsize(TextUtils.TruncateAt.END);
         words.addView(small, new LinearLayout.LayoutParams(-1, -2));
         LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(0, -2, 1f);

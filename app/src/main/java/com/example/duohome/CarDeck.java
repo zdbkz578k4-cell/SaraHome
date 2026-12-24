@@ -85,6 +85,7 @@ final class CarDeck implements NowPlaying.Listener {
     private final LinearLayout[] srcCards = new LinearLayout[3];
     /** The sources as buttons with their names; and as icons beside the dial while the map shows a way. */
     private LinearLayout srcColumn, srcSmall, nextRow;
+    static final int SOURCES_WIDE = 310;
     private MatchesCard matches;
     private LinearLayout dockRow;
     private View dockBar, dockHandle;
@@ -345,7 +346,7 @@ final class CarDeck implements NowPlaying.Listener {
         view.addView(card, tl);
 
         srcColumn = sourcesColumn();
-        FrameLayout.LayoutParams sl = new FrameLayout.LayoutParams(px(310), -2, Gravity.TOP | Gravity.END);
+        FrameLayout.LayoutParams sl = new FrameLayout.LayoutParams(px(SOURCES_WIDE), -2, Gravity.TOP | Gravity.END);
         sl.setMarginEnd(px(32 + wider));
         sl.topMargin = px(wider > 80 ? 84 : 104); // under the compass where the screen is narrow
         view.addView(srcColumn, sl);

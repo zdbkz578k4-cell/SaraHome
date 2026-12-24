@@ -131,7 +131,16 @@ final class MatchesPage {
         LinearLayout row = new LinearLayout(tv.home);
         row.setPadding(0, 0, 0, px(24));
         PageKit.shadows(row);
-        int columns = tv.view.getWidth() > tv.view.getHeight() * 2.1f ? 3 : 2;
+        int most = tv.view.getWidth() > tv.view.getHeight() * 2.1f ? 3 : 2, played = 0;
+        for (int league = 0; league < Matches.SLUGS.length; league++) {
+            for (Matches.Match m : list) {
+                if (m.league != league) continue;
+                played++;
+                break;
+            }
+        }
+        // Fewer competitions than columns share the width; one alone lays its matches side by side.
+        int columns = Math.min(most, played), across = played == 1 ? most : 1;
         int[] high = new int[columns];
         LinearLayout[] cols = new LinearLayout[columns];
         for (int i = 0; i < columns; i++) {
@@ -150,13 +159,13 @@ final class MatchesPage {
             for (int i = 1; i < columns; i++) if (high[i] < high[at]) at = i;
             LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-1, -2);
             if (high[at] > 0) l.topMargin = px(14);
-            cols[at].addView(league(league, own, now), l);
+            cols[at].addView(league(league, own, now, across), l);
             high[at] += 74 + own.size() * 81;
         }
         return row;
     }
 
-    private View league(int league, List<Matches.Match> own, long now) {
+    private View league(int league, List<Matches.Match> own, long now, int across) {
         LinearLayout box = new LinearLayout(tv.home);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(px(14), px(14), px(14), px(14));
@@ -173,10 +182,16 @@ final class MatchesPage {
         head.addView(one(L10n.t(Matches.LEAGUES[league]), 21, kit.ink(), true), nl);
         head.addView(one(Matches.count(own.size()), 15, kit.sub(), false));
         box.addView(head, new LinearLayout.LayoutParams(-1, px(36)));
-        for (Matches.Match m : own) {
+        for (int i = 0; i < own.size(); i += across) {
+            LinearLayout row = new LinearLayout(tv.home);
+            for (int k = i; k < i + across; k++) {
+                LinearLayout.LayoutParams one = new LinearLayout.LayoutParams(0, -1, 1f);
+                if (k > i) one.setMarginStart(px(9));
+                row.addView(k < own.size() ? match(own.get(k), now) : new View(tv.home), one);
+            }
             LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-1, px(72));
             l.topMargin = px(9);
-            box.addView(match(m, now), l);
+            box.addView(row, l);
         }
         return box;
     }
