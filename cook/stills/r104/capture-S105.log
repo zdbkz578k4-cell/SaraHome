@@ -1,0 +1,38 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 878
+WaitTime: 925
+Complete
+S105 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S105 map: wait:4 done
+S105 map: hold «المباريات»
+S105 map: hold:المباريات done
+S105 map: wait:4 done
+S105 map: touch «غدًا»
+S105 map: desc:غدًا done
+S105 map: wait:4 done
+S105 map: on screen: المباريات" أمس" 23 ديسمبر" 4 مباريات" اليوم" 24 ديسمبر" 20 مباراة" غدًا" 25 ديسمبر" 12 مباراة" السبت" 26 ديسمبر" مباراة واحدة" الأحد" 27 ديسمبر" 8 مباريات" الاثنين" 28 ديسمبر" 9 مباريات" الثلاثاء" 29 ديسمبر" 6 مباريات" الأربعاء" 30 ديسمبر" 4 مباريات" الخميس" 31 ديسمبر" لا مباريات" الدوري الإنجليزي" مباراتان" تشيلسي" 5:00 م" نيوكاسل" مانشستر سيتي" 7:30 م" توتنهام" الدوري الإسباني" 5 مباريات" فياريال" 4:00 م" إشبيلية" ريال مدريد" 6:15 م" خيتافي" راسينغ سانتاندير" 8:30 م" أتلتيك بيلباو" ملقة" 8:30 م" إلتشي" سيلتا فيغو" 11:00 م" ديبورتيفو لا كورونيا" الدوري الإيطالي" 5 مباريات" إنتر" 2:30 م" ساسول
+S105 map: see done
+S105 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+3m6s667ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S105 map: location: last location=null
+S105 map: location: 10192/com.example.duohome/80A20379 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S105 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+3m6s667ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S105 map: location: 10192/com.example.duohome/80A20379 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S105 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+3m6s667ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S105 map: location: 12-24 10:36:37.438: fused provider +registration 10192/com.example.duohome/869FB8AF -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S105 map: location: 12-24 10:36:37.856: fused provider +registration 10192/com.example.duohome/89A709A7 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S105 Total frames rendered: 34
+S105 Janky frames: 34 (100.00%)
+S105 Janky frames (legacy): 28 (82.35%)
+S105 50th percentile: 250ms
+S105 90th percentile: 950ms
+S105 99th percentile: 1200ms
+S105 50th gpu percentile: 4950ms
+S105 90th gpu percentile: 4950ms
+S105 99th gpu percentile: 4950ms
+S105 1920x720 ar - drive=off: 162300 bytes
