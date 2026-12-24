@@ -27,6 +27,10 @@ Simple Icons (the apps' marks on their tiles: res/drawable/si_*.xml)
   CC0 1.0 Universal (public domain). Each mark is a trademark of its owner, shown only to mark the tile that opens
   that owner's app. Source: https://simpleicons.org
 
+IBM Plex Sans Arabic (the home's letters: res/font/ui_*.ttf)
+  Copyright (c) IBM Corp. with Reserved Font Name "Plex". SIL Open Font License 1.1: https://openfontlicense.org
+  Source: https://github.com/IBM/plex
+
 Software in Sara Home
 =====================
 
@@ -61,3 +65,7 @@ The map: OpenStreetMap data through OpenFreeMap, in the OpenMapTiles layout
   Not part of Sara Home: it passes OsmAnd's next turn to the home as plain messages. It and the OsmAnd API it is
   built with are under the GNU General Public License v3 or later; source in the project's bridge/ folder.
   OsmAnd © OsmAnd BV: https://osmand.net
+
+The matches: ESPN's open results service (times, results and the clubs' crests; each crest is its club's own mark)
+The weather and the sun's times: Open-Meteo (https://open-meteo.com), CC BY 4.0
+The way on the map: OSRM through routing.openstreetmap.de

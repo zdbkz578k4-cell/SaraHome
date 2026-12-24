@@ -13,7 +13,6 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.res.Resources;
-import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
@@ -103,7 +102,7 @@ public class HomeActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         L10n.init(this);
         Fonts.init(this);
-        setTheme(R.style.SettingsTheme_Naskh);
+        setTheme(R.style.HomeTheme);
         super.onCreate(savedInstanceState);
         ensureVersion(this);
         prefs = getSharedPreferences(PREFS_NAME, 0);
@@ -362,6 +361,12 @@ public class HomeActivity extends Activity {
         }
         executor.shutdownNow();
         super.onDestroy();
+    }
+
+    @Override
+    public void onLowMemory() {
+        super.onLowMemory();
+        if (tv != null && tv.map != null) tv.map.lowMemory();
     }
 
     @Override

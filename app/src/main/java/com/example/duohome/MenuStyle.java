@@ -2,12 +2,10 @@ package com.example.duohome;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.graphics.Typeface;
 
 /**
- * 4.8.6-car: one look for every menu (lists, pickers, the library, the settings), following the backdrop: the night
- * panel (navy glass and gold) over a dark backdrop, the day panel (warm paper, ink and bronze) over a light one, and
- * Naskh (Noto Naskh Arabic) for their words.
+ * 4.8.6-car: one look for every window over the home (lists, pickers, questions), following the backdrop: deep sea blue
+ * and cyan by night, white, slate and blue by day.
  *
  * The menus were written with the night colours as literals; {@link #c} turns each of them into its day partner when
  * the backdrop is light, so a menu keeps one source of colours and both looks stay in step.
@@ -41,8 +39,6 @@ final class MenuStyle {
 
     private static boolean dark = true;
     private static long checkedAt;
-    private static Typeface regular;
-    private static Typeface bold;
 
     /** Reads the backdrop shown now; called as each menu opens (cheap, and at most once a second). */
     static boolean refresh(Context context) {
@@ -71,18 +67,6 @@ final class MenuStyle {
     /** The theme for the system's own AlertDialog lists. */
     static int dialogTheme(Context context) {
         return refresh(context) ? R.style.MenuDialog_Dark : R.style.MenuDialog_Light;
-    }
-
-    static Typeface font(Context context, int weight) {
-        if (regular == null) {
-            try {
-                regular = context.getResources().getFont(R.font.naskh_regular);
-                bold = context.getResources().getFont(R.font.naskh_bold);
-            } catch (Exception e) {
-                return Fonts.of(weight);
-            }
-        }
-        return weight >= 600 ? bold : regular;
     }
 
     /** Words written white on the night panel: ink on the day one (not for white on a coloured badge). */

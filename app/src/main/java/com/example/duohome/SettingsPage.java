@@ -585,7 +585,7 @@ final class SettingsPage {
     private String sources() {
         String[][] all = {{"الخرائط", "OpenFreeMap · OpenMapTiles · © OpenStreetMap contributors · MapLibre"}, {"المسارات", "OSRM · routing.openstreetmap.de"},
                 {"الطقس والشروق", "Open-Meteo.com"}, {"المباريات والشعارات", "ESPN"}, {"القرآن", "mp3quran.net · quran.com"},
-                {"الخطوط", "IBM Plex Sans Arabic · Noto Naskh Arabic (SIL OFL 1.1)"}, {"الأيقونات", "Material Symbols (Apache 2.0) · Meteocons (MIT)"}, {"الفيديو", "SmartTube"}};
+                {"الخطوط", "IBM Plex Sans Arabic (SIL OFL 1.1)"}, {"الأيقونات", "Material Symbols (Apache 2.0) · Meteocons (MIT)"}, {"الفيديو", "SmartTube"}};
         StringBuilder b = new StringBuilder();
         for (String[] s : all) b.append(L10n.t(s[0])).append("\n").append(s[1]).append("\n\n");
         try (InputStream in = home.getAssets().open("notices.txt")) {

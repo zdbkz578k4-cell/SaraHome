@@ -9,17 +9,13 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowBackground">@android:color/black</item>
     </style>
-    <!-- Settings use the phone's own look (One UI on Galaxy) with a normal background. -->
-    <style name="SettingsTheme" parent="@android:style/Theme.DeviceDefault.DayNight">
+    <style name="PlainTheme" parent="@android:style/Theme.DeviceDefault.DayNight">
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowActionBar">false</item>
         <item name="android:colorAccent">#6567bf</item>
     </style>
-    <!-- The same, written in Naskh (the default; settings can go back to the phone's font). -->
-    <style name="AppTheme.Naskh" parent="AppTheme">
-        <item name="android:fontFamily">@font/ui</item>
-    </style>
-    <style name="SettingsTheme.Naskh" parent="SettingsTheme">
+    <!-- The home itself, in its own letters (IBM Plex Sans Arabic). -->
+    <style name="HomeTheme" parent="PlainTheme">
         <item name="android:fontFamily">@font/ui</item>
     </style>
 </resources>

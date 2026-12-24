@@ -5,7 +5,6 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Color;
-import android.graphics.Outline;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
@@ -15,10 +14,8 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.ViewOutlineProvider;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
-import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -248,7 +245,7 @@ final class CarHome {
 
     /**
      * Every list menu of the home (the quick menu, the city, the backdrop, the recent apps ...). 4.8.6-car: its look
-     * follows the backdrop ({@link MenuStyle}), in Naskh; rows share one size (56 tall at least); a long list (over
+     * follows the backdrop ({@link MenuStyle}); rows share one size (56 tall at least); a long list (over
      * six rows) is laid in two columns so it shows whole without scrolling; the panel's width follows the screen.
      */
     void showListDialog(String dialogTitle, String[] items, int checkedIndex,
@@ -438,7 +435,6 @@ final class CarHome {
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.setLayoutDirection(L10n.dir());
         TextView hdr = dtext(title, 20f, MenuStyle.c(0xFFF5F7FF), 700);
-        hdr.setTypeface(Fonts.of(700));
         hdr.setTextDirection(L10n.textDir());
         hdr.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         head.addView(hdr, new LinearLayout.LayoutParams(0, -2, 1f));
@@ -501,7 +497,6 @@ final class CarHome {
             tile.addView(icon, new LinearLayout.LayoutParams(dpx(50), dpx(50)));
 
             TextView label = dtext((String) t[1], 15f, MenuStyle.c(0xFFF5F7FF), 700);
-            label.setTypeface(Fonts.of(700));
             label.setGravity(Gravity.CENTER);
             label.setSingleLine(true);
             label.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -630,11 +625,11 @@ final class CarHome {
         return Math.round(dp * dialogScale * home.getResources().getDisplayMetrics().density);
     }
 
-    /** The words of the home's windows and menus; 4.8.6-car: in Naskh, like every menu. */
+    /** The words of the home's windows and menus. */
     TextView dtext(String value, float sizeDp, int color, int weight) {
         TextView view = home.label(value, 14, color, weight);
         view.setTextSize(TypedValue.COMPLEX_UNIT_PX, Fonts.size(sizeDp) * dialogScale * home.getResources().getDisplayMetrics().scaledDensity);
-        view.setTypeface(MenuStyle.font(home, weight));
+        view.setTypeface(Fonts.of(weight));
         return view;
     }
 
@@ -716,11 +711,10 @@ final class CarHome {
         home.prefs.edit().putString(PREF_APP_ORDER, sb.toString()).apply();
     }
 
-    private boolean snapping;
-
     void appsChanged() {
         if (deck != null) deck.appsChanged();
         appsPage.refresh();
+        settingsPage.refresh();
     }
 
     void refreshInfo() {

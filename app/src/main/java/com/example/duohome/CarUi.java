@@ -145,11 +145,6 @@ final class CarUi {
             postDelayed(onConfirm, 180);
         }
 
-
-
-
-
-
         @Override
         public void onInitializeAccessibilityNodeInfo(android.view.accessibility.AccessibilityNodeInfo info) {
             super.onInitializeAccessibilityNodeInfo(info);
@@ -266,13 +261,13 @@ final class CarUi {
         head.setText(title);
         head.setTextSize(Fonts.size(18));
         head.setTextColor(MenuStyle.c(0xFFFFD27A));
-        head.setTypeface(MenuStyle.font(activity, 700));
+        head.setTypeface(Fonts.of(700));
         root.addView(head);
         TextView body = new TextView(activity);
         body.setText(message);
         body.setTextSize(Fonts.size(14));
         body.setTextColor(MenuStyle.c(0xFFDCE2EC));
-        body.setTypeface(MenuStyle.font(activity, 500));
+        body.setTypeface(Fonts.of(500));
         body.setLineSpacing(4 * d, 1f);
         body.setPadding(0, Math.round(10 * d), 0, Math.round(16 * d));
         root.addView(body);
@@ -288,7 +283,7 @@ final class CarUi {
         cancel.setText(L10n.t("إلغاء"));
         cancel.setTextSize(Fonts.size(14));
         cancel.setTextColor(MenuStyle.c(0xFFB0BDD6));
-        cancel.setTypeface(MenuStyle.font(activity, 600));
+        cancel.setTypeface(Fonts.of(600));
         cancel.setGravity(android.view.Gravity.CENTER);
         cancel.setPadding(Math.round(22 * d), Math.round(10 * d), Math.round(22 * d), Math.round(10 * d));
         cancel.setClickable(true);
@@ -305,5 +300,4 @@ final class CarUi {
         }
         return dialog;
     }
-
 }
