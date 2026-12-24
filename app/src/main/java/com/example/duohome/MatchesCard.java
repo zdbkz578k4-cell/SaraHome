@@ -10,7 +10,10 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * «المباريات» in the sources' card (the approved mockup): the match being played, or the next one, with its two clubs. A
@@ -152,7 +155,9 @@ final class MatchesCard {
             top.addView(pill(m.minute(now)), new LinearLayout.LayoutParams(-2, px(26)));
         } else {
             long d = Matches.dayStart(m.time);
-            top.addView(text((d == Matches.dayStart(now) ? "" : Matches.dayName(d, now) + " ") + Matches.hour(m), 16, ink, true));
+            // English says the day in three letters: «Matches» stands whole beside it.
+            String name = d == Matches.dayStart(now) ? "" : (L10n.isEnglish() ? new SimpleDateFormat("EEE", Locale.US).format(new Date(d)) : Matches.dayName(d, now)) + " ";
+            top.addView(text(name + Matches.hour(m), 16, ink, true));
         }
         if (rows > 0) {
             ImageView arrow = kit.icon(DeckIcon.CHEVRON, sub, 22);

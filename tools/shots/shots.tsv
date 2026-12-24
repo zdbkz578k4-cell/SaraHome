@@ -75,7 +75,7 @@ S73	1280x720	ar	-	off	a file that is not a sound is passed over: the next one pl
 S74	1920x720	ar	-	off	home by day, wide: the card taken out while a file plays: quiet, back to the Quran +mp3 +map=desc:ملفات_الصوت;wait:6;heard;eject;wait:12;heard	10:30
 S75	1920x720	ar	-	off	Android 13: the card taken out and put back: the last file from where it stopped +mp3 +map=desc:ملفات_الصوت;wait:20;heard;eject;wait:14;heard;insert;wait:18;desc:ملفات_الصوت;wait:5;heard	21:30
 S76	1280x720	ar	-	off	Android 13: «أضف مجلدًا»: a folder of the card that Android's list leaves out, chosen and allowed, and its file played +mp3 +map=desc:القائمة_السريعة;text:ملفات_الصوت;wait:3;desc:أضف_مجلدًا;wait:5;card;text:مخفي;text:USE_THIS_FOLDER;see;text:ALLOW;wait:6;desc:قصة_قبل_النوم;wait:8;heard	10:30
-S77	1280x720	ar	-	off	Android 13: that folder chosen and allowed: its file is in the list +mp3 +map=desc:القائمة_السريعة;text:ملفات_الصوت;wait:3;desc:أضف_مجلدًا;wait:5;text:خاص;see;text:USE_THIS_FOLDER;see;text:ALLOW;wait:6;text:ملفات_العلبة;wait:2;desc:قصة_قبل_النوم;wait:8;heard	21:30
+S77	1280x720	ar	-	off	Android 13: that folder chosen and allowed: its file is in the list +mp3 +map=desc:القائمة_السريعة;text:ملفات_الصوت;wait:3;desc:أضف_مجلدًا;wait:5;text:خاص;see;text:USE_THIS_FOLDER;see;text:ALLOW;wait:6;text:ملفات_العلبة;wait:2;desc:الحلقة_1;wait:8;heard	21:30
 S78	1920x720	ar	-	off	the glass slider at night, wide, opened from the settings +map=fix;desc:القائمة_السريعة;text:الإعدادات;wait:3;desc:اضبط;wait:4;see	21:30
 S79	1920x720	ar	-	off	the glass slider by day, wide, moved to the clearest +map=fix;desc:القائمة_السريعة;text:الإعدادات;wait:3;desc:اضبط;wait:4;drag:960:321:772:321;wait:2;see	10:30
 S80	1280x720	en	-	off	the glass slider at night, English, moved to the fullest, then kept +map=fix;desc:Quick_menu;text:Settings;wait:3;desc:Adjust;wait:4;drag:690:321:448:321;wait:2;see	21:30
@@ -108,3 +108,5 @@ S106	1280x720	ar	-	off	the matches at night: open in the card, then shut again a
 S107	1280x720	en	-	off	the matches' page, English, by day +live +map=wait:4;hold:Matches;wait:5;see	10:30
 S108	1920x720	ar	-	off	the real matches, read by the home itself: the page +map=wait:45;see;hold:المباريات;wait:8;see	21:30
 S109	1920x720	ar	-	off	Android 13: the real matches in the card, open +map=wait:45;desc:المباريات;wait:6;see	10:30
+S110	1280x720	ar	-	off	the widgets, opened by a quick finger across the disc (night) +map=wait:3;fling:640:300:1010:305;wait:3;see	21:30
+S111	1920x720	ar	-	off	the settings by day: whose drawings and pictures, in the window +map=desc:القائمة_السريعة;text:الإعدادات;wait:3;desc:التحديث_وحول_التطبيق;wait:2;text:عرض;see	10:30

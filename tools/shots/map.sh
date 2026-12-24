@@ -57,6 +57,7 @@ map_steps() {
       tap) adb shell input tap "$a" "$b"; sleep 1 ;;
       long) adb shell input swipe "$a" "$b" "$a" "$b" 900; sleep 1 ;;
       drag) adb shell input swipe "$a" "$b" "$c" "$d" 700; sleep 1 ;;
+      fling) adb shell input swipe "$a" "$b" "$c" "$d" 200; sleep 2 ;;
       turn) map_fingers turn "$a" "$b" "$c"; sleep 1 ;;
       zoom) map_fingers zoom "$a" "$b" "$c"; sleep 1 ;;
       text) map_view text "${a//_/ }"; sleep 2 ;;

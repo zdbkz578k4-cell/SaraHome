@@ -1,7 +1,13 @@
 package com.example.duohome;
 
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.drawable.Drawable;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.TextView;
 
 /**
  * 4.8.6-car: one look for every window over the home (lists, pickers, questions), following the backdrop: deep sea blue
@@ -67,6 +73,25 @@ final class MenuStyle {
     /** The theme for the system's own AlertDialog lists. */
     static int dialogTheme(Context context) {
         return refresh(context) ? R.style.MenuDialog_Dark : R.style.MenuDialog_Light;
+    }
+
+    /** Shows one of the system's own windows in the home's letters (their theme leaves the text in Android's) and colour. */
+    static AlertDialog show(AlertDialog.Builder made) {
+        AlertDialog box = made.show();
+        letters(box.getWindow().getDecorView());
+        Drawable ground = box.getWindow().getDecorView().getBackground();
+        if (ground != null) ground.setTint(dark ? 0xFF0B2B42 : 0xFFFFFFFF);
+        return box;
+    }
+
+    private static void letters(View v) {
+        if (v instanceof TextView) {
+            TextView t = (TextView) v;
+            t.setTypeface(Fonts.of(v instanceof Button || v.getId() != android.R.id.message ? 700 : 400));
+            t.setTextAlignment(v instanceof Button ? View.TEXT_ALIGNMENT_CENTER : View.TEXT_ALIGNMENT_VIEW_START); // English lines under the Arabic ones
+        } else if (v instanceof ViewGroup) {
+            for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) letters(((ViewGroup) v).getChildAt(i));
+        }
     }
 
     /** Words written white on the night panel: ink on the day one (not for white on a coloured badge). */

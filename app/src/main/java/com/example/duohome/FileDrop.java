@@ -52,6 +52,7 @@ final class FileDrop {
     private static final String FOLDER = "SaraHome";
 
     private final CarHome tv;
+    private final PageKit kit;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private FrameLayout page;
     private LinearLayout list;
@@ -80,28 +81,16 @@ final class FileDrop {
 
     FileDrop(CarHome tv) {
         this.tv = tv;
+        this.kit = new PageKit(tv);
     }
 
     private int px(float v) {
-        int w = tv.view.getWidth(), h = tv.view.getHeight();
-        float u = w > 0 && h > 0 ? Math.min(w / 1280f, h / 720f) : 1f;
-        return Math.round(v * u);
+        return kit.px(v);
     }
 
-    private boolean light() {
-        return tv.theme.light;
-    }
-
-    private int ink() {
-        return light() ? 0xFF1B1915 : 0xFFF4F1EA;
-    }
-
-    private int sub() {
-        return light() ? 0xFF6C665B : 0xFF9AA6BD;
-    }
-
-    private int gold() {
-        return light() ? 0xFF8A5A2E : 0xFFF2C46D;
+    /** The home's blue: what is pressed, the address, the headings. */
+    private int accent() {
+        return kit.light() ? 0xFF2563EB : 0xFF22D3EE;
     }
 
     boolean showing() {
@@ -112,29 +101,23 @@ final class FileDrop {
 
     void open() {
         if (page != null) close();
-        page = new FrameLayout(tv.home);
-        page.setBackgroundColor(light() ? 0xFFF4EFE6 : 0xFF0A0F1A);
-        page.setClickable(true);
-        page.setLayoutDirection(L10n.dir());
+        page = kit.page();
         LinearLayout col = new LinearLayout(tv.home);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(px(28), px(20), px(28), px(20));
-
-        LinearLayout head = new LinearLayout(tv.home);
-        head.setGravity(Gravity.CENTER_VERTICAL);
-        head.addView(label(L10n.t("استقبال الملفات"), 30, ink(), true, Gravity.START), new LinearLayout.LayoutParams(0, -2, 1f));
-        head.addView(pill(L10n.t("إغلاق"), false, v -> close()), new LinearLayout.LayoutParams(-2, px(52)));
-        col.addView(head, new LinearLayout.LayoutParams(-1, -2));
+        col.setPadding(px(24), px(18), px(24), px(22));
+        PageKit.shadows(col);
+        col.addView(kit.head(DeckIcon.DOWNLOAD, 0xFF22C55E, 0xFF15803D, L10n.t("استقبال الملفات"), null, 0, this::close), new LinearLayout.LayoutParams(-1, -2));
 
         LinearLayout main = new LinearLayout(tv.home);
-        main.setPadding(0, px(16), 0, 0);
+        main.setPadding(0, px(14), 0, 0);
+        PageKit.shadows(main);
 
         // The code side.
         LinearLayout left = new LinearLayout(tv.home);
         left.setOrientation(LinearLayout.VERTICAL);
         left.setGravity(Gravity.CENTER_HORIZONTAL);
         left.setPadding(px(20), px(18), px(20), px(18));
-        left.setBackground(card());
+        card(left);
         qr = new ImageView(tv.home);
         qr.setScaleType(ImageView.ScaleType.FIT_CENTER);
         GradientDrawable qbg = new GradientDrawable();
@@ -144,12 +127,12 @@ final class FileDrop {
         qr.setPadding(px(8), px(8), px(8), px(8));
         qr.setClipToOutline(true);
         left.addView(qr, new LinearLayout.LayoutParams(px(290), px(290)));
-        address = label("", 17, gold(), true, Gravity.CENTER);
+        address = label("", 17, accent(), true, Gravity.CENTER);
         address.setTextDirection(View.TEXT_DIRECTION_LTR);
         LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(-1, -2);
         al.topMargin = px(12);
         left.addView(address, al);
-        status = label("", 15, sub(), false, Gravity.CENTER);
+        status = label("", 15, kit.sub(), false, Gravity.CENTER);
         LinearLayout.LayoutParams stl = new LinearLayout.LayoutParams(-1, -2);
         stl.topMargin = px(6);
         left.addView(status, stl);
@@ -159,19 +142,19 @@ final class FileDrop {
         LinearLayout right = new LinearLayout(tv.home);
         right.setOrientation(LinearLayout.VERTICAL);
         right.setPadding(px(22), px(18), px(22), px(16));
-        right.setBackground(card());
-        right.addView(label(L10n.t("من جوالك، بلا تطبيق:"), 20, gold(), true, Gravity.START));
+        card(right);
+        right.addView(label(L10n.t("من جوالك، بلا تطبيق:"), 20, accent(), true, Gravity.START));
         String[] steps = {
                 L10n.t("1. وصّل السيارة بنقطة اتصال جوالك، أو بنفس الواي فاي"),
                 L10n.t("2. صوّر الرمز بكاميرا الجوال وافتح الرابط"),
                 L10n.t("3. اختر الصور أو الأغاني أو الملفات واضغط «أرسل»"),
         };
         for (String s : steps) {
-            TextView t = label(L10n.local(s), 17, ink(), false, Gravity.START);
+            TextView t = label(L10n.local(s), 17, kit.ink(), false, Gravity.START);
             t.setPadding(0, px(8), 0, 0);
             right.addView(t);
         }
-        TextView inbox = label(L10n.t("وصل إلى السيارة"), 18, gold(), true, Gravity.START);
+        TextView inbox = label(L10n.t("وصل إلى السيارة"), 18, accent(), true, Gravity.START);
         inbox.setPadding(0, px(18), 0, px(4));
         right.addView(inbox);
         ScrollView scroll = new ScrollView(tv.home);
@@ -185,9 +168,7 @@ final class FileDrop {
         col.addView(main, new LinearLayout.LayoutParams(-1, 0, 1f));
 
         page.addView(col, new FrameLayout.LayoutParams(-1, -1));
-        tv.view.addView(page, new FrameLayout.LayoutParams(-1, -1));
-        SaraMotion.openFrom(page);
-        page.setElevation(px(20));
+        kit.show(page);
         fillList();
         start();
     }
@@ -229,7 +210,7 @@ final class FileDrop {
         if (list == null) return;
         list.removeAllViews();
         if (received.isEmpty()) {
-            list.addView(label(L10n.t("لا شيء بعد"), 16, sub(), false, Gravity.START));
+            list.addView(label(L10n.t("لا شيء بعد"), 16, kit.sub(), false, Gravity.START));
             return;
         }
         for (int i = received.size() - 1; i >= 0; i--) {
@@ -237,14 +218,15 @@ final class FileDrop {
             LinearLayout row = new LinearLayout(tv.home);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(0, px(6), 0, px(6));
-            TextView name = label(icon(r.mime) + "  " + r.name, 17, ink(), true, Gravity.START);
+            TextView name = label(icon(r.mime) + "  " + r.name, 17, kit.ink(), true, Gravity.START);
             name.setSingleLine(true);
+            name.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START); // an English name begins where the Arabic ones do
             name.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
             row.addView(name, new LinearLayout.LayoutParams(0, -2, 1f));
-            TextView size = label(L10n.local(RamCleaner.size(r.size)), 15, sub(), false, Gravity.END);
+            TextView size = label(L10n.local(RamCleaner.size(r.size)), 15, kit.sub(), false, Gravity.END);
             size.setPadding(px(12), 0, px(12), 0);
             row.addView(size);
-            if (r.uri != null) row.addView(pill(L10n.t("افتح"), true, v -> openFile(r)), new LinearLayout.LayoutParams(-2, px(46)));
+            if (r.uri != null) row.addView(pill(L10n.t("افتح"), v -> openFile(r)), new LinearLayout.LayoutParams(-2, px(46)));
             list.addView(row, new LinearLayout.LayoutParams(-1, -2));
         }
     }
@@ -502,13 +484,13 @@ final class FileDrop {
     private String phonePage() {
         return "<!doctype html><html lang=ar dir=rtl><head><meta charset=utf-8>"
                 + "<meta name=viewport content='width=device-width,initial-scale=1'><title>سارة هوم</title><style>"
-                + "body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;background:#0A0F1A;color:#F4F1EA;"
+                + "body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;background:#0B3B5C;color:#FFFFFF;"
                 + "display:flex;min-height:100vh;align-items:center;justify-content:center}"
-                + ".c{width:min(92vw,440px);padding:28px 22px;border-radius:26px;background:#141B2B;box-shadow:0 20px 60px #0008}"
-                + "h1{margin:0 0 4px;font-size:24px}h1 b{color:#F2C46D}p{margin:0 0 20px;color:#9AA6BD;font-size:15px}"
-                + "label{display:block;padding:34px 12px;border:2px dashed #F2C46D66;border-radius:20px;text-align:center;font-size:18px;cursor:pointer}"
-                + "input{display:none}button{margin-top:16px;width:100%;padding:16px;border:0;border-radius:999px;background:#F2C46D;"
-                + "color:#1A1408;font-size:18px;font-weight:700}button:disabled{opacity:.45}"
+                + ".c{width:min(92vw,440px);padding:28px 22px;border-radius:26px;background:#061E2F;box-shadow:0 20px 60px #0008}"
+                + "h1{margin:0 0 4px;font-size:24px}h1 b{color:#22D3EE}p{margin:0 0 20px;color:#9CC3D5;font-size:15px}"
+                + "label{display:block;padding:34px 12px;border:2px dashed #22D3EE66;border-radius:20px;text-align:center;font-size:18px;cursor:pointer}"
+                + "input{display:none}button{margin-top:16px;width:100%;padding:16px;border:0;border-radius:999px;background:#22D3EE;"
+                + "color:#06283A;font-size:18px;font-weight:700}button:disabled{opacity:.45}"
                 + ".f{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid #ffffff12;font-size:15px}"
                 + ".f span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ok{color:#7BD88F}.er{color:#FF8A80}"
                 + "</style></head><body><div class=c><h1>أرسل إلى <b>سارة هوم</b></h1><p>اختر ما تريد وسيصل إلى السيارة مباشرة</p>"
@@ -533,30 +515,21 @@ final class FileDrop {
 
     // ---------------------------------------------------------------- views
 
-    private GradientDrawable card() {
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(light() ? 0xB3FFFFFF : 0x14FFFFFF);
-        g.setCornerRadius(px(24));
-        return g;
+    private void card(View box) {
+        box.setBackground(PageKit.round(kit.panel(), px(26)));
+        if (kit.light()) box.setElevation(px(4));
     }
 
     private TextView label(String s, float size, int color, boolean bold, int gravity) {
-        TextView t = new TextView(tv.home);
-        t.setText(s);
-        t.setTextColor(color);
-        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px(size));
-        t.setTypeface(Fonts.of(bold ? 700 : 400));
+        TextView t = kit.label(s, size, color, bold);
         t.setGravity(gravity);
         return t;
     }
 
-    private TextView pill(String s, boolean primary, View.OnClickListener click) {
-        TextView t = label(s, 17, primary ? (light() ? 0xFFFFFFFF : 0xFF1A1408) : ink(), true, Gravity.CENTER);
+    private TextView pill(String s, View.OnClickListener click) {
+        TextView t = label(s, 17, kit.light() ? 0xFFFFFFFF : 0xFF06283A, true, Gravity.CENTER);
         t.setPadding(px(20), 0, px(20), 0);
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(primary ? gold() : (light() ? 0x14000000 : 0x1AFFFFFF));
-        g.setCornerRadius(px(999));
-        t.setBackground(g);
+        t.setBackground(PageKit.round(accent(), px(999)));
         t.setClickable(true);
         t.setOnClickListener(click);
         CarUi.pressable(t, px(999));

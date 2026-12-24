@@ -74,7 +74,7 @@ final class CarUpdater {
                     } else {
                         b.setPositiveButton(L10n.t("تحميل التحديث"), (d, w) -> open(activity, downloadUrl));
                     }
-                    b.show();
+                    MenuStyle.show(b);
                 });
             } catch (Exception e) {
                 main.post(() -> L10n.toast(activity, L10n.t("تعذر فحص التحديثات حالياً"), Toast.LENGTH_SHORT).show());

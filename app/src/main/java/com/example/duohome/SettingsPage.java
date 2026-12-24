@@ -578,10 +578,8 @@ final class SettingsPage {
     }
 
     private void tell(String title, String words) {
-        AlertDialog box = new AlertDialog.Builder(home, MenuStyle.dialogTheme(home)).setTitle(L10n.t(title)).setMessage(words)
-                .setPositiveButton(L10n.t("إغلاق"), null).show();
-        TextView text = box.findViewById(android.R.id.message);
-        if (text != null) text.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START); // the English lines under their Arabic ones
+        MenuStyle.show(new AlertDialog.Builder(home, MenuStyle.dialogTheme(home)).setTitle(L10n.t(title)).setMessage(words)
+                .setPositiveButton(L10n.t("إغلاق"), null));
     }
 
     private String sources() {

@@ -104,7 +104,7 @@ final class Widgets {
         if (page != null) close();
         boolean light = tv.theme.light;
         page = new FrameLayout(tv.home);
-        page.setBackgroundColor(light ? 0xF2F4EFE6 : 0xF20A0F1A);
+        page.setBackgroundColor(light ? 0xF2F3F6FA : 0xF20B3B5C);
         page.setClickable(true);
         page.setLayoutDirection(L10n.dir());
         LinearLayout col = new LinearLayout(tv.home);
@@ -112,7 +112,7 @@ final class Widgets {
         col.setPadding(px(28), px(22), px(28), px(20));
         LinearLayout head = new LinearLayout(tv.home);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        head.addView(label(L10n.t("الودجتات"), 28, light ? 0xFF1B1915 : 0xFFF4F1EA, true), new LinearLayout.LayoutParams(0, -2, 1f));
+        head.addView(label(L10n.t("الودجتات"), 28, light ? 0xFF0F172A : 0xFFFFFFFF, true), new LinearLayout.LayoutParams(0, -2, 1f));
         head.addView(pill(L10n.t("＋ أضف ودجت"), true, v -> pick()), new LinearLayout.LayoutParams(-2, px(56)));
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-2, px(56));
         cl.setMarginStart(px(12));
@@ -148,7 +148,7 @@ final class Widgets {
         boolean light = tv.theme.light;
         if (ids.isEmpty()) {
             TextView empty = label(L10n.t("لا ودجتات بعد. المس «＋ أضف ودجت» واختر من تطبيقاتك: تقويم، موسيقى، طقس…"), 20,
-                    light ? 0xFF6C665B : 0xFF9AA6BD, false);
+                    light ? 0xFF64748B : 0xFF9CC3D5, false);
             empty.setPadding(0, px(80), 0, 0);
             grid.addView(empty, new LinearLayout.LayoutParams(-1, -2));
             return;
@@ -167,9 +167,9 @@ final class Widgets {
             }
             FrameLayout card = new FrameLayout(tv.home);
             GradientDrawable g = new GradientDrawable();
-            g.setColor(light ? 0xEBFFFFFF : 0xEB141C2D);
+            g.setColor(light ? 0xEBFFFFFF : 0xE0061E2F);
             g.setCornerRadius(px(24));
-            g.setStroke(Math.max(1, px(1)), light ? 0x1A3C280A : 0x17FFFFFF);
+            g.setStroke(Math.max(1, px(1)), light ? 0x1A0F172A : 0x17FFFFFF);
             card.setBackground(g);
             card.setPadding(px(10), px(10), px(10), px(10));
             card.setClipToOutline(true);
@@ -306,12 +306,12 @@ final class Widgets {
         return t;
     }
 
-    private TextView pill(String s, boolean gold, View.OnClickListener click) {
+    private TextView pill(String s, boolean strong, View.OnClickListener click) {
         boolean light = tv.theme.light;
-        TextView t = label(s, 19, gold ? (light ? 0xFFFFFFFF : 0xFF1A1408) : (light ? 0xFF1B1915 : 0xFFF4F1EA), true);
+        TextView t = label(s, 19, strong ? (light ? 0xFFFFFFFF : 0xFF06283A) : (light ? 0xFF0F172A : 0xFFFFFFFF), true);
         t.setPadding(px(24), 0, px(24), 0);
         GradientDrawable g = new GradientDrawable();
-        g.setColor(gold ? (light ? 0xFF8A5A2E : 0xFFF2C46D) : (light ? 0x14000000 : 0x1AFFFFFF));
+        g.setColor(strong ? (light ? 0xFF2563EB : 0xFF22D3EE) : (light ? 0x14000000 : 0x1AFFFFFF));
         g.setCornerRadius(px(999));
         t.setBackground(g);
         t.setClickable(true);
