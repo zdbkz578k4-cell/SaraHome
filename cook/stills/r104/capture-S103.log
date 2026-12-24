@@ -1,0 +1,35 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1209
+WaitTime: 1223
+Complete
+S103 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S103 map: wait:4 done
+S103 map: hold «المباريات»
+S103 map: hold:المباريات done
+S103 map: wait:5 done
+S103 map: on screen: المباريات" أمس" 23 ديسمبر" 4 مباريات" اليوم" 24 ديسمبر" 20 مباراة" غدًا" 25 ديسمبر" 12 مباراة" السبت" 26 ديسمبر" مباراة واحدة" الأحد" 27 ديسمبر" 8 مباريات" الاثنين" 28 ديسمبر" 9 مباريات" الثلاثاء" 29 ديسمبر" 6 مباريات" الأربعاء" 30 ديسمبر" 4 مباريات" الخميس" 31 ديسمبر" لا مباريات" دوري روشن" 3 مباريات" الدرعية" 1" –" 1" د 45+2" الشباب" القادسية" 2" –" 0" استراحة" الخليج" الفيصلي" 3:37 م" الرياض" النخبة الآسيوية" مباراة واحدة" جيونبوك هيونداي" 11:37 م" غامبا أوساكا" الدوري الإنجليزي" 7 مباريات" برينتفورد" 0" –" 2" انتهت" كريستال بالاس" برايتون" 2" –" 0" استراحة" مانشستر يونايتد" نوتنغهام فورست"
+S103 map: see done
+S103 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m56s782ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S103 map: location: last location=null
+S103 map: location: 10192/com.example.duohome/EA46663B Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S103 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+2m56s782ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S103 map: location: 10192/com.example.duohome/EA46663B Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S103 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m56s782ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S103 map: location: 12-24 10:36:15.693: fused provider +registration 10192/com.example.duohome/C73F7F3D -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S103 map: location: 12-24 10:36:15.703: fused provider +registration 10192/com.example.duohome/901C9D9A -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S103 Total frames rendered: 26
+S103 Janky frames: 26 (100.00%)
+S103 Janky frames (legacy): 16 (61.54%)
+S103 50th percentile: 200ms
+S103 90th percentile: 900ms
+S103 99th percentile: 1200ms
+S103 50th gpu percentile: 4950ms
+S103 90th gpu percentile: 4950ms
+S103 99th gpu percentile: 4950ms
+S103 1920x720 ar - drive=off: 182376 bytes
