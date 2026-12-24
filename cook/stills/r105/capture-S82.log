@@ -1,0 +1,31 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 715
+WaitTime: 716
+Complete
+S82 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S82 map: fix done
+S82 map: wait:4 done
+S82 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m38s515ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S82 map: location: last location=null
+S82 map: location: 10192/com.example.duohome/0D26380E Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S82 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+2m38s515ms alt=600.0 vAcc=0.48125 vel=0.0 sAcc=0.5]
+S82 map: location: 10192/com.example.duohome/0D26380E Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S82 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m38s515ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S82 map: location: 12-24 11:02:53.190: fused provider +registration 10192/com.example.duohome/8A2E5884 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S82 map: location: 12-24 11:02:53.327: fused provider +registration 10192/com.example.duohome/E36E3B09 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S82 Total frames rendered: 29
+S82 Janky frames: 29 (100.00%)
+S82 Janky frames (legacy): 11 (37.93%)
+S82 50th percentile: 53ms
+S82 90th percentile: 200ms
+S82 99th percentile: 450ms
+S82 50th gpu percentile: 4950ms
+S82 90th gpu percentile: 4950ms
+S82 99th gpu percentile: 4950ms
+S82 1920x720 ar - drive=off: 868502 bytes
