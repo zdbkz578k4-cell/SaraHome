@@ -1,0 +1,36 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1011
+WaitTime: 1039
+Complete
+S81 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S81 map: touch «القائمة السريعة»
+S81 map: desc:القائمة_السريعة done
+S81 map: touch «الإعدادات»
+S81 map: text:الإعدادات done
+S81 map: wait:3 done
+S81 map: on screen: الإعدادات" المظهر" التطبيقات والمقود" الموقع والطقس" المحفوظات والنسخ" التحديث وحول التطبيق" الألوان" تلقائي بساعة الإنترنت · النهار من 6:34 ص إلى 5:11 م" تلقائي" فاتح دائمًا" أزرق بحري دائمًا" البطاقات الزجاجية" الشفافية: الليل 76% · النهار 70%" اضبط" إخفاء الشريط السفلي" الشريط ظاهر دائمًا" أيقونات موحّدة" كل تطبيق في مربع بلونه وعلامته بالأبيض" اللغة" Language" العربية" English" 9:30" م" 19°" الخميس 24 ديسمبر" غائم جزئيًا · 20° / 7°" المس لاختيار مقطع من يوتيوب" يوتيوب" ملء الشاشة" إذاعة القرآن الكريم — تلاوات متنوعة" إذاعة مباشرة 24 ساعة" مباشر" القرآن" الإذاعة" المباريات" السبت 3:30 م" أس
+S81 map: see done
+S81 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m42s437ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S81 map: location: last location=null
+S81 map: location: 10192/com.example.duohome/BF90AF26 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S81 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+2m42s437ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S81 map: location: 10192/com.example.duohome/BF90AF26 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S81 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m42s437ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S81 map: location: 12-24 11:05:31.954: gps provider +registration 10192/com.example.duohome/504CF764 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S81 map: location: 12-24 11:05:32.097: gps provider +registration 10192/com.example.duohome/C0171C79 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S81 Total frames rendered: 26
+S81 Janky frames: 25 (96.15%)
+S81 Janky frames (legacy): 17 (65.38%)
+S81 50th percentile: 200ms
+S81 90th percentile: 950ms
+S81 99th percentile: 1100ms
+S81 50th gpu percentile: 4950ms
+S81 90th gpu percentile: 4950ms
+S81 99th gpu percentile: 4950ms
+S81 1920x720 ar - drive=off: 131719 bytes
