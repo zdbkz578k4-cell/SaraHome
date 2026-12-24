@@ -22,16 +22,18 @@ final class CarUpdater {
     private CarUpdater() {
     }
 
-    static void checkNow(final Activity activity, final SharedPreferences prefs) {
+    /** Asks for the newest version and offers it; {@code after} runs once the answer is known. */
+    static void checkNow(final Activity activity, final Runnable after) {
         HomeActivity.ensureVersion(activity);
         final String current = HomeActivity.VERSION_NAME;
         final Handler main = new Handler(Looper.getMainLooper());
-        L10n.toast(activity, L10n.t("جاري فحص التحديثات من GitHub..."), Toast.LENGTH_SHORT).show();
+        L10n.toast(activity, L10n.t("جارٍ فحص التحديثات…"), Toast.LENGTH_SHORT).show();
 
         new Thread(() -> {
             try {
-                // [car-features] The list is read by OtaUpdater: drafts skipped, pre-releases only on the beta channel.
                 final OtaUpdater.Release release = OtaUpdater.fetchLatest(activity);
+                OtaUpdater.rememberAvailable(activity, release);
+                main.post(after);
                 if (release == null) {
                     main.post(() -> L10n.toast(activity,
                             L10n.t("لا توجد إصدارات منشورة لنسخة السيارة بعد (الإصدار الحالي: ") + current + ")",
@@ -53,7 +55,7 @@ final class CarUpdater {
                         L10n.toast(activity, L10n.t("سارة هوم محدّثة لآخر إصدار (") + current + ") ✓", Toast.LENGTH_LONG).show();
                         return;
                     }
-                    String msg = L10n.t("يتوفر إصدار جديد: v") + tag + (release.prerelease ? L10n.t(" (تجريبي)") : "") + L10n.t("\nالإصدار الحالي: v") + current;
+                    String msg = L10n.t("يتوفر إصدار جديد: v") + tag + L10n.t("\nالإصدار الحالي: v") + current;
                     if (!fingerprint.isEmpty()) {
                         msg += L10n.t("\n\nبصمة الملف: ") + fingerprint;
                     }

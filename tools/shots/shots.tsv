@@ -7,7 +7,7 @@ S05	1280x720	ar	-	off	home at night, the Quran playing: the dial turns gold +des
 S06	1280x720	ar	-	off	home by day, Riyadh radio playing: its logo and its green +fm=riyadh +desc=تشغيل_أو_إيقاف	10:30
 S07	1280x720	ar	-	off	menu, the quick menu (night)	21:30
 S08	1280x720	ar	-	off	menu>استقبال ملفات +drop, receive files: QR, then two files really sent (day)	10:30
-S09	1280x720	ar	-	off	settings, the settings left (night)	21:30
+S09	1280x720	ar	-	off	menu>الإعدادات, the settings: how the home looks (night)	21:30
 S10	1280x720	ar	-	off	home +desc=كل_التطبيقات, every app: the bottom bar's, then the rest (day)	10:30
 S11	1280x720	ar	-	off	tab>القرآن +then=السور, the Quran library: the surahs and their save marks (night)	21:30
 S12	1280x720	ar	-	off	menu>تنظيف الذاكرة +keep=com.android.chrome:com.google.android.gm +then=نظّف_الآن, the memory cleaner (night), after «نظّف الآن»	21:30
@@ -52,7 +52,7 @@ S50	1280x720	ar	-	off	home by day, El-Minshawi's radio playing: his pencil drawi
 S51	1280x720	ar	-	off	home at night, a surah by Al-Ajmi: his drawing, the surah's name and his own +surah=36:server10.mp3quran.net/ajm +desc=تشغيل_أو_إيقاف +wait=8	21:30
 S52	1920x720	ar	-	off	home at night, wide: the way driven to its end: «وصلت» +map=fix;tap:300:440;wait:14;text:ابدأ;wait:2;drive:4000	21:30
 S53	1920x720	ar	-	off	home at night, wide: 60 m along the way, then off it: a new way +map=fix;tap:150:300;wait:14;text:ابدأ;wait:2;drive:60;go:46.6775:24.7110;wait:4	21:30
-S54	1280x720	ar	-	off	settings +scroll=8 +then=عن_الرسومات, the settings: where the drawings came from (night)	21:30
+S54	1280x720	ar	-	off	the settings: where the drawings came from (night) +map=desc:القائمة_السريعة;text:الإعدادات;wait:3;desc:التحديث_وحول_التطبيق;wait:2;desc:عرض;wait:2;see	21:30
 S55	1280x720	en	-	off	home, English, by day: the way, «Start», then 200 m driven +map=fix;drag:1150:480:950:420;tap:1190:450;wait:14;text:Start;wait:2;drive:200	10:30
 S56	1920x720	ar	-	off	home at night, wide: the place, then «افتح في خرائط قوقل»: Google Maps in front +map=fix;tap:150:300;wait:14;text:افتح_في_خرائط_قوقل;wait:12;top	21:30
 S57	1280x720	ar	-	off	home by day: guiding, a touch on the turns, «افتح في خرائط قوقل», then home again: nothing guides +map=fix;drag:120:480:330:420;tap:90:450;wait:14;text:ابدأ;wait:2;drive:120;desc:الملاحة;text:افتح_في_خرائط_قوقل;wait:8;top;home;wait:3	10:30
@@ -76,10 +76,10 @@ S74	1920x720	ar	-	off	home by day, wide: the card taken out while a file plays: 
 S75	1920x720	ar	-	off	Android 13: the card taken out and put back: the last file from where it stopped +mp3 +map=desc:ملفات_الصوت;wait:20;heard;eject;wait:14;heard;insert;wait:18;desc:ملفات_الصوت;wait:5;heard	21:30
 S76	1280x720	ar	-	off	Android 13: «أضف مجلدًا»: a folder of the card that Android's list leaves out, chosen and allowed, and its file played +mp3 +map=desc:القائمة_السريعة;text:ملفات_الصوت;wait:3;desc:أضف_مجلدًا;wait:5;card;text:مخفي;text:USE_THIS_FOLDER;see;text:ALLOW;wait:6;desc:قصة_قبل_النوم;wait:8;heard	10:30
 S77	1280x720	ar	-	off	Android 13: that folder chosen and allowed: its file is in the list +mp3 +map=desc:القائمة_السريعة;text:ملفات_الصوت;wait:3;desc:أضف_مجلدًا;wait:5;text:خاص;see;text:USE_THIS_FOLDER;see;text:ALLOW;wait:6;text:ملفات_العلبة;wait:2;desc:قصة_قبل_النوم;wait:8;heard	21:30
-S78	1920x720	ar	-	off	the glass slider at night, wide, opened from the settings +map=fix;desc:القائمة_السريعة;text:إعدادات_سارة_هوم;wait:4;text:شفافية_البطاقات;wait:4;see	21:30
-S79	1920x720	ar	-	off	the glass slider by day, wide, moved to the clearest +map=fix;desc:القائمة_السريعة;text:إعدادات_سارة_هوم;wait:4;text:شفافية_البطاقات;wait:4;drag:960:321:772:321;wait:2;see	10:30
-S80	1280x720	en	-	off	the glass slider at night, English, moved to the fullest, then kept +map=fix;desc:Quick_menu;text:Sara_Home_settings;wait:4;text:Card_transparency;wait:4;drag:690:321:448:321;wait:2;see	21:30
-S81	1920x720	ar	-	off	the settings: the glass cards and how clear they are +map=desc:القائمة_السريعة;text:إعدادات_سارة_هوم;wait:4;see	21:30
+S78	1920x720	ar	-	off	the glass slider at night, wide, opened from the settings +map=fix;desc:القائمة_السريعة;text:الإعدادات;wait:3;desc:اضبط;wait:4;see	21:30
+S79	1920x720	ar	-	off	the glass slider by day, wide, moved to the clearest +map=fix;desc:القائمة_السريعة;text:الإعدادات;wait:3;desc:اضبط;wait:4;drag:960:321:772:321;wait:2;see	10:30
+S80	1280x720	en	-	off	the glass slider at night, English, moved to the fullest, then kept +map=fix;desc:Quick_menu;text:Settings;wait:3;desc:Adjust;wait:4;drag:690:321:448:321;wait:2;see	21:30
+S81	1920x720	ar	-	off	the settings, wide: how the home looks (night) +map=desc:القائمة_السريعة;text:الإعدادات;wait:3;see	21:30
 S82	1920x720	ar	-	off	home at night, wide, the glass turned off: solid cards +noglass +map=fix;wait:4	21:30
 S83	1920x720	ar	-	off	Android 13: the glass cards at night, wide +map=fix;wait:6	21:30
 S84	1920x720	ar	-	off	Android 13: the glass cards by day, wide, the bottom bar gone down +dockhide +map=fix;wait:10	10:30
@@ -88,7 +88,23 @@ S86	1920x720	ar	-	off	the car's case: noon, «always night» left by a tap in 5.
 S87	1920x720	ar	-	off	the quick menu's tile by day: the night colours now +map=fix;desc:القائمة_السريعة;text:الوضع_الليلي;wait:6	10:30
 S88	1920x720	ar	-	off	that tile tapped last night: the morning is light by itself +tapped=night:-1 +map=fix;wait:3	10:30
 S89	1920x720	ar	-	off	the tile tapped tonight for the day colours: still light tonight +tapped=day:0 +map=fix;wait:3	21:30
-S90	1920x720	ar	-	off	Android 13: the box's clock 12 hours wrong: the colours by the internet's, then the settings' line +map=clock:12;desc:القائمة_السريعة;text:إعدادات_سارة_هوم;wait:4;see	
+S90	1920x720	ar	-	off	Android 13: the box's clock 12 hours wrong: the colours by the internet's, then the settings' line +map=clock:12;desc:القائمة_السريعة;text:الإعدادات;wait:3;see	
 S91	1920x720	ar	-	off	Android 13: the same without the internet: the network time Android keeps +map=clock:12:off;wait:3	
 S92	1920x720	ar	-	off	Android 13: every kind of sound from the downloads plays; the video is not listed +mp3 +map=desc:القائمة_السريعة;text:ملفات_الصوت;wait:3;desc:ملفات_العلبة;wait:2;see;desc:نوع_aac;wait:4;heard;desc:نوع_amr;wait:4;heard;desc:نوع_flac;wait:4;heard;desc:نوع_m4a;wait:4;heard	21:30
 S93	1920x720	ar	-	off	the same, the other kinds +mp3 +map=desc:القائمة_السريعة;text:ملفات_الصوت;wait:3;desc:ملفات_العلبة;wait:2;see;desc:نوع_m4b;wait:4;heard;desc:نوع_ogg;wait:4;heard;desc:نوع_opus;wait:4;heard;desc:نوع_wav;wait:4;heard	10:30
+S94	1920x720	ar	-	off	the settings by day, wide: matching icons turned off, then the day colours fixed +map=desc:القائمة_السريعة;text:الإعدادات;wait:3;desc:أيقونات_موحّدة;wait:3;desc:فاتح_دائمًا;wait:3;see	10:30
+S95	1920x720	ar	-	off	the settings, wide: the apps and the wheel, two apps hidden, one shown again (night) +hidden=com.android.chrome:com.google.android.youtube:com.google.android.apps.maps +map=desc:القائمة_السريعة;text:الإعدادات;wait:3;desc:التطبيقات_والمقود;wait:2;see;desc:إظهار;wait:3;see	21:30
+S96	1920x720	ar	-	off	Android 13: the settings by day, wide: the weather's place, a fixed city, then the car's place again +map=fix;desc:القائمة_السريعة;text:الإعدادات;wait:3;desc:الموقع_والطقس;wait:2;see;desc:مدينة_ثابتة;wait:3;text:جدة;wait:4;see;desc:موقع_السيارة;wait:8;see	10:30
+S97	1280x720	ar	-	off	the settings: a copy kept, then restored (night) +map=desc:القائمة_السريعة;text:الإعدادات;wait:3;desc:المحفوظات_والنسخ;wait:2;desc:احفظ_الآن;wait:4;see;desc:استعادة;wait:2;slide:اسحب_للاستعادة;wait:8;see;desc:القائمة_السريعة;text:الإعدادات;wait:3;desc:المحفوظات_والنسخ;wait:2;see	21:30
+S98	1920x720	ar	-	off	the settings by day, wide: the update, asked for now +map=desc:القائمة_السريعة;text:الإعدادات;wait:3;desc:التحديث_وحول_التطبيق;wait:2;see;desc:افحص_الآن;wait:12;see;back;wait:2;see	10:30
+S99	1280x720	ar	-	off	the settings: the home turned to English and back on its settings +map=desc:القائمة_السريعة;text:الإعدادات;wait:3;desc:English;wait:12;see;desc:Quick_menu;text:Settings;wait:3;desc:Place_and_weather;wait:2;see	21:30
+S100	1280x720	ar	-	off	Android 13: the copy in a file: saved by Android's window, then opened again +map=desc:القائمة_السريعة;text:الإعدادات;wait:3;desc:المحفوظات_والنسخ;wait:2;desc:حفظ_في_ملف;wait:5;see;text:SAVE;wait:5;see;desc:فتح_ملف;wait:2;slide:اسحب_ثم_اختر_الملف;wait:5;see;text:SaraHome-;wait:8;see	21:30
+S101	1920x720	ar	-	off	the matches at night, wide: the one being played, in the card +live +map=fix;wait:6;see	21:30
+S102	1920x720	ar	-	off	the matches at night, wide: a touch opens the rest of the day's +live +map=fix;wait:4;desc:المباريات;wait:4;see	21:30
+S103	1920x720	ar	-	off	the matches at night, wide: a long touch opens the page by dates +live +map=wait:4;hold:المباريات;wait:5;see	21:30
+S104	1920x720	ar	-	off	the matches by day, wide, open in the card, with the files' line above them +live +mp3 +map=fix;wait:4;desc:المباريات;wait:4;see	10:30
+S105	1920x720	ar	-	off	the matches' page by day, wide: tomorrow's +live +map=wait:4;hold:المباريات;wait:4;desc:غدًا;wait:4;see	10:30
+S106	1280x720	ar	-	off	the matches at night: open in the card, then shut again and open +live +map=wait:4;desc:المباريات;wait:3;desc:المباريات;wait:3;see;desc:المباريات;wait:3	21:30
+S107	1280x720	en	-	off	the matches' page, English, by day +live +map=wait:4;hold:Matches;wait:5;see	10:30
+S108	1920x720	ar	-	off	the real matches, read by the home itself: the page +map=wait:45;see;hold:المباريات;wait:8;see	21:30
+S109	1920x720	ar	-	off	Android 13: the real matches in the card, open +map=wait:45;desc:المباريات;wait:6;see	10:30

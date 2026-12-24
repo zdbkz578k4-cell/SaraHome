@@ -6,6 +6,9 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -36,25 +39,34 @@ final class SurahDownloads {
         return file(context, server, surah).exists();
     }
 
-    /** All saved surahs of all reciters, in bytes. */
-    static long totalBytes(Context context) {
-        File base = folder(context, "x").getParentFile();
-        long total = 0;
-        File[] reciters = base == null ? null : base.listFiles();
+    /** Every reciter's saved files, the one being downloaded among them. */
+    private static List<File> all(Context context) {
+        List<File> all = new ArrayList<>();
+        File[] reciters = folder(context, "x").getParentFile().listFiles();
         for (int i = 0; reciters != null && i < reciters.length; i++) {
             File[] files = reciters[i].listFiles();
-            for (int j = 0; files != null && j < files.length; j++) total += files[j].length();
+            if (files != null) Collections.addAll(all, files);
         }
+        return all;
+    }
+
+    static int count(Context context) {
+        int n = 0;
+        for (File f : all(context)) if (f.getName().endsWith(".mp3")) n++;
+        return n;
+    }
+
+    /** All saved surahs of all reciters, in bytes. */
+    static long totalBytes(Context context) {
+        long total = 0;
+        for (File f : all(context)) total += f.length();
         return total;
     }
 
     static void deleteAll(Context context) {
-        File base = folder(context, "x").getParentFile();
-        File[] reciters = base == null ? null : base.listFiles();
-        for (int i = 0; reciters != null && i < reciters.length; i++) {
-            File[] files = reciters[i].listFiles();
-            for (int j = 0; files != null && j < files.length; j++) files[j].delete();
-            reciters[i].delete();
+        for (File f : all(context)) {
+            f.delete();
+            f.getParentFile().delete(); // the reciter's folder, with its last file
         }
     }
 

@@ -50,8 +50,6 @@ import java.util.concurrent.Executors;
  * Sara Home car edition: the launcher activity that hosts the car home screen.
  */
 public class HomeActivity extends Activity {
-    /** From the settings: the home opens with the slider of its glass cards. */
-    static final String EXTRA_GLASS = "glass";
     /** The installed version, read from the system (one place to change it: the build files). */
     static volatile String VERSION_NAME = "";
     static final String PREFS_NAME = "duo_home";
@@ -61,13 +59,11 @@ public class HomeActivity extends Activity {
     AlertDialog tvDialog;
 
     final List<AppEntry> apps = new ArrayList<>();
-    private final android.util.LruCache<String, Bitmap> crests = new android.util.LruCache<>(64);
     private final ExecutorService executor = Executors.newFixedThreadPool(3);
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private boolean resumed;
     private int reloadSeq;
     private final Runnable reloadApps = this::reloadAppsAsync;
-    private int lastStamp = -1;
     int accent = 0xFFD4A853;
 
     private final BroadcastReceiver pkgReceiver = new BroadcastReceiver() {
@@ -98,9 +94,6 @@ public class HomeActivity extends Activity {
         }
     }
 
-    /** The language the screen was built in (L10n): a change in the settings rebuilds the home on return. */
-    private String builtLanguage;
-
     @Override
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(L10n.wrap(base));
@@ -110,11 +103,10 @@ public class HomeActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         L10n.init(this);
         Fonts.init(this);
-        setTheme(Fonts.theme(true));
+        setTheme(R.style.SettingsTheme_Naskh);
         super.onCreate(savedInstanceState);
         ensureVersion(this);
         prefs = getSharedPreferences(PREFS_NAME, 0);
-        builtLanguage = L10n.language(prefs);
         // 5.0.0-car: day and night follow the sun again (the backdrops of old are gone).
         if (!prefs.getBoolean("daynight_v500", false)) {
             prefs.edit().putBoolean("daynight_v500", true).putString(CarBackdrops.PREF_DAY_NIGHT_MODE, "auto").apply();
@@ -144,7 +136,6 @@ public class HomeActivity extends Activity {
         registerSafeReceiver(timeReceiver, timeFilter);
         registerBackCallback();
 
-        lastStamp = prefs.getInt("config_stamp", 0);
         // The weather follows the car's GPS by default.
         if (!prefs.getBoolean("car_gps_init_v457", false)) {
             prefs.edit()
@@ -273,24 +264,19 @@ public class HomeActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (builtLanguage != null && !builtLanguage.equals(L10n.language(prefs))) {
-            // 4.8.1: «اللغة / Language» changed in the settings: build the whole home again in the new language.
-            L10n.init(this);
-            recreate();
-            return;
-        }
         resumed = true;
         applyFullscreenWindow();
-        int stamp = prefs.getInt("config_stamp", 0);
-        if (stamp != lastStamp) {
-            lastStamp = stamp;
-            reloadAppsAsync();
-        }
         refreshLocation(false);
         if (tv != null) {
             tv.resume();
         }
         OtaUpdater.onHomeResume(this); // [agent-car-features] hook: daily OTA check + «تحديث جاهز» chip
+    }
+
+    /** The language, or every setting at once, changed: the whole home is built again. */
+    void rebuild() {
+        L10n.init(this);
+        recreate();
     }
 
     void refreshLocation(boolean force) {
@@ -348,7 +334,6 @@ public class HomeActivity extends Activity {
         }
         if (tv != null) {
             tv.home();
-            if (intent.getBooleanExtra(EXTRA_GLASS, false)) tv.deck.askGlassPanel();
         }
     }
 
@@ -358,7 +343,7 @@ public class HomeActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (tv == null) return;
         if (requestCode == SoundFiles.REQUEST_FOLDER) tv.sounds.folderAnswered(resultCode, data);
-        else tv.widgets.result(requestCode, resultCode);
+        else if (!tv.settingsPage.result(requestCode, resultCode, data)) tv.widgets.result(requestCode, resultCode);
     }
 
     @Override
@@ -384,9 +369,8 @@ public class HomeActivity extends Activity {
         super.onTrimMemory(level);
         // Under memory pressure give back the picture caches; they are rebuilt from disk when needed.
         if (level >= TRIM_MEMORY_BACKGROUND || level == TRIM_MEMORY_RUNNING_LOW || level == TRIM_MEMORY_RUNNING_CRITICAL) {
-            TileArt.trim();
             AppIcons.trim();
-            crests.evictAll();
+            if (tv != null) tv.matches.trim();
         }
     }
 
@@ -409,7 +393,6 @@ public class HomeActivity extends Activity {
         mainHandler.removeCallbacks(reloadApps);
         if (executor.isShutdown()) return;
         final int seq = ++reloadSeq;
-        final boolean light = tv != null && tv.theme != null && tv.theme.light;
         executor.execute(() -> {
             List<AppEntry> loaded = loadInstalledApps();
             mainHandler.post(() -> {
@@ -421,8 +404,6 @@ public class HomeActivity extends Activity {
                     tv.appsChanged();
                 }
             });
-            // Prepare the app tiles now, off the screen's thread, so "كل التطبيقات" opens without waiting.
-            TileArt.warm(getApplicationContext(), loaded, light);
         });
     }
 
@@ -485,7 +466,7 @@ public class HomeActivity extends Activity {
             int iconRes = ai.getIconResource();
             if (iconRes != 0) {
                 Resources res = pm.getResourcesForApplication(ai.applicationInfo);
-                // xxhdpi gives 144 px icons: the size the tiles draw them at (TileArt), at less than half the memory of xxxhdpi.
+                // xxhdpi gives 144 px icons: the size the tiles draw them at, at less than half the memory of xxxhdpi.
                 Drawable d = res.getDrawableForDensity(iconRes, android.util.DisplayMetrics.DENSITY_XXHIGH, null);
                 if (d != null) return d;
             }
@@ -590,8 +571,25 @@ public class HomeActivity extends Activity {
         if (tv != null) tv.appsChanged();
     }
 
+    void tvShow(AppEntry entry) {
+        Set<String> hidden = hiddenKeys();
+        hidden.remove(entry.key);
+        hidden.remove(entry.pkg);
+        prefs.edit().putString("hidden", TextUtils.join("|", hidden)).apply();
+        if (tv != null) tv.appsChanged();
+    }
+
+    /** Android's own page of Sara Home, where a permission turned down twice can still be given. */
+    void tvPermissions() {
+        try {
+            startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+        } catch (Exception e) {
+            Net.warn("own details", e);
+        }
+    }
+
     void refreshWeather(boolean force) {
-        if (!prefs.getBoolean("weather_on", true) || executor.isShutdown()) return;
+        if (executor.isShutdown()) return;
         final double[] place = Places.here(prefs);
         Weather.Now cached = Weather.cached(prefs);
         boolean moved = Weather.placeMoved(prefs, place[0], place[1]);

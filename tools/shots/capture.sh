@@ -91,90 +91,6 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     keys="$keys
     <boolean name=\"glass_on\" value=\"false\" />"
   fi
-  # «np ...»: the right card's slot on «يُشغَّل الآن»; «np granted ...» also gives the notification access first.
-  if [[ "$note" == np* ]]; then
-    keys="$keys
-    <boolean name=\"np_front\" value=\"true\" />"
-  fi
-  # «+park» anywhere in the note: a car left 25 minutes ago in Riyadh, with a note; «+trip»: a sample trip, day and month for the board.
-  if [[ "$note" == *+park* ]]; then
-    now="$(date +%s)000"
-    keys="$keys
-    <long name=\"park_lat\" value=\"4627649464155766482\" />
-    <long name=\"park_lng\" value=\"4631765781377518368\" />
-    <long name=\"park_at\" value=\"$((now - 1500000))\" />
-    <float name=\"park_acc\" value=\"8.0\" />
-    <boolean name=\"park_auto\" value=\"true\" />
-    <string name=\"park_note\">الدور B2 · عمود 14</string>"
-  fi
-  if [[ "$note" == *+trip* ]]; then
-    st="$(( $(date +%s) - 3000 ))000"
-    keys="$keys
-    <string name=\"trip_stats\">42.6,2460000,128.0,2,1500000,$st;118.3,6120000,131.0,5,2700000,$st;1240.5,61200000,142.0,48,21600000,$st;;;0;0;0;0</string>"
-  fi
-  # «+week»: a sample week (this week and the last) for the weekly report; the week named as the app names it.
-  if [[ "$note" == *+week* ]]; then
-    st="$(( $(date +%s) - 3000 ))000"; y="$(date +%Y)"; u="$((10#$(date +%U)))"
-    [[ "$(date -d "$y-01-01" +%w)" != "0" ]] && u=$((u + 1))
-    keys="$keys
-    <string name=\"trip_stats\">42.6,2460000,128.0,2,1500000,$st;118.3,6120000,131.0,5,2700000,$st;1240.5,61200000,142.0,48,21600000,$st;;;0;0;0;0;412.4,26400000,138.0,19,5400000,$st,3,120000,88.0;380.0,24000000,141.0,15,5000000,$st,6,420000,64.0;$y-W$u</string>
-    <int name=\"speed_alert\" value=\"120\" />"
-  fi
-  # «+care»: an odometer and maintenance dates (oil soon, the inspection in 12 days, the rest later).
-  if [[ "$note" == *+care* ]]; then
-    day=86400000; nowms="$(date +%s)000"
-    keys="$keys
-    <long name=\"mt_odo\" value=\"84210000\" />
-    <long name=\"mt_oil_km\" value=\"79610000\" />
-    <long name=\"mt_tyres_km\" value=\"77310000\" />
-    <long name=\"mt_inspection_due\" value=\"$((nowms + 12 * day))\" />
-    <long name=\"mt_insurance_due\" value=\"$((nowms + 122 * day))\" />
-    <long name=\"mt_registration_due\" value=\"$((nowms + 457 * day))\" />
-    <long name=\"mt_battery_due\" value=\"$((nowms + 61 * day))\" />
-    <string name=\"mt_reminded_day\">x</string>"
-  fi
-  # 4.9.0-car: the greeting only where the note asks for it («+greet»); 
-  if [[ "$note" == *+greet* ]]; then
-    keys="$keys
-    <boolean name=\"greet_on\" value=\"true\" />
-    <string name=\"greet_name\">سلطان</string>"
-  else
-    keys="$keys
-    <boolean name=\"greet_on\" value=\"false\" />"
-  fi
-  # «+fuel»: five months of fill-ups ending today, the odometer at the last one.
-  if [[ "$note" == *+fuel* ]]; then
-    d=86400; t="$(date +%s)"; flog=""; odo=80000
-    for i in 0 1 2 3 4 5 6 7 8 9 10 11; do
-      ago=$(( (11 - i) * 12 )); odo=$((odo + 520 + i * 7))
-      flog="$flog$( [[ -n "$flog" ]] && echo ";")$(( (t - ago * d) ))000,$((90 + (i * 37) % 60)).00,$odo.0"
-    done
-    keys="$keys
-    <string name=\"fuel_log\">$flog</string>
-    <long name=\"mt_odo\" value=\"$((odo * 1000))\" />"
-  fi
-  # «+rain»: the weather now is rain (a fresh reading, so the live weather draws its drops; later keys win).
-  if [[ "$note" == *+rain* ]]; then
-    keys="$keys
-    <int name=\"wx_code\" value=\"63\" />
-    <long name=\"wx_time\" value=\"$(date +%s)000\" />"
-  fi
-  # «+rem»: two reminders (one at the car's start, one on arriving home).
-  if [[ "$note" == *+rem* ]]; then
-    rl="$(printf '1\tخذ ملف الأوراق للمكتب\t0\t\t0.0\t0.0\n2\tاشترِ خبز وحليب\t1\tالبيت\t24.7136\t46.6753')"
-    keys="$keys
-    <string name=\"rem_list\">$rl</string>"
-  fi
-  # «+prof»: two drivers.
-  if [[ "$note" == *+prof* ]]; then
-    keys="$keys
-    <string name=\"prof_names\">[&quot;سلطان&quot;,&quot;السائق ٢&quot;]</string>
-    <int name=\"prof_cur\" value=\"0\" />"
-  fi
-  if [[ "$note" == *+valet* ]]; then
-    keys="$keys
-    <string name=\"valet_pin\">1234</string>"
-  fi
   # «+fm=ID»: the radio station ID is the one loaded (the play button then plays it).
   if [[ "$note" == *+fm=* ]]; then
     fm="${note#*+fm=}"; fm="${fm%%[ ,]*}"
@@ -231,17 +147,28 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     keys="$keys
     <string name=\"radio_recent\">${fv//:/|}</string>"
   fi
+  # «+hidden=PKG:PKG»: apps the driver took off «كل التطبيقات».
+  if [[ "$note" == *+hidden=* ]]; then
+    kp="${note#*+hidden=}"; kp="${kp%%[ ,]*}"
+    keys="$keys
+    <string name=\"hidden\">${kp//:/|}</string>"
+  fi
+  # «+live»: matches of today being played, finished and to come (matches.py); any other shot reads the real ones itself.
+  if [[ "$note" == *+live* ]]; then
+    python3 -I "$HERE/matches.py" "$(adb shell date +%s | tr -d '\r')" > /tmp/matches.json
+    adb push /tmp/matches.json /data/data/$PKG/files/matches.json >/dev/null 2>&1; lived=1
+    adb shell "chown $(adb shell stat -c %u /data/data/$PKG/files | tr -d '\r') /data/data/$PKG/files/matches.json; restorecon /data/data/$PKG/files/matches.json" >/dev/null 2>&1
+  elif [[ -n "${lived:-}" ]]; then
+    adb shell rm -f /data/data/$PKG/files/matches.json; lived=
+  fi
   # «+keep=PKG:PKG»: the apps protected from the memory cleaning (its «لا تُلمس» group).
   if [[ "$note" == *+keep=* ]]; then
     kp="${note#*+keep=}"; kp="${kp%%[ ,]*}"
     keys="$keys
     <set name=\"ram_keep\">$(printf '<string>%s</string>' ${kp//:/ })</set>"
   fi
-  if [[ "$note" == "np granted"* ]]; then
-    adb shell cmd notification allow_listener $PKG/$PKG.SaraMediaListener >>"$log" 2>&1
-  fi
   printf '%s\n' "$keys" | timeout 30 adb shell "cat > /data/local/tmp/keys.xml"
-  adb shell "rm -f $DATA/*.bak; grep -vE 'name=\"(ui_language|tv_backdrop_id|tv_day_night_mode|tv_day_night_tapped|daynight_v571|drive_mode|sky_at|np_front|park_[a-z]+|trip_stats|speed_alert|mt_[a-z_]+|greet_[a-z]+|standby_min|fuel_[a-z]+|valet_[a-z]+|rem_[a-z_]+|prof_[a-z_0-9]+|tv_quran_[a-z_]+|radio_[a-z_]+|map_way_up|nav_to|ram_keep|tube_[a-z_]+|dock_[a-z]+|nav_demo|usb_demo|sound_[a-z_]+|editorial_v470|bg_manual_v481|car_gps_init_v457)\"' /data/local/tmp/base.xml | grep -v '</map>' > $DATA/duo_home.xml; cat /data/local/tmp/keys.xml >> $DATA/duo_home.xml; echo '</map>' >> $DATA/duo_home.xml"
+  adb shell "rm -f $DATA/*.bak; grep -vE 'name=\"(ui_language|tv_backdrop_id|tv_day_night_mode|tv_day_night_tapped|daynight_v571|drive_mode|sky_at|hidden|tv_quran_[a-z_]+|radio_[a-z_]+|map_way_up|nav_to|ram_keep|tube_[a-z_]+|dock_[a-z]+|nav_demo|usb_demo|sound_[a-z_]+|editorial_v470|bg_manual_v481|car_gps_init_v457)\"' /data/local/tmp/base.xml | grep -v '</map>' > $DATA/duo_home.xml; cat /data/local/tmp/keys.xml >> $DATA/duo_home.xml; echo '</map>' >> $DATA/duo_home.xml"
   owner="$(adb shell stat -c %u /data/data/$PKG | tr -d '\r')"
   adb shell "chown -R $owner:$owner /data/data/$PKG/shared_prefs; restorecon -R /data/data/$PKG/shared_prefs" >/dev/null 2>&1
   adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
@@ -259,20 +186,6 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     timeout 60 adb shell am start -W -n $PKG/.HomeActivity >>"$log" 2>&1
     sleep 14
   done
-  # «settings ...»: Sara Home's settings over the home (as root: the activity is not exported).
-  if [[ "$note" == settings* ]]; then
-    timeout 60 adb shell am start -W -n $PKG/.SettingsActivity >>"$log" 2>&1
-    sleep 6
-  fi
-  # «... +sources»: taps the «يُشغَّل الآن» source chip (content description «المصادر») to open the sources list.
-  if [[ "$note" == *+sources* ]]; then
-    adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1
-    nums="$(adb shell cat /data/local/tmp/ui.xml | tr '>' '\n' | grep 'content-desc="المصادر"' \
-      | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | head -1 | grep -oE '[0-9]+' | tr '\n' ' ')"
-    read -r x1 y1 x2 y2 <<< "$nums"
-    if [[ -n "${y2:-}" ]]; then adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2)); else echo "$shot: sources chip not found" >>"$log"; fi
-    sleep 3
-  fi
   # «... +radio»: first the wheel's play key, so the dial's source (the Quran radio) is heard before the taps.
   if [[ "$note" == *+radio* ]]; then
     adb shell input keyevent KEYCODE_MEDIA_PLAY
@@ -323,7 +236,7 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
   fi
   # A shot whose note starts with «menu» opens the quick menu first (the round button found by its description);
   # «menu>words» then taps the row that starts with those words (a list opened from the menu).
-  # «tab>WORD»: taps the bottom-bar button WORD and stops there. «car>words»: «سيارتي», then the row (as menu>).
+  # «tab>WORD»: taps the bottom-bar button WORD and stops there.
   if [[ "$note" == tab\>* ]]; then
     tw="${note#tab>}"; tw="${tw%%[ ,]*}"
     adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1
@@ -333,9 +246,8 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     if [[ -n "${y2:-}" ]]; then adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2)); else echo "$shot: tab «$tw» not found" >>"$log"; fi
     sleep 4
   fi
-  if [[ "$note" == menu* || "$note" == car\>* ]]; then
+  if [[ "$note" == menu* ]]; then
     opener='content-desc="القائمة السريعة"'
-    [[ "$note" == car\>* ]] && opener='content-desc="سيارتي"' && note="menu>${note#car>}"
     adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1
     nums="$(adb shell cat /data/local/tmp/ui.xml | tr '>' '\n' | grep "$opener" \
       | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | head -1 | grep -oE '[0-9]+' | tr '\n' ' ')"

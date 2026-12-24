@@ -71,9 +71,8 @@ final class CarDeck implements NowPlaying.Listener {
     private int ink, sub;
     /** The cards are clear glass over the map (MapGlass) and have no ground of their own. */
     private boolean glass;
-    /** «شفافية البطاقات» while it is open; asked for by the settings before the home was back. */
+    /** The glass's slider while it is open. */
     private GlassPanel glassPanel;
-    private boolean glassAsked;
 
     private TextView clock, ampm, date, temp, sky;
     private ImageView wxIcon;
@@ -86,6 +85,7 @@ final class CarDeck implements NowPlaying.Listener {
     private final LinearLayout[] srcCards = new LinearLayout[3];
     /** The sources as buttons with their names; and as icons beside the dial while the map shows a way. */
     private LinearLayout srcColumn, srcSmall, nextRow;
+    private MatchesCard matches;
     private LinearLayout dockRow;
     private View dockBar, dockHandle;
     private boolean dockDown, revealing;
@@ -110,6 +110,7 @@ final class CarDeck implements NowPlaying.Listener {
             if (minute != lastMinute) refresh();
             else updateBar();
             navChanged();
+            tv.matches.tick();
             handler.postDelayed(this, 1000L);
         }
     };
@@ -166,7 +167,6 @@ final class CarDeck implements NowPlaying.Listener {
         if (ribbon != null) ribbon.setShown(!covered);
         if (isDay(home.prefs) != builtDay || map() && MapGlass.on(home.prefs) != glass) build();
         refresh();
-        if (glassAsked) view.post(this::openGlassPanel);
         handler.removeCallbacks(tick);
         handler.postDelayed(tick, 1000L);
         setDockDown(false, false);
@@ -379,13 +379,12 @@ final class CarDeck implements NowPlaying.Listener {
 
     // ---------------------------------------------------------------- the glass's slider
 
-    /** The settings' row «شفافية البطاقات»: the slider opens here, over the cards it changes, once the home is back. */
-    void askGlassPanel() {
-        glassAsked = true;
+    void matchesChanged() {
+        if (matches != null) matches.update();
     }
 
-    private void openGlassPanel() {
-        glassAsked = false;
+    /** The settings' button «اضبط»: the slider opens here, over the cards it changes. */
+    void openGlassPanel() {
         if (!glass || !resumed || glassPanel != null) return;
         setDockDown(false, false);
         glassPanel = new GlassPanel(home, tv.map.glass(), day, u, px(CY), this::closeGlassPanel);
@@ -693,6 +692,11 @@ final class CarDeck implements NowPlaying.Listener {
         srcCards[SRC_FILES] = sourceCard(SRC_FILES, DeckIcon.NOTE, L10n.t("ملفات الصوت"));
         for (LinearLayout c : srcCards) col.addView(c, new LinearLayout.LayoutParams(-1, px(66)));
 
+        matches = new MatchesCard(tv, day, ink, sub, () -> showNext(String.valueOf(nextLine.getText())));
+        LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-1, -2);
+        ml.topMargin = px(4);
+        col.addView(matches.view, ml);
+
         nextRow = new LinearLayout(home);
         nextRow.setOrientation(LinearLayout.VERTICAL);
         View line = new View(home);
@@ -838,7 +842,7 @@ final class CarDeck implements NowPlaying.Listener {
 
     private void showNext(String name) {
         nextLine.setText(name);
-        nextRow.setVisibility(name.isEmpty() ? View.GONE : View.VISIBLE);
+        nextRow.setVisibility(name.isEmpty() || matches.open() ? View.GONE : View.VISIBLE);
     }
 
     // ---------------------------------------------------------------- the apps
@@ -876,6 +880,10 @@ final class CarDeck implements NowPlaying.Listener {
 
     private boolean dockHides() {
         return home.prefs.getBoolean(PREF_DOCK_HIDE, true);
+    }
+
+    void dockSettingChanged() {
+        setDockDown(false, false);
     }
 
     /** A touch on the home: the bar stays up for another few seconds. */
@@ -991,6 +999,7 @@ final class CarDeck implements NowPlaying.Listener {
         date.setText(L10n.local(new SimpleDateFormat("EEEE d MMMM", L10n.locale()).format(now)));
         updateWeather();
         updateMedia();
+        matches.update();
     }
 
     private void updateWeather() {

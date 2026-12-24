@@ -21,7 +21,7 @@ import org.json.JSONObject;
 
 /**
  * Saves every Sara Home setting to one JSON file and reads it back, with the files that go with them:
- * the icons picked for single apps and the photo wallpaper. Caches (news, weather, matches, crests) are
+ * the icons picked for single apps and the photo wallpaper. Caches (the weather, the matches) are
  * left out; they come back by themselves.
  */
 final class Backup {
@@ -279,7 +279,6 @@ final class Backup {
                     break;
             }
         }
-        editor.putInt("config_stamp", prefs.getInt("config_stamp", 0) + 1);
         return editor;
     }
 

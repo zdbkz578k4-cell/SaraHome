@@ -3,6 +3,8 @@
 #   tap:X:Y  long:X:Y  drag:X1:Y1:X2:Y2   one finger, in the screen's pixels
 #   turn:X:Y:DEGREES  zoom:X:Y:TIMES      two fingers round X,Y (Fingers.java)
 #   text:WORDS  desc:WORDS                a touch on the view with that text or description (_ is a space)
+#   hold:WORDS        a long touch on the view with that description
+#   slide:WORDS       a confirming slider with those words, drawn from one end to the other
 #   drive:METRES      along the way to the app's own destination, 13 m a second, as the same road service gives it
 #   go:LON:LAT        straight there at 13 m a second (the way the car goes is known after it)
 #   wait:SECONDS
@@ -23,9 +25,14 @@ map_fix() { "$ADB_BIN" emu geo fix "$1" "$2" 600 10 "${3:-0}" >/dev/null 2>&1; }
 map_view() { # what to look for ("text" or "content-desc") and its words
   # While a time counts on the screen the dump may never find it at rest: the one before it is used then.
   adb shell uiautomator dump /data/local/tmp/ui.xml 2>&1 | grep -a ERROR
-  local n; n="$(adb shell cat /data/local/tmp/ui.xml | tr '>' '\n' | grep "$1=\"$2" \
+  local how="$1"; [[ "$how" == hold || "$how" == slide ]] && how=content-desc
+  local n; n="$(adb shell cat /data/local/tmp/ui.xml | tr '>' '\n' | grep "$how=\"$2" \
     | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | head -1 | grep -oE '[0-9]+' | tr '\n' ' ')"
   local x1 y1 x2 y2; read -r x1 y1 x2 y2 <<< "$n"
+  if [[ -z "${y2:-}" ]]; then echo "«$2» not found"; return; fi
+  local x=$(((x1 + x2) / 2)) y=$(((y1 + y2) / 2))
+  if [[ "$1" == hold ]]; then echo "hold «$2»"; adb shell input swipe $x $y $x $y 900; return; fi
+  if [[ "$1" == slide ]]; then echo "slide «$2»"; adb shell input swipe $((x1 + 30)) $y $((x2 - 10)) $y 700; adb shell input swipe $((x2 - 30)) $y $((x1 + 10)) $y 700; return; fi
   if [[ -n "${y2:-}" ]]; then echo "touch «$2»"; adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2)); else echo "«$2» not found"; fi
 }
 
@@ -54,6 +61,8 @@ map_steps() {
       zoom) map_fingers zoom "$a" "$b" "$c"; sleep 1 ;;
       text) map_view text "${a//_/ }"; sleep 2 ;;
       desc) map_view content-desc "${a//_/ }"; sleep 2 ;;
+      hold) map_view hold "${a//_/ }"; sleep 2 ;;
+      slide) map_view slide "${a//_/ }"; sleep 3 ;;
       wait) sleep "$a" ;;
       top) adb shell dumpsys activity activities | grep -E "topResumedActivity|dat=google.navigation" | head -3 | sed 's/^ */front: /' ;;
       home) timeout 60 "$ADB_BIN" shell am start -W -n $PKG/.HomeActivity | grep -aE "LaunchState|Activity:"; sleep 2 ;;

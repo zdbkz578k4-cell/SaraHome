@@ -39,40 +39,26 @@ import java.util.Locale;
 final class CarHome {
     static final String PREF_CITY_CHOSEN = "tv_city_chosen";
     static final String PREF_APP_ORDER = "tv_app_order";
-    static final String OFF = "off";
-    static final int DEFAULT_COLUMNS = 8;
-
-    private int columns() {
-        return DEFAULT_COLUMNS;
-    }
-
     final HomeActivity home;
     final FrameLayout view;
-    final ScrollView scroll;
-    final LinearLayout column;
     final float scale;
-    final int padX;
-    final int padY;
-    final int contentWidth;
 
-    final CarBackdrops.Metrics M;
     CarBackdrops.Theme theme;
 
-    final LinearLayout moveBanner;
-    final TextView moveBannerText;
-    final FrameLayout appsTray;
     /** The height of the home in design units (the windows are sized from it). */
     static final float LAYOUT_HEIGHT = 392f;
-    final GridLayout grid;
-
     final QuranPlayer quran;
 
-    private int lastColumns = -1;
     /** The radio stations' page while it is open, kept in step with the player. */
     final RadioPage radioPage;
     /** The sound files of the drive, the card and the box, and their page. */
     final SoundFiles sounds;
     final FilesPage filesPage;
+    /** 5.8.0-car: the settings, a page of the home. */
+    final SettingsPage settingsPage;
+    /** 5.8.0-car: the matches: a line in the sources' card and a page by dates. */
+    final Matches matches;
+    final MatchesPage matchesPage;
     final QuranLibrary library;
     /** The passengers' screen on a second display. */
     final RearScreen rear;
@@ -87,10 +73,6 @@ final class CarHome {
     final FileDrop files = new FileDrop(this);
     private boolean showing;
 
-    final List<View> tiles = new ArrayList<>();
-    private final List<HomeActivity.AppEntry> tileEntries = new ArrayList<>();
-    private String movingAppKey;
-    private String movingOrderBackup;
     private boolean cityPromptScheduled;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -120,8 +102,11 @@ final class CarHome {
         this.sounds = new SoundFiles(home, this::soundFilesChanged);
         quran.setFiles(sounds);
         this.filesPage = new FilesPage(this);
+        this.settingsPage = new SettingsPage(this);
+        this.matchesPage = new MatchesPage(this);
+        this.matches = new Matches(home, this::matchesChanged);
         this.rear = new RearScreen(this);
-        this.theme = CarBackdrops.byId(CarBackdrops.resolveThemeId(home.prefs, System.currentTimeMillis()));
+        this.theme = CarBackdrops.now(home.prefs);
         if (!home.prefs.getBoolean("car_v500_cleanup", false)) {
             // 5.0.0-car: the prayer times, the car's pages, the drivers, the drive screen, the news and the sport
             // are gone: forget what they kept.
@@ -141,65 +126,11 @@ final class CarHome {
         float widthDp = config.screenWidthDp > 0 ? config.screenWidthDp : 960f;
         float heightDp = config.screenHeightDp > 0 ? config.screenHeightDp : 540f;
         scale = Math.max(0.7f, Math.min(3f, Math.min(widthDp / 960f, heightDp / LAYOUT_HEIGHT)));
-        M = new CarBackdrops.Metrics(home, scale);
         // The windows (lists, pages, «التطبيقات») keep the size they had with the dock.
         dialogScale = Math.max(0.7f, Math.min(3f, Math.min(widthDp / 960f, heightDp / 540f)));
-        float density = home.getResources().getDisplayMetrics().density;
-        padX = Math.round(widthDp * 0.024f * density);
-        padY = Math.round(heightDp * 0.016f * density);
-        contentWidth = Math.round(widthDp * density) - 2 * padX;
 
         view = new FrameLayout(home);
         view.setClipChildren(false);
-
-        // The app row of old stays built (hidden): the apps window and the move mode use its tiles.
-        scroll = new ScrollView(home);
-        scroll.setVerticalScrollBarEnabled(false);
-        scroll.setFillViewport(true);
-        scroll.setFocusable(false);
-        column = new LinearLayout(home);
-        column.setOrientation(LinearLayout.VERTICAL);
-        column.setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE);
-        column.setPadding(padX, padY, padX, padY);
-        scroll.addView(column, new FrameLayout.LayoutParams(-1, -2));
-
-        moveBanner = new LinearLayout(home);
-        moveBanner.setOrientation(LinearLayout.HORIZONTAL);
-        moveBanner.setGravity(Gravity.CENTER_VERTICAL);
-        moveBanner.setPadding(M.px(16), M.px(3), M.px(5), M.px(3));
-        moveBanner.setBackground(M.surface(0xF0FFD27A, 0xFFFFFFFF, CarBackdrops.Metrics.R_PILL));
-        moveBanner.setVisibility(View.GONE);
-        moveBannerText = text("", 12.5f, 0xFF14120A, 700);
-        moveBannerText.setSingleLine(true);
-        moveBannerText.setEllipsize(TextUtils.TruncateAt.END);
-        moveBanner.addView(moveBannerText, new LinearLayout.LayoutParams(0, -2, 1f));
-        TextView moveSave = text(L10n.t("حفظ الترتيب"), 12.5f, 0xFFFFE6A8, 700);
-        moveSave.setGravity(Gravity.CENTER);
-        moveSave.setPadding(M.px(16), M.px(3), M.px(16), M.px(3));
-        moveSave.setBackground(M.surface(0xFF14120A, 0xFF14120A, CarBackdrops.Metrics.R_PILL));
-        moveSave.setClickable(true);
-        moveSave.setOnClickListener(v -> finishMoveMode(true));
-        moveBanner.addView(moveSave, new LinearLayout.LayoutParams(-2, -2));
-        TextView moveCancel = text(L10n.t("إلغاء"), 12.5f, 0xFF14120A, 700);
-        moveCancel.setGravity(Gravity.CENTER);
-        moveCancel.setPadding(M.px(16), M.px(3), M.px(16), M.px(3));
-        moveCancel.setBackground(M.surface(0x00000000, 0xFF14120A, CarBackdrops.Metrics.R_PILL));
-        moveCancel.setClickable(true);
-        moveCancel.setOnClickListener(v -> finishMoveMode(false));
-        LinearLayout.LayoutParams mcLp = new LinearLayout.LayoutParams(-2, -2);
-        mcLp.setMarginStart(M.px(8));
-        moveBanner.addView(moveCancel, mcLp);
-        column.addView(moveBanner, new LinearLayout.LayoutParams(-1, -2));
-
-        appsTray = new FrameLayout(home);
-        grid = new GridLayout(home);
-        grid.setColumnCount(columns());
-        grid.setUseDefaultMargins(false);
-        appsTray.addView(grid, new FrameLayout.LayoutParams(-1, -2));
-        column.addView(appsTray, new LinearLayout.LayoutParams(-1, -2));
-        appsTray.setVisibility(View.GONE);
-        scroll.setVisibility(View.GONE);
-        view.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
 
         quran.setListener(() -> {
             if (deck != null) deck.mediaChanged();
@@ -215,6 +146,11 @@ final class CarHome {
         applyBackdropTheme();
         view.post(boxPage::unanswered);
         sounds.start();
+    }
+
+    private void matchesChanged() {
+        deck.matchesChanged();
+        matchesPage.refresh();
     }
 
     /** A sound file came or went (a card, a drive, a folder): the player first, then what shows them. */
@@ -306,20 +242,9 @@ final class CarHome {
         return false;
     }
 
-
-
-
-
-
     interface IntPick {
         void pick(int index);
     }
-
-    /**
-     * 4.8.6-car: set just before a list is opened from another menu: its bottom button reads «رجوع» and goes back
-     * there (and so does the system's back), instead of closing everything.
-     */
-    Runnable listBack; // package: the pages opened from the menu (MaintenancePage) set it too
 
     /**
      * Every list menu of the home (the quick menu, the city, the backdrop, the recent apps ...). 4.8.6-car: its look
@@ -332,8 +257,6 @@ final class CarHome {
             try { home.tvDialog.dismiss(); } catch (Exception ignored) {}
         }
         MenuStyle.setDark(!theme.light);
-        final Runnable back = listBack;
-        listBack = null;
         final boolean twoCols = items.length > 6;
         android.util.DisplayMetrics dm = home.getResources().getDisplayMetrics();
         int panelW = twoCols ? Math.min(dpx(820), Math.round(dm.widthPixels * 0.86f))
@@ -397,7 +320,6 @@ final class CarHome {
             idleBg.setCornerRadius(dpx(MenuStyle.ROW_RADIUS));
             idleBg.setStroke(Math.max(1, dpx(1)), MenuStyle.c(isChecked ? 0x44FFD27A : 0x14FFFFFF));
 
-
             // A touch shows at once (ripple).
             final android.graphics.drawable.Drawable idleFace = new android.graphics.drawable.RippleDrawable(
                     android.content.res.ColorStateList.valueOf(MenuStyle.c(0x55FFD27A)), idleBg, null);
@@ -442,10 +364,8 @@ final class CarHome {
             }
         });
 
-        final Runnable leave = back != null ? back : onCancel;
         if (cancelLabel != null) {
-            String label = back != null ? L10n.t("رجوع") : cancelLabel;
-            final TextView cancelBtn = dtext(label, MenuStyle.ROW, MenuStyle.c(0xFFB0BDD6), 700);
+            final TextView cancelBtn = dtext(cancelLabel, MenuStyle.ROW, MenuStyle.c(0xFFB0BDD6), 700);
             cancelBtn.setGravity(Gravity.CENTER);
             cancelBtn.setPadding(dpx(26), dpx(10), dpx(26), dpx(10));
             cancelBtn.setMinHeight(dpx(MenuStyle.ROW_MIN_H - 6));
@@ -459,25 +379,13 @@ final class CarHome {
             cancelBtn.setBackground(cIdleFace);
             cancelBtn.setOnClickListener(v -> {
                 dialog.dismiss();
-                if (leave != null) leave.run();
+                if (onCancel != null) onCancel.run();
             });
             LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(-2, -2);
             cLp.gravity = Gravity.END;
             cLp.topMargin = dpx(10);
             root.addView(cancelBtn, cLp);
         }
-        if (back != null) {
-            // The system's back goes up one menu too (a tap outside still closes everything).
-            dialog.setOnKeyListener((d, keyCode, event) -> {
-                if (keyCode == KeyEvent.KEYCODE_BACK && event.getAction() == KeyEvent.ACTION_UP) {
-                    d.dismiss();
-                    back.run();
-                    return true;
-                }
-                return false;
-            });
-        }
-
         home.tvDialog = dialog;
         dialog.show();
         if (dialog.getWindow() != null) {
@@ -489,26 +397,21 @@ final class CarHome {
     void openQuickMenu() {
         // 5.1.0-car: big tiles with a coloured icon each, in the home's own day or night colours.
         boolean light = theme.light;
-        String city = Places.hereName(home, home.prefs);
         Object[][] tiles = {
-                {light ? DeckIcon.MOON : DeckIcon.SUN, light ? L10n.t("الوضع الليلي") : L10n.t("الوضع النهاري"), null,
-                        0xFFF59E0B, (Runnable) this::toggleDayNight},
-                {DeckIcon.DOWNLOAD, L10n.t("استقبال ملفات"), L10n.t("من الجوال"), 0xFF22C55E, (Runnable) files::open},
-                {DeckIcon.NOTE, L10n.t("ملفات الصوت"), null, 0xFFA855F7, (Runnable) filesPage::open},
-                {DeckIcon.BOLT, L10n.t("تنظيف الذاكرة"), null, 0xFFF43F5E, (Runnable) ram::open},
-                {DeckIcon.WIFI, L10n.t("واي فاي"), null, 0xFF3B82F6, (Runnable) this::openWifi},
-                {DeckIcon.CHIP, L10n.t("تطوير العلبة"), null, 0xFF6366F1, (Runnable) boxPage::open},
-                {DeckIcon.PIN, L10n.t("مدينة الطقس"), city, 0xFF06B6D4,
-                        (Runnable) () -> { listBack = this::openQuickMenu; openCityPicker(false); }},
-                {DeckIcon.GEAR, L10n.t("إعدادات سارة هوم"), null, 0xFF8B5CF6,
-                        (Runnable) () -> home.startActivity(new Intent(home, SettingsActivity.class))},
-                {DeckIcon.SLIDERS, L10n.t("إعدادات الجهاز"), null, 0xFF64748B,
+                {light ? DeckIcon.MOON : DeckIcon.SUN, L10n.t(light ? "الوضع الليلي" : "الوضع النهاري"), 0xFFF59E0B, (Runnable) this::toggleDayNight},
+                {DeckIcon.DOWNLOAD, L10n.t("استقبال ملفات"), 0xFF22C55E, (Runnable) files::open},
+                {DeckIcon.NOTE, L10n.t("ملفات الصوت"), 0xFFA855F7, (Runnable) filesPage::open},
+                {DeckIcon.WIFI, L10n.t("واي فاي"), 0xFF3B82F6, (Runnable) this::openWifi},
+                {DeckIcon.BOLT, L10n.t("تنظيف الذاكرة"), 0xFFF43F5E, (Runnable) ram::open},
+                {DeckIcon.CHIP, L10n.t("تطوير العلبة"), 0xFF6366F1, (Runnable) boxPage::open},
+                {DeckIcon.GEAR, L10n.t("الإعدادات"), 0xFF8B5CF6, (Runnable) settingsPage::open},
+                {DeckIcon.SLIDERS, L10n.t("إعدادات الجهاز"), 0xFF64748B,
                         (Runnable) () -> launchSystemIntent(Settings.ACTION_SETTINGS, Settings.ACTION_SETTINGS)},
         };
         showTileMenu(L10n.t("القائمة"), tiles);
     }
 
-    /** A menu of tiles, four to a row (five when there are more than eight): {icon, label, small line or null, colour, action}. */
+    /** A menu of tiles, four to a row: {icon, label, colour, action}. */
     private void showTileMenu(String title, Object[][] tiles) {
         if (home.tvDialog != null && home.tvDialog.isShowing()) {
             try { home.tvDialog.dismiss(); } catch (Exception ignored) {}
@@ -535,6 +438,7 @@ final class CarHome {
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.setLayoutDirection(L10n.dir());
         TextView hdr = dtext(title, 20f, MenuStyle.c(0xFFF5F7FF), 700);
+        hdr.setTypeface(Fonts.of(700));
         hdr.setTextDirection(L10n.textDir());
         hdr.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         head.addView(hdr, new LinearLayout.LayoutParams(0, -2, 1f));
@@ -553,7 +457,7 @@ final class CarHome {
         hl.bottomMargin = dpx(12);
         root.addView(head, hl);
 
-        final int cols = tiles.length > 8 ? 5 : 4;
+        final int cols = 4;
         // Two rows of tiles always fit the window, whatever the screen's height.
         int rows = (tiles.length + cols - 1) / cols;
         int room = Math.round(dm.heightPixels * 0.80f) - dpx(18 + 48 + 14 + MenuStyle.PANEL_PAD) - dpx(12) * (rows - 1);
@@ -561,8 +465,8 @@ final class CarHome {
         LinearLayout row = null;
         for (int i = 0; i < tiles.length; i++) {
             Object[] t = tiles[i];
-            int color = (Integer) t[3];
-            final Runnable act = (Runnable) t[4];
+            int color = (Integer) t[2];
+            final Runnable act = (Runnable) t[3];
             if (i % cols == 0) {
                 row = new LinearLayout(home);
                 row.setOrientation(LinearLayout.HORIZONTAL);
@@ -589,39 +493,25 @@ final class CarHome {
 
             ImageView icon = new ImageView(home);
             icon.setScaleType(ImageView.ScaleType.CENTER);
-            icon.setImageDrawable(new DeckIcon(home, (Integer) t[0], dark ? 0xFFFFFFFF : color, dpx(26)));
+            icon.setImageDrawable(new DeckIcon(home, (Integer) t[0], 0xFFFFFFFF, dpx(28)));
             GradientDrawable iBg = new GradientDrawable();
-            iBg.setColor(dark ? color : (color & 0xFFFFFF) | 0x24000000);
+            iBg.setColor(color);
             iBg.setCornerRadius(dpx(999));
             icon.setBackground(iBg);
-            tile.addView(icon, new LinearLayout.LayoutParams(dpx(48), dpx(48)));
+            tile.addView(icon, new LinearLayout.LayoutParams(dpx(50), dpx(50)));
 
             TextView label = dtext((String) t[1], 15f, MenuStyle.c(0xFFF5F7FF), 700);
+            label.setTypeface(Fonts.of(700));
             label.setGravity(Gravity.CENTER);
             label.setSingleLine(true);
             label.setEllipsize(android.text.TextUtils.TruncateAt.END);
             LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-1, -2);
             ll.topMargin = dpx(8);
             tile.addView(label, ll);
-            if (t[2] != null) {
-                TextView small = dtext((String) t[2], 12.5f, MenuStyle.c(0xFFB0BDD6), 400);
-                small.setGravity(Gravity.CENTER);
-                small.setSingleLine(true);
-                small.setEllipsize(android.text.TextUtils.TruncateAt.END);
-                tile.addView(small, new LinearLayout.LayoutParams(-1, -2));
-            }
             LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, tileH, 1f);
             if (i % cols != 0) tl.setMarginStart(dpx(12));
             row.addView(tile, tl);
         }
-        // An unfinished last row keeps the tiles their size.
-        int left = (cols - tiles.length % cols) % cols;
-        for (int k = 0; k < left; k++) {
-            LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(0, 1, 1f);
-            fl.setMarginStart(dpx(12));
-            row.addView(new View(home), fl);
-        }
-
         home.tvDialog = dialog;
         dialog.show();
         if (dialog.getWindow() != null) {
@@ -665,10 +555,8 @@ final class CarHome {
                 firstPrompt ? L10n.t("لاحقاً") : home.getString(R.string.cancel),
                 firstPrompt ? () -> home.prefs.edit().putBoolean(PREF_CITY_CHOSEN, true).apply() : null,
                 which -> {
-                    if (which == 0) {
-                    } else {
-                        applySelectedCity(cities[which - 1]);
-                    }
+                    if (which == 0) followCar();
+                    else applySelectedCity(cities[which - 1]);
                 });
     }
 
@@ -690,15 +578,23 @@ final class CarHome {
         L10n.toast(home, L10n.t("تم ضبط الطقس على: ") + city.name, Toast.LENGTH_SHORT).show();
     }
 
+    /** The weather and the sun's times go by the car's own place, from its next fix. */
+    void followCar() {
+        Places.followCar(home.prefs);
+        home.prefs.edit().putBoolean(PREF_CITY_CHOSEN, true).apply();
+        if (Places.permitted(home)) home.refreshLocation(true);
+        else home.requestStartupPermissions();
+        L10n.toast(home, L10n.t("صار الطقس يتبع موقع السيارة"), Toast.LENGTH_SHORT).show();
+        refreshInfo();
+    }
+
     // ---------------------------------------------------------------- Adaptive Backdrop & Contrast Engine
 
     private void applyBackdropTheme() {
         MenuStyle.setDark(!theme.light);
-        view.setBackground(CarBackdrops.createDrawable(home, theme, false));
+        view.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, theme.sky));
         if (deck != null) deck.restyle();
     }
-
-    // ---------------------------------------------------------------- Quran Player UI, Living Wave, Favorites & Timer
 
     // ---------------------------------------------------------------- Top Action Capsule
 
@@ -707,7 +603,7 @@ final class CarHome {
         d.setColor(fill);
         d.setCornerRadius(radius);
         if (stroke != Color.TRANSPARENT) {
-            d.setStroke(M.hairline(), stroke);
+            d.setStroke(Math.max(1, Math.round(home.getResources().getDisplayMetrics().density)), stroke);
         }
         return d;
     }
@@ -747,21 +643,6 @@ final class CarHome {
         view.setTextSize(TypedValue.COMPLEX_UNIT_PX, Fonts.size(sizeDp) * scale * home.getResources().getDisplayMetrics().scaledDensity);
         return view;
     }
-
-    int tileWidth() {
-        int gap = M.px(14);
-        int innerWidth = contentWidth - M.px(28);
-        return (innerWidth - gap * (columns() - 1)) / columns();
-    }
-
-    int tileHeight() {
-        // 16:9 tile proportions across full-width dock
-        return Math.min(tileWidth() * 9 / 16, M.px(106));
-    }
-
-    // ---------------------------------------------------------------- Live & Upcoming Matches Row
-
-    // ---------------------------------------------------------------- «الرياضة اليوم» (4.6.1-car)
 
     // ---------------------------------------------------------------- Deduplicated Apps Grid
 
@@ -835,219 +716,34 @@ final class CarHome {
         home.prefs.edit().putString(PREF_APP_ORDER, sb.toString()).apply();
     }
 
-    private void startMoveMode(HomeActivity.AppEntry entry) {
-        movingAppKey = entry.key;
-        movingOrderBackup = home.prefs.getString(PREF_APP_ORDER, "");
-        saveCurrentAppOrder(tileEntries);
-        moveBannerText.setText(L10n.t("نقل «") + entry.label + L10n.t("»: المس المكان الجديد له في الصف"));
-        moveBanner.setVisibility(View.VISIBLE);
-        appsChanged();
-    }
-
-    /** Move mode by touch: the app being moved takes the place of the tapped app. */
-    private void placeMovingAppAt(HomeActivity.AppEntry target) {
-        if (movingAppKey == null || movingAppKey.equals(target.key)) return;
-        int from = -1;
-        int to = -1;
-        for (int i = 0; i < tileEntries.size(); i++) {
-            String key = tileEntries.get(i).key;
-            if (movingAppKey.equals(key)) from = i;
-            if (target.key.equals(key)) to = i;
-        }
-        if (from < 0 || to < 0 || snapping) return;
-        final ArrayList<HomeActivity.AppEntry> reordered = new ArrayList<>(tileEntries);
-        HomeActivity.AppEntry moved = reordered.remove(from);
-        reordered.add(to, moved);
-        Runnable commit = () -> {
-            snapping = false;
-            saveCurrentAppOrder(reordered);
-            appsChanged();
-        };
-        // 12 The app slides into its new place and the ones between step aside, then the row is laid again.
-        if (CarUi.still() || from >= tiles.size() || to >= tiles.size()) {
-            commit.run();
-            return;
-        }
-        snapping = true;
-        View movingTile = tiles.get(from);
-        View targetTile = tiles.get(to);
-        int step = from < to ? 1 : -1;
-        for (int i = from + step; i != to + step; i += step) {
-            View t = tiles.get(i);
-            View before = tiles.get(i - step);
-            t.animate().translationX(before.getX() - t.getX()).translationY(before.getY() - t.getY()).setDuration(220).start();
-        }
-        movingTile.setTranslationZ(px(6));
-        movingTile.animate().translationX(targetTile.getX() - movingTile.getX()).translationY(targetTile.getY() - movingTile.getY())
-                .setDuration(240).setInterpolator(new android.view.animation.OvershootInterpolator(1.1f)).withEndAction(commit).start();
-    }
-
     private boolean snapping;
 
-
-    private void finishMoveMode(boolean commit) {
-        if (!commit) {
-            home.prefs.edit().putString(PREF_APP_ORDER, movingOrderBackup == null ? "" : movingOrderBackup).apply();
-        }
-        movingAppKey = null;
-        movingOrderBackup = null;
-        moveBanner.setVisibility(View.GONE);
-        appsChanged();
-        L10n.toast(home, commit ? L10n.t("تم حفظ ترتيب التطبيقات") : L10n.t("تم إلغاء النقل"), Toast.LENGTH_SHORT).show();
-    }
-
     void appsChanged() {
-        int cols = columns();
-        lastColumns = cols;
-        grid.removeAllViews();
-        grid.setColumnCount(cols);
-        tiles.clear();
-        tileEntries.clear();
-
-        int gap = M.px(14);
-        int index = 0;
-        List<HomeActivity.AppEntry> allApps = deduplicate(home.tvApps());
-        java.util.HashMap<String, HomeActivity.AppEntry> byKey = new java.util.HashMap<>();
-        for (HomeActivity.AppEntry e : allApps) {
-            byKey.put(e.key, e);
-            byKey.put(e.pkg, e);
-        }
-
-        // 1. Folder cards (9-icon miniature grid preview), leaving room for at least the «All apps» tile
-        int maxDockApps = Math.max(1, cols - 1);
-        java.util.HashSet<String> folderedKeys = new java.util.HashSet<>();
-        List<Folders.Folder> folders = Folders.load(home.prefs);
-        for (Folders.Folder folder : folders) {
-            ArrayList<HomeActivity.AppEntry> members = new ArrayList<>();
-            for (String k : folder.keys) {
-                HomeActivity.AppEntry e = byKey.get(k);
-                if (e != null && !members.contains(e)) {
-                    members.add(e);
-                    folderedKeys.add(e.key);
-                }
-            }
-            if (!members.isEmpty() && index < maxDockApps) {
-                View fTile = folderTile(folder, members);
-                addGridTile(fTile, index++, cols, gap);
-            }
-        }
-
-        // 2. Regular app tiles: fit 5 driving apps + 1 'All Apps' drawer tile in a single full-viewport row (zero bottom clipping)
-        ArrayList<HomeActivity.AppEntry> visibleApps = new ArrayList<>();
-        for (HomeActivity.AppEntry entry : allApps) {
-            if (folderedKeys.contains(entry.key)) continue;
-            visibleApps.add(entry);
-        }
-        for (int i = 0; i < visibleApps.size() && index < maxDockApps; i++) {
-            View tile = tile(visibleApps.get(i), "app:");
-            addGridTile(tile, index++, cols, gap);
-        }
-        // Dedicated 'كل التطبيقات' drawer tile at the end of the dock row
-        View allAppsTile = allAppsDrawerTile();
-        addGridTile(allAppsTile, index++, cols, gap);
         if (deck != null) deck.appsChanged();
         appsPage.refresh();
     }
 
-
-
-
-    View tile(final HomeActivity.AppEntry entry, String place) {
-        FrameLayout tile = new FrameLayout(home);
-        tile.setId(View.generateViewId());
-        tile.setTag(place + entry.key);
-        tile.setClickable(true);
-        tile.setLongClickable(true);
-        final float radius = px(14);
-        tile.setOutlineProvider(new ViewOutlineProvider() {
-            @Override
-            public void getOutline(View view, Outline outline) {
-                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), radius);
-            }
-        });
-        tile.setClipToOutline(true);
-        tile.setBackground(glassBox(theme.glassBg, theme.glassBorder, px(14)));
-
-        ImageView art = new ImageView(home);
-        art.setImageDrawable(TileArt.tileFor(home, entry, entry.icon, theme.light));
-        art.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        tile.addView(art, new FrameLayout.LayoutParams(-1, -1));
-
-        tile.setContentDescription(entry.label);
-        // Car edition: the Quran keeps playing when an app opens (maps over the radio). An app that plays sound
-        // of its own takes the audio focus, and the player stops by itself then.
-        tile.setOnClickListener(v -> {
-            if (movingAppKey != null) {
-                placeMovingAppAt(entry);
-            } else {
-                home.launch(entry, v);
-            }
-        });
-        tile.setOnLongClickListener(v -> {
-            if (movingAppKey == null) {
-                options(entry);
-            }
-            return true;
-        });
-        boolean isMoving = movingAppKey != null && movingAppKey.equals(entry.key);
-        pressable(tile, M.px(CarBackdrops.Metrics.R_CARD));
-        if (isMoving) {
-            GradientDrawable goldRing = new GradientDrawable();
-            goldRing.setColor(0x28FFD27A);
-            goldRing.setCornerRadius(M.px(CarBackdrops.Metrics.R_CARD));
-            goldRing.setStroke(Math.max(3, M.px(3.5f)), 0xFFFFD27A);
-            tile.setForeground(goldRing);
-        }
-        tiles.add(tile);
-        tileEntries.add(entry);
-        return tile;
-    }
-
-    /** 4.8.6-car: the touch feedback of the cards and tiles (it replaces the TV edition's remote focus ring). */
-    private void pressable(final View target, final int cornerRadiusPx) {
-        CarUi.pressable(target, cornerRadiusPx);
-    }
-
-    void options(final HomeActivity.AppEntry entry) {
-        final ArrayList<String> names = new ArrayList<>();
-        final ArrayList<Runnable> actions = new ArrayList<>();
-        names.add(L10n.t("نقل التطبيق"));
-        actions.add(() -> startMoveMode(entry));
-        names.add(L10n.t("📁 إضافة إلى مجلد..."));
-        actions.add(() -> openAddToFolderDialog(entry));
-        names.add(home.getString(R.string.app_info));
-        actions.add(() -> home.tvAppInfo(entry));
-        if (!entry.system) {
-            names.add(home.getString(R.string.uninstall));
-            actions.add(() -> CarUi.swipeDialog(home, L10n.t("إلغاء تثبيت ") + entry.label,
-                    L10n.t("يُحذف التطبيق من العلبة. اسحب حتى النهاية للمتابعة، ثم يطلب أندرويد تأكيده."),
-                    L10n.t("اسحب لإلغاء التثبيت"), () -> home.tvUninstall(entry)));
-        }
-        names.add(home.getString(R.string.hide_app));
-        actions.add(() -> home.tvHide(entry));
-        showListDialog(entry.label, names.toArray(new String[0]), -1,
-                home.getString(R.string.cancel), null, which -> actions.get(which).run());
-    }
-
     void refreshInfo() {
-        String resolved = CarBackdrops.resolveThemeId(home.prefs, System.currentTimeMillis());
-        if (!resolved.equals(theme.id)) {
-            theme = CarBackdrops.byId(resolved);
+        CarBackdrops.Theme now = CarBackdrops.now(home.prefs);
+        if (now != theme) {
+            theme = now;
             applyBackdropTheme();
             appsChanged();
             boxPage.tweaks.night(theme.light);
         }
         if (deck != null) deck.refresh();
+        settingsPage.infoChanged();
+        matchesPage.refresh();
     }
 
     void resume() {
         refreshInfo();
-        if (lastColumns != columns()) appsChanged();
         rear.start();
         if (map != null) map.resume();
         deck.resume();
         radioPage.setShown(true);
         filesPage.setShown(true);
+        settingsPage.refresh();
         showing = true;
         widgets.resume();
         boxPage.resumed();
@@ -1092,17 +788,12 @@ final class CarHome {
     }
 
     void home() {
-        scroll.smoothScrollTo(0, 0);
         deck.closeGlassPanel();
     }
 
     /** Back from OnBackInvokedCallback (Android 16+), where the Back key is no longer sent as a key. */
     void handleBack() {
-        if (movingAppKey != null) {
-            finishMoveMode(false);
-        } else {
-            back();
-        }
+        back();
     }
 
     /** The activity is going away: stop the timers and release the player. */
@@ -1142,10 +833,6 @@ final class CarHome {
             return true;
         }
         if (deck != null && deck.closeGlassPanel()) return true;
-        if (movingAppKey != null) {
-            finishMoveMode(false);
-            return true;
-        }
         // The home's full pages close with Back (the apps page's menu first).
         if (tubePage.showing()) {
             tubePage.back();
@@ -1157,6 +844,10 @@ final class CarHome {
             radioPage.back();
         } else if (filesPage.showing()) {
             filesPage.back();
+        } else if (settingsPage.showing()) {
+            settingsPage.close();
+        } else if (matchesPage.showing()) {
+            matchesPage.close();
         } else if (boxPage.showing()) {
             boxPage.back();
         } else if (ram.showing()) {
@@ -1168,284 +859,4 @@ final class CarHome {
         }
         return true;
     }
-
-    // ================================================================ S1: Grid and Folders
-
-    private void addGridTile(View tile, int index, int cols, int gap) {
-        int tw = tileWidth();
-        int th = tileHeight();
-        // The car home has one row of apps; anything past it lives in «كل التطبيقات».
-        if (index >= cols) return;
-        int localIdx = index;
-        if (tile.getContentDescription() != null && tile.getContentDescription().length() > 0) {
-            LinearLayout wrap = new LinearLayout(home);
-            wrap.setOrientation(LinearLayout.VERTICAL);
-            wrap.setGravity(Gravity.CENTER_HORIZONTAL);
-            wrap.setClipChildren(false);
-            wrap.addView(tile, new LinearLayout.LayoutParams(tw, th));
-            TextView cap = text(tile.getContentDescription().toString(), 13f, theme.textPrimary, 700);
-            cap.setSingleLine(true);
-            cap.setEllipsize(TextUtils.TruncateAt.END);
-            cap.setGravity(Gravity.CENTER);
-            cap.setPadding(px(4), px(6), px(4), 0);
-            wrap.addView(cap, new LinearLayout.LayoutParams(tw, -2));
-            GridLayout.LayoutParams params = new GridLayout.LayoutParams(
-                    GridLayout.spec(localIdx / cols), GridLayout.spec(localIdx % cols));
-            params.width = tw;
-            params.height = th + px(27);
-            params.setMarginEnd(localIdx % cols == cols - 1 ? 0 : gap);
-            grid.addView(wrap, params);
-            return;
-        }
-        GridLayout.LayoutParams params = new GridLayout.LayoutParams(
-                GridLayout.spec(localIdx / cols), GridLayout.spec(localIdx % cols));
-        params.width = tw;
-        params.height = th;
-        params.setMarginEnd(localIdx % cols == cols - 1 ? 0 : gap);
-        grid.addView(tile, params);
-    }
-
-    private View folderTile(final Folders.Folder folder, final List<HomeActivity.AppEntry> members) {
-        FrameLayout tile = new FrameLayout(home);
-        tile.setId(View.generateViewId());
-        tile.setTag("folder:" + folder.id);
-        tile.setClickable(true);
-        tile.setLongClickable(true);
-        final float radius = px(14);
-        tile.setOutlineProvider(new ViewOutlineProvider() {
-            @Override
-            public void getOutline(View v, Outline o) {
-                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), radius);
-            }
-        });
-        tile.setClipToOutline(true);
-        tile.setBackground(CarBackdrops.createLiquidGlassDrawable(home, theme, theme.glassBgStrong, theme.activePrayerBorder, radius));
-
-        LinearLayout row = new LinearLayout(home);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(px(12), px(10), px(12), px(10));
-
-        // 3x3 miniature icon preview box (up to 9 icons)
-        GridLayout mini = new GridLayout(home);
-        mini.setColumnCount(3);
-        mini.setRowCount(3);
-        int miniBox = Math.round(tileHeight() * 0.72f);
-        int cell = Math.max(px(14), (miniBox - px(10)) / 3);
-        mini.setPadding(px(4), px(4), px(4), px(4));
-        mini.setBackground(glassBox(theme.light ? 0x33000000 : 0x38FFFFFF, Color.TRANSPARENT, px(10)));
-        int showCount = Math.min(9, members.size());
-        for (int i = 0; i < showCount; i++) {
-            ImageView iv = new ImageView(home);
-            iv.setImageDrawable(home.shownIcon(members.get(i)));
-            iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            GridLayout.LayoutParams lp = new GridLayout.LayoutParams(GridLayout.spec(i / 3), GridLayout.spec(i % 3));
-            lp.width = cell;
-            lp.height = cell;
-            lp.setMargins(px(1), px(1), px(1), px(1));
-            mini.addView(iv, lp);
-        }
-        row.addView(mini, new LinearLayout.LayoutParams(miniBox, miniBox));
-
-        LinearLayout meta = new LinearLayout(home);
-        meta.setOrientation(LinearLayout.VERTICAL);
-        meta.setPadding(px(10), 0, px(4), 0);
-        TextView name = text(folder.name, 14f, theme.textPrimary, 700);
-        name.setSingleLine(true);
-        name.setEllipsize(TextUtils.TruncateAt.END);
-        meta.addView(name);
-        TextView sub = text(home.localDigits(members.size()) + L10n.t(" تطبيقات"), 11f, theme.gold, 600);
-        sub.setPadding(0, px(3), 0, 0);
-        meta.addView(sub);
-        row.addView(meta, new LinearLayout.LayoutParams(0, -2, 1f));
-
-        tile.addView(row, new FrameLayout.LayoutParams(-1, -1));
-        tile.setContentDescription(folder.name);
-        tile.setOnClickListener(v -> openFolderModal(folder, members));
-        tile.setOnLongClickListener(v -> {
-            openFolderOptions(folder);
-            return true;
-        });
-        pressable(tile, M.px(CarBackdrops.Metrics.R_CARD));
-        tiles.add(tile);
-        return tile;
-    }
-
-    private void openFolderModal(final Folders.Folder folder, final List<HomeActivity.AppEntry> members) {
-        LinearLayout box = new LinearLayout(home);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dpx(24), dpx(20), dpx(24), dpx(20));
-        box.setBackground(CarBackdrops.createLiquidGlassDrawable(home, theme, theme.light ? 0xF2FFFDF8 : 0xF0111827, theme.activePrayerBorder, dpx(22)));
-
-        TextView head = dtext("📁 " + folder.name + " (" + home.localDigits(members.size()) + ")", 20f, theme.gold, 700);
-        head.setPadding(0, 0, 0, dpx(14));
-        box.addView(head);
-
-        GridLayout fg = new GridLayout(home);
-        fg.setColumnCount(3);
-        int gap = dpx(10);
-        final AlertDialog[] holder = new AlertDialog[1];
-        for (int i = 0; i < members.size(); i++) {
-            final HomeActivity.AppEntry e = members.get(i);
-            FrameLayout card = new FrameLayout(home);
-            card.setClickable(true);
-            card.setOutlineProvider(new ViewOutlineProvider() {
-                @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), dpx(12)); }
-            });
-            card.setClipToOutline(true);
-            ImageView iv = new ImageView(home);
-            iv.setImageDrawable(TileArt.tileFor(home, e, e.icon, theme.light));
-            iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            card.addView(iv, new FrameLayout.LayoutParams(-1, -1));
-            card.setOnClickListener(v -> {
-                if (holder[0] != null) holder[0].dismiss();
-                home.launch(e, v);
-            });
-            card.setOnLongClickListener(v -> {
-                removeAppFromFolder(folder, e);
-                if (holder[0] != null) holder[0].dismiss();
-                return true;
-            });
-            GridLayout.LayoutParams lp = new GridLayout.LayoutParams(GridLayout.spec(i / 3), GridLayout.spec(i % 3));
-            lp.width = dpx(176);
-            lp.height = dpx(99);
-            lp.setMargins(gap / 2, gap / 2, gap / 2, gap / 2);
-            fg.addView(card, lp);
-        }
-        box.addView(fg);
-
-        TextView hint = dtext(L10n.t("اضغط مطولاً على أي تطبيق لإخراجه من المجلد"), 12f, theme.textSecondary, 400);
-        hint.setPadding(0, dpx(12), 0, 0);
-        box.addView(hint);
-
-        AlertDialog dialog = new AlertDialog.Builder(home).setView(box).create();
-        holder[0] = dialog;
-        if (home.tvDialog != null && home.tvDialog.isShowing()) {
-            try { home.tvDialog.dismiss(); } catch (Exception ignored) {}
-        }
-        home.tvDialog = dialog;
-        dialog.show();
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-            dialog.getWindow().setLayout(dpx(620), WindowManager.LayoutParams.WRAP_CONTENT);
-        }
-    }
-
-    private void openAddToFolderDialog(final HomeActivity.AppEntry entry) {
-        final List<Folders.Folder> folders = Folders.load(home.prefs);
-        final ArrayList<String> labels = new ArrayList<>();
-        for (Folders.Folder f : folders) {
-            labels.add("📁 " + f.name + " (" + f.keys.size() + ")");
-        }
-        final String[] presets = {L10n.t("مشاهدة وأفلام"), L10n.t("رياضة ومباريات"), L10n.t("ألعاب"), L10n.t("أدوات وتطبيقات"), L10n.t("أطفال وعائلة")};
-        for (String p : presets) {
-            labels.add(L10n.t("➕ مجلد جديد: ") + p);
-        }
-        showListDialog(L10n.t("إضافة «") + entry.label + L10n.t("» إلى مجلد"), labels.toArray(new String[0]), -1,
-                home.getString(R.string.cancel), null, which -> {
-                    for (Folders.Folder f : folders) f.keys.remove(entry.key);
-                    if (which < folders.size()) {
-                        folders.get(which).keys.add(entry.key);
-                        L10n.toast(home, L10n.t("أُضيف إلى مجلد ") + folders.get(which).name, Toast.LENGTH_SHORT).show();
-                    } else {
-                        String name = presets[which - folders.size()];
-                        Folders.Folder nf = new Folders.Folder(Folders.newId(), name);
-                        nf.keys.add(entry.key);
-                        folders.add(nf);
-                        L10n.toast(home, L10n.t("تم إنشاء مجلد «") + name + "»", Toast.LENGTH_SHORT).show();
-                    }
-                    Folders.save(home.prefs, folders);
-                    appsChanged();
-                });
-    }
-
-    private void removeAppFromFolder(Folders.Folder folder, HomeActivity.AppEntry entry) {
-        List<Folders.Folder> folders = Folders.load(home.prefs);
-        for (Folders.Folder f : folders) {
-            if (f.id.equals(folder.id)) {
-                f.keys.remove(entry.key);
-                break;
-            }
-        }
-        Folders.save(home.prefs, folders);
-        L10n.toast(home, L10n.t("أُخرج «") + entry.label + L10n.t("» من المجلد"), Toast.LENGTH_SHORT).show();
-        appsChanged();
-    }
-
-    private void openFolderOptions(final Folders.Folder folder) {
-        String[] items = {L10n.t("حذف المجلد (إرجاع التطبيقات للشبكة)")};
-        showListDialog(L10n.t("خيارات مجلد «") + folder.name + "»", items, -1, home.getString(R.string.cancel), null, which -> {
-            List<Folders.Folder> folders = Folders.load(home.prefs);
-            for (int i = 0; i < folders.size(); i++) {
-                if (folders.get(i).id.equals(folder.id)) {
-                    folders.remove(i);
-                    break;
-                }
-            }
-            Folders.save(home.prefs, folders);
-            L10n.toast(home, L10n.t("تم حذف المجلد"), Toast.LENGTH_SHORT).show();
-            appsChanged();
-        });
-    }
-
-    // ================================================================ S2: Now Playing Bar, Recent Apps + RAM Cleaner & Remote Actions
-
-    // ================================================================ S3: Luxury 3-Column Editorial Stage (Default Layout)
-
-    // ---------------------------------------------------------------- 4.8.1: the update alert on the brand's star
-
-    /** A button of the windows (was the drive panel's): an icon over its word, or the word alone, gold or dark. */
-    View dialogButton(int glyph, String label, boolean gold, View.OnClickListener click) {
-        LinearLayout b = new LinearLayout(home);
-        b.setOrientation(LinearLayout.VERTICAL);
-        b.setGravity(Gravity.CENTER);
-        b.setPadding(dpx(6), dpx(4), dpx(6), dpx(4));
-        GradientDrawable face = glassBox(MenuStyle.c(gold ? 0xFFF0C66E : 0xFF222B42), MenuStyle.c(gold ? 0xFFF0C66E : 0x40F0C66E), dpx(18));
-        b.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(gold ? 0x66FFFFFF : MenuStyle.c(0x55F0C66E)), face, null));
-        b.setClickable(true);
-        b.setContentDescription(label);
-        b.setOnClickListener(click);
-        if (glyph >= 0) {
-            ImageView icon = new ImageView(home);
-            icon.setImageDrawable(new Glyphs(glyph, MenuStyle.c(gold ? 0xFF141008 : 0xFFF0C66E), dpx(28)));
-            LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(dpx(30), dpx(30));
-            il.bottomMargin = dpx(4);
-            b.addView(icon, il);
-        }
-        TextView t = dtext(label, 14f, MenuStyle.c(gold ? 0xFF141008 : 0xFFF5F7FF), 700);
-        t.setGravity(Gravity.CENTER);
-        t.setSingleLine(true);
-        b.addView(t, new LinearLayout.LayoutParams(-2, -2));
-        return b;
-    }
-
-    // ---------------------------------------------------------------- 4.8.1: the Quran card's tools
-
-    // ---- the sleep timer
-
-    // ---- save the surah for the road
-
-    private View allAppsDrawerTile() {
-        FrameLayout tile = new FrameLayout(home);
-        tile.setId(View.generateViewId());
-        tile.setTag("drawer:all");
-        tile.setClickable(true);
-        final float radius = px(14);
-        tile.setOutlineProvider(new ViewOutlineProvider() {
-            @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), radius); }
-        });
-        tile.setClipToOutline(true);
-        tile.setBackground(CarBackdrops.createLiquidGlassDrawable(home, theme,
-                theme.light ? 0xD8EFE4D2 : 0x99162238, theme.activePrayerBorder, radius));
-        ImageView iv = new ImageView(home);
-        iv.setImageDrawable(new Glyphs(Glyphs.APPS, theme.gold, px(34)));
-        tile.addView(iv, new FrameLayout.LayoutParams(px(36), px(36), Gravity.CENTER));
-        tile.setContentDescription(L10n.t("كل التطبيقات"));
-        tile.setOnClickListener(v -> openAllApps());
-        pressable(tile, M.px(CarBackdrops.Metrics.R_CARD));
-        tiles.add(tile);
-        return tile;
-    }
-
-
 }

@@ -68,12 +68,4 @@ final class Fonts {
         }
         return weight >= 600 ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT;
     }
-
-    /** Always applies the Naskh theme so dialogs and system widgets use Naskh too. */
-    static int theme(boolean settings) {
-        if (!naskh()) {
-            return settings ? R.style.SettingsTheme : R.style.AppTheme;
-        }
-        return settings ? R.style.SettingsTheme_Naskh : R.style.AppTheme_Naskh;
-    }
 }

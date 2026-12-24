@@ -90,11 +90,15 @@ final class PageKit {
     /** The page itself: the soft sky of the day or the teal of the night, taking every touch. */
     FrameLayout page() {
         FrameLayout page = new FrameLayout(tv.home);
-        page.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                light() ? new int[]{0xFFF3F6FA, 0xFFE6ECF3} : new int[]{0xFF0B3B5C, 0xFF0E7490}));
+        page.setBackground(ground());
         page.setClickable(true);
         page.setLayoutDirection(L10n.dir());
         return page;
+    }
+
+    GradientDrawable ground() {
+        return new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                light() ? new int[]{0xFFF3F6FA, 0xFFE6ECF3} : new int[]{0xFF0B3B5C, 0xFF0E7490});
     }
 
     /** The page over the home, opening with the home's motion. */

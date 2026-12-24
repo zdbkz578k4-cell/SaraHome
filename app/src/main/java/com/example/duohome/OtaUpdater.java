@@ -59,7 +59,6 @@ import org.json.JSONObject;
  */
 final class OtaUpdater {
     static final String PREF_AUTO = "ota_auto";            // daily automatic check + install when standing (default off)
-    static final String PREF_BETA = "ota_beta";            // also offer pre-releases
     private static final String PREF_LAST_DAY = "ota_last_day";
     private static final String PREF_READY_FILE = "ota_ready_file";
     private static final String PREF_READY_CODE = "ota_ready_code";
@@ -95,7 +94,6 @@ final class OtaUpdater {
         String apkUrl = "";
         String digest = "";
         long size;
-        boolean prerelease;
 
         boolean hasApk() {
             return !apkUrl.isEmpty();
@@ -113,7 +111,6 @@ final class OtaUpdater {
     /** The newest car release, or null. Blocking: call off the main thread. */
     static Release fetchLatest(Context c) throws Exception {
         HomeActivity.ensureVersion(c);
-        boolean beta = prefs(c).getBoolean(PREF_BETA, false);
         URL url = new URL("https://api.github.com/repos/" + CarUpdater.REPO + "/releases?per_page=30");
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
         conn.setConnectTimeout(8000);
@@ -134,14 +131,12 @@ final class OtaUpdater {
         JSONArray all = new JSONArray(sb.toString());
         for (int i = 0; i < all.length(); i++) {
             JSONObject r = all.optJSONObject(i);
-            if (r == null || r.optBoolean("draft")) continue;
-            if (r.optBoolean("prerelease") && !beta) continue;
+            if (r == null || r.optBoolean("draft") || r.optBoolean("prerelease")) continue;
             if (!r.optString("tag_name", "").toLowerCase(Locale.ROOT).contains(EDITION)) continue;
             Release out = new Release();
             out.tag = r.optString("tag_name", "").replaceFirst("^[vV]", "");
             out.htmlUrl = r.optString("html_url", "https://github.com/" + CarUpdater.REPO + "/releases");
             out.notes = r.optString("body", "");
-            out.prerelease = r.optBoolean("prerelease");
             JSONArray assets = r.optJSONArray("assets");
             if (assets != null) {
                 // 5.4.0-car: a release also carries «جسر OsmAnd» (SaraOsmAnd-*.apk): the home's own file is
@@ -390,7 +385,6 @@ final class OtaUpdater {
         try {
             if (readyFile(c) != null) return true;
             Release r = fetchLatest(c);
-            prefs(c).edit().putString(PREF_LAST_DAY, today()).apply();
             rememberAvailable(c, r);
             if (r == null || !r.hasApk() || !isNewerVersion(r.tag, HomeActivity.VERSION_NAME)) return false;
             // On a metered link (the phone's hotspot) only small files, outside the unmetered job.
@@ -411,7 +405,7 @@ final class OtaUpdater {
     static void onHomeResume(final HomeActivity home) {
         schedule(home);
         refreshChip(home);
-        if (today().equals(prefs(home).getString(PREF_LAST_DAY, ""))) return;
+        if (checkedToday(home)) return;
         final Context app = home.getApplicationContext();
         if (!prefs(home).getBoolean(PREF_AUTO, false)) {
             // 4.8.1: automatic install off: once a day, only ask GitHub whether a newer car release exists (one small
@@ -420,7 +414,6 @@ final class OtaUpdater {
                 if (!busy.compareAndSet(false, true)) return;
                 try {
                     Release r = fetchLatest(app);
-                    prefs(app).edit().putString(PREF_LAST_DAY, today()).apply();
                     rememberAvailable(app, r);
                 } catch (Exception ignored) {
                 } finally {
@@ -611,7 +604,19 @@ final class OtaUpdater {
         }, "OtaDownload").start();
     }
 
-    private static void rememberAvailable(Context c, Release r) {
+    /** The newer version the last check found, or null. */
+    static String available(Context c) {
+        String tag = prefs(c).getString(PREF_AVAIL_TAG, "");
+        return !tag.isEmpty() && isNewerVersion(tag, HomeActivity.VERSION_NAME) ? tag.replaceFirst("^v", "").replace("-car", "") : null;
+    }
+
+    static boolean checkedToday(Context c) {
+        return today().equals(prefs(c).getString(PREF_LAST_DAY, ""));
+    }
+
+    /** What a check found, and that it was made today. */
+    static void rememberAvailable(Context c, Release r) {
+        prefs(c).edit().putString(PREF_LAST_DAY, today()).apply();
         if (r != null && r.hasApk() && isNewerVersion(r.tag, HomeActivity.VERSION_NAME)) {
             prefs(c).edit().putString(PREF_AVAIL_TAG, r.tag).apply();
         } else if (r != null) {

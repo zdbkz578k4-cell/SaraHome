@@ -1,0 +1,284 @@
+package com.example.duohome;
+
+import android.animation.ValueAnimator;
+import android.text.TextUtils;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import java.util.List;
+
+/**
+ * «المباريات» in the sources' card (the approved mockup): the match being played, or the next one, with its two clubs. A
+ * touch opens the rest of the day's under it and another closes them; a long touch opens the page by dates.
+ */
+final class MatchesCard {
+    static final int RED = 0xFFDC2626;
+
+    final LinearLayout view;
+    private final CarHome tv;
+    private final PageKit kit;
+    private final boolean day;
+    private final int ink, sub;
+    /** The row under the matches gives them its place while they are open. */
+    private final Runnable toggled;
+    private final LinearLayout head;
+    private final ScrollView scroll;
+    private final LinearLayout list;
+    private int rows;
+    private boolean open;
+    private String shown = "";
+
+    MatchesCard(CarHome tv, boolean day, int ink, int sub, Runnable toggled) {
+        this.tv = tv;
+        this.kit = new PageKit(tv);
+        this.day = day;
+        this.ink = ink;
+        this.sub = sub;
+        this.toggled = toggled;
+        view = new LinearLayout(tv.home);
+        view.setOrientation(LinearLayout.VERTICAL);
+        head = new LinearLayout(tv.home);
+        head.setOrientation(LinearLayout.VERTICAL);
+        head.setPadding(px(16), px(11), px(16), px(12));
+        touch(head);
+        head.setContentDescription(L10n.t("المباريات"));
+        CarUi.pressable(head, px(20));
+        view.addView(head, new LinearLayout.LayoutParams(-1, -2));
+        list = new LinearLayout(tv.home);
+        list.setOrientation(LinearLayout.VERTICAL);
+        touch(list);
+        scroll = new ScrollView(tv.home);
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.setVerticalFadingEdgeEnabled(true);
+        scroll.setFadingEdgeLength(px(34));
+        scroll.addView(list);
+        view.addView(scroll, new LinearLayout.LayoutParams(-1, 0));
+        update();
+    }
+
+    private int px(float v) {
+        return kit.px(v);
+    }
+
+    private void touch(View v) {
+        v.setClickable(true);
+        v.setOnClickListener(x -> {
+            if (rows > 0) toggle();
+            else tv.matchesPage.open();
+        });
+        v.setOnLongClickListener(x -> {
+            tv.matchesPage.open();
+            return true;
+        });
+    }
+
+    boolean open() {
+        return open;
+    }
+
+    private void toggle() {
+        open = !open;
+        shown = "";
+        update();
+        scroll.scrollTo(0, 0);
+        toggled.run();
+        ValueAnimator a = ValueAnimator.ofInt(scroll.getHeight(), open ? room() : 0);
+        a.setDuration(220L);
+        a.addUpdateListener(x -> setHeight((Integer) x.getAnimatedValue()));
+        a.start();
+    }
+
+    private void setHeight(int h) {
+        ViewGroup.LayoutParams l = scroll.getLayoutParams();
+        l.height = h;
+        scroll.setLayoutParams(l);
+    }
+
+    /** As high as its matches, and no lower on the screen than the top of the bottom bar. */
+    private int room() {
+        int top = head.getHeight() + view.getTop() + ((View) view.getParent()).getTop();
+        return Math.max(px(80), Math.min(px(rows * 67f), px(578) - top));
+    }
+
+    /** Lays the matches again when something of what is shown changed. */
+    void update() {
+        long now = NetClock.now();
+        List<Matches.Match> all = tv.matches.card(now);
+        view.setVisibility(tv.matches.none() ? View.GONE : View.VISIBLE);
+        rows = Math.max(0, all.size() - 1);
+        if (rows == 0 && open) {
+            open = false;
+            setHeight(0);
+            toggled.run();
+        }
+        StringBuilder look = new StringBuilder().append(open).append(Matches.dayStart(now));
+        for (Matches.Match m : all) {
+            look.append('|').append(m.id).append(m.state).append(m.time).append(m.minute(now)).append(m.homeGoals).append('-').append(m.awayGoals)
+                    .append(tv.matches.crest(m.home) != null).append(tv.matches.crest(m.away) != null);
+        }
+        if (look.toString().equals(shown)) return;
+        shown = look.toString();
+        head.removeAllViews();
+        head.setBackground(open ? PageKit.round(day ? 0x80FFFFFF : 0x551E6A94, px(20)) : null);
+        fillHead(all.isEmpty() ? null : all.get(0), now);
+        list.removeAllViews();
+        for (int i = 1; i < all.size(); i++) {
+            if (i > 1) {
+                View line = new View(tv.home);
+                line.setBackgroundColor(day ? 0x140F172A : 0x14FFFFFF);
+                LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-1, Math.max(1, px(1)));
+                ll.setMargins(px(12), 0, px(12), 0);
+                list.addView(line, ll);
+            }
+            list.addView(row(all.get(i), now), new LinearLayout.LayoutParams(-1, px(66)));
+        }
+        if (open && scroll.getHeight() > 0) view.post(() -> { if (open) setHeight(room()); });
+    }
+
+    private void fillHead(Matches.Match m, long now) {
+        LinearLayout top = line();
+        top.addView(kit.icon(DeckIcon.SPORT, ink, 26), new LinearLayout.LayoutParams(px(27), px(27)));
+        LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(0, -2, 1f);
+        nl.setMarginStart(px(14));
+        top.addView(text(L10n.t("المباريات"), 20, ink, open), nl);
+        if (m == null) {
+            top.addView(text(L10n.t("لا مباريات قريبة"), 15, sub, false));
+        } else if (m.live(now)) {
+            top.addView(pill(m.minute(now)), new LinearLayout.LayoutParams(-2, px(26)));
+        } else {
+            long d = Matches.dayStart(m.time);
+            top.addView(text((d == Matches.dayStart(now) ? "" : Matches.dayName(d, now) + " ") + Matches.hour(m), 16, ink, true));
+        }
+        if (rows > 0) {
+            ImageView arrow = kit.icon(DeckIcon.CHEVRON, sub, 22);
+            arrow.setRotation(open ? 180f : 0f);
+            LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(px(22), px(22));
+            al.setMarginStart(px(10));
+            top.addView(arrow, al);
+        }
+        head.addView(top, new LinearLayout.LayoutParams(-1, px(32)));
+        if (m == null) return;
+
+        LinearLayout clubs = line();
+        LinearLayout home = line(), away = line();
+        home.addView(new Crest(tv.home, tv.matches, m.home, day), new LinearLayout.LayoutParams(px(30), px(30)));
+        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(0, -2, 1f);
+        hl.setMarginStart(px(7));
+        home.addView(text(tv.matches.small(m.home), 16.5f, ink, true), hl);
+        TextView other = text(tv.matches.small(m.away), 16.5f, ink, true);
+        other.setGravity(Gravity.END);
+        away.addView(other, new LinearLayout.LayoutParams(0, -2, 1f));
+        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(px(30), px(30));
+        cl.setMarginStart(px(7));
+        away.addView(new Crest(tv.home, tv.matches, m.away, day), cl);
+        clubs.addView(home, new LinearLayout.LayoutParams(-2, -2, 1f));
+        View middle = m.live(now) ? goals(kit, m, 21) : text(L10n.t("ضد"), 14, sub, false);
+        LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-2, -2);
+        ml.setMargins(px(8), 0, px(8), 0);
+        clubs.addView(middle, ml);
+        clubs.addView(away, new LinearLayout.LayoutParams(-2, -2, 1f));
+        LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-1, px(32));
+        l.topMargin = px(8);
+        head.addView(clubs, l);
+    }
+
+    private View row(Matches.Match m, long now) {
+        LinearLayout row = line();
+        row.setPadding(px(14), 0, px(14), 0);
+        LinearLayout names = new LinearLayout(tv.home);
+        names.setOrientation(LinearLayout.VERTICAL);
+        club(names, m.home, 0);
+        club(names, m.away, 5);
+        row.addView(names, new LinearLayout.LayoutParams(0, -2, 1f));
+        LinearLayout end = new LinearLayout(tv.home);
+        end.setOrientation(LinearLayout.VERTICAL);
+        if (m.live(now)) {
+            LinearLayout goals = new LinearLayout(tv.home);
+            goals.setOrientation(LinearLayout.VERTICAL);
+            for (String g : new String[]{m.homeGoals, m.awayGoals}) {
+                TextView t = text(g, 18, ink, true);
+                t.setGravity(Gravity.CENTER);
+                goals.addView(t, new LinearLayout.LayoutParams(px(26), px(29)));
+            }
+            LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(-2, -2);
+            gl.setMarginEnd(px(8));
+            row.addView(goals, gl);
+            LinearLayout live = line();
+            View dot = new View(tv.home);
+            dot.setBackground(PageKit.round(0xFFEF4444, px(9)));
+            live.addView(dot, new LinearLayout.LayoutParams(px(7), px(7)));
+            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-2, -2);
+            tl.setMarginStart(px(6));
+            live.addView(text(m.minute(now), 15, day ? RED : 0xFFFCA5A5, true), tl);
+            row.addView(live, new LinearLayout.LayoutParams(px(66), -2));
+            return row;
+        }
+        TextView hour = text(Matches.hour(m), 17, ink, true), league = text(L10n.t(Matches.SHORT[m.league]), 14, sub, false);
+        hour.setGravity(Gravity.END);
+        league.setGravity(Gravity.END);
+        end.addView(hour, new LinearLayout.LayoutParams(-1, -2));
+        end.addView(league, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams el = new LinearLayout.LayoutParams(-2, -2);
+        el.setMarginStart(px(8));
+        row.addView(end, el);
+        return row;
+    }
+
+    private void club(LinearLayout names, Matches.Club c, int top) {
+        LinearLayout one = line();
+        one.addView(new Crest(tv.home, tv.matches, c, day), new LinearLayout.LayoutParams(px(26), px(26)));
+        LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(0, -2, 1f);
+        l.setMarginStart(px(9));
+        one.addView(text(tv.matches.name(c), 16.5f, ink, true), l);
+        LinearLayout.LayoutParams ol = new LinearLayout.LayoutParams(-1, px(27));
+        ol.topMargin = px(top);
+        names.addView(one, ol);
+    }
+
+    /** The score, the home side's goals first. */
+    static View goals(PageKit kit, Matches.Match m, float size) {
+        LinearLayout l = new LinearLayout(kit.tv.home);
+        l.setGravity(Gravity.CENTER);
+        for (String s : new String[]{m.homeGoals, "–", m.awayGoals}) {
+            TextView t = kit.label(s, size, kit.ink(), true);
+            t.setIncludeFontPadding(false);
+            if (s.equals("–")) {
+                t.setAlpha(0.55f);
+                t.setPadding(kit.px(7), 0, kit.px(7), 0);
+            }
+            l.addView(t);
+        }
+        return l;
+    }
+
+    private View pill(String words) {
+        LinearLayout p = line();
+        p.setPadding(px(10), 0, px(11), 0);
+        p.setBackground(PageKit.round(RED, px(99)));
+        View dot = new View(tv.home);
+        dot.setBackground(PageKit.round(0xFFFFFFFF, px(9)));
+        p.addView(dot, new LinearLayout.LayoutParams(px(6), px(6)));
+        LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-2, -2);
+        l.setMarginStart(px(6));
+        p.addView(text(words, 14, 0xFFFFFFFF, true), l);
+        return p;
+    }
+
+    private LinearLayout line() {
+        LinearLayout l = new LinearLayout(tv.home);
+        l.setGravity(Gravity.CENTER_VERTICAL);
+        return l;
+    }
+
+    private TextView text(String words, float size, int color, boolean bold) {
+        TextView t = kit.label(words, size, color, bold);
+        t.setSingleLine(true);
+        t.setEllipsize(TextUtils.TruncateAt.END);
+        t.setIncludeFontPadding(false);
+        return t;
+    }
+}
