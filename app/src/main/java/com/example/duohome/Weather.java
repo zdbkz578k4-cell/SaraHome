@@ -16,17 +16,15 @@ final class Weather {
         final double max;
         final double min;
         final int code;
-        final boolean day;
         final long time;
         /** The coming hours, soonest first (may be empty). */
         List<Hour> hours = new ArrayList<>();
 
-        Now(double temp, double max, double min, int code, boolean day, long time) {
+        Now(double temp, double max, double min, int code, long time) {
             this.temp = temp;
             this.max = max;
             this.min = min;
             this.code = code;
-            this.day = day;
             this.time = time;
         }
 
@@ -162,10 +160,6 @@ final class Weather {
         return alert.from <= now ? context.getString(R.string.wx_alert_rain_now, until) : context.getString(R.string.wx_alert_rain_at, from);
     }
 
-    private static String download(String url) throws Exception {
-        return Net.text(url, 200_000);
-    }
-
     private Weather() {
     }
 
@@ -175,7 +169,7 @@ final class Weather {
             return null;
         }
         Now now = new Now(prefs.getFloat("wx_temp", 0f), prefs.getFloat("wx_max", 0f), prefs.getFloat("wx_min", 0f),
-                prefs.getInt("wx_code", 0), prefs.getBoolean("wx_day", true), time);
+                prefs.getInt("wx_code", 0), time);
         for (String part : prefs.getString("wx_hours", "").split(";")) {
             String[] f = part.split(",");
             if (f.length == 4 || f.length == 5) {
@@ -203,7 +197,7 @@ final class Weather {
 
     static void store(SharedPreferences prefs, Now now) {
         prefs.edit().putFloat("wx_temp", (float) now.temp).putFloat("wx_max", (float) now.max).putFloat("wx_min", (float) now.min)
-                .putInt("wx_code", now.code).putBoolean("wx_day", now.day).putLong("wx_time", now.time)
+                .putInt("wx_code", now.code).putLong("wx_time", now.time)
                 .putString("wx_hours", hoursText(now.hours)).apply();
     }
 
@@ -219,24 +213,67 @@ final class Weather {
         return text.toString();
     }
 
+    /**
+     * The place's sunrise and sunset as minutes of its own day, and that day's distance from UTC. The sun moves a minute
+     * or two from one day to the next, so they serve for days without the internet.
+     */
+    private static void storeSun(SharedPreferences prefs, JSONObject root) {
+        try {
+            JSONObject daily = root.getJSONObject("daily");
+            int rise = minutes(daily.getJSONArray("sunrise").getString(0)), set = minutes(daily.getJSONArray("sunset").getString(0));
+            if (rise >= set) return;
+            prefs.edit().putInt("sun_rise", rise).putInt("sun_set", set).putInt("sun_zone", root.getInt("utc_offset_seconds")).apply();
+        } catch (Exception error) {
+            Net.warn("sunrise and sunset", error);
+        }
+    }
+
+    /** "2026-12-24T06:33" is 393. */
+    private static int minutes(String time) {
+        int t = time.indexOf('T');
+        return Integer.parseInt(time.substring(t + 1, t + 3)) * 60 + Integer.parseInt(time.substring(t + 4, t + 6));
+    }
+
+    /** From 6:00 to 18:00 by the box's own zone until the service has said it once. */
+    static int sunrise(SharedPreferences prefs) {
+        return prefs.getInt("sun_rise", 6 * 60);
+    }
+
+    static int sunset(SharedPreferences prefs) {
+        return prefs.getInt("sun_set", 18 * 60);
+    }
+
+    static boolean sunIsUp(SharedPreferences prefs, long time) {
+        int zone = prefs.getInt("sun_zone", java.util.TimeZone.getDefault().getOffset(time) / 1000);
+        int minute = minuteOfDay(time, zone);
+        return minute >= sunrise(prefs) && minute < sunset(prefs);
+    }
+
+    static int minuteOfDay(long time, int zoneSeconds) {
+        return (int) Math.floorMod(Math.floorDiv(time + zoneSeconds * 1000L, 60_000L), 24L * 60L);
+    }
+
     /** Network call; run it off the main thread. */
-    static Now fetch(double lat, double lng) throws Exception {
+    static Now fetch(SharedPreferences prefs, double lat, double lng) throws Exception {
         String url = String.format(Locale.US,
-                "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,weather_code,is_day"
+                "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,weather_code"
                         + "&hourly=temperature_2m,weather_code,is_day,precipitation_probability&forecast_hours=12"
-                        + "&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1", lat, lng);
-        return parse(download(url), System.currentTimeMillis());
+                        + "&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=auto&forecast_days=1", lat, lng);
+        Net.Response answer = Net.fetch(url, Net.CONNECT_MS, Net.READ_MS, 200_000, null);
+        NetClock.hear(answer.date);
+        JSONObject root = new JSONObject(new String(answer.body, answer.charset));
+        storeSun(prefs, root);
+        return parse(root, NetClock.now());
     }
 
     /** Reads Open-Meteo's answer; the hours come in the place's own time, given with its UTC offset. */
-    static Now parse(String json, long fetched) throws Exception {
-        JSONObject root = new JSONObject(json);
+    private static Now parse(JSONObject root, long fetched) throws Exception {
         JSONObject current = root.getJSONObject("current");
         JSONObject daily = root.getJSONObject("daily");
         Now now = new Now(current.getDouble("temperature_2m"),
                 daily.getJSONArray("temperature_2m_max").getDouble(0),
                 daily.getJSONArray("temperature_2m_min").getDouble(0),
-                current.getInt("weather_code"), current.optInt("is_day", 1) == 1, fetched);
+                current.getInt("weather_code"), fetched);
         JSONObject hourly = root.optJSONObject("hourly");
         if (hourly != null) {
             JSONArray times = hourly.optJSONArray("time");

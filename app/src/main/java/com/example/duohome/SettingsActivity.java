@@ -144,7 +144,7 @@ public class SettingsActivity extends Activity {
         final String[] dnNames = {L10n.t("تلقائي: فاتح بالنهار وأزرق بحري بالليل"), L10n.t("فاتح دائمًا"), L10n.t("أزرق بحري دائمًا")};
         String dnNow = prefs.getString(CarBackdrops.PREF_DAY_NIGHT_MODE, "auto");
         int dnIdx = "day".equals(dnNow) ? 1 : "night".equals(dnNow) ? 2 : 0;
-        row(look, L10n.t("الألوان"), dnNames[dnIdx], null,
+        row(look, L10n.t("الألوان"), dnIdx == 0 ? sunLine() : dnNames[dnIdx], null,
                 v -> showMenuDialog(L10n.t("الألوان"), dnNames, which -> {
                     prefs.edit().putString(CarBackdrops.PREF_DAY_NIGHT_MODE, dnIds[which])
                             .remove(CarBackdrops.PREF_DAY_NIGHT_TAPPED).apply();
@@ -651,6 +651,16 @@ public class SettingsActivity extends Activity {
     }
 
     // ---------------------------------------------------------------- building blocks
+
+    /** What «تلقائي» goes by: whose clock, and from when to when it is day. */
+    private String sunLine() {
+        return L10n.local(String.format(java.util.Locale.US, NetClock.known() != 0L ? L10n.t("تلقائي بساعة الإنترنت · النهار من %1$s إلى %2$s")
+                : L10n.t("تلقائي بساعة العلبة · النهار من %1$s إلى %2$s"), clockText(Weather.sunrise(prefs)), clockText(Weather.sunset(prefs))));
+    }
+
+    private static String clockText(int minutes) {
+        return String.format(java.util.Locale.US, "%d:%02d ", (minutes / 60 + 11) % 12 + 1, minutes % 60) + L10n.t(minutes < 12 * 60 ? "ص" : "م");
+    }
 
     LinearLayout group(String title) {
         if (!TextUtils.isEmpty(title)) {

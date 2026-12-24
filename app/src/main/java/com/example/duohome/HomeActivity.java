@@ -595,12 +595,13 @@ public class HomeActivity extends Activity {
         final double[] place = Places.here(prefs);
         Weather.Now cached = Weather.cached(prefs);
         boolean moved = Weather.placeMoved(prefs, place[0], place[1]);
-        if (!force && !moved && cached != null && System.currentTimeMillis() - cached.time < Weather.REFRESH_MS) {
+        if (!force && !moved && cached != null && NetClock.heard()
+                && Math.abs(NetClock.now() - cached.time) < Weather.REFRESH_MS) {
             return;
         }
         executor.execute(() -> {
             try {
-                Weather.Now fresh = Weather.fetch(place[0], place[1]);
+                Weather.Now fresh = Weather.fetch(prefs, place[0], place[1]);
                 Weather.store(prefs, fresh);
                 Weather.storePlace(prefs, place[0], place[1]);
                 mainHandler.post(() -> {

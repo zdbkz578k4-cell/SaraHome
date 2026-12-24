@@ -91,10 +91,13 @@ final class Net {
     static final class Response {
         final byte[] body;
         final Charset charset;
+        /** When the server says it answered (its Date header), 0 when it does not say. */
+        final long date;
 
-        Response(byte[] body, Charset charset) {
+        Response(byte[] body, Charset charset, long date) {
             this.body = body;
             this.charset = charset;
+            this.date = date;
         }
     }
 
@@ -128,7 +131,7 @@ final class Net {
                     buffer.write(chunk, 0, read);
                 }
             }
-            return new Response(buffer.toByteArray(), charset(connection.getContentType()));
+            return new Response(buffer.toByteArray(), charset(connection.getContentType()), connection.getDate());
         } finally {
             connection.disconnect();
         }

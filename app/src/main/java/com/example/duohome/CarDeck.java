@@ -240,7 +240,7 @@ final class CarDeck implements NowPlaying.Listener {
         }
     }
 
-    /** Day from sunrise to sunset as the forecast last said; 6:00 to 18:00 when it has not said yet. */
+    /** Day from sunrise to sunset by the internet's clock (NetClock), unless the settings fix it or the quick menu's tile was touched. */
     static boolean isDay(android.content.SharedPreferences prefs) {
         String now = stretch(prefs), tapped = prefs.getString(CarBackdrops.PREF_DAY_NIGHT_TAPPED, "");
         if (tapped.equals("day@" + now)) return true;
@@ -258,7 +258,7 @@ final class CarDeck implements NowPlaying.Listener {
 
     private static String stretch(android.content.SharedPreferences prefs) {
         long at = prefs.getLong("sky_at", 0L);
-        return stretch(skyIsDay(prefs), at > 0 ? at : System.currentTimeMillis());
+        return stretch(skyIsDay(prefs), at > 0 ? at : NetClock.now());
     }
 
     /** One name for each day and each night: a night keeps the date of its evening until the sun is up. */
@@ -272,13 +272,7 @@ final class CarDeck implements NowPlaying.Listener {
     /** The real sky, whatever colours the screen was told to use. */
     static boolean skyIsDay(android.content.SharedPreferences prefs) {
         long at = prefs.getLong("sky_at", 0L); // the screenshot harness only
-        long now = at > 0 ? at : System.currentTimeMillis();
-        Weather.Now w = Weather.cached(prefs);
-        if (at <= 0 && w != null && now - w.time < 3 * 3600_000L) return w.day;
-        Calendar c = Calendar.getInstance();
-        c.setTimeInMillis(now);
-        int h = c.get(Calendar.HOUR_OF_DAY);
-        return h >= 6 && h < 18;
+        return Weather.sunIsUp(prefs, at > 0 ? at : NetClock.now());
     }
 
     /** The sound's level, for the wave on the radio page. */

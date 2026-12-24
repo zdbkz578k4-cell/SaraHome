@@ -13,6 +13,8 @@
 #   eject  insert     the memory card of «+mp3» taken out, and put back
 #   see               the words on the screen
 #   card              the memory card, in Android's folder window
+#   clock:HOURS[:off] the box's own clock moved by so many hours and Sara Home opened under it («off»: without the
+#                     internet), a shot of its own (SHOT-clock.png), then the clock put right again
 #   heard             what Android says is played, and how many files Sara Home has
 MAP_LON=46.6753; MAP_LAT=24.7136
 
@@ -69,6 +71,27 @@ map_steps() {
             adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1
             echo "side list: $(adb shell cat /data/local/tmp/ui.xml | grep -oE 'text="[^"]+"' | cut -c7- | tr '\n' ' ' | cut -c1-500)"
             map_view text "$(adb shell cat /data/local/tmp/ui.xml | grep -oiE 'text="[^"]*(sd card|sdcard|virtual)[^"]*"' | head -1 | cut -d'"' -f2)"; sleep 2 ;;
+      clock) # Done by a script on the device itself: a jump of the clock may drop adb.
+        cat > /tmp/clock.sh <<SH
+jump() { date -u "\$(date -u -d @\$((\$(date +%s) + \$1)) +%m%d%H%M%Y.%S)" >/dev/null; }
+echo "box: \$(date)"
+[ "$b" = off ] && { svc wifi disable; svc data disable; sleep 4; }
+am force-stop $PKG
+jump $((a * 3600))
+echo "box moved: \$(date)"
+am start -W -n $PKG/.HomeActivity | grep -E "LaunchState|TotalTime"
+sleep 30
+screencap -p /data/local/tmp/clock.png
+grep -oE 'name="(sun_[a-z]+|wx_time)" value="[^"]*"' /data/data/$PKG/shared_prefs/duo_home.xml
+jump -$((a * 3600))
+[ "$b" = off ] && { svc wifi enable; svc data enable; }
+echo "box again: \$(date)"
+SH
+        adb push /tmp/clock.sh /data/local/tmp/clock.sh >/dev/null; adb shell rm -f /data/local/tmp/clock.png
+        adb shell "setsid sh /data/local/tmp/clock.sh > /data/local/tmp/clock.txt 2>&1 < /dev/null &"
+        for i in $(seq 30); do sleep 3; adb shell cat /data/local/tmp/clock.txt 2>/dev/null | grep -q "box again" && break; done
+        adb wait-for-device; adb shell cat /data/local/tmp/clock.txt
+        adb pull /data/local/tmp/clock.png "$OUT/$shot-clock.png" >/dev/null 2>&1 || echo "no shot under the moved clock"; sleep 2 ;;
       heard) adb shell dumpsys media_session | grep -aE "$PKG|state=PlaybackState|description=" | head -6 | sed 's/^ */heard: /' | cut -c1-200
              adb shell logcat -d -s SaraHome:I | grep -a "sound files" | tail -4 ;;
       go)

@@ -88,3 +88,5 @@ S86	1920x720	ar	-	off	the car's case: noon, «always night» left by a tap in 5.
 S87	1920x720	ar	-	off	the quick menu's tile by day: the night colours now +map=fix;desc:القائمة_السريعة;text:الوضع_الليلي;wait:6	10:30
 S88	1920x720	ar	-	off	that tile tapped last night: the morning is light by itself +tapped=night:-1 +map=fix;wait:3	10:30
 S89	1920x720	ar	-	off	the tile tapped tonight for the day colours: still light tonight +tapped=day:0 +map=fix;wait:3	21:30
+S90	1920x720	ar	-	off	Android 13: the box's clock 12 hours wrong: the colours by the internet's, then the settings' line +map=clock:12;desc:القائمة_السريعة;text:إعدادات_سارة_هوم;wait:4;see	
+S91	1920x720	ar	-	off	Android 13: the same without the internet: the network time Android keeps +map=clock:12:off;wait:3	
