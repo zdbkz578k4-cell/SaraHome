@@ -1,0 +1,60 @@
+12-24 10:45:35.486 I/adbd    (  399): Waiting for persist.adb.tls_server.enable=1
+12-24 10:45:35.487 I/adbd    (  399): persist.adb.tls_server.enable changed to 1
+12-24 10:45:35.530 I/adbd    (  399): Waiting for persist.adb.tls_server.enable=0
+12-24 10:45:35.840 I/adbd    (  399): Calling send_auth_request...
+12-24 10:45:35.848 I/adbd    (  399): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-24 10:45:35.860 I/adbd    (  399): adb client authorized
+12-24 10:45:36.532 I/adbd    (  399): adbd mDNS service _adb-tls-connect._tcp registered: 1
+12-24 10:45:38.337 I/ActivityTaskManager(  503): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.settings/.FallbackHome (has extras)} from uid 0
+12-24 10:45:40.188 W/AdbDebuggingManager(  503): Ignoring tag 'keyStore'. Not recognized.
+12-24 10:45:40.194 I/adbd    (  399): adbd_auth: received a new framework connection
+12-24 10:45:40.195 I/adbd    (  399): adbd_auth: received new framework fd 25 (current = -1)
+12-24 10:45:40.195 I/adbd    (  399): adbd_auth: marking framework writable
+12-24 10:45:40.288 I/AdbDebuggingManager(  503): Not connected to any wireless network. Not enabling adbwifi.
+12-24 10:45:40.598 I/adbd    (  399): persist.adb.tls_server.enable changed to 0
+12-24 10:45:40.600 I/adbd    (  399): Waiting for persist.adb.tls_server.enable=1
+12-24 10:45:40.754 I/ActivityTaskManager(  503): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+12-24 10:45:43.285 I/ActivityTaskManager(  503): Displayed com.google.android.apps.nexuslauncher/.NexusLauncherActivity: +2s437ms
+12-24 10:46:06.316 I/ActivityTaskManager(  503): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
+12-24 10:46:07.563 I/ActivityTaskManager(  503): Displayed com.example.duohome/.HomeActivity: +1s245ms
+12-24 10:46:09.013 I/SaraHome( 4626): sound files: 0, new drive: null
+12-24 10:46:09.284 I/SaraHome( 4626): sound files: 0, new drive: null
+12-24 10:46:13.425 I/SaraHome( 4626): sound files: 0, new drive: null
+12-24 10:46:19.786 I/SaraHome( 4626): sound files: 0, new drive: null
+12-24 10:46:21.096 I/adbd    (  399): persist.adb.tls_server.enable changed to 1
+12-24 10:46:21.099 I/adbd    (  399): adbd mDNS service _adb-tls-connect._tcp registered: 1
+12-24 10:46:21.118 I/adbd    (  399): Waiting for persist.adb.tls_server.enable=0
+12-24 10:46:21.139 E/MDnsManager(  503): 	at android.net.connectivity.com.android.server.NsdService$NsdStateMachine.maybeStartDaemon(Unknown Source:41)
+12-24 10:46:21.139 E/MDnsManager(  503): 	at android.net.connectivity.com.android.server.NsdService$NsdStateMachine.-$$Nest$mmaybeStartDaemon(Unknown Source:0)
+12-24 10:46:21.139 E/MDnsManager(  503): 	at android.net.connectivity.com.android.server.NsdService$NsdStateMachine$EnabledState.processMessage(Unknown Source:1089)
+12-24 10:46:22.675 E/NsdService(  503): id 4 for 612 has no client mapping
+12-24 10:46:22.684 E/NsdService(  503): Unhandled { when=-7ms what=20 arg1=612 arg2=4 obj=android.net.connectivity.android.net.mdns.aidl.GetAddressInfo{id: 4, result: 612, hostname: Android.local., address: fe80::5054:ff:fe12:3456, interfaceIdx: 15, netId: 100} target=android.net.connectivity.com.android.internal.util.StateMachine$SmHandler }
+12-24 10:46:22.684 E/NsdService(  503): id 4 for 612 has no client mapping
+12-24 10:46:22.684 E/NsdService(  503): Unhandled { when=-16ms what=20 arg1=612 arg2=4 obj=android.net.connectivity.android.net.mdns.aidl.GetAddressInfo{id: 4, result: 612, hostname: Android.local., address: fec0::5054:ff:fe12:3456, interfaceIdx: 15, netId: 100} target=android.net.connectivity.com.android.internal.util.StateMachine$SmHandler }
+12-24 10:46:22.686 E/NsdService(  503): id 6 for 612 has no client mapping
+12-24 10:46:22.686 E/NsdService(  503): Unhandled { when=0 what=20 arg1=612 arg2=6 obj=android.net.connectivity.android.net.mdns.aidl.GetAddressInfo{id: 6, result: 612, hostname: Android.local., address: fec0::457c:c854:cb14:a1b9, interfaceIdx: 16, netId: 101} target=android.net.connectivity.com.android.internal.util.StateMachine$SmHandler }
+12-24 10:46:22.686 E/NsdService(  503): id 6 for 612 has no client mapping
+12-24 10:46:22.686 E/NsdService(  503): Unhandled { when=0 what=20 arg1=612 arg2=6 obj=android.net.connectivity.android.net.mdns.aidl.GetAddressInfo{id: 6, result: 612, hostname: Android.local., address: fe80::2b20:f7b8:3971:19a5, interfaceIdx: 16, netId: 101} target=android.net.connectivity.com.android.internal.util.StateMachine$SmHandler }
+12-24 10:46:22.686 E/NsdService(  503): id 6 for 612 has no client mapping
+12-24 10:46:22.686 E/NsdService(  503): Unhandled { when=0 what=20 arg1=612 arg2=6 obj=android.net.connectivity.android.net.mdns.aidl.GetAddressInfo{id: 6, result: 612, hostname: Android.local., address: fec0::e809:e741:8e66:7643, interfaceIdx: 16, netId: 101} target=android.net.connectivity.com.android.internal.util.StateMachine$SmHandler }
+12-24 10:46:22.822 I/adbd    (  399): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-24 10:46:22.826 I/adbd    (  399): [server]: Starting adbwifi tls handshake
+12-24 10:46:22.854 I/adbd    (  399): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-24 10:46:22.854 I/adbd    (  399): auth_key doesn't match [QAAAAK1AeE/b3DwUArqEgmr7xx+Yw2JIsEzy14GgnwyrglverHBJJzMjLXCWwVktqKunyXpJCu1oAuBtWOkGBbtomqFO07agIybIYPBs6oXq5R3w6Pn+NlKfCeB2rjtjXfyvxNXOtbpaK8HbP4vJ4/mv7q6CtrHeH0OcMHH91qDgcv0EeNeC/++IEu9uqfEzqG51zUqqQ51oqCv6Z8NjM0L/W9PqL9WiQwgz0opNyZYX1manll9WNAKAL+UcVC9jAK6hKgt7xHh27+nXn4SpBxQv0meFxGV7QqrIMdOZxjKU0R3S+uXRzAmd0zRfKbBvZOgx+PLzc1tQQVvuKE35jp3LRjCjRSjGneJBdsL9/7kdb3LJUwgNHijds9INsmcT+glT2NMk1NtO17oW5qtqPmTfpyL+ipG9rOqrFiHWEWLF8+1r71gKoRzEKWYUeLwqs4xT/4oDXMOT4fJ+PMXPjbpVRSlruWXtPLXNl9weXKEgcEI0kNi9SKQwHiCAaO0eyjM0H1hd6dWA94B4pDIgy/Yr3Nr4JSr8jWfJ3Ki1XNU/VEekuR4KPu2GZiXwFmwW6tReoM1G7DGK1HOiPNABbE4zzvCEKDqxNX+vay/HPD/dvz6I7Oz7SqzumfU7XKlEfSkwIWZU3HyKUkcuLq++1JtGo5LNWAkHsl43Bfp1Kn7UIc955S4XJwEAAQA= runner@unknown]
+12-24 10:46:22.854 I/adbd    (  399): Matched auth_key=QAAAAGHrct5fB8tJIQWnepaolUO65kH1bwh7FRS7+2kJE/vY9p1zPrCw3CZaow53W5Tzb6D8VI2ayYY7gwP43KylyXVSJQUtuWhx11rPPuMJrQ3GAGA9UfurcmajzHejeVA1vmt9I7B0/HS5hCol1/VTbssyfnKlcQJ2/wGOqP3lbFRlZNhahSPzjoQoKlatlFXqyGQG/aeTvigAVUQqCMWdIoiu5HO7qGKJhU7WoKfrgI8mvRibxBuIg5euJmsTBBC1w7xP1KVmZaUAHp29cazdDyAipKBArAW4RgeExzTm/w69SZzBY5327ssxUiD9AJgnvts/KqLdg9VFvnHNjDKWobLZd6KkdgBlbg9i2DKi4GnsErvRESiEvjkRs2Ajm7XcQS6/yG6ar48yOFTkXB/ECwgh9AAGjrqc1Zt9FXZ3GnI+RzDUtA9qAh4B1JIwo5NwRpamO9ILMMXcWgtsRoevFXvam8fJd8K6IV4h/mvnnBPMf1ulIM2ZGuIkMBtqWd791zGeT5ZIqplMuBQvqRQ/kVJruJR0UtwSokecLQoIjPCd/d2UB7yS9yeXfYEL56U0eZd7R+PziHlAtANv8Y7WTh6/iWZnGx6W7XoLnCRbwgWjoFSZsfYOHK5pb9wEM48955m1v4mwEctF6Tubup7dZ9AwhykS+qQWMYYjS+4aDjxR5GhxfAEAAQA= SaraHome@box
+12-24 10:46:22.855 I/adbd    (  399): auth_key=QAAAAGHrct5fB8tJIQWnepaolUO65kH1bwh7FRS7+2kJE/vY9p1zPrCw3CZaow53W5Tzb6D8VI2ayYY7gwP43KylyXVSJQUtuWhx11rPPuMJrQ3GAGA9UfurcmajzHejeVA1vmt9I7B0/HS5hCol1/VTbssyfnKlcQJ2/wGOqP3lbFRlZNhahSPzjoQoKlatlFXqyGQG/aeTvigAVUQqCMWdIoiu5HO7qGKJhU7WoKfrgI8mvRibxBuIg5euJmsTBBC1w7xP1KVmZaUAHp29cazdDyAipKBArAW4RgeExzTm/w69SZzBY5327ssxUiD9AJgnvts/KqLdg9VFvnHNjDKWobLZd6KkdgBlbg9i2DKi4GnsErvRESiEvjkRs2Ajm7XcQS6/yG6ar48yOFTkXB/ECwgh9AAGjrqc1Zt9FXZ3GnI+RzDUtA9qAh4B1JIwo5NwRpamO9ILMMXcWgtsRoevFXvam8fJd8K6IV4h/mvnnBPMf1ulIM2ZGuIkMBtqWd791zGeT5ZIqplMuBQvqRQ/kVJruJR0UtwSokecLQoIjPCd/d2UB7yS9yeXfYEL56U0eZd7R+PziHlAtANv8Y7WTh6/iWZnGx6W7XoLnCRbwgWjoFSZsfYOHK5pb9wEM48955m1v4mwEctF6Tubup7dZ9AwhykS+qQWMYYjS+4aDjxR5GhxfAEAAQA= SaraHome@box
+12-24 10:46:22.855 I/adbd    (  399): adbd_auth: marking framework writable
+12-24 10:46:22.856 I/SaraHome( 4626): box: linked on 46677
+12-24 10:46:35.402 I/adbd    (  399): persist.adb.tls_server.enable changed to 0
+12-24 10:46:35.403 I/adbd    (  399): adbd_auth: marking framework writable
+12-24 10:46:35.406 I/adbd    (  399): Calling send_auth_request...
+12-24 10:46:35.409 I/adbd    (  399): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-24 10:46:35.409 I/adbd    (  399): adb client authorized
+12-24 10:46:35.409 I/SaraHome( 4626): box: linked on 5555
+12-24 10:46:35.410 I/adbd    (  399): Waiting for persist.adb.tls_server.enable=1
+12-24 10:46:35.415 I/adbd    (  399): adbd_auth: received packet: DA
+12-24 10:46:35.415 E/adbd    (  399): adbd_auth: unhandled packet: DA
+12-24 10:46:35.415 I/adbd    (  399): adbd_auth: received new framework fd -1 (current = 25)
+12-24 10:46:35.416 W/AdbDebuggingManager(  503): Read failed with count -1
+12-24 10:46:35.416 I/adbd    (  399): adbd_auth: received a new framework connection
+12-24 10:46:35.416 I/adbd    (  399): adbd_auth: received new framework fd 13 (current = -1)
