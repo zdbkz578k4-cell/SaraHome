@@ -796,6 +796,7 @@ final class CarHome {
         boxPage.close();
         pause();
         sounds.destroy();
+        matches.destroy();
         deck.destroy();
         if (map != null) map.destroy();
         handler.removeCallbacksAndMessages(null);

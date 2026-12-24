@@ -106,7 +106,7 @@ final class Matches {
     // The screen's thread only.
     private List<Match> all = Collections.emptyList();
     private final long[] readAt = new long[SLUGS.length];
-    private boolean busy = true;
+    private boolean busy = true, gone;
     private int failed;
     private long nextWhole, nextLive;
     private final Map<String, Bitmap> crests = new HashMap<>();
@@ -132,7 +132,12 @@ final class Matches {
 
     private void changed() {
         main.removeCallbacks(tell);
-        changed.run();
+        if (!gone) changed.run();
+    }
+
+    /** The home is closed or built again: an answer still on its way is kept, and shown by the next one. */
+    void destroy() {
+        gone = true;
     }
 
     // ================================================================ what the screens ask
