@@ -1,0 +1,57 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 449
+WaitTime: 451
+Complete
+S100 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S100 map: touch «القائمة السريعة»
+S100 map: desc:القائمة_السريعة done
+S100 map: touch «الإعدادات»
+S100 map: text:الإعدادات done
+S100 map: wait:3 done
+S100 map: touch «المحفوظات والنسخ»
+S100 map: desc:المحفوظات_والنسخ done
+S100 map: wait:2 done
+S100 map: touch «حفظ في ملف»
+S100 map: desc:حفظ_في_ملف done
+S100 map: wait:5 done
+S100 map: on screen: Downloads" Files in Downloads" Downloads" No items" SaraHome-2026-12-24.json" SAVE" 
+S100 map: see done
+S100 map: touch «SAVE»
+S100 map: text:SAVE done
+S100 map: wait:5 done
+S100 map: on screen: الإعدادات" المظهر" التطبيقات والمقود" الموقع والطقس" المحفوظات والنسخ" التحديث وحول التطبيق" السور المحفوظة للطريق" لا شيء محفوظ. احفظ السور من مكتبة القرآن بالسهم بجانب السورة" نسخة من إعداداتك" لم تُحفظ نسخة بعد" احفظ الآن" نسخة في ملف" على الفلاش أو ذاكرة العلبة، لتنقلها إلى جهاز آخر" حفظ في ملف" فتح ملف" 9:30" م" 20°" الخميس 24 ديسمبر" غائم جزئيًا · 20° / 7°" المس لاختيار مقطع من يوتيوب" يوتيوب" ملء الشاشة" إذاعة القرآن الكريم — تلاوات متنوعة" إذاعة مباشرة 24 ساعة" مباشر" القرآن" الإذاعة" المباريات" السبت 3:30 م" أستون فيلا" ضد" ليدز" التالية:" إذاعة الشيخ ماهر المعيقلي" Maps" YT Music" Yo
+S100 map: see done
+S100 map: touch «فتح ملف»
+S100 map: desc:فتح_ملف done
+S100 map: wait:2 done
+S100 map: slide «اسحب ثم اختر الملف»
+S100 map: slide:اسحب_ثم_اختر_الملف done
+S100 map: wait:5 done
+S100 map: on screen: Downloads" Images" Audio" Videos" Documents" Large files" This week" Files in Downloads" Downloads" SaraHome-2026-12-24.json" 709 B" 2:16 PM" 
+S100 map: see done
+S100 map: touch «SaraHome-»
+S100 map: text:SaraHome- done
+S100 map: wait:8 done
+S100 map: on screen: 9:30" م" 20°" الخميس 24 ديسمبر" غائم جزئيًا · 20° / 7°" المس لاختيار مقطع من يوتيوب" يوتيوب" ملء الشاشة" إذاعة القرآن الكريم — تلاوات متنوعة" إذاعة مباشرة 24 ساعة" مباشر" القرآن" الإذاعة" المباريات" السبت 3:30 م" أستون فيلا" ضد" ليدز" التالية:" إذاعة الشيخ ماهر المعيقلي" Maps" YT Music" YouTube" Phone" Calendar" Chrome" Clock" كل التطبيقات" القائمة" OpenFreeMap · © OpenMapTiles · © OpenStreetMap" 
+S100 map: see done
+S100 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m51s611ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S100 map: location: last location=null
+S100 map: location: 10174/com.example.duohome/7A577F8F Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10174 com.example.duohome}]
+S100 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+2m51s611ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S100 map: location: 10174/com.example.duohome/7A577F8F Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10174 com.example.duohome}]
+S100 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m51s611ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S100 map: location: 12-24 11:15:34.529: fused provider +registration 10174/com.example.duohome/EA6E0C05 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S100 map: location: 12-24 11:15:34.539: fused provider +registration 10174/com.example.duohome/20E1CDBC -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S100 Total frames rendered: 141
+S100 Janky frames: 114 (80.85%)
+S100 Janky frames (legacy): 108 (76.60%)
+S100 50th percentile: 65ms
+S100 90th percentile: 300ms
+S100 99th percentile: 600ms
+S100 50th gpu percentile: 4950ms
+S100 90th gpu percentile: 4950ms
+S100 99th gpu percentile: 4950ms
+S100 1280x720 ar - drive=off: 697323 bytes

@@ -1,0 +1,206 @@
+12-24 14:15:13.405   516   804 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10174, mPackageName='com.example.duohome'}
+12-24 14:15:13.406  1030  1030 D MediaPlayerList: Name of package changed: com.example.duohome
+12-24 14:15:13.474  1062  1062 D CarrierSvcBindHelper: onPackageAdded: com.example.duohome
+12-24 14:15:13.485  1062  1062 D ImsResolver: maybeAddedImsService, packageName: com.example.duohome
+12-24 14:15:13.509  1030  1030 D MediaPlayerList: Name of package changed: com.example.duohome
+12-24 14:15:13.530  1062  1062 D CarrierSvcBindHelper: onPackageModified: com.example.duohome
+12-24 14:15:13.533  1062  1062 D ImsResolver: maybeAddedImsService, packageName: com.example.duohome
+12-24 14:15:13.809  1425  3012 I BlockstoreStorage: Clearing Blockstore Data for package com.example.duohome [CONTEXT service_id=258 ]
+12-24 14:15:13.941   516  1704 W BackupTransportManager: Package com.example.duohome enabled setting: 0
+12-24 14:15:13.957  1155  3629 I FontLog : Package com.example.duohome has no metadata [CONTEXT service_id=132 ]
+12-24 14:15:15.969  1697  1697 I AiAiEcho: EchoSearch: AppFetcherImpl is initialized with [19] apps [time=15, reason=com.example.duohome is added]
+12-24 14:15:24.439  4588  4588 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:24.524  5062  5062 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:33.494   516  1136 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 0
+12-24 14:15:33.600   516  2493 D CoreBackPreview: Window{ce416f1 u0 Splash Screen com.example.duohome}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@4caefdc, mPriority=0}
+12-24 14:15:33.622   516   554 I ActivityManager: Start proc 5568:com.example.duohome/u0a174 for top-activity {com.example.duohome/com.example.duohome.HomeActivity}
+12-24 14:15:33.638  5568  5568 I example.duohome: Using CollectorTypeCC GC.
+12-24 14:15:33.638  5568  5568 W example.duohome: Unexpected CPU variant for x86: x86_64.
+12-24 14:15:33.638  5568  5568 W example.duohome: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-24 14:15:33.857  5568  5568 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~Go4eF2yOGSO7odBpH4sPog==/com.example.duohome-Ch4xEwH42_Hwp46WwPuw3g==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~Go4eF2yOGSO7odBpH4sPog==/com.example.duohome-Ch4xEwH42_Hwp46WwPuw3g==/lib/x86_64:/data/app/~~Go4eF2yOGSO7odBpH4sPog==/com.example.duohome-Ch4xEwH42_Hwp46WwPuw3g==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.example.duohome
+12-24 14:15:33.974  5568  5568 V GraphicsEnvironment: ANGLE Developer option for 'com.example.duohome' set to: 'default'
+12-24 14:15:34.014  5568  5568 V GraphicsEnvironment: ANGLE GameManagerService for com.example.duohome: false
+12-24 14:15:34.614   516  2413 W ActivityManager: Unable to start service Intent { act=com.example.duohome.osmandbridge.NAV pkg=com.example.duohome.osmandbridge } U=0: not found
+12-24 14:15:34.809   516  1935 D CoreBackPreview: Window{5b55468 u0 com.example.duohome/com.example.duohome.HomeActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@da0c762, mPriority=0}
+12-24 14:15:35.752   516   542 I ActivityTaskManager: Displayed com.example.duohome/.HomeActivity: +2s245ms
+12-24 14:15:35.987   516   539 D CoreBackPreview: Window{ce416f1 u0 Splash Screen com.example.duohome}: Setting back callback null
+12-24 14:15:35.987   516  2488 W InputManager-JNI: Input channel object 'ce416f1 Splash Screen com.example.duohome (client)' was disposed without first being removed with the input manager!
+12-24 14:15:37.272  1623  1623 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.example.duohome fieldId=-1 fieldName=null extras=null}, false)
+12-24 14:15:37.377   516   940 W UriGrantsManagerService: No permission grants found for com.example.duohome
+12-24 14:15:38.265  5568  5579 I example.duohome: NativeAlloc concurrent copying GC freed 711315(24MB) AllocSpace objects, 108(16MB) LOS objects, 49% free, 9698KB/18MB, paused 64us,18us total 386.764ms
+12-24 14:15:39.000  5696  5696 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:39.093   516  1686 W UriGrantsManagerService: No permission grants found for com.example.duohome
+12-24 14:15:39.239  5568  5579 I example.duohome: Background young concurrent copying GC freed 236750(8813KB) AllocSpace objects, 72(5560KB) LOS objects, 46% free, 10MB/18MB, paused 67us,19us total 143.799ms
+12-24 14:15:40.149  5568  5780 D ProfileInstaller: Installing profile for com.example.duohome
+12-24 14:15:41.927  5806  5806 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:44.023  5842  5842 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:45.499  5889  5889 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:46.675  5930  5930 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:47.521   516  1680 W UriGrantsManagerService: No permission grants found for com.example.duohome
+12-24 14:15:47.651  5961  5961 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:47.790   516  1680 I ActivityManager: Force stopping com.example.duohome appid=10174 user=0: from pid 5983
+12-24 14:15:47.790   516  1680 I ActivityManager: Killing 5568:com.example.duohome/u0a174 (adj 0): stop com.example.duohome due to from pid 5983
+12-24 14:15:47.792   516  1680 W ActivityTaskManager: Force removing ActivityRecord{f354ac6 u0 com.example.duohome/.HomeActivity} t9 f}}: app died, no saved state
+12-24 14:15:47.794   516  1680 W InputManager-JNI: Input channel object '5b55468 com.example.duohome/com.example.duohome.HomeActivity (client)' was disposed without first being removed with the input manager!
+12-24 14:15:47.796   516  1680 W InputManager-JNI: Input channel object 'Letterbox_left_ActivityRecord{f354ac6 u0 com.example.duohome/.HomeActivity} t9} (client)' was disposed without first being removed with the input manager!
+12-24 14:15:47.796   516  1680 W InputManager-JNI: Input channel object 'Letterbox_top_ActivityRecord{f354ac6 u0 com.example.duohome/.HomeActivity} t9} (client)' was disposed without first being removed with the input manager!
+12-24 14:15:47.796   516  1680 W InputManager-JNI: Input channel object 'Letterbox_right_ActivityRecord{f354ac6 u0 com.example.duohome/.HomeActivity} t9} (client)' was disposed without first being removed with the input manager!
+12-24 14:15:47.796   516  1680 W InputManager-JNI: Input channel object 'Letterbox_bottom_ActivityRecord{f354ac6 u0 com.example.duohome/.HomeActivity} t9} (client)' was disposed without first being removed with the input manager!
+12-24 14:15:47.816  1062  1062 D CarrierSvcBindHelper: onHandleForceStop: [com.example.duohome]
+12-24 14:15:47.890   516  2175 V ActivityManager: Got obituary of 5568:com.example.duohome
+12-24 14:15:47.941   516  2491 I ActivityManager: Force stopping com.example.duohome appid=10174 user=0: from pid 5993
+12-24 14:15:47.953  1062  1062 D CarrierSvcBindHelper: onHandleForceStop: [com.example.duohome]
+12-24 14:15:48.180   516  1176 I ActivityManager: Force stopping com.example.duohome appid=10174 user=0: from pid 6001
+12-24 14:15:48.198  1623  1623 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.example.duohome fieldId=-1 fieldName=null extras=null}, true)
+12-24 14:15:48.246  1062  1062 D CarrierSvcBindHelper: onHandleForceStop: [com.example.duohome]
+12-24 14:15:48.571  1623  1623 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.example.duohome fieldId=-1 fieldName=null extras=null}, true)
+12-24 14:15:49.192  6037  6037 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:49.937  6124  6124 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:50.104  6153  6153 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:50.430  6185  6185 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:50.729  6214  6214 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:50.906  1090  1147 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity}
+12-24 14:15:50.925  6236  6236 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:51.050  6257  6257 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:51.149  6276  6276 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:51.240  6295  6295 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:51.327  6315  6315 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:51.413  6334  6334 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:51.476  6353  6353 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:51.570  6372  6372 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:51.629  6391  6391 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:51.696  6410  6410 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:51.757  6429  6429 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:51.818  6448  6448 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:51.875  6468  6468 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:51.943  6488  6488 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:52.001  6507  6507 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:52.056  6526  6526 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:52.107  6545  6545 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:52.181  6564  6564 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:52.240  6590  6590 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:15:52.928   516  1136 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 0
+12-24 14:15:52.967   516   554 I ActivityManager: Start proc 6673:com.example.duohome/u0a174 for top-activity {com.example.duohome/com.example.duohome.HomeActivity}
+12-24 14:15:52.978  6673  6673 I example.duohome: Using CollectorTypeCC GC.
+12-24 14:15:52.979  6673  6673 W example.duohome: Unexpected CPU variant for x86: x86_64.
+12-24 14:15:52.979  6673  6673 W example.duohome: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-24 14:15:53.026   516  2487 D CoreBackPreview: Window{5d60a92 u0 Splash Screen com.example.duohome}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@f664060, mPriority=0}
+12-24 14:15:53.041  6673  6673 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~Go4eF2yOGSO7odBpH4sPog==/com.example.duohome-Ch4xEwH42_Hwp46WwPuw3g==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~Go4eF2yOGSO7odBpH4sPog==/com.example.duohome-Ch4xEwH42_Hwp46WwPuw3g==/lib/x86_64:/data/app/~~Go4eF2yOGSO7odBpH4sPog==/com.example.duohome-Ch4xEwH42_Hwp46WwPuw3g==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.example.duohome
+12-24 14:15:53.053  6673  6673 V GraphicsEnvironment: ANGLE Developer option for 'com.example.duohome' set to: 'default'
+12-24 14:15:53.058  6673  6673 V GraphicsEnvironment: ANGLE GameManagerService for com.example.duohome: false
+12-24 14:15:53.200   516  1687 W ActivityManager: Unable to start service Intent { act=com.example.duohome.osmandbridge.NAV pkg=com.example.duohome.osmandbridge } U=0: not found
+12-24 14:15:53.259   516  1687 D CoreBackPreview: Window{dd13026 u0 com.example.duohome/com.example.duohome.HomeActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@9e475, mPriority=0}
+12-24 14:15:53.379   516   542 I ActivityTaskManager: Displayed com.example.duohome/.HomeActivity: +449ms
+12-24 14:15:53.438   516  1176 W InputManager-JNI: Input channel object '5d60a92 Splash Screen com.example.duohome (client)' was disposed without first being removed with the input manager!
+12-24 14:15:53.440   516  1686 D CoreBackPreview: Window{5d60a92 u0 Splash Screen com.example.duohome EXITING}: Setting back callback null
+12-24 14:15:53.501  1623  1623 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.example.duohome fieldId=-1 fieldName=null extras=null}, false)
+12-24 14:15:54.561   516  1136 W UriGrantsManagerService: No permission grants found for com.example.duohome
+12-24 14:15:55.762   516  2493 W UriGrantsManagerService: No permission grants found for com.example.duohome
+12-24 14:15:58.757  6673  7047 D ProfileInstaller: Skipping profile installation for com.example.duohome
+12-24 14:15:59.195   516   539 W UriGrantsManagerService: No permission grants found for com.example.duohome
+12-24 14:16:03.649  7186  7186 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:16:03.699  7207  7207 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:16:03.752  7226  7226 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:16:03.817  7245  7245 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:16:06.202   516   540 W UriGrantsManagerService: No permission grants found for com.example.duohome
+12-24 14:16:08.065  7307  7307 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:16:08.131  7326  7326 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:16:08.200  7345  7345 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 14:16:09.377  7370  7370 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 14:16:09.380  7370  7370 I AndroidRuntime: Using default boot image
+12-24 14:16:09.380  7370  7370 I AndroidRuntime: Leaving lock profiling enabled
+12-24 14:16:09.896  7370  7370 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 14:16:10.923  7370  7370 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1af96; boundsInParent: Rect(1048576, 0 - 1048576, 20); boundsInScreen: Rect(914, 357 - 914, 377); packageName: com.example.duohome; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-24 14:16:10.927  7370  7370 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@26005; boundsInParent: Rect(0, 0 - 272, 0); boundsInScreen: Rect(75, 367 - 347, 367); packageName: com.example.duohome; className: android.widget.ScrollView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: true; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SCROLL_FORWARD - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null, AccessibilityAction: ACTION_SCROLL_DOWN - null]; isTextSelectable: false
+12-24 14:16:10.939  7370  7370 D AndroidRuntime: Shutting down VM
+12-24 14:16:11.812   516   539 D CoreBackPreview: Window{851feb2 u0 com.example.duohome/com.example.duohome.HomeActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@cc8575f, mPriority=0}
+12-24 14:16:13.861  7437  7437 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 14:16:13.865  7437  7437 I AndroidRuntime: Using default boot image
+12-24 14:16:13.865  7437  7437 I AndroidRuntime: Leaving lock profiling enabled
+12-24 14:16:13.930  7437  7437 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 14:16:14.944  7437  7437 D AndroidRuntime: Shutting down VM
+12-24 14:16:15.809   516  1935 D CoreBackPreview: Window{851feb2 u0 com.example.duohome/com.example.duohome.HomeActivity}: Setting back callback null
+12-24 14:16:15.866   516  1935 W InputManager-JNI: Input channel object '851feb2 com.example.duohome/com.example.duohome.HomeActivity (client)' was disposed without first being removed with the input manager!
+12-24 14:16:15.895  1623  1623 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.example.duohome fieldId=-1 fieldName=null extras=null}, false)
+12-24 14:16:20.851  7466  7466 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 14:16:20.853  7466  7466 I AndroidRuntime: Using default boot image
+12-24 14:16:20.853  7466  7466 I AndroidRuntime: Leaving lock profiling enabled
+12-24 14:16:20.909  7466  7466 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 14:16:21.928  7466  7466 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1afaf; boundsInParent: Rect(1048576, 0 - 1048576, 20); boundsInScreen: Rect(914, 357 - 914, 377); packageName: com.example.duohome; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-24 14:16:21.932  7466  7466 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@2601e; boundsInParent: Rect(0, 0 - 272, 0); boundsInScreen: Rect(75, 367 - 347, 367); packageName: com.example.duohome; className: android.widget.ScrollView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: true; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SCROLL_FORWARD - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null, AccessibilityAction: ACTION_SCROLL_DOWN - null]; isTextSelectable: false
+12-24 14:16:21.943  7466  7466 D AndroidRuntime: Shutting down VM
+12-24 14:16:26.886  7548  7548 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 14:16:26.889  7548  7548 I AndroidRuntime: Using default boot image
+12-24 14:16:26.889  7548  7548 I AndroidRuntime: Leaving lock profiling enabled
+12-24 14:16:26.982  7548  7548 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 14:16:28.002  7548  7548 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1afba; boundsInParent: Rect(1048576, 0 - 1048576, 20); boundsInScreen: Rect(914, 357 - 914, 377); packageName: com.example.duohome; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-24 14:16:28.006  7548  7548 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@26029; boundsInParent: Rect(0, 0 - 272, 0); boundsInScreen: Rect(75, 367 - 347, 367); packageName: com.example.duohome; className: android.widget.ScrollView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: true; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SCROLL_FORWARD - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null, AccessibilityAction: ACTION_SCROLL_DOWN - null]; isTextSelectable: false
+12-24 14:16:28.017  7548  7548 D AndroidRuntime: Shutting down VM
+12-24 14:16:35.917  7602  7602 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 14:16:35.920  7602  7602 I AndroidRuntime: Using default boot image
+12-24 14:16:35.920  7602  7602 I AndroidRuntime: Leaving lock profiling enabled
+12-24 14:16:35.980  7602  7602 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 14:16:36.999  7602  7602 D AndroidRuntime: Shutting down VM
+12-24 14:16:37.871  7622  7622 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 14:16:37.873  7622  7622 I AndroidRuntime: Using default boot image
+12-24 14:16:37.873  7622  7622 I AndroidRuntime: Leaving lock profiling enabled
+12-24 14:16:37.934  7622  7622 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 14:16:38.945  7622  7622 D AndroidRuntime: Shutting down VM
+12-24 14:16:39.990   516   910 W ActivityManager: Unable to start service Intent { act=com.example.duohome.osmandbridge.NAV pkg=com.example.duohome.osmandbridge } U=0: not found
+12-24 14:16:40.920  1623  1623 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.example.duohome fieldId=-1 fieldName=null extras=null}, false)
+12-24 14:16:44.063   516  1935 W NotificationService: Toast already killed. pkg=com.example.duohome token=android.os.BinderProxy@b23860
+12-24 14:16:46.844  7662  7662 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 14:16:46.846  7662  7662 I AndroidRuntime: Using default boot image
+12-24 14:16:46.846  7662  7662 I AndroidRuntime: Leaving lock profiling enabled
+12-24 14:16:46.906  7662  7662 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 14:16:47.920  7662  7662 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1afd9; boundsInParent: Rect(1048576, 0 - 1048576, 20); boundsInScreen: Rect(914, 357 - 914, 377); packageName: com.example.duohome; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-24 14:16:47.925  7662  7662 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@26048; boundsInParent: Rect(0, 0 - 272, 0); boundsInScreen: Rect(75, 367 - 347, 367); packageName: com.example.duohome; className: android.widget.ScrollView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: true; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SCROLL_FORWARD - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null, AccessibilityAction: ACTION_SCROLL_DOWN - null]; isTextSelectable: false
+12-24 14:16:47.935  7662  7662 D AndroidRuntime: Shutting down VM
+12-24 14:16:48.809  7682  7682 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 14:16:48.811  7682  7682 I AndroidRuntime: Using default boot image
+12-24 14:16:48.811  7682  7682 I AndroidRuntime: Leaving lock profiling enabled
+12-24 14:16:48.872  7682  7682 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 14:16:49.887  7682  7682 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1afea; boundsInParent: Rect(1048576, 0 - 1048576, 20); boundsInScreen: Rect(914, 357 - 914, 377); packageName: com.example.duohome; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-24 14:16:49.894  7682  7682 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@26059; boundsInParent: Rect(0, 0 - 272, 0); boundsInScreen: Rect(75, 367 - 347, 367); packageName: com.example.duohome; className: android.widget.ScrollView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: true; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SCROLL_FORWARD - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null, AccessibilityAction: ACTION_SCROLL_DOWN - null]; isTextSelectable: false
+12-24 14:16:49.902  7682  7682 D AndroidRuntime: Shutting down VM
+12-24 14:16:50.765   516   928 D CoreBackPreview: Window{f945c8f u0 com.example.duohome/com.example.duohome.HomeActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@68432ab, mPriority=0}
+12-24 14:16:54.830  7754  7754 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 14:16:54.833  7754  7754 I AndroidRuntime: Using default boot image
+12-24 14:16:54.833  7754  7754 I AndroidRuntime: Leaving lock profiling enabled
+12-24 14:16:54.924  7754  7754 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 14:16:55.946  7754  7754 D AndroidRuntime: Shutting down VM
+12-24 14:16:58.464   516   928 D CoreBackPreview: Window{f945c8f u0 com.example.duohome/com.example.duohome.HomeActivity}: Setting back callback null
+12-24 14:16:58.465   516   928 W InputManager-JNI: Input channel object 'f945c8f com.example.duohome/com.example.duohome.HomeActivity (client)' was disposed without first being removed with the input manager!
+12-24 14:16:58.481  1623  1623 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.example.duohome fieldId=-1 fieldName=null extras=null}, false)
+12-24 14:17:06.359  7837  7837 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 14:17:06.361  7837  7837 I AndroidRuntime: Using default boot image
+12-24 14:17:06.361  7837  7837 I AndroidRuntime: Leaving lock profiling enabled
+12-24 14:17:06.416  7837  7837 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 14:17:07.433  7837  7837 D AndroidRuntime: Shutting down VM
+12-24 14:17:08.308  7857  7857 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 14:17:08.311  7857  7857 I AndroidRuntime: Using default boot image
+12-24 14:17:08.311  7857  7857 I AndroidRuntime: Leaving lock profiling enabled
+12-24 14:17:08.372  7857  7857 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 14:17:09.392  7857  7857 D AndroidRuntime: Shutting down VM
+12-24 14:17:10.299   516  2499 W ActivityManager: Unable to start service Intent { act=com.example.duohome.osmandbridge.NAV pkg=com.example.duohome.osmandbridge } U=0: not found
+12-24 14:17:10.430  6673  6683 I example.duohome: Background young concurrent copying GC freed 25515(1320KB) AllocSpace objects, 0(0B) LOS objects, 41% free, 5939KB/10197KB, paused 2.258ms,19us total 102.740ms
+12-24 14:17:10.497  6673  6673 I ActivityThread: Schedule relaunch activity: com.example.duohome.HomeActivity
+12-24 14:17:11.110   516   928 I MediaFocusControl: abandonAudioFocus() from uid/pid 10174/6673 clientId=android.media.AudioManager@eaf993fcom.example.duohome.QuranPlayer$$ExternalSyntheticLambda10@72fa20c
+12-24 14:17:11.115   516   928 D CoreBackPreview: Window{dd13026 u0 com.example.duohome/com.example.duohome.HomeActivity}: Setting back callback null
+12-24 14:17:11.152   516  2499 W ActivityManager: Unable to start service Intent { act=com.example.duohome.osmandbridge.NAV pkg=com.example.duohome.osmandbridge } U=0: not found
+12-24 14:17:11.167  1623  1623 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.example.duohome fieldId=-1 fieldName=null extras=null}, false)
+12-24 14:17:11.193  6673  6673 E ActivityThread: Activity com.example.duohome.HomeActivity has leaked ServiceConnection com.example.duohome.OsmAndLink$1@aad1318 that was originally bound here
+12-24 14:17:11.193  6673  6673 E ActivityThread: android.app.ServiceConnectionLeaked: Activity com.example.duohome.HomeActivity has leaked ServiceConnection com.example.duohome.OsmAndLink$1@aad1318 that was originally bound here
+12-24 14:17:11.193  6673  6673 E ActivityThread: 	at com.example.duohome.OsmAndLink.start(OsmAndLink.java:88)
+12-24 14:17:11.193  6673  6673 E ActivityThread: 	at com.example.duohome.CarDeck.resume(CarDeck.java:167)
+12-24 14:17:11.193  6673  6673 E ActivityThread: 	at com.example.duohome.CarHome.resume(CarHome.java:737)
+12-24 14:17:11.193  6673  6673 E ActivityThread: 	at com.example.duohome.HomeActivity.onResume(HomeActivity.java:270)
+12-24 14:17:11.209   516  2135 I WindowManager: finishDrawing of relaunch: Window{dd13026 u0 com.example.duohome/com.example.duohome.HomeActivity} 376ms
+12-24 14:17:14.327   516  2494 W NotificationService: Toast already killed. pkg=com.example.duohome token=android.os.BinderProxy@869a591
+12-24 14:17:20.299  7916  7916 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 14:17:20.301  7916  7916 I AndroidRuntime: Using default boot image
+12-24 14:17:20.301  7916  7916 I AndroidRuntime: Leaving lock profiling enabled
+12-24 14:17:20.360  7916  7916 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 14:17:21.370  7916  7916 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@f38f2; boundsInParent: Rect(1048576, 0 - 1048576, 20); boundsInScreen: Rect(914, 357 - 914, 377); packageName: com.example.duohome; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-24 14:17:21.373  7916  7916 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@fe961; boundsInParent: Rect(0, 0 - 272, 0); boundsInScreen: Rect(75, 367 - 347, 367); packageName: com.example.duohome; className: android.widget.ScrollView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: true; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SCROLL_FORWARD - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null, AccessibilityAction: ACTION_SCROLL_DOWN - null]; isTextSelectable: false
+12-24 14:17:21.383  7916  7916 D AndroidRuntime: Shutting down VM
