@@ -1,0 +1,48 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1316
+WaitTime: 1576
+Complete
+S98 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S98 map: touch «القائمة السريعة»
+S98 map: desc:القائمة_السريعة done
+S98 map: touch «الإعدادات»
+S98 map: text:الإعدادات done
+S98 map: wait:3 done
+S98 map: touch «التحديث وحول التطبيق»
+S98 map: desc:التحديث_وحول_التطبيق done
+S98 map: wait:2 done
+S98 map: on screen: الإعدادات" المظهر" التطبيقات والمقود" الموقع والطقس" المحفوظات والنسخ" التحديث وحول التطبيق" سارة هوم 5.8.0" أنت على آخر إصدار · فُحص اليوم" افحص الآن" التحديث التلقائي" يفحص كل يوم، ويثبّت والسيارة واقفة فقط" رسومات المقرئين" أصحاب الصور الأصلية ورخصها" عرض" المصادر والرخص" الخرائط والطقس والمباريات والخطوط" عرض" 10:30" ص" 19°" الخميس 24 ديسمبر" صافٍ · 20° / 7°" المس لاختيار مقطع من يوتيوب" يوتيوب" ملء الشاشة" إذاعة القرآن الكريم — تلاوات متنوعة" إذاعة مباشرة 24 ساعة" مباشر" القرآن" الإذاعة" المباريات" السبت 3:30 م" أستون فيلا" ضد" ليدز يونايتد" التالية:" إذاعة الشيخ ماهر المعيقلي" Maps" YT M
+S98 map: see done
+S98 map: touch «افحص الآن»
+S98 map: desc:افحص_الآن done
+S98 map: wait:12 done
+S98 map: on screen: الإعدادات" المظهر" التطبيقات والمقود" الموقع والطقس" المحفوظات والنسخ" التحديث وحول التطبيق" سارة هوم 5.8.0" أنت على آخر إصدار · فُحص اليوم" افحص الآن" التحديث التلقائي" يفحص كل يوم، ويثبّت والسيارة واقفة فقط" رسومات المقرئين" أصحاب الصور الأصلية ورخصها" عرض" المصادر والرخص" الخرائط والطقس والمباريات والخطوط" عرض" 10:30" ص" 19°" الخميس 24 ديسمبر" صافٍ · 20° / 7°" المس لاختيار مقطع من يوتيوب" يوتيوب" ملء الشاشة" إذاعة القرآن الكريم — تلاوات متنوعة" إذاعة مباشرة 24 ساعة" مباشر" القرآن" الإذاعة" المباريات" السبت 3:30 م" أستون فيلا" ضد" ليدز يونايتد" التالية:" إذاعة الشيخ ماهر المعيقلي" Maps" YT M
+S98 map: see done
+S98 map: back done
+S98 map: wait:2 done
+S98 map: on screen: 10:30" ص" 19°" الخميس 24 ديسمبر" صافٍ · 20° / 7°" المس لاختيار مقطع من يوتيوب" يوتيوب" ملء الشاشة" إذاعة القرآن الكريم — تلاوات متنوعة" إذاعة مباشرة 24 ساعة" مباشر" القرآن" الإذاعة" المباريات" السبت 3:30 م" أستون فيلا" ضد" ليدز يونايتد" التالية:" إذاعة الشيخ ماهر المعيقلي" Maps" YT Music" YouTube" Phone" Calendar" Chrome" Clock" Contacts" Drive" كل التطبيقات" القائمة" OpenFreeMap · © OpenMapTiles · © OpenStreetMap" 
+S98 map: see done
+S98 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+3m31s659ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S98 map: location: last location=null
+S98 map: location: 10192/com.example.duohome/7BCE888C Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S98 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+3m31s659ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S98 map: location: 10192/com.example.duohome/7BCE888C Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S98 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+3m31s659ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S98 map: location: 12-24 10:40:15.693: fused provider +registration 10192/com.example.duohome/69C41D79 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S98 map: location: 12-24 10:40:16.043: fused provider +registration 10192/com.example.duohome/C79F5E28 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S98 Total frames rendered: 43
+S98 Janky frames: 43 (100.00%)
+S98 Janky frames (legacy): 32 (74.42%)
+S98 50th percentile: 200ms
+S98 90th percentile: 750ms
+S98 99th percentile: 1200ms
+S98 50th gpu percentile: 4950ms
+S98 90th gpu percentile: 4950ms
+S98 99th gpu percentile: 4950ms
+S98 1920x720 ar - drive=off: 1054971 bytes
