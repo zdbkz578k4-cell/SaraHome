@@ -1,0 +1,38 @@
+--------- beginning of crash
+12-24 13:53:11.302  5437  5437 E AndroidRuntime: FATAL EXCEPTION: main
+12-24 13:53:11.302  5437  5437 E AndroidRuntime: Process: com.google.android.gms, PID: 5437
+12-24 13:53:11.302  5437  5437 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-24 13:53:11.443  1134  1134 E AndroidRuntime: FATAL EXCEPTION: main
+12-24 13:53:11.443  1134  1134 E AndroidRuntime: Process: com.android.phone, PID: 1134
+12-24 13:53:11.443  1134  1134 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-24 13:53:11.755  6387  6387 E AndroidRuntime: FATAL EXCEPTION: main
+12-24 13:53:11.755  6387  6387 E AndroidRuntime: Process: com.google.android.gms.persistent, PID: 6387
+12-24 13:53:11.755  6387  6387 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-24 13:53:11.760  1807  1807 E AndroidRuntime: FATAL EXCEPTION: main
+12-24 13:53:11.760  1807  1807 E AndroidRuntime: Process: com.google.android.googlequicksearchbox:interactor, PID: 1807
+12-24 13:53:11.760  1807  1807 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-24 13:53:16.333  7104  7104 E AndroidRuntime: FATAL EXCEPTION: main
+12-24 13:53:16.333  7104  7104 E AndroidRuntime: Process: com.android.systemui, PID: 7104
+12-24 13:53:16.333  7104  7104 E AndroidRuntime: java.lang.IllegalArgumentException: subscriptionId 1 is not in the list of valid subscriptions
+12-24 13:53:16.333  7104  7104 E AndroidRuntime: 	at com.android.systemui.statusbar.pipeline.mobile.data.repository.prod.MobileConnectionsRepositoryImpl.getRepoForSubId(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:7)
+12-24 13:53:16.333  7104  7104 E AndroidRuntime: 	at com.android.systemui.statusbar.pipeline.mobile.data.repository.MobileRepositorySwitcher.getRepoForSubId(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:24)
+12-24 13:53:16.333  7104  7104 E AndroidRuntime: 	at com.android.systemui.statusbar.pipeline.mobile.ui.viewmodel.MobileIconsViewModel.commonViewModelForSub(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:51)
+12-24 13:53:16.333  7104  7104 E AndroidRuntime: 	at com.android.systemui.statusbar.pipeline.mobile.ui.viewmodel.MobileIconsViewModel.viewModelForSub(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:1)
+12-24 13:53:16.333  7104  7104 E AndroidRuntime: 	at com.android.systemui.statusbar.phone.StatusBarIconController$IconManager.addHolder(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:91)
+12-24 13:53:16.333  7104  7104 E AndroidRuntime: 	at com.android.systemui.statusbar.phone.StatusBarIconController$DarkIconManager.onIconAdded(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:1)
+12-24 13:53:16.333  7104  7104 E AndroidRuntime: 	at com.android.systemui.statusbar.phone.StatusBarIconControllerImpl.addIconGroup(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:91)
+12-24 13:53:16.333  7104  7104 E AndroidRuntime: 	at com.android.systemui.statusbar.phone.fragment.CollapsedStatusBarFragment.onViewCreated(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:315)
+12-24 13:53:16.333  7104  7104 E AndroidRuntime: 	at android.app.FragmentManagerImpl.moveToState(FragmentManager.java:1313)
+12-24 13:53:16.333  7104  7104 E AndroidRuntime: 	at android.app.FragmentManagerImpl.addAddedFragments(FragmentManager.java:2431)
+12-24 13:53:16.333  7104  7104 E AndroidRuntime: 	at android.app.FragmentManagerImpl.executeOpsTogether(FragmentManager.java:2210)
+12-24 13:53:16.333  7104  7104 E AndroidRuntime: 	at android.app.FragmentManagerImpl.removeRedundantOperationsAndExecute(FragmentManager.java:2166)
+12-24 13:53:16.333  7104  7104 E AndroidRuntime: 	at android.app.FragmentManagerImpl.execPendingActions(FragmentManager.java:2067)
+12-24 13:53:16.333  7104  7104 E AndroidRuntime: 	at android.app.FragmentManagerImpl$1.run(FragmentManager.java:742)
+12-24 13:53:16.333  7104  7104 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-24 13:53:16.333  7104  7104 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-24 13:53:16.333  7104  7104 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-24 13:53:16.333  7104  7104 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-24 13:53:16.333  7104  7104 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-24 13:53:16.333  7104  7104 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-24 13:53:16.333  7104  7104 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-24 13:53:16.333  7104  7104 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)

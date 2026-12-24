@@ -1,0 +1,82 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+S66 mp3: made: public:7,305 mounted 78A6-15ED
+S66 mp3: disk disk:7,304, card: public:7,305 mounted 78A6-15ED
+S66 mp3: 1424 /mnt/media_rw/78A6-15ED/قصص مسموعة/رحلة الشمال - الجزء 1.mp3
+S66 mp3: 1296 /mnt/media_rw/78A6-15ED/قصص مسموعة/رحلة الشمال - الجزء 2.mp3
+S66 mp3: 1472 /mnt/media_rw/78A6-15ED/قصص مسموعة/رحلة الشمال - الجزء 10.mp3
+S66 mp3: 832 /mnt/media_rw/78A6-15ED/قصص مسموعة/حكايات الجدة.mp3
+S66 mp3: 1824 /mnt/media_rw/78A6-15ED/كتب صوتية/إدارة_الوقت_الفصل_1.mp3
+S66 mp3: 1648 /mnt/media_rw/78A6-15ED/كتب صوتية/إدارة_الوقت_الفصل_2.mp3
+S66 mp3: 2832 /mnt/media_rw/78A6-15ED/تسجيلات/مجلس الخميس.mp3
+S66 mp3: 720 /mnt/media_rw/78A6-15ED/Lessons/01 - English lesson one.mp3
+S66 mp3: 768 /mnt/media_rw/78A6-15ED/Lessons/02 - English lesson two.mp3
+S66 mp3: 3824 /mnt/media_rw/78A6-15ED/Lessons/03 - A long English lesson with a long name.mp3
+S66 mp3: 544 /mnt/media_rw/78A6-15ED/مخفي/قصة قبل النوم.mp3
+S66 mp3: 536 /sdcard/خاص/قصة قبل النوم.mp3
+S66 mp3: 416 /sdcard/خاص/حلقات/الحلقة 1.mp3
+S66 mp3: 240 /sdcard/Music/متفرقات/وصفة القهوة.mp3
+S66 mp3: 1064 /sdcard/Music/اجتماع الأحد.mp3
+S66 mp3: Result: Bundle[{}]
+S66 mp3: Result: Bundle[{}]
+S66 mp3: Row: 0 _data=/storage/emulated/0/Music/متفرقات/وصفة القهوة.mp3, duration=240768
+S66 mp3: Row: 1 _data=/storage/emulated/0/Music/اجتماع الأحد.mp3, duration=1083456
+S66 mp3: Row: 2 _data=/storage/emulated/0/Music/ملف تالف.mp3, duration=NULL
+S66 mp3: Row: 3 _data=/storage/emulated/0/Download/نوع aac.aac, duration=20062
+S66 mp3: Row: 4 _data=/storage/emulated/0/Download/نوع amr.amr, duration=20020
+S66 mp3: Row: 5 _data=/storage/emulated/0/Download/نوع flac.flac, duration=20000
+S66 mp3: Row: 6 _data=/storage/emulated/0/Download/نوع m4a.m4a, duration=20046
+S66 mp3: Row: 7 _data=/storage/emulated/0/Download/نوع m4b.m4b, duration=20046
+S66 mp3: Row: 8 _data=/storage/emulated/0/Download/نوع ogg.ogg, duration=20000
+S66 mp3: Row: 9 _data=/storage/emulated/0/Download/نوع opus.opus, duration=20000
+S66 mp3: Row: 10 _data=/storage/emulated/0/Download/نوع wav.wav, duration=20000
+S66 mp3: Row: 11 _data=/storage/78A6-15ED/قصص مسموعة/رحلة الشمال - الجزء 1.mp3, duration=1444608
+S66 mp3: Row: 12 _data=/storage/78A6-15ED/قصص مسموعة/رحلة الشمال - الجزء 2.mp3, duration=1324224
+S66 mp3: Row: 13 _data=/storage/78A6-15ED/قصص مسموعة/رحلة الشمال - الجزء 10.mp3, duration=1504800
+S66 mp3: Row: 14 _data=/storage/78A6-15ED/قصص مسموعة/حكايات الجدة.mp3, duration=842688
+S66 mp3: Row: 15 _data=/storage/78A6-15ED/كتب صوتية/إدارة_الوقت_الفصل_1.mp3, duration=1865952
+S66 mp3: Row: 16 _data=/storage/78A6-15ED/كتب صوتية/إدارة_الوقت_الفصل_2.mp3, duration=1685376
+S66 mp3: Row: 17 _data=/storage/78A6-15ED/تسجيلات/مجلس الخميس.mp3, duration=2889216
+S66 mp3: Row: 18 _data=/storage/78A6-15ED/Lessons/01 - English lesson one.mp3, duration=722304
+S66 mp3: Row: 19 _data=/storage/78A6-15ED/Lessons/02 - English lesson two.mp3, duration=782496
+S66 mp3: Row: 20 _data=/storage/78A6-15ED/Lessons/03 - A long English lesson with a long name.mp3, duration=3912480
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 508
+WaitTime: 547
+Complete
+S66 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S66 map: play done
+S66 map: wait:6 done
+S66 map: heard: Media button session is com.example.duohome/SaraHomeQuran (userId=0)
+S66 map: heard: SaraHomeQuran com.example.duohome/SaraHomeQuran (userId=0)
+S66 map: heard: package=com.example.duohome
+S66 map: heard: launchIntent=PendingIntent{f154a25: PendingIntentRecord{64607fa com.example.duohome startActivity}}
+S66 map: heard: state=PlaybackState {state=PLAYING(3), position=-1, buffered position=0, speed=1.0, updated=166010, actions=567, custom actions=[], active item id=-1, error=null}
+S66 map: heard: metadata: size=5, description=إذاعة القرآن الكريم — تلاوات متنوعة, إذاعة مباشرة 24 ساعة, null
+S66 map: 12-24 14:03:22.183  6282  6282 I SaraHome: sound files: 21, new drive: null
+S66 map: 12-24 14:03:23.232  6282  6282 I SaraHome: sound files: 21, new drive: null
+S66 map: 12-24 14:03:26.681  6282  6282 I SaraHome: sound files: 21, new drive: null
+S66 map: 12-24 14:03:33.684  6282  6282 I SaraHome: sound files: 21, new drive: null
+S66 map: heard done
+S66 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m52s512ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S66 map: location: last location=null
+S66 map: location: 10192/com.example.duohome/730512F5 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S66 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+2m52s512ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S66 map: location: 10192/com.example.duohome/730512F5 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S66 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m52s512ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S66 map: location: 12-24 11:02:03.333: fused provider +registration 10192/com.example.duohome/C17FFB50 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S66 map: location: 12-24 11:02:03.353: fused provider +registration 10192/com.example.duohome/FFBCFF76 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S66 Total frames rendered: 182
+S66 Janky frames: 182 (100.00%)
+S66 Janky frames (legacy): 175 (96.15%)
+S66 50th percentile: 101ms
+S66 90th percentile: 150ms
+S66 99th percentile: 700ms
+S66 50th gpu percentile: 4950ms
+S66 90th gpu percentile: 4950ms
+S66 99th gpu percentile: 4950ms
+S66 1280x720 ar - drive=off: 705829 bytes

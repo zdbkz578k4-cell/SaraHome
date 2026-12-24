@@ -1,70 +1,69 @@
-12-23 13:36:33.566 I/ActivityTaskManager(  491): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.setupwizard/.SetupWizardActivity (has extras)} from uid 0
-12-23 13:36:33.804 I/ActivityTaskManager(  491): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.settings/.FallbackHome (has extras)} from uid 0
-12-23 13:36:38.500 I/ActivityTaskManager(  491): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.sdksetup/.DefaultActivity (has extras)} from uid 0
-12-23 13:36:39.229 W/Looper  (  491): Slow delivery took 343ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=1
-12-23 13:36:39.247 E/AdbDebuggingManager(  491): Caught an exception opening the socket: java.io.IOException: Connection refused
-12-23 13:36:39.266 I/adbd    ( 1879): Waiting for persist.adb.tls_server.enable=1
-12-23 13:36:39.275 I/ActivityTaskManager(  491): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
-12-23 13:36:39.502 I/adbd    ( 1879): Calling send_auth_request...
-12-23 13:36:39.524 I/adbd    ( 1879): adbd_auth: loading keys from /data/misc/adb/adb_keys
-12-23 13:36:39.532 I/adbd    ( 1879): adb client authorized
-12-23 13:36:41.251 I/adbd    ( 1879): adbd_auth: received a new framework connection
-12-23 13:36:41.255 I/adbd    ( 1879): adbd_auth: received new framework fd 26 (current = -1)
-12-23 13:36:41.255 I/adbd    ( 1879): adbd_auth: marking framework writable
-12-23 13:36:41.482 I/ActivityTaskManager(  491): Displayed com.google.android.apps.nexuslauncher/.NexusLauncherActivity: +2s193ms
-12-23 13:36:42.053 I/ActivityTaskManager(  491): START u0 {act=com.google.android.apps.tips.action.COVERSHEET flg=0x14000000 pkg=com.google.android.apps.tips} from uid 10157
-12-23 13:37:13.705 I/ActivityTaskManager(  491): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
-12-23 13:37:14.810 I/ActivityTaskManager(  491): START u0 {act=android.content.pm.action.REQUEST_PERMISSIONS pkg=com.google.android.permissioncontroller cmp=com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity (has extras)} from uid 10174
-12-23 13:37:15.683 I/ActivityTaskManager(  491): Displayed com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity: +1s879ms
-12-23 13:37:17.386 I/SaraHome( 5597): sound files: 0 mp3, new drive: null
-12-23 13:37:17.612 I/SaraHome( 5597): sound files: 0 mp3, new drive: null
-12-23 13:37:20.808 I/SaraHome( 5597): sound files: 0 mp3, new drive: null
-12-23 13:37:27.826 I/SaraHome( 5597): sound files: 0 mp3, new drive: null
-12-23 13:37:34.644 I/ActivityTaskManager(  491): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
-12-23 13:37:53.267 W/AdbDebuggingManager(  491): Read failed with count -1
-12-23 13:37:53.269 E/AdbDebuggingManager(  491): Caught an exception opening the socket: java.io.IOException: Connection refused
-12-23 13:37:53.322 I/adbd    ( 7265): Waiting for persist.adb.tls_server.enable=1
-12-23 13:37:54.521 I/adbd    ( 7265): Calling send_auth_request...
-12-23 13:37:54.524 I/adbd    ( 7265): adbd_auth: loading keys from /data/misc/adb/adb_keys
-12-23 13:37:54.527 I/adbd    ( 7265): adb client authorized
-12-23 13:37:55.270 I/adbd    ( 7265): adbd_auth: received a new framework connection
-12-23 13:37:55.271 I/adbd    ( 7265): adbd_auth: received new framework fd 26 (current = -1)
-12-23 13:37:55.271 I/adbd    ( 7265): adbd_auth: marking framework writable
-12-23 13:38:00.353 I/SaraHome( 5597): box: step 2 cable
-12-23 13:38:00.836 I/adbd    ( 7265): Calling send_auth_request...
-12-23 13:38:00.838 I/adbd    ( 7265): adbd_auth: loading keys from /data/misc/adb/adb_keys
-12-23 13:38:00.838 I/adbd    ( 7265): Calling send_auth_request...
-12-23 13:38:00.839 I/adbd    ( 7265): prompting user to authorize key
-12-23 13:38:00.839 I/adbd    ( 7265): adbd_auth: sending prompt with id 1
-12-23 13:38:00.839 I/adbd    ( 7265): adbd_auth: prompting user for adb authentication
-12-23 13:38:00.839 I/adbd    ( 7265): adbd_auth: marking framework writable
-12-23 13:38:00.839 D/AdbDebuggingManager(  491): Received public key: QAAAAA/xfLsRIlBgiXc/0nKqgyGQR3YJqTWm4gGXQd1gXGcd/CdCWF3M/5ujGeOHvnLZefDsv6szSjah7qKMUNOiGQIEYgYCAd1M+W2wBABnzu4qidSQragL0IDUi7nbyUZiLLJ9zmrE52wYw4p41p7qeqrJ8teymyp+sGqSBqKZj6L1QgqQYgRAZqA2RsT5Kw3COHmT7DRDhsM9XSE3hjRZXCgeCY6KdRSChUDxQkZih9WE6CYdrSInKYgqu7hd+qw6Xr62dA411DpOuY7P+N8G+DMXPhlObrXNtZkqxU8s+411/05JPQc8pH45etXIRCNHloWAyr1b7y7f8ov5Knntbr2jZJKp033z1GFIOe7/U0gz5x73DG8OFY2Z2N4Ptd40mc2RYUx/RhGh2fdsbNdcA6mGWGShP3ca75REKOTmS5mGCaq9HU6Tzwh0hz7vyhzr6JJCAn21CM51Fil42tjhpkKBBMVMglAJWLhlR/9BoAX88xtIxN7JNIY3urNOgHPLFf6fdggReZmtzJnTrCb9h/pEe6ea9ubJdJYCtAum4xUrmOo/6YgY53UISiw+XVwDC/WSeX4bRN2CVBrJKaOLzbIepAPjmFXi5llSZHZiHYEU0DvFwhsROmcaBJtKzFzbUuK6lTz2ic8XDu0rhozzD9Lhjl8fXp7uypCkgWksO7KJgPqZQwEAAQA= SaraHome@box
-12-23 13:38:00.841 I/ActivityTaskManager(  491): START u0 {flg=0x10000000 cmp=com.android.systemui/.usb.UsbDebuggingActivity (has extras)} from uid 1000
-12-23 13:38:01.020 I/ActivityTaskManager(  491): Displayed com.android.systemui/.usb.UsbDebuggingActivity: +139ms
-12-23 13:38:05.658 I/adbd    ( 7265): adbd_auth: received packet: OK
-12-23 13:38:05.658 I/adbd    ( 7265): adb client 1 authorized
-12-23 13:38:05.658 I/adbd    ( 7265): adbd_auth: no prompts to send
-12-23 13:38:05.659 I/adbd    ( 7265): adb client authorized
-12-23 13:38:05.659 I/SaraHome( 5597): box: linked on 5555
-12-23 13:38:05.760 W/Looper  (  491): Slow dispatch took 102ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=8
-12-23 13:39:14.911 I/ActivityManager(  491): Killing 5597:com.example.duohome/u0a174 (adj 0): stop com.example.duohome due to from pid 9016
-12-23 13:39:14.912 W/ActivityTaskManager(  491): Force removing ActivityRecord{4bd41e6 u0 com.example.duohome/.HomeActivity} t9 f}}: app died, no saved state
-12-23 13:39:46.656 I/ActivityTaskManager(  491): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
-12-23 13:39:47.376 I/ActivityTaskManager(  491): Displayed com.example.duohome/.HomeActivity: +718ms
-12-23 13:39:47.423 I/adbd    ( 7265): Calling send_auth_request...
-12-23 13:39:47.429 I/adbd    ( 7265): adbd_auth: loading keys from /data/misc/adb/adb_keys
-12-23 13:39:47.429 I/adbd    ( 7265): adb client authorized
-12-23 13:39:47.430 I/SaraHome( 9244): box: linked on 5555
-12-23 13:39:48.132 I/SaraHome( 9244): sound files: 0 mp3, new drive: null
-12-23 13:39:49.376 I/SaraHome( 9244): sound files: 0 mp3, new drive: null
-12-23 13:39:52.923 I/SaraHome( 9244): sound files: 0 mp3, new drive: null
-12-23 13:39:59.878 I/SaraHome( 9244): sound files: 0 mp3, new drive: null
-12-23 13:41:37.882 I/ActivityTaskManager(  491): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
-12-23 13:41:59.560 I/ActivityTaskManager(  491): START u0 {act=android.settings.SETTINGS flg=0x10000000 cmp=com.android.settings/.homepage.SettingsHomepageActivity} from uid 2000
-12-23 13:41:59.683 I/ActivityTaskManager(  491): START u0 {cmp=com.android.settings/.Settings$NetworkDashboardActivity (has extras)} from uid 1000
-12-23 13:42:00.384 I/ActivityTaskManager(  491): Displayed com.android.settings/.Settings$NetworkDashboardActivity: +818ms
-12-23 13:42:00.708 I/ActivityTaskManager(  491): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.android.chrome/com.google.android.apps.chrome.Main} from uid 2000
-12-23 13:42:01.284 I/ActivityTaskManager(  491): START u0 {cmp=com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity (has extras)} from uid 10137
-12-23 13:42:01.940 I/ActivityTaskManager(  491): Displayed com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity: +1s196ms
-12-23 13:42:06.800 I/ActivityTaskManager(  491): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
-12-23 13:42:28.083 W/ActivityTaskManager(  491): Force removing ActivityRecord{c7d3c58 u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity} t13 f}}: app died, no saved state
+12-24 02:45:35.413 I/ActivityTaskManager(  492): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.setupwizard/.SetupWizardActivity (has extras)} from uid 0
+12-24 02:45:35.679 I/ActivityTaskManager(  492): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.settings/.FallbackHome (has extras)} from uid 0
+12-24 02:45:40.233 I/ActivityTaskManager(  492): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.sdksetup/.DefaultActivity (has extras)} from uid 0
+12-24 02:45:41.203 I/adbd    ( 1867): Waiting for persist.adb.tls_server.enable=1
+12-24 02:45:41.225 W/Looper  (  492): Slow delivery took 258ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=1
+12-24 02:45:41.324 I/adbd    ( 1867): adbd_auth: received a new framework connection
+12-24 02:45:41.325 I/adbd    ( 1867): adbd_auth: received new framework fd 18 (current = -1)
+12-24 02:45:41.560 I/ActivityTaskManager(  492): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+12-24 02:45:41.680 I/adbd    ( 1867): Calling send_auth_request...
+12-24 02:45:41.690 I/adbd    ( 1867): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-24 02:45:41.693 I/adbd    ( 1867): adb client authorized
+12-24 02:45:43.547 I/ActivityTaskManager(  492): START u0 {act=com.google.android.apps.tips.action.COVERSHEET flg=0x14000000 pkg=com.google.android.apps.tips} from uid 10157
+12-24 02:45:44.326 I/ActivityTaskManager(  492): Displayed com.google.android.apps.nexuslauncher/.NexusLauncherActivity: +2s759ms
+12-24 02:46:16.968 I/ActivityTaskManager(  492): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
+12-24 02:46:17.605 I/ActivityTaskManager(  492): START u0 {act=android.content.pm.action.REQUEST_PERMISSIONS pkg=com.google.android.permissioncontroller cmp=com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity (has extras)} from uid 10174
+12-24 02:46:18.313 I/ActivityTaskManager(  492): Displayed com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity: +1s321ms
+12-24 02:46:20.541 I/SaraHome( 5078): sound files: 0, new drive: null
+12-24 02:46:20.686 I/SaraHome( 5078): sound files: 0, new drive: null
+12-24 02:46:23.607 I/SaraHome( 5078): sound files: 0, new drive: null
+12-24 02:46:30.629 I/SaraHome( 5078): sound files: 0, new drive: null
+12-24 02:46:31.823 W/ActivityTaskManager(  492): Force removing ActivityRecord{4cffdec u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} t9}: app died, no saved state
+12-24 02:46:38.498 I/ActivityTaskManager(  492): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
+12-24 02:47:03.550 W/AdbDebuggingManager(  492): Read failed with count -1
+12-24 02:47:03.552 E/AdbDebuggingManager(  492): Caught an exception opening the socket: java.io.IOException: Connection refused
+12-24 02:47:03.603 I/adbd    ( 7260): Waiting for persist.adb.tls_server.enable=1
+12-24 02:47:04.770 I/adbd    ( 7260): Calling send_auth_request...
+12-24 02:47:04.772 I/adbd    ( 7260): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-24 02:47:04.777 I/adbd    ( 7260): adb client authorized
+12-24 02:47:05.553 I/adbd    ( 7260): adbd_auth: received a new framework connection
+12-24 02:47:05.554 I/adbd    ( 7260): adbd_auth: received new framework fd 26 (current = -1)
+12-24 02:47:05.554 I/adbd    ( 7260): adbd_auth: marking framework writable
+12-24 02:47:10.587 I/SaraHome( 5078): box: step 2 cable
+12-24 02:47:10.730 I/adbd    ( 7260): Calling send_auth_request...
+12-24 02:47:10.735 I/adbd    ( 7260): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-24 02:47:10.735 I/adbd    ( 7260): Calling send_auth_request...
+12-24 02:47:10.736 I/adbd    ( 7260): prompting user to authorize key
+12-24 02:47:10.736 I/adbd    ( 7260): adbd_auth: sending prompt with id 1
+12-24 02:47:10.736 I/adbd    ( 7260): adbd_auth: prompting user for adb authentication
+12-24 02:47:10.737 I/adbd    ( 7260): adbd_auth: marking framework writable
+12-24 02:47:10.737 D/AdbDebuggingManager(  492): Received public key: QAAAAG2KGvSb8MjBGizQciqi0s02V+E6gvCGd4ET7r2Nl77Ss1fvKi7fmCNOpdyb9AgBe4xbEj/WYPk9VdiefAECzoaL/3dnGezN9BfGi7CmXiexApYFaiWqCPyXd+PROai7z/K7uKPHYDdqFWQ99vQIWn/i5IGggHXJS6/VHGzOw8Nv1sDX3OeHfD05z4lb8FfWXgo/tZgNWRkZSL3YxrJmb5E6C1WtGdzVUQezEZ7ItYQHxlsU3K9vFGld31vfEKnCilFbdtjuXPRfKo3eju7JX465OsSJ/qA/PvsErlws3HoOo6mMVnHEQ6CC51Fv29zNk14Qz0hlhod/FtmNJg5A4YQFh/XkJe+XISu5mjf6evsc24y+sCL2QqvcUWnCGyzy/2lYVLLh9obRXpcHz8PIhRcIBCAKtHDx4a1BQRTNBN6bNS9BWjM6SiMebFxN8bOkJEhdzVEq7UQBK144XUGqdxVH0X3npsCswoMjFpX9kwGNIvVNwoB+Afrk+W91UV50TIziUrpbG6mgQSw8tbJqflFv9OAXUQAT9SJAI+pvKyUPAX3qXngUu6M49DBEu2CgACUhiWHNglpU6CSFYz86PAQsHxUKPT5h165ICBbiXqAGs8jXHvXN3AkkAK+TxjXtAdny0XKwE1ApXhOtFow83uGltfkZCpFMl7RwKsAxIN5L7FrNtgEAAQA= SaraHome@box
+12-24 02:47:10.743 I/ActivityTaskManager(  492): START u0 {flg=0x10000000 cmp=com.android.systemui/.usb.UsbDebuggingActivity (has extras)} from uid 1000
+12-24 02:47:11.135 I/ActivityTaskManager(  492): Displayed com.android.systemui/.usb.UsbDebuggingActivity: +384ms
+12-24 02:47:15.700 I/adbd    ( 7260): adbd_auth: received packet: OK
+12-24 02:47:15.700 I/adbd    ( 7260): adb client 1 authorized
+12-24 02:47:15.700 I/adbd    ( 7260): adbd_auth: no prompts to send
+12-24 02:47:15.700 I/adbd    ( 7260): adb client authorized
+12-24 02:47:15.701 I/SaraHome( 5078): box: linked on 5555
+12-24 02:47:15.801 W/Looper  (  492): Slow dispatch took 101ms android.fg h=com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler c=null m=8
+12-24 02:48:25.220 I/ActivityManager(  492): Killing 5078:com.example.duohome/u0a174 (adj 0): stop com.example.duohome due to from pid 8411
+12-24 02:48:25.221 W/ActivityTaskManager(  492): Force removing ActivityRecord{6b9ac40 u0 com.example.duohome/.HomeActivity} t9 f}}: app died, no saved state
+12-24 02:48:56.988 I/ActivityTaskManager(  492): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
+12-24 02:48:57.691 I/ActivityTaskManager(  492): Displayed com.example.duohome/.HomeActivity: +702ms
+12-24 02:48:57.713 I/adbd    ( 7260): Calling send_auth_request...
+12-24 02:48:57.730 I/adbd    ( 7260): adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-24 02:48:57.733 I/adbd    ( 7260): adb client authorized
+12-24 02:48:57.734 I/SaraHome( 8670): box: linked on 5555
+12-24 02:48:58.644 I/SaraHome( 8670): sound files: 0, new drive: null
+12-24 02:48:59.729 I/SaraHome( 8670): sound files: 0, new drive: null
+12-24 02:49:03.465 I/SaraHome( 8670): sound files: 0, new drive: null
+12-24 02:49:10.230 I/SaraHome( 8670): sound files: 0, new drive: null
+12-24 02:50:49.680 I/ActivityTaskManager(  492): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
+12-24 02:51:12.088 I/ActivityTaskManager(  492): START u0 {act=android.settings.SETTINGS flg=0x10000000 cmp=com.android.settings/.homepage.SettingsHomepageActivity} from uid 2000
+12-24 02:51:12.202 I/ActivityTaskManager(  492): START u0 {cmp=com.android.settings/.Settings$NetworkDashboardActivity (has extras)} from uid 1000
+12-24 02:51:12.995 I/ActivityTaskManager(  492): Displayed com.android.settings/.Settings$NetworkDashboardActivity: +902ms
+12-24 02:51:13.404 I/ActivityTaskManager(  492): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.android.chrome/com.google.android.apps.chrome.Main} from uid 2000
+12-24 02:51:13.937 I/ActivityTaskManager(  492): START u0 {cmp=com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity (has extras)} from uid 10136
+12-24 02:51:14.422 I/ActivityTaskManager(  492): Displayed com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity: +989ms
+12-24 02:51:19.520 I/ActivityTaskManager(  492): START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 2000
+12-24 02:51:42.728 W/ActivityTaskManager(  492): Force removing ActivityRecord{19d36d5 u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity} t13 f}}: app died, no saved state

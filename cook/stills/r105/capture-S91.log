@@ -1,0 +1,41 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 508
+WaitTime: 515
+Complete
+S91 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S91 map: /tmp/clock.sh: 1 file pushed, 0 skipped. 12.7 MB/s (580 bytes in 0.000s)
+S91 map: box: Thu Dec 24 14:12:53 +03 2026
+S91 map: box moved: Fri Dec 25 02:12:57 +03 2026
+S91 map: LaunchState: COLD
+S91 map: TotalTime: 512
+S91 map: name="wx_time" value="1798110758000"
+S91 map: name="sun_rise" value="394"
+S91 map: name="sun_set" value="1031"
+S91 map: name="sun_zone" value="10800"
+S91 map: box again: Thu Dec 24 14:13:28 +03 2026
+S91 map: clock:12:off done
+S91 map: wait:3 done
+S91 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+3m13s468ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S91 map: location: last location=null
+S91 map: location: 10174/com.example.duohome/814BE6A4 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10174 com.example.duohome}]
+S91 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+3m13s468ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S91 map: location: 10174/com.example.duohome/814BE6A4 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10174 com.example.duohome}]
+S91 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+3m13s468ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S91 map: location: 12-24 11:11:30.501: fused provider +registration 10174/com.example.duohome/A6A76655 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S91 map: location: 12-24 11:11:30.513: fused provider +registration 10174/com.example.duohome/34675D30 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S91 Total frames rendered: 31
+S91 Janky frames: 31 (100.00%)
+S91 Janky frames (legacy): 15 (48.39%)
+S91 50th percentile: 250ms
+S91 90th percentile: 350ms
+S91 99th percentile: 550ms
+S91 50th gpu percentile: 4950ms
+S91 90th gpu percentile: 4950ms
+S91 99th gpu percentile: 4950ms
+S91 1920x720 ar - drive=off: 1061574 bytes

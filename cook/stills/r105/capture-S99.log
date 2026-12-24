@@ -1,0 +1,49 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1655
+WaitTime: 1663
+Complete
+S99 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S99 map: touch «القائمة السريعة»
+S99 map: desc:القائمة_السريعة done
+S99 map: touch «الإعدادات»
+S99 map: text:الإعدادات done
+S99 map: wait:3 done
+S99 map: touch «English»
+S99 map: desc:English done
+S99 map: wait:12 done
+S99 map: on screen: OpenFreeMap · © OpenMapTiles · © OpenStreetMap" 9:30" PM" 19°" Thursday 24 December" Partly cloudy · 20° / 7°" Touch to choose a YouTube video" YouTube" Full screen" Quran Radio — various recitations" Live radio, 24 hours" Live" Quran" Radio" Matches" Saturday 3:30 PM" Aston Villa" vs" Leeds" Next:" Sheikh Maher Al-Muaiqly radio" Maps" YT Music" YouTube" Phone" Calendar" Chrome" Clock" All apps" Menu" 
+S99 map: see done
+S99 map: touch «Quick menu»
+S99 map: desc:Quick_menu done
+S99 map: touch «Settings»
+S99 map: text:Settings done
+S99 map: wait:3 done
+S99 map: touch «Place and weather»
+S99 map: desc:Place_and_weather done
+S99 map: wait:2 done
+S99 map: on screen: OpenFreeMap · © OpenMapTiles · © OpenStreetMap" Settings" Look" Apps and wheel" Place and weather" Saved and copies" Update and about" Weather place" Follows your car, or stays on a city you choose" The car’s place" Fixed city" Riyadh" Last fix: now" Sunrise and sunset" The colours change between day and night by them" Internet clock" Sunrise" 6:34 AM" Sunset" 5:11 PM" 9:30" PM" 19°" Thursday 24 December" Partly cloudy · 20° / 7°" Touch to choose a YouTube video" YouTube" Full screen" Quran Radio — various recitations" Live radio, 24 hours" Live" Quran" Radio" Matches" Saturday 3:30 PM" Aston 
+S99 map: see done
+S99 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+3m32s640ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S99 map: location: last location=null
+S99 map: location: 10192/com.example.duohome/48C393E3 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S99 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+3m32s640ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S99 map: location: 10192/com.example.duohome/48C393E3 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S99 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+3m32s640ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S99 map: location: 12-24 10:59:41.191: fused provider +registration 10192/com.example.duohome/593D5178 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S99 map: location: 12-24 10:59:41.217: fused provider +registration 10192/com.example.duohome/216072E9 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S99 Total frames rendered: 62
+S99 Janky frames: 62 (100.00%)
+S99 Janky frames (legacy): 46 (74.19%)
+S99 50th percentile: 200ms
+S99 90th percentile: 650ms
+S99 99th percentile: 1250ms
+S99 50th gpu percentile: 4950ms
+S99 90th gpu percentile: 4950ms
+S99 99th gpu percentile: 4950ms
+S99 1280x720 ar - drive=off: 66062 bytes
