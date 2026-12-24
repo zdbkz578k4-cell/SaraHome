@@ -1,0 +1,44 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 640
+WaitTime: 690
+Complete
+S95 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S95 map: touch «القائمة السريعة»
+S95 map: desc:القائمة_السريعة done
+S95 map: touch «الإعدادات»
+S95 map: text:الإعدادات done
+S95 map: wait:3 done
+S95 map: touch «التطبيقات والمقود»
+S95 map: desc:التطبيقات_والمقود done
+S95 map: wait:2 done
+S95 map: on screen: الإعدادات" المظهر" التطبيقات والمقود" الموقع والطقس" المحفوظات والنسخ" التحديث وحول التطبيق" الشاشة الرئيسية" سارة هوم تفتح مع تشغيل العلبة وزر الرئيسية" غير مضبوطة" اجعلها الرئيسية" أزرار المقود" تتحكم في الذي يُسمع الآن: تطبيق أو جوال" تحتاج إذنًا" اسمح الآن" مرة واحدة. لا تُقرأ الإشعارات ولا تُحفظ" التطبيقات المخفية" المس «إظهار» ليرجع التطبيق إلى مكانه" Chrome" إظهار" Maps" إظهار" YouTube" إظهار" 9:30" م" 19°" الخميس 24 ديسمبر" غائم جزئيًا · 20° / 7°" المس لاختيار مقطع من يوتيوب" يوتيوب" ملء الشاشة" إذاعة القرآن الكريم — تلاوات متنوعة" إذاعة مباشرة 24 ساعة" مباشر" القرآن" الإذاعة" المباريا
+S95 map: see done
+S95 map: touch «إظهار»
+S95 map: desc:إظهار done
+S95 map: wait:3 done
+S95 map: on screen: الإعدادات" المظهر" التطبيقات والمقود" الموقع والطقس" المحفوظات والنسخ" التحديث وحول التطبيق" الشاشة الرئيسية" سارة هوم تفتح مع تشغيل العلبة وزر الرئيسية" غير مضبوطة" اجعلها الرئيسية" أزرار المقود" تتحكم في الذي يُسمع الآن: تطبيق أو جوال" تحتاج إذنًا" اسمح الآن" مرة واحدة. لا تُقرأ الإشعارات ولا تُحفظ" التطبيقات المخفية" المس «إظهار» ليرجع التطبيق إلى مكانه" Maps" إظهار" YouTube" إظهار" 9:30" م" 19°" الخميس 24 ديسمبر" غائم جزئيًا · 20° / 7°" المس لاختيار مقطع من يوتيوب" يوتيوب" ملء الشاشة" إذاعة القرآن الكريم — تلاوات متنوعة" إذاعة مباشرة 24 ساعة" مباشر" القرآن" الإذاعة" المباريات" السبت 3:30 م
+S95 map: see done
+S95 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m49s672ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S95 map: location: last location=null
+S95 map: location: 10192/com.example.duohome/E2D886B3 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S95 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+2m49s672ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S95 map: location: 10192/com.example.duohome/E2D886B3 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S95 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m49s672ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S95 map: location: 12-24 11:00:13.770: fused provider +registration 10192/com.example.duohome/DAD6F925 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S95 map: location: 12-24 11:00:13.900: fused provider +registration 10192/com.example.duohome/1BED60C6 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S95 Total frames rendered: 34
+S95 Janky frames: 33 (97.06%)
+S95 Janky frames (legacy): 21 (61.76%)
+S95 50th percentile: 150ms
+S95 90th percentile: 400ms
+S95 99th percentile: 650ms
+S95 50th gpu percentile: 4950ms
+S95 90th gpu percentile: 4950ms
+S95 99th gpu percentile: 4950ms
+S95 1920x720 ar - drive=off: 79214 bytes
