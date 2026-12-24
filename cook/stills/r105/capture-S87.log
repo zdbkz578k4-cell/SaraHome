@@ -1,0 +1,35 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1215
+WaitTime: 1291
+Complete
+S87 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S87 map: fix done
+S87 map: touch «القائمة السريعة»
+S87 map: desc:القائمة_السريعة done
+S87 map: touch «الوضع الليلي»
+S87 map: text:الوضع_الليلي done
+S87 map: wait:6 done
+S87 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m53s495ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S87 map: location: last location=null
+S87 map: location: 10192/com.example.duohome/EA5FD5E7 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S87 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+2m53s495ms alt=600.0 vAcc=0.46666667 vel=0.0 sAcc=0.5]
+S87 map: location: 10192/com.example.duohome/EA5FD5E7 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S87 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m53s495ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S87 map: location: 12-24 11:09:06.457: fused provider +registration 10192/com.example.duohome/9D78370A -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S87 map: location: 12-24 11:09:06.681: fused provider +registration 10192/com.example.duohome/02F0B571 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S87 Total frames rendered: 24
+S87 Janky frames: 24 (100.00%)
+S87 Janky frames (legacy): 14 (58.33%)
+S87 50th percentile: 250ms
+S87 90th percentile: 450ms
+S87 99th percentile: 950ms
+S87 50th gpu percentile: 4950ms
+S87 90th gpu percentile: 4950ms
+S87 99th gpu percentile: 4950ms
+S87 1920x720 ar - drive=off: 1026234 bytes
