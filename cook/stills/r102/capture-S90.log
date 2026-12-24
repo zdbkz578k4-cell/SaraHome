@@ -1,0 +1,47 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 735
+WaitTime: 740
+Complete
+S90 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S90 map: /tmp/clock.sh: 1 file pushed, 0 skipped. 9.1 MB/s (574 bytes in 0.000s)
+S90 map: box: Thu Dec 24 13:13:25 +03 2026
+S90 map: box moved: Fri Dec 25 01:13:25 +03 2026
+S90 map: LaunchState: COLD
+S90 map: TotalTime: 825
+S90 map: name="wx_time" value="1798107207000"
+S90 map: name="sun_rise" value="394"
+S90 map: name="sun_set" value="1031"
+S90 map: name="sun_zone" value="10800"
+S90 map: box again: Thu Dec 24 13:13:56 +03 2026
+S90 map: clock:12 done
+S90 map: touch «القائمة السريعة»
+S90 map: desc:القائمة_السريعة done
+S90 map: touch «إعدادات سارة هوم»
+S90 map: text:إعدادات_سارة_هوم done
+S90 map: wait:4 done
+S90 map: on screen: إعدادات سارة هوم للسيارة" المظهر" اللغة / Language" العربية" الألوان" تلقائي بساعة الإنترنت · النهار من 6:34 ص إلى 5:11 م" البطاقات الزجاجية" تظهر الخريطة من خلف البطاقات وينكسر الضوء عند حوافها؛ أوقفها لتعود البطاقات المصمتة، أو إن بطؤت الخريطة" شفافية البطاقات" الليل 76% · النهار 70% · المس لضبطها على الشاشة الرئيسية" عدد أعمدة التطبيقات" 5 أعمدة في الصف (4 / 5 / 6)" 
+S90 map: see done
+S90 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+3m9s625ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S90 map: location: last location=null
+S90 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+3m9s625ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S90 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+3m9s625ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S90 map: location: 12-24 10:12:07.125: fused provider +registration 10174/com.example.duohome/4E8E2A12 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S90 map: location: 12-24 10:12:07.148: fused provider +registration 10174/com.example.duohome/3260054F -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S90 map: location: 12-24 10:12:07.153: gps provider +registration 10174/com.example.duohome/4B370FA5 -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10174 com.example.duohome}]
+S90 map: location: 12-24 10:12:07.153: fused provider +registration 10174/com.example.duohome/4B370FA5 -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10174 com.example.duohome}]
+S90 Total frames rendered: 47
+S90 Janky frames: 38 (80.85%)
+S90 Janky frames (legacy): 27 (57.45%)
+S90 50th percentile: 81ms
+S90 90th percentile: 350ms
+S90 99th percentile: 850ms
+S90 50th gpu percentile: 4950ms
+S90 90th gpu percentile: 4950ms
+S90 99th gpu percentile: 4950ms
+S90 1920x720 ar - drive=off: 72030 bytes
