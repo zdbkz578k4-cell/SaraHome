@@ -124,7 +124,9 @@ final class WeatherPage {
         cell.setGravity(Gravity.CENTER);
         cell.setBackground(marked ? box(0x29F2C46D, MenuStyle.ROW_RADIUS + 2, 0x80F2C46D, 1, tv)
                 : box(MenuStyle.c(0x10FFFFFF), MenuStyle.ROW_RADIUS + 2, MenuStyle.c(0x14FFFFFF), 1, tv));
-        cell.addView(tv.dtext(time, MenuStyle.SMALL, marked ? MenuStyle.c(0xFFFFD27A) : MenuStyle.c(0xFFB0BDD6), 600));
+        TextView hour = tv.dtext(time, MenuStyle.SMALL, marked ? MenuStyle.c(0xFFFFD27A) : MenuStyle.c(0xFFB0BDD6), 600);
+        hour.setGravity(Gravity.CENTER); // the lines are as wide as the cell
+        cell.addView(hour);
         ImageView icon = new ImageView(c);
         icon.setImageResource(icon(code, day));
         if (!MenuStyle.dark()) icon.setColorFilter(ON_LIGHT);
@@ -133,11 +135,12 @@ final class WeatherPage {
         iLp.topMargin = tv.dpx(4);
         cell.addView(icon, iLp);
         TextView t = tv.dtext(L10n.local(Math.round(temp) + "°"), 26f, MenuStyle.c(0xFFF5F7FF), 700);
-        t.setTypeface(Fonts.of(700));
+        t.setGravity(Gravity.CENTER);
         cell.addView(t);
         TextView r = tv.dtext(rain >= 20 ? L10n.local("💧 " + rain + "٪") : CarDeck.sky(code), MenuStyle.SMALL - 2,
                 MenuStyle.c(0xFFB0BDD6), 600);
         r.setSingleLine(true);
+        r.setGravity(Gravity.CENTER);
         cell.addView(r);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1f);
         if (row.getChildCount() > 0) lp.setMarginStart(tv.dpx(10));

@@ -91,6 +91,7 @@ final class RamCleaner {
     static String size(long bytes) {
         long mb = bytes / (1024L * 1024L);
         if (mb >= 1024) return String.format(L10n.locale(), "%.1f", mb / 1024f) + " " + L10n.t("ج.ب");
+        if (mb == 0 && bytes > 0) return Math.max(1, bytes / 1024) + " " + L10n.t("ك.ب");
         return mb + " " + L10n.t("م.ب");
     }
 

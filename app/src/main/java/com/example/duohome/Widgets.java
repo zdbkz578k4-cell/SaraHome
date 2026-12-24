@@ -112,7 +112,9 @@ final class Widgets {
         col.setPadding(px(28), px(22), px(28), px(20));
         LinearLayout head = new LinearLayout(tv.home);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        head.addView(label(L10n.t("الودجتات"), 28, light ? 0xFF0F172A : 0xFFFFFFFF, true), new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView title = label(L10n.t("الودجتات"), 28, light ? 0xFF0F172A : 0xFFFFFFFF, true);
+        title.setGravity(Gravity.START);
+        head.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
         head.addView(pill(L10n.t("＋ أضف ودجت"), true, v -> pick()), new LinearLayout.LayoutParams(-2, px(56)));
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-2, px(56));
         cl.setMarginStart(px(12));
