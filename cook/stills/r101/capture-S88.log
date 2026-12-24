@@ -1,0 +1,33 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+cmd: Can't find service: activity
+S88 prefs after launch: name="ui_language">ar name="tv_backdrop_id">- name="drive_mode">off 
+S88 not in front, relaunch 1
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1783
+WaitTime: 1837
+Complete
+S88 map: fix done
+S88 map: wait:3 done
+S88 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+4m11s746ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S88 map: location: last location=null
+S88 map: location: 10192/com.example.duohome/0C319E4C Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S88 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+4m11s746ms alt=600.0 vAcc=0.48541668 vel=0.0 sAcc=0.5]
+S88 map: location: 10192/com.example.duohome/0C319E4C Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S88 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+4m11s746ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S88 map: location: 12-24 12:47:58.101: fused provider +registration 10192/com.example.duohome/10ED33EF -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S88 map: location: 12-24 12:47:58.118: gps provider +registration 10192/com.example.duohome/0C319E4C -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S88 Total frames rendered: 25
+S88 Janky frames: 25 (100.00%)
+S88 Janky frames (legacy): 19 (76.00%)
+S88 50th percentile: 650ms
+S88 90th percentile: 1250ms
+S88 99th percentile: 1400ms
+S88 50th gpu percentile: 4950ms
+S88 90th gpu percentile: 4950ms
+S88 99th gpu percentile: 4950ms
+S88 1920x720 ar - drive=off: 1091311 bytes
