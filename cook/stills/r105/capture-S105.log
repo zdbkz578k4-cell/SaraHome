@@ -1,0 +1,39 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+no base prefs
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 843
+WaitTime: 845
+Complete
+S105 prefs after launch: 
+S105 map: wait:4 done
+S105 map: hold «المباريات»
+S105 map: hold:المباريات done
+S105 map: wait:4 done
+S105 map: touch «غدًا»
+S105 map: desc:غدًا done
+S105 map: wait:4 done
+S105 map: on screen: المباريات" أمس" 23 ديسمبر" لا مباريات" اليوم" 24 ديسمبر" لا مباريات" غدًا" 25 ديسمبر" لا مباريات" السبت" 26 ديسمبر" 7 مباريات" الأحد" 27 ديسمبر" 4 مباريات" الاثنين" 28 ديسمبر" لا مباريات" الثلاثاء" 29 ديسمبر" 3 مباريات" الأربعاء" 30 ديسمبر" 7 مباريات" الخميس" 31 ديسمبر" 3 مباريات" لا توجد مباريات في هذا اليوم" 11:06" ص" 19°" الخميس 24 ديسمبر" غائم جزئيًا · 20° / 7°" المس لاختيار مقطع من يوتيوب" يوتيوب" ملء الشاشة" إذاعة القرآن الكريم — تلاوات متنوعة" إذاعة مباشرة 24 ساعة" مباشر" القرآن" الإذاعة" المباريات" السبت 12:30 م" أستون فيلا" ضد" ليدز يونايتد" التالية:" إذاعة الشيخ ماهر المعيقلي" OpenFr
+S105 map: see done
+S105 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m28s25ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S105 map: location: last location=null
+S105 map: location: 10192/com.example.duohome/15FD462F Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S105 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+1m28s25ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S105 map: location: 10192/com.example.duohome/15FD462F Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S105 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m28s25ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S105 map: location: 12-24 11:05:09.762: fused provider +registration 10192/com.example.duohome/FF67FFB0 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S105 map: location: 12-24 11:05:09.895: gps provider +registration 10192/com.example.duohome/7A089999 -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S105 Total frames rendered: 26
+S105 Janky frames: 26 (100.00%)
+S105 Janky frames (legacy): 13 (50.00%)
+S105 50th percentile: 150ms
+S105 90th percentile: 550ms
+S105 99th percentile: 600ms
+S105 50th gpu percentile: 4950ms
+S105 90th gpu percentile: 4950ms
+S105 99th gpu percentile: 4950ms
+S105 1920x720 ar - drive=off: 49568 bytes
