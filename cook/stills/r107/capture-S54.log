@@ -1,0 +1,39 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 737
+WaitTime: 739
+Complete
+S54 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S54 map: touch «القائمة السريعة»
+S54 map: desc:القائمة_السريعة done
+S54 map: touch «الإعدادات»
+S54 map: text:الإعدادات done
+S54 map: wait:3 done
+S54 map: touch «التحديث وحول التطبيق»
+S54 map: desc:التحديث_وحول_التطبيق done
+S54 map: wait:2 done
+S54 map: touch «عرض»
+S54 map: desc:عرض done
+S54 map: wait:2 done
+S54 map: on screen: رسومات المقرئين" رُسمت من صور برخص حرة في مكتبة ويكيميديا كومنز، وعُدّلت: قُصّت وحُوّلت إلى رسم بالقلم الرصاص. الرسومات المأخوذة من صور برخصة CC BY-SA متاحة بالرخصة نفسها.&#10;&#10;ماهر المعيقلي&#10;وليد أيوب · CC BY-SA 3.0&#10;&#10;مشاري راشد العفاسي&#10;quranic.ru · Copyrighted free use&#10;&#10;عبدالرحمن السديس&#10;Prime Minister's Office, India · GODL-India&#10;&#10;سعود الشريم&#10;Vice President's Secretariat, India · GODL-India&#10;&#10;ياسر الدوسري&#10;MAL MALDIVE · CC BY-SA 4.0&#10;&#10;ناصر القطامي&#10;Ayman dhū alghiná · CC BY-SA 4.0&#10;&#10;سعد الغامدي&#10;الشيخ هيثم الدخين · CC BY
+S54 map: see done
+S54 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m58s626ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S54 map: location: last location=null
+S54 map: location: 10192/com.example.duohome/5AEC25A0 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S54 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+1m58s626ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S54 map: location: 10192/com.example.duohome/5AEC25A0 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S54 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m58s626ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S54 map: location: 12-24 11:24:10.863: fused provider +registration 10192/com.example.duohome/5BA515A2 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S54 map: location: 12-24 11:24:10.999: fused provider +registration 10192/com.example.duohome/7E35EE40 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S54 Total frames rendered: 65
+S54 Janky frames: 63 (96.92%)
+S54 Janky frames (legacy): 48 (73.85%)
+S54 50th percentile: 97ms
+S54 90th percentile: 300ms
+S54 99th percentile: 750ms
+S54 50th gpu percentile: 4950ms
+S54 90th gpu percentile: 4950ms
+S54 99th gpu percentile: 4950ms
+S54 1280x720 ar - drive=off: 91590 bytes
