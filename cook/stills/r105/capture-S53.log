@@ -1,0 +1,40 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1076
+WaitTime: 1109
+Complete
+S53 prefs after launch: name="tv_backdrop_id">- name="drive_mode">off name="ui_language">ar 
+S53 map: fix done
+S53 map: tap:150:300 done
+S53 map: wait:14 done
+S53 map: touch «ابدأ»
+S53 map: text:ابدأ done
+S53 map: wait:2 done
+S53 map: https://routing.openstreetmap.de/routed-car: 1156 m
+S53 map: driving 5 seconds
+S53 map: drive:60 done
+S53 map: go:46.6775:24.7110 done
+S53 map: wait:4 done
+S53 map: location: last location=Location[gps 24.710998,46.677500 hAcc=5.0 et=+3m34s552ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S53 map: location: last location=null
+S53 map: location: 10192/com.example.duohome/48261D63 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S53 map: location: last location=Location[fused 24.711055,46.677503 hAcc=5.0 et=+3m34s552ms alt=600.0 vAcc=0.4 vel=12.524321 sAcc=0.5 bear=4.063676 bAcc=30.0]
+S53 map: location: 10192/com.example.duohome/48261D63 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S53 map: location: last location=Location[gps 24.710998,46.677500 hAcc=5.0 et=+3m34s552ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S53 map: location: 12-24 10:57:59.418: fused provider +registration 10192/com.example.duohome/5DA27EB3 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S53 map: location: 12-24 10:57:59.596: fused provider +registration 10192/com.example.duohome/9F80BEED -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S53 Total frames rendered: 221
+S53 Janky frames: 221 (100.00%)
+S53 Janky frames (legacy): 112 (50.68%)
+S53 50th percentile: 250ms
+S53 90th percentile: 300ms
+S53 99th percentile: 600ms
+S53 50th gpu percentile: 4950ms
+S53 90th gpu percentile: 4950ms
+S53 99th gpu percentile: 4950ms
+S53 1920x720 ar - drive=off: 1036453 bytes
