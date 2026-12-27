@@ -1,0 +1,45 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: WARM
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 717
+WaitTime: 721
+Complete
+S117 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S117 map: fix:39.2352:21.5499 done
+S117 map: Starting: Intent { act=android.intent.action.VIEW dat=google.navigation: pkg=com.google.android.apps.maps }
+S117 map: google says: android.title=SpannableString (0 m)
+S117 map: google says: android.subText=String (6 min · 7.4 km · 2:02 AM ETA)
+S117 map: google says: android.text=SpannableString (Route 5 Route 55M Ring Rd)
+S117 map: guide:39.1854:21.5306 done
+S117 map: LaunchState: HOT
+S117 map: Activity: com.example.duohome/.HomeActivity
+S117 map: home done
+S117 map: wait:3 done
+S117 map: on screen: 9:30" م" 14°" الآن" الوصول 2:02" 6 د · 7.4 كم" Route 5 Route 55M Ring Rd" من خرائط قوقل" محسوب فيه الزحام" المس لاختيار مقطع من يوتيوب" إذاعة القرآن الكريم — تلاوات متنوعة" إذاعة مباشرة 24 ساعة" مباشر" القرآن" الإذاعة" المباريات" غدًا 10:30 م" توتنهام" ضد" برايتون" التالية:" إذاعة الشيخ ماهر المعيقلي" Maps" YT Music" YouTube" Phone" Calendar" Chrome" Clock" Contacts" Drive" كل التطبيقات" القائمة" OpenFreeMap · © OpenMapTiles · © OpenStreetMap" إلى أين؟" 0" كم/س" 
+S117 map: see done
+S117 map: https://routing.openstreetmap.de/routed-car: 8172 m
+S117 map: google says: android.title=String ()
+S117 map: google says: android.subText=String ()
+S117 map: google says: android.text=String (Rerouting...)
+S117 map: roll:420 done
+S117 map: on screen: 9:30" م" 14°" 30 م" الوصول 2:06" 9 د · 8.1 كم" Al Sourah" من خرائط قوقل" محسوب فيه الزحام" المس لاختيار مقطع من يوتيوب" إذاعة القرآن الكريم — تلاوات متنوعة" إذاعة مباشرة 24 ساعة" مباشر" القرآن" الإذاعة" المباريات" غدًا 10:30 م" توتنهام" ضد" برايتون" التالية:" إذاعة الشيخ ماهر المعيقلي" Maps" YT Music" YouTube" Phone" Calendar" Chrome" Clock" Contacts" Drive" كل التطبيقات" القائمة" OpenFreeMap · © OpenMapTiles · © OpenStreetMap" إلى أين؟" 46" كم/س" 
+S117 map: see done
+S117 map: location: last location=Location[gps 21.552223,39.233633 hAcc=5.0 et=+3m56s652ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S117 map: location: last location=null
+S117 map: location: 10174/com.example.duohome/1222A651 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10174 com.example.duohome}]
+S117 map: location: last location=Location[fused 21.552304,39.233607 hAcc=5.0 et=+3m56s652ms alt=600.0 vAcc=0.4 vel=6.1999736 sAcc=0.5 bear=336.89548 bAcc=30.0]
+S117 map: location: 10174/com.example.duohome/1222A651 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10174 com.example.duohome}]
+S117 map: location: last location=Location[gps 21.552223,39.233633 hAcc=5.0 et=+3m56s652ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S117 map: location: 12-27 22:54:42.053: fused provider +registration 10174/com.example.duohome/61ED18C5 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S117 map: location: 12-27 22:54:42.132: fused provider +registration 10174/com.example.duohome/0667467D -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S117 Total frames rendered: 135
+S117 Janky frames: 131 (97.04%)
+S117 Janky frames (legacy): 113 (83.70%)
+S117 50th percentile: 550ms
+S117 90th percentile: 800ms
+S117 99th percentile: 1350ms
+S117 50th gpu percentile: 4950ms
+S117 90th gpu percentile: 4950ms
+S117 99th gpu percentile: 4950ms
+S117 1920x720 ar - drive=off: 588229 bytes
