@@ -1,0 +1,55 @@
+name: Google Maps' guidance notice (emulator)
+
+# What Google Maps writes in its notice while it guides, on several Androids (each image brings its own version of the
+# app), in Arabic and in English. Read by a throwaway app of its own (tools/google); kept under cook/google/.
+on:
+  push:
+    branches: [ 'claude/**' ]
+    paths: [ 'tools/google/**', '.github/workflows/google-turn.yml' ]
+
+permissions:
+  contents: write
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [ 33, 34, 35, 36 ]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - run: pip install --quiet pillow
+      - name: Let it guide
+        continue-on-error: true
+        timeout-minutes: 38
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 tools/google/probe.py google-out ${{ matrix.api }}
+      - name: Commit what it saw
+        if: always()
+        run: |
+          dest="cook/google/${{ matrix.api }}"
+          mkdir -p google-out; rm -rf "$dest"; mkdir -p "$dest"; cp -r google-out/. "$dest/" || true
+          git config user.name "cook-shots"; git config user.email "cook-shots@users.noreply.github.com"
+          git add -A "$dest"
+          git commit -m "cook: google's notice on ${{ matrix.api }} (run ${{ github.run_id }})" || exit 0
+          for i in $(seq 1 12); do
+            git pull --rebase -X theirs --quiet origin "${GITHUB_REF_NAME}" && git push --quiet origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $(( (RANDOM % 20) + i * 2 ))
+          done
+          exit 1
