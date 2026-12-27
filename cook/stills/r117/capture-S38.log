@@ -1,0 +1,35 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1141
+WaitTime: 1239
+Complete
+S38 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S38 map: fix done
+S38 map: tap:150:300 done
+S38 map: wait:14 done
+S38 map: touch «ابدأ»
+S38 map: text:ابدأ done
+S38 map: wait:2 done
+S38 map: https://routing.openstreetmap.de/routed-car: 418 m
+S38 map: driving 27 seconds
+S38 map: drive:350 done
+S38 map: location: last location=Location[gps 24.715913,46.674607 hAcc=5.0 et=+3m17s754ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S38 map: location: last location=null
+S38 map: location: 10192/com.example.duohome/E069384D Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S38 map: location: last location=Location[fused 24.715979,46.674597 hAcc=5.0 et=+3m17s754ms alt=600.0 vAcc=0.4420864 vel=10.988662 sAcc=0.5 bear=35.11166 bAcc=30.0]
+S38 map: location: 10192/com.example.duohome/E069384D Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S38 map: location: last location=Location[gps 24.715913,46.674607 hAcc=5.0 et=+3m17s754ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S38 map: location: 12-27 22:49:42.087: fused provider +registration 10192/com.example.duohome/FEE0C76D -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S38 map: location: 12-27 22:49:42.601: fused provider +registration 10192/com.example.duohome/2D65BB33 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S38 Total frames rendered: 122
+S38 Janky frames: 122 (100.00%)
+S38 Janky frames (legacy): 101 (82.79%)
+S38 50th percentile: 700ms
+S38 90th percentile: 1000ms
+S38 99th percentile: 1700ms
+S38 50th gpu percentile: 4950ms
+S38 90th gpu percentile: 4950ms
+S38 99th gpu percentile: 4950ms
+S38 1920x720 ar - drive=off: 1046141 bytes

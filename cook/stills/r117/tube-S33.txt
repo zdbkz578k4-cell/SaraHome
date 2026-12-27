@@ -1,0 +1,167 @@
+12-28 01:51:43.157  5577  5577 I SaraHome: sound files: 0, new drive: null
+12-28 01:51:44.038  5577  5577 I SaraHome: sound files: 0, new drive: null
+12-28 01:51:46.391  5577  5577 I SaraHome: sound files: 0, new drive: null
+12-28 01:51:53.246  5577  5577 I SaraHome: sound files: 0, new drive: null
+12-28 01:52:00.218  5577  5577 I SaraHome: list 0.0 done: 0 videos
+12-28 01:52:00.348  5577  5577 I SaraHome: list 0.1 done: 0 videos
+12-28 01:52:01.496  5577  5577 I SaraHome: list 0.2: [6 «مباشر الآن: أخبار» 2 items → 2] [17 «بث مباشر» 5 items → 5] [5 «أهمّ التصنيفات» 6 items → 0] [19 «الفيديوهات المقترحة» 5 items → 5] [6 «أخبار عالمية» 4 items → 4] [17 «لحظات مميّزة» 5 items → 5] [5 «إصدارات جديدة» 6 items → 0] [19 «بث مباشر الآن» 5 items → 3] [6 «أهم الأخبار» 4 items → 1] [17 «فيديوهات رائجة» 5 items → 4] [5 «أبرز 20 فيديو موسيقيًا في منطقتك» 6 items → 6] [19 «أحداث البث المباشر الأخيرة» 5 items → 5] [6 «أخبار محلية» 3 items → 3] [17 «من اللاعبين الرياضيين» 5 items → 5] [5 «قائمة الفيديوهات الموسيقية» 6 items → 0] [19 «أحداث البث المباشر القادمة» 5 items → 0] [6 «الأخبار المحلّية» 4 items → 0] [17 «هل يتعذّر عليك العثور على فيديوهات لمشاهدتها؟» 2 items → 0] [5 «موسيقى منشّطة» 6 items → 0] [19 «بث مباشر الآن - أخبار» 2 items → 0] [6 «ترفيه» 3 items → 0] [5 «موسم الأعياد» 6 items → 0] [19 «بث مباشر الآن - ألعاب فيديو» 5 items → 0] [6 «هل يتعذّر عليك العثور على فيديوهات لمشاهدتها؟» 2 items → 0] [5 «Winter Warmth» 6 items → 0] [19 «مباشر الآن - أحداث رياضية» 5 items → 0] [5 «Throwbacks» 6 items → 0] [19 «هل يتعذّر عليك العثور على فيديوهات لمشاهدتها؟» 2 items → 0] [5 «Feel-good» 6 items → 0] [5 «Chill tunes» 6 items → 0] [5 «هل يتعذّر عليك العثور على فيديوهات لمشاهدتها؟» 2 items → 0]
+12-28 01:52:17.556  5577  5577 I SaraHome: list 5.0: [1 «نتائج البحث عن quran» 21 items → 20] [1 «تمّ تحميلها مؤخرًا» 10 items → 10] [1 «Shorts» 96 items → 0]
+12-28 01:52:17.693  5577  5577 I SaraHome: list 5.0 done: 30 videos
+----
+--------- beginning of main
+12-28 01:51:39.653  5577  5577 I example.duohome: Using CollectorTypeCC GC.
+12-28 01:51:39.656  5577  5577 W example.duohome: Unexpected CPU variant for x86: x86_64.
+12-28 01:51:39.656  5577  5577 W example.duohome: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-28 01:51:39.671  5577  5577 E example.duohome: Not starting debugger since process cannot load the jdwp agent.
+12-28 01:51:39.771  5577  5577 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10192; state: ENABLED
+12-28 01:51:39.771  5577  5577 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10192; state: ENABLED
+12-28 01:51:39.904  5577  5577 D nativeloader: Configuring clns-6 for other apk /data/app/~~_tP-7x-MkbJq1oKU27ERCw==/com.example.duohome-4k_QD2FGL6rshAfO33GMJA==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~_tP-7x-MkbJq1oKU27ERCw==/com.example.duohome-4k_QD2FGL6rshAfO33GMJA==/lib/x86_64:/data/app/~~_tP-7x-MkbJq1oKU27ERCw==/com.example.duohome-4k_QD2FGL6rshAfO33GMJA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.example.duohome
+12-28 01:51:39.936  5577  5577 V GraphicsEnvironment: Currently set values for:
+12-28 01:51:39.936  5577  5577 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-28 01:51:39.936  5577  5577 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-28 01:51:39.945  5577  5577 V GraphicsEnvironment: ANGLE GameManagerService for com.example.duohome: false
+12-28 01:51:39.945  5577  5577 V GraphicsEnvironment: com.example.duohome is not listed in per-application setting
+12-28 01:51:39.945  5577  5577 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-28 01:51:40.038  5577  5626 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-28 01:51:40.043  5577  5626 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-28 01:51:40.054  5577  5626 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-28 01:51:40.148  5577  5577 D CompatibilityChangeReporter: Compat change id reported: 210923482; UID 10192; state: ENABLED
+12-28 01:51:40.200  5577  5577 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-28 01:51:40.200  5577  5577 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-28 01:51:40.361  5577  5661 D TrafficStats: tagSocket(125) with statsTag=0xffffffff, statsUid=-1
+12-28 01:51:40.365  5577  5662 D TrafficStats: tagSocket(123) with statsTag=0xffffffff, statsUid=-1
+12-28 01:51:40.365  5577  5577 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10192; state: DISABLED
+12-28 01:51:40.367  5577  5577 W OpenGLRenderer: Unknown dataspace 0
+12-28 01:51:40.498  5577  5577 I Choreographer: Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-28 01:51:40.629  5577  5624 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-28 01:51:40.629  5577  5624 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 01:51:40.759  5577  5624 I Gralloc4: mapper 4.x is not supported
+12-28 01:51:40.788  5577  5624 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-28 01:51:40.793  5577  5654 I Mbgl-EGLConfigChooser: In emulator: false
+12-28 01:51:41.094  5577  5607 I OpenGLRenderer: Davey! duration=1036ms; Flags=1, FrameTimelineVsyncId=11730, IntendedVsync=123932478003, Vsync=124449144649, InputEventId=0, HandleInputStart=124453097254, AnimationStart=124453098445, PerformTraversalsStart=124453139214, DrawStart=124741455448, FrameDeadline=123949144669, FrameInterval=124451056495, FrameStartTime=16666666, SyncQueued=124751404981, SyncStart=124757973320, IssueDrawCommandsStart=124763847936, SwapBuffers=124950828898, FrameCompleted=124975930990, DequeueBufferDuration=596622, QueueBufferDuration=2311302, GpuCompleted=124975930990, SwapBuffersCompleted=124965387447, DisplayPresentTime=0, CommandSubmissionCompleted=124950828898, 
+12-28 01:51:41.135  5577  5577 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10192; state: ENABLED
+12-28 01:51:41.141  5577  5686 I Mbgl    : {TextureViewRend}[General]: GPU Identifier: Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+12-28 01:51:41.172  5577  5577 D CompatibilityChangeReporter: Compat change id reported: 247079863; UID 10192; state: ENABLED
+12-28 01:51:41.318  5577  5657 D TrafficStats: tagSocket(156) with statsTag=0xffffffff, statsUid=-1
+12-28 01:51:42.421  5577  5677 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[HomeActivity]#2) as ready
+12-28 01:51:42.421  5577  5677 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[HomeActivity]#3) as ready
+12-28 01:51:42.511  5577  5624 D EGL_emulation: app_time_stats: avg=749.45ms min=77.92ms max=1420.98ms count=2
+12-28 01:51:42.554  5577  5577 I Choreographer: Skipped 67 frames!  The application may be doing too much work on its main thread.
+12-28 01:51:42.608  5577  5654 D EGL_emulation: app_time_stats: avg=430.78ms min=66.56ms max=1148.19ms count=4
+12-28 01:51:42.612  5577  5577 V Mbgl-ConnectivityReceiver: connected - true
+12-28 01:51:42.621  5577  5607 I OpenGLRenderer: Davey! duration=1429ms; Flags=0, FrameTimelineVsyncId=11969, IntendedVsync=125032477959, Vsync=125315811281, InputEventId=0, HandleInputStart=125326659193, AnimationStart=125326659917, PerformTraversalsStart=125326725654, DrawStart=125377571305, FrameDeadline=125082477957, FrameInterval=125326063952, FrameStartTime=16666666, SyncQueued=125450337232, SyncStart=125487053676, IssueDrawCommandsStart=125505297699, SwapBuffers=126460993512, FrameCompleted=126498789311, DequeueBufferDuration=4793, QueueBufferDuration=931108, GpuCompleted=126498789311, SwapBuffersCompleted=126463933110, DisplayPresentTime=0, CommandSubmissionCompleted=126460993512, 
+12-28 01:51:43.157  5577  5577 I SaraHome: sound files: 0, new drive: null
+12-28 01:51:43.223  5577  5607 I OpenGLRenderer: Davey! duration=1688ms; Flags=0, FrameTimelineVsyncId=12093, IntendedVsync=125382477945, Vsync=126499144567, InputEventId=0, HandleInputStart=126515708543, AnimationStart=126515709241, PerformTraversalsStart=126515747362, DrawStart=126515873486, FrameDeadline=126515811233, FrameInterval=126507479607, FrameStartTime=16666666, SyncQueued=126516695820, SyncStart=126517295231, IssueDrawCommandsStart=126517441373, SwapBuffers=126573123920, FrameCompleted=127071829601, DequeueBufferDuration=3687, QueueBufferDuration=174761, GpuCompleted=127071829601, SwapBuffersCompleted=126574270842, DisplayPresentTime=0, CommandSubmissionCompleted=126573123920, 
+12-28 01:51:43.908  5577  5718 I OpenGLRenderer: Davey! duration=721ms; Flags=0, FrameTimelineVsyncId=12151, IntendedVsync=126582477897, Vsync=126582477897, InputEventId=0, HandleInputStart=126591421066, AnimationStart=126591421794, PerformTraversalsStart=126591422274, DrawStart=126620751753, FrameDeadline=127099144543, FrameInterval=126591416909, FrameStartTime=16666666, SyncQueued=126628650568, SyncStart=127073366381, IssueDrawCommandsStart=127077059700, SwapBuffers=127168021044, FrameCompleted=127748791816, DequeueBufferDuration=4269, QueueBufferDuration=192281, GpuCompleted=127748791816, SwapBuffersCompleted=127178664743, DisplayPresentTime=0, CommandSubmissionCompleted=127168021044, 
+12-28 01:51:43.909  5577  5624 D EGL_emulation: app_time_stats: avg=466.10ms min=110.34ms max=683.58ms count=3
+12-28 01:51:44.038  5577  5577 I SaraHome: sound files: 0, new drive: null
+12-28 01:51:44.081  5577  5604 I OpenGLRenderer: Davey! duration=1277ms; Flags=0, FrameTimelineVsyncId=12168, IntendedVsync=126632477895, Vsync=127115811209, InputEventId=0, HandleInputStart=127132469918, AnimationStart=127132470629, PerformTraversalsStart=127132484769, DrawStart=127132553640, FrameDeadline=127765811183, FrameInterval=127130184795, FrameStartTime=16666666, SyncQueued=127132936048, SyncStart=127179733146, IssueDrawCommandsStart=127179934978, SwapBuffers=127860160729, FrameCompleted=127956945296, DequeueBufferDuration=4517, QueueBufferDuration=168621, GpuCompleted=127956945296, SwapBuffersCompleted=127862364820, DisplayPresentTime=0, CommandSubmissionCompleted=127860160729, 
+12-28 01:51:44.589  5577  5687 D InteractionJankMonitor: begin failed due to timeout, CUJ=IME_INSETS_ANIMATION
+12-28 01:51:44.815  5577  5604 I OpenGLRenderer: Davey! duration=701ms; Flags=0, FrameTimelineVsyncId=12268, IntendedVsync=127999144507, Vsync=127999144507, InputEventId=0, HandleInputStart=128007215304, AnimationStart=128007216278, PerformTraversalsStart=128007216586, DrawStart=128007285926, FrameDeadline=128599144483, FrameInterval=128007211606, FrameStartTime=16666666, SyncQueued=128007485197, SyncStart=128036776777, IssueDrawCommandsStart=128037769908, SwapBuffers=128623163387, FrameCompleted=128729523965, DequeueBufferDuration=4520, QueueBufferDuration=299766, GpuCompleted=128729523965, SwapBuffersCompleted=128630237551, DisplayPresentTime=0, CommandSubmissionCompleted=128623163387, 
+12-28 01:51:45.189  5577  5677 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[HomeActivity]#4) as ready
+12-28 01:51:45.189  5577  5677 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[HomeActivity]#5) as ready
+12-28 01:51:45.329  5577  5624 D EGL_emulation: app_time_stats: avg=471.65ms min=169.32ms max=652.14ms count=3
+12-28 01:51:45.440  5577  5718 I OpenGLRenderer: Davey! duration=1268ms; Flags=0, FrameTimelineVsyncId=12306, IntendedVsync=128082477837, Vsync=128082477837, InputEventId=0, HandleInputStart=128094220588, AnimationStart=128094221352, PerformTraversalsStart=128094221649, DrawStart=128637352059, FrameDeadline=128749144477, FrameInterval=128094214956, FrameStartTime=16666666, SyncQueued=128703161926, SyncStart=128703221910, IssueDrawCommandsStart=128731561413, SwapBuffers=128767865898, FrameCompleted=129351212262, DequeueBufferDuration=5926, QueueBufferDuration=759336, GpuCompleted=129351212262, SwapBuffersCompleted=129293432383, DisplayPresentTime=0, CommandSubmissionCompleted=128767865898, 
+12-28 01:51:46.000  5577  5762 D ProfileInstaller: Skipping profile installation for com.example.duohome
+12-28 01:51:46.391  5577  5577 I SaraHome: sound files: 0, new drive: null
+12-28 01:51:46.464  5577  5624 D EGL_emulation: app_time_stats: avg=1134.32ms min=1134.32ms max=1134.32ms count=1
+12-28 01:51:46.816  5577  5654 D EGL_emulation: app_time_stats: avg=1400.95ms min=82.91ms max=3609.58ms count=3
+12-28 01:51:47.722  5577  5624 D EGL_emulation: app_time_stats: avg=629.22ms min=434.22ms max=824.23ms count=2
+12-28 01:51:53.246  5577  5577 I SaraHome: sound files: 0, new drive: null
+12-28 01:51:53.274  5577  5624 D EGL_emulation: app_time_stats: avg=5551.79ms min=5551.79ms max=5551.79ms count=1
+12-28 01:51:59.655  5577  5577 D AutofillManager: view not autofillable - not passing ime action check
+12-28 01:51:59.657  5577  5577 D AutofillManager: view not autofillable - not passing ime action check
+12-28 01:51:59.658  5577  5577 D YouTubeServiceManager: Starting...
+12-28 01:51:59.658  5577  5577 D YouTubeContentService: Starting...
+12-28 01:51:59.666  5577  6097 D YouTubeSignInService: Updating authorization header...
+12-28 01:51:59.666  5577  6097 E YouTubeSignInService: Access token is null!
+12-28 01:51:59.673  5577  6098 D YouTubeSignInService: Updating authorization header...
+12-28 01:51:59.673  5577  6098 E YouTubeSignInService: Access token is null!
+12-28 01:51:59.686  5577  6097 D AppServiceCoreCached: updateAppInfoData
+12-28 01:51:59.707  5577  5624 D EGL_emulation: app_time_stats: avg=6432.31ms min=6432.31ms max=6432.31ms count=1
+12-28 01:51:59.733  5577  6097 D TrafficStats: tagSocket(165) with statsTag=0xffffffff, statsUid=-1
+12-28 01:52:00.143  5577  5593 W example.duohome: Cleared Reference was only reachable from finalizer (only reported once)
+12-28 01:52:00.218  5577  6097 E YouTubeContentService: emitGroupsPartial: groups are null or empty
+12-28 01:52:00.218  5577  5577 I SaraHome: list 0.0 done: 0 videos
+12-28 01:52:00.219  5577  6097 D YouTubeSignInService: Updating authorization header...
+12-28 01:52:00.219  5577  6097 E YouTubeSignInService: Access token is null!
+12-28 01:52:00.347  5577  6097 D YouTubeContentService: emitGroupsPartial: begin emitting group of type -1...
+12-28 01:52:00.348  5577  5577 I SaraHome: list 0.1 done: 0 videos
+12-28 01:52:00.349  5577  6119 D YouTubeSignInService: Updating authorization header...
+12-28 01:52:00.349  5577  6119 E YouTubeSignInService: Access token is null!
+12-28 01:52:00.349  5577  6097 D YouTubeSignInService: Updating authorization header...
+12-28 01:52:00.349  5577  6097 E YouTubeSignInService: Access token is null!
+12-28 01:52:00.350  5577  6119 D TrafficStats: tagSocket(114) with statsTag=0xffffffff, statsUid=-1
+12-28 01:52:00.350  5577  6121 D YouTubeSignInService: Updating authorization header...
+12-28 01:52:00.350  5577  6121 E YouTubeSignInService: Access token is null!
+12-28 01:52:00.350  5577  6120 D YouTubeSignInService: Updating authorization header...
+12-28 01:52:00.350  5577  6120 E YouTubeSignInService: Access token is null!
+12-28 01:52:00.351  5577  6121 D TrafficStats: tagSocket(120) with statsTag=0xffffffff, statsUid=-1
+12-28 01:52:00.354  5577  6120 D TrafficStats: tagSocket(117) with statsTag=0xffffffff, statsUid=-1
+12-28 01:52:00.672  5577  6120 D YouTubeContentService: emitGroupsPartial: begin emitting group of type 5...
+12-28 01:52:00.699  5577  6097 D YouTubeContentService: emitGroupsPartial: begin emitting group of type 6...
+12-28 01:52:00.857  5577  6121 D YouTubeContentService: emitGroupsPartial: begin emitting group of type 19...
+12-28 01:52:00.870  5577  6097 D YouTubeContentService: emitGroupsPartial: begin emitting group of type 6...
+12-28 01:52:00.894  5577  6119 D YouTubeContentService: emitGroupsPartial: begin emitting group of type 17...
+12-28 01:52:00.986  5577  6120 D YouTubeContentService: emitGroupsPartial: begin emitting group of type 5...
+12-28 01:52:01.018  5577  6121 D YouTubeContentService: emitGroupsPartial: begin emitting group of type 19...
+12-28 01:52:01.164  5577  6120 D YouTubeContentService: emitGroupsPartial: begin emitting group of type 5...
+12-28 01:52:01.316  5577  6120 D YouTubeContentService: emitGroupsPartial: begin emitting group of type 5...
+12-28 01:52:01.496  5577  5577 I SaraHome: list 0.2: [6 «مباشر الآن: أخبار» 2 items → 2] [17 «بث مباشر» 5 items → 5] [5 «أهمّ التصنيفات» 6 items → 0] [19 «الفيديوهات المقترحة» 5 items → 5] [6 «أخبار عالمية» 4 items → 4] [17 «لحظات مميّزة» 5 items → 5] [5 «إصدارات جديدة» 6 items → 0] [19 «بث مباشر الآن» 5 items → 3] [6 «أهم الأخبار» 4 items → 1] [17 «فيديوهات رائجة» 5 items → 4] [5 «أبرز 20 فيديو موسيقيًا في منطقتك» 6 items → 6] [19 «أحداث البث المباشر الأخيرة» 5 items → 5] [6 «أخبار محلية» 3 items → 3] [17 «من اللاعبين الرياضيين» 5 items → 5] [5 «قائمة الفيديوهات الموسيقية» 6 items → 0] [19 «أحداث البث المباشر القادمة» 5 items → 0] [6 «الأخبار المحلّية» 4 items → 0] [17 «هل يتعذّر عليك العثور على فيديوهات لمشاهدتها؟» 2 items → 0] [5 «موسيقى منشّطة» 6 items → 0] [19 «بث مباشر الآن - أخبار» 2 items → 0] [6 «ترفيه» 3 items → 0] [5 «موسم الأعياد» 6 items → 0] [19 «بث مباشر الآن - ألعاب فيديو» 5 items → 0] [6 «هل يتعذّر عليك العثور على فيديوهات لمشاهدتها؟» 2 items → 0] [5 «Winter Warmth» 6 items → 0] [19 «مباشر الآن - أحداث رياضية» 5 items → 0] [5 «Throwbacks» 6 items → 0] [19 «هل يتعذّر عليك العثور على فيديوهات لمشاهدتها؟» 2 items → 0] [5 «Feel-good» 6 items → 0] [5 «Chill tunes» 6 items → 0] [5 «هل يتعذّر عليك العثور على فيديوهات لمشاهدتها؟» 2 items → 0]
+12-28 01:52:01.528  5577  6125 D TrafficStats: tagSocket(201) with statsTag=0xffffffff, statsUid=-1
+12-28 01:52:01.529  5577  6127 D TrafficStats: tagSocket(202) with statsTag=0xffffffff, statsUid=-1
+12-28 01:52:01.532  5577  6131 D TrafficStats: tagSocket(204) with statsTag=0xffffffff, statsUid=-1
+12-28 01:52:01.532  5577  6129 D TrafficStats: tagSocket(207) with statsTag=0xffffffff, statsUid=-1
+12-28 01:52:01.617  5577  5624 D EGL_emulation: app_time_stats: avg=596.81ms min=112.49ms max=1542.30ms count=3
+12-28 01:52:02.141  5577  5593 I example.duohome: Background young concurrent copying GC freed 77353(3833KB) AllocSpace objects, 80(1484KB) LOS objects, 37% free, 8224KB/12MB, paused 70us,28us total 110.660ms
+12-28 01:52:02.654  5577  5624 D EGL_emulation: app_time_stats: avg=105.99ms min=33.93ms max=171.35ms count=6
+12-28 01:52:12.723  5577  5577 D AutofillManager: view not autofillable - not passing ime action check
+12-28 01:52:12.726  5577  5577 D CompatibilityChangeReporter: Compat change id reported: 163400105; UID 10192; state: ENABLED
+12-28 01:52:12.727  5577  5577 I ImeTracker: com.example.duohome:66f31960: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-28 01:52:12.727  5577  5577 D InputMethodManager: showSoftInput() view=android.widget.EditText{6f470b0 VFED..CL. .F.P..ID 19,0-971,49 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-28 01:52:12.737  5577  5624 D EGL_emulation: app_time_stats: avg=9969.02ms min=9969.02ms max=9969.02ms count=1
+12-28 01:52:13.539  5577  5577 D InsetsController: show(ime(), fromIme=true)
+12-28 01:52:13.553  5577  5577 I ImeTracker: com.example.duohome:66f31960: onShown
+12-28 01:52:13.741  5577  5624 D EGL_emulation: app_time_stats: avg=501.91ms min=483.16ms max=520.67ms count=2
+12-28 01:52:14.745  5577  5624 D EGL_emulation: app_time_stats: avg=501.97ms min=497.16ms max=506.78ms count=2
+12-28 01:52:15.812  5577  5624 D EGL_emulation: app_time_stats: avg=228.94ms min=129.57ms max=416.76ms count=4
+12-28 01:52:15.827  5577  5577 I ImeTracker: com.example.duohome:8dc69166: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-28 01:52:15.828  5577  5577 D AutofillManager: view not autofillable - not passing ime action check
+12-28 01:52:15.839  5577  6120 D YouTubeSignInService: Updating authorization header...
+12-28 01:52:15.839  5577  6120 E YouTubeSignInService: Access token is null!
+12-28 01:52:15.841  5577  6120 W System.err: SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+12-28 01:52:15.842  5577  6120 W System.err: SLF4J: Defaulting to no-operation (NOP) logger implementation
+12-28 01:52:15.842  5577  6120 W System.err: SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+12-28 01:52:15.844  5577  5577 W RemoteInputConnectionImpl: getSurroundingText on inactive InputConnection
+12-28 01:52:15.988  5577  5577 W RemoteInputConnectionImpl: getTextBeforeCursor on inactive InputConnection
+12-28 01:52:16.282  5577  5577 W RemoteInputConnectionImpl: getSurroundingText on inactive InputConnection
+12-28 01:52:17.335  5577  5624 D EGL_emulation: app_time_stats: avg=507.42ms min=171.47ms max=1053.34ms count=3
+12-28 01:52:17.337  5577  5604 I OpenGLRenderer: Davey! duration=856ms; Flags=0, FrameTimelineVsyncId=13810, IntendedVsync=159799143235, Vsync=159799143235, InputEventId=-466593936, HandleInputStart=159800231722, AnimationStart=159800232462, PerformTraversalsStart=159800273194, DrawStart=159801244474, FrameDeadline=160165809887, FrameInterval=159800227490, FrameStartTime=16666666, SyncQueued=159801844625, SyncStart=159937398670, IssueDrawCommandsStart=159944134094, SwapBuffers=160228507093, FrameCompleted=160790839900, DequeueBufferDuration=6353, QueueBufferDuration=3422107, GpuCompleted=160790839900, SwapBuffersCompleted=160234878813, DisplayPresentTime=0, CommandSubmissionCompleted=160228507093, 
+12-28 01:52:17.342  5577  5577 W RemoteInputConnectionImpl: getSurroundingText on inactive InputConnection
+12-28 01:52:17.343  5577  5577 I Choreographer: Skipped 60 frames!  The application may be doing too much work on its main thread.
+12-28 01:52:17.514  5577  5604 I OpenGLRenderer: Davey! duration=1278ms; Flags=0, FrameTimelineVsyncId=13818, IntendedVsync=159815809901, Vsync=159932476563, InputEventId=-163857859, HandleInputStart=159944982478, AnimationStart=159944983217, PerformTraversalsStart=159945057533, DrawStart=159945232093, FrameDeadline=160815809861, FrameInterval=159944083792, FrameStartTime=16666666, SyncQueued=159945567517, SyncStart=160235108590, IssueDrawCommandsStart=160238741838, SwapBuffers=160799120986, FrameCompleted=161383713453, DequeueBufferDuration=4897609, QueueBufferDuration=1377596, GpuCompleted=161383713453, SwapBuffersCompleted=161293211751, DisplayPresentTime=0, CommandSubmissionCompleted=160799120986, 
+12-28 01:52:17.556  5577  5577 I SaraHome: list 5.0: [1 «نتائج البحث عن quran» 21 items → 20] [1 «تمّ تحميلها مؤخرًا» 10 items → 10] [1 «Shorts» 96 items → 0]
+12-28 01:52:17.693  5577  5577 I SaraHome: list 5.0 done: 30 videos
+12-28 01:52:17.696  5577  5577 W RemoteInputConnectionImpl: getSurroundingText on inactive InputConnection
+12-28 01:52:18.168  5577  5593 I example.duohome: Background concurrent copying GC freed 145579(6760KB) AllocSpace objects, 55(1192KB) LOS objects, 49% free, 7429KB/14MB, paused 23us,24us total 598.516ms
+12-28 01:52:18.242  5577  5604 I OpenGLRenderer: Davey! duration=754ms; Flags=0, FrameTimelineVsyncId=13855, IntendedVsync=160265809883, Vsync=160265809883, InputEventId=0, HandleInputStart=160266189488, AnimationStart=160266190388, PerformTraversalsStart=160266397217, DrawStart=160266943291, FrameDeadline=161415809837, FrameInterval=160266184463, FrameStartTime=16666666, SyncQueued=160267291182, SyncStart=161293315686, IssueDrawCommandsStart=161293691957, SwapBuffers=161462509975, FrameCompleted=162046195365, DequeueBufferDuration=4992, QueueBufferDuration=2846098, GpuCompleted=162046195365, SwapBuffersCompleted=161467008053, DisplayPresentTime=0, CommandSubmissionCompleted=161462509975, 
+12-28 01:52:18.270  5577  5577 I Choreographer: Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-28 01:52:18.840  5577  5624 D EGL_emulation: app_time_stats: avg=500.05ms min=173.76ms max=730.12ms count=3
+12-28 01:52:18.840  5577  5604 I OpenGLRenderer: Davey! duration=2323ms; Flags=0, FrameTimelineVsyncId=13863, IntendedVsync=160282476549, Vsync=161282476509, InputEventId=0, HandleInputStart=161296007723, AnimationStart=161296008231, PerformTraversalsStart=161296008527, DrawStart=161296135701, FrameDeadline=162065809811, FrameInterval=161295724068, FrameStartTime=16666666, SyncQueued=161296143697, SyncStart=161467077045, IssueDrawCommandsStart=161593675484, SwapBuffers=162194813807, FrameCompleted=162777228024, DequeueBufferDuration=4200, QueueBufferDuration=214698, GpuCompleted=162777228024, SwapBuffersCompleted=162197120666, DisplayPresentTime=0, CommandSubmissionCompleted=162194813807, 
+12-28 01:52:18.841  5577  5577 W RemoteInputConnectionImpl: getTextBeforeCursor on inactive InputConnection
+12-28 01:52:18.843  5577  5577 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=ImeCallback=ImeOnBackInvokedCallback@262723352 Callback=android.window.IOnBackInvokedCallback$Stub$Proxy@9f3b7d7
+12-28 01:52:19.038  5577  5604 I OpenGLRenderer: Davey! duration=940ms; Flags=0, FrameTimelineVsyncId=13916, IntendedVsync=161515809833, Vsync=161649143161, InputEventId=0, HandleInputStart=161649551209, AnimationStart=161649552493, PerformTraversalsStart=161649552799, DrawStart=161679031509, FrameDeadline=162799143115, FrameInterval=161649361182, FrameStartTime=16666666, SyncQueued=161684921278, SyncStart=162212756977, IssueDrawCommandsStart=162218417682, SwapBuffers=162784999903, FrameCompleted=162984036358, DequeueBufferDuration=115573, QueueBufferDuration=159158, GpuCompleted=162984036358, SwapBuffersCompleted=162793750438, DisplayPresentTime=0, CommandSubmissionCompleted=162784999903, 
+12-28 01:52:19.052  5577  5577 I ImeTracker: com.example.duohome:fd6357a2: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+12-28 01:52:19.054  5577  5577 I ImeTracker: com.example.duohome:8dc69166: onHidden
+12-28 01:52:19.285  5577  5604 I OpenGLRenderer: Davey! duration=954ms; Flags=0, FrameTimelineVsyncId=13940, IntendedVsync=161682476493, Vsync=162215809805, InputEventId=0, HandleInputStart=162236445704, AnimationStart=162236446453, PerformTraversalsStart=162236479292, DrawStart=162240631627, FrameDeadline=163015809773, FrameInterval=162223231371, FrameStartTime=16666666, SyncQueued=162242449966, SyncStart=162793806059, IssueDrawCommandsStart=162796353996, SwapBuffers=162987049327, FrameCompleted=163188333410, DequeueBufferDuration=2557160, QueueBufferDuration=157000, GpuCompleted=163188333410, SwapBuffersCompleted=162992304069, DisplayPresentTime=0, CommandSubmissionCompleted=162987049327, 
+12-28 01:52:19.459  5577  5654 D EGL_emulation: app_time_stats: avg=16315.22ms min=839.30ms max=31791.15ms count=2
+12-28 01:52:20.293  5577  6464 D TrafficStats: tagSocket(134) with statsTag=0xffffffff, statsUid=-1
+12-28 01:52:20.317  5577  5624 D EGL_emulation: app_time_stats: avg=368.48ms min=195.33ms max=708.65ms count=4
+12-28 01:52:20.841  5577  5654 D EGL_emulation: app_time_stats: avg=690.62ms min=588.43ms max=792.80ms count=2
+12-28 01:52:21.086  5577  6464 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-28 01:52:21.105  5577  5644 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/13/5158/3515.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-28 01:52:21.579  5577  5624 D EGL_emulation: app_time_stats: avg=630.75ms min=627.00ms max=634.50ms count=2
+12-28 01:52:22.177  5577  5654 D EGL_emulation: app_time_stats: avg=668.08ms min=630.11ms max=706.05ms count=2
+12-28 01:52:22.886  5577  5624 D EGL_emulation: app_time_stats: avg=653.68ms min=646.93ms max=660.43ms count=2
+12-28 01:52:23.408  5577  5654 D EGL_emulation: app_time_stats: avg=615.25ms min=580.35ms max=650.15ms count=2
+12-28 01:52:29.296  5577  5577 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@0@com.example.duohome>

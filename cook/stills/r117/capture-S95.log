@@ -1,0 +1,41 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1044
+WaitTime: 1077
+Complete
+S95 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S95 map: touch «القائمة السريعة»
+S95 map: desc:القائمة_السريعة done
+S95 map: touch «الإعدادات»
+S95 map: text:الإعدادات done
+S95 map: wait:3 done
+S95 map: touch «التطبيقات والمقود»
+S95 map: desc:التطبيقات_والمقود done
+S95 map: wait:2 done
+S95 map: on screen: الإعدادات" المظهر" التطبيقات والمقود" الموقع والطقس" المحفوظات والنسخ" التحديث وحول التطبيق" الشاشة الرئيسية" سارة هوم تفتح مع تشغيل العلبة وزر الرئيسية" غير مضبوطة" اجعلها الرئيسية" أزرار المقود ومنعطف قوقل" يتحكم المقود في الذي يُسمع الآن، ويظهر منعطف خرائط قوقل في البطاقة" تحتاج إذنًا" اسمح الآن" يُقرأ إشعار التوجيه من خرائط قوقل وحده، ولا يُحفظ" علو واحد للإذاعات" يرفع الإذاعة المنخفضة ويخفض العالية، فلا تلمس الصوت كلما بدّلت الإذاعة" التطبيقات المخفية" المس «إظهار» ليرجع التطبيق إلى مكانه" Chrome" إظهار" Maps" إظهار" YouTube" إظهار" 9:30" م" 14°" الأحد 27 ديسمبر" غائم · 23° / 12°" المس لا
+S95 map: see done
+S95 map: touch «إظهار»
+S95 map: desc:إظهار done
+S95 map: wait:3 done
+S95 map: on screen: الإعدادات" المظهر" التطبيقات والمقود" الموقع والطقس" المحفوظات والنسخ" التحديث وحول التطبيق" الشاشة الرئيسية" سارة هوم تفتح مع تشغيل العلبة وزر الرئيسية" غير مضبوطة" اجعلها الرئيسية" أزرار المقود ومنعطف قوقل" يتحكم المقود في الذي يُسمع الآن، ويظهر منعطف خرائط قوقل في البطاقة" تحتاج إذنًا" اسمح الآن" يُقرأ إشعار التوجيه من خرائط قوقل وحده، ولا يُحفظ" علو واحد للإذاعات" يرفع الإذاعة المنخفضة ويخفض العالية، فلا تلمس الصوت كلما بدّلت الإذاعة" التطبيقات المخفية" المس «إظهار» ليرجع التطبيق إلى مكانه" Maps" إظهار" YouTube" إظهار" 9:30" م" 14°" الأحد 27 ديسمبر" غائم · 23° / 12°" المس لاختيار مقطع من ي
+S95 map: see done
+S95 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m10s714ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S95 map: location: last location=null
+S95 map: location: 10192/com.example.duohome/D21A6FB4 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S95 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+2m10s714ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S95 map: location: 10192/com.example.duohome/D21A6FB4 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S95 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m10s714ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S95 map: location: 12-27 22:56:10.138: fused provider +registration 10192/com.example.duohome/265460C9 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S95 map: location: 12-27 22:56:10.160: fused provider +registration 10192/com.example.duohome/966E44E5 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S95 Total frames rendered: 28
+S95 Janky frames: 28 (100.00%)
+S95 Janky frames (legacy): 22 (78.57%)
+S95 50th percentile: 300ms
+S95 90th percentile: 950ms
+S95 99th percentile: 1100ms
+S95 50th gpu percentile: 4950ms
+S95 90th gpu percentile: 4950ms
+S95 99th gpu percentile: 4950ms
+S95 1920x720 ar - drive=off: 95684 bytes
