@@ -1,0 +1,9 @@
+12-28 01:41:07.845  5494  5593 I Mbgl-EGLConfigChooser: In emulator: false
+12-28 01:41:07.956  5494  5623 I Mbgl    : {TextureViewRend}[General]: GPU Identifier: Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+12-28 01:41:08.042  5494  5494 V Mbgl-ConnectivityReceiver: connected - true
+12-28 01:41:10.994  5494  5649 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-28 01:41:11.000  5494  5583 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/12/2578/1757.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-28 01:41:11.002  5494  5661 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-28 01:41:11.009  5494  5583 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/fonts/Noto%20Sans%20Bold/0-255.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-28 01:41:11.097  5494  5650 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-28 01:41:11.099  5494  5583 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/10315/7030.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
