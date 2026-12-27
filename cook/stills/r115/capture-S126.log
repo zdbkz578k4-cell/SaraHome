@@ -1,0 +1,40 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 752
+WaitTime: 759
+Complete
+S126 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">en 
+S126 map: fix:39.2352:21.5499 done
+S126 map: touch «Where to?»
+S126 map: desc:Where_to? done
+S126 map: /tmp/tmp.1nO4qIGa2m/classes.dex: 1 file pushed, 0 skipped. 30.5 MB/s (4768 bytes in 0.000s)
+S126 map: write true
+S126 map: write:Red_Sea_Mall done
+S126 map: enter done
+S126 map: wait:14 done
+S126 map: on screen: OpenFreeMap · © OpenMapTiles · © OpenStreetMap · Nominatim · OSRM" Red Sea Mall" 1" طريق الملك عبدالعزيز" Ash Shati" 24 min" 24 km" Start here" Google, with traffic" Not here?  Search for “Red Sea Mall” in Google Maps" 
+S126 map: see done
+S126 map: where: Android's own search is here: true
+S126 map: where: «رد سي مول» near: 1
+S126 map: where:    name «طريق الملك عبدالعزيز،» premises «null» number «null» road «طريق الملك عبدالعزيز،» quarter «الشاطئ» town «جدة» at 21.628656799999998,39.1118495 line «طريق الملك عبدالعزيز،، الشاطئ، جدة 21146، السعودية»
+S126 map: where:ar:رد_سي_مول done
+S126 map: location: last location=Location[gps 21.549900,39.235198 hAcc=5.0 et=+2m47s617ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S126 map: location: last location=null
+S126 map: location: 10174/com.example.duohome/B1F3E5FA Request[@+1s0ms HIGH_ACCURACY, WorkSource{10174 com.example.duohome}]
+S126 map: location: last location=Location[fused 21.549900,39.235198 hAcc=5.0 et=+2m47s617ms alt=600.0 vAcc=0.40625 vel=0.0 sAcc=0.5]
+S126 map: location: 10174/com.example.duohome/B1F3E5FA Request[@+1s0ms HIGH_ACCURACY, WorkSource{10174 com.example.duohome}]
+S126 map: location: last location=Location[gps 21.549900,39.235198 hAcc=5.0 et=+2m47s617ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S126 map: location: 12-27 22:26:00.992: fused provider +registration 10174/com.example.duohome/5BEFE35F -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S126 map: location: 12-27 22:26:00.999: fused provider +registration 10174/com.example.duohome/69E5F2CD -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S126 Total frames rendered: 59
+S126 Janky frames: 59 (100.00%)
+S126 Janky frames (legacy): 28 (47.46%)
+S126 50th percentile: 400ms
+S126 90th percentile: 900ms
+S126 99th percentile: 1050ms
+S126 50th gpu percentile: 4950ms
+S126 90th gpu percentile: 4950ms
+S126 99th gpu percentile: 4950ms
+S126 1280x720 en - drive=off: 202126 bytes
