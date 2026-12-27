@@ -1,0 +1,36 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1112
+WaitTime: 1122
+Complete
+S115 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">en 
+S115 not in front, relaunch 1
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1102
+WaitTime: 1113
+Complete
+S115 not in front, relaunch 2
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 718
+WaitTime: 720
+Complete
+S115 map: wait:5 done
+S115 map: on screen: Sun, Dec 27" Gmail" Photos" YouTube" Phone" Messages" Chrome" Sara Home" Gmail" YouTube" 
+S115 map: see done
+S115 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m43s675ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S115 map: location: last location=null
+S115 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+1m43s675ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S115 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m43s675ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S115 map: location: 12-27 18:24:18.636: fused provider +registration 10192/com.example.duohome/3A180F78 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S115 map: location: 12-27 18:24:19.107: fused provider +registration 10192/com.example.duohome/D591F5B1 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S115 map: location: 12-27 18:24:19.136: gps provider +registration 10192/com.example.duohome/3D96A026 -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S115 map: location: 12-27 18:24:19.138: fused provider +registration 10192/com.example.duohome/3D96A026 -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S115 1280x720 en - drive=off: 737749 bytes
