@@ -1,0 +1,35 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 674
+WaitTime: 675
+Complete
+S83 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S83 not in front, relaunch 1
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 827
+WaitTime: 830
+Complete
+S83 not in front, relaunch 2
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 567
+WaitTime: 579
+Complete
+S83 map: fix done
+S83 map: wait:6 done
+S83 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m57s631ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S83 map: location: last location=null
+S83 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+1m57s631ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S83 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m57s631ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S83 map: location: 12-27 18:24:59.440: fused provider +registration 10174/com.example.duohome/5663027D -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S83 map: location: 12-27 18:25:00.043: fused provider +registration 10174/com.example.duohome/C4ABA8F1 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S83 map: location: 12-27 18:25:00.521: gps provider +registration 10174/com.example.duohome/62376718 -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10174 com.example.duohome}]
+S83 map: location: 12-27 18:25:00.529: fused provider +registration 10174/com.example.duohome/62376718 -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10174 com.example.duohome}]
+S83 1920x720 ar - drive=off: 873577 bytes
