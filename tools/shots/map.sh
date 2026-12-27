@@ -109,6 +109,7 @@ map_steps() {
             while read -r lon lat <&4; do map_fix "$lon" "$lat" 25; MAP_LON="$lon"; MAP_LAT="$lat"; sleep 1; done 4< /tmp/drive.txt
             adb shell dumpsys notification --noredact | grep -A60 "pkg=$MAPS" | grep -aE "android\.(title|text|subText)=" | head -3 | sed 's/^ */google says: /' ;;
       back) adb shell input keyevent KEYCODE_BACK; sleep 2 ;;
+      net) [[ "$a" == off ]] && a=disable || a=enable; adb shell svc wifi $a; adb shell svc data $a; sleep 3 ;; # net:off, net:on
       eject) adb shell sm unmount "$SOUND_CARD"; sleep 1 ;;
       insert) adb shell sm mount "$SOUND_CARD"; sleep 1 ;;
       snap) map_snap ;;

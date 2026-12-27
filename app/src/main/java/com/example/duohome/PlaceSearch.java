@@ -2,6 +2,7 @@ package com.example.duohome;
 
 import android.location.Address;
 import android.location.Geocoder;
+import android.net.ConnectivityManager;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -176,7 +177,10 @@ final class PlaceSearch {
         try {
             rows = near(g, words, lat, lng);
         } catch (IOException e) {
-            rows = near(g, words, lat, lng); // Google's first connection may take longer than the five seconds it gives itself
+            // Google's first connection may take longer than the five seconds it gives itself: once more, if there is internet.
+            ConnectivityManager net = home.getSystemService(ConnectivityManager.class);
+            if (net == null || net.getActiveNetwork() == null) throw e;
+            rows = near(g, words, lat, lng);
         }
         boolean near = rows != null && !rows.isEmpty();
         if (!near) rows = g.getFromLocationName(words, 5);
