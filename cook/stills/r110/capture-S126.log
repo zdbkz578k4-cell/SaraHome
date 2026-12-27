@@ -2,40 +2,24 @@ Starting: Intent { cmp=com.example.duohome/.HomeActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.example.duohome/.HomeActivity
-TotalTime: 786
-WaitTime: 802
+TotalTime: 695
+WaitTime: 696
 Complete
 S126 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">en 
-S126 not in front, relaunch 1
-Starting: Intent { cmp=com.example.duohome/.HomeActivity }
-Status: ok
-LaunchState: COLD
-Activity: com.example.duohome/.HomeActivity
-TotalTime: 562
-WaitTime: 564
-Complete
-S126 not in front, relaunch 2
-Starting: Intent { cmp=com.example.duohome/.HomeActivity }
-Status: ok
-LaunchState: COLD
-Activity: com.example.duohome/.HomeActivity
-TotalTime: 544
-WaitTime: 545
-Complete
 S126 map: fix:39.2352:21.5499 done
-S126 map: «Where to?» not found
+S126 map: touch «Where to?»
 S126 map: desc:Where_to? done
 S126 map: type:Red done
 S126 map: enter done
 S126 map: wait:12 done
-S126 map: on screen: Sun, Dec 27" Gmail" Photos" YouTube" Phone" Messages" Chrome" Gmail" Sara Home" YouTube" 
+S126 map: on screen: Sun, Dec 27" Gmail" Photos" YouTube" Phone" Messages" Chrome" YouTube" Sara Home" Gmail" 
 S126 map: see done
-S126 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m3s555ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S126 map: location: last location=Location[gps 21.549900,39.235198 hAcc=5.0 et=+1m58s438ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
 S126 map: location: last location=null
-S126 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+2m3s555ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
-S126 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m3s555ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
-S126 map: location: 12-27 18:28:46.219: fused provider +registration 10174/com.example.duohome/22AF55F6 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
-S126 map: location: 12-27 18:28:46.565: fused provider +registration 10174/com.example.duohome/6AD7D099 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
-S126 map: location: 12-27 18:28:46.708: gps provider +registration 10174/com.example.duohome/40AF658F -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10174 com.example.duohome}]
-S126 map: location: 12-27 18:28:46.709: fused provider +registration 10174/com.example.duohome/40AF658F -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10174 com.example.duohome}]
-S126 1280x720 en - drive=off: 739066 bytes
+S126 map: location: last location=Location[fused 21.549900,39.235198 hAcc=5.0 et=+1m58s438ms alt=600.0 vAcc=0.46875 vel=0.0 sAcc=0.5]
+S126 map: location: last location=Location[gps 21.549900,39.235198 hAcc=5.0 et=+1m58s438ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S126 map: location: 12-27 18:36:03.227: fused provider +registration 10174/com.example.duohome/5C9E4E1A -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S126 map: location: 12-27 18:36:03.277: fused provider +registration 10174/com.example.duohome/81EC36FA -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S126 map: location: 12-27 18:36:03.347: gps provider +registration 10174/com.example.duohome/7943EA71 -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10174 com.example.duohome}]
+S126 map: location: 12-27 18:36:03.348: fused provider +registration 10174/com.example.duohome/7943EA71 -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10174 com.example.duohome}]
+S126 1280x720 en - drive=off: 352205 bytes
