@@ -2,39 +2,34 @@ Starting: Intent { cmp=com.example.duohome/.HomeActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.example.duohome/.HomeActivity
-TotalTime: 1191
-WaitTime: 1394
+TotalTime: 1089
+WaitTime: 1095
 Complete
 S52 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
-S52 not in front, relaunch 1
-Starting: Intent { cmp=com.example.duohome/.HomeActivity }
-Status: ok
-LaunchState: COLD
-Activity: com.example.duohome/.HomeActivity
-TotalTime: 1052
-WaitTime: 1135
-Complete
-S52 not in front, relaunch 2
-Starting: Intent { cmp=com.example.duohome/.HomeActivity }
-Status: ok
-LaunchState: COLD
-Activity: com.example.duohome/.HomeActivity
-TotalTime: 925
-WaitTime: 930
-Complete
 S52 map: fix done
 S52 map: tap:150:440 done
 S52 map: wait:14 done
-S52 map: «ابدأ» not found
+S52 map: touch «ابدأ»
 S52 map: text:ابدأ done
 S52 map: wait:2 done
-S52 map: no destination kept: not driving
-S52 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m50s569ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S52 map: https://routing.openstreetmap.de/routed-car: 220 m
+S52 map: driving 17 seconds
+S52 map: drive:4000 done
+S52 map: location: last location=Location[gps 24.714747,46.675645 hAcc=5.0 et=+2m38s287ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
 S52 map: location: last location=null
-S52 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+1m50s569ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
-S52 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m50s569ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
-S52 map: location: 12-27 18:23:49.780: fused provider +registration 10192/com.example.duohome/C593234F -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
-S52 map: location: 12-27 18:23:49.895: fused provider +registration 10192/com.example.duohome/5A822655 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
-S52 map: location: 12-27 18:23:50.031: gps provider +registration 10192/com.example.duohome/E2187C23 -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
-S52 map: location: 12-27 18:23:50.032: fused provider +registration 10192/com.example.duohome/E2187C23 -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
-S52 1920x720 ar - drive=off: 872418 bytes
+S52 map: location: 10192/com.example.duohome/B0C25180 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S52 map: location: last location=Location[fused 24.714771,46.675710 hAcc=5.0 et=+2m38s287ms alt=600.0 vAcc=0.42708334 vel=13.67798 sAcc=0.5 bear=29.821335 bAcc=30.0]
+S52 map: location: 10192/com.example.duohome/B0C25180 Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S52 map: location: last location=Location[gps 24.714747,46.675645 hAcc=5.0 et=+2m38s287ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S52 map: location: 12-27 18:36:07.459: fused provider +registration 10192/com.example.duohome/277806CE -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S52 map: location: 12-27 18:36:07.505: fused provider +registration 10192/com.example.duohome/C5F6DEDF -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S52 Total frames rendered: 119
+S52 Janky frames: 119 (100.00%)
+S52 Janky frames (legacy): 91 (76.47%)
+S52 50th percentile: 450ms
+S52 90th percentile: 900ms
+S52 99th percentile: 1600ms
+S52 50th gpu percentile: 4950ms
+S52 90th gpu percentile: 4950ms
+S52 99th gpu percentile: 4950ms
+S52 1920x720 ar - drive=off: 897207 bytes
