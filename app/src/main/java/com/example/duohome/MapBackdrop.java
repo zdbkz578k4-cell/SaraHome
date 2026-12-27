@@ -191,9 +191,6 @@ final class MapBackdrop {
                 .compassEnabled(false);
         map = new MapView(home, options);
         map.onCreate(null);
-        // It has no use for keys. With the focus after one (a wheel's, a keyboard's) Android lays its shade over the whole
-        // map, 30% darker on Android 13, and touches do not take it away.
-        map.setFocusable(false);
         map.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
 
         view = new FrameLayout(home) {
@@ -271,6 +268,9 @@ final class MapBackdrop {
             m.getUiSettings().setCompassEnabled(false);
             m.getUiSettings().setTiltGesturesEnabled(false);
             map.setMaximumFps(30);
+            // It has no use for keys. With the focus after one (a wheel's, a keyboard's) Android lays its shade over the whole
+            // map, 30% darker on Android 13, and touches do not take it away. (Said here: MapLibre takes the focus as it starts.)
+            map.setFocusable(false);
             m.setMinZoomPreference(3);
             m.setMaxZoomPreference(18);
             m.addOnCameraMoveStartedListener(why -> {
