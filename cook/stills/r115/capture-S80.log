@@ -1,0 +1,39 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 736
+WaitTime: 739
+Complete
+S80 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">en 
+S80 map: fix done
+S80 map: touch «Quick menu»
+S80 map: desc:Quick_menu done
+S80 map: touch «Settings»
+S80 map: text:Settings done
+S80 map: wait:3 done
+S80 map: touch «Adjust»
+S80 map: desc:Adjust done
+S80 map: wait:4 done
+S80 map: drag:690:321:448:321 done
+S80 map: wait:2 done
+S80 map: on screen: OpenFreeMap · © OpenMapTiles · © OpenStreetMap" Where to?" Card transparency" For the night colours · the day has its own" 50%" Easier to read" Clearer glass" Done" Original 76%" 9:30" PM" 14°" Sunday 27 December" Cloudy · 23° / 12°" Touch to choose a YouTube video" YouTube" Full screen" Quran Radio — various recitations" Live radio, 24 hours" Live" Quran" Radio" Matches" Tue 10:30 PM" TOT" vs" BHA" Next:" Sheikh Maher Al-Muaiqly radio" Maps" YT Music" YouTube" Phone" Calendar" Chrome" Clock" All apps" Menu" 
+S80 map: see done
+S80 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m1s643ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S80 map: location: last location=null
+S80 map: location: 10192/com.example.duohome/835DAC92 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S80 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+2m1s643ms alt=600.0 vAcc=0.45 vel=0.0 sAcc=0.5]
+S80 map: location: 10192/com.example.duohome/835DAC92 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S80 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m1s643ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S80 map: location: 12-27 22:21:24.138: fused provider +registration 10192/com.example.duohome/93C71F74 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S80 map: location: 12-27 22:21:24.264: fused provider +registration 10192/com.example.duohome/0831E97D -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S80 Total frames rendered: 37
+S80 Janky frames: 37 (100.00%)
+S80 Janky frames (legacy): 27 (72.97%)
+S80 50th percentile: 200ms
+S80 90th percentile: 550ms
+S80 99th percentile: 700ms
+S80 50th gpu percentile: 4950ms
+S80 90th gpu percentile: 4950ms
+S80 99th gpu percentile: 4950ms
+S80 1280x720 en - drive=off: 642760 bytes
