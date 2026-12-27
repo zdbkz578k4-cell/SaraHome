@@ -2,30 +2,14 @@ Starting: Intent { cmp=com.example.duohome/.HomeActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.example.duohome/.HomeActivity
-TotalTime: 1282
-WaitTime: 1291
+TotalTime: 873
+WaitTime: 890
 Complete
 S124 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
-S124 not in front, relaunch 1
-Starting: Intent { cmp=com.example.duohome/.HomeActivity }
-Status: ok
-LaunchState: COLD
-Activity: com.example.duohome/.HomeActivity
-TotalTime: 868
-WaitTime: 881
-Complete
-S124 not in front, relaunch 2
-Starting: Intent { cmp=com.example.duohome/.HomeActivity }
-Status: ok
-LaunchState: COLD
-Activity: com.example.duohome/.HomeActivity
-TotalTime: 457
-WaitTime: 470
-Complete
 S124 map: fix:39.2352:21.5499 done
-S124 map: «إلى أين؟» not found
+S124 map: touch «إلى أين؟»
 S124 map: desc:إلى_أين؟ done
-S124 map: /tmp/tmp.F6xOCKhWL0/classes.dex: 1 file pushed, 0 skipped. 58.8 MB/s (4768 bytes in 0.000s)
+S124 map: /tmp/tmp.BsM7mNa5ri/classes.dex: 1 file pushed, 0 skipped. 80.8 MB/s (4768 bytes in 0.000s)
 S124 map: no field to write in
 S124 map: write:مول done
 S124 map: enter done
@@ -33,14 +17,14 @@ S124 map: wait:9 done
 S124 map: «ابدأ هنا» not found
 S124 map: text:ابدأ_هنا done
 S124 map: wait:9 done
-S124 map: on screen: Sun, Dec 27" Gmail" Photos" YouTube" Phone" Messages" Chrome" Sara Home" YouTube" Gmail" 
+S124 map: on screen: Sun, Dec 27" Gmail" Photos" YouTube" Phone" Messages" Chrome" YouTube" Sara Home" Gmail" 
 S124 map: see done
-S124 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m43s577ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S124 map: location: last location=Location[gps 21.549900,39.235198 hAcc=5.0 et=+1m49s689ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
 S124 map: location: last location=null
-S124 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+1m43s577ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
-S124 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m43s577ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
-S124 map: location: 12-27 18:23:55.598: fused provider +registration 10192/com.example.duohome/D3BF3E55 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
-S124 map: location: 12-27 18:23:55.692: fused provider +registration 10192/com.example.duohome/FE62595A -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
-S124 map: location: 12-27 18:23:55.836: gps provider +registration 10192/com.example.duohome/483CC171 -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
-S124 map: location: 12-27 18:23:55.893: fused provider +registration 10192/com.example.duohome/483CC171 -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
-S124 1920x720 ar - drive=off: 877253 bytes
+S124 map: location: last location=Location[fused 21.549900,39.235198 hAcc=5.0 et=+1m49s689ms alt=600.0 vAcc=0.48541668 vel=0.0 sAcc=0.5]
+S124 map: location: last location=Location[gps 21.549900,39.235198 hAcc=5.0 et=+1m49s689ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S124 map: location: 12-27 18:40:02.424: fused provider +registration 10192/com.example.duohome/357C93B0 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S124 map: location: 12-27 18:40:02.502: fused provider +registration 10192/com.example.duohome/5BF76EB7 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S124 map: location: 12-27 18:40:02.568: gps provider +registration 10192/com.example.duohome/E1690455 -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S124 map: location: 12-27 18:40:02.573: fused provider +registration 10192/com.example.duohome/E1690455 -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S124 1920x720 ar - drive=off: 748465 bytes
