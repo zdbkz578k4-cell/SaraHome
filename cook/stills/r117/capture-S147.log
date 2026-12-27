@@ -1,0 +1,34 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1362
+WaitTime: 1488
+Complete
+S147 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S147 map: fix done
+S147 map: touch «تشغيل المقطع أو إيقافه»
+S147 map: desc:تشغيل_المقطع_أو_إيقافه done
+S147 map: tap:1333:536 done
+S147 map: wait:4 done
+S147 map: 12-28 02:15:41.461  5713  5713 I SaraHome: goal: Al Qadsiah 3-0
+S147 map: picture S147-1.png
+S147 map: goal done
+S147 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m30s596ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S147 map: location: last location=null
+S147 map: location: 10192/com.example.duohome/8B8E90EA Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S147 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+2m30s596ms alt=600.0 vAcc=0.4625 vel=0.0 sAcc=0.5]
+S147 map: location: 10192/com.example.duohome/8B8E90EA Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S147 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m30s596ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S147 map: location: 12-27 23:14:33.942: fused provider +registration 10192/com.example.duohome/CD127AEC -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S147 map: location: 12-27 23:14:34.083: fused provider +registration 10192/com.example.duohome/FC6E18FA -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S147 Total frames rendered: 26
+S147 Janky frames: 26 (100.00%)
+S147 Janky frames (legacy): 20 (76.92%)
+S147 50th percentile: 700ms
+S147 90th percentile: 1350ms
+S147 99th percentile: 1700ms
+S147 50th gpu percentile: 4950ms
+S147 90th gpu percentile: 4950ms
+S147 99th gpu percentile: 4950ms
+S147 1920x720 ar - drive=off: 401965 bytes

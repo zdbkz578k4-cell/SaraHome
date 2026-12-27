@@ -1,0 +1,15 @@
+12-28 02:10:53.110  7530  7593 I Mbgl-EGLConfigChooser: In emulator: false
+12-28 02:10:53.206  7530  7620 I Mbgl    : {TextureViewRend}[General]: GPU Identifier: Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+12-28 02:10:53.212  7530  7530 V Mbgl-ConnectivityReceiver: connected - true
+12-28 02:10:54.581  7530  7643 I Mbgl-HttpRequest: Request failed due to a connection error: Unable to resolve host "tiles.openfreemap.org": No address associated with hostname 
+12-28 02:10:54.582  7530  7583 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/10317/7030.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-28 02:10:54.619  7530  7593 E Mbgl    : {TextureViewRend}[Style]: Failed to load tile 14/10317/7030=>16 for source omt: Unable to resolve host "tiles.openfreemap.org": No address associated with hostname
+12-28 02:10:54.685  7530  7530 V Mbgl-ConnectivityReceiver: connected - true
+12-28 02:10:55.344  7530  7643 I Mbgl-HttpRequest: Request failed due to a connection error: Unable to resolve host "tiles.openfreemap.org": No address associated with hostname 
+12-28 02:10:55.344  7530  7583 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/10317/7030.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-28 02:10:55.353  7530  7593 E Mbgl    : {TextureViewRend}[Style]: Failed to load tile 14/10317/7030=>15 for source omt: Unable to resolve host "tiles.openfreemap.org": No address associated with hostname
+12-28 02:10:55.943  7530  7530 V Mbgl-ConnectivityReceiver: connected - true
+12-28 02:10:57.593  7530  7643 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-28 02:10:57.596  7530  7583 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/10317/7030.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-28 02:10:59.089  7530  7530 V Mbgl-ConnectivityReceiver: connected - true
+12-28 02:10:59.093  7530  7530 V Mbgl-ConnectivityReceiver: connected - true

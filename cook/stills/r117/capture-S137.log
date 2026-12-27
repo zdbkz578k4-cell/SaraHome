@@ -1,0 +1,35 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 2007
+WaitTime: 2098
+Complete
+S137 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">en 
+S137 map: fix done
+S137 map: wait:4 done
+S137 map: picture S137-1.png
+S137 map: snap done
+S137 map: touch «Matches»
+S137 map: desc:Matches done
+S137 map: wait:4 done
+S137 map: on screen: OpenFreeMap · © OpenMapTiles · © OpenStreetMap" Where to?" 9:30" PM" 14°" Sunday 27 December" Cloudy · 23° / 12°" Touch to choose a YouTube video" YouTube" Full screen" Quran Radio — various recitations" Live radio, 24 hours" Live" Quran" Radio" My club" 4:16 AM" ALF" vs" RIY" Al Diriyah" Al Shabab" 1" 1" 45+2'" Al Qadsiah" Al Khaleej" 2" 0" HT" Maps" YT Music" YouTube" Phone" Calendar" Chrome" Clock" Contacts" Drive" All apps" Menu" 
+S137 map: see done
+S137 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m40s340ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S137 map: location: last location=null
+S137 map: location: 10192/com.example.duohome/49423B6A Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S137 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+2m40s340ms alt=600.0 vAcc=0.49166667 vel=0.0 sAcc=0.5]
+S137 map: location: 10192/com.example.duohome/49423B6A Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S137 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m40s340ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S137 map: location: 12-27 23:15:57.312: fused provider +registration 10192/com.example.duohome/14DDFC56 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S137 map: location: 12-27 23:15:57.580: fused provider +registration 10192/com.example.duohome/339FEB9B -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S137 Total frames rendered: 19
+S137 Janky frames: 19 (100.00%)
+S137 Janky frames (legacy): 18 (94.74%)
+S137 50th percentile: 900ms
+S137 90th percentile: 1550ms
+S137 99th percentile: 1750ms
+S137 50th gpu percentile: 4950ms
+S137 90th gpu percentile: 4950ms
+S137 99th gpu percentile: 4950ms
+S137 1920x720 en - drive=off: 948541 bytes
