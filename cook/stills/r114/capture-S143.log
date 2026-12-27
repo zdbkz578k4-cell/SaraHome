@@ -1,0 +1,81 @@
+S143 map: fix done
+S143 map: ERROR: null root node returned by UiTestAutomationBridge.
+S143 map: cat: /data/local/tmp/ui.xml: No such file or directory
+S143 map: «Matches» not found
+S143 map: hold:Matches done
+S143 map: wait:3 done
+S143 map: ERROR: null root node returned by UiTestAutomationBridge.
+S143 map: cat: /data/local/tmp/ui.xml: No such file or directory
+S143 map: «Choose your club» not found
+S143 map: desc:Choose_your_club done
+S143 map: wait:12 done
+S143 map: picture S143-1.png
+S143 map: snap done
+S143 map: «Premier League» not found
+S143 map: text:Premier_League done
+S143 map: wait:12 done
+S143 map: «Liverpool» not found
+S143 map: desc:Liverpool done
+S143 map: wait:4 done
+S143 map: on screen: Pixel Launcher isn't responding" Close app" Wait" 
+S143 map: see done
+S143 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m23s577ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S143 map: location: last location=null
+S143 map: location: 10192/com.example.duohome/0C0A4310 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S143 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+1m23s577ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S143 map: location: 10192/com.example.duohome/0C0A4310 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S143 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m23s577ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S143 map: location: 12-27 20:07:32.668: fused provider +registration 10192/com.example.duohome/5A6EAFB0 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S143 map: location: 12-27 20:07:32.704: fused provider +registration 10192/com.example.duohome/0DDC83A8 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S143 Total frames rendered: 5
+S143 Janky frames: 5 (100.00%)
+S143 Janky frames (legacy): 5 (100.00%)
+S143 50th percentile: 3150ms
+S143 90th percentile: 4950ms
+S143 99th percentile: 4950ms
+S143 50th gpu percentile: 4950ms
+S143 90th gpu percentile: 4950ms
+S143 99th gpu percentile: 4950ms
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1137
+WaitTime: 1230
+Complete
+S143 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">en 
+S143 map: fix done
+S143 map: hold «Matches»
+S143 map: hold:Matches done
+S143 map: wait:3 done
+S143 map: touch «Choose your club»
+S143 map: desc:Choose_your_club done
+S143 map: wait:12 done
+S143 map: picture S143-1.png
+S143 map: snap done
+S143 map: touch «Premier League»
+S143 map: text:Premier_League done
+S143 map: wait:12 done
+S143 map: touch «Liverpool»
+S143 map: desc:Liverpool done
+S143 map: wait:4 done
+S143 map: on screen: OpenFreeMap · © OpenMapTiles · © OpenStreetMap" Where to?" Matches" Matches" Table" My club" Saudi Pro League" Premier League" La Liga" AFC Champions Elite" Champions League" Serie A" Touch your club again to undo the choice" Arsenal" Man City" Brighton" Liverpool" Aston Villa" Leeds" Brentford" Chelsea" Hull" Newcastle" Spurs" Bournemouth" Nottm Forest" Everton" Sunderland" Coventry" Man Utd" Fulham" Ipswich" C Palace" 10:30" AM" 15°" Sunday 27 December" Cloudy · 21° / 11°" Touch to choose a YouTube video" YouTube" Full screen" Quran Radio — various recitations" Live radio, 24 hours" Live" Qu
+S143 map: see done
+S143 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+3m2s608ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S143 map: location: last location=null
+S143 map: location: 10192/com.example.duohome/D1BA5858 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S143 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+3m2s608ms alt=600.0 vAcc=0.41041666 vel=0.0 sAcc=0.5]
+S143 map: location: 10192/com.example.duohome/D1BA5858 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S143 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+3m2s608ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S143 map: location: 12-27 20:07:32.669: fused provider +registration 10192/com.example.duohome/5A6EAFB0 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S143 map: location: 12-27 20:07:32.705: fused provider +registration 10192/com.example.duohome/0DDC83A8 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S143 Total frames rendered: 72
+S143 Janky frames: 72 (100.00%)
+S143 Janky frames (legacy): 51 (70.83%)
+S143 50th percentile: 150ms
+S143 90th percentile: 500ms
+S143 99th percentile: 1450ms
+S143 50th gpu percentile: 4950ms
+S143 90th gpu percentile: 4950ms
+S143 99th gpu percentile: 4950ms
+S143 1280x720 en - drive=off: 213370 bytes
