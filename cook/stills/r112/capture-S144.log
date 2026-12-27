@@ -1,0 +1,65 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 649
+WaitTime: 651
+Complete
+S144 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S144 map: play done
+S144 map: wait:14 done
+S144 map: /tmp/tmp.cKTFoJrASC/classes.dex: 1 file pushed, 0 skipped. 20.3 MB/s (2456 bytes in 0.000s)
+S144 map: loud: -57.4 dB, peak -35.1 dB (191 readings, 0 silent)
+S144 map: 12-27 22:10:12.740  6620  6620 I SaraHome: radio level: saudia 14.1 dB
+S144 map: effect: Loudness Enhancer / The Android Open Source Project
+S144 map: effect: 		- name: Loudness Enhancer
+S144 map: effect: 		Status Engine:
+S144 map: loud:20 done
+S144 map: next done
+S144 map: wait:14 done
+S144 map: loud: nothing heard
+S144 map: 12-27 22:11:27.939  6620  6620 I SaraHome: radio level: mosaique -11.9 dB
+S144 map: effect: Loudness Enhancer / The Android Open Source Project
+S144 map: loud:20 done
+S144 map: next done
+S144 map: wait:14 done
+S144 map: loud: -51.6 dB, peak -38.5 dB (195 readings, 0 silent)
+S144 map: 12-27 22:11:35.748  6620  6620 I SaraHome: radio level: jeddah 11.1 dB
+S144 map: effect: Loudness Enhancer / The Android Open Source Project
+S144 map: effect: 		- name: Loudness Enhancer
+S144 map: effect: 		Status Engine:
+S144 map: loud:20 done
+S144 map: next done
+S144 map: wait:14 done
+S144 map: loud: -53.6 dB, peak -39.9 dB (195 readings, 0 silent)
+S144 map: 12-27 22:12:12.613  6620  6620 I SaraHome: radio level: alifalif -3.7 dB
+S144 map: effect: Loudness Enhancer / The Android Open Source Project
+S144 map: loud:20 done
+S144 map: touch «القائمة السريعة»
+S144 map: desc:القائمة_السريعة done
+S144 map: touch «الإعدادات»
+S144 map: text:الإعدادات done
+S144 map: wait:3 done
+S144 map: touch «التطبيقات والمقود»
+S144 map: desc:التطبيقات_والمقود done
+S144 map: wait:2 done
+S144 map: on screen: الإعدادات" المظهر" التطبيقات والمقود" الموقع والطقس" المحفوظات والنسخ" التحديث وحول التطبيق" الشاشة الرئيسية" سارة هوم تفتح مع تشغيل العلبة وزر الرئيسية" غير مضبوطة" اجعلها الرئيسية" أزرار المقود ومنعطف قوقل" يتحكم المقود في الذي يُسمع الآن، ويظهر منعطف خرائط قوقل في البطاقة" تحتاج إذنًا" اسمح الآن" يُقرأ إشعار التوجيه من خرائط قوقل وحده، ولا يُحفظ" علو واحد للإذاعات" يرفع الإذاعة المنخفضة ويخفض العالية، فلا تلمس الصوت كلما بدّلت الإذاعة" التطبيقات المخفية" لا توجد تطبيقات مخفية. لإخفاء تطبيق اضغط عليه مطولًا في «كل التطبيقات»" 9:30" م" 16°" الأحد 27 ديسمبر" غائم · 21° / 11°" المس لاختيار مقطع
+S144 map: see done
+S144 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+4m54s735ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S144 map: location: last location=null
+S144 map: location: 10174/com.example.duohome/50B2B77F Request[@+1s0ms HIGH_ACCURACY, WorkSource{10174 com.example.duohome}]
+S144 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+4m54s735ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S144 map: location: 10174/com.example.duohome/50B2B77F Request[@+1s0ms HIGH_ACCURACY, WorkSource{10174 com.example.duohome}]
+S144 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+4m54s735ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S144 map: location: 12-27 19:09:29.088: fused provider +registration 10174/com.example.duohome/3299A232 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S144 map: location: 12-27 19:09:29.248: fused provider +registration 10174/com.example.duohome/4DA8FA43 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S144 Total frames rendered: 2301
+S144 Janky frames: 2289 (99.48%)
+S144 Janky frames (legacy): 2280 (99.09%)
+S144 50th percentile: 93ms
+S144 90th percentile: 150ms
+S144 99th percentile: 300ms
+S144 50th gpu percentile: 4950ms
+S144 90th gpu percentile: 4950ms
+S144 99th gpu percentile: 4950ms
+S144 1920x720 ar - drive=off: 111248 bytes
