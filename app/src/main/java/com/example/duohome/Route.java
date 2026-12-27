@@ -19,12 +19,15 @@ final class Route {
         final int type;
         final int exit;
         final String street;
+        /** It leaves the road by one of its exits. */
+        final boolean leaves;
 
-        Step(double at, int type, int exit, String street) {
+        Step(double at, int type, int exit, String street, boolean leaves) {
             this.at = at;
             this.type = type;
             this.exit = exit;
             this.street = street;
+            this.leaves = leaves;
         }
     }
 
@@ -198,7 +201,7 @@ final class Route {
                     JSONObject after = steps.getJSONObject(i + 1);
                     if (after.getJSONObject("maneuver").optString("type").startsWith("exit ")) street = street(after);
                 }
-                turns.add(new Step(start, kind, m.optInt("exit", 0), street));
+                turns.add(new Step(start, kind, m.optInt("exit", 0), street, type.equals("off ramp")));
             }
         }
         if (pts.size() < 2) throw new JSONException("no way: empty");

@@ -65,7 +65,7 @@ final class CarHome {
     final BoxPage boxPage;
     final AppsPage appsPage = new AppsPage(this);
     /** 5.9.0-car: «إلى أين؟», over the live map. */
-    final SearchPage searchPage = new SearchPage(this);
+    final SearchPage searchPage;
     /** 5.5.0-car: YouTube's page, opened from the video card. */
     final TubePage tubePage = new TubePage(this);
     /** 4.10.1-car: «استقبال الملفات» from a phone over Wi-Fi or its hotspot. */
@@ -95,6 +95,7 @@ final class CarHome {
     CarHome(HomeActivity home) {
         this.home = home;
         this.boxPage = new BoxPage(this);
+        this.searchPage = new SearchPage(this);
         this.quran = new QuranPlayer(home, home.prefs);
         this.library = new QuranLibrary(this);
         this.radioPage = new RadioPage(this);

@@ -366,6 +366,19 @@ final class SettingsPage {
         LinearLayout body = column();
         rows(body, Collections.singletonList(spot));
         rows(body, Collections.singletonList(times));
+        if (tv.map != null) {
+            List<View> guide = new ArrayList<>();
+            boolean says = TurnVoice.on(prefs), speed = prefs.getBoolean(MapBackdrop.PREF_SPEED, true);
+            guide.add(switchCard(DeckIcon.SPEAKER, L10n.t("نطق المنعطفات"), L10n.t("بالعربية، مع توجيه اللانشر على الخريطة. خرائط قوقل تنطق من عندها"), says, () -> {
+                prefs.edit().putBoolean(TurnVoice.PREF, !says).apply();
+                fill();
+            }, null));
+            guide.add(switchCard(DeckIcon.SPEED, L10n.t("رقم السرعة"), L10n.t("بجانب السيارة على الخريطة وقت التوجيه، من إشارة الموقع"), speed, () -> {
+                prefs.edit().putBoolean(MapBackdrop.PREF_SPEED, !speed).apply();
+                fill();
+            }, null));
+            rows(body, guide);
+        }
         return body;
     }
 
@@ -585,6 +598,7 @@ final class SettingsPage {
 
     private String sources() {
         String[][] all = {{"الخرائط", "OpenFreeMap · OpenMapTiles · © OpenStreetMap contributors · MapLibre"}, {"المسارات", "OSRM · routing.openstreetmap.de"},
+                {"صوت المنعطفات (مولّد آليًا)", "Supertonic 3 · BigScience Open RAIL-M"},
                 {"البحث عن الأماكن", "Nominatim · © OpenStreetMap contributors · operations.osmfoundation.org/policies/nominatim"},
                 {"الطقس والشروق", "Open-Meteo.com"}, {"المباريات والشعارات", "ESPN"}, {"القرآن", "mp3quran.net · quran.com"},
                 {"الخطوط", "IBM Plex Sans Arabic (SIL OFL 1.1)"}, {"الأيقونات", "Material Symbols (Apache 2.0) · Meteocons (MIT)"}, {"الفيديو", "SmartTube"}};

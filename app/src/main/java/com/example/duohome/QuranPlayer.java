@@ -174,6 +174,8 @@ final class QuranPlayer {
     private MediaPlayer player;
     private final AudioManager audioManager;
     private AudioFocusRequest focusRequest;
+    /** Lowered while another app's voice speaks over the Quran, or while the home's own says a turn. */
+    private boolean ducked, hushed;
     private boolean noisyRegistered;
     private int mode;
     private int radioIndex;
@@ -244,15 +246,17 @@ final class QuranPlayer {
         } else if (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
             // A navigation prompt. Since Android 8 the system lowers music (an FM station) by itself, but never
             // speech content (the Quran): lower that here, so the prompt is heard over it and nothing is lost.
-            if (player != null && mode != MODE_FM && mode != MODE_FILE) {
-                try { player.setVolume(0.20f, 0.20f); } catch (Exception ignored) {}
+            if (mode != MODE_FM && mode != MODE_FILE) {
+                ducked = true;
+                volume();
             }
         } else if (focusChange == AudioManager.AUDIOFOCUS_GAIN) {
+            ducked = false;
+            volume();
             if (pausedForTransientLoss) {
                 pausedForTransientLoss = false;
                 if (player != null && holds()) {
                     try {
-                        player.setVolume(1.0f, 1.0f);
                         player.start();
                         state = STATE_PLAYING;
                         main.removeCallbacks(placeSaver);
@@ -263,12 +267,23 @@ final class QuranPlayer {
                     }
                 }
                 startStream(activeStreamUrl);
-                return;
-            }
-            if (player != null) {
-                try { player.setVolume(1.0f, 1.0f); } catch (Exception ignored) {}
             }
         }
+    }
+
+    /**
+     * The home's own voice says a turn (TurnVoice): what plays goes down meanwhile. The radio's music too, which the
+     * system lowers for another app's voice only.
+     */
+    void hush(boolean on) {
+        hushed = on;
+        volume();
+    }
+
+    private void volume() {
+        if (player == null) return;
+        float v = ducked || hushed ? 0.20f : 1f;
+        try { player.setVolume(v, v); } catch (Exception ignored) {}
     }
 
     private final BroadcastReceiver noisyReceiver = new BroadcastReceiver() {
@@ -1214,6 +1229,7 @@ final class QuranPlayer {
                 return true;
             });
             player = mp;
+            volume();
             mp.prepareAsync();
         } catch (Exception e) {
             main.removeCallbacks(bufferWatchdog);
@@ -1240,6 +1256,7 @@ final class QuranPlayer {
     private void releasePlayer() {
         main.removeCallbacks(bufferWatchdog);
         pausedForTransientLoss = false;
+        ducked = false;
         registerNoisy(false);
         abandonAudioFocus();
         releaseMediaPlayer();

@@ -55,6 +55,8 @@ final class CarDeck implements NowPlaying.Listener {
     /** OsmAnd's next turn, through «جسر OsmAnd», on top of the card. */
     final OsmAndLink osmand;
     private final NavStrip nav;
+    /** The turns of the home's own guidance, said aloud. */
+    private final TurnVoice voice;
 
     /** Pixels to one of the home's points: the dial's, and the part's being built ({@link #scale}). */
     private float unit = 1f, u = 1f;
@@ -88,7 +90,7 @@ final class CarDeck implements NowPlaying.Listener {
     private LightRibbon ribbon;
     private FrameLayout artBox;
     private ImageView art, playBtn;
-    private TextView mTitle, mSub, tStart, tEnd, liveBadge, nextLine;
+    private TextView mTitle, mSub, hush, tStart, tEnd, liveBadge, nextLine;
     private int liveColor;
     private final LinearLayout[] srcCards = new LinearLayout[3];
     /** The sources as buttons with their names; and as icons beside the dial while the map shows a way. */
@@ -135,6 +137,7 @@ final class CarDeck implements NowPlaying.Listener {
         this.video = new VideoCard(tv);
         this.osmand = new OsmAndLink(home, this::navChanged);
         this.nav = new NavStrip(home, osmand, tv.map, this::fitVideo);
+        this.voice = new TurnVoice(tv);
         if (tv.map != null) tv.map.setNavListener(this::navChanged);
         this.audio = new AudioLevel(home, () -> {
             return resumed ? tv.quran.audioSessionId() : -1;
@@ -190,6 +193,7 @@ final class CarDeck implements NowPlaying.Listener {
     void pause() {
         resumed = false;
         handler.removeCallbacks(dropDock);
+        voice.silence();
         video.pause();
         osmand.stop();
         GoogleMaps.follow(null);
@@ -555,7 +559,21 @@ final class CarDeck implements NowPlaying.Listener {
         boolean small = tv.map != null && tv.map.guide.active();
         srcColumn.setVisibility(small ? View.GONE : View.VISIBLE);
         srcSmall.setVisibility(small ? View.VISIBLE : View.GONE);
-        if (tv.map != null) tv.map.carAside(small ? 0f : (listScale - 1f) / 0.36f);
+        if (tv.map == null) return;
+        tv.map.carAside(small ? 0f : (listScale - 1f) / 0.36f);
+        tv.map.guided(nav.turn() != null);
+        video.showTurn(nav.turn());
+        voice.follow();
+    }
+
+    /** The next turn now, or null while nothing guides. */
+    NavStrip.Turn turn() {
+        return nav.turn();
+    }
+
+    /** A turn is being said: «خُفض الصوت مؤقتًا» on the dial while it plays something. */
+    void hushed(boolean on) {
+        if (hush != null) hush.setVisibility(on && tv.quran.isPlayingOrBuffering() ? View.VISIBLE : View.GONE);
     }
 
     /**
@@ -649,6 +667,18 @@ final class CarDeck implements NowPlaying.Listener {
         subPlace = new LinearLayout.LayoutParams(-1, -2);
         subPlace.topMargin = px(8);
         words.addView(mSub, subPlace);
+        hush = text(L10n.t("خُفض الصوت مؤقتًا"), 17, 0xFFFFFFFF, false);
+        hush.setGravity(Gravity.CENTER);
+        hush.setPadding(px(18), 0, px(20), 0);
+        hush.setBackground(fill(0x1FFFFFFF, 999));
+        Drawable low = new DeckIcon(home, DeckIcon.SPEAKER_LOW, 0xFFFFFFFF, px(24));
+        low.setBounds(0, 0, px(24), px(24));
+        hush.setCompoundDrawablesRelative(low, null, null, null);
+        hush.setCompoundDrawablePadding(px(9));
+        hush.setVisibility(View.GONE);
+        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-2, px(42));
+        hl.topMargin = px(12);
+        words.addView(hush, hl);
         clickable(words, L10n.t("يُشغَّل الآن"), v -> openSource(activeSource()));
         FrameLayout.LayoutParams wl = new FrameLayout.LayoutParams(px(340), -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         wl.topMargin = px(44 + 44);
@@ -1056,29 +1086,31 @@ final class CarDeck implements NowPlaying.Listener {
             return;
         }
         lastMinute = (int) (System.currentTimeMillis() / 60000L);
-        long at = home.prefs.getLong("sky_at", 0L);
-        Date now = new Date(at > 0 ? at : System.currentTimeMillis());
-        clock.setText(L10n.local(new SimpleDateFormat("h:mm", Locale.US).format(now)));
-        Calendar c = Calendar.getInstance();
-        c.setTime(now);
-        ampm.setText(c.get(Calendar.AM_PM) == Calendar.AM ? L10n.t("ص") : L10n.t("م"));
-        date.setText(L10n.local(new SimpleDateFormat("EEEE d MMMM", L10n.locale()).format(now)));
-        updateWeather();
+        date.setText(L10n.local(new SimpleDateFormat("EEEE d MMMM", L10n.locale()).format(now())));
+        Weather.Now w = tell(clock, ampm, wxIcon, temp);
+        sky.setText(w == null ? L10n.t("الطقس بلا اتصال")
+                : L10n.local(sky(w.code) + (w.hasEnds() ? " · " + Math.round(w.max) + "° / " + Math.round(w.min) + "°" : "")));
+        video.clock();
         updateMedia();
         matches.update();
     }
 
-    private void updateWeather() {
+    private Date now() {
+        long at = home.prefs.getLong("sky_at", 0L);
+        return new Date(at > 0 ? at : System.currentTimeMillis());
+    }
+
+    /** The time and the weather, for the start card and for the card beside the full video. */
+    Weather.Now tell(TextView clock, TextView ampm, ImageView icon, TextView temp) {
+        Date now = now();
+        clock.setText(L10n.local(new SimpleDateFormat("h:mm", Locale.US).format(now)));
+        Calendar c = Calendar.getInstance();
+        c.setTime(now);
+        ampm.setText(c.get(Calendar.AM_PM) == Calendar.AM ? L10n.t("ص") : L10n.t("م"));
         Weather.Now w = Weather.cached(home.prefs);
-        if (w == null) {
-            wxIcon.setImageResource(com.example.duohome.R.drawable.wx_cloudy);
-            temp.setText("--°");
-            sky.setText(L10n.t("الطقس بلا اتصال"));
-            return;
-        }
-        wxIcon.setImageResource(WeatherPage.icon(w.code, skyIsDay(home.prefs)));
-        temp.setText(L10n.local(Math.round(w.temp) + "°"));
-        sky.setText(L10n.local(sky(w.code) + (w.hasEnds() ? " · " + Math.round(w.max) + "° / " + Math.round(w.min) + "°" : "")));
+        icon.setImageResource(w == null ? com.example.duohome.R.drawable.wx_cloudy : WeatherPage.icon(w.code, skyIsDay(home.prefs)));
+        temp.setText(w == null ? "--°" : L10n.local(Math.round(w.temp) + "°"));
+        return w;
     }
 
     /** The sky in words from the forecast's weather code (WMO). */

@@ -13,7 +13,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** 5.7.0-car: the map's own buttons, as in the approved mockups: the compass, «مكاني» and (5.9.0) «إلى أين؟». */
+/** 5.7.0-car: what stands on the map, as in the approved mockups: the compass, «مكاني» and (5.9.0) «إلى أين؟» and the speed. */
 final class MapButtons {
 
     private MapButtons() {
@@ -110,6 +110,57 @@ final class MapButtons {
             day = d;
             icon.setImageDrawable(new DeckIcon(getContext(), DeckIcon.SEARCH, d ? 0xFF2563EB : 0xFF7DD3FC, Math.round(30 * u)));
             words.setTextColor(d ? 0xFF0F172A : 0xFFFFFFFF);
+            ground(this, glass, d, u);
+        }
+    }
+
+    /** The car's speed beside it while it is guided (the approved mockup «رقم السرعة الصغير»). */
+    static final class Speed extends LinearLayout {
+        static final int SIZE = 108;
+        private final TextView number, unit;
+        private final float u;
+        private boolean glass, day = true;
+        private int shown = -1;
+
+        Speed(Context context, float unit) {
+            super(context);
+            u = unit;
+            setOrientation(VERTICAL);
+            setGravity(Gravity.CENTER);
+            number = words(44, true);
+            addView(number, new LayoutParams(-2, -2));
+            this.unit = words(15, false);
+            this.unit.setText(NavStrip.unit("كم/س", "km/h"));
+            LayoutParams l = new LayoutParams(-2, -2);
+            l.topMargin = Math.round(3 * u);
+            addView(this.unit, l);
+        }
+
+        private TextView words(float size, boolean bold) {
+            TextView t = new TextView(getContext());
+            t.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * u);
+            t.setTypeface(Fonts.of(bold ? 700 : 400));
+            t.setIncludeFontPadding(false);
+            t.setSingleLine(true);
+            return t;
+        }
+
+        void show(double kmh) {
+            int n = kmh < 2 ? 0 : (int) Math.round(kmh); // a GPS that stands still says a little more than nothing
+            if (n == shown) return;
+            shown = n;
+            number.setText(String.valueOf(n));
+        }
+
+        void setGlass(boolean on) {
+            glass = on;
+            setDay(day);
+        }
+
+        void setDay(boolean d) {
+            day = d;
+            number.setTextColor(d ? 0xFF0F172A : 0xFFFFFFFF);
+            unit.setTextColor(d ? 0xFF334155 : 0xFFCBD5E1);
             ground(this, glass, d, u);
         }
     }

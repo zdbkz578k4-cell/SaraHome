@@ -5,7 +5,9 @@
 #   text:WORDS  desc:WORDS                a touch on the view with that text or description (_ is a space)
 #   hold:WORDS        a long touch on the view with that description
 #   slide:WORDS       a confirming slider with those words, drawn from one end to the other
-#   drive:METRES      along the way to the app's own destination, 13 m a second, as the same road service gives it
+#   drive:METRES[:voice]   along the way to the app's own destination, 13 m a second, as the same road service gives it;
+#                     «voice»: with a picture (SHOT-1.png, SHOT-2.png …) each time a turn is said
+#   snap              a picture now, as the same kind of extra picture
 #   go:LON:LAT        straight there at 13 m a second (the way the car goes is known after it)
 #   wait:SECONDS
 #   top               which app is in front and what it was opened with
@@ -47,6 +49,14 @@ map_yes() { # one touch on the first question of Google Maps, false when it asks
   [[ -n "${y2:-}" ]] || return 1
   adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
 }
+
+map_snap() {
+  map_shots=$((${map_shots:-0} + 1))
+  adb exec-out screencap -p > "$OUT/$shot-$map_shots.png"
+  echo "picture $shot-$map_shots.png"
+}
+
+map_said() { adb shell "logcat -d -s SaraHome:I | grep -cE 'voice: (recorded|the box says)'" | tr -d '\r'; }
 
 map_fingers() {
   if ! adb shell ls /data/local/tmp/fingers.dex >/dev/null 2>&1; then
@@ -95,6 +105,7 @@ map_steps() {
       back) adb shell input keyevent KEYCODE_BACK; sleep 2 ;;
       eject) adb shell sm unmount "$SOUND_CARD"; sleep 1 ;;
       insert) adb shell sm mount "$SOUND_CARD"; sleep 1 ;;
+      snap) map_snap ;;
       see) adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1
            echo "on screen: $(adb shell cat /data/local/tmp/ui.xml | grep -oE 'text="[^"]+"' | cut -c7- | tr '\n' ' ' | cut -c1-600)" ;;
       card) # in Android's folder window: the card in the side list, whatever it is called there
@@ -139,7 +150,14 @@ PY
         if [[ -z "$to" ]]; then echo "no destination kept: not driving"; continue; fi
         python3 -I "$HERE/drive.py" "$MAP_LON" "$MAP_LAT" "$(cut -d'|' -f3 <<< "$to")" "$(cut -d'|' -f2 <<< "$to")" "$a" > /tmp/drive.txt
         echo "driving $(wc -l < /tmp/drive.txt) seconds"
-        while read -r lon lat <&4; do map_fix "$lon" "$lat" 25; MAP_LON="$lon"; MAP_LAT="$lat"; sleep 1; done 4< /tmp/drive.txt ;;
+        local said now; [[ "$b" == voice ]] && said="$(map_said)"
+        while read -r lon lat <&4; do
+          map_fix "$lon" "$lat" 25; MAP_LON="$lon"; MAP_LAT="$lat"; sleep 1
+          [[ "$b" == voice ]] || continue
+          now="$(map_said)"
+          if [[ "$now" -gt "$said" ]]; then said="$now"; map_snap; fi
+        done 4< /tmp/drive.txt
+        [[ "$b" == voice ]] && adb shell logcat -d -s SaraHome:I | grep -a "voice: " | cut -c1-200 ;;
     esac
     echo "$step done"
   done

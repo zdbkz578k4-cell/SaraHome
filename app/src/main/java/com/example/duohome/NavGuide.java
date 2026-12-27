@@ -213,10 +213,20 @@ final class NavGuide {
         return state == GUIDING && off >= OFF_TIMES;
     }
 
+    /** Metres driven on the way. */
+    double gone() {
+        return spot == null ? 0 : spot.gone;
+    }
+
+    /** The turn ahead while it guides, or null when only the place itself is left. */
+    Route.Step next() {
+        return state != GUIDING || route == null ? null : route.next(gone());
+    }
+
     /** The guidance's word for the card's strip, as OsmAnd's; null while it does not guide. */
     OsmAndLink.Turn turn() {
         if (state != GUIDING || route == null) return null;
-        double gone = spot == null ? 0 : spot.gone;
+        double gone = gone();
         OsmAndLink.Turn t = new OsmAndLink.Turn();
         t.leftDistance = (int) Math.round(route.metres() - gone);
         t.leftTime = route.secondsLeft(gone);
@@ -224,7 +234,7 @@ final class NavGuide {
             t.type = OsmAndLink.OFFR;
             return t;
         }
-        Route.Step next = route.next(gone);
+        Route.Step next = next();
         if (next != null) {
             t.type = next.type;
             t.exit = next.exit;

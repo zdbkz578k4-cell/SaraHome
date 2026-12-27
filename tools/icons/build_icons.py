@@ -53,6 +53,8 @@ MATERIAL = {
     'heat': 'thermostat-rounded', 'clock': 'schedule-rounded', 'disk': 'hard-drive-rounded', 'speed': 'speed-rounded',
     'car': 'directions-car-rounded', 'bluetooth': 'bluetooth-rounded', 'screen': 'tv-rounded', 'cable': 'usb-rounded',
     'share': 'share', 'phone': 'smartphone',
+    # the spoken turns
+    'speaker': 'volume-up-rounded', 'speakerlow': 'volume-down-rounded',
     # the system's apps
     'call': 'call-rounded', 'person': 'person-rounded', 'alarm': 'alarm-rounded', 'camera': 'photo-camera-rounded',
     'folder': 'folder-rounded', 'image': 'image-rounded', 'calculate': 'calculate-rounded', 'sms': 'sms-rounded',

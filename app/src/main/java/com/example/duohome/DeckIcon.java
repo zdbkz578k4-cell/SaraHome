@@ -26,7 +26,9 @@ final class DeckIcon extends Drawable {
             CHIP = 67, LINK = 68, LINK_OFF = 69, UNDO = 70, REPORT = 71, HOME = 72, KEY = 73, MOTION
             = 74, ASPECT = 75, DAY_NIGHT = 76, UPDATE = 77, LOCK = 78, POWER = 79, HELP = 80, ERASE
             = 81, HEAT = 82, CLOCK = 83, DISK = 84, SPEED = 85, CAR = 86, BLUETOOTH = 87, SCREEN =
-            88, CABLE = 89, SHARE = 90, PHONE = 91, FOLDER = 92, GLOBE = 93, IMAGE = 94, CHEVRON = 95;
+            88, CABLE = 89, SHARE = 90, PHONE = 91, FOLDER = 92, GLOBE = 93, IMAGE = 94, CHEVRON = 95,
+            // the spoken turns
+            SPEAKER = 96, SPEAKER_LOW = 97;
     private final Drawable glyph;
     private final int size;
     /** The play controls sit small in their square; they are drawn larger to weigh the same as the rest. */
@@ -129,6 +131,8 @@ final class DeckIcon extends Drawable {
             case SHARE: return R.drawable.ms_share;
             case PHONE: return R.drawable.ms_phone;
             case CHEVRON: return R.drawable.ms_chevron;
+            case SPEAKER: return R.drawable.ms_speaker;
+            case SPEAKER_LOW: return R.drawable.ms_speakerlow;
             case GLOBE: return R.drawable.ms_globe;
             case IMAGE: return R.drawable.ms_image;
             case FOLDER: return R.drawable.ms_folder;

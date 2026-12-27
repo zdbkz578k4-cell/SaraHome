@@ -109,7 +109,7 @@ final class MatchesCard {
     /** As high as its matches, and no lower than the card may reach (with its own foot under them). */
     private int room() {
         int top = head.getHeight() + view.getTop() + ((View) view.getParent()).getTop();
-        return Math.max(px(80), Math.min(px(rows * 67f), floor.getAsInt() - px(12) - top));
+        return Math.max(px(67), Math.min(px(rows * 67f), floor.getAsInt() - px(12) - top));
     }
 
     /** Lays the matches again when something of what is shown changed. */

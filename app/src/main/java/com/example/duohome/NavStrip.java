@@ -1,5 +1,6 @@
 package com.example.duohome;
 
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
 import android.util.TypedValue;
@@ -48,6 +49,8 @@ final class NavStrip {
     private boolean googleGuides;
     private TextView allow;
     private int shownIcon = -1;
+    /** The next turn now, or null while nothing guides. */
+    private Turn turn;
     // The place touched on the map, before the guidance starts and when it ends.
     private LinearLayout place, placeButtons;
     private TextView placeName, placeNote, go;
@@ -326,6 +329,33 @@ final class NavStrip {
         return box;
     }
 
+    /** The next turn as it is written, whoever guides: here, and beside the full video (FullVideo). */
+    static final class Turn {
+        /** Google's own picture of the arrow, or null: one of the home's icons. */
+        private final Drawable picture;
+        private final int icon;
+        /** The metres left to it, and what it is: a street, or the turn in words. */
+        final String far, to;
+        /** The time of arrival, and what is left of the way; both null while they are not known. */
+        String arrival, left;
+
+        private Turn(Drawable picture, int icon, String far, String to) {
+            this.picture = picture;
+            this.icon = icon;
+            this.far = far;
+            this.to = to;
+        }
+
+        Drawable arrow(HomeActivity home, int size) {
+            return picture != null ? picture : new DeckIcon(home, icon, 0xFFFFFFFF, size);
+        }
+    }
+
+    /** What one of the three says now; null while none guides. */
+    Turn turn() {
+        return turn;
+    }
+
     /** Which of its rows show, a bit for each; 0 when none does. The card's picture is fitted to them (CarDeck). */
     int rows() {
         if (box == null || box.getVisibility() != View.VISIBLE) return 0;
@@ -414,50 +444,39 @@ final class NavStrip {
         street.setVisibility(google != null ? View.GONE : View.VISIBLE);
         road.setVisibility(google != null ? View.VISIBLE : View.GONE);
         from.setVisibility(google != null ? View.VISIBLE : View.GONE);
-        if (google != null) googleTurn(google);
-        if (t == null) return;
-
-        draw(icon(t.type));
-        if (t.type == OsmAndLink.OFFR) {
-            far.setText(L10n.t("خارج المسار"));
-            street.setText(L10n.t("يُعاد حساب الطريق"));
-        } else if (t.type <= 0 || t.distance <= 0) {
-            far.setText(meters(t.leftDistance));
-            street.setText(L10n.t("إلى الوجهة"));
-        } else {
-            far.setText(meters(t.distance));
-            street.setText(after(t));
-        }
-        boolean rest = t.leftTime > 0 || t.leftDistance > 0;
-        endCol.setVisibility(rest ? View.VISIBLE : View.GONE);
-        if (rest) {
-            long at = System.currentTimeMillis() + t.leftTime * 1000L;
-            String clock = L10n.local(new SimpleDateFormat("h:mm", Locale.US).format(new Date(at)));
-            arrival.setText(L10n.t("الوصول") + " " + clock);
-            left.setText(minutes(t.leftTime) + " · " + meters(t.leftDistance));
-        }
+        turn = google != null ? googles(google) : t != null ? turn(t) : null;
+        if (turn == null) return;
+        if (turn.picture != null || turn.icon != shownIcon) arrow.setImageDrawable(turn.arrow(home, px(50)));
+        shownIcon = turn.picture != null ? -1 : turn.icon;
+        far.setText(turn.far);
+        (google != null ? road : street).setText(turn.to);
+        endCol.setVisibility(turn.arrival != null ? View.VISIBLE : View.GONE);
+        arrival.setText(turn.arrival);
+        left.setText(turn.left);
     }
 
-    private void draw(int icon) {
-        if (icon == shownIcon) return;
-        arrow.setImageDrawable(new DeckIcon(home, icon, 0xFFFFFFFF, px(50)));
-        shownIcon = icon;
+    private static Turn turn(OsmAndLink.Turn t) {
+        Turn n;
+        if (t.type == OsmAndLink.OFFR) n = new Turn(null, icon(t.type), L10n.t("خارج المسار"), L10n.t("يُعاد حساب الطريق"));
+        else if (t.type <= 0 || t.distance <= 0) n = new Turn(null, icon(t.type), meters(t.leftDistance), L10n.t("إلى الوجهة"));
+        else n = new Turn(null, icon(t.type), meters(t.distance), after(t));
+        if (t.leftTime > 0 || t.leftDistance > 0) {
+            long at = System.currentTimeMillis() + t.leftTime * 1000L;
+            n.arrival = L10n.t("الوصول") + " " + L10n.local(new SimpleDateFormat("h:mm", Locale.US).format(new Date(at)));
+            n.left = minutes(t.leftTime) + " · " + meters(t.leftDistance);
+        }
+        return n;
     }
 
     /** Google's turn: its own arrow and words, as it gives them. */
-    private void googleTurn(GoogleMaps.Way g) {
-        if (g.arrow == null) {
-            draw(DeckIcon.UPDATE);
-            far.setText(L10n.t("لحظة"));
-        } else {
-            shownIcon = -1;
-            arrow.setImageDrawable(g.arrow);
-            far.setText(g.far.isEmpty() ? L10n.t("الآن") : g.far);
+    private static Turn googles(GoogleMaps.Way g) {
+        String far = g.arrow == null ? L10n.t("لحظة") : g.far.isEmpty() ? L10n.t("الآن") : g.far;
+        Turn n = new Turn(g.arrow, DeckIcon.T_OFF_ROUTE, far, g.street.matches("(شارع|طريق) .*") ? L10n.t("إلى") + " " + g.street : g.street);
+        if (!g.arrival.isEmpty()) {
+            n.arrival = L10n.t("الوصول") + " " + g.arrival;
+            n.left = g.left;
         }
-        road.setText(g.street.matches("(شارع|طريق) .*") ? L10n.t("إلى") + " " + g.street : g.street);
-        endCol.setVisibility(g.arrival.isEmpty() ? View.GONE : View.VISIBLE);
-        arrival.setText(L10n.t("الوصول") + " " + g.arrival);
-        left.setText(g.left);
+        return n;
     }
 
     /** What comes after the turn: the street when OsmAnd knows it, else the turn in words. */
@@ -475,10 +494,10 @@ final class NavStrip {
             case OsmAndLink.TR: return L10n.t("انعطف يمينًا");
             case OsmAndLink.TSLR: return L10n.t("انعطف قليلًا لليمين");
             case OsmAndLink.TSHR: return L10n.t("انعطف بحدة لليمين");
-            case OsmAndLink.KL: return L10n.t("ابقَ يسارًا");
-            case OsmAndLink.KR: return L10n.t("ابقَ يمينًا");
+            case OsmAndLink.KL: return L10n.t("ابقَ على اليسار");
+            case OsmAndLink.KR: return L10n.t("ابقَ على اليمين");
             case OsmAndLink.TU:
-            case OsmAndLink.TRU: return L10n.t("استدر");
+            case OsmAndLink.TRU: return L10n.t("استدر للخلف");
             case OsmAndLink.RNDB:
             case OsmAndLink.RNLB: return L10n.t("الدوّار");
             default: return L10n.t("استمر");

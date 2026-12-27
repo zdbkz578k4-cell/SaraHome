@@ -71,6 +71,10 @@ final class MapBackdrop {
     /** With the car's way up the map leans forward, to show more of the road ahead. */
     private static final double TILT = 48;
     private static final String PREF_UP = "map_way_up";
+    /** The speed beside the car while it is guided: on unless it is turned off in the settings. */
+    static final String PREF_SPEED = "nav_speed";
+    /** A speed heard longer ago than this is not the car's any more: a tunnel, or no signal. */
+    private static final long SPEED_MS = 4000L;
     /** A map moved by hand goes back to the car after this long without a touch. */
     private static final long BACK_MS = 40_000L, BACK_GUIDING_MS = 15_000L;
     private static final String CREDIT = "OpenFreeMap · © OpenMapTiles · © OpenStreetMap";
@@ -88,10 +92,15 @@ final class MapBackdrop {
     private final MapButtons.Round compass, locate;
     /** «إلى أين؟»: under the compass, or beside it where the sources are under it; not while a place is chosen. */
     private final MapButtons.Where where;
+    private final MapButtons.Speed speed;
     /** The map's own buttons; gone while a page of the home has the map ({@link #lend}). */
     private final LinearLayout buttons;
+    /** The car is being guided, by whichever of the three; and when the speed was last heard. */
+    private boolean guided;
+    private long speedAt;
     private Runnable search;
     private final TextView credit;
+    private final FrameLayout.LayoutParams creditPlace;
     private final float u;
     private MapLibreMap ml;
     private Style style;
@@ -107,6 +116,8 @@ final class MapBackdrop {
     /** The last places used to work out the speed and the way, for a box that gives neither. */
     private double backLat, backLng;
     private long backAt;
+    /** The place the map was last moved to, as the box gave it. */
+    private double drawnLat, drawnLng;
 
     /** The driver moved the map: it stays where it was put, and the car moves on it. */
     private boolean free;
@@ -115,7 +126,8 @@ final class MapBackdrop {
     /** The map is on its way back to the car: until it is there the car is drawn at its place on the map. */
     private boolean settling;
     private boolean wayUp;
-    private float carAt = CAR_X;
+    /** The car's place across the screen: the home's, and a page's that has the map ({@link #lend}); 0 without one. */
+    private float carAt = CAR_X, carBeside;
     private boolean guideWayUp = true;
     private int guideState = NavGuide.NONE;
     private long drawnAt;
@@ -200,14 +212,13 @@ final class MapBackdrop {
         credit.setTextSize(TypedValue.COMPLEX_UNIT_PX, 9 * u);
         credit.setTypeface(Fonts.of(400));
         credit.setTextDirection(View.TEXT_DIRECTION_LTR);
-        FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.START);
-        cl.setMarginStart(Math.round(12 * u));
-        cl.bottomMargin = Math.round(6 * u);
-        scene.addView(credit, cl);
+        creditPlace = new FrameLayout.LayoutParams(-2, -2);
+        scene.addView(credit, creditPlace);
+        creditAt(Gravity.START, 12 * u, 6 * u);
         view.setLayoutDirection(L10n.dir());
 
         // The compass at the corner away from the card, «مكاني» beside it, and «إلى أين؟» under it where there is room.
-        boolean wide = dm.widthPixels > dm.heightPixels * 2.1f;
+        boolean wide = dm.widthPixels >= 1812 * u; // the larger sources' card leaves it 216 points at the edge (CarDeck)
         int size = Math.round((wide ? 68 : 58) * u), edge = Math.round((wide ? 34 : 20) * u), gap = Math.round(14 * u);
         compass = new MapButtons.Round(home, true, u, L10n.t("البوصلة"), this::tapCompass);
         locate = new MapButtons.Round(home, false, u, L10n.t("مكاني"), this::follow);
@@ -230,6 +241,10 @@ final class MapBackdrop {
         bl.topMargin = edge;
         view.addView(buttons, bl);
         locate.setVisibility(View.GONE);
+        speed = new MapButtons.Speed(home, u);
+        speed.setVisibility(View.GONE);
+        int circle = Math.round(MapButtons.Speed.SIZE * u);
+        view.addView(speed, new FrameLayout.LayoutParams(circle, circle, Gravity.TOP | Gravity.LEFT));
 
         guide = new NavGuide(home);
         guide.setListener(this::guideChanged);
@@ -277,11 +292,11 @@ final class MapBackdrop {
             m.addOnMapClickListener(p -> {
                 // While it guides, a touch by mistake does not throw the way away: a long one chooses another place.
                 if (found != null) pick(p);
-                else if (guide.state() != NavGuide.GUIDING) goTo(p.getLatitude(), p.getLongitude(), null, false);
+                else if (carBeside == 0 && guide.state() != NavGuide.GUIDING) goTo(p.getLatitude(), p.getLongitude(), null, false);
                 return true;
             });
             m.addOnMapLongClickListener(p -> {
-                if (found == null) goTo(p.getLatitude(), p.getLongitude(), null, false);
+                if (found == null && carBeside == 0) goTo(p.getLatitude(), p.getLongitude(), null, false);
                 return true;
             });
             Boolean d = day;
@@ -323,6 +338,41 @@ final class MapBackdrop {
 
     double lng() {
         return lng;
+    }
+
+    double kmh() {
+        return kmh;
+    }
+
+    /** Where the car stands on the screen while the map follows it. */
+    PointF carPlace() {
+        return new PointF(carX(map.getWidth()), CAR_Y * map.getHeight());
+    }
+
+    /** The map follows the car: it stands at {@link #carPlace}. */
+    boolean onCar() {
+        return !free;
+    }
+
+    /** One of the three guides the car now, or none does: with it the car's speed is shown. Asked again every second. */
+    void guided(boolean on) {
+        guided = on;
+        placeSpeed();
+    }
+
+    /** The speed on the car's far side; under the car where it stands at the screen's edge. */
+    private void placeSpeed() {
+        boolean on = guided && buttons.getVisibility() == View.VISIBLE && home.prefs.getBoolean(PREF_SPEED, true)
+                && SystemClock.elapsedRealtime() - speedAt < SPEED_MS;
+        if (on) {
+            PointF car = carPlace();
+            float half = MapButtons.Speed.SIZE * u / 2f;
+            boolean edge = carAt < CAR_X;
+            speed.setTranslationX(edge ? car.x - half : car.x - half + (L10n.rtl() ? -131 : 131) * u);
+            speed.setTranslationY(edge ? car.y + 46 * u : car.y - half);
+            speed.show(kmh);
+        }
+        speed.setVisibility(on ? View.VISIBLE : View.GONE);
     }
 
     /** The box has said where the car is; until then the map only knows its city. */
@@ -380,6 +430,7 @@ final class MapBackdrop {
         compass.setDay(d);
         locate.setDay(d);
         where.setDay(d);
+        speed.setDay(d);
         if (glass != null) glass.setDay(d);
         if (ml == null) return;
         String json = asset(d ? "map/day.json" : "map/night.json");
@@ -405,6 +456,7 @@ final class MapBackdrop {
         compass.setGlass(glass != null);
         locate.setGlass(glass != null);
         where.setGlass(glass != null);
+        speed.setGlass(glass != null);
         return glass != null;
     }
 
@@ -426,6 +478,7 @@ final class MapBackdrop {
         all.add(new MapGlass.Pane(compass, Float.MAX_VALUE, true));
         all.add(new MapGlass.Pane(locate, Float.MAX_VALUE, true));
         all.add(new MapGlass.Pane(where, Float.MAX_VALUE, true));
+        all.add(new MapGlass.Pane(speed, Float.MAX_VALUE, true));
         glass.setPanes(all.toArray(new MapGlass.Pane[0]));
     }
 
@@ -433,15 +486,38 @@ final class MapBackdrop {
     void lend(List<MapGlass.Pane> paper) {
         this.paper = paper;
         buttons.setVisibility(View.GONE);
+        placeSpeed();
         panes();
+    }
+
+    /**
+     * The page leaves the map only so many pixels at the side away from the card: the car goes to their middle, and whose
+     * map it is stands {@code over} pixels above the foot of the screen.
+     */
+    void lend(List<MapGlass.Pane> paper, int beside, int over) {
+        lend(paper);
+        carBeside = beside / 2f / Math.max(1, view.getWidth());
+        creditAt(Gravity.END, 26 * u, over);
+        follow();
     }
 
     /** The page is closed: the map is the home's again, and follows the car. */
     void giveBack() {
         paper = new ArrayList<>();
+        carBeside = 0;
+        creditAt(Gravity.START, 12 * u, 6 * u);
         buttons.setVisibility(View.VISIBLE);
+        placeSpeed();
         panes();
         follow();
+    }
+
+    private void creditAt(int side, float edge, float foot) {
+        creditPlace.gravity = Gravity.BOTTOM | side;
+        creditPlace.setMarginStart(Math.round(edge));
+        creditPlace.setMarginEnd(Math.round(edge));
+        creditPlace.bottomMargin = Math.round(foot);
+        credit.setLayoutParams(creditPlace);
     }
 
     private String asset(String path) {
@@ -495,7 +571,8 @@ final class MapBackdrop {
 
     /** The car's place on the screen: low, on the side away from the card. */
     private float carX(int w) {
-        return (L10n.rtl() ? carAt : 1f - carAt) * w;
+        float at = carBeside > 0 ? carBeside : carAt;
+        return (L10n.rtl() ? at : 1f - at) * w;
     }
 
     /** The car moves out to the screen's edge (1), or back to its own place (0): CarDeck knows what stands there. */
@@ -503,7 +580,7 @@ final class MapBackdrop {
         float at = CAR_X + (CAR_X_ASIDE - CAR_X) * part;
         if (at == carAt) return;
         carAt = at;
-        if (free) return;
+        if (free || carBeside > 0) return;
         settling = true;
         camera(700);
         place();
@@ -601,7 +678,7 @@ final class MapBackdrop {
     /** «مكاني»: the map goes back to the car and follows it. */
     private void follow() {
         handler.removeCallbacks(back);
-        if (free) settling = true;
+        settling = true;
         free = false;
         turned = false;
         camera(700);
@@ -821,14 +898,19 @@ final class MapBackdrop {
 
     private void located(Location location) {
         boolean first = !live;
-        lat = location.getLatitude();
-        lng = location.getLongitude();
+        double toLat = location.getLatitude(), toLng = location.getLongitude();
         live = true;
         long now = location.getElapsedRealtimeNanos() / 1_000_000L;
-        double gone = Route.metresBetween(backLat, backLng, lat, lng);
+        double gone = Route.metresBetween(backLat, backLng, toLat, toLng);
         double seconds = (now - backAt) / 1000.0;
         boolean fresh = backAt > 0 && seconds > 0.5 && seconds < 20;
         kmh = location.hasSpeed() ? location.getSpeed() * 3.6 : fresh ? gone / seconds * 3.6 : 0;
+        speedAt = SystemClock.elapsedRealtime();
+        if (guided) placeSpeed();
+        // A car that stands still is told of every second, for its speed: the map stays as it is.
+        if (!first && Route.metresBetween(drawnLat, drawnLng, toLat, toLng) < 3) return;
+        lat = drawnLat = toLat;
+        lng = drawnLng = toLng;
         if (location.hasBearing() && location.getBearing() != 0f) { // exactly 0 is what a GPS says when it does not know
             if (kmh > 5) heading = location.getBearing();
         } else if (fresh && gone > 8 && kmh > 5) {
@@ -875,10 +957,9 @@ final class MapBackdrop {
             if (last != null && System.currentTimeMillis() - last.getTime() < 10 * 60_000L) heard(last);
             if (Build.VERSION.SDK_INT >= 31) {
                 m.requestLocationUpdates(provider, new LocationRequest.Builder(1000L)
-                        .setQuality(LocationRequest.QUALITY_HIGH_ACCURACY)
-                        .setMinUpdateDistanceMeters(3f).build(), home.getMainExecutor(), moved);
+                        .setQuality(LocationRequest.QUALITY_HIGH_ACCURACY).build(), home.getMainExecutor(), moved);
             } else {
-                m.requestLocationUpdates(provider, 1000L, 3f, moved, Looper.getMainLooper());
+                m.requestLocationUpdates(provider, 1000L, 0f, moved, Looper.getMainLooper());
             }
             return true;
         } catch (SecurityException | IllegalArgumentException e) {
