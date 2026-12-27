@@ -37,7 +37,7 @@ S35	1280x720	ar	-	off	home +desc=يوتيوب +wait=15 +then=الموسيقى +a
 S36	1280x720	ar	-	off	home +desc=يوتيوب +wait=25 +press=1092:244 +item=1092:452:8 +then=قنواتي +after=20, YouTube's page: a long press, «تابع القناة», then «قنواتي» with its videos (day)	10:30
 S37	1920x720	ar	-	off	home at night, wide: a touch on the map draws the way to that place +map=fix;tap:150:300;wait:14	21:30
 S38	1920x720	ar	-	off	home at night, wide: the way, «ابدأ», then 350 m driven along it +map=fix;tap:150:300;wait:14;text:ابدأ;wait:2;drive:350	21:30
-S39	1920x720	ar	-	off	home by day, wide: the way, «ابدأ», then 200 m driven, and a touch on the turns +map=fix;tap:1750:560;wait:14;text:ابدأ;wait:2;drive:200;tap:1440:180	10:30
+S39	1920x720	ar	-	off	home by day, wide: the way, «ابدأ», then 200 m driven, and a touch on the turns +map=fix;tap:1750:560;wait:14;text:ابدأ;wait:2;drive:200;tap:1440:265	10:30
 S40	1280x720	ar	-	off	home at night: the map moved by a finger, then a touch draws the way +map=fix;drag:120:480:330:420;tap:90:450;wait:14	21:30
 S41	1280x720	ar	-	off	home by day: the way, «ابدأ», then 250 m driven +map=fix;drag:120:480:330:420;tap:90:450;wait:14;text:ابدأ;wait:2;drive:250	10:30
 S42	1920x720	ar	-	off	home by day, wide: the map turned by two fingers: the compass turns and «مكاني» shows +map=fix;turn:200:420:50;wait:2	10:30
@@ -145,3 +145,4 @@ S143	1280x720	en	-	off	choosing a club, English, narrow, by day +live +map=fix;h
 S144	1920x720	ar	-	off	Android 13: a quiet station and three louder ones, each made as loud as the others; then their switch (night) +fm=saudia +favs=saudia:mosaique:jeddah:alifalif +map=play;wait:14;loud:20;next;wait:14;loud:20;next;wait:14;loud:20;next;wait:14;loud:20;desc:القائمة_السريعة;text:الإعدادات;wait:3;desc:التطبيقات_والمقود;wait:2;see	21:30
 S145	1280x720	en	-	off	Android 13: the same stations as they are sent, the switch off, English, by day +even=off +fm=saudia +favs=saudia:mosaique:jeddah:alifalif +map=play;wait:14;loud:20;next;wait:14;loud:20;next;wait:14;loud:20;next;wait:14;loud:20;desc:Quick_menu;text:Settings;wait:3;desc:Apps_and_wheel;wait:2;see	10:30
 S146	2400x1080	ar	-	off	a bigger wide screen: the own club's match, open, with Google's turn (night) +live +club=22022:Al_Qadsiah +gnav=950_م;شارع_فلسطين;16_د_·_7.4_كم_·_9:58_م;34 +map=fix;wait:4;desc:المباريات;wait:4;see	21:30
+S147	1920x720	ar	-	off	a goal told over the full video and its map (night) +live +club=22022:Al_Qadsiah +goal=home +tube=aqz-KE-bpKQ +map=fix;desc:تشغيل_المقطع_أو_إيقافه;tap:1333:536;wait:4;goal	21:30

@@ -389,7 +389,7 @@ final class Matches {
         List<Match> before = all;
         all = next;
         changed();
-        if (mine == null) return;
+        if (mine == null || gone) return;
         for (Match m : next) {
             if (!mine(m) || m.state != LIVE && m.state != DONE) continue;
             for (Match was : before) {
