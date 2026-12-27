@@ -1,0 +1,313 @@
+12-27 21:27:56.782   915   915 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: com.example.duohome, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-27 21:27:56.802   549   881 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.example.duohome, mAppProcessToken='null'}
+12-27 21:27:56.996  1140  1140 D CarrierSvcBindHelper: onPackageAdded: com.example.duohome
+12-27 21:27:57.004  1140  1454 D ImsResolver: maybeAddedImsService, packageName: com.example.duohome
+12-27 21:27:57.355  1140  1140 D CarrierSvcBindHelper: onPackageModified: com.example.duohome
+12-27 21:27:57.371  1140  1454 D ImsResolver: maybeAddedImsService, packageName: com.example.duohome
+12-27 21:27:58.641  1794  1794 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.example.duohome], userId:[0], reason:[package is added.].
+12-27 21:27:58.661  1794  1794 I AiAiEcho: AppFetcherImpl onPackageChanged com.example.duohome.
+12-27 21:27:58.670  1794  3086 I AiAiEcho: AppIndexer Package:[com.example.duohome] UserProfile:[0] Enabled:[true].
+12-27 21:27:58.671  1794  3086 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.example.duohome], userId:[0], reason:[package is updated.].
+12-27 21:27:59.427  1527  4518 I FontLog : Package com.example.duohome has no metadata [CONTEXT service_id=132 ]
+12-27 21:27:59.476  1581  3978 I BlockstoreStorage: Clearing Blockstore Data for package com.example.duohome [CONTEXT service_id=258 ]
+12-27 21:28:16.065   549   563 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-27 21:28:16.075   910   955 V WindowManagerShell: Transition requested: android.os.BinderProxy@7d04dff TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.example.duohome/.HomeActivity } baseActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} topActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} origActivity=null realActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} numActivities=1 lastActiveTime=70821 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@daf17cc} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{957a15 com.example.duohome.HomeActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-27 21:28:16.111   549  2051 D CoreBackPreview: Window{fe1e257 u0 Splash Screen com.example.duohome}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@d5cb655, mPriority=0, mIsAnimationCallback=false}
+12-27 21:28:16.155   549   579 I ActivityManager: Start proc 5036:com.example.duohome/u0a192 for top-activity {com.example.duohome/com.example.duohome.HomeActivity}
+12-27 21:28:16.293  5036  5036 I example.duohome: Using CollectorTypeCC GC.
+12-27 21:28:16.298  5036  5036 W example.duohome: Unexpected CPU variant for x86: x86_64.
+12-27 21:28:16.298  5036  5036 W example.duohome: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-27 21:28:16.300  5036  5036 E example.duohome: Not starting debugger since process cannot load the jdwp agent.
+12-27 21:28:16.448  5036  5036 D nativeloader: Configuring clns-6 for other apk /data/app/~~hMAOaiEIv_ryXem5MMx_Zg==/com.example.duohome-ZZR5Yj0FtxlMU0NEW2YbzA==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~hMAOaiEIv_ryXem5MMx_Zg==/com.example.duohome-ZZR5Yj0FtxlMU0NEW2YbzA==/lib/x86_64:/data/app/~~hMAOaiEIv_ryXem5MMx_Zg==/com.example.duohome-ZZR5Yj0FtxlMU0NEW2YbzA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.example.duohome
+12-27 21:28:16.488  5036  5036 V GraphicsEnvironment: ANGLE GameManagerService for com.example.duohome: false
+12-27 21:28:16.488  5036  5036 V GraphicsEnvironment: com.example.duohome is not listed in per-application setting
+12-27 21:28:16.735   549   566 V WindowManager: Sent Transition #7 createdAt=12-27 18:28:16.053 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.example.duohome/.HomeActivity } baseActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} topActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} origActivity=null realActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} numActivities=1 lastActiveTime=70821 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{f4445ad Task{a5bbb14 #8 type=standard I=com.example.duohome/.HomeActivity}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{e1a90e2 com.example.duohome.HomeActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-27 21:28:16.735   549   566 V WindowManager:     info={id=7 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{f4445ad Task{a5bbb14 #8 type=standard I=com.example.duohome/.HomeActivity}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0xd353a8a sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 endFixedRotation=1},{WCT{RemoteToken{a40bc73 Task{c8bbd15 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xc122808 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-27 21:28:17.317   549   566 V WindowManager:     info={id=8 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{f4445ad Task{a5bbb14 #8 type=standard I=com.example.duohome/.HomeActivity}}} m=CHANGE f=NONE p=WCT{RemoteToken{eee1920 DefaultTaskDisplayArea@101925074}} leash=Surface(name=Task=8)/@0xd353a8a sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 2400, 1080) d=0 r=0->1:-1},{WCT{RemoteToken{eee1920 DefaultTaskDisplayArea@101925074}} m=CHANGE f=NONE p=WCT{RemoteToken{5c8a2d9 Display{#0 state=ON size=2400x1080 ROTATION_90}}} leash=Surface(name=DefaultTaskDisplayArea)/@0x828c9ab sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 2400, 1080) d=0 r=0->1:-1},{WCT{RemoteToken{5c8a2d9 Display{#0 state=ON size=2400x1080 ROTATION_90}}} m=CHANGE f=IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0xa212f41 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 2400, 1080) d=0 r=0->1:3}]}
+12-27 21:28:17.555   549   893 W ActivityManager: Unable to start service Intent { act=com.example.duohome.osmandbridge.NAV pkg=com.example.duohome.osmandbridge } U=0: not found
+12-27 21:28:17.976   549   982 D CoreBackPreview: Window{163e586 u0 com.example.duohome/com.example.duohome.HomeActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@8b3d674, mPriority=0, mIsAnimationCallback=false}
+12-27 21:28:19.415   549   566 I ActivityTaskManager: Displayed com.example.duohome/.HomeActivity for user 0: +3s338ms
+12-27 21:28:19.427   549  1960 W InputManager-JNI: Input channel object 'fe1e257 Splash Screen com.example.duohome (client)' was disposed without first being removed with the input manager!
+12-27 21:28:19.441   549   982 D CoreBackPreview: Window{fe1e257 u0 Splash Screen com.example.duohome EXITING}: Setting back callback null
+12-27 21:28:19.789  5036  5036 D AndroidRuntime: Shutting down VM
+12-27 21:28:19.789  5036  5036 E AndroidRuntime: FATAL EXCEPTION: main
+12-27 21:28:19.789  5036  5036 E AndroidRuntime: Process: com.example.duohome, PID: 5036
+12-27 21:28:19.789  5036  5036 E AndroidRuntime: java.lang.NullPointerException: Attempt to read from field 'int android.view.ViewGroup$MarginLayoutParams.topMargin' on a null object reference in method 'int com.example.duohome.CarDeck.high(android.view.View, int)'
+12-27 21:28:19.789  5036  5036 E AndroidRuntime: 	at com.example.duohome.CarDeck.high(CarDeck.java:585)
+12-27 21:28:19.789  5036  5036 E AndroidRuntime: 	at com.example.duohome.CarDeck.fitVideo(CarDeck.java:570)
+12-27 21:28:19.789  5036  5036 E AndroidRuntime: 	at com.example.duohome.CarDeck.$r8$lambda$DP5TTHvMxY7trkFaQCta0_Z31-M(Unknown Source:0)
+12-27 21:28:19.789  5036  5036 E AndroidRuntime: 	at com.example.duohome.CarDeck$$ExternalSyntheticLambda21.run(D8$$SyntheticClass:0)
+12-27 21:28:19.789  5036  5036 E AndroidRuntime: 	at com.example.duohome.NavStrip.showMore(NavStrip.java:322)
+12-27 21:28:19.789  5036  5036 E AndroidRuntime: 	at com.example.duohome.NavStrip.lambda$new$0$com-example-duohome-NavStrip(NavStrip.java:63)
+12-27 21:28:19.789  5036  5036 E AndroidRuntime: 	at com.example.duohome.NavStrip$$ExternalSyntheticLambda7.run(D8$$SyntheticClass:0)
+12-27 21:28:19.789  5036  5036 E AndroidRuntime: 	at com.example.duohome.NavStrip.updatePlace(NavStrip.java:368)
+12-27 21:28:19.789  5036  5036 E AndroidRuntime: 	at com.example.duohome.NavStrip.update(NavStrip.java:405)
+12-27 21:28:19.789  5036  5036 E AndroidRuntime: 	at com.example.duohome.NavStrip.build(NavStrip.java:186)
+12-27 21:28:19.789  5036  5036 E AndroidRuntime: 	at com.example.duohome.CarDeck.startCard(CarDeck.java:537)
+12-27 21:28:19.789  5036  5036 E AndroidRuntime: 	at com.example.duohome.CarDeck.build(CarDeck.java:366)
+12-27 21:28:19.789  5036  5036 E AndroidRuntime: 	at com.example.duohome.CarDeck$$ExternalSyntheticLambda5.run(D8$$SyntheticClass:0)
+12-27 21:28:19.789  5036  5036 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-27 21:28:19.789  5036  5036 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-27 21:28:19.789  5036  5036 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-27 21:28:19.789  5036  5036 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-27 21:28:19.789  5036  5036 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-27 21:28:19.789  5036  5036 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-27 21:28:19.789  5036  5036 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-27 21:28:19.789  5036  5036 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 21:28:19.796   549  2054 W ActivityTaskManager:   Force finishing activity com.example.duohome/.HomeActivity
+12-27 21:28:19.926   549  2051 I ActivityManager: Process com.example.duohome (pid 5036) has died: fg  TOP 
+12-27 21:28:19.933   549   982 I WindowManager: WIN DEATH: Window{163e586 u0 com.example.duohome/com.example.duohome.HomeActivity}
+12-27 21:28:19.933   549   982 W InputManager-JNI: Input channel object '163e586 com.example.duohome/com.example.duohome.HomeActivity (client)' was disposed without first being removed with the input manager!
+12-27 21:28:19.952   549  2051 W InputManager-JNI: Input channel object 'Letterbox_fullWindow_ActivityRecord{b770c81 u0 com.example.duohome/.HomeActivity t8} (client)' was disposed without first being removed with the input manager!
+12-27 21:28:19.961   549   566 W LocationManagerService: fused provider registration 10192/com.example.duohome/2F8B574D removed
+12-27 21:28:20.220   549   566 V WindowManager:     info={id=9 t=CLOSE f=0x10 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{a40bc73 Task{c8bbd15 #1 type=home}}} m=TO_FRONT f=MOVE_TO_TOP leash=Surface(name=Task=1)/@0xc122808 sb=Rect(0, 0 - 2400, 1080) eb=Rect(0, 0 - 2400, 1080) d=0 endFixedRotation=0},{WCT{RemoteToken{f4445ad Task{a5bbb14 #8 type=standard I=com.example.duohome/.HomeActivity}}} m=CLOSE f=NONE leash=Surface(name=Task=8)/@0xd353a8a sb=Rect(0, 0 - 2400, 1080) eb=Rect(0, 0 - 2400, 1080) d=0}]}
+12-27 21:28:20.223   549   982 W WindowManager: Failed to deliver inset control state change to w=Window{163e586 u0 com.example.duohome/com.example.duohome.HomeActivity EXITING}
+12-27 21:28:20.298   549   569 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{b770c81 u0 com.example.duohome/.HomeActivity t8 f} isExiting}
+12-27 21:28:20.717   549   623 W WindowManager: Exception thrown during dispatchAppVisibility Window{163e586 u0 com.example.duohome/com.example.duohome.HomeActivity EXITING}
+12-27 21:28:31.440   549  2609 I ActivityManager: Force stopping com.example.duohome appid=10192 user=0: from pid 5533
+12-27 21:28:31.447  1140  1140 D CarrierSvcBindHelper: onHandleForceStop: [com.example.duohome]
+12-27 21:28:31.504   549  2627 I ActivityManager: Force stopping com.example.duohome appid=10192 user=0: from pid 5542
+12-27 21:28:31.547  1140  1140 D CarrierSvcBindHelper: onHandleForceStop: [com.example.duohome]
+12-27 21:28:31.615   549   983 I ActivityManager: Force stopping com.example.duohome appid=10192 user=0: from pid 5561
+12-27 21:28:31.619  1140  1140 D CarrierSvcBindHelper: onHandleForceStop: [com.example.duohome]
+12-27 21:28:32.036   549   983 I ConditionProviders: Disallowing condition provider com.example.duohome/com.example.duohome.SaraMediaListener (userSet: true)
+12-27 21:28:32.037   549   983 I NotificationListeners: Disallowing notification listener com.example.duohome/com.example.duohome.SaraMediaListener (userSet: true)
+12-27 21:28:34.796   549  2052 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-27 21:28:34.846   549   579 I ActivityManager: Start proc 5679:com.example.duohome/u0a192 for top-activity {com.example.duohome/com.example.duohome.HomeActivity}
+12-27 21:28:34.852  5679  5679 I example.duohome: Using CollectorTypeCC GC.
+12-27 21:28:34.854  5679  5679 W example.duohome: Unexpected CPU variant for x86: x86_64.
+12-27 21:28:34.854  5679  5679 W example.duohome: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-27 21:28:34.857   549   998 D CoreBackPreview: Window{b02f5d4 u0 Splash Screen com.example.duohome}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@bf235a5, mPriority=0, mIsAnimationCallback=false}
+12-27 21:28:34.857  5679  5679 E example.duohome: Not starting debugger since process cannot load the jdwp agent.
+12-27 21:28:34.915  5679  5679 D nativeloader: Configuring clns-6 for other apk /data/app/~~hMAOaiEIv_ryXem5MMx_Zg==/com.example.duohome-ZZR5Yj0FtxlMU0NEW2YbzA==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~hMAOaiEIv_ryXem5MMx_Zg==/com.example.duohome-ZZR5Yj0FtxlMU0NEW2YbzA==/lib/x86_64:/data/app/~~hMAOaiEIv_ryXem5MMx_Zg==/com.example.duohome-ZZR5Yj0FtxlMU0NEW2YbzA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.example.duohome
+12-27 21:28:34.932  5679  5679 V GraphicsEnvironment: ANGLE GameManagerService for com.example.duohome: false
+12-27 21:28:34.932  5679  5679 V GraphicsEnvironment: com.example.duohome is not listed in per-application setting
+12-27 21:28:35.001   549   566 V WindowManager:     info={id=13 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{3c34e83 Task{73e14d1 #9 type=standard I=com.example.duohome/.HomeActivity}}} m=OPEN f=MOVE_TO_TOP leash=Surface(name=Task=9)/@0xcb5653d sb=Rect(0, 0 - 1920, 720) eb=Rect(0, 0 - 1920, 720) d=0},{WCT{RemoteToken{a40bc73 Task{c8bbd15 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xc122808 sb=Rect(0, 0 - 1920, 720) eb=Rect(0, 0 - 1920, 720) d=0},{WCT{RemoteToken{5c8a2d9 Display{#0 state=ON size=1920x720 ROTATION_0}}} m=CHANGE f=SHOW_WALLPAPER|IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0xa212f41 sb=Rect(0, 0 - 1920, 720) eb=Rect(0, 0 - 1920, 720) d=0}]}
+12-27 21:28:35.269   549   563 W ActivityManager: Unable to start service Intent { act=com.example.duohome.osmandbridge.NAV pkg=com.example.duohome.osmandbridge } U=0: not found
+12-27 21:28:35.317   549  1960 D CoreBackPreview: Window{c58e88b u0 com.example.duohome/com.example.duohome.HomeActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@885a626, mPriority=0, mIsAnimationCallback=false}
+12-27 21:28:35.826  1183  1228 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity}
+12-27 21:28:35.889  5679  5679 D AndroidRuntime: Shutting down VM
+12-27 21:28:35.889  5679  5679 E AndroidRuntime: FATAL EXCEPTION: main
+12-27 21:28:35.889  5679  5679 E AndroidRuntime: Process: com.example.duohome, PID: 5679
+12-27 21:28:35.889  5679  5679 E AndroidRuntime: java.lang.NullPointerException: Attempt to read from field 'int android.view.ViewGroup$MarginLayoutParams.topMargin' on a null object reference in method 'int com.example.duohome.CarDeck.high(android.view.View, int)'
+12-27 21:28:35.889  5679  5679 E AndroidRuntime: 	at com.example.duohome.CarDeck.high(CarDeck.java:585)
+12-27 21:28:35.889  5679  5679 E AndroidRuntime: 	at com.example.duohome.CarDeck.fitVideo(CarDeck.java:570)
+12-27 21:28:35.889  5679  5679 E AndroidRuntime: 	at com.example.duohome.CarDeck.$r8$lambda$DP5TTHvMxY7trkFaQCta0_Z31-M(Unknown Source:0)
+12-27 21:28:35.889  5679  5679 E AndroidRuntime: 	at com.example.duohome.CarDeck$$ExternalSyntheticLambda21.run(D8$$SyntheticClass:0)
+12-27 21:28:35.889  5679  5679 E AndroidRuntime: 	at com.example.duohome.NavStrip.showMore(NavStrip.java:322)
+12-27 21:28:35.889  5679  5679 E AndroidRuntime: 	at com.example.duohome.NavStrip.lambda$new$0$com-example-duohome-NavStrip(NavStrip.java:63)
+12-27 21:28:35.889  5679  5679 E AndroidRuntime: 	at com.example.duohome.NavStrip$$ExternalSyntheticLambda7.run(D8$$SyntheticClass:0)
+12-27 21:28:35.889  5679  5679 E AndroidRuntime: 	at com.example.duohome.NavStrip.updatePlace(NavStrip.java:368)
+12-27 21:28:35.889  5679  5679 E AndroidRuntime: 	at com.example.duohome.NavStrip.update(NavStrip.java:405)
+12-27 21:28:35.889  5679  5679 E AndroidRuntime: 	at com.example.duohome.NavStrip.build(NavStrip.java:186)
+12-27 21:28:35.889  5679  5679 E AndroidRuntime: 	at com.example.duohome.CarDeck.startCard(CarDeck.java:537)
+12-27 21:28:35.889  5679  5679 E AndroidRuntime: 	at com.example.duohome.CarDeck.build(CarDeck.java:366)
+12-27 21:28:35.889  5679  5679 E AndroidRuntime: 	at com.example.duohome.CarDeck$$ExternalSyntheticLambda5.run(D8$$SyntheticClass:0)
+12-27 21:28:35.889  5679  5679 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-27 21:28:35.889  5679  5679 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-27 21:28:35.889  5679  5679 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-27 21:28:35.889  5679  5679 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-27 21:28:35.889  5679  5679 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-27 21:28:35.889  5679  5679 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-27 21:28:35.889  5679  5679 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-27 21:28:35.889  5679  5679 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 21:28:35.892   549  1956 D CoreBackPreview: Window{b02f5d4 u0 Splash Screen com.example.duohome EXITING}: Setting back callback null
+12-27 21:28:35.895   549   998 W ActivityTaskManager:   Force finishing activity com.example.duohome/.HomeActivity
+12-27 21:28:35.895   549   566 I ActivityTaskManager: Displayed com.example.duohome/.HomeActivity for user 0: +1s65ms
+12-27 21:28:35.899   549   893 W InputManager-JNI: Input channel object 'b02f5d4 Splash Screen com.example.duohome (client)' was disposed without first being removed with the input manager!
+12-27 21:28:35.900   549   567 I ActivityManager: Showing crash dialog for package com.example.duohome u0
+12-27 21:28:36.028   549   567 D CoreBackPreview: Window{6160f67 u0 Application Error: com.example.duohome}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.WindowOnBackInvokedDispatcher$OnBackInvokedCallbackWrapper@1886d61, mPriority=0, mIsAnimationCallback=false}
+12-27 21:28:36.396   549   569 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{e1ab7f8 u0 com.example.duohome/.HomeActivity t9 f}}
+12-27 21:28:36.398   549   569 W ActivityTaskManager: Activity pause timeout for ActivityRecord{e1ab7f8 u0 com.example.duohome/.HomeActivity t9 f}}
+12-27 21:28:36.576   549   566 V WindowManager:     info={id=14 t=CLOSE f=0x10 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{a40bc73 Task{c8bbd15 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0xc122808 sb=Rect(0, 0 - 1920, 720) eb=Rect(0, 0 - 1920, 720) d=0},{WCT{RemoteToken{3c34e83 Task{73e14d1 #9 type=standard I=com.example.duohome/.HomeActivity}}} m=CLOSE f=NONE leash=Surface(name=Task=9)/@0xcb5653d sb=Rect(0, 0 - 1920, 720) eb=Rect(0, 0 - 1920, 720) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{2ca2258 token=android.os.Binder@555fb3b})/@0xf47d184 sb=Rect(0, 0 - 1920, 720) eb=Rect(0, 0 - 1920, 720) d=0}]}
+12-27 21:28:40.863   549   652 W InputDispatcher: Window c58e88b com.example.duohome/com.example.duohome.HomeActivity (server) is unresponsive: c58e88b com.example.duohome/com.example.duohome.HomeActivity (server) is not responding. Waited 5003ms for FocusEvent(hasFocus=true)
+12-27 21:28:40.863   549   652 W InputDispatcher: Canceling events for c58e88b com.example.duohome/com.example.duohome.HomeActivity (server) because it is unresponsive
+12-27 21:28:40.866   549   652 I WindowManager: ANR in Window{c58e88b u0 com.example.duohome/com.example.duohome.HomeActivity}. Reason:Input dispatching timed out (c58e88b com.example.duohome/com.example.duohome.HomeActivity (server) is not responding. Waited 5003ms for FocusEvent(hasFocus=true))
+12-27 21:28:40.871  5679  5684 I example.duohome: Thread[4,tid=5684,WaitingInMainSignalCatcherLoop,Thread*=0x7471a9fc2200,peer=0x12c80450,"Signal Catcher"]: reacting to signal 3
+12-27 21:28:40.871  5679  5684 I example.duohome: 
+12-27 21:28:40.896   549  5845 I ActivityManager: Crashing app skipping ANR: com.android.server.am.ProcessErrorStateRecord@50a0224 Input dispatching timed out (c58e88b com.example.duohome/com.example.duohome.HomeActivity (server) is not responding. Waited 5003ms for FocusEvent(hasFocus=true))
+12-27 21:28:40.896   549  5845 D ActivityManager: Completed ANR of com.example.duohome in 29ms, latency 1ms
+12-27 21:28:40.925  5679  5684 I example.duohome: Wrote stack traces to tombstoned
+12-27 21:28:46.714   549   569 W ActivityTaskManager: Activity destroy timeout for ActivityRecord{e1ab7f8 u0 com.example.duohome/.HomeActivity t9 f}}
+12-27 21:28:46.714   549   569 W InputManager-JNI: Input channel object 'Letterbox_fullWindow_ActivityRecord{e1ab7f8 u0 com.example.duohome/.HomeActivity t9} (client)' was disposed without first being removed with the input manager!
+12-27 21:28:46.714   549   569 W InputManager-JNI: Input channel object 'c58e88b com.example.duohome/com.example.duohome.HomeActivity (client)' was disposed without first being removed with the input manager!
+12-27 21:28:46.733   549   642 D ActivityManager: freezing 5679 com.example.duohome
+12-27 21:28:46.734   549   642 D ActivityManager: Reschedule freeze for process 5679 com.example.duohome (outstanding txns), timeout=2150
+12-27 21:28:48.888   549   642 D ActivityManager: freezing 5679 com.example.duohome
+12-27 21:28:48.890   549   642 D ActivityManager: Reschedule freeze for process 5679 com.example.duohome (outstanding txns), timeout=1000
+12-27 21:28:49.894   549   642 D ActivityManager: freezing 5679 com.example.duohome
+12-27 21:28:49.895   549   642 D ActivityManager: Kill app due to repeated failure to freeze binder: 5679 com.example.duohome
+12-27 21:28:49.895   549   578 I ActivityManager: Killing 5679:com.example.duohome/u0a192 (adj 900): excessive binder traffic during cached
+12-27 21:28:49.897   549   567 D CoreBackPreview: Window{6160f67 u0 Application Error: com.example.duohome}: Setting back callback null
+12-27 21:28:49.901   549   567 W InputManager-JNI: Input channel object '6160f67 Application Error: com.example.duohome (client)' was disposed without first being removed with the input manager!
+12-27 21:28:49.922   549  2623 V ActivityManager: Got obituary of 5679:com.example.duohome
+12-27 21:28:50.988   549   998 I ActivityManager: Force stopping com.example.duohome appid=10192 user=0: from pid 5898
+12-27 21:28:50.992  1140  1140 D CarrierSvcBindHelper: onHandleForceStop: [com.example.duohome]
+12-27 21:28:51.040   910   955 V WindowManagerShell: Transition requested: android.os.BinderProxy@36d018a TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=10 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.example.duohome/.HomeActivity } baseActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} topActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} origActivity=null realActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} numActivities=1 lastActiveTime=105796 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@69de3fb} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 38 - 0, 0) topActivityInfo=ActivityInfo{bd2bc18 com.example.duohome.HomeActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-27 21:28:51.040   549  1083 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-27 21:28:51.053   549   579 I ActivityManager: Start proc 5906:com.example.duohome/u0a192 for top-activity {com.example.duohome/com.example.duohome.HomeActivity}
+12-27 21:28:51.056   549   998 D CoreBackPreview: Window{809ffdb u0 Splash Screen com.example.duohome}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@be9e1b6, mPriority=0, mIsAnimationCallback=false}
+12-27 21:28:51.103  5906  5906 I example.duohome: Using CollectorTypeCC GC.
+12-27 21:28:51.106  5906  5906 W example.duohome: Unexpected CPU variant for x86: x86_64.
+12-27 21:28:51.106  5906  5906 W example.duohome: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-27 21:28:51.107  5906  5906 E example.duohome: Not starting debugger since process cannot load the jdwp agent.
+12-27 21:28:51.176  5906  5906 D nativeloader: Configuring clns-6 for other apk /data/app/~~hMAOaiEIv_ryXem5MMx_Zg==/com.example.duohome-ZZR5Yj0FtxlMU0NEW2YbzA==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~hMAOaiEIv_ryXem5MMx_Zg==/com.example.duohome-ZZR5Yj0FtxlMU0NEW2YbzA==/lib/x86_64:/data/app/~~hMAOaiEIv_ryXem5MMx_Zg==/com.example.duohome-ZZR5Yj0FtxlMU0NEW2YbzA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.example.duohome
+12-27 21:28:51.185  5906  5906 V GraphicsEnvironment: ANGLE GameManagerService for com.example.duohome: false
+12-27 21:28:51.185  5906  5906 V GraphicsEnvironment: com.example.duohome is not listed in per-application setting
+12-27 21:28:51.201   549   566 V WindowManager: Sent Transition #15 createdAt=12-27 18:28:51.026 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=10 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.example.duohome/.HomeActivity } baseActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} topActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} origActivity=null realActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} numActivities=1 lastActiveTime=105796 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{bcd15bc Task{914318c #10 type=standard I=com.example.duohome/.HomeActivity}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 38 - 0, 0) topActivityInfo=ActivityInfo{e59b945 com.example.duohome.HomeActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-27 21:28:51.201   549   566 V WindowManager:     info={id=15 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{bcd15bc Task{914318c #10 type=standard I=com.example.duohome/.HomeActivity}}} m=OPEN f=NONE leash=Surface(name=Task=10)/@0x5ff718e sb=Rect(0, 0 - 1920, 720) eb=Rect(0, 0 - 1920, 720) d=0},{WCT{RemoteToken{a40bc73 Task{c8bbd15 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xc122808 sb=Rect(0, 0 - 1920, 720) eb=Rect(0, 0 - 1920, 720) d=0}]}
+12-27 21:28:51.470   549  2614 W ActivityManager: Unable to start service Intent { act=com.example.duohome.osmandbridge.NAV pkg=com.example.duohome.osmandbridge } U=0: not found
+12-27 21:28:51.481   549   623 D CoreBackPreview: Window{aa24f23 u0 com.example.duohome/com.example.duohome.HomeActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@1facf9e, mPriority=0, mIsAnimationCallback=false}
+12-27 21:28:51.690   549   566 I ActivityTaskManager: Displayed com.example.duohome/.HomeActivity for user 0: +663ms
+12-27 21:28:51.737  5906  5906 D AndroidRuntime: Shutting down VM
+12-27 21:28:51.738  5906  5906 E AndroidRuntime: FATAL EXCEPTION: main
+12-27 21:28:51.738  5906  5906 E AndroidRuntime: Process: com.example.duohome, PID: 5906
+12-27 21:28:51.738  5906  5906 E AndroidRuntime: java.lang.NullPointerException: Attempt to read from field 'int android.view.ViewGroup$MarginLayoutParams.topMargin' on a null object reference in method 'int com.example.duohome.CarDeck.high(android.view.View, int)'
+12-27 21:28:51.738  5906  5906 E AndroidRuntime: 	at com.example.duohome.CarDeck.high(CarDeck.java:585)
+12-27 21:28:51.738  5906  5906 E AndroidRuntime: 	at com.example.duohome.CarDeck.fitVideo(CarDeck.java:570)
+12-27 21:28:51.738  5906  5906 E AndroidRuntime: 	at com.example.duohome.CarDeck.$r8$lambda$DP5TTHvMxY7trkFaQCta0_Z31-M(Unknown Source:0)
+12-27 21:28:51.738  5906  5906 E AndroidRuntime: 	at com.example.duohome.CarDeck$$ExternalSyntheticLambda21.run(D8$$SyntheticClass:0)
+12-27 21:28:51.738  5906  5906 E AndroidRuntime: 	at com.example.duohome.NavStrip.showMore(NavStrip.java:322)
+12-27 21:28:51.738  5906  5906 E AndroidRuntime: 	at com.example.duohome.NavStrip.lambda$new$0$com-example-duohome-NavStrip(NavStrip.java:63)
+12-27 21:28:51.738  5906  5906 E AndroidRuntime: 	at com.example.duohome.NavStrip$$ExternalSyntheticLambda7.run(D8$$SyntheticClass:0)
+12-27 21:28:51.738  5906  5906 E AndroidRuntime: 	at com.example.duohome.NavStrip.updatePlace(NavStrip.java:368)
+12-27 21:28:51.738  5906  5906 E AndroidRuntime: 	at com.example.duohome.NavStrip.update(NavStrip.java:405)
+12-27 21:28:51.738  5906  5906 E AndroidRuntime: 	at com.example.duohome.NavStrip.build(NavStrip.java:186)
+12-27 21:28:51.738  5906  5906 E AndroidRuntime: 	at com.example.duohome.CarDeck.startCard(CarDeck.java:537)
+12-27 21:28:51.738  5906  5906 E AndroidRuntime: 	at com.example.duohome.CarDeck.build(CarDeck.java:366)
+12-27 21:28:51.738  5906  5906 E AndroidRuntime: 	at com.example.duohome.CarDeck$$ExternalSyntheticLambda5.run(D8$$SyntheticClass:0)
+12-27 21:28:51.738  5906  5906 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-27 21:28:51.738  5906  5906 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-27 21:28:51.738  5906  5906 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-27 21:28:51.738  5906  5906 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-27 21:28:51.738  5906  5906 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-27 21:28:51.738  5906  5906 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-27 21:28:51.738  5906  5906 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-27 21:28:51.738  5906  5906 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 21:28:51.740   549   998 W ActivityTaskManager:   Force finishing activity com.example.duohome/.HomeActivity
+12-27 21:28:51.772   549  1083 D CoreBackPreview: Window{809ffdb u0 Splash Screen com.example.duohome EXITING}: Setting back callback null
+12-27 21:28:51.772   549  1082 W InputManager-JNI: Input channel object '809ffdb Splash Screen com.example.duohome (client)' was disposed without first being removed with the input manager!
+12-27 21:28:51.791   549  1905 I ActivityManager: Process com.example.duohome (pid 5906) has died: fg  TOP 
+12-27 21:28:51.794   549  1083 I WindowManager: WIN DEATH: Window{aa24f23 u0 com.example.duohome/com.example.duohome.HomeActivity}
+12-27 21:28:51.794   549  1083 W InputManager-JNI: Input channel object 'aa24f23 com.example.duohome/com.example.duohome.HomeActivity (client)' was disposed without first being removed with the input manager!
+12-27 21:28:51.826   549  1905 W WindowManager: Failed to deliver inset control state change to w=Window{aa24f23 u0 com.example.duohome/com.example.duohome.HomeActivity EXITING}
+12-27 21:28:51.878   549   570 W WindowManager: Failed to deliver inset control state change to w=Window{aa24f23 u0 com.example.duohome/com.example.duohome.HomeActivity EXITING}
+12-27 21:28:52.025   549   566 V WindowManager:     info={id=16 t=CLOSE f=0x10 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{a40bc73 Task{c8bbd15 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0xc122808 sb=Rect(0, 0 - 1920, 720) eb=Rect(0, 0 - 1920, 720) d=0},{WCT{RemoteToken{bcd15bc Task{914318c #10 type=standard I=com.example.duohome/.HomeActivity}}} m=CLOSE f=NONE leash=Surface(name=Task=10)/@0x5ff718e sb=Rect(0, 0 - 1920, 720) eb=Rect(0, 0 - 1920, 720) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{2ca2258 token=android.os.Binder@555fb3b})/@0xf47d184 sb=Rect(0, 0 - 1920, 720) eb=Rect(0, 0 - 1920, 720) d=0}]}
+12-27 21:28:52.054   549   998 W WindowManager: Exception thrown during dispatchAppVisibility Window{aa24f23 u0 com.example.duohome/com.example.duohome.HomeActivity EXITING}
+12-27 21:28:52.241   549   569 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{116b6bf u0 com.example.duohome/.HomeActivity t-1 f}}
+12-27 21:29:05.776   549  1294 I ActivityManager: Force stopping com.example.duohome appid=10192 user=0: from pid 6050
+12-27 21:29:05.780  1140  1140 D CarrierSvcBindHelper: onHandleForceStop: [com.example.duohome]
+12-27 21:29:05.809   910   955 V WindowManagerShell: Transition requested: android.os.BinderProxy@772f0a8 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.example.duohome/.HomeActivity } baseActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} topActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} origActivity=null realActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} numActivities=1 lastActiveTime=120564 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@b33d7c1} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 38 - 0, 0) topActivityInfo=ActivityInfo{115db66 com.example.duohome.HomeActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-27 21:29:05.810   549  1905 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-27 21:29:05.822   549   579 I ActivityManager: Start proc 6060:com.example.duohome/u0a192 for top-activity {com.example.duohome/com.example.duohome.HomeActivity}
+12-27 21:29:05.829   549  2051 D CoreBackPreview: Window{ef310e3 u0 Splash Screen com.example.duohome}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@35c9199, mPriority=0, mIsAnimationCallback=false}
+12-27 21:29:05.850   549   566 V WindowManager: Sent Transition #17 createdAt=12-27 18:29:05.804 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.example.duohome/.HomeActivity } baseActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} topActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} origActivity=null realActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} numActivities=1 lastActiveTime=120564 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{7e5506a Task{d0ff286 #11 type=standard I=com.example.duohome/.HomeActivity}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 38 - 0, 0) topActivityInfo=ActivityInfo{71fb95b com.example.duohome.HomeActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-27 21:29:05.850   549   566 V WindowManager:     info={id=17 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{7e5506a Task{d0ff286 #11 type=standard I=com.example.duohome/.HomeActivity}}} m=OPEN f=NONE leash=Surface(name=Task=11)/@0x81ccc5e sb=Rect(0, 0 - 1920, 720) eb=Rect(0, 0 - 1920, 720) d=0},{WCT{RemoteToken{a40bc73 Task{c8bbd15 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xc122808 sb=Rect(0, 0 - 1920, 720) eb=Rect(0, 0 - 1920, 720) d=0}]}
+12-27 21:29:05.863  6060  6060 I example.duohome: Using CollectorTypeCC GC.
+12-27 21:29:05.864  6060  6060 W example.duohome: Unexpected CPU variant for x86: x86_64.
+12-27 21:29:05.864  6060  6060 W example.duohome: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-27 21:29:05.874  6060  6060 E example.duohome: Not starting debugger since process cannot load the jdwp agent.
+12-27 21:29:05.925  6060  6060 D nativeloader: Configuring clns-6 for other apk /data/app/~~hMAOaiEIv_ryXem5MMx_Zg==/com.example.duohome-ZZR5Yj0FtxlMU0NEW2YbzA==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~hMAOaiEIv_ryXem5MMx_Zg==/com.example.duohome-ZZR5Yj0FtxlMU0NEW2YbzA==/lib/x86_64:/data/app/~~hMAOaiEIv_ryXem5MMx_Zg==/com.example.duohome-ZZR5Yj0FtxlMU0NEW2YbzA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.example.duohome
+12-27 21:29:05.940  6060  6060 V GraphicsEnvironment: ANGLE GameManagerService for com.example.duohome: false
+12-27 21:29:05.940  6060  6060 V GraphicsEnvironment: com.example.duohome is not listed in per-application setting
+12-27 21:29:06.014   549   623 W ActivityManager: Unable to start service Intent { act=com.example.duohome.osmandbridge.NAV pkg=com.example.duohome.osmandbridge } U=0: not found
+12-27 21:29:06.019   549  2051 D CoreBackPreview: Window{13b8a22 u0 com.example.duohome/com.example.duohome.HomeActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@dac266e, mPriority=0, mIsAnimationCallback=false}
+12-27 21:29:06.204  6060  6060 D AndroidRuntime: Shutting down VM
+12-27 21:29:06.207   549   566 I ActivityTaskManager: Displayed com.example.duohome/.HomeActivity for user 0: +373ms
+12-27 21:29:06.204  6060  6060 E AndroidRuntime: FATAL EXCEPTION: main
+12-27 21:29:06.204  6060  6060 E AndroidRuntime: Process: com.example.duohome, PID: 6060
+12-27 21:29:06.204  6060  6060 E AndroidRuntime: java.lang.NullPointerException: Attempt to read from field 'int android.view.ViewGroup$MarginLayoutParams.topMargin' on a null object reference in method 'int com.example.duohome.CarDeck.high(android.view.View, int)'
+12-27 21:29:06.204  6060  6060 E AndroidRuntime: 	at com.example.duohome.CarDeck.high(CarDeck.java:585)
+12-27 21:29:06.204  6060  6060 E AndroidRuntime: 	at com.example.duohome.CarDeck.fitVideo(CarDeck.java:570)
+12-27 21:29:06.204  6060  6060 E AndroidRuntime: 	at com.example.duohome.CarDeck.$r8$lambda$DP5TTHvMxY7trkFaQCta0_Z31-M(Unknown Source:0)
+12-27 21:29:06.204  6060  6060 E AndroidRuntime: 	at com.example.duohome.CarDeck$$ExternalSyntheticLambda21.run(D8$$SyntheticClass:0)
+12-27 21:29:06.204  6060  6060 E AndroidRuntime: 	at com.example.duohome.NavStrip.showMore(NavStrip.java:322)
+12-27 21:29:06.204  6060  6060 E AndroidRuntime: 	at com.example.duohome.NavStrip.lambda$new$0$com-example-duohome-NavStrip(NavStrip.java:63)
+12-27 21:29:06.204  6060  6060 E AndroidRuntime: 	at com.example.duohome.NavStrip$$ExternalSyntheticLambda7.run(D8$$SyntheticClass:0)
+12-27 21:29:06.204  6060  6060 E AndroidRuntime: 	at com.example.duohome.NavStrip.updatePlace(NavStrip.java:368)
+12-27 21:29:06.204  6060  6060 E AndroidRuntime: 	at com.example.duohome.NavStrip.update(NavStrip.java:405)
+12-27 21:29:06.204  6060  6060 E AndroidRuntime: 	at com.example.duohome.NavStrip.build(NavStrip.java:186)
+12-27 21:29:06.204  6060  6060 E AndroidRuntime: 	at com.example.duohome.CarDeck.startCard(CarDeck.java:537)
+12-27 21:29:06.204  6060  6060 E AndroidRuntime: 	at com.example.duohome.CarDeck.build(CarDeck.java:366)
+12-27 21:29:06.204  6060  6060 E AndroidRuntime: 	at com.example.duohome.CarDeck$$ExternalSyntheticLambda5.run(D8$$SyntheticClass:0)
+12-27 21:29:06.204  6060  6060 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-27 21:29:06.204  6060  6060 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-27 21:29:06.204  6060  6060 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-27 21:29:06.204  6060  6060 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-27 21:29:06.204  6060  6060 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-27 21:29:06.204  6060  6060 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-27 21:29:06.204  6060  6060 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-27 21:29:06.204  6060  6060 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 21:29:06.220   549  1905 W ActivityTaskManager:   Force finishing activity com.example.duohome/.HomeActivity
+12-27 21:29:06.227   549  2614 D CoreBackPreview: Window{ef310e3 u0 Splash Screen com.example.duohome}: Setting back callback null
+12-27 21:29:06.227   549   623 W InputManager-JNI: Input channel object 'ef310e3 Splash Screen com.example.duohome (client)' was disposed without first being removed with the input manager!
+12-27 21:29:06.249   549  1905 I ActivityManager: Process com.example.duohome (pid 6060) has died: fg  TOP 
+12-27 21:29:06.250   549   996 I WindowManager: WIN DEATH: Window{13b8a22 u0 com.example.duohome/com.example.duohome.HomeActivity}
+12-27 21:29:06.250   549   996 W InputManager-JNI: Input channel object '13b8a22 com.example.duohome/com.example.duohome.HomeActivity (client)' was disposed without first being removed with the input manager!
+12-27 21:29:06.253   549  1905 W InputManager-JNI: Input channel object 'Letterbox_fullWindow_ActivityRecord{e395761 u0 com.example.duohome/.HomeActivity t11} (client)' was disposed without first being removed with the input manager!
+12-27 21:29:06.296   549   570 W WindowManager: Failed to deliver inset control state change to w=Window{13b8a22 u0 com.example.duohome/com.example.duohome.HomeActivity EXITING}
+12-27 21:29:06.413   549   566 V WindowManager:     info={id=18 t=CLOSE f=0x10 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{a40bc73 Task{c8bbd15 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0xc122808 sb=Rect(0, 0 - 1920, 720) eb=Rect(0, 0 - 1920, 720) d=0},{WCT{RemoteToken{7e5506a Task{d0ff286 #11 type=standard I=com.example.duohome/.HomeActivity}}} m=CLOSE f=NONE leash=Surface(name=Task=11)/@0x81ccc5e sb=Rect(0, 0 - 1920, 720) eb=Rect(0, 0 - 1920, 720) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{2ca2258 token=android.os.Binder@555fb3b})/@0xf47d184 sb=Rect(0, 0 - 1920, 720) eb=Rect(0, 0 - 1920, 720) d=0}]}
+12-27 21:29:06.454   549  2627 W WindowManager: Exception thrown during dispatchAppVisibility Window{13b8a22 u0 com.example.duohome/com.example.duohome.HomeActivity EXITING}
+12-27 21:29:06.720   549   569 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{e395761 u0 com.example.duohome/.HomeActivity t-1 f}}
+12-27 21:29:41.367  6221  6221 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 21:29:41.370  6221  6221 I AndroidRuntime: Using default boot image
+12-27 21:29:41.370  6221  6221 I AndroidRuntime: Leaving lock profiling enabled
+12-27 21:29:41.460  6221  6221 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 21:29:42.484  6221  6221 D AndroidRuntime: Shutting down VM
+12-27 21:29:53.362   910   955 V WindowManagerShell: Transition requested: android.os.BinderProxy@e0066c TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=12 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.example.duohome/.HomeActivity } baseActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} topActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} origActivity=null realActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} numActivities=1 lastActiveTime=168119 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@4dfd435} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 38 - 0, 0) topActivityInfo=ActivityInfo{bf3b0ca com.example.duohome.HomeActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-27 21:29:53.363   549  2052 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-27 21:29:53.376   549  2054 D CoreBackPreview: Window{ceaffbe u0 Splash Screen com.example.duohome}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@cc08135, mPriority=0, mIsAnimationCallback=false}
+12-27 21:29:53.390   549   579 I ActivityManager: Start proc 6268:com.example.duohome/u0a192 for top-activity {com.example.duohome/com.example.duohome.HomeActivity}
+12-27 21:29:53.433  6268  6268 I example.duohome: Using CollectorTypeCC GC.
+12-27 21:29:53.437  6268  6268 W example.duohome: Unexpected CPU variant for x86: x86_64.
+12-27 21:29:53.437  6268  6268 W example.duohome: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-27 21:29:53.438   549   566 V WindowManager: Sent Transition #19 createdAt=12-27 18:29:53.358 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=12 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.example.duohome/.HomeActivity } baseActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} topActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} origActivity=null realActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} numActivities=1 lastActiveTime=168119 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{83ca1ed Task{5e9f2c3 #12 type=standard I=com.example.duohome/.HomeActivity}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 38 - 0, 0) topActivityInfo=ActivityInfo{5755822 com.example.duohome.HomeActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-27 21:29:53.438   549   566 V WindowManager:     info={id=19 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{83ca1ed Task{5e9f2c3 #12 type=standard I=com.example.duohome/.HomeActivity}}} m=OPEN f=NONE leash=Surface(name=Task=12)/@0xa14f73b sb=Rect(0, 0 - 1920, 720) eb=Rect(0, 0 - 1920, 720) d=0},{WCT{RemoteToken{a40bc73 Task{c8bbd15 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xc122808 sb=Rect(0, 0 - 1920, 720) eb=Rect(0, 0 - 1920, 720) d=0}]}
+12-27 21:29:53.439  6268  6268 E example.duohome: Not starting debugger since process cannot load the jdwp agent.
+12-27 21:29:53.477  6268  6268 D nativeloader: Configuring clns-6 for other apk /data/app/~~hMAOaiEIv_ryXem5MMx_Zg==/com.example.duohome-ZZR5Yj0FtxlMU0NEW2YbzA==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~hMAOaiEIv_ryXem5MMx_Zg==/com.example.duohome-ZZR5Yj0FtxlMU0NEW2YbzA==/lib/x86_64:/data/app/~~hMAOaiEIv_ryXem5MMx_Zg==/com.example.duohome-ZZR5Yj0FtxlMU0NEW2YbzA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.example.duohome
+12-27 21:29:53.488  6268  6268 V GraphicsEnvironment: ANGLE GameManagerService for com.example.duohome: false
+12-27 21:29:53.488  6268  6268 V GraphicsEnvironment: com.example.duohome is not listed in per-application setting
+12-27 21:29:53.593   549  1916 W ActivityManager: Unable to start service Intent { act=com.example.duohome.osmandbridge.NAV pkg=com.example.duohome.osmandbridge } U=0: not found
+12-27 21:29:53.600   549  1292 D CoreBackPreview: Window{ba721ce u0 com.example.duohome/com.example.duohome.HomeActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@28cd601, mPriority=0, mIsAnimationCallback=false}
+12-27 21:29:53.800   549   566 I ActivityTaskManager: Displayed com.example.duohome/.HomeActivity for user 0: +434ms
+12-27 21:29:53.815  6268  6268 D AndroidRuntime: Shutting down VM
+12-27 21:29:53.818  6268  6268 E AndroidRuntime: FATAL EXCEPTION: main
+12-27 21:29:53.818  6268  6268 E AndroidRuntime: Process: com.example.duohome, PID: 6268
+12-27 21:29:53.818  6268  6268 E AndroidRuntime: java.lang.NullPointerException: Attempt to read from field 'int android.view.ViewGroup$MarginLayoutParams.topMargin' on a null object reference in method 'int com.example.duohome.CarDeck.high(android.view.View, int)'
+12-27 21:29:53.818  6268  6268 E AndroidRuntime: 	at com.example.duohome.CarDeck.high(CarDeck.java:585)
+12-27 21:29:53.818  6268  6268 E AndroidRuntime: 	at com.example.duohome.CarDeck.fitVideo(CarDeck.java:570)
+12-27 21:29:53.818  6268  6268 E AndroidRuntime: 	at com.example.duohome.CarDeck.$r8$lambda$DP5TTHvMxY7trkFaQCta0_Z31-M(Unknown Source:0)
+12-27 21:29:53.818  6268  6268 E AndroidRuntime: 	at com.example.duohome.CarDeck$$ExternalSyntheticLambda21.run(D8$$SyntheticClass:0)
+12-27 21:29:53.818  6268  6268 E AndroidRuntime: 	at com.example.duohome.NavStrip.showMore(NavStrip.java:322)
+12-27 21:29:53.818  6268  6268 E AndroidRuntime: 	at com.example.duohome.NavStrip.lambda$new$0$com-example-duohome-NavStrip(NavStrip.java:63)
+12-27 21:29:53.818  6268  6268 E AndroidRuntime: 	at com.example.duohome.NavStrip$$ExternalSyntheticLambda7.run(D8$$SyntheticClass:0)
+12-27 21:29:53.818  6268  6268 E AndroidRuntime: 	at com.example.duohome.NavStrip.updatePlace(NavStrip.java:368)
+12-27 21:29:53.818  6268  6268 E AndroidRuntime: 	at com.example.duohome.NavStrip.update(NavStrip.java:405)
+12-27 21:29:53.818  6268  6268 E AndroidRuntime: 	at com.example.duohome.NavStrip.build(NavStrip.java:186)
+12-27 21:29:53.818  6268  6268 E AndroidRuntime: 	at com.example.duohome.CarDeck.startCard(CarDeck.java:537)
+12-27 21:29:53.818  6268  6268 E AndroidRuntime: 	at com.example.duohome.CarDeck.build(CarDeck.java:366)
+12-27 21:29:53.818  6268  6268 E AndroidRuntime: 	at com.example.duohome.CarDeck$$ExternalSyntheticLambda5.run(D8$$SyntheticClass:0)
+12-27 21:29:53.818  6268  6268 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-27 21:29:53.818  6268  6268 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-27 21:29:53.818  6268  6268 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-27 21:29:53.818  6268  6268 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-27 21:29:53.818  6268  6268 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-27 21:29:53.818  6268  6268 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-27 21:29:53.818  6268  6268 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-27 21:29:53.818  6268  6268 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 21:29:53.820   549  2052 W ActivityTaskManager:   Force finishing activity com.example.duohome/.HomeActivity
+12-27 21:29:53.842   549  2052 D CoreBackPreview: Window{ceaffbe u0 Splash Screen com.example.duohome}: Setting back callback null
+12-27 21:29:53.842   549  2052 W InputManager-JNI: Input channel object 'ceaffbe Splash Screen com.example.duohome (client)' was disposed without first being removed with the input manager!
+12-27 21:29:53.855   549  2052 I ActivityManager: Process com.example.duohome (pid 6268) has died: fg  TOP 
+12-27 21:29:53.855   549   563 I WindowManager: WIN DEATH: Window{ba721ce u0 com.example.duohome/com.example.duohome.HomeActivity}
+12-27 21:29:53.856   549   563 W InputManager-JNI: Input channel object 'ba721ce com.example.duohome/com.example.duohome.HomeActivity (client)' was disposed without first being removed with the input manager!
+12-27 21:29:53.876   549  2609 W WindowManager: Failed to deliver inset control state change to w=Window{ba721ce u0 com.example.duohome/com.example.duohome.HomeActivity EXITING}
+12-27 21:29:53.936   549   570 W WindowManager: Failed to deliver inset control state change to w=Window{ba721ce u0 com.example.duohome/com.example.duohome.HomeActivity EXITING}
+12-27 21:29:54.071   549   566 V WindowManager:     info={id=20 t=CLOSE f=0x10 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{a40bc73 Task{c8bbd15 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0xc122808 sb=Rect(0, 0 - 1920, 720) eb=Rect(0, 0 - 1920, 720) d=0},{WCT{RemoteToken{83ca1ed Task{5e9f2c3 #12 type=standard I=com.example.duohome/.HomeActivity}}} m=CLOSE f=NONE leash=Surface(name=Task=12)/@0xa14f73b sb=Rect(0, 0 - 1920, 720) eb=Rect(0, 0 - 1920, 720) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{2ca2258 token=android.os.Binder@555fb3b})/@0xf47d184 sb=Rect(0, 0 - 1920, 720) eb=Rect(0, 0 - 1920, 720) d=0}]}
+12-27 21:29:54.104   549  2626 W WindowManager: Exception thrown during dispatchAppVisibility Window{ba721ce u0 com.example.duohome/com.example.duohome.HomeActivity EXITING}
+12-27 21:29:54.320   549   569 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{c886e72 u0 com.example.duohome/.HomeActivity t-1 f}}
+12-27 21:29:58.889  6364  6364 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 21:29:58.892  6364  6364 I AndroidRuntime: Using default boot image
+12-27 21:29:58.892  6364  6364 I AndroidRuntime: Leaving lock profiling enabled
+12-27 21:29:58.980  6364  6364 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 21:29:59.999  6364  6364 D AndroidRuntime: Shutting down VM
