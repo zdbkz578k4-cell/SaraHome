@@ -1,0 +1,289 @@
+12-27 21:24:21.432  1155  3663 I FontLog : Package com.example.duohome has no metadata [CONTEXT service_id=132 ]
+12-27 21:24:21.439  1060  1060 D CarrierSvcBindHelper: onPackageAdded: com.example.duohome
+12-27 21:24:21.440  1060  1060 D ImsResolver: maybeAddedImsService, packageName: com.example.duohome
+12-27 21:24:21.570  1423  2561 I BlockstoreStorage: Clearing Blockstore Data for package com.example.duohome [CONTEXT service_id=258 ]
+12-27 21:24:21.586  1025  1025 D MediaPlayerList: Name of package changed: com.example.duohome
+12-27 21:24:21.589   515  1754 W BackupTransportManager: Package com.example.duohome enabled setting: 0
+12-27 21:24:21.591  1060  1060 D CarrierSvcBindHelper: onPackageModified: com.example.duohome
+12-27 21:24:21.600  1060  1060 D ImsResolver: maybeAddedImsService, packageName: com.example.duohome
+12-27 21:24:28.366  1753  1753 I AiAiEcho: EchoSearch: AppFetcherImpl is initialized with [19] apps [time=14, reason=com.example.duohome is added]
+12-27 21:24:41.552   515  2277 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 0
+12-27 21:24:41.583   515   544 I ActivityManager: Start proc 5244:com.example.duohome/u0a174 for top-activity {com.example.duohome/com.example.duohome.HomeActivity}
+12-27 21:24:41.617  5244  5244 I example.duohome: Using CollectorTypeCC GC.
+12-27 21:24:41.620  5244  5244 W example.duohome: Unexpected CPU variant for x86: x86_64.
+12-27 21:24:41.620  5244  5244 W example.duohome: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-27 21:24:41.705   515  2202 D CoreBackPreview: Window{a873864 u0 Splash Screen com.example.duohome}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@22e6685, mPriority=0}
+12-27 21:24:41.763  5244  5244 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~C6EAYRxpGzrPwlrgZWHsrw==/com.example.duohome-oLhu8oZM3ZbtDKfbMY2-8g==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~C6EAYRxpGzrPwlrgZWHsrw==/com.example.duohome-oLhu8oZM3ZbtDKfbMY2-8g==/lib/x86_64:/data/app/~~C6EAYRxpGzrPwlrgZWHsrw==/com.example.duohome-oLhu8oZM3ZbtDKfbMY2-8g==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.example.duohome
+12-27 21:24:41.803  5244  5244 V GraphicsEnvironment: ANGLE Developer option for 'com.example.duohome' set to: 'default'
+12-27 21:24:41.804  5244  5244 V GraphicsEnvironment: ANGLE GameManagerService for com.example.duohome: false
+12-27 21:24:42.526   515  2203 W ActivityManager: Unable to start service Intent { act=com.example.duohome.osmandbridge.NAV pkg=com.example.duohome.osmandbridge } U=0: not found
+12-27 21:24:42.628   515  2203 D CoreBackPreview: Window{19f9233 u0 com.example.duohome/com.example.duohome.HomeActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@f1af9ee, mPriority=0}
+12-27 21:24:43.837   515   532 I ActivityTaskManager: Displayed com.example.duohome/.HomeActivity: +2s282ms
+12-27 21:24:43.860   515  1876 D CoreBackPreview: Window{a873864 u0 Splash Screen com.example.duohome EXITING}: Setting back callback null
+12-27 21:24:43.860   515   590 W InputManager-JNI: Input channel object 'a873864 Splash Screen com.example.duohome (client)' was disposed without first being removed with the input manager!
+12-27 21:24:43.878  5244  5244 D AndroidRuntime: Shutting down VM
+12-27 21:24:43.885  5244  5244 E AndroidRuntime: FATAL EXCEPTION: main
+12-27 21:24:43.885  5244  5244 E AndroidRuntime: Process: com.example.duohome, PID: 5244
+12-27 21:24:43.885  5244  5244 E AndroidRuntime: java.lang.NullPointerException: Attempt to read from field 'int android.view.ViewGroup$MarginLayoutParams.topMargin' on a null object reference in method 'int com.example.duohome.CarDeck.high(android.view.View, int)'
+12-27 21:24:43.885  5244  5244 E AndroidRuntime: 	at com.example.duohome.CarDeck.high(CarDeck.java:585)
+12-27 21:24:43.885  5244  5244 E AndroidRuntime: 	at com.example.duohome.CarDeck.fitVideo(CarDeck.java:570)
+12-27 21:24:43.885  5244  5244 E AndroidRuntime: 	at com.example.duohome.CarDeck.$r8$lambda$DP5TTHvMxY7trkFaQCta0_Z31-M(Unknown Source:0)
+12-27 21:24:43.885  5244  5244 E AndroidRuntime: 	at com.example.duohome.CarDeck$$ExternalSyntheticLambda21.run(D8$$SyntheticClass:0)
+12-27 21:24:43.885  5244  5244 E AndroidRuntime: 	at com.example.duohome.NavStrip.showMore(NavStrip.java:322)
+12-27 21:24:43.885  5244  5244 E AndroidRuntime: 	at com.example.duohome.NavStrip.lambda$new$0$com-example-duohome-NavStrip(NavStrip.java:63)
+12-27 21:24:43.885  5244  5244 E AndroidRuntime: 	at com.example.duohome.NavStrip$$ExternalSyntheticLambda7.run(D8$$SyntheticClass:0)
+12-27 21:24:43.885  5244  5244 E AndroidRuntime: 	at com.example.duohome.NavStrip.updatePlace(NavStrip.java:368)
+12-27 21:24:43.885  5244  5244 E AndroidRuntime: 	at com.example.duohome.NavStrip.update(NavStrip.java:405)
+12-27 21:24:43.885  5244  5244 E AndroidRuntime: 	at com.example.duohome.NavStrip.build(NavStrip.java:186)
+12-27 21:24:43.885  5244  5244 E AndroidRuntime: 	at com.example.duohome.CarDeck.startCard(CarDeck.java:537)
+12-27 21:24:43.885  5244  5244 E AndroidRuntime: 	at com.example.duohome.CarDeck.build(CarDeck.java:366)
+12-27 21:24:43.885  5244  5244 E AndroidRuntime: 	at com.example.duohome.CarDeck$$ExternalSyntheticLambda5.run(D8$$SyntheticClass:0)
+12-27 21:24:43.885  5244  5244 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:942)
+12-27 21:24:43.885  5244  5244 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-27 21:24:43.885  5244  5244 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:201)
+12-27 21:24:43.885  5244  5244 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:288)
+12-27 21:24:43.885  5244  5244 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7924)
+12-27 21:24:43.885  5244  5244 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-27 21:24:43.885  5244  5244 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+12-27 21:24:43.885  5244  5244 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+12-27 21:24:43.890   515  2203 W ActivityTaskManager:   Force finishing activity com.example.duohome/.HomeActivity
+12-27 21:24:44.159   515  1175 I WindowManager: WIN DEATH: Window{19f9233 u0 com.example.duohome/com.example.duohome.HomeActivity}
+12-27 21:24:44.161   515  1175 W InputManager-JNI: Input channel object '19f9233 com.example.duohome/com.example.duohome.HomeActivity (client)' was disposed without first being removed with the input manager!
+12-27 21:24:44.201   515  2149 I ActivityManager: Process com.example.duohome (pid 5244) has died: prcp TOP 
+12-27 21:24:44.206   515  2149 W InputManager-JNI: Input channel object 'Letterbox_left_ActivityRecord{72965a0 u0 com.example.duohome/.HomeActivity} t9} (client)' was disposed without first being removed with the input manager!
+12-27 21:24:44.206   515  2149 W InputManager-JNI: Input channel object 'Letterbox_top_ActivityRecord{72965a0 u0 com.example.duohome/.HomeActivity} t9} (client)' was disposed without first being removed with the input manager!
+12-27 21:24:44.206   515  2149 W InputManager-JNI: Input channel object 'Letterbox_right_ActivityRecord{72965a0 u0 com.example.duohome/.HomeActivity} t9} (client)' was disposed without first being removed with the input manager!
+12-27 21:24:44.206   515  2149 W InputManager-JNI: Input channel object 'Letterbox_bottom_ActivityRecord{72965a0 u0 com.example.duohome/.HomeActivity} t9} (client)' was disposed without first being removed with the input manager!
+12-27 21:24:44.335   515  2275 W WindowManager: Failed to deliver inset state change to w=Window{19f9233 u0 com.example.duohome/com.example.duohome.HomeActivity EXITING}
+12-27 21:24:44.416   515   535 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{72965a0 u0 com.example.duohome/.HomeActivity} t9 f} isExiting}
+12-27 21:24:44.643   515  1179 W WindowManager: Exception thrown during dispatchAppVisibility Window{19f9233 u0 com.example.duohome/com.example.duohome.HomeActivity EXITING}
+12-27 21:24:51.864  4547  4547 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:24:52.067  5521  5521 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:24:52.228  5544  5544 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:24:52.315  5565  5565 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:24:52.459  5585  5585 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:24:52.557  5604  5604 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:24:52.729  5624  5624 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:24:52.794  5643  5643 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:24:52.874  5662  5662 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:24:52.947  5681  5681 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:24:53.012  5700  5700 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:24:53.073  5719  5719 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:24:53.162  5738  5738 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:24:53.249  5757  5757 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:24:53.493  5777  5777 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:24:53.599  5796  5796 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:24:53.658  5816  5816 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:24:53.750  5835  5835 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:24:55.886   515  1161 I ActivityManager: Force stopping com.example.duohome appid=10174 user=0: from pid 5957
+12-27 21:24:55.893  1060  1060 D CarrierSvcBindHelper: onHandleForceStop: [com.example.duohome]
+12-27 21:24:56.054   515  2275 I ActivityManager: Force stopping com.example.duohome appid=10174 user=0: from pid 5966
+12-27 21:24:56.057  1060  1060 D CarrierSvcBindHelper: onHandleForceStop: [com.example.duohome]
+12-27 21:24:56.141   515  1161 I ActivityManager: Force stopping com.example.duohome appid=10174 user=0: from pid 5979
+12-27 21:24:56.182  1060  1060 D CarrierSvcBindHelper: onHandleForceStop: [com.example.duohome]
+12-27 21:24:56.956   515   529 I ConditionProviders: Disallowing condition provider com.example.duohome/com.example.duohome.SaraMediaListener (userSet: true)
+12-27 21:24:56.956   515   529 I NotificationListeners: Disallowing notification listener com.example.duohome/com.example.duohome.SaraMediaListener (userSet: true)
+12-27 21:24:59.783  1095  1178 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity}
+12-27 21:25:02.031  6124  6124 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:25:02.098  6145  6145 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:25:02.189  6163  6163 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:25:02.266  6182  6182 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:25:02.344  6201  6201 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:25:04.242  6271  6271 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:25:04.304  6290  6290 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:25:04.377  6309  6309 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:25:04.460  6328  6328 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:25:04.529  6347  6347 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:25:06.450  6449  6449 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:25:06.517  6468  6468 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:25:06.588  6487  6487 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:25:07.414  6507  6507 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:25:07.480  6526  6526 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:25:07.545  6545  6545 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:25:08.169   515  1179 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 0
+12-27 21:25:08.183   515   544 I ActivityManager: Start proc 6582:com.example.duohome/u0a174 for top-activity {com.example.duohome/com.example.duohome.HomeActivity}
+12-27 21:25:08.190  6582  6582 I example.duohome: Using CollectorTypeCC GC.
+12-27 21:25:08.190  6582  6582 W example.duohome: Unexpected CPU variant for x86: x86_64.
+12-27 21:25:08.190  6582  6582 W example.duohome: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-27 21:25:08.204   515   886 D CoreBackPreview: Window{4284c5b u0 Splash Screen com.example.duohome}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@de825d1, mPriority=0}
+12-27 21:25:08.246  6582  6582 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~C6EAYRxpGzrPwlrgZWHsrw==/com.example.duohome-oLhu8oZM3ZbtDKfbMY2-8g==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~C6EAYRxpGzrPwlrgZWHsrw==/com.example.duohome-oLhu8oZM3ZbtDKfbMY2-8g==/lib/x86_64:/data/app/~~C6EAYRxpGzrPwlrgZWHsrw==/com.example.duohome-oLhu8oZM3ZbtDKfbMY2-8g==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.example.duohome
+12-27 21:25:08.354  6582  6582 V GraphicsEnvironment: ANGLE Developer option for 'com.example.duohome' set to: 'default'
+12-27 21:25:08.357  6582  6582 V GraphicsEnvironment: ANGLE GameManagerService for com.example.duohome: false
+12-27 21:25:08.418  6572  6572 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:25:08.564   515   886 W ActivityManager: Unable to start service Intent { act=com.example.duohome.osmandbridge.NAV pkg=com.example.duohome.osmandbridge } U=0: not found
+12-27 21:25:08.570   515  1161 D CoreBackPreview: Window{e4942ce u0 com.example.duohome/com.example.duohome.HomeActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@47468fc, mPriority=0}
+12-27 21:25:08.598  6636  6636 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:25:08.835  6681  6681 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:25:08.851   515   882 D CoreBackPreview: Window{4284c5b u0 Splash Screen com.example.duohome EXITING}: Setting back callback null
+12-27 21:25:08.852   515  1179 W InputManager-JNI: Input channel object '4284c5b Splash Screen com.example.duohome (client)' was disposed without first being removed with the input manager!
+12-27 21:25:08.852   515   532 I ActivityTaskManager: Displayed com.example.duohome/.HomeActivity: +666ms
+12-27 21:25:08.901  6582  6582 D AndroidRuntime: Shutting down VM
+12-27 21:25:08.901  6582  6582 E AndroidRuntime: FATAL EXCEPTION: main
+12-27 21:25:08.901  6582  6582 E AndroidRuntime: Process: com.example.duohome, PID: 6582
+12-27 21:25:08.901  6582  6582 E AndroidRuntime: java.lang.NullPointerException: Attempt to read from field 'int android.view.ViewGroup$MarginLayoutParams.topMargin' on a null object reference in method 'int com.example.duohome.CarDeck.high(android.view.View, int)'
+12-27 21:25:08.901  6582  6582 E AndroidRuntime: 	at com.example.duohome.CarDeck.high(CarDeck.java:585)
+12-27 21:25:08.901  6582  6582 E AndroidRuntime: 	at com.example.duohome.CarDeck.fitVideo(CarDeck.java:570)
+12-27 21:25:08.901  6582  6582 E AndroidRuntime: 	at com.example.duohome.CarDeck.$r8$lambda$DP5TTHvMxY7trkFaQCta0_Z31-M(Unknown Source:0)
+12-27 21:25:08.901  6582  6582 E AndroidRuntime: 	at com.example.duohome.CarDeck$$ExternalSyntheticLambda21.run(D8$$SyntheticClass:0)
+12-27 21:25:08.901  6582  6582 E AndroidRuntime: 	at com.example.duohome.NavStrip.showMore(NavStrip.java:322)
+12-27 21:25:08.901  6582  6582 E AndroidRuntime: 	at com.example.duohome.NavStrip.lambda$new$0$com-example-duohome-NavStrip(NavStrip.java:63)
+12-27 21:25:08.901  6582  6582 E AndroidRuntime: 	at com.example.duohome.NavStrip$$ExternalSyntheticLambda7.run(D8$$SyntheticClass:0)
+12-27 21:25:08.901  6582  6582 E AndroidRuntime: 	at com.example.duohome.NavStrip.updatePlace(NavStrip.java:368)
+12-27 21:25:08.901  6582  6582 E AndroidRuntime: 	at com.example.duohome.NavStrip.update(NavStrip.java:405)
+12-27 21:25:08.901  6582  6582 E AndroidRuntime: 	at com.example.duohome.NavStrip.build(NavStrip.java:186)
+12-27 21:25:08.901  6582  6582 E AndroidRuntime: 	at com.example.duohome.CarDeck.startCard(CarDeck.java:537)
+12-27 21:25:08.901  6582  6582 E AndroidRuntime: 	at com.example.duohome.CarDeck.build(CarDeck.java:366)
+12-27 21:25:08.901  6582  6582 E AndroidRuntime: 	at com.example.duohome.CarDeck$$ExternalSyntheticLambda5.run(D8$$SyntheticClass:0)
+12-27 21:25:08.901  6582  6582 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:942)
+12-27 21:25:08.901  6582  6582 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-27 21:25:08.901  6582  6582 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:201)
+12-27 21:25:08.901  6582  6582 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:288)
+12-27 21:25:08.901  6582  6582 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7924)
+12-27 21:25:08.901  6582  6582 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-27 21:25:08.901  6582  6582 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+12-27 21:25:08.901  6582  6582 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+12-27 21:25:08.925   515  1179 W ActivityTaskManager:   Force finishing activity com.example.duohome/.HomeActivity
+12-27 21:25:08.968   515   533 I ActivityManager: Showing crash dialog for package com.example.duohome u0
+12-27 21:25:09.042  6704  6704 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:25:09.048   515   533 D CoreBackPreview: Window{4c62820 u0 Application Error: com.example.duohome}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.WindowOnBackInvokedDispatcher$OnBackInvokedCallbackWrapper@84b2695, mPriority=0}
+12-27 21:25:09.288   515   543 W BroadcastQueue: Skipping deliver [background] BroadcastRecord{a5c7ff8 u0 android.intent.action.PACKAGE_CHANGED} to ReceiverList{b63b688 6582 com.example.duohome/10174/u0 remote:ba5822b}: process gone or crashing
+12-27 21:25:09.425   515   535 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{59c7c99 u0 com.example.duohome/.HomeActivity} t10 f}}
+12-27 21:25:09.464   515   535 W ActivityTaskManager: Activity pause timeout for ActivityRecord{59c7c99 u0 com.example.duohome/.HomeActivity} t10 f}}
+12-27 21:25:13.981   515   618 W InputDispatcher: Window e4942ce com.example.duohome/com.example.duohome.HomeActivity (server) is unresponsive: e4942ce com.example.duohome/com.example.duohome.HomeActivity (server) is not responding. Waited 5004ms for FocusEvent(hasFocus=false)
+12-27 21:25:13.982   515   618 W InputDispatcher: Canceling events for e4942ce com.example.duohome/com.example.duohome.HomeActivity (server) because it is unresponsive
+12-27 21:25:13.983   515   618 I WindowManager: ANR in Window{e4942ce u0 com.example.duohome/com.example.duohome.HomeActivity}. Reason:e4942ce com.example.duohome/com.example.duohome.HomeActivity (server) is not responding. Waited 5004ms for FocusEvent(hasFocus=false)
+12-27 21:25:14.020   515  7003 I ActivityManager: Crashing app skipping ANR: com.android.server.am.ProcessErrorStateRecord@220c88b Input dispatching timed out (e4942ce com.example.duohome/com.example.duohome.HomeActivity (server) is not responding. Waited 5004ms for FocusEvent(hasFocus=false))
+12-27 21:25:14.020   515  7003 D ActivityManager: Completed ANR of com.example.duohome in 13ms, latency 0ms
+12-27 21:25:19.734   515   535 W ActivityTaskManager: Activity destroy timeout for ActivityRecord{59c7c99 u0 com.example.duohome/.HomeActivity} t10 f}}
+12-27 21:25:19.734   515   535 W InputManager-JNI: Input channel object 'e4942ce com.example.duohome/com.example.duohome.HomeActivity (client)' was disposed without first being removed with the input manager!
+12-27 21:25:19.736   515   535 W InputManager-JNI: Input channel object 'Letterbox_left_ActivityRecord{59c7c99 u0 com.example.duohome/.HomeActivity} t10} (client)' was disposed without first being removed with the input manager!
+12-27 21:25:19.736   515   535 W InputManager-JNI: Input channel object 'Letterbox_top_ActivityRecord{59c7c99 u0 com.example.duohome/.HomeActivity} t10} (client)' was disposed without first being removed with the input manager!
+12-27 21:25:19.736   515   535 W InputManager-JNI: Input channel object 'Letterbox_right_ActivityRecord{59c7c99 u0 com.example.duohome/.HomeActivity} t10} (client)' was disposed without first being removed with the input manager!
+12-27 21:25:19.736   515   535 W InputManager-JNI: Input channel object 'Letterbox_bottom_ActivityRecord{59c7c99 u0 com.example.duohome/.HomeActivity} t10} (client)' was disposed without first being removed with the input manager!
+12-27 21:25:20.287   515   543 W BroadcastQueue: Skipping deliver [background] BroadcastRecord{620f1ec u0 android.intent.action.PACKAGE_CHANGED} to ReceiverList{b63b688 6582 com.example.duohome/10174/u0 remote:ba5822b}: process gone or crashing
+12-27 21:25:20.450  7128  7128 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:25:20.558  7150  7150 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:25:20.650  7175  7175 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:25:20.745  7195  7195 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:25:22.276   515   543 W BroadcastQueue: Skipping deliver [background] BroadcastRecord{dbd8e42 u0 android.intent.action.PACKAGE_CHANGED} to ReceiverList{b63b688 6582 com.example.duohome/10174/u0 remote:ba5822b}: process gone or crashing
+12-27 21:25:24.164   515   543 W BroadcastQueue: Skipping deliver [background] BroadcastRecord{487d7b5 u0 android.intent.action.PACKAGE_CHANGED} to ReceiverList{b63b688 6582 com.example.duohome/10174/u0 remote:ba5822b}: process gone or crashing
+12-27 21:25:24.297   515   533 D CoreBackPreview: Window{4c62820 u0 Application Error: com.example.duohome}: Setting back callback null
+12-27 21:25:24.298   515  1179 I ActivityManager: Killing 6582:com.example.duohome/u0a174 (adj 900): crash
+12-27 21:25:24.311   515   533 W InputManager-JNI: Input channel object '4c62820 Application Error: com.example.duohome (client)' was disposed without first being removed with the input manager!
+12-27 21:25:24.327   515   885 V ActivityManager: Got obituary of 6582:com.example.duohome
+12-27 21:25:25.380   515   883 I ActivityManager: Force stopping com.example.duohome appid=10174 user=0: from pid 7332
+12-27 21:25:25.383  1060  1060 D CarrierSvcBindHelper: onHandleForceStop: [com.example.duohome]
+12-27 21:25:25.408   515   885 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 0
+12-27 21:25:25.430   515   544 I ActivityManager: Start proc 7340:com.example.duohome/u0a174 for top-activity {com.example.duohome/com.example.duohome.HomeActivity}
+12-27 21:25:25.439   515   883 D CoreBackPreview: Window{3f10303 u0 Splash Screen com.example.duohome}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@7187cfe, mPriority=0}
+12-27 21:25:25.444  7340  7340 I example.duohome: Using CollectorTypeCC GC.
+12-27 21:25:25.445  7340  7340 W example.duohome: Unexpected CPU variant for x86: x86_64.
+12-27 21:25:25.445  7340  7340 W example.duohome: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-27 21:25:25.477  7340  7340 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~C6EAYRxpGzrPwlrgZWHsrw==/com.example.duohome-oLhu8oZM3ZbtDKfbMY2-8g==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~C6EAYRxpGzrPwlrgZWHsrw==/com.example.duohome-oLhu8oZM3ZbtDKfbMY2-8g==/lib/x86_64:/data/app/~~C6EAYRxpGzrPwlrgZWHsrw==/com.example.duohome-oLhu8oZM3ZbtDKfbMY2-8g==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.example.duohome
+12-27 21:25:25.481  7340  7340 V GraphicsEnvironment: ANGLE Developer option for 'com.example.duohome' set to: 'default'
+12-27 21:25:25.481  7340  7340 V GraphicsEnvironment: ANGLE GameManagerService for com.example.duohome: false
+12-27 21:25:25.744   515   883 W ActivityManager: Unable to start service Intent { act=com.example.duohome.osmandbridge.NAV pkg=com.example.duohome.osmandbridge } U=0: not found
+12-27 21:25:25.754   515  2206 D CoreBackPreview: Window{1100e1a u0 com.example.duohome/com.example.duohome.HomeActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@c618328, mPriority=0}
+12-27 21:25:25.958   515   532 I ActivityTaskManager: Displayed com.example.duohome/.HomeActivity: +548ms
+12-27 21:25:25.979   515   885 D CoreBackPreview: Window{3f10303 u0 Splash Screen com.example.duohome EXITING}: Setting back callback null
+12-27 21:25:25.979   515   885 W InputManager-JNI: Input channel object '3f10303 Splash Screen com.example.duohome (client)' was disposed without first being removed with the input manager!
+12-27 21:25:25.983  7340  7340 D AndroidRuntime: Shutting down VM
+12-27 21:25:25.983  7340  7340 E AndroidRuntime: FATAL EXCEPTION: main
+12-27 21:25:25.983  7340  7340 E AndroidRuntime: Process: com.example.duohome, PID: 7340
+12-27 21:25:25.983  7340  7340 E AndroidRuntime: java.lang.NullPointerException: Attempt to read from field 'int android.view.ViewGroup$MarginLayoutParams.topMargin' on a null object reference in method 'int com.example.duohome.CarDeck.high(android.view.View, int)'
+12-27 21:25:25.983  7340  7340 E AndroidRuntime: 	at com.example.duohome.CarDeck.high(CarDeck.java:585)
+12-27 21:25:25.983  7340  7340 E AndroidRuntime: 	at com.example.duohome.CarDeck.fitVideo(CarDeck.java:570)
+12-27 21:25:25.983  7340  7340 E AndroidRuntime: 	at com.example.duohome.CarDeck.$r8$lambda$DP5TTHvMxY7trkFaQCta0_Z31-M(Unknown Source:0)
+12-27 21:25:25.983  7340  7340 E AndroidRuntime: 	at com.example.duohome.CarDeck$$ExternalSyntheticLambda21.run(D8$$SyntheticClass:0)
+12-27 21:25:25.983  7340  7340 E AndroidRuntime: 	at com.example.duohome.NavStrip.showMore(NavStrip.java:322)
+12-27 21:25:25.983  7340  7340 E AndroidRuntime: 	at com.example.duohome.NavStrip.lambda$new$0$com-example-duohome-NavStrip(NavStrip.java:63)
+12-27 21:25:25.983  7340  7340 E AndroidRuntime: 	at com.example.duohome.NavStrip$$ExternalSyntheticLambda7.run(D8$$SyntheticClass:0)
+12-27 21:25:25.983  7340  7340 E AndroidRuntime: 	at com.example.duohome.NavStrip.updatePlace(NavStrip.java:368)
+12-27 21:25:25.983  7340  7340 E AndroidRuntime: 	at com.example.duohome.NavStrip.update(NavStrip.java:405)
+12-27 21:25:25.983  7340  7340 E AndroidRuntime: 	at com.example.duohome.NavStrip.build(NavStrip.java:186)
+12-27 21:25:25.983  7340  7340 E AndroidRuntime: 	at com.example.duohome.CarDeck.startCard(CarDeck.java:537)
+12-27 21:25:25.983  7340  7340 E AndroidRuntime: 	at com.example.duohome.CarDeck.build(CarDeck.java:366)
+12-27 21:25:25.983  7340  7340 E AndroidRuntime: 	at com.example.duohome.CarDeck$$ExternalSyntheticLambda5.run(D8$$SyntheticClass:0)
+12-27 21:25:25.983  7340  7340 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:942)
+12-27 21:25:25.983  7340  7340 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-27 21:25:25.983  7340  7340 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:201)
+12-27 21:25:25.983  7340  7340 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:288)
+12-27 21:25:25.983  7340  7340 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7924)
+12-27 21:25:25.983  7340  7340 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-27 21:25:25.983  7340  7340 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+12-27 21:25:25.983  7340  7340 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+12-27 21:25:26.028   515   883 W ActivityTaskManager:   Force finishing activity com.example.duohome/.HomeActivity
+12-27 21:25:26.120   515  1885 I WindowManager: WIN DEATH: Window{1100e1a u0 com.example.duohome/com.example.duohome.HomeActivity}
+12-27 21:25:26.124   515  1885 W InputManager-JNI: Input channel object '1100e1a com.example.duohome/com.example.duohome.HomeActivity (client)' was disposed without first being removed with the input manager!
+12-27 21:25:26.127   515   529 I ActivityManager: Process com.example.duohome (pid 7340) has died: fg  TOP 
+12-27 21:25:26.130   515   529 W InputManager-JNI: Input channel object 'Letterbox_left_ActivityRecord{7c05767 u0 com.example.duohome/.HomeActivity} t11} (client)' was disposed without first being removed with the input manager!
+12-27 21:25:26.131   515   529 W InputManager-JNI: Input channel object 'Letterbox_top_ActivityRecord{7c05767 u0 com.example.duohome/.HomeActivity} t11} (client)' was disposed without first being removed with the input manager!
+12-27 21:25:26.131   515   529 W InputManager-JNI: Input channel object 'Letterbox_right_ActivityRecord{7c05767 u0 com.example.duohome/.HomeActivity} t11} (client)' was disposed without first being removed with the input manager!
+12-27 21:25:26.131   515   529 W InputManager-JNI: Input channel object 'Letterbox_bottom_ActivityRecord{7c05767 u0 com.example.duohome/.HomeActivity} t11} (client)' was disposed without first being removed with the input manager!
+12-27 21:25:26.183   515   536 W WindowManager: Failed to deliver inset state change to w=Window{1100e1a u0 com.example.duohome/com.example.duohome.HomeActivity EXITING}
+12-27 21:25:26.317   515  2273 W WindowManager: Exception thrown during dispatchAppVisibility Window{1100e1a u0 com.example.duohome/com.example.duohome.HomeActivity EXITING}
+12-27 21:25:26.530   515   535 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{7c05767 u0 com.example.duohome/.HomeActivity} t-1 f}}
+12-27 21:25:40.051   515  2276 I ActivityManager: Force stopping com.example.duohome appid=10174 user=0: from pid 7496
+12-27 21:25:40.059  1060  1060 D CarrierSvcBindHelper: onHandleForceStop: [com.example.duohome]
+12-27 21:25:40.098   515  2277 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} from uid 0
+12-27 21:25:40.148   515   544 I ActivityManager: Start proc 7504:com.example.duohome/u0a174 for top-activity {com.example.duohome/com.example.duohome.HomeActivity}
+12-27 21:25:40.167   515  2276 D CoreBackPreview: Window{a9381d3 u0 Splash Screen com.example.duohome}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@3fb4409, mPriority=0}
+12-27 21:25:40.173  7504  7504 I example.duohome: Using CollectorTypeCC GC.
+12-27 21:25:40.173  7504  7504 W example.duohome: Unexpected CPU variant for x86: x86_64.
+12-27 21:25:40.173  7504  7504 W example.duohome: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-27 21:25:40.427  7504  7504 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~C6EAYRxpGzrPwlrgZWHsrw==/com.example.duohome-oLhu8oZM3ZbtDKfbMY2-8g==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~C6EAYRxpGzrPwlrgZWHsrw==/com.example.duohome-oLhu8oZM3ZbtDKfbMY2-8g==/lib/x86_64:/data/app/~~C6EAYRxpGzrPwlrgZWHsrw==/com.example.duohome-oLhu8oZM3ZbtDKfbMY2-8g==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.example.duohome
+12-27 21:25:40.455  7504  7504 V GraphicsEnvironment: ANGLE Developer option for 'com.example.duohome' set to: 'default'
+12-27 21:25:40.455  7504  7504 V GraphicsEnvironment: ANGLE GameManagerService for com.example.duohome: false
+12-27 21:25:40.619   515  1180 W ActivityManager: Unable to start service Intent { act=com.example.duohome.osmandbridge.NAV pkg=com.example.duohome.osmandbridge } U=0: not found
+12-27 21:25:40.638   515  1180 D CoreBackPreview: Window{c9c8cd2 u0 com.example.duohome/com.example.duohome.HomeActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@dac2ca0, mPriority=0}
+12-27 21:25:40.840   515   532 I ActivityTaskManager: Displayed com.example.duohome/.HomeActivity: +720ms
+12-27 21:25:40.844  7504  7504 D AndroidRuntime: Shutting down VM
+12-27 21:25:40.844   515  2277 W InputManager-JNI: Input channel object 'a9381d3 Splash Screen com.example.duohome (client)' was disposed without first being removed with the input manager!
+12-27 21:25:40.846   515  1180 D CoreBackPreview: Window{a9381d3 u0 Splash Screen com.example.duohome EXITING}: Setting back callback null
+12-27 21:25:40.850  7504  7504 E AndroidRuntime: FATAL EXCEPTION: main
+12-27 21:25:40.850  7504  7504 E AndroidRuntime: Process: com.example.duohome, PID: 7504
+12-27 21:25:40.850  7504  7504 E AndroidRuntime: java.lang.NullPointerException: Attempt to read from field 'int android.view.ViewGroup$MarginLayoutParams.topMargin' on a null object reference in method 'int com.example.duohome.CarDeck.high(android.view.View, int)'
+12-27 21:25:40.850  7504  7504 E AndroidRuntime: 	at com.example.duohome.CarDeck.high(CarDeck.java:585)
+12-27 21:25:40.850  7504  7504 E AndroidRuntime: 	at com.example.duohome.CarDeck.fitVideo(CarDeck.java:570)
+12-27 21:25:40.850  7504  7504 E AndroidRuntime: 	at com.example.duohome.CarDeck.$r8$lambda$DP5TTHvMxY7trkFaQCta0_Z31-M(Unknown Source:0)
+12-27 21:25:40.850  7504  7504 E AndroidRuntime: 	at com.example.duohome.CarDeck$$ExternalSyntheticLambda21.run(D8$$SyntheticClass:0)
+12-27 21:25:40.850  7504  7504 E AndroidRuntime: 	at com.example.duohome.NavStrip.showMore(NavStrip.java:322)
+12-27 21:25:40.850  7504  7504 E AndroidRuntime: 	at com.example.duohome.NavStrip.lambda$new$0$com-example-duohome-NavStrip(NavStrip.java:63)
+12-27 21:25:40.850  7504  7504 E AndroidRuntime: 	at com.example.duohome.NavStrip$$ExternalSyntheticLambda7.run(D8$$SyntheticClass:0)
+12-27 21:25:40.850  7504  7504 E AndroidRuntime: 	at com.example.duohome.NavStrip.updatePlace(NavStrip.java:368)
+12-27 21:25:40.850  7504  7504 E AndroidRuntime: 	at com.example.duohome.NavStrip.update(NavStrip.java:405)
+12-27 21:25:40.850  7504  7504 E AndroidRuntime: 	at com.example.duohome.NavStrip.build(NavStrip.java:186)
+12-27 21:25:40.850  7504  7504 E AndroidRuntime: 	at com.example.duohome.CarDeck.startCard(CarDeck.java:537)
+12-27 21:25:40.850  7504  7504 E AndroidRuntime: 	at com.example.duohome.CarDeck.build(CarDeck.java:366)
+12-27 21:25:40.850  7504  7504 E AndroidRuntime: 	at com.example.duohome.CarDeck$$ExternalSyntheticLambda5.run(D8$$SyntheticClass:0)
+12-27 21:25:40.850  7504  7504 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:942)
+12-27 21:25:40.850  7504  7504 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-27 21:25:40.850  7504  7504 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:201)
+12-27 21:25:40.850  7504  7504 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:288)
+12-27 21:25:40.850  7504  7504 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7924)
+12-27 21:25:40.850  7504  7504 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-27 21:25:40.850  7504  7504 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+12-27 21:25:40.850  7504  7504 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+12-27 21:25:40.852   515  2277 W ActivityTaskManager:   Force finishing activity com.example.duohome/.HomeActivity
+12-27 21:25:40.939   515  2202 I ActivityManager: Process com.example.duohome (pid 7504) has died: prcp TOP 
+12-27 21:25:40.940   515  2206 I WindowManager: WIN DEATH: Window{c9c8cd2 u0 com.example.duohome/com.example.duohome.HomeActivity}
+12-27 21:25:40.940   515  2206 W InputManager-JNI: Input channel object 'c9c8cd2 com.example.duohome/com.example.duohome.HomeActivity (client)' was disposed without first being removed with the input manager!
+12-27 21:25:40.942   515  2202 W InputManager-JNI: Input channel object 'Letterbox_left_ActivityRecord{adf4636 u0 com.example.duohome/.HomeActivity} t12} (client)' was disposed without first being removed with the input manager!
+12-27 21:25:40.942   515  2202 W InputManager-JNI: Input channel object 'Letterbox_top_ActivityRecord{adf4636 u0 com.example.duohome/.HomeActivity} t12} (client)' was disposed without first being removed with the input manager!
+12-27 21:25:40.942   515  2202 W InputManager-JNI: Input channel object 'Letterbox_right_ActivityRecord{adf4636 u0 com.example.duohome/.HomeActivity} t12} (client)' was disposed without first being removed with the input manager!
+12-27 21:25:40.942   515  2202 W InputManager-JNI: Input channel object 'Letterbox_bottom_ActivityRecord{adf4636 u0 com.example.duohome/.HomeActivity} t12} (client)' was disposed without first being removed with the input manager!
+12-27 21:25:40.977   515   536 W WindowManager: Failed to deliver inset state change to w=Window{c9c8cd2 u0 com.example.duohome/com.example.duohome.HomeActivity EXITING}
+12-27 21:25:41.134   515   536 W WindowManager: Exception thrown during dispatchAppVisibility Window{c9c8cd2 u0 com.example.duohome/com.example.duohome.HomeActivity EXITING}
+12-27 21:25:41.352   515   535 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{adf4636 u0 com.example.duohome/.HomeActivity} t-1 f}}
+12-27 21:25:49.282  7587  7587 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:25:49.374  7606  7606 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:25:49.435  7626  7626 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:25:49.502  7645  7645 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:25:52.884  7665  7665 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:26:03.737  7719  7719 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:26:03.808  7739  7739 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 21:26:16.261  7854  7854 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 21:26:16.267  7854  7854 I AndroidRuntime: Using default boot image
+12-27 21:26:16.267  7854  7854 I AndroidRuntime: Leaving lock profiling enabled
+12-27 21:26:16.405  7854  7854 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 21:26:17.434  7854  7854 D AndroidRuntime: Shutting down VM
