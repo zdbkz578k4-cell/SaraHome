@@ -137,11 +137,11 @@ final class MatchesCard {
         head.setBackground(open ? PageKit.round(day ? 0x80FFFFFF : 0x551E6A94, px(20)) : null);
         fillHead(all.isEmpty() ? null : all.get(0), now);
         list.removeAllViews();
-        if (own == null) {
-            LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-1, px(CHOOSE_HIGH - 12));
-            cl.setMargins(px(10), px(9), px(10), px(3));
-            list.addView(choose(), cl);
-        }
+        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-1, px(CHOOSE_HIGH - 12));
+        cl.setMargins(px(10), px(9), px(10), px(3));
+        // «اختر ناديك» stands first where a match has room under it; else after them all, so that it hides none.
+        boolean first = !open || room() >= px(CHOOSE_HIGH + 67);
+        if (own == null && first) list.addView(choose(), cl);
         for (int i = 1; i < all.size(); i++) {
             if (i > 1) {
                 View line = new View(tv.home);
@@ -152,6 +152,7 @@ final class MatchesCard {
             }
             list.addView(row(all.get(i), now), new LinearLayout.LayoutParams(-1, px(66)));
         }
+        if (own == null && !first) list.addView(choose(), cl);
         if (open && scroll.getHeight() > 0) view.post(() -> { if (open) setHeight(room()); });
     }
 
