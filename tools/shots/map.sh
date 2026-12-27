@@ -21,6 +21,8 @@
 #   eject  insert     the memory card of «+mp3» taken out, and put back
 #   see               the words on the screen
 #   card              the memory card, in Android's folder window
+#   dark:yes|no       the box's own dark mode, changed under the open home: a change of its configuration
+#   change            a part of Android itself turned off and on: another package changes under the open home
 #   clock:HOURS[:off] the box's own clock moved by so many hours and Sara Home opened under it («off»: without the
 #                     internet), a shot of its own (SHOT-clock.png), then the clock put right again
 #   heard             what Android says is played, and how many files Sara Home has
@@ -68,7 +70,7 @@ map_java() { # one of the little programs beside this file, on the device: its n
       && "$(ls -d "$sdk"/build-tools/*/d8 | sort -V | tail -1)" --min-api 30 --output "$w" "$w"/*.class \
       && adb push "$w/classes.dex" "/data/local/tmp/$name.dex" >/dev/null
   fi
-  adb shell CLASSPATH="/data/local/tmp/$name.dex" app_process / "$name" "$@"
+  adb shell ${MAP_AS:+su $MAP_AS} env CLASSPATH="/data/local/tmp/$name.dex" app_process / "$name" "$@"
 }
 map_fingers() { map_java Fingers "$@"; }
 
@@ -110,10 +112,17 @@ map_steps() {
       eject) adb shell sm unmount "$SOUND_CARD"; sleep 1 ;;
       insert) adb shell sm mount "$SOUND_CARD"; sleep 1 ;;
       snap) map_snap ;;
+      dark) adb shell cmd uimode night "$a"; sleep 3 ;;
+      change) # one that no launcher lists
+              for p in com.android.printspooler com.android.bips com.android.egg com.android.dreams.basic; do
+                adb shell pm path $p >/dev/null 2>&1 || continue
+                adb shell pm disable-user --user 0 $p; sleep 1; adb shell pm enable $p; break
+              done; sleep 5 ;;
       goal) # «+goal»: the picture is taken as soon as the goal is told
             for i in $(seq 60); do adb shell logcat -d -s SaraHome:I | grep -a "goal: " && break; sleep 1; done
             sleep 1; map_snap ;;
-      where) map_java Where "$MAP_LAT" "$MAP_LON" "$a" "$b" 2>&1 | grep -a "where:\|Exception" ;;
+      where) # as Android's shell: its search answers a package of the user who asks only
+             MAP_AS=shell map_java Where "$MAP_LAT" "$MAP_LON" "$a" "$b" 2>&1 | grep -a "where:\|Exception" ;;
       loud) map_java Loud "$a"; adb shell logcat -d -s SaraHome:I | grep -a "radio level" | tail -1
             adb shell dumpsys media.audio_flinger | grep -aiA12 "loudness enhancer" | grep -aE "Loudness|State|Enabled|enabled|Status" | head -6 | sed 's/^ */effect: /' ;;
       see) adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1

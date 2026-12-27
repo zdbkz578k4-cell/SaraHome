@@ -153,7 +153,7 @@ final class Weather {
                     : context.getString(R.string.wx_alert_dust_at, from);
         }
         if (alert.level > 0) {
-            String chance = String.format(Locale.getDefault(), "%d", alert.level);
+            String chance = String.format(L10n.dateLocale(), "%d", alert.level);
             return alert.from <= now ? context.getString(R.string.wx_alert_rain_now_chance, until, chance)
                     : context.getString(R.string.wx_alert_rain_at_chance, from, chance);
         }

@@ -283,7 +283,7 @@ final class SearchPage {
         TextView t = kit.label(s, size, color, bold);
         t.setSingleLine(true);
         t.setEllipsize(TextUtils.TruncateAt.END);
-        t.setTextDirection(View.TEXT_DIRECTION_LOCALE);
+        t.setTextDirection(L10n.textDir());
         return t;
     }
 

@@ -1,7 +1,6 @@
 package com.example.duohome;
 
 import android.animation.ValueAnimator;
-import android.text.TextPaint;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
@@ -184,41 +183,38 @@ final class MatchesCard {
 
         LinearLayout clubs = line();
         View middle = live ? goals(kit, m, 21) : text(L10n.t("ضد"), 14, sub, false);
-        String one = tv.matches.small(m.home), two = tv.matches.small(m.away);
-        // The names share what the crests and the score leave them, in smaller letters where they need more.
-        float room = px(CarDeck.SOURCES_WIDE - 24 - 32 - 2 * 36 - 2 * 6) - wide(middle);
-        size = 16.5f;
-        TextPaint p = text("", size, ink, true).getPaint();
-        float first = p.measureText(one), second = p.measureText(two);
-        if (L10n.isEnglish() && first + second > room * 1.23f && !m.home.code.isEmpty() && !m.away.code.isEmpty()) {
-            one = m.home.code; // the three letters of a scoreboard, where the names are too long for it
-            two = m.away.code;
-            first = p.measureText(one);
-            second = p.measureText(two);
-        }
-        if (first + second > room * 0.97f) size = Math.max(11.5f, size * room * 0.97f / (first + second));
-        // The score in the middle where both names leave it there; else what is left over goes to both alike.
-        boolean even = Math.max(first, second) < room * 0.48f;
-        float spare = Math.max(0f, room - first - second) / 2f;
+        // In English the letters of a scoreboard beside the crest («HIL»), by the owner's choice: the names were cut there.
+        boolean letters = L10n.isEnglish() && !m.home.code.isEmpty() && !m.away.code.isEmpty();
+        String one = letters ? m.home.code : tv.matches.small(m.home), two = letters ? m.away.code : tv.matches.small(m.away);
+        // They share what the crests and the score leave them, in smaller letters where they need more.
+        int room = px(CarDeck.SOURCES_WIDE - 24 - 32) - 2 * px(30) - 4 * px(6) - wide(middle);
+        TextView first, second;
+        size = 17f;
+        do {
+            size -= 0.5f;
+            first = text(one, size, ink, true);
+            second = text(two, size, ink, true);
+        } while (size > 11.5f && wide(first) + wide(second) > room);
+        // The score in the middle where both leave it there; else what is left over goes to both alike.
+        int half = room / 2, left = Math.max(wide(first), wide(second)) <= half ? half : wide(first) + (room - wide(first) - wide(second)) / 2;
         clubs.addView(new Crest(tv.home, tv.matches, m.home, day), new LinearLayout.LayoutParams(px(30), px(30)));
-        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(0, -2, even ? 1f : first + spare);
+        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(left, -2);
         hl.setMarginStart(px(6));
-        clubs.addView(text(one, size, ink, true), hl);
+        clubs.addView(first, hl);
         LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-2, -2);
         ml.setMargins(px(6), 0, px(6), 0);
         clubs.addView(middle, ml);
-        TextView other = text(two, size, ink, true);
-        other.setGravity(Gravity.END);
-        LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(0, -2, even ? 1f : second + spare);
+        second.setGravity(Gravity.END);
+        LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(0, -2, 1f);
         al.setMarginEnd(px(6));
-        clubs.addView(other, al);
+        clubs.addView(second, al);
         clubs.addView(new Crest(tv.home, tv.matches, m.away, day), new LinearLayout.LayoutParams(px(30), px(30)));
         LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-1, px(32));
         l.topMargin = px(8);
         head.addView(clubs, l);
     }
 
-    private static float wide(View v) {
+    private static int wide(View v) {
         v.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
         return v.getMeasuredWidth();
     }

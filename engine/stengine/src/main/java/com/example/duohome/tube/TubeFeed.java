@@ -39,9 +39,16 @@ public final class TubeFeed {
         public final String id, title, channel, channelId, meta, thumb;
         public final long durationMs;
         public final boolean live;
+        /** When it was published (ms), for the page to write in its own words; 0 where {@link #meta} says it already. */
+        public final long published;
 
         public Video(String id, String title, String channel, String channelId, String meta, String thumb,
                      long durationMs, boolean live) {
+            this(id, title, channel, channelId, meta, thumb, durationMs, live, 0);
+        }
+
+        Video(String id, String title, String channel, String channelId, String meta, String thumb,
+              long durationMs, boolean live, long published) {
             this.id = id;
             this.title = title;
             this.channel = channel;
@@ -50,6 +57,7 @@ public final class TubeFeed {
             this.thumb = thumb;
             this.durationMs = durationMs;
             this.live = live;
+            this.published = published;
         }
     }
 
@@ -259,10 +267,12 @@ public final class TubeFeed {
             // Channels and playlists have no video of their own; a premiere that has not started cannot play yet;
             // Shorts are upright, for a phone held in the hand, not for the page's wide pictures.
             if (id == null || id.length() != 11 || item.isUpcoming() || item.isShorts() || !seen.add(id)) continue;
-            CharSequence second = item.getSecondTitle();
+            // A channel's public feed gives the hour itself; the engine would write it as «1.4K • Sun Dec 27 2026».
+            long published = Math.max(0, item.getPublishedDate());
+            CharSequence second = published > 0 ? null : item.getSecondTitle();
             String meta = second != null && second.length() > 0 ? second.toString() : item.getAuthor();
             out.add(new Video(id, item.getTitle(), item.getAuthor(), item.getChannelId(), meta, thumbOf(id),
-                    Math.max(0, item.getDurationMs()), item.isLive()));
+                    Math.max(0, item.getDurationMs()), item.isLive(), published));
         }
     }
 }

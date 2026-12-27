@@ -123,7 +123,7 @@ S121	1920x720	ar	-	off	the malls near the car, in the list and on the map (night
 S122	1920x720	ar	-	off	the same by day, the second one chosen +places +map=fix:39.2352:21.5499;desc:إلى_أين؟;write:مول;enter;wait:9;text:عزيز_مول;wait:3;see	10:30
 S123	1280x720	ar	-	off	the same on the narrow screen (night) +places +map=fix:39.2352:21.5499;desc:إلى_أين؟;write:مول;enter;wait:9;see	21:30
 S124	1920x720	ar	-	off	«ابدأ هنا»: the way to it and its first turns (night) +places +map=fix:39.2352:21.5499;desc:إلى_أين؟;write:مول;enter;wait:9;text:ابدأ_هنا;wait:9;see	21:30
-S125	1920x720	ar	-	off	the guidance ended, «إلى أين؟» again: the last place is there, touched by day +places +map=fix:39.2352:21.5499;desc:إلى_أين؟;write:مول;enter;wait:9;text:ابدأ_هنا;wait:7;desc:الملاحة;text:إنهاء_التنقل;desc:إلى_أين؟;wait:3;see;desc:السلام_مول;wait:6;see	10:30
+S125	1920x720	ar	-	off	the guidance ended, «إلى أين؟» again: the last place is there, touched by day +places +map=fix:39.2352:21.5499;desc:إلى_أين؟;write:مول;enter;wait:9;text:ابدأ_هنا;wait:7;desc:الملاحة;text:إنهاء_التنقل;desc:إلى_أين؟;wait:3;see;desc:عزيز_مول;wait:6;see	10:30
 S126	1280x720	en	-	off	Android 13: the box's own search alone, English, by day +map=fix:39.2352:21.5499;desc:Where_to?;write:Red_Sea_Mall;enter;wait:14;see;where:ar:رد_سي_مول,مول_العرب,مستشفى_الملك_فهد,البيك,شارع_التحلية,حي_الصفا,مطار_الملك_عبدالعزيز,جامعة_الملك_عبدالعزيز,ايكيا,هيفاء_مول,كورنيش_جدة,صيدلية_النهدي,محطة_قطار_الحرمين;where:en:Red_Sea_Mall,Ikea,King_Fahd_Hospital,Andalus_Mall	10:30
 S127	1920x720	ar	-	off	the turns said over the Quran radio, with the bubble and the speed (night): a picture each time +places +radio +map=fix:39.2352:21.5499;desc:إلى_أين؟;write:مول;enter;wait:9;text:ابدأ_هنا;wait:9;drive:1500:voice;see	21:30
 S128	1280x720	ar	-	off	Android 13: the same on the narrow screen, by day +places +map=fix:39.2352:21.5499;desc:إلى_أين؟;write:مول;enter;wait:9;text:ابدأ_هنا;wait:9;drive:1200:voice;see	10:30
@@ -149,3 +149,6 @@ S147	1920x720	ar	-	off	a goal told over the full video and its map (night) +live
 S148	1920x720	ar	-	off	nothing left today: the own club's match on Thursday first, closed then open (night) +live=quiet +club=357:Leeds_United +map=fix;wait:6;snap;desc:المباريات;wait:3	21:30
 S149	1280x720	ar	-	off	the settings' cards of the apps and the wheel, narrow, by day +map=fix;desc:القائمة_السريعة;text:الإعدادات;wait:3;desc:التطبيقات_والمقود;wait:2	10:30
 S150	1280x720	en	-	off	the same cards in English, narrow, by day +map=fix;desc:Quick_menu;text:Settings;wait:3;desc:Apps_and_wheel;wait:2	10:30
+S151	1280x720	ar	-	off	the box's own dark mode changed under the open home, then YouTube's page: its lines in order (day) +map=dark:yes;dark:no;desc:يوتيوب;wait:25;see	10:30
+S152	1920x720	ar	-	off	the same change, then the malls near the car by day, one chosen: names beside their numbers +places +map=fix:39.2352:21.5499;dark:yes;desc:إلى_أين؟;write:مول;enter;wait:9;text:عزيز_مول;wait:3;see	10:30
+S153	1280x720	ar	-	off	every app, a long press on one, and another package of the box changes: the menu stays (night) +map=desc:كل_التطبيقات;wait:2;hold:Gmail;snap;change;see	21:30

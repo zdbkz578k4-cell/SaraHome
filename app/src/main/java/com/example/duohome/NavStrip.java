@@ -109,8 +109,12 @@ final class NavStrip {
         mid.setOrientation(LinearLayout.VERTICAL);
         far = text(32, ink, true);
         mid.addView(far, new LinearLayout.LayoutParams(-2, -2));
+        // A long street's name is written in smaller letters before it is cut.
         street = text(14, sub, false);
-        LinearLayout.LayoutParams stl = new LinearLayout.LayoutParams(-1, -2);
+        street.setSingleLine(false);
+        street.setMaxLines(1);
+        street.setAutoSizeTextTypeUniformWithConfiguration(px(11.5f), px(14), 1, TypedValue.COMPLEX_UNIT_PX);
+        LinearLayout.LayoutParams stl = new LinearLayout.LayoutParams(-1, px(20));
         stl.topMargin = px(4);
         mid.addView(street, stl);
         LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(0, -2, 1f);
@@ -449,7 +453,9 @@ final class NavStrip {
         if (turn.picture != null || turn.icon != shownIcon) arrow.setImageDrawable(turn.arrow(home, px(50)));
         shownIcon = turn.picture != null ? -1 : turn.icon;
         far.setText(turn.far);
-        (google != null ? road : street).setText(turn.to);
+        // «طريق الملك فهد» says it without its «إلى», which the narrow column has no room for.
+        if (google != null) road.setText(turn.to);
+        else street.setText(turn.to.replaceFirst("^إلى (?=(طريق|شارع) )", ""));
         endCol.setVisibility(turn.arrival != null ? View.VISIBLE : View.GONE);
         arrival.setText(turn.arrival);
         left.setText(turn.left);

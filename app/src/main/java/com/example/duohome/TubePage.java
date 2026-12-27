@@ -4,6 +4,7 @@ import android.content.Context;
 import android.graphics.drawable.GradientDrawable;
 import android.text.InputType;
 import android.text.TextUtils;
+import android.text.format.DateUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -410,7 +411,11 @@ final class TubePage {
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, -2);
         tl.topMargin = px(8);
         box.addView(title, tl);
-        TextView meta = kit.label(v.meta != null ? v.meta : "", 14, kit.sub(), false);
+        // YouTube's own words, or for a followed channel's video its name and how long ago it came.
+        String words = v.meta != null ? v.meta : "";
+        if (v.published > 0) words += " • " + DateUtils.getRelativeTimeSpanString(v.published, NetClock.now(), DateUtils.MINUTE_IN_MILLIS);
+        TextView meta = kit.label(words, 14, kit.sub(), false);
+        meta.setTextDirection(L10n.textDir());
         meta.setSingleLine(true);
         meta.setEllipsize(TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-1, -2);

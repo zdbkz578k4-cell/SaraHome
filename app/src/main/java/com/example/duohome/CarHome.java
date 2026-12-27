@@ -683,10 +683,7 @@ final class CarHome {
             if (entry == null || entry.pkg == null || selfPkg.equals(entry.pkg) || isCarSystemClutter(entry)) {
                 continue;
             }
-            HomeActivity.AppEntry existing = byPkg.get(entry.pkg);
-            if (existing == null || (existing.banner == null && entry.banner != null)) {
-                byPkg.put(entry.pkg, entry);
-            }
+            byPkg.putIfAbsent(entry.pkg, entry);
         }
         ArrayList<HomeActivity.AppEntry> list = new ArrayList<>(byPkg.values());
         String saved = home.prefs.getString(PREF_APP_ORDER, "");

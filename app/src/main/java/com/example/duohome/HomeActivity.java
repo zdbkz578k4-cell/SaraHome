@@ -403,6 +403,9 @@ public class HomeActivity extends Activity {
             mainHandler.post(() -> {
                 // A newer reload was started meanwhile: its list wins, whatever order they finish in.
                 if (isDestroyed() || seq != reloadSeq) return;
+                // Android tells of every change in any package, of a part of Google's services too: with the same apps
+                // as before nothing is laid out again, and a menu held open on one of them stays.
+                if (same(apps, loaded)) return;
                 apps.clear();
                 apps.addAll(loaded);
                 if (tv != null) {
@@ -410,6 +413,15 @@ public class HomeActivity extends Activity {
                 }
             });
         });
+    }
+
+    private static boolean same(List<AppEntry> before, List<AppEntry> now) {
+        if (before.size() != now.size()) return false;
+        for (int i = 0; i < now.size(); i++) {
+            AppEntry a = before.get(i), b = now.get(i);
+            if (!a.key.equals(b.key) || !a.label.equals(b.label) || a.stamp != b.stamp) return false;
+        }
+        return true;
     }
 
     private List<AppEntry> loadInstalledApps() {
@@ -424,7 +436,7 @@ public class HomeActivity extends Activity {
         }
 
         ArrayList<AppEntry> out = new ArrayList<>(map.values());
-        Collator collator = Collator.getInstance(Locale.getDefault());
+        Collator collator = Collator.getInstance(L10n.dateLocale());
         collator.setStrength(Collator.PRIMARY);
         Collections.sort(out, (a, b) -> collator.compare(a.label, b.label));
         return out;
@@ -676,8 +688,6 @@ public class HomeActivity extends Activity {
         final Drawable icon;
         final boolean system;
         int category = -1;
-        /** Banners are not drawn anywhere, so they are no longer loaded (they cost up to 3.6 MB each). */
-        Drawable banner;
         long stamp;
 
         AppEntry(String label, ComponentName component, UserHandle user, String key, Drawable icon, boolean system) {

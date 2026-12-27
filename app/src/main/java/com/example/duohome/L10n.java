@@ -33,23 +33,20 @@ final class L10n {
 
     private static volatile boolean english;
     private static volatile HashMap<String, String> table;
-    private static Locale deviceDefault;
     private static boolean initialised;
 
     private L10n() {
     }
 
-    /** Reads the setting; loads the English table when needed; sets the process default locale for dates in English. */
+    /** Reads the setting; loads the English table when needed; the process's dates and digits follow the language. */
     static synchronized void init(Context context) {
         if (context == null) return;
         Context app = context.getApplicationContext() != null ? context.getApplicationContext() : context;
-        if (deviceDefault == null) deviceDefault = Locale.getDefault();
         SharedPreferences prefs = app.getSharedPreferences(HomeActivity.PREFS_NAME, 0);
         boolean en = EN.equals(prefs.getString(PREF, AR));
         english = en;
         if (en && table == null) table = load(app);
-        // Arabic: the device's own default stays, as in 4.8.0 (the dates and the digits follow it as before).
-        Locale.setDefault(en ? Locale.US : AR_LATN); // 4.9.3-car: Western digits in Arabic too
+        Locale.setDefault(dateLocale());
         initialised = true;
     }
 
@@ -74,10 +71,7 @@ final class L10n {
         return english;
     }
 
-    /**
-     * 4.8.4-car: the locale for written dates. English: US. Arabic: the device's own if it is Arabic (its digits as
-     * before), else Arabic, so an Arabic home on a box set to English no longer shows «Tuesday، 1 December».
-     */
+    /** The locale of written dates and digits, whatever the box is set to (it once showed «Tuesday، 1 December»). */
     static Locale dateLocale() {
         return english ? Locale.US : AR_LATN;
     }
@@ -103,10 +97,15 @@ final class L10n {
         }
     }
 
-    /** For the application context (receivers, services, notifications): the resources follow the language too. */
+    /**
+     * For the application context (receivers, services, notifications): the resources follow the language too. So does the
+     * process's default, which Android sets to the box's language at every change of its configuration: lines written in
+     * the default's direction (YouTube's under a video) turned round with it.
+     */
     @SuppressWarnings("deprecation")
     static void updateResources(Context app) {
         if (app == null) return;
+        Locale.setDefault(dateLocale());
         try {
             Resources res = app.getResources();
             Configuration config = new Configuration(res.getConfiguration());
@@ -163,7 +162,7 @@ final class L10n {
 
     /** String.format with the translated pattern (and Western digits in English). */
     static String f(String arabicPattern, Object... args) {
-        return String.format(english ? Locale.US : Locale.getDefault(), t(arabicPattern), args);
+        return String.format(dateLocale(), t(arabicPattern), args);
     }
 
     /**

@@ -204,8 +204,7 @@ final class SettingsPage {
         boolean unified = AppIcons.on(prefs);
         cards.add(switchCard(DeckIcon.APPS, L10n.t("أيقونات موحّدة"), L10n.t(unified ? "كل تطبيق في مربع بلونه وعلامته بالأبيض" : "أيقونات التطبيقات الأصلية"), unified, () -> {
             prefs.edit().putBoolean(AppIcons.PREF, !unified).apply();
-            home.reloadAppsAsync();
-            fill();
+            tv.appsChanged();
         }, null));
         boolean english = L10n.EN.equals(L10n.language(prefs));
         cards.add(card(DeckIcon.GLOBE, L10n.t("اللغة"), "Language", null, choice(new String[]{"العربية", "English"}, english ? 1 : 0, i -> {
