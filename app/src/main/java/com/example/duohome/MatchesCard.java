@@ -159,17 +159,19 @@ final class MatchesCard {
     private void fillHead(Matches.Match m, long now) {
         LinearLayout top = line();
         top.addView(kit.icon(DeckIcon.SPORT, ink, 26), new LinearLayout.LayoutParams(px(27), px(27)));
+        boolean own = m != null && tv.matches.mine(m), live = m != null && m.live(now);
+        View name, when;
+        float share = px(CarDeck.SOURCES_WIDE - 24 - 32 - 27 - 14 - 8 - (rows > 0 ? 32 : 0)), size = 1.04f;
+        do { // «ناديك ★» and «الخميس 11:45 م» do not meet: both in smaller letters where they need more room
+            size -= 0.04f;
+            TextView words = text(L10n.t(own ? "ناديك" : "المباريات"), 20 * size, ink, open);
+            name = own ? kit.starred(words, 21 * size) : words;
+            when = m == null ? text(L10n.t("لا مباريات قريبة"), 15 * size, sub, false) : live ? pill(m.minute(now)) : text(day(m, now) + Matches.hour(m), 16 * size, ink, true);
+        } while (size > 0.7f && wide(name) + wide(when) > share);
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(0, -2, 1f);
         nl.setMarginStart(px(14));
-        if (m != null && tv.matches.mine(m)) top.addView(kit.starred(text(L10n.t("ناديك"), 20, ink, open), 21), nl);
-        else top.addView(text(L10n.t("المباريات"), 20, ink, open), nl);
-        if (m == null) {
-            top.addView(text(L10n.t("لا مباريات قريبة"), 15, sub, false));
-        } else if (m.live(now)) {
-            top.addView(pill(m.minute(now)), new LinearLayout.LayoutParams(-2, px(26)));
-        } else {
-            top.addView(text(day(m, now) + Matches.hour(m), 16, ink, true));
-        }
+        top.addView(name, nl);
+        top.addView(when, new LinearLayout.LayoutParams(-2, live ? px(26) : -2));
         if (rows > 0) {
             ImageView arrow = kit.icon(DeckIcon.CHEVRON, sub, 22);
             arrow.setRotation(open ? 180f : 0f);
@@ -181,14 +183,20 @@ final class MatchesCard {
         if (m == null) return;
 
         LinearLayout clubs = line();
-        View middle = m.live(now) ? goals(kit, m, 21) : text(L10n.t("ضد"), 14, sub, false);
-        middle.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        View middle = live ? goals(kit, m, 21) : text(L10n.t("ضد"), 14, sub, false);
         String one = tv.matches.small(m.home), two = tv.matches.small(m.away);
         // The names share what the crests and the score leave them, in smaller letters where they need more.
-        float room = px(CarDeck.SOURCES_WIDE - 24 - 32 - 2 * 36 - 2 * 6) - middle.getMeasuredWidth(), size = 16.5f;
+        float room = px(CarDeck.SOURCES_WIDE - 24 - 32 - 2 * 36 - 2 * 6) - wide(middle);
+        size = 16.5f;
         TextPaint p = text("", size, ink, true).getPaint();
         float first = p.measureText(one), second = p.measureText(two);
-        if (first + second > room * 0.97f) size = Math.max(13f, size * room * 0.97f / (first + second));
+        if (L10n.isEnglish() && first + second > room * 1.23f && !m.home.code.isEmpty() && !m.away.code.isEmpty()) {
+            one = m.home.code; // the three letters of a scoreboard, where the names are too long for it
+            two = m.away.code;
+            first = p.measureText(one);
+            second = p.measureText(two);
+        }
+        if (first + second > room * 0.97f) size = Math.max(11.5f, size * room * 0.97f / (first + second));
         // The score in the middle where both names leave it there; else what is left over goes to both alike.
         boolean even = Math.max(first, second) < room * 0.48f;
         float spare = Math.max(0f, room - first - second) / 2f;
@@ -208,6 +216,11 @@ final class MatchesCard {
         LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-1, px(32));
         l.topMargin = px(8);
         head.addView(clubs, l);
+    }
+
+    private static float wide(View v) {
+        v.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        return v.getMeasuredWidth();
     }
 
     /** The day of a match that is not today's: its name, or its date when it is a week away or more. */

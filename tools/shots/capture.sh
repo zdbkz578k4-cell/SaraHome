@@ -172,9 +172,11 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     keys="$keys
     <string name=\"hidden\">${kp//:/|}</string>"
   fi
-  # «+live»: matches of today being played, finished and to come (matches.py); any other shot reads the real ones itself.
+  # «+live»: matches of today being played, finished and to come (matches.py; «+live=quiet»: none left today); any other
+  # shot reads the real ones itself.
   if [[ "$note" == *+live* ]]; then
-    python3 -I "$HERE/matches.py" "$(adb shell date +%s | tr -d '\r')" > /tmp/matches.json
+    quiet=; [[ "$note" == *+live=quiet* ]] && quiet=quiet
+    python3 -I "$HERE/matches.py" "$(adb shell date +%s | tr -d '\r')" $quiet > /tmp/matches.json
     adb push /tmp/matches.json /data/data/$PKG/files/matches.json >/dev/null 2>&1; lived=1
     adb shell "chown $(adb shell stat -c %u /data/data/$PKG/files | tr -d '\r') /data/data/$PKG/files/matches.json; restorecon /data/data/$PKG/files/matches.json" >/dev/null 2>&1
   elif [[ -n "${lived:-}" ]]; then

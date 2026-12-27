@@ -14,6 +14,7 @@
 #   home              back to Sara Home (the emulator's own home button opens its own launcher)
 #   play  next  back  the wheel's play and next keys, and the box's back button
 #   goal              the picture of a goal just told («+goal»); loud:SECONDS  how loud what is heard is (Loud.java)
+#   where:ar:WORDS,WORDS  what Android's own search answers near here (Where.java)
 #   type:WORDS        typed where the cursor is (Latin letters)
 #   write:WORDS       the same in any letters (Fingers.java); enter: the keyboard's own search key
 #   guide:LON:LAT     Google Maps itself guides there, with its first questions answered; roll:METRES drives on it
@@ -112,6 +113,7 @@ map_steps() {
       goal) # «+goal»: the picture is taken as soon as the goal is told
             for i in $(seq 60); do adb shell logcat -d -s SaraHome:I | grep -a "goal: " && break; sleep 1; done
             sleep 1; map_snap ;;
+      where) map_java Where "$MAP_LAT" "$MAP_LON" "$a" "$b" 2>&1 | grep -a "where:\|Exception" ;;
       loud) map_java Loud "$a"; adb shell logcat -d -s SaraHome:I | grep -a "radio level" | tail -1
             adb shell dumpsys media.audio_flinger | grep -aiA12 "loudness enhancer" | grep -aE "Loudness|State|Enabled|enabled|Status" | head -6 | sed 's/^ */effect: /' ;;
       see) adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1

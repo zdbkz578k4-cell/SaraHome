@@ -128,6 +128,8 @@ final class MapBackdrop {
     private boolean wayUp;
     /** The car's place across the screen: the home's, and a page's that has the map ({@link #lend}); 0 without one. */
     private float carAt = CAR_X, carBeside;
+    /** The free room beside the bottom bar, on each of its sides. */
+    private float barSide;
     private boolean guideWayUp = true;
     private int guideState = NavGuide.NONE;
     private long drawnAt;
@@ -355,20 +357,22 @@ final class MapBackdrop {
     }
 
     /** One of the three guides the car now, or none does: with it the car's speed is shown. Asked again every second. */
-    void guided(boolean on) {
+    void guided(boolean on, float barSide) {
         guided = on;
+        this.barSide = barSide;
         placeSpeed();
     }
 
-    /** The speed on the car's far side; under the car where it stands at the screen's edge. */
+    /** The speed on the car's far side; under the car where it stands at the screen's edge, clear of the bottom bar. */
     private void placeSpeed() {
         boolean on = guided && buttons.getVisibility() == View.VISIBLE && home.prefs.getBoolean(PREF_SPEED, true)
                 && SystemClock.elapsedRealtime() - speedAt < SPEED_MS;
         if (on) {
             PointF car = carPlace();
             float half = MapButtons.Speed.SIZE * u / 2f;
-            boolean edge = carAt < CAR_X;
-            speed.setTranslationX(edge ? car.x - half : car.x - half + (L10n.rtl() ? -131 : 131) * u);
+            boolean edge = carAt < CAR_X, left = L10n.rtl();
+            float over = edge ? Math.max(0f, (left ? car.x : map.getWidth() - car.x) + half + 8 * u - barSide) : 131 * u;
+            speed.setTranslationX(car.x - half + (left ? -over : over));
             speed.setTranslationY(edge ? car.y + 46 * u : car.y - half);
             speed.show(kmh);
         }

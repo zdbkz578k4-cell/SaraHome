@@ -652,6 +652,13 @@ final class SettingsPage {
         return t;
     }
 
+    private static TextView lines(TextView t, int most) {
+        t.setMaxLines(most);
+        t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START); // «Language» stands under «اللغة», not across from it
+        t.setEllipsize(TextUtils.TruncateAt.END);
+        return t;
+    }
+
     /** The cards two to a row, every row with the same share of the height; one left alone takes its whole row. */
     private void rows(LinearLayout body, List<View> cards) {
         for (int i = 0; i < cards.size(); i += 2) {
@@ -683,12 +690,8 @@ final class SettingsPage {
         badge.setBackground(PageKit.round(kit.tile(), px(16)));
         head.addView(badge, new LinearLayout.LayoutParams(px(dense ? 48 : 54), px(dense ? 48 : 54)));
         LinearLayout words = column();
-        words.addView(one(kit.label(title, dense ? 21 : 24, kit.ink(), true)), new LinearLayout.LayoutParams(-1, -2));
-        TextView small = kit.label(note, dense ? 16 : 18, kit.sub(), false);
-        small.setMaxLines(3);
-        small.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START); // «Language» stands under «اللغة», not across from it
-        small.setEllipsize(TextUtils.TruncateAt.END);
-        words.addView(small, new LinearLayout.LayoutParams(-1, -2));
+        words.addView(lines(kit.label(title, dense ? 21 : 24, kit.ink(), true), dense ? 1 : 2), new LinearLayout.LayoutParams(-1, -2));
+        words.addView(lines(kit.label(note, dense ? 16 : 18, kit.sub(), false), dense ? 3 : 4), new LinearLayout.LayoutParams(-1, -2));
         LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(0, -2, 1f);
         wl.setMarginStart(px(15));
         head.addView(words, wl);

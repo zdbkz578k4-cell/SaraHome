@@ -561,7 +561,7 @@ final class CarDeck implements NowPlaying.Listener {
         srcSmall.setVisibility(small ? View.VISIBLE : View.GONE);
         if (tv.map == null) return;
         tv.map.carAside(small ? 0f : (listScale - 1f) / 0.36f);
-        tv.map.guided(nav.turn() != null);
+        tv.map.guided(nav.turn() != null, (view.getWidth() - dockBar.getMeasuredWidth()) / 2f);
         video.showTurn(nav.turn());
         voice.follow();
     }

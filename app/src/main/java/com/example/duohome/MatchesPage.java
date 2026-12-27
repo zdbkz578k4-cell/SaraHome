@@ -117,6 +117,10 @@ final class MatchesPage {
             scroll.setVerticalScrollBarEnabled(false);
             scroll.setVerticalFadingEdgeEnabled(true);
             scroll.setFadingEdgeLength(px(40));
+            // Wider than its boxes by the room their shadows need: a scroll cuts what falls outside it.
+            scroll.setPadding(px(12), 0, px(12), 0);
+            scroll.setClipToPadding(false);
+            bl.leftMargin = bl.rightMargin = -px(12);
             scroll.addView(body);
             col.addView(scroll, bl);
             if (at > 0) {

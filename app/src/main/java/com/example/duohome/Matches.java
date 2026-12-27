@@ -70,6 +70,8 @@ final class Matches {
         final String id, name, small, crest;
         /** Its two colours, for the shield of a club without a crest. */
         final int first, second;
+        /** Its three letters on a scoreboard («HIL»), where they are known. */
+        String code = "";
 
         Club(String id, String name, String small, String crest, int first, int second) {
             this.id = id;
@@ -447,6 +449,7 @@ final class Matches {
                     JSONObject side = sides.getJSONObject(k), t = side.getJSONObject("team");
                     String name = t.optString("displayName");
                     Club club = new Club(t.getString("id"), name, t.optString("shortDisplayName", name), t.optString("logo"), colour(t.optString("color"), 0xFF64748B), colour(t.optString("alternateColor"), 0xFF94A3B8));
+                    club.code = t.optString("abbreviation");
                     if (side.getString("homeAway").equals("home")) {
                         m.home = club;
                         m.homeGoals = side.optString("score", "0");
@@ -492,7 +495,7 @@ final class Matches {
     }
 
     private static JSONArray row(Club c, String goals) {
-        return new JSONArray().put(c.id).put(c.name).put(c.small).put(c.crest).put(c.first).put(c.second).put(goals);
+        return new JSONArray().put(c.id).put(c.name).put(c.small).put(c.crest).put(c.first).put(c.second).put(goals).put(c.code);
     }
 
     private List<Match> readKept(long[] at) {
@@ -526,7 +529,9 @@ final class Matches {
     }
 
     private static Club club(JSONArray r) throws JSONException {
-        return new Club(r.getString(0), r.getString(1), r.getString(2), r.getString(3), r.getInt(4), r.getInt(5));
+        Club c = new Club(r.getString(0), r.getString(1), r.getString(2), r.getString(3), r.getInt(4), r.getInt(5));
+        c.code = r.optString(7);
+        return c;
     }
 
     static void write(File file, byte[] data) throws IOException {

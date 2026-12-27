@@ -356,8 +356,9 @@ final class PlaceSearch {
         return "";
     }
 
+    /** Without the comma the box's search leaves at a name's end («طريق الملك عبدالعزيز،»). */
     private static String some(String s) {
-        return s == null ? "" : s.trim();
+        return s == null ? "" : s.trim().replaceAll("[\\s,،]+$", "");
     }
 
     private static String first(String... words) {
