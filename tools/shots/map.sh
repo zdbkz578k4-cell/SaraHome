@@ -14,7 +14,7 @@
 #   home              back to Sara Home (the emulator's own home button opens its own launcher)
 #   play  next  back  the wheel's play and next keys, and the box's back button
 #   goal              the picture of a goal just told («+goal»); loud:SECONDS  how loud what is heard is (Loud.java)
-#   where:ar:WORDS,WORDS  what Android's own search answers near here (Where.java)
+#   where:ar:WORDS/WORDS  what Android's own search answers near here (Where.java)
 #   type:WORDS        typed where the cursor is (Latin letters)
 #   write:WORDS       the same in any letters (Fingers.java); enter: the keyboard's own search key
 #   guide:LON:LAT     Google Maps itself guides there, with its first questions answered; roll:METRES drives on it

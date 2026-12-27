@@ -270,9 +270,15 @@ public final class TubeFeed {
             // A channel's public feed gives the hour itself; the engine would write it as «1.4K • Sun Dec 27 2026».
             long published = Math.max(0, item.getPublishedDate());
             CharSequence second = published > 0 ? null : item.getSecondTitle();
-            String meta = second != null && second.length() > 0 ? second.toString() : item.getAuthor();
+            String meta = second != null && second.length() > 0 ? dotted(second) : item.getAuthor();
             out.add(new Video(id, item.getTitle(), item.getAuthor(), item.getChannelId(), meta, thumbOf(id),
                     Math.max(0, item.getDurationMs()), item.isLive(), published));
         }
+    }
+
+    /** In some of its lists YouTube parts the channel, the views and the hour with blanks, where the others have a dot. */
+    static String dotted(CharSequence line) {
+        String blank = "[\\s\\p{Zs}]", marks = "[•\\u200E\\u200F\\u202A-\\u202E\\u2066-\\u2069]"; // the marks of direction
+        return line.toString().trim().replaceAll(blank + "(?:" + marks + "*" + blank + ")+", " • ");
     }
 }

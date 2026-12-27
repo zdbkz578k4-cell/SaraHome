@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * What Android's own search (Google's, on the emulator) answers: Where LAT LNG ar|en WORDS,WORDS… («_» for a space). Asked
+ * What Android's own search (Google's, on the emulator) answers: Where LAT LNG ar|en WORDS/WORDS… («_» for a space). Asked
  * as the home asks it: near the place first, then anywhere.
  */
 public final class Where {
@@ -19,7 +19,7 @@ public final class Where {
         Geocoder g = new Geocoder(system.createPackageContext("com.android.shell", 0), new Locale(a[2]));
         double lat = Double.parseDouble(a[0]), lng = Double.parseDouble(a[1]);
         System.out.println("where: Android's own search is here: " + Geocoder.isPresent());
-        for (String words : a[3].replace('_', ' ').split(",")) {
+        for (String words : a[3].replace('_', ' ').split("/")) {
             for (int pass = 0; pass < 2; pass++) {
                 try {
                     List<Address> rows = pass == 0 ? g.getFromLocationName(words, 8, lat - NEAR, lng - NEAR, lat + NEAR, lng + NEAR) : g.getFromLocationName(words, 5);

@@ -57,6 +57,8 @@ final class PlaceSearch {
         int metres = -1, seconds = -1;
         /** When it was last driven to, for a recent one. */
         long used;
+        /** The box's search knew its address only: it stands under the words it was asked for with. */
+        boolean unnamed;
 
         Place(String name, String where, double lat, double lng, boolean wide) {
             this.name = name;
@@ -169,7 +171,7 @@ final class PlaceSearch {
     @SuppressWarnings("deprecation")
     private List<Place> askBox(String words, double lat, double lng) throws IOException {
         if (!Geocoder.isPresent()) return null;
-        Geocoder g = new Geocoder(home, L10n.dateLocale());
+        Geocoder g = new Geocoder(home, L10n.dateLocale().stripExtensions()); // «ar»: the wish for its digits is ours alone
         List<Address> rows = g.getFromLocationName(words, MOST, lat - NEAR, lng - NEAR, lat + NEAR, lng + NEAR);
         if (rows == null || rows.isEmpty()) rows = g.getFromLocationName(words, 5);
         List<Place> out = new ArrayList<>();
@@ -181,13 +183,19 @@ final class PlaceSearch {
             String town = first(a.getLocality(), a.getSubAdminArea(), a.getAdminArea());
             // The name is the building's own; for an address it is only its number or a code.
             String name = some(a.getFeatureName());
-            boolean named = !name.isEmpty() && !Character.isDigit(name.charAt(0)) && name.indexOf('+') < 0;
-            if (!named) name = first(road, quarter, line.split("[,،]")[0].trim());
-            // Asked for what it does not know, it answers with the town or the street of a part of the words.
-            if (name.isEmpty() || arabic(line) == arabic(words) && fit(name + " " + line, words) > 2) continue;
+            boolean spot = !name.isEmpty() && (Character.isDigit(name.charAt(0)) || name.indexOf('+') >= 0);
+            if (spot || name.isEmpty()) name = first(road, quarter, line.split("[,،]")[0].trim());
+            if (name.isEmpty()) continue;
+            boolean other = fit(name + " " + line, words) > 2;
+            // Asked for what it does not know, it answers with the town or the street of a part of the words. The number
+            // of a building that is on no street of the words is the place itself, by its address.
+            if (other && !spot && arabic(line) == arabic(words)) continue;
+            if (other && spot) name = words;
             double km = Places.distanceKm(lat, lng, a.getLatitude(), a.getLongitude());
-            out.add(new Place(name, where(name, road, quarter, town, km > 40), a.getLatitude(), a.getLongitude(),
-                    !named || name.equals(road) || name.equals(quarter) || name.equals(town)));
+            Place p = new Place(name, where(name, road, quarter, town, km > 40), a.getLatitude(), a.getLongitude(),
+                    name.equals(road) || name.equals(quarter) || name.equals(town));
+            p.unnamed = other && spot;
+            out.add(p);
         }
         return out;
     }
@@ -259,6 +267,9 @@ final class PlaceSearch {
         List<Place> all = new ArrayList<>(), out = new ArrayList<>();
         if (open != null) all.addAll(open);
         if (box != null) all.addAll(box);
+        boolean known = false;
+        for (Place p : all) known |= !p.unnamed && fit(p.name, words) < 3;
+        if (known) all.removeIf(p -> p.unnamed); // an address stands for a place that nobody knows by its name
         order(all, words, lat, lng);
         for (Place p : all) {
             int twin = -1;

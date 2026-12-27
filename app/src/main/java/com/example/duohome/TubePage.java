@@ -408,6 +408,7 @@ final class TubePage {
         title.setMaxLines(2);
         title.setEllipsize(TextUtils.TruncateAt.END);
         title.setLineSpacing(0, 1.1f);
+        title.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START); // a Latin title begins over its channel's line too
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, -2);
         tl.topMargin = px(8);
         box.addView(title, tl);

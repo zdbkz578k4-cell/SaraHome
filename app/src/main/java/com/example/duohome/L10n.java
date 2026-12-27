@@ -23,7 +23,7 @@ import java.util.Locale;
  * Arabic station names) is not translated.
  *
  * Direction follows the language: {@link #dir()} for setLayoutDirection, {@link #textDir()} for setTextDirection.
- * Digits are Western in English.
+ * Digits are Western in both (4.9.3-car, the owner's choice).
  */
 final class L10n {
     static final String PREF = "ui_language"; // "ar" (default) | "en"
