@@ -349,6 +349,7 @@ final class CarDeck implements NowPlaying.Listener {
         }
         palette();
         glassPanel = null;
+        clockRow = null;
         mediaKey = null;
         liveColor = 0;
         view.removeAllViews();
@@ -517,7 +518,6 @@ final class CarDeck implements NowPlaying.Listener {
         clickable(wx, L10n.t("الطقس"), v -> WeatherPage.open(tv));
         top.addView(wx, new LinearLayout.LayoutParams(-2, -2));
         card.addView(top, new LinearLayout.LayoutParams(-1, -2));
-        clockRow = top;
 
         LinearLayout second = new LinearLayout(home);
         dateRow = second;
@@ -539,6 +539,7 @@ final class CarDeck implements NowPlaying.Listener {
         LinearLayout.LayoutParams vl = new LinearLayout.LayoutParams(-1, -2);
         vl.topMargin = px(12);
         card.addView(video.build(u, unit, day, ink, sub, buttons()), vl);
+        clockRow = top; // the card is whole: its rows can be measured from here on (fitVideo)
         scale(1f);
         return card;
     }
