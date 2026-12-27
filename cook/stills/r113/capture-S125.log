@@ -1,0 +1,51 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 893
+WaitTime: 941
+Complete
+S125 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S125 map: fix:39.2352:21.5499 done
+S125 map: touch «إلى أين؟»
+S125 map: desc:إلى_أين؟ done
+S125 map: /tmp/tmp.W5KLDB6CI5/classes.dex: 1 file pushed, 0 skipped. 51.0 MB/s (4768 bytes in 0.000s)
+S125 map: write true
+S125 map: write:مول done
+S125 map: enter done
+S125 map: wait:9 done
+S125 map: touch «ابدأ هنا»
+S125 map: text:ابدأ_هنا done
+S125 map: wait:7 done
+S125 map: touch «الملاحة»
+S125 map: desc:الملاحة done
+S125 map: touch «إنهاء التنقل»
+S125 map: text:إنهاء_التنقل done
+S125 map: touch «إلى أين؟»
+S125 map: desc:إلى_أين؟ done
+S125 map: wait:3 done
+S125 map: on screen: اكتب اسم المكان" عزيز مول" اليوم" اكتب اسم مكان أو شارع، ثم المس زر البحث" تظهر الأماكن هنا وعلى الخريطة" ابحث في خرائط قوقل" OpenFreeMap · © OpenMapTiles · © OpenStreetMap" 
+S125 map: see done
+S125 map: «السلام مول» not found
+S125 map: desc:السلام_مول done
+S125 map: wait:6 done
+S125 map: on screen: اكتب اسم المكان" عزيز مول" اليوم" اكتب اسم مكان أو شارع، ثم المس زر البحث" تظهر الأماكن هنا وعلى الخريطة" ابحث في خرائط قوقل" OpenFreeMap · © OpenMapTiles · © OpenStreetMap" 
+S125 map: see done
+S125 map: location: last location=Location[gps 21.549900,39.235198 hAcc=5.0 et=+2m55s652ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S125 map: location: last location=null
+S125 map: location: 10192/com.example.duohome/7C7D4C06 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S125 map: location: last location=Location[fused 21.549900,39.235198 hAcc=5.0 et=+2m55s652ms alt=600.0 vAcc=0.40625 vel=0.0 sAcc=0.5]
+S125 map: location: 10192/com.example.duohome/7C7D4C06 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S125 map: location: last location=Location[gps 21.549900,39.235198 hAcc=5.0 et=+2m55s652ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S125 map: location: 12-27 19:42:18.741: fused provider +registration 10192/com.example.duohome/E5FE3E19 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S125 map: location: 12-27 19:42:18.777: fused provider +registration 10192/com.example.duohome/97D71CA2 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S125 Total frames rendered: 164
+S125 Janky frames: 161 (98.17%)
+S125 Janky frames (legacy): 71 (43.29%)
+S125 50th percentile: 150ms
+S125 90th percentile: 600ms
+S125 99th percentile: 1150ms
+S125 50th gpu percentile: 4950ms
+S125 90th gpu percentile: 4950ms
+S125 99th gpu percentile: 4950ms
+S125 1920x720 ar - drive=off: 201659 bytes
