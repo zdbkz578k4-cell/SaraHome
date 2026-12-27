@@ -1,0 +1,51 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 978
+WaitTime: 980
+Complete
+S125 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S125 map: fix:39.2352:21.5499 done
+S125 map: touch «إلى أين؟»
+S125 map: desc:إلى_أين؟ done
+S125 map: /tmp/tmp.YTzaa0tpDm/classes.dex: 1 file pushed, 0 skipped. 70.6 MB/s (4768 bytes in 0.000s)
+S125 map: write true
+S125 map: write:مول done
+S125 map: enter done
+S125 map: wait:9 done
+S125 map: touch «ابدأ هنا»
+S125 map: text:ابدأ_هنا done
+S125 map: wait:7 done
+S125 map: touch «الملاحة»
+S125 map: desc:الملاحة done
+S125 map: touch «إنهاء التنقل»
+S125 map: text:إنهاء_التنقل done
+S125 map: touch «إلى أين؟»
+S125 map: desc:إلى_أين؟ done
+S125 map: wait:3 done
+S125 map: on screen: اكتب اسم المكان" عزيز مول" اليوم" اكتب اسم مكان أو شارع، ثم المس زر البحث" تظهر الأماكن هنا وعلى الخريطة" ابحث في خرائط قوقل" OpenFreeMap · © OpenMapTiles · © OpenStreetMap" 
+S125 map: see done
+S125 map: touch «عزيز مول»
+S125 map: desc:عزيز_مول done
+S125 map: wait:6 done
+S125 map: on screen: عزيز مول" عزيز مول" اليوم" 1" عزيز مول" شارع السويس، حي الفيصلية" 10 د" 8 كم" ابدأ هنا" قوقل مع الزحام" لم تجده؟  ابحث عن «عزيز مول» في خرائط قوقل" OpenFreeMap · © OpenMapTiles · © OpenStreetMap · Nominatim · OSRM" 
+S125 map: see done
+S125 map: location: last location=Location[gps 21.549900,39.235198 hAcc=5.0 et=+2m49s508ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S125 map: location: last location=null
+S125 map: location: 10192/com.example.duohome/DA9FBE89 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S125 map: location: last location=Location[fused 21.549900,39.235198 hAcc=5.0 et=+2m49s508ms alt=600.0 vAcc=0.41041666 vel=0.0 sAcc=0.5]
+S125 map: location: 10192/com.example.duohome/DA9FBE89 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S125 map: location: last location=Location[gps 21.549900,39.235198 hAcc=5.0 et=+2m49s508ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S125 map: location: 12-27 22:26:17.735: fused provider +registration 10192/com.example.duohome/04971819 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S125 map: location: 12-27 22:26:17.788: fused provider +registration 10192/com.example.duohome/691C846B -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S125 Total frames rendered: 135
+S125 Janky frames: 135 (100.00%)
+S125 Janky frames (legacy): 47 (34.81%)
+S125 50th percentile: 250ms
+S125 90th percentile: 450ms
+S125 99th percentile: 900ms
+S125 50th gpu percentile: 4950ms
+S125 90th gpu percentile: 4950ms
+S125 99th gpu percentile: 4950ms
+S125 1920x720 ar - drive=off: 737461 bytes

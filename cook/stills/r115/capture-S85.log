@@ -1,0 +1,35 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 617
+WaitTime: 618
+Complete
+S85 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S85 map: fix done
+S85 map: tap:150:300 done
+S85 map: wait:14 done
+S85 map: touch «ابدأ»
+S85 map: text:ابدأ done
+S85 map: wait:2 done
+S85 map: https://routing.openstreetmap.de/routed-car: 418 m
+S85 map: driving 10 seconds
+S85 map: drive:120 done
+S85 map: location: last location=Location[fused 24.714449,46.674764 hAcc=5.0 et=+2m29s761ms alt=600.0 vAcc=0.4 vel=13.5937195 sAcc=0.5 bear=340.89853 bAcc=30.0]
+S85 map: location: last location=null
+S85 map: location: 10174/com.example.duohome/7A2FCC99 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10174 com.example.duohome}]
+S85 map: location: last location=Location[fused 24.714449,46.674764 hAcc=5.0 et=+2m29s761ms alt=600.0 vAcc=0.4 vel=13.5937195 sAcc=0.5 bear=340.89853 bAcc=30.0]
+S85 map: location: 10174/com.example.duohome/7A2FCC99 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10174 com.example.duohome}]
+S85 map: location: last location=Location[gps 24.714435,46.674762 hAcc=5.0 et=+2m29s761ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S85 map: location: 12-27 22:22:20.613: fused provider +registration 10174/com.example.duohome/9AD59CCF -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S85 map: location: 12-27 22:22:20.945: fused provider +registration 10174/com.example.duohome/F9AFEC90 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S85 Total frames rendered: 106
+S85 Janky frames: 105 (99.06%)
+S85 Janky frames (legacy): 68 (64.15%)
+S85 50th percentile: 350ms
+S85 90th percentile: 550ms
+S85 99th percentile: 1000ms
+S85 50th gpu percentile: 4950ms
+S85 90th gpu percentile: 4950ms
+S85 99th gpu percentile: 4950ms
+S85 1920x720 ar - drive=off: 1006947 bytes
