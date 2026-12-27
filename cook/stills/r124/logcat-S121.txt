@@ -1,0 +1,235 @@
+12-28 02:40:01.171  1134  1134 D CarrierSvcBindHelper: onPackageAdded: com.example.duohome
+12-28 02:40:01.207  1134  1413 D ImsResolver: maybeAddedImsService, packageName: com.example.duohome
+12-28 02:40:02.084   547   878 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.example.duohome, mAppProcessToken='null'}
+12-28 02:40:02.306  1134  1134 D CarrierSvcBindHelper: onPackageModified: com.example.duohome
+12-28 02:40:02.326  1134  1413 D ImsResolver: maybeAddedImsService, packageName: com.example.duohome
+12-28 02:40:03.746   909   909 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: com.example.duohome, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-28 02:40:05.644  1774  1774 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.example.duohome], userId:[0], reason:[package is added.].
+12-28 02:40:05.835  1774  1774 I AiAiEcho: AppFetcherImpl onPackageChanged com.example.duohome.
+12-28 02:40:05.836  1774  2646 I AiAiEcho: AppIndexer Package:[com.example.duohome] UserProfile:[0] Enabled:[true].
+12-28 02:40:05.836  1774  2646 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.example.duohome], userId:[0], reason:[package is updated.].
+12-28 02:40:08.305  1574  3676 I BlockstoreStorage: Clearing Blockstore Data for package com.example.duohome [CONTEXT service_id=258 ]
+12-28 02:40:08.404  1508  3761 I FontLog : Package com.example.duohome has no metadata [CONTEXT service_id=132 ]
+12-28 02:40:20.393   908   955 V WindowManagerShell: Transition requested: android.os.BinderProxy@2c129fa TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.example.duohome/.HomeActivity } baseActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} topActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} origActivity=null realActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} numActivities=1 lastActiveTime=61039 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@8653bab} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{c8ab208 com.example.duohome.HomeActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 02:40:20.396   547  1983 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-28 02:40:20.542   547   579 I ActivityManager: Start proc 5183:com.example.duohome/u0a192 for top-activity {com.example.duohome/com.example.duohome.HomeActivity}
+12-28 02:40:20.550  5183  5183 I example.duohome: Using CollectorTypeCC GC.
+12-28 02:40:20.551  5183  5183 W example.duohome: Unexpected CPU variant for x86: x86_64.
+12-28 02:40:20.551  5183  5183 W example.duohome: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-28 02:40:20.564   547  1034 D CoreBackPreview: Window{7b2199f u0 Splash Screen com.example.duohome}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@3506426, mPriority=0, mIsAnimationCallback=false}
+12-28 02:40:20.575  5183  5183 E example.duohome: Not starting debugger since process cannot load the jdwp agent.
+12-28 02:40:20.797  5183  5183 D nativeloader: Configuring clns-6 for other apk /data/app/~~LVCdsUVdaPQYbawau-Iupw==/com.example.duohome-vVGLwg65BJSHg2tjz6pAzg==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~LVCdsUVdaPQYbawau-Iupw==/com.example.duohome-vVGLwg65BJSHg2tjz6pAzg==/lib/x86_64:/data/app/~~LVCdsUVdaPQYbawau-Iupw==/com.example.duohome-vVGLwg65BJSHg2tjz6pAzg==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.example.duohome
+12-28 02:40:20.850  5183  5183 V GraphicsEnvironment: ANGLE GameManagerService for com.example.duohome: false
+12-28 02:40:20.850  5183  5183 V GraphicsEnvironment: com.example.duohome is not listed in per-application setting
+12-28 02:40:20.967   547   566 V WindowManager: Sent Transition #8 createdAt=12-27 23:40:20.365 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.example.duohome/.HomeActivity } baseActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} topActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} origActivity=null realActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} numActivities=1 lastActiveTime=61039 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{aa535c0 Task{94a72ef #8 type=standard I=com.example.duohome/.HomeActivity}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{13892f9 com.example.duohome.HomeActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 02:40:20.967   547   566 V WindowManager:     info={id=8 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{aa535c0 Task{94a72ef #8 type=standard I=com.example.duohome/.HomeActivity}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x784e8f2 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 endFixedRotation=1},{WCT{RemoteToken{774a23e Task{18a4e10 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x7628c94 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-28 02:40:21.166   547   566 V WindowManager:     info={id=9 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{aa535c0 Task{94a72ef #8 type=standard I=com.example.duohome/.HomeActivity}}} m=CHANGE f=NONE p=WCT{RemoteToken{23c15c6 DefaultTaskDisplayArea@25482449}} leash=Surface(name=Task=8)/@0x784e8f2 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 2400, 1080) d=0 r=0->1:-1},{WCT{RemoteToken{23c15c6 DefaultTaskDisplayArea@25482449}} m=CHANGE f=NONE p=WCT{RemoteToken{1f2e771 Display{#0 state=ON size=2400x1080 ROTATION_90}}} leash=Surface(name=DefaultTaskDisplayArea)/@0xc58f8e7 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 2400, 1080) d=0 r=0->1:-1},{WCT{RemoteToken{1f2e771 Display{#0 state=ON size=2400x1080 ROTATION_90}}} m=CHANGE f=IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0x716b2ac sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 2400, 1080) d=0 r=0->1:3}]}
+12-28 02:40:22.151   547   562 W ActivityManager: Unable to start service Intent { act=com.example.duohome.osmandbridge.NAV pkg=com.example.duohome.osmandbridge } U=0: not found
+12-28 02:40:22.632   547  1891 D CoreBackPreview: Window{7634c91 u0 com.example.duohome/com.example.duohome.HomeActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@9f7aeef, mPriority=0, mIsAnimationCallback=false}
+12-28 02:40:23.358   547  2580 D CoreBackPreview: Window{7b2199f u0 Splash Screen com.example.duohome EXITING}: Setting back callback null
+12-28 02:40:23.371   547  2582 W InputManager-JNI: Input channel object '7b2199f Splash Screen com.example.duohome (client)' was disposed without first being removed with the input manager!
+12-28 02:40:23.434   547  1833 I ImeTracker: com.example.duohome:a5eefdc6: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-28 02:40:23.434   547  1833 I ImeTracker: com.example.duohome:a5eefdc6: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 02:40:23.449  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.example.duohome fieldId=0 fieldName=null extras=null}, false)
+12-28 02:40:23.511   547   896 W UriGrantsManagerService: No permission grants found for com.example.duohome
+12-28 02:40:25.246   547  1833 W UriGrantsManagerService: No permission grants found for com.example.duohome
+12-28 02:40:27.536  5183  5194 I example.duohome: Background concurrent copying GC freed 678465(24MB) AllocSpace objects, 140(19MB) LOS objects, 49% free, 5940KB/11MB, paused 42us,20us total 143.394ms
+12-28 02:40:27.882   547  1843 W UriGrantsManagerService: No permission grants found for com.example.duohome
+12-28 02:40:27.943  5183  5579 D ProfileInstaller: Installing profile for com.example.duohome
+12-28 02:40:28.009  5183  5194 I example.duohome: Background young concurrent copying GC freed 11293(575KB) AllocSpace objects, 13(2360KB) LOS objects, 8% free, 10MB/11MB, paused 55us,27us total 181.489ms
+12-28 02:40:28.517  5183  5194 I example.duohome: Background concurrent copying GC freed 71868(2493KB) AllocSpace objects, 14(1580KB) LOS objects, 49% free, 8154KB/15MB, paused 13.802ms,23us total 447.020ms
+12-28 02:40:34.721   547  1983 W UriGrantsManagerService: No permission grants found for com.example.duohome
+12-28 02:40:35.373   547  1983 I ActivityManager: Force stopping com.example.duohome appid=10192 user=0: from pid 5616
+12-28 02:40:35.378   547  1983 I ActivityManager: Killing 5183:com.example.duohome/u0a192 (adj 0): stop com.example.duohome due to from pid 5616
+12-28 02:40:35.380   547  1983 W ActivityTaskManager: Force removing ActivityRecord{20620c9 u0 com.example.duohome/.HomeActivity t8 f}}: app died, no saved state
+12-28 02:40:35.381   547  1983 W InputManager-JNI: Input channel object 'Letterbox_fullWindow_ActivityRecord{20620c9 u0 com.example.duohome/.HomeActivity t8} (client)' was disposed without first being removed with the input manager!
+12-28 02:40:35.381   908   955 V WindowManagerShell: Transition requested: android.os.BinderProxy@951876a TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.example.duohome/.HomeActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity} numActivities=0 lastActiveTime=61282 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@4f5245b} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(128, 0 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 02:40:35.415  1134  1134 D CarrierSvcBindHelper: onHandleForceStop: [com.example.duohome]
+12-28 02:40:35.420   547  1034 V ActivityManager: Got obituary of 5183:com.example.duohome
+12-28 02:40:35.425   547  2583 I ImeTracker: com.example.duohome:9e967e48: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-28 02:40:35.427   547  2583 I ImeTracker: com.example.duohome:9e967e48: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 02:40:35.433   547  1750 I WindowManager: WIN DEATH: Window{7634c91 u0 com.example.duohome/com.example.duohome.HomeActivity}
+12-28 02:40:35.434   547  1750 W InputManager-JNI: Input channel object '7634c91 com.example.duohome/com.example.duohome.HomeActivity (client)' was disposed without first being removed with the input manager!
+12-28 02:40:35.437   547  1750 W WindowManager: Failed to deliver inset control state change to w=Window{7634c91 u0 com.example.duohome/com.example.duohome.HomeActivity EXITING}
+12-28 02:40:35.723   547   991 I ActivityManager: Force stopping com.example.duohome appid=10192 user=0: from pid 5627
+12-28 02:40:35.730   547  1891 W WindowManager: Exception thrown during dispatchAppVisibility Window{7634c91 u0 com.example.duohome/com.example.duohome.HomeActivity EXITING}
+12-28 02:40:35.768  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.example.duohome fieldId=0 fieldName=null extras=null}, true)
+12-28 02:40:35.890   547   991 I WindowManager:   Force removing ActivityRecord{20620c9 u0 com.example.duohome/.HomeActivity t8 f} isExiting}
+12-28 02:40:35.890   547   991 W WindowManager: removeAppToken: Attempted to remove non-existing token: Token{791f1fc ActivityRecord{20620c9 u0 com.example.duohome/.HomeActivity t8 f} isExiting}}
+12-28 02:40:35.917  1134  1134 D CarrierSvcBindHelper: onHandleForceStop: [com.example.duohome]
+12-28 02:40:36.144   547   896 I ActivityManager: Force stopping com.example.duohome appid=10192 user=0: from pid 5636
+12-28 02:40:36.155  1134  1134 D CarrierSvcBindHelper: onHandleForceStop: [com.example.duohome]
+12-28 02:40:37.103   547  1834 I ConditionProviders: Disallowing condition provider com.example.duohome/com.example.duohome.SaraMediaListener (userSet: true)
+12-28 02:40:37.105   547  1834 I NotificationListeners: Disallowing notification listener com.example.duohome/com.example.duohome.SaraMediaListener (userSet: true)
+12-28 02:40:39.308  1180  1230 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.example.duohome/com.example.duohome.HomeActivity}
+12-28 02:41:48.617  6563  6563 D AndroidRuntime: Shutting down VM
+12-28 02:41:48.617  6563  6563 E AndroidRuntime: FATAL EXCEPTION: main
+12-28 02:41:48.617  6563  6563 E AndroidRuntime: Process: com.google.android.gms.persistent, PID: 6563
+12-28 02:41:48.617  6563  6563 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-28 02:41:48.627  1817  1817 D AndroidRuntime: Shutting down VM
+12-28 02:41:48.627  1817  1817 E AndroidRuntime: FATAL EXCEPTION: main
+12-28 02:41:48.627  1817  1817 E AndroidRuntime: Process: com.google.android.googlequicksearchbox:interactor, PID: 1817
+12-28 02:41:48.627  1817  1817 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-28 02:41:49.257  6651  6651 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-28 02:41:49.262  6651  6651 I AndroidRuntime: Using default boot image
+12-28 02:41:49.262  6651  6651 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:41:51.088  6714  6774 D SystemServerTimingAsync: InitThreadPoolExec:Update app-ops uidState in case package com.example.duohome changed
+12-28 02:41:51.088  6714  6774 D SystemServerInitThreadPool: Started executing Update app-ops uidState in case package com.example.duohome changed
+12-28 02:41:51.089  6714  6774 D SystemServerInitThreadPool: Finished executing Update app-ops uidState in case package com.example.duohome changed
+12-28 02:41:51.089  6714  6774 V SystemServerTimingAsync: InitThreadPoolExec:Update app-ops uidState in case package com.example.duohome changed took to complete: 1ms
+12-28 02:41:51.324  6955  6955 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 02:43:04.103  6714  7358 I ActivityManager: Force stopping com.example.duohome appid=10192 user=0: from pid 7406
+12-28 02:43:04.141  6714  7358 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} with LAUNCH_MULTIPLE from uid 0 result code=-92
+12-28 02:43:18.179  6714  7389 I ActivityManager: Force stopping com.example.duohome appid=10192 user=0: from pid 7449
+12-28 02:43:18.198  6714  7389 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.example.duohome/.HomeActivity} with LAUNCH_MULTIPLE from uid 0 result code=-92
+12-28 02:43:31.940  6913  7004 E AndroidRuntime: FATAL EXCEPTION: pool-2-thread-1
+12-28 02:43:31.940  6913  7004 E AndroidRuntime: Process: com.android.systemui, PID: 6913
+12-28 02:43:31.940  6913  7004 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-28 02:43:32.188  7609  7609 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-28 02:43:32.192  7609  7609 I AndroidRuntime: Using default boot image
+12-28 02:43:32.194  7609  7609 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:43:33.845  7673  7732 D SystemServerTimingAsync: InitThreadPoolExec:Update app-ops uidState in case package com.example.duohome changed
+12-28 02:43:33.845  7673  7732 D SystemServerInitThreadPool: Started executing Update app-ops uidState in case package com.example.duohome changed
+12-28 02:43:33.846  7673  7732 D SystemServerInitThreadPool: Finished executing Update app-ops uidState in case package com.example.duohome changed
+12-28 02:43:33.846  7673  7732 V SystemServerTimingAsync: InitThreadPoolExec:Update app-ops uidState in case package com.example.duohome changed took to complete: 1ms
+12-28 02:43:34.049  7906  7906 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 02:43:38.293  8005  8005 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 02:43:38.295  8005  8005 I AndroidRuntime: Using default boot image
+12-28 02:43:38.295  8005  8005 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:43:38.364  8005  8005 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:43:43.369  8005  8005 D AndroidRuntime: Shutting down VM
+12-28 02:43:43.369  8005  8005 E AndroidRuntime: FATAL EXCEPTION: main
+12-28 02:43:43.369  8005  8005 E AndroidRuntime: PID: 8005
+12-28 02:43:43.369  8005  8005 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@cdb7cd1[id=-1, displayId=0, flags=0]
+12-28 02:43:43.369  8005  8005 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:328)
+12-28 02:43:43.369  8005  8005 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:31)
+12-28 02:43:43.369  8005  8005 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+12-28 02:43:43.369  8005  8005 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+12-28 02:43:43.369  8005  8005 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+12-28 02:43:43.369  8005  8005 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:359)
+12-28 02:43:43.369  8005  8005 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@cdb7cd1[id=-1, displayId=0, flags=0]
+12-28 02:43:43.369  8005  8005 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:405)
+12-28 02:43:43.369  8005  8005 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:326)
+12-28 02:43:43.369  8005  8005 E AndroidRuntime: 	... 5 more
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: Error reporting crash
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: 	at android.os.IServiceManager$Stub$Proxy.checkService(IServiceManager.java:443)
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: 	at android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:63)
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: 	at android.os.ServiceManager.rawGetService(ServiceManager.java:378)
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: 	at android.os.ServiceManager.getService(ServiceManager.java:147)
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: 	at android.app.ActivityManager$3.create(ActivityManager.java:5214)
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: 	at android.app.ActivityManager$3.create(ActivityManager.java:5211)
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: 	at android.util.Singleton.get(Singleton.java:43)
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: 	at android.app.ActivityManager.getService(ActivityManager.java:5202)
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:160)
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2306)
+12-28 02:43:49.336  8033  8033 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 02:43:49.338  8033  8033 I AndroidRuntime: Using default boot image
+12-28 02:43:49.338  8033  8033 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:43:49.398  8033  8033 D AndroidRuntime: Calling main entry Fingers
+12-28 02:43:54.402  8033  8033 D AndroidRuntime: Shutting down VM
+12-28 02:43:54.402  8033  8033 E AndroidRuntime: FATAL EXCEPTION: main
+12-28 02:43:54.402  8033  8033 E AndroidRuntime: PID: 8033
+12-28 02:43:54.402  8033  8033 E AndroidRuntime: java.lang.reflect.InvocationTargetException
+12-28 02:43:54.402  8033  8033 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-28 02:43:54.402  8033  8033 E AndroidRuntime: 	at Fingers.inField(Fingers.java:49)
+12-28 02:43:54.402  8033  8033 E AndroidRuntime: 	at Fingers.main(Fingers.java:19)
+12-28 02:43:54.402  8033  8033 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+12-28 02:43:54.402  8033  8033 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:359)
+12-28 02:43:54.402  8033  8033 E AndroidRuntime: Caused by: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@9d81f54[id=-1, displayId=0, flags=0]
+12-28 02:43:54.402  8033  8033 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:328)
+12-28 02:43:54.402  8033  8033 E AndroidRuntime: 	... 5 more
+12-28 02:43:54.402  8033  8033 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@9d81f54[id=-1, displayId=0, flags=0]
+12-28 02:43:54.402  8033  8033 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:405)
+12-28 02:43:54.402  8033  8033 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:326)
+12-28 02:43:54.402  8033  8033 E AndroidRuntime: 	... 5 more
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: Error reporting crash
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: 	at android.os.IServiceManager$Stub$Proxy.checkService(IServiceManager.java:443)
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: 	at android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:63)
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: 	at android.os.ServiceManager.rawGetService(ServiceManager.java:378)
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: 	at android.os.ServiceManager.getService(ServiceManager.java:147)
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: 	at android.app.ActivityManager$3.create(ActivityManager.java:5214)
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: 	at android.app.ActivityManager$3.create(ActivityManager.java:5211)
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: 	at android.util.Singleton.get(Singleton.java:43)
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: 	at android.app.ActivityManager.getService(ActivityManager.java:5202)
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:160)
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2306)
+12-28 02:43:55.473  8053  8053 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 02:43:55.476  8053  8053 I AndroidRuntime: Using default boot image
+12-28 02:43:55.476  8053  8053 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:43:55.531  8053  8053 D AndroidRuntime: Calling main entry Fingers
+12-28 02:44:00.535  8053  8053 D AndroidRuntime: Shutting down VM
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: FATAL EXCEPTION: main
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: PID: 8053
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: java.lang.reflect.InvocationTargetException
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at Fingers.inField(Fingers.java:49)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at Fingers.main(Fingers.java:19)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:359)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: Caused by: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@9a7bdca[id=-1, displayId=0, flags=0]
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:328)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	... 5 more
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@9a7bdca[id=-1, displayId=0, flags=0]
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:405)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:326)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	... 5 more
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: Error reporting crash
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at android.os.IServiceManager$Stub$Proxy.checkService(IServiceManager.java:443)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:63)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at android.os.ServiceManager.rawGetService(ServiceManager.java:378)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at android.os.ServiceManager.getService(ServiceManager.java:147)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at android.app.ActivityManager$3.create(ActivityManager.java:5214)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at android.app.ActivityManager$3.create(ActivityManager.java:5211)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at android.util.Singleton.get(Singleton.java:43)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at android.app.ActivityManager.getService(ActivityManager.java:5202)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:160)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2306)
+12-28 02:44:10.595  8070  8070 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 02:44:10.598  8070  8070 I AndroidRuntime: Using default boot image
+12-28 02:44:10.598  8070  8070 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:44:10.660  8070  8070 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:44:15.664  8070  8070 D AndroidRuntime: Shutting down VM
+12-28 02:44:15.664  8070  8070 E AndroidRuntime: FATAL EXCEPTION: main
+12-28 02:44:15.664  8070  8070 E AndroidRuntime: PID: 8070
+12-28 02:44:15.664  8070  8070 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@12ec9f1[id=-1, displayId=0, flags=0]
+12-28 02:44:15.664  8070  8070 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:328)
+12-28 02:44:15.664  8070  8070 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:31)
+12-28 02:44:15.664  8070  8070 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+12-28 02:44:15.664  8070  8070 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+12-28 02:44:15.664  8070  8070 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+12-28 02:44:15.664  8070  8070 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:359)
+12-28 02:44:15.664  8070  8070 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@12ec9f1[id=-1, displayId=0, flags=0]
+12-28 02:44:15.664  8070  8070 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:405)
+12-28 02:44:15.664  8070  8070 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:326)
+12-28 02:44:15.664  8070  8070 E AndroidRuntime: 	... 5 more
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: Error reporting crash
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: 	at android.os.IServiceManager$Stub$Proxy.checkService(IServiceManager.java:443)
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: 	at android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:63)
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: 	at android.os.ServiceManager.rawGetService(ServiceManager.java:378)
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: 	at android.os.ServiceManager.getService(ServiceManager.java:147)
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: 	at android.app.ActivityManager$3.create(ActivityManager.java:5214)
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: 	at android.app.ActivityManager$3.create(ActivityManager.java:5211)
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: 	at android.util.Singleton.get(Singleton.java:43)
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: 	at android.app.ActivityManager.getService(ActivityManager.java:5202)
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:160)
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2306)
