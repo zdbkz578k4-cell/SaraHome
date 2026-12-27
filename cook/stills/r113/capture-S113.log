@@ -1,0 +1,30 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 830
+WaitTime: 836
+Complete
+S113 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S113 map: fix done
+S113 map: wait:5 done
+S113 map: on screen: 10:30" ص" 16°" 1.2 كم" الوصول 12:05" 1 س 5 د · 85 كم" باتجاه طريق الأمير ماجد وطريق الملك عبدالله" من خرائط قوقل" محسوب فيه الزحام" المس لاختيار مقطع من يوتيوب" إذاعة القرآن الكريم — تلاوات متنوعة" إذاعة مباشرة 24 ساعة" مباشر" القرآن" الإذاعة" المباريات" د 42" بالاس" 0" –" 0" آرسنال" التالية:" إذاعة الشيخ ماهر المعيقلي" Maps" YT Music" YouTube" Phone" Calendar" Chrome" Clock" Contacts" Drive" كل التطبيقات" القائمة" OpenFreeMap · © OpenMapTiles · © OpenStreetMap" إلى أين؟" 0" كم/س" 
+S113 map: see done
+S113 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m51s680ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S113 map: location: last location=null
+S113 map: location: 10192/com.example.duohome/E9A29F55 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S113 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+1m51s680ms alt=600.0 vAcc=0.47916666 vel=0.0 sAcc=0.5]
+S113 map: location: 10192/com.example.duohome/E9A29F55 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S113 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m51s680ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S113 map: location: 12-27 19:41:43.555: fused provider +registration 10192/com.example.duohome/E85F07FF -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S113 map: location: 12-27 19:41:43.757: fused provider +registration 10192/com.example.duohome/4A8F7C60 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S113 Total frames rendered: 56
+S113 Janky frames: 55 (98.21%)
+S113 Janky frames (legacy): 27 (48.21%)
+S113 50th percentile: 121ms
+S113 90th percentile: 600ms
+S113 99th percentile: 1600ms
+S113 50th gpu percentile: 4950ms
+S113 90th gpu percentile: 4950ms
+S113 99th gpu percentile: 4950ms
+S113 1920x720 ar - drive=off: 1141086 bytes
