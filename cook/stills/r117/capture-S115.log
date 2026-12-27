@@ -1,0 +1,29 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 981
+WaitTime: 995
+Complete
+S115 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">en 
+S115 map: wait:5 done
+S115 map: on screen: OpenFreeMap · © OpenMapTiles · © OpenStreetMap" 0" km/h" Where to?" 10:30" AM" 14°" Sunday 27 December" Cloudy · 23° / 12°" 0.9 km" Arrival 9:03" 12 min · 7.4 km" King Abdullah Rd" From Google Maps" Traffic included" Touch to choose a YouTube video" YouTube" Full screen" Quran Radio — various recitations" Live radio, 24 hours" Live" Quran" Radio" Matches" Tue 10:30 PM" TOT" vs" BHA" Next:" Sheikh Maher Al-Muaiqly radio" Maps" YT Music" YouTube" Phone" Calendar" Chrome" Clock" All apps" Menu" 
+S115 map: see done
+S115 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m1s659ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S115 map: location: last location=null
+S115 map: location: 10192/com.example.duohome/F610D2A2 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S115 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+2m1s659ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S115 map: location: 10192/com.example.duohome/F610D2A2 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S115 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m1s659ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S115 map: location: 12-27 23:05:29.631: fused provider +registration 10192/com.example.duohome/CF4D0F49 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S115 map: location: 12-27 23:05:30.033: fused provider +registration 10192/com.example.duohome/1FE3199F -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S115 Total frames rendered: 33
+S115 Janky frames: 33 (100.00%)
+S115 Janky frames (legacy): 11 (33.33%)
+S115 50th percentile: 65ms
+S115 90th percentile: 600ms
+S115 99th percentile: 1050ms
+S115 50th gpu percentile: 4950ms
+S115 90th gpu percentile: 4950ms
+S115 99th gpu percentile: 4950ms
+S115 1280x720 en - drive=off: 753468 bytes
