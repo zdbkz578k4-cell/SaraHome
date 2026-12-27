@@ -1,0 +1,35 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1194
+WaitTime: 1197
+Complete
+S150 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">en 
+S150 map: fix done
+S150 map: touch «Quick menu»
+S150 map: desc:Quick_menu done
+S150 map: touch «Settings»
+S150 map: text:Settings done
+S150 map: wait:3 done
+S150 map: touch «Apps and wheel»
+S150 map: desc:Apps_and_wheel done
+S150 map: wait:2 done
+S150 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m22s659ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S150 map: location: last location=null
+S150 map: location: 10192/com.example.duohome/DEEFCF87 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S150 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+2m22s659ms alt=600.0 vAcc=0.46458334 vel=0.0 sAcc=0.5]
+S150 map: location: 10192/com.example.duohome/DEEFCF87 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S150 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m22s659ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S150 map: location: 12-27 19:53:38.050: fused provider +registration 10192/com.example.duohome/70A0ECCA -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S150 map: location: 12-27 19:53:38.314: fused provider +registration 10192/com.example.duohome/2F5FC3F5 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S150 Total frames rendered: 42
+S150 Janky frames: 42 (100.00%)
+S150 Janky frames (legacy): 31 (73.81%)
+S150 50th percentile: 200ms
+S150 90th percentile: 450ms
+S150 99th percentile: 1400ms
+S150 50th gpu percentile: 4950ms
+S150 90th gpu percentile: 4950ms
+S150 99th gpu percentile: 4950ms
+S150 1280x720 en - drive=off: 105317 bytes
