@@ -1,0 +1,34 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 2338
+WaitTime: 2369
+Complete
+S108 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S108 map: wait:45 done
+S108 map: on screen: 9:30" م" 16°" الأحد 27 ديسمبر" غائم · 21° / 11°" المس لاختيار مقطع من يوتيوب" يوتيوب" ملء الشاشة" إذاعة القرآن الكريم — تلاوات متنوعة" إذاعة مباشرة 24 ساعة" مباشر" القرآن" الإذاعة" المباريات" د 33" بالاس" 0" –" 0" آرسنال" التالية:" إذاعة الشيخ ماهر المعيقلي" Maps" YT Music" YouTube" Phone" Calendar" Chrome" Clock" Contacts" Drive" كل التطبيقات" القائمة" OpenFreeMap · © OpenMapTiles · © OpenStreetMap" إلى أين؟" 
+S108 map: see done
+S108 map: hold «المباريات»
+S108 map: hold:المباريات done
+S108 map: wait:8 done
+S108 map: on screen: المباريات" المباريات" الترتيب" اختر ناديك" أمس" 26 ديسمبر" 7 مباريات" اليوم" 27 ديسمبر" 4 مباريات" غدًا" 28 ديسمبر" لا مباريات" الثلاثاء" 29 ديسمبر" 3 مباريات" الأربعاء" 30 ديسمبر" 7 مباريات" الخميس" 31 ديسمبر" 3 مباريات" الجمعة" 1 يناير" 4 مباريات" السبت" 2 يناير" 19 مباراة" الأحد" 3 يناير" 12 مباراة" الدوري الإنجليزي" 3 مباريات" كوفنتري سيتي" 1" –" 3" انتهت" تشيلسي" مانشستر يونايتد" 2" –" 0" انتهت" نوتنغهام فورست" كريستال بالاس" 0" –" 0" د 34" آرسنال" النخبة الآسيوية" مباراة واحدة" النصر" 1" –" 2" انتهت" الوصل" 9:30" م" 16°" الأحد 27 ديسمبر" غائم · 21° / 11°" المس لاختيار مقطع من يوتيوب" يوت
+S108 map: see done
+S108 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+3m2s390ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S108 map: location: last location=null
+S108 map: location: 10192/com.example.duohome/39564335 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S108 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+3m2s390ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S108 map: location: 10192/com.example.duohome/39564335 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S108 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+3m2s390ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S108 map: location: 12-27 19:32:58.390: fused provider +registration 10192/com.example.duohome/93E3D35B -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S108 map: location: 12-27 19:32:58.422: fused provider +registration 10192/com.example.duohome/564D3A01 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S108 Total frames rendered: 54
+S108 Janky frames: 54 (100.00%)
+S108 Janky frames (legacy): 42 (77.78%)
+S108 50th percentile: 400ms
+S108 90th percentile: 1250ms
+S108 99th percentile: 2050ms
+S108 50th gpu percentile: 4950ms
+S108 90th gpu percentile: 4950ms
+S108 99th gpu percentile: 4950ms
+S108 1920x720 ar - drive=off: 112696 bytes
