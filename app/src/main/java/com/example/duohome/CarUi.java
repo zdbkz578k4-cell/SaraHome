@@ -85,21 +85,6 @@ final class CarUi {
         spring(v.animate().scaleX(1f).scaleY(1f), SaraMotion.EXPRESSIVE_DEFAULT).start();
     }
 
-    /** 15 تنبيه الأذان: the bell rings once, swinging less each time. */
-    static void ring(View v) {
-        if (v == null || still() || SaraMotion.driving()) return; // a swinging bell is a distraction on the road
-        v.animate().cancel();
-        v.setPivotX(v.getWidth() / 2f);
-        v.setPivotY(v.getHeight() * 0.15f);
-        ValueAnimator a = ValueAnimator.ofFloat(0f, 1f);
-        a.setDuration(450);
-        a.addUpdateListener(an -> {
-            float t = (float) an.getAnimatedValue();
-            v.setRotation((float) (Math.sin(t * Math.PI * 5) * 16f * (1f - t)));
-        });
-        a.start();
-    }
-
     /** The right-to-left layouts of Sara Home: is this view laid out from the right? */
     static boolean rtl(View v) {
         return v.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;

@@ -276,9 +276,9 @@ public final class TubeFeed {
     }
 
     /**
-     * YouTube's line: the channel, the views and the hour. In some of its answers they are parted with blanks, where the others
-     * have a dot, and the views are a bare number («10 ألف»). Each part keeps a direction of its own (U+2068 … U+2069), so a
-     * number stays beside its word.
+     * YouTube's line: the channel, the views and the hour. In some of its lists they are parted with blanks, where the others
+     * have a dot. A mark of the page's direction after each part keeps a number beside its word after a name in other letters.
+     * (Not isolates: with two of them in a line, Android 13 turns the second one's words round, AndroidBidi.directions.)
      */
     static String dotted(CharSequence line) {
         if (line == null) return "";
@@ -290,7 +290,7 @@ public final class TubeFeed {
             boolean first = out.length() == 0; // the channel, whose name may be a number too
             if (!first && part.matches("\\d{3}|\\d[\\d.,]*[\\s\\p{Zs}]?(ألف|آلاف|مليون|مليار|[KMB])")) part += sEnglish ? " views" : " مشاهدة";
             if (!first) out.append(" • ");
-            out.append('\u2068').append(part).append('\u2069');
+            out.append(part).append(sEnglish ? '\u200E' : '\u200F');
         }
         return out.toString();
     }

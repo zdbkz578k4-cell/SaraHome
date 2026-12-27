@@ -164,20 +164,6 @@ final class SaraMotion {
 
     // ---- Press / focus ------------------------------------------------------------------------------------
 
-    /** Press-in to 0.96, spring back on release. Call from your own touch handling. */
-    static void press(View v, boolean down) {
-        if (v == null) return;
-        float target = down ? 0.96f : 1f;
-        if (level() == OFF) {
-            v.setScaleX(target);
-            v.setScaleY(target);
-            return;
-        }
-        Spring s = down ? EFFECTS_FAST : spatial(EXPRESSIVE_FAST);
-        v.animate().cancel();
-        v.animate().scaleX(target).scaleY(target).setInterpolator(s).setDuration(cap(down ? 90 : s.durationMs)).start();
-    }
-
     /** D-pad / remote focus: grow to 1.06 and lift. Also fine on touch for selected state. */
     static void focus(View v, boolean focused) {
         if (v == null) return;
