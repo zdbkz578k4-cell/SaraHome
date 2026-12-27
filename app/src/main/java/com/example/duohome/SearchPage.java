@@ -135,6 +135,7 @@ final class SearchPage {
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(px(20), px(20), px(20), px(20));
         panel.setClickable(true);
+        panel.setFocusable(false); // as the map: a key would shade all of it
         if (!glass) {
             panel.setBackground(PageKit.round(day ? 0xFFF1F5F9 : 0xFF0B1A30, px(34)));
             panel.setElevation(px(8));

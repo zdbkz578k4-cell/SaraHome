@@ -9,13 +9,14 @@ import android.view.MotionEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 
 /**
- * What «adb shell input» cannot do on the emulator: two fingers on the screen (Fingers turn|zoom X Y DEGREES|TIMES), and
- * Arabic words in the field where the cursor is (Fingers write WORDS).
+ * What «adb shell input» cannot do on the emulator: two fingers on the screen (Fingers turn|zoom X Y DEGREES|TIMES),
+ * Arabic words in the field where the cursor is (Fingers write WORDS), and the search key of the keyboard on the screen
+ * (Fingers enter): a key sent by «input» is a real keyboard's, after which Android shows where the focus is.
  */
 public final class Fingers {
     public static void main(String[] a) throws Exception {
-        if (a[0].equals("write")) {
-            write(a[1]);
+        if (a[0].equals("write") || a[0].equals("enter")) {
+            inField(a.length > 1 ? a[1] : null);
             return;
         }
         boolean turn = a[0].equals("turn");
@@ -38,7 +39,8 @@ public final class Fingers {
         System.out.println(a[0] + " done");
     }
 
-    private static void write(String words) throws Exception {
+    /** The words written there, or the keyboard's search key when there are none. */
+    private static void inField(String words) throws Exception {
         HandlerThread t = new HandlerThread("words");
         t.start();
         Class<?> link = Class.forName("android.app.IUiAutomationConnection");
@@ -52,7 +54,9 @@ public final class Fingers {
         }
         Bundle b = new Bundle();
         b.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, words);
-        System.out.println(field == null ? "no field to write in" : "write " + field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, b));
+        if (field == null) System.out.println("no field to write in");
+        else if (words != null) System.out.println("write " + field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, b));
+        else System.out.println("search key " + field.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.getId()));
         UiAutomation.class.getMethod("disconnect").invoke(ui);
         System.exit(0);
     }

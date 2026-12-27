@@ -96,6 +96,7 @@ final class TubePage {
         TubeFeed.setRegion(L10n.isEnglish() ? "en" : "ar", "SA");
         page = kit.page();
         page.setFocusableInTouchMode(true);
+        page.setDefaultFocusHighlightEnabled(false); // a key would shade the whole page
         build();
         kit.show(page);
         page.requestFocus();

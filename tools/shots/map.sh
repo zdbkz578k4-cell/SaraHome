@@ -99,7 +99,7 @@ map_steps() {
       next) adb shell input keyevent KEYCODE_MEDIA_NEXT; sleep 2 ;;
       type) adb shell input text "$a"; sleep 2 ;;
       write) map_fingers write "'${a//_/ }'"; sleep 1 ;;
-      enter) adb shell input keyevent KEYCODE_ENTER; sleep 1 ;;
+      enter) if [[ "$a" == key ]]; then adb shell input keyevent KEYCODE_ENTER; else map_fingers enter; fi; sleep 1 ;; # enter:key, a real keyboard's
       guide) GUIDE_LON="$a"; GUIDE_LAT="$b"
              for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS; do adb shell pm grant $MAPS android.permission.$p >/dev/null 2>&1; done
              adb shell am start -a android.intent.action.VIEW -d "google.navigation:q=$b,$a" $MAPS | head -1
