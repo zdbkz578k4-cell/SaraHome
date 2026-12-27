@@ -269,16 +269,25 @@ public final class TubeFeed {
             if (id == null || id.length() != 11 || item.isUpcoming() || item.isShorts() || !seen.add(id)) continue;
             // A channel's public feed gives the hour itself; the engine would write it as «1.4K • Sun Dec 27 2026».
             long published = Math.max(0, item.getPublishedDate());
-            CharSequence second = published > 0 ? null : item.getSecondTitle();
-            String meta = second != null && second.length() > 0 ? dotted(second) : item.getAuthor();
-            out.add(new Video(id, item.getTitle(), item.getAuthor(), item.getChannelId(), meta, thumbOf(id),
+            String line = published > 0 ? "" : dotted(item.getSecondTitle());
+            out.add(new Video(id, item.getTitle(), item.getAuthor(), item.getChannelId(), line.isEmpty() ? item.getAuthor() : line, thumbOf(id),
                     Math.max(0, item.getDurationMs()), item.isLive(), published));
         }
     }
 
-    /** In some of its lists YouTube parts the channel, the views and the hour with blanks, where the others have a dot. */
+    /**
+     * YouTube's line: the channel, the views and the hour. In some of its lists they are parted with blanks, where the others
+     * have a dot. Each part keeps a direction of its own (U+2068 … U+2069), so a number stays beside its word.
+     */
     static String dotted(CharSequence line) {
-        String blank = "[\\s\\p{Zs}]", marks = "[•\\u200E\\u200F\\u202A-\\u202E\\u2066-\\u2069]"; // the marks of direction
-        return line.toString().trim().replaceAll(blank + "(?:" + marks + "*" + blank + ")+", " • ");
+        if (line == null) return "";
+        StringBuilder out = new StringBuilder();
+        String plain = line.toString().replaceAll("[\\u200E\\u200F\\u202A-\\u202E\\u2066-\\u2069]", ""); // its own marks of direction
+        for (String part : plain.split("•|[\\s\\p{Zs}]{2,}")) {
+            if (part.trim().isEmpty()) continue;
+            if (out.length() > 0) out.append(" • ");
+            out.append('\u2068').append(part.trim()).append('\u2069');
+        }
+        return out.toString();
     }
 }
