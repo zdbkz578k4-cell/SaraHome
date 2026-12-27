@@ -1,0 +1,53 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 920
+WaitTime: 924
+Complete
+S129 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">en 
+S129 map: fix:39.2352:21.5499 done
+S129 map: touch «Where to?»
+S129 map: desc:Where_to? done
+S129 map: type:mall done
+S129 map: enter done
+S129 map: wait:9 done
+S129 map: touch «Start here»
+S129 map: text:Start_here done
+S129 map: wait:9 done
+S129 map: https://routing.openstreetmap.de/routed-car: 7956 m
+S129 map: driving 70 seconds
+S129 map: picture S129-1.png
+S129 map: picture S129-2.png
+S129 map: picture S129-3.png
+S129 map: picture S129-4.png
+S129 map: 12-27 21:54:42.485  5493  5524 I SaraHome: voice: the box's own is Voice[Name: en-US-language, locale: en_US, quality: 400, latency: 200, requiresNetwork: false, features: [networkTimeoutMs, legacySet
+S129 map: 12-27 21:55:13.441  5493  5493 I SaraHome: voice: the box says In 200 metres, bear left
+S129 map: 12-27 21:55:16.033  5493  5493 I SaraHome: voice: said, 2592 ms
+S129 map: 12-27 21:55:32.455  5493  5493 I SaraHome: voice: the box says Bear left now
+S129 map: 12-27 21:55:33.747  5493  5493 I SaraHome: voice: said, 1292 ms
+S129 map: 12-27 21:55:42.323  5493  5493 I SaraHome: voice: the box says In 600 metres, turn left
+S129 map: 12-27 21:55:45.136  5493  5493 I SaraHome: voice: said, 2813 ms
+S129 map: 12-27 21:56:24.021  5493  5493 I SaraHome: voice: the box says In 200 metres, turn left
+S129 map: 12-27 21:56:26.939  5493  5493 I SaraHome: voice: said, 2937 ms
+S129 map: drive:900:voice done
+S129 map: on screen: OpenFreeMap · © OpenMapTiles · © OpenStreetMap · OSRM" 46" km/h" 10:30" AM" 16°" Sunday 27 December" Partly cloudy · 21° / 11°" 100 m" Turn left" Arrival 10:04" 8 min · 7.1 km" Touch to choose a YouTube video" Full screen" Quran Radio — various recitations" Live radio, 24 hours" Live" Maps" YT Music" YouTube" Phone" Calendar" Chrome" Clock" Contacts" Drive" All apps" Menu" 
+S129 map: see done
+S129 map: location: last location=Location[gps 21.551377,39.229078 hAcc=5.0 et=+4m17s715ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S129 map: location: last location=null
+S129 map: location: 10192/com.example.duohome/E8E765C7 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S129 map: location: last location=Location[fused 21.551492,39.229037 hAcc=5.0 et=+4m17s715ms alt=600.0 vAcc=0.4 vel=12.968993 sAcc=0.5 bear=340.23654 bAcc=30.0]
+S129 map: location: 10192/com.example.duohome/E8E765C7 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S129 map: location: last location=Location[gps 21.551377,39.229078 hAcc=5.0 et=+4m17s715ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S129 map: location: 12-27 18:53:32.671: fused provider +registration 10192/com.example.duohome/9ABDC503 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S129 map: location: 12-27 18:53:32.759: fused provider +registration 10192/com.example.duohome/C8EC650F -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S129 Total frames rendered: 412
+S129 Janky frames: 410 (99.51%)
+S129 Janky frames (legacy): 277 (67.23%)
+S129 50th percentile: 450ms
+S129 90th percentile: 750ms
+S129 99th percentile: 1250ms
+S129 50th gpu percentile: 4950ms
+S129 90th gpu percentile: 4950ms
+S129 99th gpu percentile: 4950ms
+S129 1920x720 en - drive=off: 623717 bytes

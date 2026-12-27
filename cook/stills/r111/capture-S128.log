@@ -1,0 +1,61 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 545
+WaitTime: 547
+Complete
+S128 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S128 map: fix:39.2352:21.5499 done
+S128 map: touch «إلى أين؟»
+S128 map: desc:إلى_أين؟ done
+S128 map: /tmp/tmp.X5aRmDystM/classes.dex: 1 file pushed, 0 skipped. 72.3 MB/s (4768 bytes in 0.000s)
+S128 map: write true
+S128 map: write:مول done
+S128 map: enter done
+S128 map: wait:9 done
+S128 map: touch «ابدأ هنا»
+S128 map: text:ابدأ_هنا done
+S128 map: wait:9 done
+S128 map: https://routing.openstreetmap.de/routed-car: 7956 m
+S128 map: driving 93 seconds
+S128 map: picture S128-1.png
+S128 map: picture S128-2.png
+S128 map: picture S128-3.png
+S128 map: picture S128-4.png
+S128 map: picture S128-5.png
+S128 map: picture S128-6.png
+S128 map: 12-27 21:54:49.055  6857  6883 I SaraHome: voice: the box's own is null
+S128 map: 12-27 21:55:14.078  6857  6857 I SaraHome: voice: recorded 200_tsll
+S128 map: 12-27 21:55:16.924  6857  6857 I SaraHome: voice: said, 2853 ms
+S128 map: 12-27 21:55:28.849  6857  6857 I SaraHome: voice: recorded now_tsll
+S128 map: 12-27 21:55:31.053  6857  6857 I SaraHome: voice: said, 2238 ms
+S128 map: 12-27 21:55:36.296  6857  6857 I SaraHome: voice: recorded 600_tl
+S128 map: 12-27 21:55:39.093  6857  6857 I SaraHome: voice: said, 2817 ms
+S128 map: 12-27 21:56:12.907  6857  6857 I SaraHome: voice: recorded 200_tl
+S128 map: 12-27 21:56:15.237  6857  6857 I SaraHome: voice: said, 2348 ms
+S128 map: 12-27 21:56:26.401  6857  6857 I SaraHome: voice: recorded now_tl
+S128 map: 12-27 21:56:28.304  6857  6857 I SaraHome: voice: said, 1919 ms
+S128 map: 12-27 21:56:44.552  6857  6857 I SaraHome: voice: recorded 200_tr
+S128 map: 12-27 21:56:47.398  6857  6857 I SaraHome: voice: said, 2872 ms
+S128 map: drive:1200:voice done
+S128 map: on screen: 10:30" ص" 16°" الأحد 27 ديسمبر" غائم جزئيًا · 21° / 11°" 140 م" إلى شارع التضامن العربي" الوصول 10:04" 8 د · 6.8 كم" المس لاختيار مقطع من يوتيوب" يوتيوب" ملء الشاشة" إذاعة القرآن الكريم — تلاوات متنوعة" إذاعة مباشرة 24 ساعة" مباشر" Maps" YT Music" YouTube" Phone" Calendar" Chrome" Clock" كل التطبيقات" القائمة" OpenFreeMap · © OpenMapTiles · © OpenStreetMap · OSRM" 46" كم/س" 
+S128 map: see done
+S128 map: location: last location=Location[gps 21.549458,39.228378 hAcc=5.0 et=+4m12s747ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S128 map: location: last location=null
+S128 map: location: 10174/com.example.duohome/71F4F781 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10174 com.example.duohome}]
+S128 map: location: last location=Location[fused 21.549602,39.228386 hAcc=5.0 et=+4m12s747ms alt=600.0 vAcc=0.4 vel=12.396097 sAcc=0.5 bear=4.471794 bAcc=30.0]
+S128 map: location: 10174/com.example.duohome/71F4F781 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10174 com.example.duohome}]
+S128 map: location: last location=Location[gps 21.549458,39.228378 hAcc=5.0 et=+4m12s747ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S128 map: location: 12-27 18:53:42.296: fused provider +registration 10174/com.example.duohome/DE3F0862 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S128 map: location: 12-27 18:53:42.307: fused provider +registration 10174/com.example.duohome/276B7E74 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S128 Total frames rendered: 808
+S128 Janky frames: 775 (95.92%)
+S128 Janky frames (legacy): 341 (42.20%)
+S128 50th percentile: 150ms
+S128 90th percentile: 200ms
+S128 99th percentile: 400ms
+S128 50th gpu percentile: 4950ms
+S128 90th gpu percentile: 4950ms
+S128 99th gpu percentile: 4950ms
+S128 1280x720 ar - drive=off: 438642 bytes

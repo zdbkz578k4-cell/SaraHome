@@ -1,0 +1,36 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1153
+WaitTime: 1155
+Complete
+S123 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S123 map: fix:39.2352:21.5499 done
+S123 map: touch «إلى أين؟»
+S123 map: desc:إلى_أين؟ done
+S123 map: /tmp/tmp.4S6NBHqN3C/classes.dex: 1 file pushed, 0 skipped. 49.7 MB/s (4768 bytes in 0.000s)
+S123 map: write true
+S123 map: write:مول done
+S123 map: enter done
+S123 map: wait:9 done
+S123 map: on screen: مول" 1" عزيز مول" شارع السويس، حي الفيصلية" 10 د" 8 كم" ابدأ هنا" قوقل مع الزحام" 2" الأندلس مول" طريق الأمير ماجد، حي الفيحاء" 12 د" 9.7 كم" 3" صيرفي ميقا مول" شارع السيدة خديجة، حي الفيصلية" 12 د" 9.9 كم" 4" السلام مول" طريق الملك عبدالله، حي الفيحاء" 13 د" 12 كم" الياسمين مول" 14 د" لم تجده؟  ابحث عن «مول» في خرائط قوقل" OpenFreeMap · © OpenMapTiles · © OpenStreetMap · Nominatim · OSRM" 
+S123 map: see done
+S123 map: location: last location=Location[gps 21.549900,39.235198 hAcc=5.0 et=+2m26s631ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S123 map: location: last location=null
+S123 map: location: 10192/com.example.duohome/8518326B Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S123 map: location: last location=Location[fused 21.549900,39.235198 hAcc=5.0 et=+2m26s631ms alt=600.0 vAcc=0.45208332 vel=0.0 sAcc=0.5]
+S123 map: location: 10192/com.example.duohome/8518326B Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S123 map: location: last location=Location[gps 21.549900,39.235198 hAcc=5.0 et=+2m26s631ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S123 map: location: 12-27 18:53:06.313: fused provider +registration 10192/com.example.duohome/FA34472C -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S123 map: location: 12-27 18:53:06.393: fused provider +registration 10192/com.example.duohome/D6086E0E -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S123 Total frames rendered: 77
+S123 Janky frames: 76 (98.70%)
+S123 Janky frames (legacy): 39 (50.65%)
+S123 50th percentile: 300ms
+S123 90th percentile: 650ms
+S123 99th percentile: 1400ms
+S123 50th gpu percentile: 4950ms
+S123 90th gpu percentile: 4950ms
+S123 99th gpu percentile: 4950ms
+S123 1280x720 ar - drive=off: 343387 bytes

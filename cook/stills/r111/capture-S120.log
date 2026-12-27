@@ -1,0 +1,32 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 688
+WaitTime: 764
+Complete
+S120 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S120 map: fix:39.2352:21.5499 done
+S120 map: touch «إلى أين؟»
+S120 map: desc:إلى_أين؟ done
+S120 map: wait:4 done
+S120 map: on screen: اكتب اسم المكان" اكتب اسم مكان أو شارع، ثم المس زر البحث" تظهر الأماكن هنا وعلى الخريطة" ابحث في خرائط قوقل" OpenFreeMap · © OpenMapTiles · © OpenStreetMap" 
+S120 map: see done
+S120 map: location: last location=Location[gps 21.549900,39.235198 hAcc=5.0 et=+1m57s479ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S120 map: location: last location=null
+S120 map: location: 10192/com.example.duohome/4253BAF1 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S120 map: location: last location=Location[fused 21.549900,39.235198 hAcc=5.0 et=+1m57s479ms alt=600.0 vAcc=0.47291666 vel=0.0 sAcc=0.5]
+S120 map: location: 10192/com.example.duohome/4253BAF1 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S120 map: location: last location=Location[gps 21.549900,39.235198 hAcc=5.0 et=+1m57s479ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S120 map: location: 12-27 18:53:24.121: fused provider +registration 10192/com.example.duohome/1ED7E171 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S120 map: location: 12-27 18:53:24.238: fused provider +registration 10192/com.example.duohome/9037D806 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S120 Total frames rendered: 56
+S120 Janky frames: 56 (100.00%)
+S120 Janky frames (legacy): 28 (50.00%)
+S120 50th percentile: 150ms
+S120 90th percentile: 450ms
+S120 99th percentile: 950ms
+S120 50th gpu percentile: 4950ms
+S120 90th gpu percentile: 4950ms
+S120 99th gpu percentile: 4950ms
+S120 1920x720 ar - drive=off: 191314 bytes
