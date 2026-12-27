@@ -1,0 +1,21 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1706
+WaitTime: 1718
+Complete
+S12 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S12: menu button not found in the UI dump
+S12: row «تنظيف الذاكرة» not found
+S12: «نظّف الآن» not found
+S12 Total frames rendered: 34
+S12 Janky frames: 34 (100.00%)
+S12 Janky frames (legacy): 25 (73.53%)
+S12 50th percentile: 200ms
+S12 90th percentile: 700ms
+S12 99th percentile: 1600ms
+S12 50th gpu percentile: 4950ms
+S12 90th gpu percentile: 4950ms
+S12 99th gpu percentile: 4950ms
+S12 1280x720 ar - drive=off: 701813 bytes

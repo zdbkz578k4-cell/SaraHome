@@ -1,0 +1,47 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 924
+WaitTime: 1046
+Complete
+S142 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S142 map: fix done
+S142 map: wait:3 done
+S142 map: touch «المباريات»
+S142 map: desc:المباريات done
+S142 map: wait:3 done
+S142 map: picture S142-1.png
+S142 map: snap done
+S142 map: touch «اختر ناديك»
+S142 map: desc:اختر_ناديك done
+S142 map: wait:12 done
+S142 map: picture S142-2.png
+S142 map: snap done
+S142 map: touch «الاتفاق»
+S142 map: desc:الاتفاق done
+S142 map: wait:4 done
+S142 map: picture S142-3.png
+S142 map: snap done
+S142 map: back done
+S142 map: wait:14 done
+S142 map: on screen: 9:30" م" 16°" الأحد 27 ديسمبر" غائم · 21° / 11°" المس لاختيار مقطع من يوتيوب" يوتيوب" ملء الشاشة" إذاعة القرآن الكريم — تلاوات متنوعة" إذاعة مباشرة 24 ساعة" مباشر" القرآن" الإذاعة" المباريات" د 10" بالاس" 0" –" 0" آرسنال" الاتفاق" الفيحاء" الخميس 4:10 م" روشن" Maps" YT Music" YouTube" Phone" Calendar" Chrome" Clock" Contacts" Drive" كل التطبيقات" القائمة" OpenFreeMap · © OpenMapTiles · © OpenStreetMap" إلى أين؟" 
+S142 map: see done
+S142 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m41s692ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S142 map: location: last location=null
+S142 map: location: 10192/com.example.duohome/A86E2D34 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S142 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+2m41s692ms alt=600.0 vAcc=0.41458333 vel=0.0 sAcc=0.5]
+S142 map: location: 10192/com.example.duohome/A86E2D34 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S142 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m41s692ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S142 map: location: 12-27 19:09:00.657: fused provider +registration 10192/com.example.duohome/59248C8D -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S142 map: location: 12-27 19:09:00.844: fused provider +registration 10192/com.example.duohome/D24A4ED2 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S142 Total frames rendered: 71
+S142 Janky frames: 70 (98.59%)
+S142 Janky frames (legacy): 54 (76.06%)
+S142 50th percentile: 150ms
+S142 90th percentile: 500ms
+S142 99th percentile: 950ms
+S142 50th gpu percentile: 4950ms
+S142 90th gpu percentile: 4950ms
+S142 99th gpu percentile: 4950ms
+S142 1920x720 ar - drive=off: 1100959 bytes

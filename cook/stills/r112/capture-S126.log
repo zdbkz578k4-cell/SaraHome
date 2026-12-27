@@ -1,0 +1,36 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 589
+WaitTime: 596
+Complete
+S126 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">en 
+S126 map: fix:39.2352:21.5499 done
+S126 map: touch «Where to?»
+S126 map: desc:Where_to? done
+S126 map: /tmp/tmp.vUTgi1mubd/classes.dex: 1 file pushed, 0 skipped. 24.5 MB/s (4768 bytes in 0.000s)
+S126 map: write true
+S126 map: write:Red_Sea_Mall done
+S126 map: enter done
+S126 map: wait:14 done
+S126 map: on screen: OpenFreeMap · © OpenMapTiles · © OpenStreetMap · Nominatim · OSRM" Red Sea Mall" 1" طريق الملك عبدالعزيز،" Ash Shati" 24 min" 24 km" Start here" Google, with traffic" Not here?  Search for “Red Sea Mall” in Google Maps" 
+S126 map: see done
+S126 map: location: last location=Location[gps 21.549900,39.235198 hAcc=5.0 et=+2m20s605ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S126 map: location: last location=null
+S126 map: location: 10174/com.example.duohome/E2A28D90 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10174 com.example.duohome}]
+S126 map: location: last location=Location[fused 21.549900,39.235198 hAcc=5.0 et=+2m20s605ms alt=600.0 vAcc=0.41666666 vel=0.0 sAcc=0.5]
+S126 map: location: 10174/com.example.duohome/E2A28D90 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10174 com.example.duohome}]
+S126 map: location: last location=Location[gps 21.549900,39.235198 hAcc=5.0 et=+2m20s605ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S126 map: location: 12-27 19:09:20.858: fused provider +registration 10174/com.example.duohome/573B6D53 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S126 map: location: 12-27 19:09:20.891: fused provider +registration 10174/com.example.duohome/FD826B6B -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S126 Total frames rendered: 77
+S126 Janky frames: 76 (98.70%)
+S126 Janky frames (legacy): 40 (51.95%)
+S126 50th percentile: 250ms
+S126 90th percentile: 500ms
+S126 99th percentile: 1350ms
+S126 50th gpu percentile: 4950ms
+S126 90th gpu percentile: 4950ms
+S126 99th gpu percentile: 4950ms
+S126 1280x720 en - drive=off: 202280 bytes

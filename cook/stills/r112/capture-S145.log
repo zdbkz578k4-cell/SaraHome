@@ -1,0 +1,61 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 773
+WaitTime: 775
+Complete
+S145 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">en 
+S145 map: play done
+S145 map: wait:14 done
+S145 map: /tmp/tmp.oZNymju6SC/classes.dex: 1 file pushed, 0 skipped. 24.7 MB/s (2456 bytes in 0.000s)
+S145 map: loud: -65.7 dB, peak -50.2 dB (190 readings, 0 silent)
+S145 map: 12-27 22:09:43.574  6231  6231 I SaraHome: radio level: saudia 0.0 dB
+S145 map: effect: Loudness Enhancer / The Android Open Source Project
+S145 map: loud:20 done
+S145 map: next done
+S145 map: wait:14 done
+S145 map: loud: nothing heard
+S145 map: 12-27 22:10:57.359  6231  6231 I SaraHome: radio level: mosaique 0.0 dB
+S145 map: effect: Loudness Enhancer / The Android Open Source Project
+S145 map: loud:20 done
+S145 map: next done
+S145 map: wait:14 done
+S145 map: loud: -65.8 dB, peak -46.0 dB (186 readings, 9 silent)
+S145 map: 12-27 22:11:05.145  6231  6231 I SaraHome: radio level: jeddah 0.0 dB
+S145 map: effect: Loudness Enhancer / The Android Open Source Project
+S145 map: loud:20 done
+S145 map: next done
+S145 map: wait:14 done
+S145 map: loud: -52.4 dB, peak -32.4 dB (195 readings, 0 silent)
+S145 map: 12-27 22:11:42.179  6231  6231 I SaraHome: radio level: alifalif 0.0 dB
+S145 map: effect: Loudness Enhancer / The Android Open Source Project
+S145 map: loud:20 done
+S145 map: touch «Quick menu»
+S145 map: desc:Quick_menu done
+S145 map: touch «Settings»
+S145 map: text:Settings done
+S145 map: wait:3 done
+S145 map: touch «Apps and wheel»
+S145 map: desc:Apps_and_wheel done
+S145 map: wait:2 done
+S145 map: on screen: OpenFreeMap · © OpenMapTiles · © OpenStreetMap" Where to?" Settings" Look" Apps and wheel" Place and weather" Saved and copies" Update and about" Home screen" Sara Home opens with the box and its home button" Not set" Make it the home" The wheel's buttons and Google's turn" The wheel controls what is heard now, and Google Maps's turn shows on the card" Needs permission" Allow now" Only Google Maps's guidance notice is read, and it isn't kept" One loudness for the stations" Every station as loud as it is sent" Hidden apps" No hidden apps. To hide one, hold it in “All apps”" 10:30" AM" 16°" Sund
+S145 map: see done
+S145 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+5m2s657ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S145 map: location: last location=null
+S145 map: location: 10174/com.example.duohome/E6180B2C Request[@+1s0ms HIGH_ACCURACY, WorkSource{10174 com.example.duohome}]
+S145 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+5m2s657ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S145 map: location: 10174/com.example.duohome/E6180B2C Request[@+1s0ms HIGH_ACCURACY, WorkSource{10174 com.example.duohome}]
+S145 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+5m2s657ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S145 map: location: 12-27 19:09:01.063: fused provider +registration 10174/com.example.duohome/3AF40D13 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S145 map: location: 12-27 19:09:01.523: fused provider +registration 10174/com.example.duohome/C844849A -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S145 Total frames rendered: 2226
+S145 Janky frames: 2218 (99.64%)
+S145 Janky frames (legacy): 2215 (99.51%)
+S145 50th percentile: 101ms
+S145 90th percentile: 150ms
+S145 99th percentile: 250ms
+S145 50th gpu percentile: 4950ms
+S145 90th gpu percentile: 4950ms
+S145 99th gpu percentile: 4950ms
+S145 1280x720 en - drive=off: 95600 bytes
