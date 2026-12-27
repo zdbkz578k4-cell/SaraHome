@@ -14,6 +14,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.IntSupplier;
 
 /**
  * «المباريات» in the sources' card (the approved mockup): the match being played, or the next one, with its two clubs. A
@@ -29,6 +30,8 @@ final class MatchesCard {
     private final int ink, sub;
     /** The row under the matches gives them its place while they are open. */
     private final Runnable toggled;
+    /** How low on the screen the card may reach: the top of the bottom bar. */
+    private final IntSupplier floor;
     private final LinearLayout head;
     private final ScrollView scroll;
     private final LinearLayout list;
@@ -36,9 +39,10 @@ final class MatchesCard {
     private boolean open;
     private String shown = "";
 
-    MatchesCard(CarHome tv, boolean day, int ink, int sub, Runnable toggled) {
+    MatchesCard(CarHome tv, float scale, boolean day, int ink, int sub, Runnable toggled, IntSupplier floor) {
         this.tv = tv;
-        this.kit = new PageKit(tv);
+        this.kit = new PageKit(tv, scale);
+        this.floor = floor;
         this.day = day;
         this.ink = ink;
         this.sub = sub;
@@ -102,10 +106,10 @@ final class MatchesCard {
         scroll.setLayoutParams(l);
     }
 
-    /** As high as its matches, and no lower on the screen than the top of the bottom bar. */
+    /** As high as its matches, and no lower than the card may reach (with its own foot under them). */
     private int room() {
         int top = head.getHeight() + view.getTop() + ((View) view.getParent()).getTop();
-        return Math.max(px(80), Math.min(px(rows * 67f), px(578) - top));
+        return Math.max(px(80), Math.min(px(rows * 67f), floor.getAsInt() - px(12) - top));
     }
 
     /** Lays the matches again when something of what is shown changed. */

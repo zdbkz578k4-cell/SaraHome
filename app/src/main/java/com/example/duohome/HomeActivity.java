@@ -516,6 +516,7 @@ public class HomeActivity extends Activity {
     void launch(AppEntry entry, View source) {
         if (entry == null) return;
         recordRecentApp(entry.key);
+        GoogleMaps.opened(entry.pkg);
         try {
             Intent intent = new Intent(Intent.ACTION_MAIN);
             intent.addCategory(Intent.CATEGORY_LAUNCHER);

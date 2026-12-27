@@ -12,6 +12,8 @@
 #   home              back to Sara Home (the emulator's own home button opens its own launcher)
 #   play  next  back  the wheel's play and next keys, and the box's back button
 #   type:WORDS        typed where the cursor is (Latin letters)
+#   write:WORDS       the same in any letters (Fingers.java); enter: the keyboard's own search key
+#   guide:LON:LAT     Google Maps itself guides there, with its first questions answered; roll:METRES drives on it
 #   eject  insert     the memory card of «+mp3» taken out, and put back
 #   see               the words on the screen
 #   card              the memory card, in Android's folder window
@@ -34,6 +36,16 @@ map_view() { # what to look for ("text" or "content-desc") and its words
   if [[ "$1" == hold ]]; then echo "hold «$2»"; adb shell input swipe $x $y $x $y 900; return; fi
   if [[ "$1" == slide ]]; then echo "slide «$2»"; adb shell input swipe $((x1 + 30)) $y $((x2 - 10)) $y 700; adb shell input swipe $((x2 - 30)) $y $((x1 + 10)) $y 700; return; fi
   if [[ -n "${y2:-}" ]]; then echo "touch «$2»"; adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2)); else echo "«$2» not found"; fi
+}
+
+MAPS=com.google.android.apps.maps
+map_yes() { # one touch on the first question of Google Maps, false when it asks none
+  adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1
+  local n; n="$(adb shell cat /data/local/tmp/ui.xml | tr '>' '\n' | grep -E '(text|content-desc)="(SKIP|Skip|GOT IT|Got it|DISMISS|Dismiss)"' \
+    | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | head -1 | grep -oE '[0-9]+' | tr '\n' ' ')"
+  local x1 y1 x2 y2; read -r x1 y1 x2 y2 <<< "$n"
+  [[ -n "${y2:-}" ]] || return 1
+  adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
 }
 
 map_fingers() {
@@ -70,6 +82,16 @@ map_steps() {
       play) adb shell input keyevent KEYCODE_MEDIA_PLAY_PAUSE; sleep 2 ;;
       next) adb shell input keyevent KEYCODE_MEDIA_NEXT; sleep 2 ;;
       type) adb shell input text "$a"; sleep 2 ;;
+      write) map_fingers write "'${a//_/ }'"; sleep 1 ;;
+      enter) adb shell input keyevent KEYCODE_ENTER; sleep 1 ;;
+      guide) GUIDE_LON="$a"; GUIDE_LAT="$b"
+             for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS; do adb shell pm grant $MAPS android.permission.$p >/dev/null 2>&1; done
+             adb shell am start -a android.intent.action.VIEW -d "google.navigation:q=$b,$a" $MAPS | head -1
+             for i in 1 2 3 4 5 6 7; do sleep 6; map_fix "$MAP_LON" "$MAP_LAT"; map_yes || [[ $i -lt 4 ]] || break; done
+             adb shell dumpsys notification --noredact | grep -A60 "pkg=$MAPS" | grep -aE "android\.(title|text|subText)=" | head -3 | sed 's/^ */google says: /' ;;
+      roll) python3 -I "$HERE/drive.py" "$MAP_LON" "$MAP_LAT" "$GUIDE_LON" "$GUIDE_LAT" "$a" > /tmp/drive.txt
+            while read -r lon lat <&4; do map_fix "$lon" "$lat" 25; MAP_LON="$lon"; MAP_LAT="$lat"; sleep 1; done 4< /tmp/drive.txt
+            adb shell dumpsys notification --noredact | grep -A60 "pkg=$MAPS" | grep -aE "android\.(title|text|subText)=" | head -3 | sed 's/^ */google says: /' ;;
       back) adb shell input keyevent KEYCODE_BACK; sleep 2 ;;
       eject) adb shell sm unmount "$SOUND_CARD"; sleep 1 ;;
       insert) adb shell sm mount "$SOUND_CARD"; sleep 1 ;;

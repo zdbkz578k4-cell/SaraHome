@@ -139,6 +139,10 @@ def style(name, c):
         {"id": "pin", "type": "symbol", "source": "pin",
          "layout": {"icon-image": "pin", "icon-anchor": "bottom", "icon-allow-overlap": True,
                     "icon-ignore-placement": True}},
+        # The places found by their name, each with the picture of its own number; the chosen one over the others.
+        {"id": "found", "type": "symbol", "source": "found",
+         "layout": {"icon-image": ["get", "pin"], "icon-anchor": "bottom", "icon-allow-overlap": True,
+                    "icon-ignore-placement": True, "symbol-sort-key": ["get", "over"]}},
     ]
     empty = {"type": "geojson", "data": {"type": "FeatureCollection", "features": []}}
     return {
@@ -146,7 +150,7 @@ def style(name, c):
         "name": "sara-" + name,
         "sources": {"omt": {"type": "vector", "url": TILES,
                             "attribution": "OpenFreeMap © OpenMapTiles © OpenStreetMap"},
-                    "route": empty, "pin": empty},
+                    "route": empty, "pin": empty, "found": empty},
         "glyphs": GLYPHS,
         "layers": layers,
     }

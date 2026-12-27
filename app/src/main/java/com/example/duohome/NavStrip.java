@@ -1,8 +1,6 @@
 package com.example.duohome;
 
-import android.content.Intent;
 import android.graphics.drawable.GradientDrawable;
-import android.net.Uri;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -10,7 +8,6 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -21,11 +18,12 @@ import java.util.Locale;
  * «التنقل من الخلفية»). While something guides: the next turn's arrow, how far it is and the street after it; the
  * arrival time and what is left on the other side.
  *
- * Two things guide: the home's own way to a place touched on the map (NavGuide), and OsmAnd through its bridge. The
- * home's own comes first: the place with «ابدأ» and «إلغاء», then the turns; a touch on them offers to end the
- * guidance or to see the whole way. Both can hand the place to Google Maps, which knows the traffic (the approved
- * mockup «افتح في خرائط قوقل»); the home's own guidance ends there. For OsmAnd's turns a touch brings OsmAnd to the front. While OsmAnd has not yet
- * allowed the bridge, a slim line asks for it instead.
+ * Three things guide: the home's own way to a place touched on the map or found by its name (NavGuide), Google Maps
+ * (5.9.0-car, the approved mockup «منعطف خرائط قوقل في بطاقتك»; GoogleMaps.Way) and OsmAnd through its bridge. The home's
+ * own comes first: the place with «ابدأ» and «إلغاء», then the turns; a touch on them offers to end the guidance or to
+ * see the whole way. Both can hand the place to Google Maps, which knows the traffic (the approved mockup «افتح في خرائط
+ * قوقل»); the home's own guidance ends there. A touch on the turns of another app brings that app to the front. While
+ * its turns are not yet allowed here, a slim line asks for them instead.
  */
 final class NavStrip {
 
@@ -44,6 +42,10 @@ final class NavStrip {
     private ImageView arrow;
     private TextView far, street, arrival, left;
     private LinearLayout endCol;
+    /** Google's own words for the turn, on a line of their own, and under them whose they are. */
+    private TextView road;
+    private View from;
+    private boolean googleGuides;
     private TextView allow;
     private int shownIcon = -1;
     // The place touched on the map, before the guidance starts and when it ends.
@@ -61,7 +63,7 @@ final class NavStrip {
         if (more != null) showMore(false);
     };
 
-    /** {@code resized}: told when the strip became taller or shorter by a touch ({@link #tall()}). */
+    /** {@code resized}: told when the strip became taller or shorter by a touch ({@link #rows()}). */
     NavStrip(HomeActivity home, OsmAndLink link, MapBackdrop map, Runnable resized) {
         this.resized = resized;
         this.home = home;
@@ -87,20 +89,22 @@ final class NavStrip {
         box.addView(placeCard(), new LinearLayout.LayoutParams(-1, -2));
 
         strip = new LinearLayout(home);
-        strip.setOrientation(LinearLayout.HORIZONTAL);
-        strip.setGravity(Gravity.CENTER_VERTICAL);
-        strip.setPadding(px(14), px(12), px(16), px(12));
+        strip.setOrientation(LinearLayout.VERTICAL);
+        strip.setPadding(px(14), px(11), px(14), px(11));
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(ground);
         bg.setCornerRadius(px(22));
         strip.setBackground(bg);
+        LinearLayout turn = new LinearLayout(home);
+        turn.setGravity(Gravity.CENTER_VERTICAL);
         arrow = new ImageView(home);
         arrow.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        strip.addView(arrow, new LinearLayout.LayoutParams(px(46), px(46)));
+        arrow.setColorFilter(day ? 0xFF0E7490 : 0xFF7DD3FC);
+        turn.addView(arrow, new LinearLayout.LayoutParams(px(50), px(50)));
 
         LinearLayout mid = new LinearLayout(home);
         mid.setOrientation(LinearLayout.VERTICAL);
-        far = text(30, ink, true);
+        far = text(32, ink, true);
         mid.addView(far, new LinearLayout.LayoutParams(-2, -2));
         street = text(14, sub, false);
         LinearLayout.LayoutParams stl = new LinearLayout.LayoutParams(-1, -2);
@@ -108,26 +112,34 @@ final class NavStrip {
         mid.addView(street, stl);
         LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(0, -2, 1f);
         ml.setMarginStart(px(12));
-        strip.addView(mid, ml);
+        turn.addView(mid, ml);
 
         endCol = new LinearLayout(home);
         endCol.setOrientation(LinearLayout.VERTICAL);
         endCol.setGravity(Gravity.END);
-        arrival = text(15, ink, true);
+        arrival = text(16, ink, true);
         endCol.addView(arrival, new LinearLayout.LayoutParams(-2, -2));
-        left = text(13, sub, false);
+        left = text(14, sub, false);
         LinearLayout.LayoutParams lfl = new LinearLayout.LayoutParams(-2, -2);
         lfl.topMargin = px(6);
         endCol.addView(left, lfl);
         LinearLayout.LayoutParams el = new LinearLayout.LayoutParams(-2, -2);
         el.setMarginStart(px(10));
-        strip.addView(endCol, el);
+        turn.addView(endCol, el);
+        strip.addView(turn, new LinearLayout.LayoutParams(-1, -2));
+        road = text(19, ink, true);
+        LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, -2);
+        rl.topMargin = px(6);
+        strip.addView(road, rl);
+        from = from();
+        strip.addView(from, new LinearLayout.LayoutParams(-1, -2));
         strip.setContentDescription(L10n.t("الملاحة"));
         strip.setClickable(true);
         strip.setOnClickListener(v -> {
             CarUi.squash(v);
             if (map == null || !map.guide.active()) {
-                link.openOsmAnd();
+                if (from.getVisibility() == View.VISIBLE) GoogleMaps.front(home);
+                else link.openOsmAnd();
                 return;
             }
             box.removeCallbacks(less);
@@ -158,18 +170,17 @@ final class NavStrip {
         more.setVisibility(View.GONE);
 
         allow = text(13, day ? 0xFF0E7490 : 0xFF67E8F9, true);
-        allow.setText(L10n.t("اسمح في OsmAnd ليظهر المنعطف التالي هنا"));
         allow.setGravity(Gravity.CENTER);
         allow.setPadding(px(12), px(8), px(12), px(8));
         GradientDrawable ab = new GradientDrawable();
         ab.setColor(ground);
         ab.setCornerRadius(px(999));
         allow.setBackground(ab);
-        allow.setContentDescription(L10n.t("السماح في OsmAnd"));
         allow.setClickable(true);
         allow.setOnClickListener(v -> {
             CarUi.squash(v);
-            link.allow();
+            if (link.state() == OsmAndLink.NOT_ALLOWED) link.allow();
+            else GoogleMaps.allow(home);
         });
         box.addView(allow, new LinearLayout.LayoutParams(-1, -2));
         update();
@@ -226,6 +237,50 @@ final class NavStrip {
         return place;
     }
 
+    /** Under Google's turn: whose it is, and that the traffic is in its times. */
+    private View from() {
+        LinearLayout box = new LinearLayout(home);
+        box.setOrientation(LinearLayout.VERTICAL);
+        View line = new View(home);
+        line.setBackgroundColor(day ? 0x1F0F172A : 0x1FFFFFFF);
+        LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-1, Math.max(1, px(1)));
+        ll.topMargin = px(9);
+        ll.bottomMargin = px(8);
+        box.addView(line, ll);
+        LinearLayout row = new LinearLayout(home);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.addView(googleMark(5), new LinearLayout.LayoutParams(px(23), px(23)));
+        TextView whose = text(13.5f, sub, false);
+        whose.setText(L10n.t("من خرائط قوقل"));
+        LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(0, -2, 1f);
+        wl.setMarginStart(px(7));
+        row.addView(whose, wl);
+        TextView traffic = text(13.5f, day ? 0xFFB45309 : 0xFFFCD34D, true);
+        traffic.setText(L10n.t("محسوب فيه الزحام"));
+        GradientDrawable dot = new GradientDrawable();
+        dot.setShape(GradientDrawable.OVAL);
+        dot.setColor(day ? 0xFFB45309 : 0xFFFCD34D);
+        dot.setBounds(0, 0, px(7), px(7));
+        traffic.setCompoundDrawablesRelative(dot, null, null, null);
+        traffic.setCompoundDrawablePadding(px(6));
+        row.addView(traffic, new LinearLayout.LayoutParams(-2, -2));
+        box.addView(row, new LinearLayout.LayoutParams(-1, -2));
+        return box;
+    }
+
+    /** Google Maps's own mark on its disc. */
+    private ImageView googleMark(float edge) {
+        ImageView mark = new ImageView(home);
+        mark.setImageResource(R.drawable.si_googlemaps);
+        mark.setColorFilter(0xFF1E8E3E);
+        mark.setPadding(px(edge), px(edge), px(edge), px(edge));
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.OVAL);
+        g.setColor(day ? 0xFFE7F6EC : 0xFFFFFFFF);
+        mark.setBackground(g);
+        return mark;
+    }
+
     private LinearLayout.LayoutParams googleRow() {
         LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-1, px(48));
         l.topMargin = px(9);
@@ -241,15 +296,7 @@ final class NavStrip {
         g.setColor(ground);
         g.setCornerRadius(px(999));
         b.setBackground(g);
-        ImageView mark = new ImageView(home);
-        mark.setImageResource(R.drawable.si_googlemaps);
-        mark.setColorFilter(0xFF1E8E3E);
-        mark.setPadding(px(7), px(7), px(7), px(7));
-        GradientDrawable mg = new GradientDrawable();
-        mg.setShape(GradientDrawable.OVAL);
-        mg.setColor(day ? 0xFFE7F6EC : 0xFFFFFFFF);
-        mark.setBackground(mg);
-        b.addView(mark, new LinearLayout.LayoutParams(px(34), px(34)));
+        b.addView(googleMark(7), new LinearLayout.LayoutParams(px(34), px(34)));
         TextView name = text(16, ink, true);
         name.setText(L10n.t("افتح في خرائط قوقل"));
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(0, -2, 1f);
@@ -264,26 +311,10 @@ final class NavStrip {
         b.setClickable(true);
         b.setOnClickListener(v -> {
             CarUi.squash(v);
-            openGoogle();
+            // The place goes to Google Maps and the home's own guidance ends: two must not guide at once.
+            if (GoogleMaps.go(home, GoogleMaps.to(map.guide.toLat(), map.guide.toLng()))) map.guide.stop();
         });
         return b;
-    }
-
-    /** Google Maps' own guidance to a place, which begins as it opens. */
-    private static Intent googleTo(double lat, double lng) {
-        return new Intent(Intent.ACTION_VIEW, Uri.parse(String.format(Locale.US, "google.navigation:q=%.6f,%.6f", lat, lng)))
-                .setPackage("com.google.android.apps.maps").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-    }
-
-    /** The place goes to Google Maps and the home's own guidance ends: two must not guide at once. */
-    private void openGoogle() {
-        try {
-            home.startActivity(googleTo(map.guide.toLat(), map.guide.toLng()));
-        } catch (Exception e) {
-            L10n.toast(home, L10n.t("تعذر فتح ") + L10n.t("خرائط قوقل"), Toast.LENGTH_SHORT).show();
-            return;
-        }
-        map.guide.stop();
     }
 
     private void showMore(boolean on) {
@@ -291,10 +322,18 @@ final class NavStrip {
         resized.run();
     }
 
-    /** All its buttons show: the card needs the room of the picture under it. */
-    boolean tall() {
-        return google && box != null && (place.getVisibility() == View.VISIBLE && googlePlace.getVisibility() == View.VISIBLE
-                || strip.getVisibility() == View.VISIBLE && more.getVisibility() == View.VISIBLE);
+    View view() {
+        return box;
+    }
+
+    /** Which of its rows show, a bit for each; 0 when none does. The card's picture is fitted to them (CarDeck). */
+    int rows() {
+        if (box == null || box.getVisibility() != View.VISIBLE) return 0;
+        int n = 1;
+        for (View v : new View[]{place, placeButtons, googlePlace, strip, from, more, googleTurns, allow}) {
+            n = n << 1 | (v.getVisibility() == View.VISIBLE ? 1 : 0);
+        }
+        return n;
     }
 
     private TextView button(String name, int color, int ground, Runnable click) {
@@ -322,7 +361,7 @@ final class NavStrip {
         if (state != lastState) {
             // Asked again with each new state only, not with every place of the car.
             lastState = state;
-            google = state != NavGuide.NONE && googleTo(0, 0).resolveActivity(home.getPackageManager()) != null;
+            google = state != NavGuide.NONE && GoogleMaps.here(home);
             googleTurns.setVisibility(google ? View.VISIBLE : View.GONE);
             googlePlace.setVisibility(google && state != NavGuide.ARRIVED ? View.VISIBLE : View.GONE);
         }
@@ -355,22 +394,30 @@ final class NavStrip {
         return t;
     }
 
-    /** Shows the way's last word: the home's own, else OsmAnd's. */
+    /** Shows the way's last word: the home's own, else Google's, else OsmAnd's. */
     void update() {
         if (box == null) return;
-        boolean own = updatePlace();
-        OsmAndLink.Turn t = own ? null : map != null && map.guide.active() ? map.guide.turn() : link.turn();
-        boolean guiding = t != null;
+        GoogleMaps.Way google = GoogleMaps.way(home);
+        boolean began = google != null && !googleGuides;
+        googleGuides = google != null;
+        // Google Maps was started while the home itself guides: two must not guide at once.
+        if (began && map != null && map.guide.state() == NavGuide.GUIDING) map.guide.stop();
+        boolean own = updatePlace(), ours = map != null && map.guide.active();
+        if (own || ours) google = null;
+        OsmAndLink.Turn t = own || google != null ? null : ours ? map.guide.turn() : link.turn();
+        boolean guiding = t != null || google != null, osmand = link.state() == OsmAndLink.NOT_ALLOWED;
         strip.setVisibility(guiding ? View.VISIBLE : View.GONE);
-        allow.setVisibility(!own && !guiding && link.state() == OsmAndLink.NOT_ALLOWED ? View.VISIBLE : View.GONE);
-        box.setVisibility(own || guiding || allow.getVisibility() == View.VISIBLE ? View.VISIBLE : View.GONE);
-        if (!guiding) return;
+        boolean ask = !own && !guiding && (osmand || GoogleMaps.asks(home));
+        allow.setVisibility(ask ? View.VISIBLE : View.GONE);
+        if (ask) allow.setText(L10n.t(osmand ? "اسمح في OsmAnd ليظهر المنعطف التالي هنا" : "اسمح ليظهر منعطف خرائط قوقل هنا"));
+        box.setVisibility(own || guiding || ask ? View.VISIBLE : View.GONE);
+        street.setVisibility(google != null ? View.GONE : View.VISIBLE);
+        road.setVisibility(google != null ? View.VISIBLE : View.GONE);
+        from.setVisibility(google != null ? View.VISIBLE : View.GONE);
+        if (google != null) googleTurn(google);
+        if (t == null) return;
 
-        int icon = icon(t.type);
-        if (icon != shownIcon) {
-            arrow.setImageDrawable(new DeckIcon(home, icon, day ? 0xFF0E7490 : 0xFF67E8F9, px(46)));
-            shownIcon = icon;
-        }
+        draw(icon(t.type));
         if (t.type == OsmAndLink.OFFR) {
             far.setText(L10n.t("خارج المسار"));
             street.setText(L10n.t("يُعاد حساب الطريق"));
@@ -389,6 +436,28 @@ final class NavStrip {
             arrival.setText(L10n.t("الوصول") + " " + clock);
             left.setText(minutes(t.leftTime) + " · " + meters(t.leftDistance));
         }
+    }
+
+    private void draw(int icon) {
+        if (icon == shownIcon) return;
+        arrow.setImageDrawable(new DeckIcon(home, icon, 0xFFFFFFFF, px(50)));
+        shownIcon = icon;
+    }
+
+    /** Google's turn: its own arrow and words, as it gives them. */
+    private void googleTurn(GoogleMaps.Way g) {
+        if (g.arrow == null) {
+            draw(DeckIcon.UPDATE);
+            far.setText(L10n.t("لحظة"));
+        } else {
+            shownIcon = -1;
+            arrow.setImageDrawable(g.arrow);
+            far.setText(g.far.isEmpty() ? L10n.t("الآن") : g.far);
+        }
+        road.setText(g.street.matches("(شارع|طريق) .*") ? L10n.t("إلى") + " " + g.street : g.street);
+        endCol.setVisibility(g.arrival.isEmpty() ? View.GONE : View.VISIBLE);
+        arrival.setText(L10n.t("الوصول") + " " + g.arrival);
+        left.setText(g.left);
     }
 
     /** What comes after the turn: the street when OsmAnd knows it, else the turn in words. */
@@ -436,12 +505,12 @@ final class NavStrip {
     }
 
     /** The units in the home's language (not through L10n: «م» is also the clock's «PM»). */
-    private static String unit(String ar, String en) {
+    static String unit(String ar, String en) {
         return L10n.isEnglish() ? en : ar;
     }
 
     /** 350 م, 1.2 كم, 14 كم. */
-    private static String meters(int m) {
+    static String meters(int m) {
         if (m < 1000) {
             int r = m < 300 ? Math.round(m / 10f) * 10 : Math.round(m / 50f) * 50;
             return r + " " + unit("م", "m");
@@ -455,7 +524,7 @@ final class NavStrip {
     }
 
     /** 22 د, 1 س 05 د. */
-    private static String minutes(int seconds) {
+    static String minutes(int seconds) {
         int m = Math.max(1, Math.round(seconds / 60f));
         if (m < 60) return m + " " + unit("د", "min");
         return m / 60 + " " + unit("س", "h") + " " + String.format(Locale.US, "%02d", m % 60) + " " + unit("د", "min");

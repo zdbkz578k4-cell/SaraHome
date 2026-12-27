@@ -25,7 +25,7 @@ final class MapGlass {
     /** How clear the glass can be made, in parts of a hundred. */
     static final int LEAST = 50, MOST = 90;
     /** As many panes as the shader has room for. */
-    private static final int PANES = 8;
+    private static final int PANES = 10;
     /** This box could not draw the glass: the settings do not offer it, and the cards keep their ground. */
     private static boolean failed;
 

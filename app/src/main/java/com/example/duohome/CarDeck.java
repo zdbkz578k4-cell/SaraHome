@@ -56,7 +56,15 @@ final class CarDeck implements NowPlaying.Listener {
     final OsmAndLink osmand;
     private final NavStrip nav;
 
-    private float u = 1f;
+    /** Pixels to one of the home's points: the dial's, and the part's being built ({@link #scale}). */
+    private float unit = 1f, u = 1f;
+    /**
+     * 5.9.0-car (the approved mockup «بطاقات أكبر»): on a screen wider than 1280×720 the two cards and the bottom bar grow
+     * into the room beside the dial and under it. How much larger than the dial's points each of them is.
+     */
+    private float cardScale = 1f, listScale = 1f, dockScale = 1f;
+    /** Where the start card begins, and how low the two cards may reach above the bottom bar (pixels). */
+    private int cardTop, floor;
     private int builtW, builtH;
     private boolean builtDay;
     private boolean day = true;
@@ -89,6 +97,10 @@ final class CarDeck implements NowPlaying.Listener {
     private MatchesCard matches;
     private LinearLayout dockRow;
     private View dockBar, dockHandle;
+    /** The start card's rows of the time and of the date. */
+    private View clockRow, dateRow;
+    /** The rows of the way the video's picture was last fitted beside ({@link #fitVideo}). */
+    private int fitted;
     private boolean dockDown, revealing;
     /** The apps the bottom bar shows now, by key, in its order («كل التطبيقات» shows them first). */
     final List<String> docked = new ArrayList<>();
@@ -165,6 +177,7 @@ final class CarDeck implements NowPlaying.Listener {
         resumed = true;
         np.start();
         osmand.start();
+        GoogleMaps.follow(this::navChanged);
         if (ribbon != null) ribbon.setShown(!covered);
         if (isDay(home.prefs) != builtDay || map() && MapGlass.on(home.prefs) != glass) build();
         refresh();
@@ -179,6 +192,7 @@ final class CarDeck implements NowPlaying.Listener {
         handler.removeCallbacks(dropDock);
         video.pause();
         osmand.stop();
+        GoogleMaps.follow(null);
         if (ribbon != null) ribbon.setShown(false);
         handler.removeCallbacks(tick);
         np.stop();
@@ -293,6 +307,11 @@ final class CarDeck implements NowPlaying.Listener {
         return Math.round(units * u);
     }
 
+    /** What is built from here on is so many times the dial's size; every size of it goes through px() and text(). */
+    private void scale(float part) {
+        u = unit * part;
+    }
+
     private void palette() {
         if (day) {
             ink = 0xFF0F172A;
@@ -317,7 +336,13 @@ final class CarDeck implements NowPlaying.Listener {
         builtH = h;
         day = isDay(home.prefs);
         builtDay = day;
-        u = Math.min(w / 1280f, h / 720f);
+        unit = Math.min(w / 1280f, h / 720f);
+        scale(1f);
+        // From the dial to the screen's edge: 364 points on 1280×720, 684 on the box's 1920×720.
+        float side = w / u / 2f - (R + 44), wide = Math.max(0f, Math.min(1f, (side - 364f) / 320f));
+        cardScale = 1f + 0.42f * wide;
+        listScale = 1f + 0.36f * wide;
+        dockScale = 1f + 0.14f * wide;
         if (map()) {
             tv.map.setDay(day);
             glass = tv.map.useGlass(MapGlass.on(home.prefs));
@@ -337,18 +362,17 @@ final class CarDeck implements NowPlaying.Listener {
 
         view.addView(dialBox(), dialParams());
 
-        // On a screen wider than 1280 the sides stay near the dial, not out at the edges.
-        float wider = Math.max(0f, (w / u - 1280f) / 2f);
+        // The two cards keep near the dial and grow away from it.
         LinearLayout card = startCard();
-        FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(px(330), -2, Gravity.TOP | Gravity.START);
-        tl.setMarginStart(px(36 + wider));
-        tl.topMargin = px(56);
+        FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(px(330 * cardScale), -2, Gravity.TOP | Gravity.START);
+        tl.setMarginStart(px(side + 2 - 6 * wide - 330 * cardScale));
+        tl.topMargin = cardTop = px(56 - 22 * wide);
         view.addView(card, tl);
 
         srcColumn = sourcesColumn();
-        FrameLayout.LayoutParams sl = new FrameLayout.LayoutParams(px(SOURCES_WIDE), -2, Gravity.TOP | Gravity.END);
-        sl.setMarginEnd(px(32 + wider));
-        sl.topMargin = px(wider > 80 ? 84 : 104); // under the compass where the screen is narrow
+        FrameLayout.LayoutParams sl = new FrameLayout.LayoutParams(px(SOURCES_WIDE * listScale), -2, Gravity.TOP | Gravity.END);
+        sl.setMarginEnd(px(side - 22 * (1 - wide) - SOURCES_WIDE * listScale));
+        sl.topMargin = px(104 - 40 * wide); // under the compass where the screen is narrow
         view.addView(srcColumn, sl);
         srcSmall = sourcesSmall();
         FrameLayout.LayoutParams ml = new FrameLayout.LayoutParams(px(60), -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
@@ -357,9 +381,11 @@ final class CarDeck implements NowPlaying.Listener {
         srcSmall.setTranslationX((L10n.rtl() ? -1 : 1) * px(R + 86));
 
         FrameLayout.LayoutParams dl = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        dl.bottomMargin = px(14);
+        dl.bottomMargin = px(14 - 8 * wide);
         dockBar = dock();
         view.addView(dockBar, dl);
+        dockBar.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        floor = h - dl.bottomMargin - dockBar.getMeasuredHeight() - px(10);
         dockHandle = dockHandle();
         FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(px(120), px(30), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         hl.bottomMargin = px(8);
@@ -367,13 +393,14 @@ final class CarDeck implements NowPlaying.Listener {
         setDockDown(dockDown, false);
         if (glass) {
             List<MapGlass.Pane> panes = new ArrayList<>();
-            panes.add(new MapGlass.Pane(card, px(28), false));
-            panes.add(new MapGlass.Pane(srcColumn, px(28), false));
-            panes.add(new MapGlass.Pane(dockBar, px(30), false));
+            panes.add(new MapGlass.Pane(card, px(28 * cardScale), false));
+            panes.add(new MapGlass.Pane(srcColumn, px(28 * listScale), false));
+            panes.add(new MapGlass.Pane(dockBar, px(30 * dockScale), false));
             for (int i = 0; i < srcSmall.getChildCount(); i++) panes.add(new MapGlass.Pane(srcSmall.getChildAt(i), px(20), true));
             tv.map.setPanes(panes);
         }
 
+        fitted = -1;
         navChanged();
         refresh();
     }
@@ -457,6 +484,7 @@ final class CarDeck implements NowPlaying.Listener {
      * top, small, and under them YouTube playing inside the card (VideoCard).
      */
     private LinearLayout startCard() {
+        scale(cardScale);
         LinearLayout card = new LinearLayout(home);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(px(16), px(14), px(16), px(16));
@@ -489,8 +517,10 @@ final class CarDeck implements NowPlaying.Listener {
         clickable(wx, L10n.t("الطقس"), v -> WeatherPage.open(tv));
         top.addView(wx, new LinearLayout.LayoutParams(-2, -2));
         card.addView(top, new LinearLayout.LayoutParams(-1, -2));
+        clockRow = top;
 
         LinearLayout second = new LinearLayout(home);
+        dateRow = second;
         second.setOrientation(LinearLayout.HORIZONTAL);
         date = text("", 13, sub, false);
         second.addView(date, new LinearLayout.LayoutParams(0, -2, 1f));
@@ -508,11 +538,15 @@ final class CarDeck implements NowPlaying.Listener {
 
         LinearLayout.LayoutParams vl = new LinearLayout.LayoutParams(-1, -2);
         vl.topMargin = px(12);
-        card.addView(video.build(u, day, ink, sub, buttons()), vl);
+        card.addView(video.build(u, unit, day, ink, sub, buttons()), vl);
+        scale(1f);
         return card;
     }
 
-    /** The way's strip on the card; and, for a way on the home's own map, the sources make room for it. */
+    /**
+     * The way's strip on the card; and, for a way on the home's own map, the sources make room for it. The car on the map
+     * stands in the free place beside them: out at the edge while the larger card is there.
+     */
     private void navChanged() {
         nav.update();
         fitVideo();
@@ -520,11 +554,35 @@ final class CarDeck implements NowPlaying.Listener {
         boolean small = tv.map != null && tv.map.guide.active();
         srcColumn.setVisibility(small ? View.GONE : View.VISIBLE);
         srcSmall.setVisibility(small ? View.VISIBLE : View.GONE);
+        if (tv.map != null) tv.map.carAside(small ? 0f : (listScale - 1f) / 0.36f);
     }
 
-    /** The picture gives way while the strip shows all its buttons, so the card stays above the dock. */
+    /**
+     * The video's picture takes what the card's other rows leave it above the bottom bar. Where the rows of the way leave
+     * it too little, the video's name gives it its place, then the date, then the video's buttons.
+     */
     private void fitVideo() {
-        video.setHeight(nav.tall() ? 120 : 170);
+        int rows = nav.rows();
+        if (clockRow == null || rows == fitted) return;
+        fitted = rows;
+        scale(cardScale);
+        int wide = px(330 - 32), free = floor - cardTop - px(14 + 16 + 12);
+        free -= high(clockRow, wide) + (rows == 0 ? 0 : high(nav.view(), wide));
+        View[] give = {video.controls(), dateRow, video.words()};
+        for (View v : give) free -= high(v, wide);
+        for (int i = give.length - 1; i >= 0; i--) {
+            boolean stays = free >= px(84);
+            give[i].setVisibility(stays ? View.VISIBLE : View.GONE);
+            if (!stays) free += high(give[i], wide);
+        }
+        video.setHeight(Math.min(px(170), Math.max(free, px(48))));
+        scale(1f);
+    }
+
+    /** A row's height on the card, with the gap over it. */
+    private static int high(View row, int wide) {
+        row.measure(View.MeasureSpec.makeMeasureSpec(wide, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED);
+        return row.getMeasuredHeight() + ((LinearLayout.LayoutParams) row.getLayoutParams()).topMargin;
     }
 
     // ---------------------------------------------------------------- the dial
@@ -683,6 +741,7 @@ final class CarDeck implements NowPlaying.Listener {
 
     /** The sources in one card with what comes next under them (the approved mockup «المصادر: بطاقة واحدة»). */
     private LinearLayout sourcesColumn() {
+        scale(listScale);
         LinearLayout col = new LinearLayout(home);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(px(12), px(12), px(12), px(12));
@@ -694,7 +753,7 @@ final class CarDeck implements NowPlaying.Listener {
         srcCards[SRC_FILES] = sourceCard(SRC_FILES, DeckIcon.NOTE, L10n.t("ملفات الصوت"));
         for (LinearLayout c : srcCards) col.addView(c, new LinearLayout.LayoutParams(-1, px(66)));
 
-        matches = new MatchesCard(tv, day, ink, sub, () -> showNext(String.valueOf(nextLine.getText())));
+        matches = new MatchesCard(tv, listScale, day, ink, sub, () -> showNext(String.valueOf(nextLine.getText())), () -> floor);
         LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-1, -2);
         ml.topMargin = px(4);
         col.addView(matches.view, ml);
@@ -721,6 +780,7 @@ final class CarDeck implements NowPlaying.Listener {
         row.addView(nextLine, nl);
         nextRow.addView(row, new LinearLayout.LayoutParams(-1, px(32)));
         col.addView(nextRow, new LinearLayout.LayoutParams(-1, -2));
+        scale(1f);
         return col;
     }
 
@@ -825,11 +885,11 @@ final class CarDeck implements NowPlaying.Listener {
             LinearLayout c = srcCards[i];
             boolean on = i == active;
             int fg = on ? 0xFFFFFFFF : ink;
-            c.setBackground(on ? gradient(deep[0], deep[2], 20) : null);
             ImageView small = (ImageView) srcSmall.getChildAt(i);
             ground(small, on);
             small.setImageDrawable(new DeckIcon(home, (Integer) small.getTag(), fg, px(26)));
-            ((ImageView) c.getChildAt(0)).setImageDrawable(new DeckIcon(home, (Integer) c.getTag(), fg, px(26)));
+            c.setBackground(on ? gradient(deep[0], deep[2], 20 * listScale) : null);
+            ((ImageView) c.getChildAt(0)).setImageDrawable(new DeckIcon(home, (Integer) c.getTag(), fg, px(26 * listScale)));
             TextView name = (TextView) ((LinearLayout) c.getChildAt(1)).getChildAt(0);
             name.setTextColor(fg);
             name.setTypeface(Fonts.of(on ? 700 : 400));
@@ -850,6 +910,7 @@ final class CarDeck implements NowPlaying.Listener {
     // ---------------------------------------------------------------- the apps
 
     private View dock() {
+        scale(dockScale);
         LinearLayout bar = new LinearLayout(home);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.TOP);
@@ -900,7 +961,7 @@ final class CarDeck implements NowPlaying.Listener {
         dockDown = down;
         if (dockBar != null) {
             dockBar.animate().cancel();
-            float y = down ? px(DOCK_DROP) : 0f, a = down ? 0f : 1f;
+            float y = down ? px(DOCK_DROP * dockScale) : 0f, a = down ? 0f : 1f;
             if (animate) dockBar.animate().translationY(y).alpha(a).setDuration(320L).start();
             else {
                 dockBar.setTranslationY(y);
@@ -925,10 +986,11 @@ final class CarDeck implements NowPlaying.Listener {
     }
 
     private void fillDock() {
+        scale(dockScale);
         dockRow.removeAllViews();
         docked.clear();
         List<HomeActivity.AppEntry> apps = tv.orderedApps();
-        int room = Math.max(4, Math.min(9, (int) ((builtW / u - 640f) / 98f)));
+        int room = Math.max(4, Math.min(9, (int) ((builtW / unit - 640f) / 98f)));
         int shown = 0;
         for (HomeActivity.AppEntry e : apps) {
             if (shown >= room) break;
@@ -965,6 +1027,7 @@ final class CarDeck implements NowPlaying.Listener {
         mi.setScaleType(ImageView.ScaleType.CENTER);
         mi.setImageDrawable(new DeckIcon(home, DeckIcon.DOTS, sub, px(24)));
         clickable(dockItem(mi, L10n.t("القائمة"), sub), L10n.t("القائمة السريعة"), v -> tv.openQuickMenu());
+        scale(1f);
     }
 
     private View dockItem(View icon, String label, int color) {

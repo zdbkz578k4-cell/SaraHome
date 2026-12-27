@@ -17,7 +17,7 @@ final class NavGuide {
     static final int NONE = 0, ASKING = 1, READY = 2, GUIDING = 3, FAILED = 4, ARRIVED = 5;
 
     /** Tried in this order. The query is the same: both run OSRM on OpenStreetMap's roads. */
-    private static final String[] SERVERS = {
+    static final String[] SERVERS = {
             "https://routing.openstreetmap.de/routed-car/route/v1/driving/",
             "https://router.project-osrm.org/route/v1/driving/"};
     private static final int MAX_BYTES = 8 * 1024 * 1024;
@@ -50,7 +50,7 @@ final class NavGuide {
     private int asked;
     private boolean waiting;
     private boolean resuming;
-    /** The way asked for now goes on with a guidance that ran before. */
+    /** The guidance begins with the way asked for now: «ابدأ هنا», or one that ran before. */
     private boolean restart;
     private long againAt;
     private int misses;
@@ -111,16 +111,19 @@ final class NavGuide {
 
     // ---------------------------------------------------------------- the driver's choices
 
-    /** A place was touched: the way to it from where the car is now. */
-    void to(double lat, double lng, double carLat, double carLng, double heading) {
+    /**
+     * A place was chosen: the way to it from where the car is now. One found by its name has a {@code name} already, and
+     * the guidance to it begins as soon as its way is there ({@code start}).
+     */
+    void to(double lat, double lng, String name, boolean start, double carLat, double carLng, double heading) {
         main.removeCallbacks(forget);
         toLat = lat;
         toLng = lng;
-        name = null;
+        this.name = name;
         route = null;
         spot = null;
         resuming = false;
-        restart = false;
+        restart = start;
         misses = 0;
         state = ASKING;
         keep(false);

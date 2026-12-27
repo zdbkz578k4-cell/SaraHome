@@ -64,6 +64,8 @@ final class CarHome {
     /** 5.6.0-car: «تطوير العلبة»: what no screen of the box offers, over a link to the box itself. */
     final BoxPage boxPage;
     final AppsPage appsPage = new AppsPage(this);
+    /** 5.9.0-car: «إلى أين؟», over the live map. */
+    final SearchPage searchPage = new SearchPage(this);
     /** 5.5.0-car: YouTube's page, opened from the video card. */
     final TubePage tubePage = new TubePage(this);
     /** 4.10.1-car: «استقبال الملفات» from a phone over Wi-Fi or its hotspot. */
@@ -137,7 +139,10 @@ final class CarHome {
         });
 
         map = MapBackdrop.create(home);
-        if (map != null) view.addView(map.view, 0, new FrameLayout.LayoutParams(-1, -1));
+        if (map != null) {
+            view.addView(map.view, 0, new FrameLayout.LayoutParams(-1, -1));
+            map.setSearch(searchPage::open);
+        }
         deck = new CarDeck(this);
         view.addView(deck.view, new FrameLayout.LayoutParams(-1, -1));
         applyBackdropTheme();
@@ -728,6 +733,7 @@ final class CarHome {
         if (deck != null) deck.refresh();
         settingsPage.infoChanged();
         matchesPage.refresh();
+        searchPage.refresh();
     }
 
     void resume() {
@@ -829,7 +835,9 @@ final class CarHome {
         }
         if (deck != null && deck.closeGlassPanel()) return true;
         // The home's full pages close with Back (the apps page's menu first).
-        if (tubePage.showing()) {
+        if (searchPage.showing()) {
+            searchPage.close();
+        } else if (tubePage.showing()) {
             tubePage.back();
         } else if (appsPage.showing()) {
             appsPage.back();

@@ -265,7 +265,8 @@ final class SettingsPage {
         cards.add(card(DeckIcon.HOME, L10n.t("الشاشة الرئيسية"), L10n.t("سارة هوم تفتح مع تشغيل العلبة وزر الرئيسية"),
                 first ? null : foot(button(L10n.t("اجعلها الرئيسية"), DeckIcon.CHECK, true, () -> DefaultHome.ask(home)), null),
                 chip(L10n.t(first ? "مضبوطة" : "غير مضبوطة"), first)));
-        // The wheel's buttons, the video and the memory cleaner follow the other apps' sound with this permission.
+        // The wheel's buttons, the video and the memory cleaner follow the other apps' sound with this permission; with it
+        // the start card shows the turns of Google Maps.
         boolean wheel = NowPlaying.permitted(home);
         Runnable ask = () -> {
             try {
@@ -274,9 +275,9 @@ final class SettingsPage {
                 Net.warn("now playing grant", e);
             }
         };
-        cards.add(card(DeckIcon.CAR, L10n.t("أزرار المقود"), L10n.t("تتحكم في الذي يُسمع الآن: تطبيق أو جوال"),
+        cards.add(card(DeckIcon.CAR, L10n.t("أزرار المقود ومنعطف قوقل"), L10n.t("يتحكم المقود في الذي يُسمع الآن، ويظهر منعطف خرائط قوقل في البطاقة"),
                 foot(button(L10n.t(wheel ? "تغيير الإذن" : "اسمح الآن"), wheel ? DeckIcon.SLIDERS : DeckIcon.CHECK, !wheel, ask),
-                        L10n.t(wheel ? "لا تُقرأ الإشعارات ولا تُحفظ" : "مرة واحدة. لا تُقرأ الإشعارات ولا تُحفظ")),
+                        L10n.t("يُقرأ إشعار التوجيه من خرائط قوقل وحده، ولا يُحفظ")),
                 chip(L10n.t(wheel ? "مسموحة" : "تحتاج إذنًا"), wheel)));
 
         Set<String> keys = home.hiddenKeys();
@@ -584,6 +585,7 @@ final class SettingsPage {
 
     private String sources() {
         String[][] all = {{"الخرائط", "OpenFreeMap · OpenMapTiles · © OpenStreetMap contributors · MapLibre"}, {"المسارات", "OSRM · routing.openstreetmap.de"},
+                {"البحث عن الأماكن", "Nominatim · © OpenStreetMap contributors · operations.osmfoundation.org/policies/nominatim"},
                 {"الطقس والشروق", "Open-Meteo.com"}, {"المباريات والشعارات", "ESPN"}, {"القرآن", "mp3quran.net · quran.com"},
                 {"الخطوط", "IBM Plex Sans Arabic (SIL OFL 1.1)"}, {"الأيقونات", "Material Symbols (Apache 2.0) · Meteocons (MIT)"}, {"الفيديو", "SmartTube"}};
         StringBuilder b = new StringBuilder();

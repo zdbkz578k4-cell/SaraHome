@@ -25,15 +25,22 @@ final class PageKit {
     static final int AMBER = 0, BLUE = 1, GREEN = 2, ROSE = 3, INDIGO = 4, VIOLET = 5;
 
     final CarHome tv;
+    /** How much larger than the pages' design what it makes is (a card of the home on a wide screen). */
+    private final float grown;
 
     PageKit(CarHome tv) {
+        this(tv, 1f);
+    }
+
+    PageKit(CarHome tv, float grown) {
         this.tv = tv;
+        this.grown = grown;
     }
 
     int px(float v) {
         int w = tv.view.getWidth(), h = tv.view.getHeight();
         float u = w > 0 && h > 0 ? Math.min(w / 1280f, h / 720f) : 1f;
-        return Math.round(v * u);
+        return Math.round(v * u * grown);
     }
 
     boolean light() {

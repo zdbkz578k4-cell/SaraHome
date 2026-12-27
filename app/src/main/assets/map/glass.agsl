@@ -5,8 +5,8 @@
 uniform shader map;
 uniform float2 size;       // of the map, in pixels
 uniform float u;           // pixels to one of the home's units
-uniform float4 place[8];   // a card's middle, and half its width and height
-uniform float3 look[8];    // its corners' radius, how much of it shows (0 to 1), and how far its glass bends (0 to 1)
+uniform float4 place[10];  // a card's middle, and half its width and height
+uniform float3 look[10];   // its corners' radius, how much of it shows (0 to 1), and how far its glass bends (0 to 1)
 uniform float tint;        // how much of the ground's colour lies on the glass
 uniform float3 ground;
 uniform float day;         // 1 by day, 0 by night
@@ -67,14 +67,14 @@ half4 main(float2 at) {
     float4 bare = map.eval(at);
     float shade = 0.0;
     // The card over this point, if there is one. Its glass is worked out once, after the loop: a phone's or a box's
-    // graphics chip writes a loop out in full, and eight whole glasses in it are far slower.
+    // graphics chip writes a loop out in full, and ten whole glasses in it are far slower.
     float2 p = float2(0.0);
     float2 h = float2(1.0);
     float r = 1.0;
     float bends = 1.0;
     float d = 1.0;
     float part = 0.0;
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < 10; i++) {
         float2 q = at - place[i].xy;
         float2 wide = place[i].zw;
         float shown = look[i].y;

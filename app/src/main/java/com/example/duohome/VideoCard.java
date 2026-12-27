@@ -60,7 +60,8 @@ final class VideoCard implements CardTube.Listener {
     private int ticks;
 
     // The card's views (made again by build()).
-    private float u = 1f;
+    /** Pixels to one of the home's points; and, on the larger card of a wide screen, to one of the card's. */
+    private float u = 1f, cardU = 1f;
     private boolean day = true;
     private int ink, sub;
     /** The ground of the small buttons under the picture. */
@@ -70,7 +71,7 @@ final class VideoCard implements CardTube.Listener {
     private TextureView screen;
     private TextView titleView, timeView, hintView;
     private ImageView playBtn;
-    private LinearLayout hintBox;
+    private LinearLayout hintBox, words, controls;
 
     // Full screen
     private FrameLayout full, chrome;
@@ -116,9 +117,10 @@ final class VideoCard implements CardTube.Listener {
     }
 
     /** The video part of the start card: the picture, the title and time, the buttons. */
-    View build(float u, boolean day, int ink, int sub, int buttons) {
+    View build(float cardU, float u, boolean day, int ink, int sub, int buttons) {
         this.buttons = buttons;
-        this.u = u;
+        this.cardU = cardU;
+        this.u = cardU; // while the card is built
         this.day = day;
         this.ink = ink;
         this.sub = sub;
@@ -173,6 +175,7 @@ final class VideoCard implements CardTube.Listener {
         LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(-1, -2);
         il.topMargin = px(10);
         col.addView(info, il);
+        words = info;
 
         LinearLayout ctl = new LinearLayout(home);
         ctl.setOrientation(LinearLayout.HORIZONTAL);
@@ -206,17 +209,28 @@ final class VideoCard implements CardTube.Listener {
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-1, -2);
         cl.topMargin = px(10);
         col.addView(ctl, cl);
+        controls = ctl;
 
+        this.u = u;
         if (tube != null && full == null) tube.attach(screen);
         paint();
         return col;
     }
 
-    /** The picture's height on the card, in the home's units. */
-    void setHeight(float units) {
-        if (box == null || box.getLayoutParams().height == px(units)) return;
-        box.getLayoutParams().height = px(units);
+    /** The picture's height on the card, in pixels. */
+    void setHeight(int h) {
+        if (box == null || box.getLayoutParams().height == h) return;
+        box.getLayoutParams().height = h;
         box.requestLayout();
+    }
+
+    /** The card's row of the video's name and time, and its row of buttons: they make room for the way's rows. */
+    View words() {
+        return words;
+    }
+
+    View controls() {
+        return controls;
     }
 
     private void rounded(View v, float radius) {
@@ -283,7 +297,7 @@ final class VideoCard implements CardTube.Listener {
             if (hint != null) hintView.setText(hint);
             titleView.setText(title != null ? title : L10n.t("يوتيوب"));
             int playIcon = playing || loading ? DeckIcon.PAUSE : DeckIcon.PLAY;
-            playBtn.setImageDrawable(new DeckIcon(home, playIcon, 0xFFFFFFFF, px(26)));
+            playBtn.setImageDrawable(new DeckIcon(home, playIcon, 0xFFFFFFFF, Math.round(26 * cardU)));
             playBtn.setBackground(fill(0xFFEF4444, 999));
         }
         if (full != null) {

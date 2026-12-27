@@ -5,10 +5,15 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.drawable.GradientDrawable;
+import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
-/** 5.7.0-car: the map's two round buttons, drawn as in the approved mockup: the compass and «مكاني». */
+/** 5.7.0-car: the map's own buttons, as in the approved mockups: the compass, «مكاني» and (5.9.0) «إلى أين؟». */
 final class MapButtons {
 
     private MapButtons() {
@@ -41,21 +46,71 @@ final class MapButtons {
         void setDay(boolean day) {
             mark.day = day;
             mark.invalidate();
-            setElevation(glass ? 0 : 6 * u); // the glass draws its own shadow
-            if (glass) {
-                setBackground(null);
-                return;
-            }
-            GradientDrawable g = new GradientDrawable();
-            g.setShape(GradientDrawable.OVAL);
-            g.setColor(day ? 0xFFFFFFFF : 0xFF14243D);
-            if (!day) g.setStroke(Math.max(1, Math.round(1.5f * u)), 0x22FFFFFF);
-            setBackground(g);
+            ground(this, glass, day, u);
         }
 
         /** The compass's needle points to the north: the map's bearing turned back. */
         void setBearing(float degrees) {
             if (mark.getRotation() != -degrees) mark.setRotation(-degrees);
+        }
+    }
+
+    /** The ground of a button of the map; none on glass, which the map draws under it with a shadow of its own. */
+    private static void ground(View v, boolean glass, boolean day, float u) {
+        v.setElevation(glass ? 0 : 6 * u);
+        if (glass) {
+            v.setBackground(null);
+            return;
+        }
+        GradientDrawable g = new GradientDrawable();
+        g.setCornerRadius(999 * u);
+        g.setColor(day ? 0xFFFFFFFF : 0xFF14243D);
+        if (!day) g.setStroke(Math.max(1, Math.round(1.5f * u)), 0x22FFFFFF);
+        v.setBackground(g);
+    }
+
+    /** «إلى أين؟»: a place is looked for by its name (the approved mockup). */
+    static final class Where extends LinearLayout {
+        private final ImageView icon;
+        private final TextView words;
+        private final float u;
+        private boolean glass, day = true;
+
+        Where(Context context, float unit, Runnable click) {
+            super(context);
+            u = unit;
+            setGravity(Gravity.CENTER_VERTICAL);
+            setPaddingRelative(Math.round(20 * u), 0, Math.round(24 * u), 0);
+            icon = new ImageView(context);
+            icon.setScaleType(ImageView.ScaleType.CENTER);
+            addView(icon, new LayoutParams(Math.round(30 * u), Math.round(30 * u)));
+            words = new TextView(context);
+            words.setText(L10n.t("إلى أين؟"));
+            words.setTextSize(TypedValue.COMPLEX_UNIT_PX, 23 * u);
+            words.setTypeface(Fonts.of(700));
+            words.setIncludeFontPadding(false);
+            words.setSingleLine(true);
+            LayoutParams l = new LayoutParams(-2, -2);
+            l.setMarginStart(Math.round(12 * u));
+            addView(words, l);
+            setClickable(true);
+            setContentDescription(L10n.t("إلى أين؟"));
+            setOnClickListener(v -> {
+                CarUi.squash(v);
+                click.run();
+            });
+        }
+
+        void setGlass(boolean on) {
+            glass = on;
+            setDay(day);
+        }
+
+        void setDay(boolean d) {
+            day = d;
+            icon.setImageDrawable(new DeckIcon(getContext(), DeckIcon.SEARCH, d ? 0xFF2563EB : 0xFF7DD3FC, Math.round(30 * u)));
+            words.setTextColor(d ? 0xFF0F172A : 0xFFFFFFFF);
+            ground(this, glass, d, u);
         }
     }
 

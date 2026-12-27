@@ -1,11 +1,23 @@
+import android.app.UiAutomation;
+import android.os.Bundle;
+import android.os.HandlerThread;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.view.InputDevice;
 import android.view.InputEvent;
 import android.view.MotionEvent;
+import android.view.accessibility.AccessibilityNodeInfo;
 
-/** Two fingers on the emulator's screen, which «adb shell input» cannot do: Fingers turn|zoom X Y DEGREES|TIMES */
+/**
+ * What «adb shell input» cannot do on the emulator: two fingers on the screen (Fingers turn|zoom X Y DEGREES|TIMES), and
+ * Arabic words in the field where the cursor is (Fingers write WORDS).
+ */
 public final class Fingers {
     public static void main(String[] a) throws Exception {
+        if (a[0].equals("write")) {
+            write(a[1]);
+            return;
+        }
         boolean turn = a[0].equals("turn");
         float x = Float.parseFloat(a[1]), y = Float.parseFloat(a[2]), by = Float.parseFloat(a[3]);
         long down = SystemClock.uptimeMillis();
@@ -24,6 +36,25 @@ public final class Fingers {
         send(down, MotionEvent.ACTION_POINTER_UP | 1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT, x, y, r, w, 2);
         send(down, MotionEvent.ACTION_UP, x, y, r, w, 1);
         System.out.println(a[0] + " done");
+    }
+
+    private static void write(String words) throws Exception {
+        HandlerThread t = new HandlerThread("words");
+        t.start();
+        Class<?> link = Class.forName("android.app.IUiAutomationConnection");
+        Object here = Class.forName("android.app.UiAutomationConnection").getDeclaredConstructor().newInstance();
+        UiAutomation ui = UiAutomation.class.getDeclaredConstructor(Looper.class, link).newInstance(t.getLooper(), here);
+        UiAutomation.class.getMethod("connect").invoke(ui);
+        AccessibilityNodeInfo field = null;
+        for (int i = 0; i < 20 && field == null; i++) {
+            Thread.sleep(250);
+            field = ui.findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
+        }
+        Bundle b = new Bundle();
+        b.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, words);
+        System.out.println(field == null ? "no field to write in" : "write " + field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, b));
+        UiAutomation.class.getMethod("disconnect").invoke(ui);
+        System.exit(0);
     }
 
     private static void send(long down, int action, float x, float y, double r, double w, int count) throws Exception {

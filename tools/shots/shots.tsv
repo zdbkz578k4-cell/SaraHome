@@ -50,7 +50,7 @@ S48	1280x720	ar	-	off	tab>الإذاعة +fm=riyadh +search=mbc@280:82, the radi
 S49	1920x720	ar	-	off	home at night, wide, a reciter's radio playing: his pencil drawing behind the wave +voice=abdulrahman_alsudaes +desc=تشغيل_أو_إيقاف +wait=5	21:30
 S50	1280x720	ar	-	off	home by day, El-Minshawi's radio playing: his pencil drawing +voice=mohammed_siddiq_alminshawi +desc=تشغيل_أو_إيقاف +wait=5	10:30
 S51	1280x720	ar	-	off	home at night, a surah by Al-Ajmi: his drawing, the surah's name and his own +surah=36:server10.mp3quran.net/ajm +desc=تشغيل_أو_إيقاف +wait=8	21:30
-S52	1920x720	ar	-	off	home at night, wide: the way driven to its end: «وصلت» +map=fix;tap:300:440;wait:14;text:ابدأ;wait:2;drive:4000	21:30
+S52	1920x720	ar	-	off	home at night, wide: the way driven to its end: «وصلت» +map=fix;tap:150:440;wait:14;text:ابدأ;wait:2;drive:4000	21:30
 S53	1920x720	ar	-	off	home at night, wide: 60 m along the way, then off it: a new way +map=fix;tap:150:300;wait:14;text:ابدأ;wait:2;drive:60;go:46.6775:24.7110;wait:4	21:30
 S54	1280x720	ar	-	off	the settings: where the drawings came from (night) +map=desc:القائمة_السريعة;text:الإعدادات;wait:3;desc:التحديث_وحول_التطبيق;wait:2;desc:عرض;wait:2;see	21:30
 S55	1280x720	en	-	off	home, English, by day: the way, «Start», then 200 m driven +map=fix;drag:1150:480:950:420;tap:1190:450;wait:14;text:Start;wait:2;drive:200	10:30
@@ -110,3 +110,18 @@ S108	1920x720	ar	-	off	the real matches, read by the home itself: the page +map=
 S109	1920x720	ar	-	off	Android 13: the real matches in the card, open +map=wait:45;desc:المباريات;wait:6;see	10:30
 S110	1280x720	ar	-	off	the widgets, opened by a quick finger across the disc (night) +map=wait:3;fling:640:300:1010:305;wait:3;see	21:30
 S111	1920x720	ar	-	off	the settings by day: whose drawings and pictures, in the window +map=desc:القائمة_السريعة;text:الإعدادات;wait:3;desc:التحديث_وحول_التطبيق;wait:2;text:عرض;see	10:30
+S112	1920x720	ar	-	off	home at night, wide: Google Maps guides, its turn in the card, a match being played +live +gnav=950_م;شارع_فلسطين;16_د_·_7.4_كم_·_9:58_م;34 +map=fix;wait:5;see	21:30
+S113	1920x720	ar	-	off	the same by day: a long street, more than an hour to go +gnav=١٫٢_كم;باتجاه_طريق_الأمير_ماجد_وطريق_الملك_عبدالله;1_س_5_د_·_85_كم_·_١٢:٠٥_م;31 +map=fix;wait:5;see	10:30
+S114	1280x720	ar	-	off	the same on the narrow screen, at the turn itself (night) +gnav=;شارع_فلسطين;16_د_·_7.4_كم_·_9:58_م;32 +map=wait:5;see	21:30
+S115	1280x720	en	-	off	the same in English by day +gnav=0.9_km;King_Abdullah_Rd;12_min_·_7.4_km_·_9:03_PM_ETA;40 +map=wait:5;see	10:30
+S116	1920x720	ar	-	off	Google looks for the way again: its own words (night) +gnav=;جارٍ_إعادة_التوجيه...;; +map=fix;wait:5;see	21:30
+S117	1920x720	ar	-	off	Android 13: Google Maps itself guides, then the home: its real turn in the card +listen +map=fix:39.2352:21.5499;guide:39.1854:21.5306;home;wait:3;see;roll:420;see	21:30
+S118	1920x720	ar	-	off	Google Maps itself guides (Android 14, by day), then a touch on its turn: it is in front again +listen +map=fix:39.2352:21.5499;guide:39.1854:21.5306;home;wait:3;roll:260;see;desc:الملاحة;wait:5;top;home;wait:2;see	10:30
+S119	1920x720	ar	-	off	the place handed to Google Maps, home again: the line that asks to read its turns (night) +map=fix;tap:150:300;wait:14;text:افتح_في_خرائط_قوقل;wait:8;home;wait:3;see	21:30
+S120	1920x720	ar	-	off	«إلى أين؟» opened: the empty page and the keyboard (night) +map=fix:39.2352:21.5499;desc:إلى_أين؟;wait:4;see	21:30
+S121	1920x720	ar	-	off	the malls near the car, in the list and on the map (night) +places +map=fix:39.2352:21.5499;desc:إلى_أين؟;write:مول;enter;wait:9;see	21:30
+S122	1920x720	ar	-	off	the same by day, the second one chosen +places +map=fix:39.2352:21.5499;desc:إلى_أين؟;write:مول;enter;wait:9;text:عزيز_مول;wait:3;see	10:30
+S123	1280x720	ar	-	off	the same on the narrow screen (night) +places +map=fix:39.2352:21.5499;desc:إلى_أين؟;write:مول;enter;wait:9;see	21:30
+S124	1920x720	ar	-	off	«ابدأ هنا»: the way to it and its first turns (night) +places +map=fix:39.2352:21.5499;desc:إلى_أين؟;write:مول;enter;wait:9;text:ابدأ_هنا;wait:9;see	21:30
+S125	1920x720	ar	-	off	the guidance ended, «إلى أين؟» again: the last place is there, touched by day +places +map=fix:39.2352:21.5499;desc:إلى_أين؟;write:مول;enter;wait:9;text:ابدأ_هنا;wait:7;desc:الملاحة;text:إنهاء_التنقل;desc:إلى_أين؟;wait:3;see;desc:السلام_مول;wait:6;see	10:30
+S126	1280x720	en	-	off	Android 13: the box's own search alone, English, by day +map=fix:39.2352:21.5499;desc:Where_to?;type:Red;enter;wait:12;see	10:30
