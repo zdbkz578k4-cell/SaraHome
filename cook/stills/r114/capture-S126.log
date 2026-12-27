@@ -1,0 +1,40 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 647
+WaitTime: 650
+Complete
+S126 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">en 
+S126 map: fix:39.2352:21.5499 done
+S126 map: touch «Where to?»
+S126 map: desc:Where_to? done
+S126 map: /tmp/tmp.gaZm5SYlbv/classes.dex: 1 file pushed, 0 skipped. 58.1 MB/s (4768 bytes in 0.000s)
+S126 map: write true
+S126 map: write:Red_Sea_Mall done
+S126 map: enter done
+S126 map: wait:14 done
+S126 map: on screen: OpenFreeMap · © OpenMapTiles · © OpenStreetMap · Nominatim · OSRM" Red Sea Mall" 1" طريق الملك عبدالعزيز" Ash Shati" 24 min" 24 km" Start here" Google, with traffic" Not here?  Search for “Red Sea Mall” in Google Maps" 
+S126 map: see done
+S126 map: where: Android's own search is here: true
+S126 map: where: «رد سي مول»: java.lang.SecurityException: invalid package "com.android.shell" for uid 0
+S126 map: where: «رد سي مول»: java.lang.SecurityException: invalid package "com.android.shell" for uid 0
+S126 map: where:ar:رد_سي_مول done
+S126 map: location: last location=Location[gps 21.549900,39.235198 hAcc=5.0 et=+2m21s677ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S126 map: location: last location=null
+S126 map: location: 10174/com.example.duohome/6EB9D1C6 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10174 com.example.duohome}]
+S126 map: location: last location=Location[fused 21.549900,39.235198 hAcc=5.0 et=+2m21s677ms alt=600.0 vAcc=0.4125 vel=0.0 sAcc=0.5]
+S126 map: location: 10174/com.example.duohome/6EB9D1C6 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10174 com.example.duohome}]
+S126 map: location: last location=Location[gps 21.549900,39.235198 hAcc=5.0 et=+2m21s677ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S126 map: location: 12-27 19:53:47.101: fused provider +registration 10174/com.example.duohome/80358D54 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S126 map: location: 12-27 19:53:47.168: fused provider +registration 10174/com.example.duohome/33578A6B -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S126 Total frames rendered: 83
+S126 Janky frames: 82 (98.80%)
+S126 Janky frames (legacy): 51 (61.45%)
+S126 50th percentile: 200ms
+S126 90th percentile: 450ms
+S126 99th percentile: 950ms
+S126 50th gpu percentile: 4950ms
+S126 90th gpu percentile: 4950ms
+S126 99th gpu percentile: 4950ms
+S126 1280x720 en - drive=off: 202126 bytes
