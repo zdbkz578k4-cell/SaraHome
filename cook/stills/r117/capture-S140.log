@@ -1,0 +1,45 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1238
+WaitTime: 1287
+Complete
+S140 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S140 map: fix done
+S140 map: hold «المباريات»
+S140 map: hold:المباريات done
+S140 map: wait:3 done
+S140 map: touch «الترتيب»
+S140 map: desc:الترتيب done
+S140 map: wait:9 done
+S140 map: picture S140-1.png
+S140 map: snap done
+S140 map: touch «النخبة الآسيوية»
+S140 map: text:النخبة_الآسيوية done
+S140 map: wait:9 done
+S140 map: picture S140-2.png
+S140 map: snap done
+S140 map: touch «أبطال أوروبا»
+S140 map: text:أبطال_أوروبا done
+S140 map: wait:9 done
+S140 map: on screen: المباريات" المباريات" الترتيب" ناديك" دوري روشن" الدوري الإنجليزي" الدوري الإسباني" النخبة الآسيوية" أبطال أوروبا" الدوري الإيطالي" لعب" الفارق" نقاط" 1" ريال مدريد" 6" +12" 18" 2" برشلونة" 6" +12" 15" 3" باريس سان جيرمان" 6" +15" 14" 4" كومو" 6" +14" 13" 5" ريال بيتيس" 6" +4" 13" 6" بوروسيا دورتموند" 6" +3" 13" 7" ليفربول" 6" +6" 12" 8" سبورتنغ لشبونة" 6" +4" 11" 9" آرسنال" 6" +3" 11" 10" أستون فيلا" 6" +5" 10" 11" مانشستر سيتي" 6" +4" 10" 12" غلطة سراي" 6" 0" 10" لعب" الفارق" نقاط" 13" إنتر" 6" +3" 9" 14" بورتو" 6" +1" 9" 15" كلوب بروج" 6" 0" 9" 16" فياريال" 6" -3" 9" 17" فنربخشة" 6" -4" 9" 
+S140 map: see done
+S140 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m51s653ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S140 map: location: last location=null
+S140 map: location: 10192/com.example.duohome/0B819D29 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S140 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+2m51s653ms alt=600.0 vAcc=0.42708334 vel=0.0 sAcc=0.5]
+S140 map: location: 10192/com.example.duohome/0B819D29 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S140 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m51s653ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S140 map: location: 12-27 23:10:29.925: fused provider +registration 10192/com.example.duohome/60B3BA48 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S140 map: location: 12-27 23:10:29.961: fused provider +registration 10192/com.example.duohome/23845ACE -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S140 Total frames rendered: 45
+S140 Janky frames: 45 (100.00%)
+S140 Janky frames (legacy): 35 (77.78%)
+S140 50th percentile: 250ms
+S140 90th percentile: 900ms
+S140 99th percentile: 1650ms
+S140 50th gpu percentile: 4950ms
+S140 90th gpu percentile: 4950ms
+S140 99th gpu percentile: 4950ms
+S140 1920x720 ar - drive=off: 187789 bytes
