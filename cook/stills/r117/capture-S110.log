@@ -1,0 +1,31 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 764
+WaitTime: 834
+Complete
+S110 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S110 map: wait:3 done
+S110 map: fling:640:300:1010:305 done
+S110 map: wait:3 done
+S110 map: on screen: الودجتات" ＋ أضف ودجت" إغلاق" لا ودجتات بعد. المس «＋ أضف ودجت» واختر من تطبيقاتك: تقويم، موسيقى، طقس…" 9:30" م" 14°" الأحد 27 ديسمبر" غائم · 23° / 12°" المس لاختيار مقطع من يوتيوب" يوتيوب" ملء الشاشة" إذاعة القرآن الكريم — تلاوات متنوعة" إذاعة مباشرة 24 ساعة" مباشر" القرآن" الإذاعة" المباريات" غدًا 10:30 م" توتنهام" ضد" برايتون" التالية:" إذاعة الشيخ ماهر المعيقلي" Maps" YT Music" YouTube" Phone" Calendar" Chrome" Clock" كل التطبيقات" القائمة" OpenFreeMap · © OpenMapTiles · © OpenStreetMap" إلى أين؟" 
+S110 map: see done
+S110 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m49s638ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S110 map: location: last location=null
+S110 map: location: 10192/com.example.duohome/5755EF85 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S110 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+1m49s638ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S110 map: location: 10192/com.example.duohome/5755EF85 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S110 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m49s638ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S110 map: location: 12-27 23:08:15.931: fused provider +registration 10192/com.example.duohome/52E897D6 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S110 map: location: 12-27 23:08:16.108: fused provider +registration 10192/com.example.duohome/636734A7 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S110 Total frames rendered: 22
+S110 Janky frames: 21 (95.45%)
+S110 Janky frames (legacy): 17 (77.27%)
+S110 50th percentile: 113ms
+S110 90th percentile: 500ms
+S110 99th percentile: 850ms
+S110 50th gpu percentile: 4950ms
+S110 90th gpu percentile: 4950ms
+S110 99th gpu percentile: 4950ms
+S110 1280x720 ar - drive=off: 233737 bytes
