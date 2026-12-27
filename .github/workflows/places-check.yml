@@ -1,0 +1,21 @@
+name: places-check
+
+# What the free place services answer (their search and their table of driving times). Run when the check changes.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/places/**'
+
+permissions:
+  contents: read
+
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/places
+      - run: python3 tools/places/check.py
