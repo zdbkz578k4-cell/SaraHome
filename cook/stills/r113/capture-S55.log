@@ -1,0 +1,36 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1067
+WaitTime: 1081
+Complete
+S55 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">en 
+S55 map: fix done
+S55 map: drag:1150:480:950:420 done
+S55 map: tap:1190:450 done
+S55 map: wait:14 done
+S55 map: touch «Start»
+S55 map: text:Start done
+S55 map: wait:2 done
+S55 map: https://routing.openstreetmap.de/routed-car: 353 m
+S55 map: driving 16 seconds
+S55 map: drive:200 done
+S55 map: location: last location=Location[gps 24.713960,46.676447 hAcc=5.0 et=+2m27s833ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S55 map: location: last location=null
+S55 map: location: 10192/com.example.duohome/ED4C8299 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S55 map: location: last location=Location[fused 24.714005,46.676443 hAcc=5.0 et=+2m27s833ms alt=600.0 vAcc=0.42083332 vel=14.270133 sAcc=0.5 bear=52.38935 bAcc=30.0]
+S55 map: location: 10192/com.example.duohome/ED4C8299 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S55 map: location: last location=Location[gps 24.713960,46.676447 hAcc=5.0 et=+2m27s833ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S55 map: location: 12-27 19:27:03.745: fused provider +registration 10192/com.example.duohome/F6CB24E8 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S55 map: location: 12-27 19:27:03.759: fused provider +registration 10192/com.example.duohome/B70ED15F -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S55 Total frames rendered: 148
+S55 Janky frames: 148 (100.00%)
+S55 Janky frames (legacy): 86 (58.11%)
+S55 50th percentile: 250ms
+S55 90th percentile: 450ms
+S55 99th percentile: 750ms
+S55 50th gpu percentile: 4950ms
+S55 90th gpu percentile: 4950ms
+S55 99th gpu percentile: 4950ms
+S55 1280x720 en - drive=off: 699032 bytes
