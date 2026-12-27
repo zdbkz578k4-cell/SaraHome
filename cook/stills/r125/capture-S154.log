@@ -1,0 +1,37 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 630
+WaitTime: 662
+Complete
+S154 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S154 map: fix:39.2352:21.5499 done
+S154 map: touch «إلى أين؟»
+S154 map: desc:إلى_أين؟ done
+S154 map: /tmp/tmp.bOZHe7TFjj/classes.dex: 1 file pushed, 0 skipped. 75.3 MB/s (5116 bytes in 0.000s)
+S154 map: write true
+S154 map: write:رد_سي_مول done
+S154 map: search key true
+S154 map: enter done
+S154 map: wait:14 done
+S154 map: on screen: رد سي مول" 1" رد سي مول" طريق الملك عبدالعزيز، حي الشاطئ" 24 د" 24 كم" ابدأ هنا" قوقل مع الزحام" لم تجده؟  ابحث عن «رد سي مول» في خرائط قوقل" OpenFreeMap · © OpenMapTiles · © OpenStreetMap · Nominatim · OSRM" 
+S154 map: see done
+S154 map: location: last location=Location[gps 21.549900,39.235198 hAcc=5.0 et=+3m14s824ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S154 map: location: last location=null
+S154 map: location: 10174/com.example.duohome/B7241AE2 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10174 com.example.duohome}]
+S154 map: location: last location=Location[fused 21.549900,39.235198 hAcc=5.0 et=+3m14s824ms alt=600.0 vAcc=0.41041666 vel=0.0 sAcc=0.5]
+S154 map: location: 10174/com.example.duohome/B7241AE2 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10174 com.example.duohome}]
+S154 map: location: last location=Location[gps 21.549900,39.235198 hAcc=5.0 et=+3m14s824ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S154 map: location: 12-27 23:43:37.794: fused provider +registration 10174/com.example.duohome/341D92AD -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S154 map: location: 12-27 23:43:37.798: fused provider +registration 10174/com.example.duohome/EC1BEE5F -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S154 Total frames rendered: 66
+S154 Janky frames: 66 (100.00%)
+S154 Janky frames (legacy): 31 (46.97%)
+S154 50th percentile: 450ms
+S154 90th percentile: 650ms
+S154 99th percentile: 1750ms
+S154 50th gpu percentile: 4950ms
+S154 90th gpu percentile: 4950ms
+S154 99th gpu percentile: 4950ms
+S154 1920x720 ar - drive=off: 840168 bytes

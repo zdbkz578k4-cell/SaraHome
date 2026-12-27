@@ -1,0 +1,130 @@
+--------- beginning of crash
+12-28 02:41:48.617  6563  6563 E AndroidRuntime: FATAL EXCEPTION: main
+12-28 02:41:48.617  6563  6563 E AndroidRuntime: Process: com.google.android.gms.persistent, PID: 6563
+12-28 02:41:48.617  6563  6563 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-28 02:41:48.627  1817  1817 E AndroidRuntime: FATAL EXCEPTION: main
+12-28 02:41:48.627  1817  1817 E AndroidRuntime: Process: com.google.android.googlequicksearchbox:interactor, PID: 1817
+12-28 02:41:48.627  1817  1817 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-28 02:43:31.940  6913  7004 E AndroidRuntime: FATAL EXCEPTION: pool-2-thread-1
+12-28 02:43:31.940  6913  7004 E AndroidRuntime: Process: com.android.systemui, PID: 6913
+12-28 02:43:31.940  6913  7004 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-28 02:43:43.369  8005  8005 E AndroidRuntime: FATAL EXCEPTION: main
+12-28 02:43:43.369  8005  8005 E AndroidRuntime: PID: 8005
+12-28 02:43:43.369  8005  8005 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@cdb7cd1[id=-1, displayId=0, flags=0]
+12-28 02:43:43.369  8005  8005 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:328)
+12-28 02:43:43.369  8005  8005 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:31)
+12-28 02:43:43.369  8005  8005 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+12-28 02:43:43.369  8005  8005 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+12-28 02:43:43.369  8005  8005 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+12-28 02:43:43.369  8005  8005 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:359)
+12-28 02:43:43.369  8005  8005 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@cdb7cd1[id=-1, displayId=0, flags=0]
+12-28 02:43:43.369  8005  8005 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:405)
+12-28 02:43:43.369  8005  8005 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:326)
+12-28 02:43:43.369  8005  8005 E AndroidRuntime: 	... 5 more
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: Error reporting crash
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: 	at android.os.IServiceManager$Stub$Proxy.checkService(IServiceManager.java:443)
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: 	at android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:63)
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: 	at android.os.ServiceManager.rawGetService(ServiceManager.java:378)
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: 	at android.os.ServiceManager.getService(ServiceManager.java:147)
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: 	at android.app.ActivityManager$3.create(ActivityManager.java:5214)
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: 	at android.app.ActivityManager$3.create(ActivityManager.java:5211)
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: 	at android.util.Singleton.get(Singleton.java:43)
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: 	at android.app.ActivityManager.getService(ActivityManager.java:5202)
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:160)
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+12-28 02:43:43.370  8005  8005 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2306)
+12-28 02:43:54.402  8033  8033 E AndroidRuntime: FATAL EXCEPTION: main
+12-28 02:43:54.402  8033  8033 E AndroidRuntime: PID: 8033
+12-28 02:43:54.402  8033  8033 E AndroidRuntime: java.lang.reflect.InvocationTargetException
+12-28 02:43:54.402  8033  8033 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-28 02:43:54.402  8033  8033 E AndroidRuntime: 	at Fingers.inField(Fingers.java:49)
+12-28 02:43:54.402  8033  8033 E AndroidRuntime: 	at Fingers.main(Fingers.java:19)
+12-28 02:43:54.402  8033  8033 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+12-28 02:43:54.402  8033  8033 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:359)
+12-28 02:43:54.402  8033  8033 E AndroidRuntime: Caused by: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@9d81f54[id=-1, displayId=0, flags=0]
+12-28 02:43:54.402  8033  8033 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:328)
+12-28 02:43:54.402  8033  8033 E AndroidRuntime: 	... 5 more
+12-28 02:43:54.402  8033  8033 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@9d81f54[id=-1, displayId=0, flags=0]
+12-28 02:43:54.402  8033  8033 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:405)
+12-28 02:43:54.402  8033  8033 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:326)
+12-28 02:43:54.402  8033  8033 E AndroidRuntime: 	... 5 more
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: Error reporting crash
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: 	at android.os.IServiceManager$Stub$Proxy.checkService(IServiceManager.java:443)
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: 	at android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:63)
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: 	at android.os.ServiceManager.rawGetService(ServiceManager.java:378)
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: 	at android.os.ServiceManager.getService(ServiceManager.java:147)
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: 	at android.app.ActivityManager$3.create(ActivityManager.java:5214)
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: 	at android.app.ActivityManager$3.create(ActivityManager.java:5211)
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: 	at android.util.Singleton.get(Singleton.java:43)
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: 	at android.app.ActivityManager.getService(ActivityManager.java:5202)
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:160)
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+12-28 02:43:54.403  8033  8033 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2306)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: FATAL EXCEPTION: main
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: PID: 8053
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: java.lang.reflect.InvocationTargetException
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at Fingers.inField(Fingers.java:49)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at Fingers.main(Fingers.java:19)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:359)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: Caused by: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@9a7bdca[id=-1, displayId=0, flags=0]
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:328)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	... 5 more
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@9a7bdca[id=-1, displayId=0, flags=0]
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:405)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:326)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	... 5 more
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: Error reporting crash
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at android.os.IServiceManager$Stub$Proxy.checkService(IServiceManager.java:443)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:63)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at android.os.ServiceManager.rawGetService(ServiceManager.java:378)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at android.os.ServiceManager.getService(ServiceManager.java:147)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at android.app.ActivityManager$3.create(ActivityManager.java:5214)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at android.app.ActivityManager$3.create(ActivityManager.java:5211)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at android.util.Singleton.get(Singleton.java:43)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at android.app.ActivityManager.getService(ActivityManager.java:5202)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:160)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+12-28 02:44:00.536  8053  8053 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2306)
+12-28 02:44:15.664  8070  8070 E AndroidRuntime: FATAL EXCEPTION: main
+12-28 02:44:15.664  8070  8070 E AndroidRuntime: PID: 8070
+12-28 02:44:15.664  8070  8070 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@12ec9f1[id=-1, displayId=0, flags=0]
+12-28 02:44:15.664  8070  8070 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:328)
+12-28 02:44:15.664  8070  8070 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:31)
+12-28 02:44:15.664  8070  8070 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+12-28 02:44:15.664  8070  8070 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+12-28 02:44:15.664  8070  8070 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+12-28 02:44:15.664  8070  8070 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:359)
+12-28 02:44:15.664  8070  8070 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@12ec9f1[id=-1, displayId=0, flags=0]
+12-28 02:44:15.664  8070  8070 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:405)
+12-28 02:44:15.664  8070  8070 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:326)
+12-28 02:44:15.664  8070  8070 E AndroidRuntime: 	... 5 more
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: Error reporting crash
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: 	at android.os.IServiceManager$Stub$Proxy.checkService(IServiceManager.java:443)
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: 	at android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:63)
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: 	at android.os.ServiceManager.rawGetService(ServiceManager.java:378)
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: 	at android.os.ServiceManager.getService(ServiceManager.java:147)
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: 	at android.app.ActivityManager$3.create(ActivityManager.java:5214)
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: 	at android.app.ActivityManager$3.create(ActivityManager.java:5211)
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: 	at android.util.Singleton.get(Singleton.java:43)
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: 	at android.app.ActivityManager.getService(ActivityManager.java:5202)
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:160)
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+12-28 02:44:15.665  8070  8070 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2306)
