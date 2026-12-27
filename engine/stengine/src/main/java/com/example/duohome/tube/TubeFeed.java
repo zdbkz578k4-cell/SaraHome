@@ -287,8 +287,9 @@ public final class TubeFeed {
         for (String part : plain.split("•|[\\s\\p{Zs}]{2,}")) {
             part = part.trim();
             if (part.isEmpty()) continue;
-            if (part.matches("\\d{3}|\\d[\\d.,]*[\\s\\p{Zs}]?(ألف|آلاف|مليون|مليار|[KMB])")) part += sEnglish ? " views" : " مشاهدة";
-            if (out.length() > 0) out.append(" • ");
+            boolean first = out.length() == 0; // the channel, whose name may be a number too
+            if (!first && part.matches("\\d{3}|\\d[\\d.,]*[\\s\\p{Zs}]?(ألف|آلاف|مليون|مليار|[KMB])")) part += sEnglish ? " views" : " مشاهدة";
+            if (!first) out.append(" • ");
             out.append('\u2068').append(part).append('\u2069');
         }
         return out.toString();
