@@ -1,0 +1,37 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 932
+WaitTime: 935
+Complete
+S101 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S101 not in front, relaunch 1
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 392
+WaitTime: 402
+Complete
+S101 not in front, relaunch 2
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 346
+WaitTime: 348
+Complete
+S101 map: fix done
+S101 map: wait:6 done
+S101 map: on screen: Sun, Dec 27" Gmail" Photos" YouTube" Phone" Messages" Chrome" YouTube" Sara Home" Gmail" 
+S101 map: see done
+S101 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m30s662ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S101 map: location: last location=null
+S101 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+1m30s662ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S101 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m30s662ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S101 map: location: 12-27 18:24:06.498: fused provider +registration 10192/com.example.duohome/E2BE585D -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S101 map: location: 12-27 18:24:06.635: gps provider +registration 10192/com.example.duohome/CB436773 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S101 map: location: 12-27 18:24:06.681: gps provider +registration 10192/com.example.duohome/7E10AB04 -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S101 map: location: 12-27 18:24:23.407: fused provider +registration 10192/com.example.duohome/1BE38306 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S101 1920x720 ar - drive=off: 872418 bytes
