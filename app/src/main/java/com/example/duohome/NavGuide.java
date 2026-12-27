@@ -3,6 +3,7 @@ package com.example.duohome;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import java.io.IOException;
 import java.util.Locale;
 
 /**
@@ -20,6 +21,8 @@ final class NavGuide {
     static final String[] SERVERS = {
             "https://routing.openstreetmap.de/routed-car/route/v1/driving/",
             "https://router.project-osrm.org/route/v1/driving/"};
+    /** Until then the second is asked first: the first gave no answer at all, and nobody waits for it at every question. */
+    private static volatile long secondUntil;
     private static final int MAX_BYTES = 8 * 1024 * 1024;
     private static final String PREF_TO = "nav_to";
     private static final long KEEP_MS = 3 * 3600_000L;
@@ -246,6 +249,20 @@ final class NavGuide {
 
     // ---------------------------------------------------------------- the service
 
+    static String[] servers() {
+        return SystemClock.elapsedRealtime() < secondUntil ? new String[]{SERVERS[1], SERVERS[0]} : SERVERS;
+    }
+
+    /** Whether a question got no answer at all; an error of the server's, or «no way», is one. */
+    static boolean silent(Exception e) {
+        return e instanceof IOException && !String.valueOf(e.getMessage()).startsWith("HTTP ");
+    }
+
+    /** This one answered where the other was silent: it is the first one asked for ten minutes. */
+    static void answers(String server) {
+        secondUntil = server.equals(SERVERS[1]) ? SystemClock.elapsedRealtime() + 600_000L : 0;
+    }
+
     private void ask(double lat, double lng, double heading) {
         final int mine = ++asked;
         waiting = true;
@@ -258,17 +275,25 @@ final class NavGuide {
                 ? String.format(Locale.US, "&bearings=%d,60;", Math.round(heading) % 360) : null;
         Net.run("route", () -> {
             Route r = null;
-            // The way the car faces first (it cannot turn round on a highway); then from the nearest road.
-            String[] tries = bearing != null
-                    ? new String[]{SERVERS[0] + way + bearing, SERVERS[0] + way, SERVERS[1] + way}
-                    : new String[]{SERVERS[0] + way, SERVERS[1] + way};
-            for (String url : tries) {
-                if (mine != asked) return;
-                try {
-                    r = Route.parse(Net.text(url, MAX_BYTES, "application/json"));
+            boolean silent = false;
+            for (String server : servers()) {
+                // The way the car faces first (it cannot turn round on a highway); then from the nearest road.
+                for (String to : bearing != null ? new String[]{way + bearing, way} : new String[]{way}) {
+                    if (mine != asked) return;
+                    try {
+                        r = Route.parse(Net.text(server + to, MAX_BYTES, "application/json"));
+                        break;
+                    } catch (Exception e) {
+                        Net.warn("route", e);
+                        if (silent(e)) {
+                            silent = true;
+                            break; // the same server would only be waited for again
+                        }
+                    }
+                }
+                if (r != null) {
+                    if (silent) answers(server);
                     break;
-                } catch (Exception e) {
-                    Net.warn("route", e);
                 }
             }
             final Route got = r;

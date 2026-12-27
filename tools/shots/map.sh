@@ -110,6 +110,11 @@ map_steps() {
             adb shell dumpsys notification --noredact | grep -A60 "pkg=$MAPS" | grep -aE "android\.(title|text|subText)=" | head -3 | sed 's/^ */google says: /' ;;
       back) adb shell input keyevent KEYCODE_BACK; sleep 2 ;;
       net) [[ "$a" == off ]] && a=disable || a=enable; adb shell svc wifi $a; adb shell svc data $a; sleep 3 ;; # net:off, net:on
+      block) # no answer at all from this host, as when a service is down
+             for ip in $(getent ahosts "$a" | awk '{print $1}' | sort -u); do
+               t=iptables; [[ "$ip" == *:* ]] && t=ip6tables
+               adb shell $t -I OUTPUT -d "$ip" -j DROP && echo "silent: $a $ip"
+             done ;;
       eject) adb shell sm unmount "$SOUND_CARD"; sleep 1 ;;
       insert) adb shell sm mount "$SOUND_CARD"; sleep 1 ;;
       snap) map_snap ;;

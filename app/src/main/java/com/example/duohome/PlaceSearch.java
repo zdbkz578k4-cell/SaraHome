@@ -422,7 +422,8 @@ final class PlaceSearch {
     private static void ways(List<Place> list, double lat, double lng) {
         StringBuilder at = new StringBuilder(String.format(Locale.US, "%.5f,%.5f", lng, lat));
         for (Place p : list) at.append(String.format(Locale.US, ";%.5f,%.5f", p.lng, p.lat));
-        for (String server : NavGuide.SERVERS) {
+        boolean silent = false;
+        for (String server : NavGuide.servers()) {
             try {
                 JSONObject r = new JSONObject(new String(Net.bytes(server.replace("/route/", "/table/") + at
                         + "?sources=0&annotations=duration,distance", 5000, 6000, 256 * 1024), StandardCharsets.UTF_8));
@@ -432,9 +433,11 @@ final class PlaceSearch {
                     list.get(i).seconds = (int) Math.round(s.getDouble(i + 1));
                     list.get(i).metres = (int) Math.round(m.getDouble(i + 1));
                 }
+                if (silent) NavGuide.answers(server);
                 return;
             } catch (IOException | JSONException e) {
                 Net.warn("places' ways", e);
+                silent = NavGuide.silent(e);
             }
         }
     }

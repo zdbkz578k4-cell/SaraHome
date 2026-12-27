@@ -154,3 +154,4 @@ S152	1920x720	ar	-	off	the same change, then the malls near the car by day, one 
 S153	1280x720	ar	-	off	every app, a long press on one, and another package of the box changes: the menu stays (night) +map=desc:كل_التطبيقات;wait:2;hold:Gmail;snap;change;see	21:30
 S154	1920x720	ar	-	off	Android 13: the box's own search alone, Arabic: a place it knows by its address only (night) +map=fix:39.2352:21.5499;desc:إلى_أين؟;write:رد_سي_مول;enter;wait:14;see	21:30
 S155	1920x720	ar	-	off	Android 13: the search without internet, and again once it is back (by day) +map=fix:39.2352:21.5499;desc:إلى_أين؟;net:off;write:رد_سي_مول;enter;wait:8;see;snap;net:on;wait:12;text:أعد_المحاولة;wait:14;see	10:30
+S156	1920x720	ar	-	off	the first service of the ways is silent: the second answers, and is asked first after that (night) +places +map=fix:39.2352:21.5499;block:routing.openstreetmap.de;desc:إلى_أين؟;write:مول;enter;wait:16;see;snap;text:ابدأ_هنا;wait:9;see	21:30
