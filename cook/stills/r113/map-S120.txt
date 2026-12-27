@@ -1,0 +1,19 @@
+12-27 22:43:46.678  5845  5917 I Mbgl-EGLConfigChooser: In emulator: false
+12-27 22:43:46.816  5845  6034 I Mbgl    : {TextureViewRend}[General]: GPU Identifier: Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+12-27 22:43:46.820  5845  5845 V Mbgl-ConnectivityReceiver: connected - true
+12-27 22:43:49.056  5845  6165 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-27 22:43:49.136  5845  5907 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/10317/7030.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-27 22:44:02.719  5845  5907 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/12/2574/1759.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-27 22:44:02.721  5845  6165 W Mbgl-HttpRequest: Request failed due to a permanent error: Canceled 
+12-27 22:44:02.721  5845  5907 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/10298/7038.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-27 22:44:02.721  5845  5907 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/10299/7038.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-27 22:44:02.721  5845  6522 W Mbgl-HttpRequest: Request failed due to a permanent error: Canceled 
+12-27 22:44:02.723  5845  6523 W Mbgl-HttpRequest: Request failed due to a permanent error: Canceled 
+12-27 22:44:03.265  5845  5907 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/12/2498/1795.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-27 22:44:03.286  5845  6523 W Mbgl-HttpRequest: Request failed due to a permanent error: Canceled 
+12-27 22:44:03.816  5845  6165 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-27 22:44:03.853  5845  5907 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/9977/7187.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-27 22:44:03.853  5845  6522 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-27 22:44:03.853  5845  5907 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/14/9978/7187.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-27 22:44:03.880  5845  6523 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-27 22:44:03.893  5845  5907 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261220_080001_pt/12/2494/1796.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
