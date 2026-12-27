@@ -1,0 +1,28 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 605
+WaitTime: 606
+Complete
+S84 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S84 map: fix done
+S84 map: wait:10 done
+S84 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m58s573ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S84 map: location: last location=null
+S84 map: location: 10174/com.example.duohome/4D1FF23A Request[@+1s0ms HIGH_ACCURACY, WorkSource{10174 com.example.duohome}]
+S84 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+1m58s573ms alt=600.0 vAcc=0.45416668 vel=0.0 sAcc=0.5]
+S84 map: location: 10174/com.example.duohome/4D1FF23A Request[@+1s0ms HIGH_ACCURACY, WorkSource{10174 com.example.duohome}]
+S84 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m58s573ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S84 map: location: 12-27 19:37:30.383: fused provider +registration 10174/com.example.duohome/B8959440 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S84 map: location: 12-27 19:37:30.464: fused provider +registration 10174/com.example.duohome/929A25D2 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S84 Total frames rendered: 26
+S84 Janky frames: 26 (100.00%)
+S84 Janky frames (legacy): 21 (80.77%)
+S84 50th percentile: 500ms
+S84 90th percentile: 850ms
+S84 99th percentile: 1200ms
+S84 50th gpu percentile: 4950ms
+S84 90th gpu percentile: 4950ms
+S84 99th gpu percentile: 4950ms
+S84 1920x720 ar - drive=off: 1113921 bytes
