@@ -1,0 +1,32 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1713
+WaitTime: 1776
+Complete
+S130 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S130 map: fix done
+S130 map: go:46.6753:24.7200 done
+S130 map: picture S130-1.png
+S130 map: snap done
+S130 map: on screen: 9:30" م" 14°" 950 م" الوصول 9:58" 16 د · 7.4 كم" إلى شارع فلسطين" من خرائط قوقل" محسوب فيه الزحام" المس لاختيار مقطع من يوتيوب" إذاعة القرآن الكريم — تلاوات متنوعة" إذاعة مباشرة 24 ساعة" مباشر" القرآن" الإذاعة" المباريات" غدًا 10:30 م" توتنهام" ضد" برايتون" التالية:" إذاعة الشيخ ماهر المعيقلي" Maps" YT Music" YouTube" Phone" Calendar" Chrome" Clock" Contacts" Drive" كل التطبيقات" القائمة" OpenFreeMap · © OpenMapTiles · © OpenStreetMap" إلى أين؟" 46" كم/س" 
+S130 map: see done
+S130 map: location: last location=Location[gps 24.719998,46.675300 hAcc=5.0 et=+3m5s62ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S130 map: location: last location=null
+S130 map: location: 10192/com.example.duohome/D471D1CA Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S130 map: location: last location=Location[fused 24.720049,46.675300 hAcc=5.0 et=+3m5s62ms alt=600.0 vAcc=0.4 vel=5.5228305 sAcc=0.5 bear=0.0 bAcc=30.0]
+S130 map: location: 10192/com.example.duohome/D471D1CA Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S130 map: location: last location=Location[gps 24.719998,46.675300 hAcc=5.0 et=+3m5s62ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S130 map: location: 12-27 23:12:10.131: fused provider +registration 10192/com.example.duohome/F1C101E2 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S130 map: location: 12-27 23:12:10.702: fused provider +registration 10192/com.example.duohome/F2187469 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S130 Total frames rendered: 159
+S130 Janky frames: 156 (98.11%)
+S130 Janky frames (legacy): 96 (60.38%)
+S130 50th percentile: 500ms
+S130 90th percentile: 650ms
+S130 99th percentile: 1300ms
+S130 50th gpu percentile: 4950ms
+S130 90th gpu percentile: 4950ms
+S130 99th gpu percentile: 4950ms
+S130 1920x720 ar - drive=off: 966591 bytes
