@@ -1,0 +1,40 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1082
+WaitTime: 1120
+Complete
+S102 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S102 not in front, relaunch 1
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 904
+WaitTime: 937
+Complete
+S102 not in front, relaunch 2
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 973
+WaitTime: 978
+Complete
+S102 map: fix done
+S102 map: wait:4 done
+S102 map: «المباريات» not found
+S102 map: desc:المباريات done
+S102 map: wait:4 done
+S102 map: on screen: Sun, Dec 27" Gmail" Photos" YouTube" Phone" Messages" Chrome" YouTube" Sara Home" Gmail" 
+S102 map: see done
+S102 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m39s555ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S102 map: location: last location=null
+S102 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+1m39s555ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S102 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m39s555ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S102 map: location: 12-27 18:23:47.154: fused provider +registration 10192/com.example.duohome/2F168683 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S102 map: location: 12-27 18:23:47.291: fused provider +registration 10192/com.example.duohome/4DD05AD4 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S102 map: location: 12-27 18:23:47.379: gps provider +registration 10192/com.example.duohome/4A1FA1E9 -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S102 map: location: 12-27 18:23:47.380: fused provider +registration 10192/com.example.duohome/4A1FA1E9 -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S102 1920x720 ar - drive=off: 872418 bytes
