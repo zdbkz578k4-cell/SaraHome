@@ -139,8 +139,8 @@ final class MatchesCard {
         list.removeAllViews();
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-1, px(CHOOSE_HIGH - 12));
         cl.setMargins(px(10), px(9), px(10), px(3));
-        // «اختر ناديك» stands first where a match has room under it; else after them all, so that it hides none.
-        boolean first = !open || room() >= px(CHOOSE_HIGH + 67);
+        // «اختر ناديك» stands first where most of a match has room under it; else after them all, so that it hides none.
+        boolean first = !open || room() >= px(CHOOSE_HIGH + 52);
         if (own == null && first) list.addView(choose(), cl);
         for (int i = 1; i < all.size(); i++) {
             if (i > 1) {
