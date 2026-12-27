@@ -1,0 +1,39 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1056
+WaitTime: 1230
+Complete
+S124 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S124 map: fix:39.2352:21.5499 done
+S124 map: touch «إلى أين؟»
+S124 map: desc:إلى_أين؟ done
+S124 map: /tmp/tmp.19J27kyYr8/classes.dex: 1 file pushed, 0 skipped. 62.1 MB/s (4768 bytes in 0.000s)
+S124 map: write true
+S124 map: write:مول done
+S124 map: enter done
+S124 map: wait:9 done
+S124 map: touch «ابدأ هنا»
+S124 map: text:ابدأ_هنا done
+S124 map: wait:9 done
+S124 map: on screen: 9:30" م" 16°" الأحد 27 ديسمبر" غائم · 21° / 11°" 350 م" انعطف قليلًا لليسار" الوصول 10:56" 10 د · 7.9 كم" المس لاختيار مقطع من يوتيوب" ملء الشاشة" إذاعة القرآن الكريم — تلاوات متنوعة" إذاعة مباشرة 24 ساعة" مباشر" Maps" YT Music" YouTube" Phone" Calendar" Chrome" Clock" Contacts" Drive" كل التطبيقات" القائمة" OpenFreeMap · © OpenMapTiles · © OpenStreetMap · OSRM" 0" كم/س" 
+S124 map: see done
+S124 map: location: last location=Location[gps 21.549900,39.235198 hAcc=5.0 et=+2m34s727ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S124 map: location: last location=null
+S124 map: location: 10192/com.example.duohome/79681BC3 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S124 map: location: last location=Location[fused 21.549900,39.235198 hAcc=5.0 et=+2m34s727ms alt=600.0 vAcc=0.43125 vel=0.0 sAcc=0.5]
+S124 map: location: 10192/com.example.duohome/79681BC3 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S124 map: location: last location=Location[gps 21.549900,39.235198 hAcc=5.0 et=+2m34s727ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S124 map: location: 12-27 19:44:16.897: fused provider +registration 10192/com.example.duohome/041BDAB4 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S124 map: location: 12-27 19:44:16.905: fused provider +registration 10192/com.example.duohome/2B9A0570 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S124 Total frames rendered: 99
+S124 Janky frames: 99 (100.00%)
+S124 Janky frames (legacy): 46 (46.46%)
+S124 50th percentile: 300ms
+S124 90th percentile: 750ms
+S124 99th percentile: 1600ms
+S124 50th gpu percentile: 4950ms
+S124 90th gpu percentile: 4950ms
+S124 99th gpu percentile: 4950ms
+S124 1920x720 ar - drive=off: 643180 bytes
