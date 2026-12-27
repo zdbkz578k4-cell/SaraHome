@@ -18,10 +18,12 @@ import java.util.function.IntSupplier;
 
 /**
  * «المباريات» in the sources' card (the approved mockup): the match being played, or the next one, with its two clubs. A
- * touch opens the rest of the day's under it and another closes them; a long touch opens the page by dates.
+ * touch opens the rest of the day's under it and another closes them; a long touch opens the page by dates. The own
+ * club's match comes first, as «ناديك» with a star; until a club is chosen, the first row under the head offers to.
  */
 final class MatchesCard {
     static final int RED = 0xFFDC2626;
+    private static final int CHOOSE_HIGH = 58;
 
     final LinearLayout view;
     private final CarHome tv;
@@ -109,7 +111,8 @@ final class MatchesCard {
     /** As high as its matches, and no lower than the card may reach (with its own foot under them). */
     private int room() {
         int top = head.getHeight() + view.getTop() + ((View) view.getParent()).getTop();
-        return Math.max(px(67), Math.min(px(rows * 67f), floor.getAsInt() - px(12) - top));
+        int all = px(rows * 67f + (tv.matches.mine() == null ? CHOOSE_HIGH : 0));
+        return Math.max(px(67), Math.min(all, floor.getAsInt() - px(12) - top));
     }
 
     /** Lays the matches again when something of what is shown changed. */
@@ -123,7 +126,8 @@ final class MatchesCard {
             setHeight(0);
             toggled.run();
         }
-        StringBuilder look = new StringBuilder().append(open).append(Matches.dayStart(now));
+        Matches.Club own = tv.matches.mine();
+        StringBuilder look = new StringBuilder().append(open).append(Matches.dayStart(now)).append(own == null ? "" : own.id);
         for (Matches.Match m : all) {
             look.append('|').append(m.id).append(m.state).append(m.time).append(m.minute(now)).append(m.homeGoals).append('-').append(m.awayGoals)
                     .append(tv.matches.crest(m.home) != null).append(tv.matches.crest(m.away) != null);
@@ -134,6 +138,11 @@ final class MatchesCard {
         head.setBackground(open ? PageKit.round(day ? 0x80FFFFFF : 0x551E6A94, px(20)) : null);
         fillHead(all.isEmpty() ? null : all.get(0), now);
         list.removeAllViews();
+        if (own == null) {
+            LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-1, px(CHOOSE_HIGH - 12));
+            cl.setMargins(px(10), px(9), px(10), px(3));
+            list.addView(choose(), cl);
+        }
         for (int i = 1; i < all.size(); i++) {
             if (i > 1) {
                 View line = new View(tv.home);
@@ -152,16 +161,14 @@ final class MatchesCard {
         top.addView(kit.icon(DeckIcon.SPORT, ink, 26), new LinearLayout.LayoutParams(px(27), px(27)));
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(0, -2, 1f);
         nl.setMarginStart(px(14));
-        top.addView(text(L10n.t("المباريات"), 20, ink, open), nl);
+        if (m != null && tv.matches.mine(m)) top.addView(kit.starred(text(L10n.t("ناديك"), 20, ink, open), 21), nl);
+        else top.addView(text(L10n.t("المباريات"), 20, ink, open), nl);
         if (m == null) {
             top.addView(text(L10n.t("لا مباريات قريبة"), 15, sub, false));
         } else if (m.live(now)) {
             top.addView(pill(m.minute(now)), new LinearLayout.LayoutParams(-2, px(26)));
         } else {
-            long d = Matches.dayStart(m.time);
-            // English says the day in three letters: «Matches» stands whole beside it.
-            String name = d == Matches.dayStart(now) ? "" : (L10n.isEnglish() ? new SimpleDateFormat("EEE", Locale.US).format(new Date(d)) : Matches.dayName(d, now)) + " ";
-            top.addView(text(name + Matches.hour(m), 16, ink, true));
+            top.addView(text(day(m, now) + Matches.hour(m), 16, ink, true));
         }
         if (rows > 0) {
             ImageView arrow = kit.icon(DeckIcon.CHEVRON, sub, 22);
@@ -203,6 +210,28 @@ final class MatchesCard {
         head.addView(clubs, l);
     }
 
+    /** The day of a match that is not today's: its name, or its date when it is a week away or more. */
+    private static String day(Matches.Match m, long now) {
+        long d = Matches.dayStart(m.time), today = Matches.dayStart(now);
+        if (d == today) return "";
+        if (d >= Matches.dayAfter(today, 7)) return L10n.local(new SimpleDateFormat("d MMM", L10n.locale()).format(new Date(d))) + " · ";
+        // English says the day in three letters: «Matches» stands whole beside it.
+        return (L10n.isEnglish() ? new SimpleDateFormat("EEE", Locale.US).format(new Date(d)) : Matches.dayName(d, now)) + " ";
+    }
+
+    private View choose() {
+        LinearLayout b = kit.starred(text(L10n.t("اختر ناديك"), 17, ink, true), 22);
+        b.setGravity(Gravity.CENTER);
+        b.setBackground(PageKit.round(day ? 0x80FFFFFF : 0x1CFFFFFF, px(99)));
+        b.setContentDescription(L10n.t("اختر ناديك"));
+        b.setClickable(true);
+        b.setOnClickListener(v -> {
+            CarUi.squash(v);
+            tv.matchesPage.chooseClub();
+        });
+        return b;
+    }
+
     private View row(Matches.Match m, long now) {
         LinearLayout row = line();
         row.setPadding(px(14), 0, px(14), 0);
@@ -234,7 +263,7 @@ final class MatchesCard {
             row.addView(live, new LinearLayout.LayoutParams(px(66), -2));
             return row;
         }
-        TextView hour = text(Matches.hour(m), 17, ink, true), league = text(L10n.t(Matches.SHORT[m.league]), 14, sub, false);
+        TextView hour = text(day(m, now) + Matches.hour(m), 17, ink, true), league = text(L10n.t(Matches.SHORT[m.league]), 14, sub, false);
         hour.setGravity(Gravity.END);
         league.setGravity(Gravity.END);
         end.addView(hour, new LinearLayout.LayoutParams(-1, -2));
@@ -250,7 +279,8 @@ final class MatchesCard {
         one.addView(new Crest(tv.home, tv.matches, c, day), new LinearLayout.LayoutParams(px(26), px(26)));
         LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(0, -2, 1f);
         l.setMarginStart(px(9));
-        one.addView(text(tv.matches.name(c), 16.5f, ink, true), l);
+        TextView name = text(tv.matches.name(c), 16.5f, ink, true);
+        one.addView(tv.matches.mine(c) ? kit.starred(name, 18) : name, l);
         LinearLayout.LayoutParams ol = new LinearLayout.LayoutParams(-1, px(27));
         ol.topMargin = px(top);
         names.addView(one, ol);

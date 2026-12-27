@@ -310,6 +310,17 @@ final class PageKit {
         return d;
     }
 
+    /** A name, and after it the star of the driver's own club. */
+    LinearLayout starred(TextView name, float size) {
+        LinearLayout l = new LinearLayout(tv.home);
+        l.setGravity(Gravity.CENTER_VERTICAL);
+        l.addView(name, new LinearLayout.LayoutParams(-2, -2));
+        LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(px(size + 2), px(size + 2));
+        sl.setMarginStart(px(6));
+        l.addView(icon(DeckIcon.STAR, light() ? 0xFFEAB308 : 0xFFFACC15, size), sl);
+        return l;
+    }
+
     ImageView icon(int type, int color, float size) {
         ImageView iv = new ImageView(tv.home);
         iv.setScaleType(ImageView.ScaleType.CENTER);

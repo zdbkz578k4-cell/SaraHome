@@ -180,6 +180,22 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
   elif [[ -n "${lived:-}" ]]; then
     adb shell rm -f /data/data/$PKG/files/matches.json; lived=
   fi
+  # «+club=ID:NAME»: the driver's own club; «+goal=home|away»: that side scores in its match, 40 s after the start.
+  if [[ "$note" == *+club=* ]]; then
+    cb="${note#*+club=}"; cb="${cb%%[ ,]*}"; cn="${cb#*:}"; cn="${cn//_/ }"; cb="${cb%%:*}"
+    keys="$keys
+    <string name=\"club\">$cb&#10;$cn&#10;$cn&#10;https://a.espncdn.com/i/teamlogos/soccer/500/$cb.png</string>"
+  fi
+  if [[ "$note" == *+goal=* ]]; then
+    gd="${note#*+goal=}"
+    keys="$keys
+    <string name=\"goal_demo\">${gd%%[ ,]*}</string>"
+  fi
+  # «+even=off»: every radio station as loud as it is sent.
+  if [[ "$note" == *+even=off* ]]; then
+    keys="$keys
+    <boolean name=\"radio_even\" value=\"false\" />"
+  fi
   # «+keep=PKG:PKG»: the apps protected from the memory cleaning (its «لا تُلمس» group).
   if [[ "$note" == *+keep=* ]]; then
     kp="${note#*+keep=}"; kp="${kp%%[ ,]*}"
@@ -187,7 +203,7 @@ while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
     <set name=\"ram_keep\">$(printf '<string>%s</string>' ${kp//:/ })</set>"
   fi
   printf '%s\n' "$keys" | timeout 30 adb shell "cat > /data/local/tmp/keys.xml"
-  adb shell "rm -f $DATA/*.bak; grep -vE 'name=\"(ui_language|tv_backdrop_id|tv_day_night_mode|tv_day_night_tapped|daynight_v571|drive_mode|sky_at|hidden|tv_quran_[a-z_]+|radio_[a-z_]+|map_way_up|nav_[a-z]+|places_[a-z]+|google_asked|ram_keep|tube_[a-z_]+|dock_[a-z]+|usb_demo|sound_[a-z_]+|editorial_v470|bg_manual_v481|car_gps_init_v457)\"' /data/local/tmp/base.xml | grep -v '</map>' > $DATA/duo_home.xml; cat /data/local/tmp/keys.xml >> $DATA/duo_home.xml; echo '</map>' >> $DATA/duo_home.xml"
+  adb shell "rm -f $DATA/*.bak; grep -vE 'name=\"(ui_language|tv_backdrop_id|tv_day_night_mode|tv_day_night_tapped|daynight_v571|drive_mode|sky_at|hidden|tv_quran_[a-z_]+|radio_[a-z_]+|map_way_up|nav_[a-z]+|places_[a-z]+|google_asked|ram_keep|tube_[a-z_]+|dock_[a-z]+|usb_demo|sound_[a-z_]+|club|goal_demo|editorial_v470|bg_manual_v481|car_gps_init_v457)\"' /data/local/tmp/base.xml | grep -v '</map>' > $DATA/duo_home.xml; cat /data/local/tmp/keys.xml >> $DATA/duo_home.xml; echo '</map>' >> $DATA/duo_home.xml"
   owner="$(adb shell stat -c %u /data/data/$PKG | tr -d '\r')"
   adb shell "chown -R $owner:$owner /data/data/$PKG/shared_prefs; restorecon -R /data/data/$PKG/shared_prefs" >/dev/null 2>&1
   adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1

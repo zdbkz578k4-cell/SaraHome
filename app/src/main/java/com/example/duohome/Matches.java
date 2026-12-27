@@ -1,6 +1,7 @@
 package com.example.duohome;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Handler;
@@ -36,6 +37,9 @@ import org.json.JSONObject;
  * service of ESPN (no key and no account). All of it is read every few hours; while a match is on, its day is read every
  * minute. What was read last is kept, so the card is there before the internet is. The clubs' Arabic names are the home's
  * own (assets/i18n/clubs.tsv); their crests come from the same service and are kept too.
+ *
+ * 5.9.0-car (the approved mockup «ناديك أولًا»): the driver chooses a club once. Its match comes first in the card, and
+ * each goal of it is told as soon as it is heard.
  */
 final class Matches {
     /** The service's name of the competition, its name in full and in short, and its colour; the first is shown first. */
@@ -52,6 +56,15 @@ final class Matches {
     private static final long WHOLE = 6 * HOUR;
     /** No match lasts longer, with extra time and penalties. */
     private static final long LONGEST = 4 * HOUR;
+    /** The own club: its number, its two names and its crest, a line each. */
+    private static final String PREF_CLUB = "club";
+    /** A goal is told when the score before it was heard this lately; after a longer silence it is no news. */
+    private static final long NEWS = 3 * MINUTE;
+
+    interface Goals {
+        /** A goal in the own club's match, scored by the home side or by the other. */
+        void goal(Match m, boolean home);
+    }
 
     static final class Club {
         final String id, name, small, crest;
@@ -99,7 +112,11 @@ final class Matches {
     }
 
     private final Context context;
+    private final SharedPreferences prefs;
     private final Runnable changed;
+    private final Goals goals;
+    /** The own club, or null while none is chosen. */
+    private volatile Club mine;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Runnable tell = this::changed;
 
@@ -114,9 +131,13 @@ final class Matches {
 
     private volatile Map<String, String[]> names = Collections.emptyMap();
 
-    Matches(Context context, Runnable changed) {
-        this.context = context.getApplicationContext();
+    Matches(HomeActivity home, Runnable changed, Goals goals) {
+        this.context = home.getApplicationContext();
+        this.prefs = home.prefs;
         this.changed = changed;
+        this.goals = goals;
+        String[] own = prefs.getString(PREF_CLUB, "").split("\n", -1);
+        if (own.length == 4) mine = new Club(own[0], own[1], own[2], own[3], 0xFF64748B, 0xFF94A3B8);
         Net.IO.execute(() -> {
             if (!L10n.isEnglish()) names = readNames();
             final long[] at = new long[SLUGS.length];
@@ -128,6 +149,20 @@ final class Matches {
                 changed();
             });
         });
+        String demo = prefs.getString("goal_demo", null);
+        if (demo != null) main.postDelayed(() -> demo(demo.equals("home")), 40_000L);
+    }
+
+    /** The screenshot harness only: «goal_demo» = home|away, that side scores in the own club's match. */
+    private void demo(boolean home) {
+        List<Match> next = readKept(new long[SLUGS.length]);
+        for (Match m : next) {
+            if (!mine(m) || m.state != LIVE) continue;
+            m.heard = NetClock.now();
+            if (home) m.homeGoals = String.valueOf(Integer.parseInt(m.homeGoals) + 1);
+            else m.awayGoals = String.valueOf(Integer.parseInt(m.awayGoals) + 1);
+        }
+        take(next, NetClock.now());
     }
 
     private void changed() {
@@ -146,6 +181,32 @@ final class Matches {
         return all.isEmpty();
     }
 
+    /** The own club, or null. */
+    Club mine() {
+        return mine;
+    }
+
+    boolean mine(Club c) {
+        Club own = mine;
+        return own != null && own.id.equals(c.id);
+    }
+
+    boolean mine(Match m) {
+        return mine(m.home) || mine(m.away);
+    }
+
+    /** The own club from now on; null for none. */
+    void choose(Club c) {
+        mine = c;
+        prefs.edit().putString(PREF_CLUB, c == null ? null : c.id + "\n" + c.name + "\n" + c.small + "\n" + c.crest).apply();
+        if (c != null) {
+            // Its next match may be later than what was kept of the months read.
+            java.util.Arrays.fill(readAt, 0L);
+            nextWhole = 0L;
+        }
+        changed();
+    }
+
     /** The day's matches by their hour. */
     List<Match> on(long dayStart) {
         List<Match> out = new ArrayList<>();
@@ -155,17 +216,26 @@ final class Matches {
 
     /**
      * What the card shows: the matches being played (the Saudi league's first), then the rest of today's; on a day with
-     * nothing left, the nearest day's. The finished ones are not in it.
+     * nothing left, the nearest day's. The finished ones are not in it. The own club's match, on now or its next one, is
+     * the first of all; only on a day without it do the matches being played go before it.
      */
     List<Match> card(long now) {
         List<Match> live = new ArrayList<>(), coming = new ArrayList<>();
+        Match own = null;
         for (Match m : all) {
             if (m.live(now)) live.add(m);
             else if (m.coming(now)) coming.add(m);
+            else continue;
+            if (mine(m) && (own == null || m.live(now) && !own.live(now))) own = m;
         }
         live.sort(Comparator.comparingInt(m -> m.league));
+        int playing = live.size();
         long day = dayStart(live.isEmpty() && !coming.isEmpty() ? coming.get(0).time : now);
         for (Match m : coming) if (dayStart(m.time) <= day) live.add(m);
+        if (own != null) {
+            live.remove(own);
+            live.add(own.live(now) || dayStart(own.time) <= dayStart(now) ? 0 : playing, own);
+        }
         return live;
     }
 
@@ -273,6 +343,8 @@ final class Matches {
                 months.add(stamp("yyyyMM", now + (DAYS_AHEAD + 2) * DAY));
                 List<Match> got = new ArrayList<>();
                 for (String month : months) got.addAll(ask(league, month, now));
+                Club own = mine;
+                got.removeIf(m -> m.time > now + (DAYS_AHEAD + 2) * DAY && (own == null || !own.id.equals(m.home.id) && !own.id.equals(m.away.id)));
                 main.post(() -> {
                     List<Match> next = new ArrayList<>(got);
                     for (Match m : all) if (m.league != league) next.add(m);
@@ -314,8 +386,26 @@ final class Matches {
         long from = dayAfter(dayStart(now), -1);
         next.removeIf(m -> m.time < from);
         next.sort(Comparator.<Match>comparingLong(m -> m.time).thenComparingInt(m -> m.league).thenComparing(m -> m.id));
+        List<Match> before = all;
         all = next;
         changed();
+        if (mine == null) return;
+        for (Match m : next) {
+            if (!mine(m) || m.state != LIVE && m.state != DONE) continue;
+            for (Match was : before) {
+                if (!was.id.equals(m.id) || was.heard >= m.heard || m.heard - was.heard > NEWS) continue;
+                boolean home = more(m.homeGoals, was.homeGoals), away = more(m.awayGoals, was.awayGoals);
+                if (home || away) goals.goal(m, home && (!away || mine(m.home)));
+            }
+        }
+    }
+
+    private static boolean more(String now, String before) {
+        try {
+            return Integer.parseInt(now) > Integer.parseInt(before);
+        } catch (NumberFormatException none) {
+            return false;
+        }
     }
 
     private void finish() {
@@ -348,7 +438,6 @@ final class Matches {
                 m.timed = c.optBoolean("timeValid", true);
                 // Without an hour the service gives New York's midnight, which is the morning here: such a match goes last in its day.
                 m.time = iso.parse(e.getString("date")).getTime() + (m.timed ? 0L : 14 * HOUR);
-                if (m.time > now + (DAYS_AHEAD + 2) * DAY) continue;
                 String word = type.optString("name"), state = type.optString("state");
                 m.state = word.contains("POSTPONED") || word.contains("SUSPENDED") ? POSTPONED : word.contains("CANCELED") || word.contains("ABANDONED") ? CANCELLED
                         : state.equals("in") ? LIVE : state.equals("post") ? DONE : SOON;
@@ -440,7 +529,7 @@ final class Matches {
         return new Club(r.getString(0), r.getString(1), r.getString(2), r.getString(3), r.getInt(4), r.getInt(5));
     }
 
-    private static void write(File file, byte[] data) throws IOException {
+    static void write(File file, byte[] data) throws IOException {
         File fresh = new File(file.getPath() + ".new");
         try (FileOutputStream out = new FileOutputStream(fresh)) {
             out.write(data);

@@ -55,6 +55,7 @@ final class CarHome {
     final SettingsPage settingsPage;
     /** 5.8.0-car: the matches: a line in the sources' card and a page by dates. */
     final Matches matches;
+    final LeagueTables tables;
     final MatchesPage matchesPage;
     final QuranLibrary library;
     /** The passengers' screen on a second display. */
@@ -104,7 +105,8 @@ final class CarHome {
         this.filesPage = new FilesPage(this);
         this.settingsPage = new SettingsPage(this);
         this.matchesPage = new MatchesPage(this);
-        this.matches = new Matches(home, this::matchesChanged);
+        this.matches = new Matches(home, this::matchesChanged, new GoalBanner(this)::show);
+        this.tables = new LeagueTables(home.getApplicationContext(), this.matchesPage::refresh);
         this.rear = new RearScreen(this);
         this.theme = CarBackdrops.now(home.prefs);
         if (!home.prefs.getBoolean("car_v500_cleanup", false)) {

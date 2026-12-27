@@ -280,6 +280,14 @@ final class SettingsPage {
                         L10n.t("يُقرأ إشعار التوجيه من خرائط قوقل وحده، ولا يُحفظ")),
                 chip(L10n.t(wheel ? "مسموحة" : "تحتاج إذنًا"), wheel)));
 
+        boolean even = prefs.getBoolean(QuranPlayer.PREF_EVEN, true);
+        cards.add(switchCard(DeckIcon.RADIO, L10n.t("علو واحد للإذاعات"), L10n.t(even ? "يرفع الإذاعة المنخفضة ويخفض العالية، فلا تلمس الصوت كلما بدّلت الإذاعة"
+                : "كل إذاعة بعلوها الأصلي"), even, () -> {
+            prefs.edit().putBoolean(QuranPlayer.PREF_EVEN, !even).apply();
+            tv.quran.level();
+            fill();
+        }, null));
+
         Set<String> keys = home.hiddenKeys();
         LinearLayout hidden = new LinearLayout(home);
         for (HomeActivity.AppEntry e : home.apps) {
@@ -295,11 +303,10 @@ final class SettingsPage {
             scroll.addView(hidden);
             strip = scroll;
         }
-        View wide = card(DeckIcon.HIDE, L10n.t("التطبيقات المخفية"), L10n.t(strip != null ? "المس «إظهار» ليرجع التطبيق إلى مكانه"
-                : "لا توجد تطبيقات مخفية. لإخفاء تطبيق اضغط عليه مطولًا في «كل التطبيقات»"), strip);
+        cards.add(card(DeckIcon.HIDE, L10n.t("التطبيقات المخفية"), L10n.t(strip != null ? "المس «إظهار» ليرجع التطبيق إلى مكانه"
+                : "لا توجد تطبيقات مخفية. لإخفاء تطبيق اضغط عليه مطولًا في «كل التطبيقات»"), strip));
         LinearLayout body = column();
         rows(body, cards);
-        rows(body, Collections.singletonList(wide));
         return body;
     }
 

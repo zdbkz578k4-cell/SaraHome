@@ -13,6 +13,7 @@
 #   top               which app is in front and what it was opened with
 #   home              back to Sara Home (the emulator's own home button opens its own launcher)
 #   play  next  back  the wheel's play and next keys, and the box's back button
+#   goal              the picture of a goal just told («+goal»); loud:SECONDS  how loud what is heard is (Loud.java)
 #   type:WORDS        typed where the cursor is (Latin letters)
 #   write:WORDS       the same in any letters (Fingers.java); enter: the keyboard's own search key
 #   guide:LON:LAT     Google Maps itself guides there, with its first questions answered; roll:METRES drives on it
@@ -58,15 +59,17 @@ map_snap() {
 
 map_said() { adb shell "logcat -d -s SaraHome:I | grep -cE 'voice: (recorded|the box says)'" | tr -d '\r'; }
 
-map_fingers() {
-  if ! adb shell ls /data/local/tmp/fingers.dex >/dev/null 2>&1; then
+map_java() { # one of the little programs beside this file, on the device: its name, then its words
+  local name="$1"; shift
+  if ! adb shell ls "/data/local/tmp/$name.dex" >/dev/null 2>&1; then
     local w; w="$(mktemp -d)"; local sdk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
-    javac -d "$w" -cp "$(ls -d "$sdk"/platforms/android-*/android.jar | sort -V | tail -1)" "$HERE/Fingers.java" \
+    javac -d "$w" -cp "$(ls -d "$sdk"/platforms/android-*/android.jar | sort -V | tail -1)" "$HERE/$name.java" \
       && "$(ls -d "$sdk"/build-tools/*/d8 | sort -V | tail -1)" --min-api 30 --output "$w" "$w"/*.class \
-      && adb push "$w/classes.dex" /data/local/tmp/fingers.dex >/dev/null
+      && adb push "$w/classes.dex" "/data/local/tmp/$name.dex" >/dev/null
   fi
-  adb shell CLASSPATH=/data/local/tmp/fingers.dex app_process / Fingers "$@"
+  adb shell CLASSPATH="/data/local/tmp/$name.dex" app_process / "$name" "$@"
 }
+map_fingers() { map_java Fingers "$@"; }
 
 map_steps() {
   local step a b c d
@@ -106,6 +109,11 @@ map_steps() {
       eject) adb shell sm unmount "$SOUND_CARD"; sleep 1 ;;
       insert) adb shell sm mount "$SOUND_CARD"; sleep 1 ;;
       snap) map_snap ;;
+      goal) # «+goal»: the picture is taken as soon as the goal is told
+            for i in $(seq 60); do adb shell logcat -d -s SaraHome:I | grep -a "goal: " && break; sleep 1; done
+            sleep 1; map_snap ;;
+      loud) map_java Loud "$a"; adb shell logcat -d -s SaraHome:I | grep -a "radio level" | tail -1
+            adb shell dumpsys media.audio_flinger | grep -aiA12 "loudness enhancer" | grep -aE "Loudness|State|Enabled|enabled|Status" | head -6 | sed 's/^ */effect: /' ;;
       see) adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1
            echo "on screen: $(adb shell cat /data/local/tmp/ui.xml | grep -oE 'text="[^"]+"' | cut -c7- | tr '\n' ' ' | cut -c1-600)" ;;
       card) # in Android's folder window: the card in the side list, whatever it is called there

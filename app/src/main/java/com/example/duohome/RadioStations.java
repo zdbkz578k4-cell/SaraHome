@@ -153,6 +153,53 @@ final class RadioStations {
         }
     }
 
+    /**
+     * 5.9.0-car («علو واحد للإذاعات»): how loud the station is sent, in tenths of a LUFS, as measured in December 2026
+     * (tools/radio/check.py); 0 for one that did not answer then.
+     */
+    static int loudness(String id) {
+        switch (id) {
+            case "saudia": return -341;
+            case "riyadh": return -263;
+            case "jeddah": return -311;
+            case "khuzama": return -300;
+            case "mbcfm": return -170;
+            case "panorama": return -164;
+            case "alifalif": return -163;
+            case "emarat": return -152;
+            case "abudhabi": return -155;
+            case "khaleejiya": return -144;
+            case "kuwait": return -211;
+            case "qatar": return -144;
+            case "halafm": return -117;
+            case "arabiya": return -293;
+            case "skynews": return -279;
+            case "jazeera": return -228;
+            case "araby": return -239;
+            case "bbc": return -192;
+            case "mega": return -203;
+            case "hits882": return -133;
+            case "vdl": return -204;
+            case "sawtelghad": return -99;
+            case "mazaj": return -144;
+            case "hayat": return -140;
+            case "raya": return -141;
+            case "sumer": return -183;
+            case "damascus": return -144;
+            case "medi1": return -209;
+            case "aswat": return -181;
+            case "mosaique": return -81;
+            case "diwan": return -109;
+            case "tunisie": return -117;
+            case "makkah": return -204;
+            case "cairoquran": return -301;
+            case "sharjahquran": return -226;
+            case "kuwaitquran": return -142;
+            case "omanquran": return -230;
+            default: return 0;
+        }
+    }
+
     /** The bundled logo's drawable, or 0 when the station has none. */
     static int logo(Context context, String id) {
         return context.getResources().getIdentifier("radio_" + id, "drawable", context.getPackageName());

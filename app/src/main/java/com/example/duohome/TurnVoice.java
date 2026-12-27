@@ -17,6 +17,7 @@ import android.os.SystemClock;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.speech.tts.Voice;
+import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -377,14 +378,16 @@ final class TurnVoice {
             on.addView(bubble, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.LEFT));
         }
         words.setText("«" + said + "»");
+        int edge = Math.round(24 * u), around = bubble.getPaddingLeft(), spec = View.MeasureSpec.UNSPECIFIED;
+        // No wider than the room beside the dial's buttons: a street with a long name takes a second line.
+        words.setMaxWidth(Math.round(Math.min(500 * u, on.getWidth() / 2f - (24 + 150 + 191) * u)));
         // Its point over the car; the bubble itself stays on the screen.
         PointF car = tv.map.carPlace();
-        int spec = View.MeasureSpec.UNSPECIFIED;
         bubble.measure(spec, spec);
-        int w = bubble.getMeasuredWidth(), h = bubble.getMeasuredHeight(), edge = Math.round(24 * u);
+        int w = bubble.getMeasuredWidth() - 2 * around;
         float left = Math.max(edge, Math.min(on.getWidth() - w - edge, car.x - w * 0.45f));
-        bubble.setTranslationX(left);
-        bubble.setTranslationY(car.y - 50 * u - h);
+        bubble.setTranslationX(left - around);
+        bubble.setTranslationY(car.y - 50 * u - bubble.getMeasuredHeight());
         View point = bubble.getChildAt(1);
         point.setTranslationX(Math.max(28 * u, Math.min(w - 68 * u, car.x - left - 20 * u)));
         point.setVisibility(tv.map.onCar() ? View.VISIBLE : View.INVISIBLE);
@@ -398,6 +401,9 @@ final class TurnVoice {
         all.setOrientation(LinearLayout.VERTICAL);
         all.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         all.setElevation(24 * u); // over the dial, which has buttons of its own
+        int around = Math.round(26 * u); // the room of its shadow
+        all.setPadding(around, around, around, 0);
+        all.setClipToPadding(false);
         LinearLayout box = new LinearLayout(home);
         box.setLayoutDirection(L10n.dir());
         box.setGravity(Gravity.CENTER_VERTICAL);
@@ -415,7 +421,7 @@ final class TurnVoice {
         words.setTextSize(TypedValue.COMPLEX_UNIT_PX, 24 * u);
         words.setTypeface(Fonts.of(700));
         words.setMaxLines(2);
-        words.setMaxWidth(Math.round(500 * u));
+        words.setEllipsize(TextUtils.TruncateAt.END);
         words.setTextDirection(L10n.textDir());
         LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(-2, -2);
         wl.setMarginStart(Math.round(16 * u));

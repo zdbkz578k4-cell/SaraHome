@@ -30,6 +30,11 @@ TURN = {"tl": ("انعطف يسارًا", "turn left"), "tr": ("انعطف يم�
 NTH = [("الأول", "first"), ("الثاني", "second"), ("الثالث", "third"), ("الرابع", "fourth"), ("الخامس", "fifth"),
        ("السادس", "sixth"), ("السابع", "seventh")]
 
+# The same words with their vowels marked, where the voice slips without them.
+MARKED = {"now_xr": "اُخْرُجْ يَمينًا الآن.", "100_tshl": "بعد مائة متر، انعطف بحدة لليسار.", "200_tshl": "بعد مائتي متر، انعطف بحدة لليسار.",
+          "200_kl": "بعد مِئَتَيْ مِتر، ابقَ على اليسار.", "200_xl": "بعد مِئَتَيْ مِتر، اُخْرُجْ يَسارًا.", "200_xr": "بعد مِئَتَيْ مِتر، اُخْرُجْ يَمينًا.",
+          "200_tu": "بعد مِئَتَيْ مِتر، استدر للخلف.", "600_xl": "بعد ستمئة متر، اُخْرُجْ يَسارًا."}
+
 
 def words(lang):
     """Each recording's name and what it says."""
@@ -75,6 +80,7 @@ def main():
     for name, text in words(lang).items():
         if only and name not in only:
             continue
+        text = MARKED.get(name, text) if lang == "ar" else text
         best = (-1, None, "")
         for take in range(1, TAKES + 1):
             g = sherpa_onnx.GenerationConfig()

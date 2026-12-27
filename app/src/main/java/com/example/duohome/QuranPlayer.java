@@ -10,6 +10,7 @@ import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.MediaMetadata;
 import android.media.MediaPlayer;
+import android.media.audiofx.LoudnessEnhancer;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
 import android.os.Build;
@@ -176,6 +177,13 @@ final class QuranPlayer {
     private AudioFocusRequest focusRequest;
     /** Lowered while another app's voice speaks over the Quran, or while the home's own says a turn. */
     private boolean ducked, hushed;
+
+    /** «علو واحد للإذاعات» (the approved mockup): every station is heard as loud as this, in tenths of a LUFS. */
+    static final String PREF_EVEN = "radio_even";
+    private static final int EVEN = -200;
+    /** Android's loudness effect, for a station that has to be raised; one that has to be lowered needs only {@link #lowered}. */
+    private LoudnessEnhancer raised;
+    private float lowered = 1f;
     private boolean noisyRegistered;
     private int mode;
     private int radioIndex;
@@ -280,9 +288,40 @@ final class QuranPlayer {
         volume();
     }
 
+    /** How much louder a station is to be made, in tenths of a dB; below 0 for one that is sent too loud. */
+    static int evenBy(String station) {
+        int sent = RadioStations.loudness(station);
+        return sent == 0 ? 0 : EVEN - sent;
+    }
+
+    /** The station that plays, raised or lowered to the loudness of them all; also when the setting is changed. */
+    void level() {
+        unraise();
+        int by = mode == MODE_FM && prefs.getBoolean(PREF_EVEN, true) ? evenBy(fmStation().id) : 0;
+        lowered = by < 0 ? (float) Math.pow(10, by / 200.0) : 1f;
+        if (player == null) return;
+        if (by > 0) {
+            try {
+                raised = new LoudnessEnhancer(player.getAudioSessionId());
+                raised.setTargetGain(by * 10); // it takes hundredths of a dB, and holds the peaks back itself
+                raised.setEnabled(true);
+            } catch (RuntimeException e) {
+                Net.warn("radio level", e); // a box without the effect: the station stays as it is sent
+            }
+        }
+        if (mode == MODE_FM) android.util.Log.i(Net.TAG, "radio level: " + fmStation().id + " " + by / 10f + " dB");
+        volume();
+    }
+
+    private void unraise() {
+        if (raised == null) return;
+        try { raised.release(); } catch (Exception ignored) {}
+        raised = null;
+    }
+
     private void volume() {
         if (player == null) return;
-        float v = ducked || hushed ? 0.20f : 1f;
+        float v = (ducked || hushed ? 0.20f : 1f) * lowered;
         try { player.setVolume(v, v); } catch (Exception ignored) {}
     }
 
@@ -1229,7 +1268,7 @@ final class QuranPlayer {
                 return true;
             });
             player = mp;
-            volume();
+            level();
             mp.prepareAsync();
         } catch (Exception e) {
             main.removeCallbacks(bufferWatchdog);
@@ -1264,6 +1303,7 @@ final class QuranPlayer {
 
     /** Frees the MediaPlayer only; the audio focus and the noise receiver stay as they are. */
     private void releaseMediaPlayer() {
+        unraise();
         if (player != null) {
             MediaPlayer old = player;
             player = null;
