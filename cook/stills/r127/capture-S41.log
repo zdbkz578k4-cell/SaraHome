@@ -1,0 +1,36 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1387
+WaitTime: 1394
+Complete
+S41 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S41 map: fix done
+S41 map: drag:120:480:330:420 done
+S41 map: tap:90:450 done
+S41 map: wait:14 done
+S41 map: touch «ابدأ»
+S41 map: text:ابدأ done
+S41 map: wait:2 done
+S41 map: https://routing.openstreetmap.de/routed-car: 679 m
+S41 map: driving 20 seconds
+S41 map: drive:250 done
+S41 map: location: last location=Location[gps 24.712683,46.673080 hAcc=5.0 et=+2m44s768ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S41 map: location: last location=null
+S41 map: location: 10192/com.example.duohome/1C248B83 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S41 map: location: last location=Location[fused 24.712849,46.673081 hAcc=5.0 et=+2m44s768ms alt=600.0 vAcc=0.45208332 vel=15.884492 sAcc=0.5 bear=309.61392 bAcc=30.0]
+S41 map: location: 10192/com.example.duohome/1C248B83 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S41 map: location: last location=Location[gps 24.712683,46.673080 hAcc=5.0 et=+2m44s768ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S41 map: location: 12-27 23:47:34.894: fused provider +registration 10192/com.example.duohome/C00C7CA1 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S41 map: location: 12-27 23:47:34.967: fused provider +registration 10192/com.example.duohome/72128A6C -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S41 Total frames rendered: 118
+S41 Janky frames: 118 (100.00%)
+S41 Janky frames (legacy): 84 (71.19%)
+S41 50th percentile: 450ms
+S41 90th percentile: 750ms
+S41 99th percentile: 1150ms
+S41 50th gpu percentile: 4950ms
+S41 90th gpu percentile: 4950ms
+S41 99th gpu percentile: 4950ms
+S41 1280x720 ar - drive=off: 620071 bytes
