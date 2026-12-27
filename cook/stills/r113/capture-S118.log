@@ -1,0 +1,55 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: WARM
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1046
+WaitTime: 1049
+Complete
+S118 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S118 map: fix:39.2352:21.5499 done
+S118 map: Starting: Intent { act=android.intent.action.VIEW dat=google.navigation: pkg=com.google.android.apps.maps }
+S118 map: google says: android.title=SpannableString (0 m)
+S118 map: google says: android.subText=String (8 min · 7.4 km · 10:52 PM ETA)
+S118 map: google says: android.text=SpannableString (Route 5 Route 55M Ring Rd)
+S118 map: guide:39.1854:21.5306 done
+S118 map: LaunchState: HOT
+S118 map: Activity: com.example.duohome/.HomeActivity
+S118 map: home done
+S118 map: wait:3 done
+S118 map: https://routing.openstreetmap.de/routed-car: 8172 m
+S118 map: google says: android.title=SpannableString (130 m)
+S118 map: google says: android.subText=String (10 min · 7.8 km · 10:55 PM ETA)
+S118 map: google says: android.text=SpannableString (Sharp left)
+S118 map: roll:260 done
+S118 map: on screen: 10:30" ص" 16°" 120 م" الوصول 10:55" 10 د · 7.7 كم" Sharp left" من خرائط قوقل" محسوب فيه الزحام" المس لاختيار مقطع من يوتيوب" إذاعة القرآن الكريم — تلاوات متنوعة" إذاعة مباشرة 24 ساعة" مباشر" القرآن" الإذاعة" المباريات" د 44" بالاس" 0" –" 0" آرسنال" التالية:" إذاعة الشيخ ماهر المعيقلي" Maps" YT Music" YouTube" Phone" Calendar" Chrome" Clock" Contacts" Drive" كل التطبيقات" القائمة" OpenFreeMap · © OpenMapTiles · © OpenStreetMap" إلى أين؟" 46" كم/س" 
+S118 map: see done
+S118 map: touch «الملاحة»
+S118 map: desc:الملاحة done
+S118 map: wait:5 done
+S118 map: front: topResumedActivity=ActivityRecord{6aff2cb u0 com.google.android.apps.maps/com.google.android.maps.MapsActivity t10}
+S118 map: front: Intent { act=android.intent.action.VIEW dat=google.navigation:q=21.5306,39.1854 flg=0x10000000 pkg=com.google.android.apps.maps cmp=com.google.android.apps.maps/com.google.android.maps.MapsActivity }
+S118 map: top done
+S118 map: LaunchState: HOT
+S118 map: Activity: com.example.duohome/.HomeActivity
+S118 map: home done
+S118 map: wait:2 done
+S118 map: on screen: 10:30" ص" 16°" 110 م" الوصول 10:55" 10 د · 7.7 كم" Sharp left" من خرائط قوقل" محسوب فيه الزحام" المس لاختيار مقطع من يوتيوب" إذاعة القرآن الكريم — تلاوات متنوعة" إذاعة مباشرة 24 ساعة" مباشر" القرآن" الإذاعة" المباريات" د 44" بالاس" 0" –" 0" آرسنال" التالية:" إذاعة الشيخ ماهر المعيقلي" Maps" YT Music" YouTube" Phone" Calendar" Chrome" Clock" Contacts" Drive" كل التطبيقات" القائمة" OpenFreeMap · © OpenMapTiles · © OpenStreetMap" إلى أين؟" 46" كم/س" 
+S118 map: see done
+S118 map: location: last location=Location[gps 21.551308,39.234425 hAcc=5.0 et=+4m0s393ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S118 map: location: last location=null
+S118 map: location: 10192/com.example.duohome/F441D6DB Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S118 map: location: last location=Location[fused 21.551417,39.234425 hAcc=5.0 et=+4m0s393ms alt=600.0 vAcc=0.4 vel=10.363159 sAcc=0.5 bear=0.00247992 bAcc=30.0]
+S118 map: location: 10192/com.example.duohome/F441D6DB Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S118 map: location: last location=Location[gps 21.551308,39.234425 hAcc=5.0 et=+4m0s393ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S118 map: location: 12-27 19:42:57.983: fused provider +registration 10192/com.example.duohome/6B201072 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S118 map: location: 12-27 19:42:59.140: fused provider +registration 10192/com.example.duohome/CAF97F2C -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S118 Total frames rendered: 113
+S118 Janky frames: 112 (99.12%)
+S118 Janky frames (legacy): 105 (92.92%)
+S118 50th percentile: 800ms
+S118 90th percentile: 1300ms
+S118 99th percentile: 1800ms
+S118 50th gpu percentile: 4950ms
+S118 90th gpu percentile: 4950ms
+S118 99th gpu percentile: 4950ms
+S118 1920x720 ar - drive=off: 584878 bytes
