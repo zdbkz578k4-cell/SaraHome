@@ -1,0 +1,34 @@
+first run: migration flags not written yet (try 1)
+first run: migration flags not written yet (try 2)
+first run: migration flags not written yet (try 3)
+no base prefs
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1524
+WaitTime: 1541
+Complete
+S112 prefs after launch: 
+S112 map: fix done
+S112 map: wait:5 done
+S112 map: on screen: 7:35" م" 16°" الأحد 27 ديسمبر" غائم · 21° / 11°" المس لاختيار مقطع من يوتيوب" يوتيوب" ملء الشاشة" إذاعة القرآن الكريم — تلاوات متنوعة" إذاعة مباشرة 24 ساعة" مباشر" القرآن" الإذاعة" المباريات" د 35" بالاس" 0" –" 0" آرسنال" التالية:" إذاعة الشيخ ماهر المعيقلي" OpenFreeMap · © OpenMapTiles · © OpenStreetMap" إلى أين؟" 
+S112 map: see done
+S112 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m23s590ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S112 map: location: last location=null
+S112 map: location: 10192/com.example.duohome/8367CE22 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S112 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+1m23s590ms alt=600.0 vAcc=0.47916666 vel=0.0 sAcc=0.5]
+S112 map: location: 10192/com.example.duohome/8367CE22 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S112 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m23s590ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S112 map: location: 12-27 19:34:36.198: fused provider +registration 10192/com.example.duohome/BF83B0AD -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S112 map: location: 12-27 19:34:36.423: gps provider +registration 10192/com.example.duohome/7A502671 -> Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S112 Total frames rendered: 22
+S112 Janky frames: 22 (100.00%)
+S112 Janky frames (legacy): 17 (77.27%)
+S112 50th percentile: 400ms
+S112 90th percentile: 950ms
+S112 99th percentile: 1200ms
+S112 50th gpu percentile: 4950ms
+S112 90th gpu percentile: 4950ms
+S112 99th gpu percentile: 4950ms
+S112 1920x720 ar - drive=off: 1044707 bytes
