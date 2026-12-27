@@ -1,0 +1,65 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 949
+WaitTime: 951
+Complete
+S127 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S127 map: fix:39.2352:21.5499 done
+S127 map: touch «إلى أين؟»
+S127 map: desc:إلى_أين؟ done
+S127 map: /tmp/tmp.2lRjaB0CCN/classes.dex: 1 file pushed, 0 skipped. 93.2 MB/s (5116 bytes in 0.000s)
+S127 map: write true
+S127 map: write:مول done
+S127 map: search key true
+S127 map: enter done
+S127 map: wait:9 done
+S127 map: touch «ابدأ هنا»
+S127 map: text:ابدأ_هنا done
+S127 map: wait:9 done
+S127 map: https://routing.openstreetmap.de/routed-car: 7956 m
+S127 map: driving 116 seconds
+S127 map: picture S127-1.png
+S127 map: picture S127-2.png
+S127 map: picture S127-3.png
+S127 map: picture S127-4.png
+S127 map: picture S127-5.png
+S127 map: picture S127-6.png
+S127 map: picture S127-7.png
+S127 map: 12-28 02:33:48.413  6095  6601 I SaraHome: voice: the box's own is null
+S127 map: 12-28 02:34:18.002  6095  6095 I SaraHome: voice: recorded 200_tsll
+S127 map: 12-28 02:34:21.092  6095  6095 I SaraHome: voice: said, 3131 ms
+S127 map: 12-28 02:34:34.878  6095  6095 I SaraHome: voice: recorded now_tsll
+S127 map: 12-28 02:34:37.161  6095  6095 I SaraHome: voice: said, 2335 ms
+S127 map: 12-28 02:34:44.517  6095  6095 I SaraHome: voice: recorded 600_tl
+S127 map: 12-28 02:34:47.032  6095  6095 I SaraHome: voice: said, 2574 ms
+S127 map: 12-28 02:35:24.917  6095  6095 I SaraHome: voice: recorded 200_tl
+S127 map: 12-28 02:35:27.203  6095  6095 I SaraHome: voice: said, 2316 ms
+S127 map: 12-28 02:35:41.700  6095  6095 I SaraHome: voice: recorded now_tl
+S127 map: 12-28 02:35:43.277  6095  6095 I SaraHome: voice: said, 1604 ms
+S127 map: 12-28 02:36:02.350  6095  6095 I SaraHome: voice: recorded 200_tr
+S127 map: 12-28 02:36:05.140  6095  6095 I SaraHome: voice: said, 2805 ms
+S127 map: 12-28 02:36:15.880  6095  6095 I SaraHome: voice: recorded now_tr
+S127 map: 12-28 02:36:17.427  6095  6095 I SaraHome: voice: said, 1574 ms
+S127 map: drive:1500:voice done
+S127 map: on screen: 9:30" م" 13°" الأحد 27 ديسمبر" غائم · 23° / 12°" 2.9 كم" انعطف قليلًا لليسار" الوصول 2:43" 7 د · 6.5 كم" المس لاختيار مقطع من يوتيوب" ملء الشاشة" إذاعة القرآن الكريم — تلاوات متنوعة" إذاعة مباشرة 24 ساعة" مباشر" Maps" YT Music" YouTube" Phone" Calendar" Chrome" Clock" Contacts" Drive" كل التطبيقات" القائمة" OpenFreeMap · © OpenMapTiles · © OpenStreetMap · OSRM" 46" كم/س" 
+S127 map: see done
+S127 map: location: last location=Location[gps 21.547968,39.227080 hAcc=5.0 et=+5m25s613ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S127 map: location: last location=null
+S127 map: location: 10192/com.example.duohome/4F7C9518 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S127 map: location: last location=Location[fused 21.548106,39.227054 hAcc=5.0 et=+5m25s613ms alt=600.0 vAcc=0.4 vel=12.616312 sAcc=0.5 bear=350.28857 bAcc=30.0]
+S127 map: location: 10192/com.example.duohome/4F7C9518 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S127 map: location: last location=Location[gps 21.547968,39.227080 hAcc=5.0 et=+5m25s613ms alt=600.0 vAcc=0.5 vel=12.8611 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S127 map: location: 12-27 23:32:30.901: fused provider +registration 10192/com.example.duohome/8AE5B2F7 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S127 map: location: 12-27 23:32:30.961: fused provider +registration 10192/com.example.duohome/C3D089D0 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S127 Total frames rendered: 2015
+S127 Janky frames: 1996 (99.06%)
+S127 Janky frames (legacy): 1983 (98.41%)
+S127 50th percentile: 121ms
+S127 90th percentile: 350ms
+S127 99th percentile: 550ms
+S127 50th gpu percentile: 4950ms
+S127 90th gpu percentile: 4950ms
+S127 99th gpu percentile: 4950ms
+S127 1920x720 ar - drive=off: 658898 bytes
