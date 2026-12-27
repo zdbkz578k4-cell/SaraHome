@@ -1,0 +1,36 @@
+12-28 01:42:12.498  5396  5450 I Mbgl-EGLConfigChooser: In emulator: false
+12-28 01:42:13.223  5396  5396 V Mbgl-ConnectivityReceiver: connected - true
+12-28 01:42:13.277  5396  5484 I Mbgl    : {TextureViewRend}[General]: GPU Identifier: Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+12-28 01:42:17.207  5396  5551 I Mbgl-HttpRequest: Request failed due to a connection error: Unable to resolve host "tiles.openfreemap.org": No address associated with hostname 
+12-28 01:42:17.212  5396  5440 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-28 01:42:17.212  5396  5549 I Mbgl-HttpRequest: Request failed due to a connection error: Unable to resolve host "tiles.openfreemap.org": No address associated with hostname 
+12-28 01:42:17.273  5396  5440 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/fonts/Noto%20Sans%20Bold/65024-65279.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-28 01:42:17.285  5396  5450 E Mbgl    : {TextureViewRend}[Style]: Failed to load glyph range 1536-1791 for font stack Noto Sans Regular:( Unable to resolve host "tiles.openfreemap.org": No address associated with hostname)
+12-28 01:42:17.285  5396  5450 E Mbgl    : {TextureViewRend}[Style]: Failed to load glyph range 65024-65279 for font stack Noto Sans Bold:( Unable to resolve host "tiles.openfreemap.org": No address associated with hostname)
+12-28 01:42:17.343  5396  5396 V Mbgl-ConnectivityReceiver: connected - true
+12-28 01:42:17.343  5396  5396 V Mbgl-ConnectivityReceiver: connected - true
+12-28 01:42:17.510  5396  5549 I Mbgl-HttpRequest: Request failed due to a connection error: Unable to resolve host "tiles.openfreemap.org": No address associated with hostname 
+12-28 01:42:17.511  5396  5440 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-28 01:42:17.511  5396  5450 E Mbgl    : {TextureViewRend}[Style]: Failed to load glyph range 1536-1791 for font stack Noto Sans Regular:( Unable to resolve host "tiles.openfreemap.org": No address associated with hostname)
+12-28 01:42:18.321  5396  5549 I Mbgl-HttpRequest: Request failed due to a connection error: Unable to resolve host "tiles.openfreemap.org": No address associated with hostname 
+12-28 01:42:18.321  5396  5440 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/fonts/Noto%20Sans%20Bold/65024-65279.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-28 01:42:18.328  5396  5450 E Mbgl    : {TextureViewRend}[Style]: Failed to load glyph range 65024-65279 for font stack Noto Sans Bold:( Unable to resolve host "tiles.openfreemap.org": No address associated with hostname)
+12-28 01:42:18.511  5396  5549 I Mbgl-HttpRequest: Request failed due to a connection error: Unable to resolve host "tiles.openfreemap.org": No address associated with hostname 
+12-28 01:42:18.511  5396  5440 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-28 01:42:18.512  5396  5450 E Mbgl    : {TextureViewRend}[Style]: Failed to load glyph range 1536-1791 for font stack Noto Sans Regular:( Unable to resolve host "tiles.openfreemap.org": No address associated with hostname)
+12-28 01:42:21.647  5396  5552 I Mbgl-HttpRequest: Request failed due to a connection error: Unable to resolve host "tiles.openfreemap.org": No address associated with hostname 
+12-28 01:42:21.670  5396  5440 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-28 01:42:21.670  5396  5550 I Mbgl-HttpRequest: Request failed due to a connection error: Unable to resolve host "tiles.openfreemap.org": No address associated with hostname 
+12-28 01:42:21.681  5396  5440 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-28 01:42:21.906  5396  5551 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-28 01:42:22.015  5396  5549 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-28 01:42:22.063  5396  5440 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1536-1791.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-28 01:42:22.233  5396  5396 V Mbgl-ConnectivityReceiver: connected - true
+12-28 01:42:22.335  5396  5440 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/fonts/Noto%20Sans%20Bold/65024-65279.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-28 01:42:22.335  5396  5450 E Mbgl    : {TextureViewRend}[Style]: Failed to load glyph range 0-255 for font stack Noto Sans Regular:( Unable to resolve host "tiles.openfreemap.org": No address associated with hostname)
+12-28 01:42:22.336  5396  5450 E Mbgl    : {TextureViewRend}[Style]: Failed to load glyph range 65024-65279 for font stack Noto Sans Regular:( Unable to resolve host "tiles.openfreemap.org": No address associated with hostname)
+12-28 01:42:22.346  5396  5396 V Mbgl-ConnectivityReceiver: connected - true
+12-28 01:42:22.836  5396  5549 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-28 01:42:22.845  5396  5551 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-28 01:42:22.847  5396  5440 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65024-65279.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-28 01:42:22.896  5396  5440 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.

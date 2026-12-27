@@ -1,0 +1,34 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 966
+WaitTime: 979
+Complete
+S32 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S32 map: touch «يوتيوب»
+S32 map: desc:يوتيوب done
+S32 map: wait:15 done
+S32 map: touch «الأخبار»
+S32 map: text:الأخبار done
+S32 map: wait:20 done
+S32 map: on screen: يوتيوب" ابحث عن مقطع أو قناة" الرائج" قنواتي" متابعة المشاهدة" الأخبار" الرياضة" مباشر" الموسيقى" 10:46" الخامسة | هتافات تدعو لقتل أحمد الطيبي.. احتجاجات أنصار نتنياهو تتصاعد" ⁨AlArabiya العربية⁩ • ⁨12 ألف مشاهدة⁩ • ⁨قبل 6 ساعات⁩" 52:17" نشرة 13 غرينيتش | كتائب حزب الله تجمد نشاطها.. وغارات إسرائيلية في لبنان" ⁨AlHadath الحدث⁩ • ⁨10 ألف مشاهدة⁩ • ⁨قبل 8 ساعات⁩" 50:34" الحدث اليمني | تعز تواصل التصدي للهجمات الحوثية.. وتوقف العمل في مشروع خور المكلا" ⁨AlHadath الحدث⁩ • ⁨17 ألف مشاهدة⁩ • ⁨قبل 5 ساعات⁩" 5:28" مستشار: إثيوبيا فشلت في التفريق بين مصر والسودان" ⁨AlHadath الحدث⁩ • ⁨199 مشاهدة⁩ • ⁨قب
+S32 map: see done
+S32 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m26s876ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S32 map: location: last location=null
+S32 map: location: 10192/com.example.duohome/262636F5 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S32 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+2m26s876ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S32 map: location: 10192/com.example.duohome/262636F5 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S32 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m26s876ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S32 map: location: 12-27 22:40:54.659: fused provider +registration 10192/com.example.duohome/8C2DB0D1 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S32 map: location: 12-27 22:40:54.669: fused provider +registration 10192/com.example.duohome/8C183523 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S32 Total frames rendered: 34
+S32 Janky frames: 34 (100.00%)
+S32 Janky frames (legacy): 27 (79.41%)
+S32 50th percentile: 200ms
+S32 90th percentile: 850ms
+S32 99th percentile: 1100ms
+S32 50th gpu percentile: 4950ms
+S32 90th gpu percentile: 4950ms
+S32 99th gpu percentile: 4950ms
+S32 1280x720 ar - drive=off: 630272 bytes

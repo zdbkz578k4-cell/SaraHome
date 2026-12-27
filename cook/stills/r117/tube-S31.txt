@@ -1,0 +1,113 @@
+12-28 01:41:30.604  5618  5618 I SaraHome: sound files: 0, new drive: null
+12-28 01:41:31.494  5618  5618 I SaraHome: sound files: 0, new drive: null
+12-28 01:41:40.273  5618  5618 I SaraHome: sound files: 0, new drive: null
+12-28 01:41:49.658  5618  5618 I SaraHome: list 0.0 done: 0 videos
+12-28 01:41:49.834  5618  5618 I SaraHome: list 0.1 done: 0 videos
+12-28 01:41:50.800  5618  5618 I SaraHome: list 0.2: [6 «أخبار عالمية» 4 items → 4] [17 «لحظات مميّزة» 5 items → 5] [5 «null» 6 items → 6] [19 «الفيديوهات المقترحة» 5 items → 5] [6 «أهم الأخبار» 5 items → 1] [17 «فيديوهات رائجة» 5 items → 4] [5 «إصدارات جديدة» 6 items → 0] [19 «بث مباشر الآن» 5 items → 5] [6 «مباشر الآن: أخبار» 2 items → 0] [17 «بث مباشر» 5 items → 5] [5 «أبرز 20 فيديو موسيقيًا في منطقتك» 6 items → 6] [19 «أحداث البث المباشر الأخيرة» 5 items → 5] [6 «أخبار محلية» 3 items → 2] [17 «من اللاعبين الرياضيين» 5 items → 0] [5 «أهمّ التصنيفات» 6 items → 0] [19 «أحداث البث المباشر القادمة» 5 items → 0] [6 «ترفيه» 2 items → 0] [17 «هل يتعذّر عليك العثور على فيديوهات لمشاهدتها؟» 2 items → 0] [5 «موسيقى منشّطة» 6 items → 0] [19 «بث مباشر الآن - أخبار» 2 items → 0] [6 «هل يتعذّر عليك العثور على فيديوهات لمشاهدتها؟» 2 items → 0] [5 «موسم الأعياد» 6 items → 0] [19 «بث مباشر الآن - ألعاب فيديو» 5 items → 0] [5 «Throwbacks» 6 items → 0] [19 «مباشر الآن - أحداث رياضية» 5 items → 0] [5 «Winter Warmth» 6 items → 0] [19 «هل يتعذّر عليك العثور على فيديوهات لمشاهدتها؟» 2 items → 0] [5 «Chill tunes» 6 items → 0] [5 «Feel-good» 6 items → 0] [5 «هل يتعذّر عليك العثور على فيديوهات لمشاهدتها؟» 2 items → 0]
+----
+--------- beginning of main
+12-28 01:41:26.494  5618  5618 I example.duohome: Using CollectorTypeCC GC.
+12-28 01:41:26.495  5618  5618 W example.duohome: Unexpected CPU variant for x86: x86_64.
+12-28 01:41:26.495  5618  5618 W example.duohome: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-28 01:41:26.500  5618  5618 E example.duohome: Not starting debugger since process cannot load the jdwp agent.
+12-28 01:41:26.534  5618  5618 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10192; state: ENABLED
+12-28 01:41:26.534  5618  5618 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10192; state: ENABLED
+12-28 01:41:26.567  5618  5618 D nativeloader: Configuring clns-6 for other apk /data/app/~~URno06yEJOk55pUG3O70ww==/com.example.duohome-z-hQuHoq3EXMTDzn22GxJw==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~URno06yEJOk55pUG3O70ww==/com.example.duohome-z-hQuHoq3EXMTDzn22GxJw==/lib/x86_64:/data/app/~~URno06yEJOk55pUG3O70ww==/com.example.duohome-z-hQuHoq3EXMTDzn22GxJw==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.example.duohome
+12-28 01:41:26.582  5618  5618 V GraphicsEnvironment: Currently set values for:
+12-28 01:41:26.583  5618  5618 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-28 01:41:26.583  5618  5618 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-28 01:41:26.583  5618  5618 V GraphicsEnvironment: ANGLE GameManagerService for com.example.duohome: false
+12-28 01:41:26.583  5618  5618 V GraphicsEnvironment: com.example.duohome is not listed in per-application setting
+12-28 01:41:26.583  5618  5618 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-28 01:41:26.750  5618  5642 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-28 01:41:26.752  5618  5642 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-28 01:41:26.757  5618  5642 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-28 01:41:27.224  5618  5618 D CompatibilityChangeReporter: Compat change id reported: 210923482; UID 10192; state: ENABLED
+12-28 01:41:27.251  5618  5618 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-28 01:41:27.251  5618  5618 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-28 01:41:27.316  5618  5719 D TrafficStats: tagSocket(124) with statsTag=0xffffffff, statsUid=-1
+12-28 01:41:27.354  5618  5720 D TrafficStats: tagSocket(126) with statsTag=0xffffffff, statsUid=-1
+12-28 01:41:27.360  5618  5618 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10192; state: DISABLED
+12-28 01:41:27.360  5618  5618 W OpenGLRenderer: Unknown dataspace 0
+12-28 01:41:27.393  5618  5618 I Choreographer: Skipped 47 frames!  The application may be doing too much work on its main thread.
+12-28 01:41:27.422  5618  5730 D TrafficStats: tagSocket(130) with statsTag=0xffffffff, statsUid=-1
+12-28 01:41:27.519  5618  5641 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-28 01:41:27.519  5618  5641 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 01:41:27.619  5618  5641 I Gralloc4: mapper 4.x is not supported
+12-28 01:41:27.638  5618  5641 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-28 01:41:27.673  5618  5714 I Mbgl-EGLConfigChooser: In emulator: false
+12-28 01:41:27.939  5618  5748 I Mbgl    : {TextureViewRend}[General]: GPU Identifier: Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+12-28 01:41:27.941  5618  5618 V Mbgl-ConnectivityReceiver: connected - true
+12-28 01:41:27.964  5618  5737 I OpenGLRenderer: Davey! duration=1349ms; Flags=1, FrameTimelineVsyncId=12008, IntendedVsync=108512768693, Vsync=109296101995, InputEventId=0, HandleInputStart=109314108797, AnimationStart=109314109508, PerformTraversalsStart=109314138662, DrawStart=109580292022, FrameDeadline=108529435359, FrameInterval=109310277485, FrameStartTime=16666666, SyncQueued=109584276585, SyncStart=109585051220, IssueDrawCommandsStart=109600467709, SwapBuffers=109835580007, FrameCompleted=109863346349, DequeueBufferDuration=3746, QueueBufferDuration=360523, GpuCompleted=109863346349, SwapBuffersCompleted=109841339390, DisplayPresentTime=0, CommandSubmissionCompleted=109835580007, 
+12-28 01:41:27.993  5618  5618 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10192; state: ENABLED
+12-28 01:41:28.092  5618  5618 D CompatibilityChangeReporter: Compat change id reported: 247079863; UID 10192; state: ENABLED
+12-28 01:41:29.207  5618  5736 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[HomeActivity]#2) as ready
+12-28 01:41:29.207  5618  5736 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[HomeActivity]#3) as ready
+12-28 01:41:29.537  5618  5641 D EGL_emulation: app_time_stats: avg=806.43ms min=22.06ms max=1590.79ms count=2
+12-28 01:41:29.565  5618  5631 I OpenGLRenderer: Davey! duration=1556ms; Flags=0, FrameTimelineVsyncId=12402, IntendedVsync=109879435305, Vsync=110079435297, InputEventId=0, HandleInputStart=110094703616, AnimationStart=110094703997, PerformTraversalsStart=110094734364, DrawStart=110122428671, FrameDeadline=109946101969, FrameInterval=110093375279, FrameStartTime=16666666, SyncQueued=110160471651, SyncStart=110198388852, IssueDrawCommandsStart=110205940154, SwapBuffers=111452411516, FrameCompleted=111474081880, DequeueBufferDuration=2706, QueueBufferDuration=146703, GpuCompleted=111474081880, SwapBuffersCompleted=111456921988, DisplayPresentTime=0, CommandSubmissionCompleted=111452411516, 
+12-28 01:41:29.577  5618  5618 I Choreographer: Skipped 81 frames!  The application may be doing too much work on its main thread.
+12-28 01:41:29.711  5618  5714 D EGL_emulation: app_time_stats: avg=624.13ms min=36.23ms max=1327.51ms count=3
+12-28 01:41:30.604  5618  5618 I SaraHome: sound files: 0, new drive: null
+12-28 01:41:31.052  5618  5714 D EGL_emulation: app_time_stats: avg=1340.96ms min=1340.96ms max=1340.96ms count=1
+12-28 01:41:31.116  5618  5772 I OpenGLRenderer: Davey! duration=2248ms; Flags=0, FrameTimelineVsyncId=12529, IntendedVsync=110129435295, Vsync=111479435241, InputEventId=0, HandleInputStart=111494670725, AnimationStart=111494671287, PerformTraversalsStart=111494692646, DrawStart=111494790358, FrameDeadline=111496101907, FrameInterval=111493942447, FrameStartTime=16666666, SyncQueued=111496652200, SyncStart=111499011217, IssueDrawCommandsStart=111499677690, SwapBuffers=111658471985, FrameCompleted=112380464487, DequeueBufferDuration=2365, QueueBufferDuration=109133, GpuCompleted=112380464487, SwapBuffersCompleted=111660015977, DisplayPresentTime=0, CommandSubmissionCompleted=111658471985, 
+12-28 01:41:31.244  5618  5641 D EGL_emulation: app_time_stats: avg=359.93ms min=128.75ms max=745.26ms count=3
+12-28 01:41:31.494  5618  5618 I SaraHome: sound files: 0, new drive: null
+12-28 01:41:32.290  5618  5630 I OpenGLRenderer: Davey! duration=756ms; Flags=0, FrameTimelineVsyncId=12698, IntendedVsync=113412768497, Vsync=113412768497, InputEventId=0, HandleInputStart=113415361437, AnimationStart=113415362078, PerformTraversalsStart=113415362249, DrawStart=113415415979, FrameDeadline=114046101805, FrameInterval=113415357490, FrameStartTime=16666666, SyncQueued=113415601645, SyncStart=113426287453, IssueDrawCommandsStart=113426527501, SwapBuffers=114068344785, FrameCompleted=114179595533, DequeueBufferDuration=3427, QueueBufferDuration=12051925, GpuCompleted=114179595533, SwapBuffersCompleted=114123368665, DisplayPresentTime=0, CommandSubmissionCompleted=114068344785, 
+12-28 01:41:32.333  5618  5641 D EGL_emulation: app_time_stats: avg=238.33ms min=61.49ms max=655.86ms count=4
+12-28 01:41:32.671  5618  5802 D ProfileInstaller: Skipping profile installation for com.example.duohome
+12-28 01:41:33.516  5618  5714 D EGL_emulation: app_time_stats: avg=2464.43ms min=2464.43ms max=2464.43ms count=1
+12-28 01:41:33.817  5618  5641 D EGL_emulation: app_time_stats: avg=1483.24ms min=1483.24ms max=1483.24ms count=1
+12-28 01:41:35.189  5618  5641 D EGL_emulation: app_time_stats: avg=686.10ms min=657.63ms max=714.58ms count=2
+12-28 01:41:40.273  5618  5618 I SaraHome: sound files: 0, new drive: null
+12-28 01:41:40.291  5618  5641 D EGL_emulation: app_time_stats: avg=2550.79ms min=752.82ms max=4348.75ms count=2
+12-28 01:41:42.600  5618  5618 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@0@com.example.duohome>
+12-28 01:41:46.195  5618  5618 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@0@com.example.duohome>
+12-28 01:41:49.223  5618  5618 D AutofillManager: view not autofillable - not passing ime action check
+12-28 01:41:49.223  5618  5618 D AutofillManager: view not autofillable - not passing ime action check
+12-28 01:41:49.224  5618  5618 D YouTubeServiceManager: Starting...
+12-28 01:41:49.225  5618  5618 D YouTubeContentService: Starting...
+12-28 01:41:49.236  5618  6415 D YouTubeSignInService: Updating authorization header...
+12-28 01:41:49.236  5618  6415 E YouTubeSignInService: Access token is null!
+12-28 01:41:49.243  5618  6416 D YouTubeSignInService: Updating authorization header...
+12-28 01:41:49.243  5618  6416 E YouTubeSignInService: Access token is null!
+12-28 01:41:49.261  5618  6415 D AppServiceCoreCached: updateAppInfoData
+12-28 01:41:49.276  5618  6415 D TrafficStats: tagSocket(182) with statsTag=0xffffffff, statsUid=-1
+12-28 01:41:49.291  5618  5641 D EGL_emulation: app_time_stats: avg=9000.10ms min=9000.10ms max=9000.10ms count=1
+12-28 01:41:49.623  5618  5626 W example.duohome: Suspending all threads took: 7.852ms
+12-28 01:41:49.623  5618  5626 W example.duohome: Cleared Reference was only reachable from finalizer (only reported once)
+12-28 01:41:49.625  5618  5626 I example.duohome: Background young concurrent copying GC freed 30608(2024KB) AllocSpace objects, 20(1744KB) LOS objects, 37% free, 5944KB/9549KB, paused 36us,8.056ms total 50.567ms
+12-28 01:41:49.658  5618  6415 E YouTubeContentService: emitGroupsPartial: groups are null or empty
+12-28 01:41:49.658  5618  5618 I SaraHome: list 0.0 done: 0 videos
+12-28 01:41:49.660  5618  6431 D YouTubeSignInService: Updating authorization header...
+12-28 01:41:49.660  5618  6431 E YouTubeSignInService: Access token is null!
+12-28 01:41:49.834  5618  6431 D YouTubeContentService: emitGroupsPartial: begin emitting group of type -1...
+12-28 01:41:49.834  5618  5618 I SaraHome: list 0.1 done: 0 videos
+12-28 01:41:49.835  5618  6431 D YouTubeSignInService: Updating authorization header...
+12-28 01:41:49.835  5618  6431 E YouTubeSignInService: Access token is null!
+12-28 01:41:49.835  5618  6415 D YouTubeSignInService: Updating authorization header...
+12-28 01:41:49.835  5618  6415 E YouTubeSignInService: Access token is null!
+12-28 01:41:49.836  5618  6434 D YouTubeSignInService: Updating authorization header...
+12-28 01:41:49.836  5618  6434 E YouTubeSignInService: Access token is null!
+12-28 01:41:49.836  5618  6433 D YouTubeSignInService: Updating authorization header...
+12-28 01:41:49.836  5618  6433 E YouTubeSignInService: Access token is null!
+12-28 01:41:49.837  5618  6434 D TrafficStats: tagSocket(114) with statsTag=0xffffffff, statsUid=-1
+12-28 01:41:49.837  5618  6415 D TrafficStats: tagSocket(117) with statsTag=0xffffffff, statsUid=-1
+12-28 01:41:49.838  5618  6433 D TrafficStats: tagSocket(120) with statsTag=0xffffffff, statsUid=-1
+12-28 01:41:49.934  5618  6433 D YouTubeContentService: emitGroupsPartial: begin emitting group of type 5...
+12-28 01:41:50.045  5618  6434 D YouTubeContentService: emitGroupsPartial: begin emitting group of type 19...
+12-28 01:41:50.088  5618  6431 D YouTubeContentService: emitGroupsPartial: begin emitting group of type 6...
+12-28 01:41:50.142  5618  6415 D YouTubeContentService: emitGroupsPartial: begin emitting group of type 17...
+12-28 01:41:50.245  5618  6433 D YouTubeContentService: emitGroupsPartial: begin emitting group of type 5...
+12-28 01:41:50.254  5618  6431 D YouTubeContentService: emitGroupsPartial: begin emitting group of type 6...
+12-28 01:41:50.258  5618  6434 D YouTubeContentService: emitGroupsPartial: begin emitting group of type 19...
+12-28 01:41:50.449  5618  6433 D YouTubeContentService: emitGroupsPartial: begin emitting group of type 5...
+12-28 01:41:50.636  5618  6433 D YouTubeContentService: emitGroupsPartial: begin emitting group of type 5...
+12-28 01:41:50.800  5618  5618 I SaraHome: list 0.2: [6 «أخبار عالمية» 4 items → 4] [17 «لحظات مميّزة» 5 items → 5] [5 «null» 6 items → 6] [19 «الفيديوهات المقترحة» 5 items → 5] [6 «أهم الأخبار» 5 items → 1] [17 «فيديوهات رائجة» 5 items → 4] [5 «إصدارات جديدة» 6 items → 0] [19 «بث مباشر الآن» 5 items → 5] [6 «مباشر الآن: أخبار» 2 items → 0] [17 «بث مباشر» 5 items → 5] [5 «أبرز 20 فيديو موسيقيًا في منطقتك» 6 items → 6] [19 «أحداث البث المباشر الأخيرة» 5 items → 5] [6 «أخبار محلية» 3 items → 2] [17 «من اللاعبين الرياضيين» 5 items → 0] [5 «أهمّ التصنيفات» 6 items → 0] [19 «أحداث البث المباشر القادمة» 5 items → 0] [6 «ترفيه» 2 items → 0] [17 «هل يتعذّر عليك العثور على فيديوهات لمشاهدتها؟» 2 items → 0] [5 «موسيقى منشّطة» 6 items → 0] [19 «بث مباشر الآن - أخبار» 2 items → 0] [6 «هل يتعذّر عليك العثور على فيديوهات لمشاهدتها؟» 2 items → 0] [5 «موسم الأعياد» 6 items → 0] [19 «بث مباشر الآن - ألعاب فيديو» 5 items → 0] [5 «Throwbacks» 6 items → 0] [19 «مباشر الآن - أحداث رياضية» 5 items → 0] [5 «Winter Warmth» 6 items → 0] [19 «هل يتعذّر عليك العثور على فيديوهات لمشاهدتها؟» 2 items → 0] [5 «Chill tunes» 6 items → 0] [5 «Feel-good» 6 items → 0] [5 «هل يتعذّر عليك العثور على فيديوهات لمشاهدتها؟» 2 items → 0]
+12-28 01:41:50.825  5618  6439 D TrafficStats: tagSocket(131) with statsTag=0xffffffff, statsUid=-1
+12-28 01:41:50.825  5618  6435 D TrafficStats: tagSocket(113) with statsTag=0xffffffff, statsUid=-1
+12-28 01:41:50.826  5618  6442 D TrafficStats: tagSocket(135) with statsTag=0xffffffff, statsUid=-1
+12-28 01:41:50.831  5618  6440 D TrafficStats: tagSocket(134) with statsTag=0xffffffff, statsUid=-1
+12-28 01:41:50.876  5618  5641 D EGL_emulation: app_time_stats: avg=705.23ms min=174.88ms max=1235.58ms count=2
+12-28 01:41:51.384  5618  5626 I example.duohome: Background young concurrent copying GC freed 74178(3792KB) AllocSpace objects, 77(1444KB) LOS objects, 36% free, 8143KB/12MB, paused 1.630ms,19us total 157.957ms
+12-28 01:42:00.066  5618  5641 D EGL_emulation: app_time_stats: avg=1478.95ms min=87.13ms max=8134.41ms count=6
+12-28 01:42:17.669  5618  5641 D EGL_emulation: app_time_stats: avg=17602.38ms min=17602.38ms max=17602.38ms count=1
