@@ -52,6 +52,7 @@ final class NavGuide {
     private Route.Spot spot;
     private int off;
     private int asked;
+    private long askedAt;
     private boolean waiting;
     private boolean resuming;
     /** The guidance begins with the way asked for now: «ابدأ هنا», or one that ran before. */
@@ -266,6 +267,7 @@ final class NavGuide {
 
     private void ask(double lat, double lng, double heading) {
         final int mine = ++asked;
+        askedAt = SystemClock.elapsedRealtime();
         waiting = true;
         facing = heading;
         carLat = lat;
@@ -308,8 +310,9 @@ final class NavGuide {
         waiting = false;
         if (r == null) {
             misses++;
-            if (state == ASKING && misses == 1) {
-                // The free service drops a request now and then: once more by itself before the driver is asked.
+            if (state == ASKING && misses == 1 && SystemClock.elapsedRealtime() - askedAt < 8_000L) {
+                // The free service drops a request now and then: once more by itself before the driver is asked. Not after a
+                // long wait for one that is silent.
                 main.postDelayed(() -> {
                     if (which == asked && state == ASKING) ask(carLat, carLng, facing);
                 }, 1500L);

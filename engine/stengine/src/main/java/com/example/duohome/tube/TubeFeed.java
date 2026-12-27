@@ -289,6 +289,7 @@ public final class TubeFeed {
             if (part.isEmpty()) continue;
             boolean first = out.length() == 0; // the channel, whose name may be a number too
             if (!first && part.matches("\\d{3}|\\d[\\d.,]*[\\s\\p{Zs}]?(ألف|آلاف|مليون|مليار|[KMB])")) part += sEnglish ? " views" : " مشاهدة";
+            if (part.matches(".*[A-Za-z\u00C0-\u024F][^\\p{L}\\p{N}]+")) part += '\u200E'; // «Wham!»: a sign at the end stays with its letters
             if (!first) out.append(" • ");
             out.append(part).append(sEnglish ? '\u200E' : '\u200F');
         }

@@ -81,7 +81,10 @@ final class PlaceSearch {
     }
 
     interface Listener {
-        /** The places, the best first; an empty list when there is none by that name; null when nobody answered. */
+        /**
+         * The places, the best first; an empty list when there is none by that name; null when nobody answered. The same list
+         * comes once more when the ways to them were known later.
+         */
         void found(List<Place> places);
     }
 
@@ -138,13 +141,36 @@ final class PlaceSearch {
 
     private void answer(int mine, List<Place> got, String words, double lat, double lng, boolean live, Listener told) {
         if (mine != asked) return;
+        FutureTask<int[][]> ways = null;
+        int[][] known = null;
         if (got != null && !got.isEmpty() && live) {
-            ways(got, lat, lng);
+            ways = new FutureTask<>(() -> ways(got, lat, lng));
+            new Thread(ways, "SaraWays").start();
+            known = wait("places' ways", ways, 5500);
+            far(got, known);
             order(got, words, lat, lng);
         }
         main.post(() -> {
             if (mine == asked) told.found(got);
         });
+        if (ways == null || known != null) return;
+        // Not held back any longer by a service that is silent; what it says later is written beside the places as they stand.
+        final int[][] late = wait("places' ways", ways, 30_000);
+        main.post(() -> {
+            if (late == null || mine != asked) return;
+            far(got, late);
+            told.found(got);
+        });
+    }
+
+    /** The answer of a question asked beside this one, or null when it does not come in time. */
+    private static <T> T wait(String what, FutureTask<T> own, long ms) {
+        try {
+            return own.get(ms, TimeUnit.MILLISECONDS);
+        } catch (Exception e) {
+            Net.warn(what, e);
+            return null;
+        }
     }
 
     // ---------------------------------------------------------------- the two services
@@ -154,18 +180,9 @@ final class PlaceSearch {
         FutureTask<List<Place>> own = new FutureTask<>(() -> askBox(words, lat, lng));
         new Thread(own, "SaraPlaces").start();
         List<Place> open = askOpen(mine, words, lat, lng, own);
-        List<Place> box = wait(own, open == null || open.isEmpty() ? 11_000 : 2500);
+        List<Place> box = wait("places of the box", own, open == null || open.isEmpty() ? 11_000 : 2500);
         if (open == null && box == null) return null;
         return merge(open, box, words, lat, lng);
-    }
-
-    private static List<Place> wait(FutureTask<List<Place>> own, long ms) {
-        try {
-            return own.get(ms, TimeUnit.MILLISECONDS);
-        } catch (Exception e) {
-            Net.warn("places of the box", e);
-            return null;
-        }
     }
 
     /** Android's own search, which most boxes have from Google; null when this one has none or it did not answer. */
@@ -189,9 +206,11 @@ final class PlaceSearch {
         String country = Places.country(home.prefs);
         for (Address a : rows) {
             if (!a.hasLatitude() || !a.hasLongitude()) continue;
+            double km = Places.distanceKm(lat, lng, a.getLatitude(), a.getLongitude());
+            if (km > 3000) continue; // «كارفور»: a town in Haiti
             Place p = ofBox(words, some(a.getFeatureName()), some(a.getSubThoroughfare()), some(a.getThoroughfare()), some(a.getSubLocality()),
                     first(a.getLocality(), a.getSubAdminArea(), a.getAdminArea()), a.getMaxAddressLineIndex() >= 0 ? some(a.getAddressLine(0)) : "",
-                    a.getLatitude(), a.getLongitude(), Places.distanceKm(lat, lng, a.getLatitude(), a.getLongitude()) > 40,
+                    a.getLatitude(), a.getLongitude(), km > 40,
                     near || country.equalsIgnoreCase(a.getCountryCode()));
             if (p != null) out.add(p);
         }
@@ -217,8 +236,8 @@ final class PlaceSearch {
         String all = name + " " + line, loose = looser(words);
         boolean unnamed = fit(all, words) > 2 && (loose == null || fit(all, loose) > 2);
         if (unnamed) {
-            // A town, or a street or a quarter with a part of the words in its name, is not the place asked for.
-            if (!here || !building && (road.isEmpty() && quarter.isEmpty() || shares(name + " " + road + " " + quarter, words))) return null;
+            // A town, or the street or the quarter that is in the words themselves, is not the place asked for.
+            if (!here || !building && (road.isEmpty() && quarter.isEmpty() || part(name, words) || part(road, words) || part(quarter, words))) return null;
             name = words;
         }
         Place p = new Place(name, where(name, road, quarter, town, far), la, lo, name.equals(road) || name.equals(quarter) || name.equals(town));
@@ -226,13 +245,16 @@ final class PlaceSearch {
         return p;
     }
 
-    /** Whether any of the words stands in the name. */
-    private static boolean shares(String name, String words) {
-        String n = " " + key(name);
-        for (String part : key(words).split(" ")) {
-            if (n.contains(" " + part)) return true;
+    /** Whether a name is no more than a part of the words: «شارع فلسطين» for «مدرسة شارع فلسطين». */
+    private static boolean part(String name, String words) {
+        String of = " " + key(words) + " ";
+        boolean any = false;
+        for (String w : key(name).split(" ")) {
+            if (w.isEmpty() || w.matches("شارع|طريق|حي|st|street|rd|road|district")) continue;
+            if (!of.contains(" " + w + " ")) return false;
+            any = true;
         }
-        return false;
+        return any;
     }
 
     /** Nominatim: near the car first, then with looser words, then anywhere in the country; null when it did not answer. */
@@ -249,7 +271,7 @@ final class PlaceSearch {
             if (t[0] == null) continue;
             if (mine != asked) return null;
             if (got != null && own.isDone()) {
-                List<Place> box = wait(own, 0);
+                List<Place> box = wait("places of the box", own, 0);
                 if (box != null && !box.isEmpty()) break; // the box found it: the free service is not asked again
             }
             try {
@@ -404,9 +426,9 @@ final class PlaceSearch {
         return "";
     }
 
-    /** Without the comma the box's search leaves at a name's end («طريق الملك عبدالعزيز،»). */
+    /** Without what the box's search leaves at a name's end («طريق الملك عبدالعزيز،», «شارع الكيال، حي»). */
     private static String some(String s) {
-        return s == null ? "" : s.trim().replaceAll("[\\s,،]+$", "");
+        return s == null ? "" : s.trim().replaceAll("([,،]\\s*حي)?[\\s,،]*$", "");
     }
 
     private static String first(String... words) {
@@ -418,8 +440,8 @@ final class PlaceSearch {
 
     // ---------------------------------------------------------------- how far each is
 
-    /** The metres and the seconds to each place by road, in one question; they stay unknown when nobody answers it. */
-    private static void ways(List<Place> list, double lat, double lng) {
+    /** The metres and the seconds to each place by road, in one question; null when nobody answers it. */
+    private static int[][] ways(List<Place> list, double lat, double lng) {
         StringBuilder at = new StringBuilder(String.format(Locale.US, "%.5f,%.5f", lng, lat));
         for (Place p : list) at.append(String.format(Locale.US, ";%.5f,%.5f", p.lng, p.lat));
         boolean silent = false;
@@ -428,17 +450,27 @@ final class PlaceSearch {
                 JSONObject r = new JSONObject(new String(Net.bytes(server.replace("/route/", "/table/") + at
                         + "?sources=0&annotations=duration,distance", 5000, 6000, 256 * 1024), StandardCharsets.UTF_8));
                 JSONArray s = r.getJSONArray("durations").getJSONArray(0), m = r.getJSONArray("distances").getJSONArray(0);
-                for (int i = 0; i < list.size(); i++) {
-                    if (s.isNull(i + 1) || m.isNull(i + 1)) continue;
-                    list.get(i).seconds = (int) Math.round(s.getDouble(i + 1));
-                    list.get(i).metres = (int) Math.round(m.getDouble(i + 1));
+                int[][] known = new int[list.size()][];
+                for (int i = 0; i < known.length; i++) {
+                    if (!s.isNull(i + 1) && !m.isNull(i + 1)) {
+                        known[i] = new int[]{(int) Math.round(m.getDouble(i + 1)), (int) Math.round(s.getDouble(i + 1))};
+                    }
                 }
                 if (silent) NavGuide.answers(server);
-                return;
+                return known;
             } catch (IOException | JSONException e) {
                 Net.warn("places' ways", e);
                 silent = NavGuide.silent(e);
             }
+        }
+        return null;
+    }
+
+    private static void far(List<Place> list, int[][] known) {
+        for (int i = 0; known != null && i < known.length; i++) {
+            if (known[i] == null) continue;
+            list.get(i).metres = known[i][0];
+            list.get(i).seconds = known[i][1];
         }
     }
 

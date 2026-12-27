@@ -315,6 +315,10 @@ final class SearchPage {
 
     private void found(List<PlaceSearch.Place> places) {
         if (page == null) return;
+        if (places != null && places == found) { // the same places, now with the ways to them
+            paint();
+            return;
+        }
         state = places == null ? FAILED : places.isEmpty() ? NONE : FOUND;
         found = places == null ? Collections.emptyList() : places;
         chosen = 0;
