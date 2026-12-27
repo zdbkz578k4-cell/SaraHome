@@ -1,0 +1,43 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 489
+WaitTime: 513
+Complete
+S123 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S123 not in front, relaunch 1
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 315
+WaitTime: 321
+Complete
+S123 not in front, relaunch 2
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 442
+WaitTime: 448
+Complete
+S123 map: fix:39.2352:21.5499 done
+S123 map: «إلى أين؟» not found
+S123 map: desc:إلى_أين؟ done
+S123 map: /tmp/tmp.vVlS3v9Bqz/classes.dex: 1 file pushed, 0 skipped. 93.3 MB/s (4768 bytes in 0.000s)
+S123 map: no field to write in
+S123 map: write:مول done
+S123 map: enter done
+S123 map: wait:9 done
+S123 map: on screen: Sun, Dec 27" Gmail" Photos" YouTube" Phone" Messages" Chrome" Sara Home" Gmail" YouTube" 
+S123 map: see done
+S123 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m22s663ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S123 map: location: last location=null
+S123 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+1m22s663ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S123 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m22s663ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S123 map: location: 12-27 18:28:02.146: fused provider +registration 10192/com.example.duohome/F6C6CF4D -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S123 map: location: 12-27 18:28:02.191: fused provider +registration 10192/com.example.duohome/2CA47198 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S123 map: location: 12-27 18:28:02.364: gps provider +registration 10192/com.example.duohome/0BD6A4A7 -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S123 map: location: 12-27 18:28:02.365: fused provider +registration 10192/com.example.duohome/0BD6A4A7 -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S123 1280x720 ar - drive=off: 739981 bytes
