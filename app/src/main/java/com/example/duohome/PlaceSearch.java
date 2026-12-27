@@ -57,7 +57,7 @@ final class PlaceSearch {
         int metres = -1, seconds = -1;
         /** When it was last driven to, for a recent one. */
         long used;
-        /** The box's search knew its address only: it stands under the words it was asked for with. */
+        /** The box's search gave its address only: it stands under the words it was asked for with. */
         boolean unnamed;
 
         Place(String name, String where, double lat, double lng, boolean wide) {
@@ -153,7 +153,7 @@ final class PlaceSearch {
         FutureTask<List<Place>> own = new FutureTask<>(() -> askBox(words, lat, lng));
         new Thread(own, "SaraPlaces").start();
         List<Place> open = askOpen(mine, words, lat, lng, own);
-        List<Place> box = wait(own, open == null || open.isEmpty() ? 8000 : 2500);
+        List<Place> box = wait(own, open == null || open.isEmpty() ? 11_000 : 2500);
         if (open == null && box == null) return null;
         return merge(open, box, words, lat, lng);
     }
@@ -172,32 +172,63 @@ final class PlaceSearch {
     private List<Place> askBox(String words, double lat, double lng) throws IOException {
         if (!Geocoder.isPresent()) return null;
         Geocoder g = new Geocoder(home, L10n.dateLocale().stripExtensions()); // «ar»: the wish for its digits is ours alone
-        List<Address> rows = g.getFromLocationName(words, MOST, lat - NEAR, lng - NEAR, lat + NEAR, lng + NEAR);
-        if (rows == null || rows.isEmpty()) rows = g.getFromLocationName(words, 5);
+        List<Address> rows;
+        try {
+            rows = near(g, words, lat, lng);
+        } catch (IOException e) {
+            rows = near(g, words, lat, lng); // Google's first connection may take longer than the five seconds it gives itself
+        }
+        boolean near = rows != null && !rows.isEmpty();
+        if (!near) rows = g.getFromLocationName(words, 5);
         List<Place> out = new ArrayList<>();
         if (rows == null) return out;
+        String country = Places.country(home.prefs);
         for (Address a : rows) {
             if (!a.hasLatitude() || !a.hasLongitude()) continue;
-            String line = a.getMaxAddressLineIndex() >= 0 ? some(a.getAddressLine(0)) : "";
-            String road = some(a.getThoroughfare()), quarter = some(a.getSubLocality());
-            String town = first(a.getLocality(), a.getSubAdminArea(), a.getAdminArea());
-            // The name is the building's own; for an address it is only its number or a code.
-            String name = some(a.getFeatureName());
-            boolean spot = !name.isEmpty() && (Character.isDigit(name.charAt(0)) || name.indexOf('+') >= 0);
-            if (spot || name.isEmpty()) name = first(road, quarter, line.split("[,،]")[0].trim());
-            if (name.isEmpty()) continue;
-            boolean other = fit(name + " " + line, words) > 2;
-            // Asked for what it does not know, it answers with the town or the street of a part of the words. The number
-            // of a building that is on no street of the words is the place itself, by its address.
-            if (other && !spot && arabic(line) == arabic(words)) continue;
-            if (other && spot) name = words;
-            double km = Places.distanceKm(lat, lng, a.getLatitude(), a.getLongitude());
-            Place p = new Place(name, where(name, road, quarter, town, km > 40), a.getLatitude(), a.getLongitude(),
-                    name.equals(road) || name.equals(quarter) || name.equals(town));
-            p.unnamed = other && spot;
-            out.add(p);
+            Place p = ofBox(words, some(a.getFeatureName()), some(a.getSubThoroughfare()), some(a.getThoroughfare()), some(a.getSubLocality()),
+                    first(a.getLocality(), a.getSubAdminArea(), a.getAdminArea()), a.getMaxAddressLineIndex() >= 0 ? some(a.getAddressLine(0)) : "",
+                    a.getLatitude(), a.getLongitude(), Places.distanceKm(lat, lng, a.getLatitude(), a.getLongitude()) > 40,
+                    near || country.equalsIgnoreCase(a.getCountryCode()));
+            if (p != null) out.add(p);
         }
         return out;
+    }
+
+    @SuppressWarnings("deprecation")
+    private static List<Address> near(Geocoder g, String words, double lat, double lng) throws IOException {
+        return g.getFromLocationName(words, MOST, lat - NEAR, lng - NEAR, lat + NEAR, lng + NEAR);
+    }
+
+    /**
+     * One answer of the box's search as a place, or null when it is not what was asked for. Of many a place it gives the
+     * address alone («مول العرب»: طريق المدينة المنورة، النزهة): it then stands under the words themselves. {@code here}: it is
+     * near the car or in its country; elsewhere the search makes do with a part of the words («مطعم الملك»: a street in Egypt).
+     */
+    static Place ofBox(String words, String name, String number, String road, String quarter, String town, String line,
+                       double la, double lo, boolean far, boolean here) {
+        // A building may have its number for a name, a code («C6C4+64W») or the short address of the Saudi post («JCAB8231»).
+        boolean code = name.matches("\\d.*|.*\\+.*|[A-Z]{4}\\d{4}.*"), building = code || !number.isEmpty();
+        if (name.isEmpty() || code) name = first(road, quarter, line.split("[,،]")[0].trim());
+        if (name.isEmpty()) return null;
+        String all = name + " " + line, loose = looser(words);
+        boolean unnamed = fit(all, words) > 2 && (loose == null || fit(all, loose) > 2);
+        if (unnamed) {
+            // A town, or a street or a quarter with a part of the words in its name, is not the place asked for.
+            if (!here || !building && (road.isEmpty() && quarter.isEmpty() || shares(name + " " + road + " " + quarter, words))) return null;
+            name = words;
+        }
+        Place p = new Place(name, where(name, road, quarter, town, far), la, lo, name.equals(road) || name.equals(quarter) || name.equals(town));
+        p.unnamed = unnamed;
+        return p;
+    }
+
+    /** Whether any of the words stands in the name. */
+    private static boolean shares(String name, String words) {
+        String n = " " + key(name);
+        for (String part : key(words).split(" ")) {
+            if (n.contains(" " + part)) return true;
+        }
+        return false;
     }
 
     /** Nominatim: near the car first, then with looser words, then anywhere in the country; null when it did not answer. */
@@ -267,9 +298,11 @@ final class PlaceSearch {
         List<Place> all = new ArrayList<>(), out = new ArrayList<>();
         if (open != null) all.addAll(open);
         if (box != null) all.addAll(box);
-        boolean known = false;
-        for (Place p : all) known |= !p.unnamed && fit(p.name, words) < 3;
-        if (known) all.removeIf(p -> p.unnamed); // an address stands for a place that nobody knows by its name
+        // An address stands for a place that nobody knows by its name, not beside it.
+        for (Place p : new ArrayList<>(all)) {
+            if (!p.unnamed && fit(p.name, words) < 3) all.removeIf(q -> q.unnamed);
+            else if (!p.unnamed) all.removeIf(q -> q.unnamed && Places.distanceKm(p.lat, p.lng, q.lat, q.lng) < 0.4);
+        }
         order(all, words, lat, lng);
         for (Place p : all) {
             int twin = -1;

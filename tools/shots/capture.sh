@@ -39,7 +39,7 @@ sleep 12
 adb shell am force-stop $PKG
 # A slow emulator can be stopped before the first run writes its flags: then «editorial_v470» ran inside the shot
 # and turned a night shot into the day backdrop (r29 S19, S23). Wait for the flag, and launch again once if missing.
-for try in 1 2 3; do
+for try in 1 2 3 4 5 6; do
   adb shell "grep -q car_v500_cleanup $DATA/duo_home.xml" 2>/dev/null && break
   echo "first run: migration flags not written yet (try $try)" >>"$log"
   timeout 60 adb shell am start -W -n $PKG/.HomeActivity >/dev/null 2>&1
@@ -47,8 +47,8 @@ for try in 1 2 3; do
 done
 adb shell am force-stop $PKG
 if ! adb shell "cp $DATA/duo_home.xml /data/local/tmp/base.xml"; then
-  echo "no base prefs" >>"$log"
-  adb shell "echo '<map>' > /data/local/tmp/base.xml"
+  echo "no base prefs: the app never started here; stopping so the job can try a fresh emulator" | tee -a "$log"
+  exit 3
 fi
 # The shot list is read on fd 3: every adb shell below would otherwise swallow the rest of it from stdin.
 while IFS=$'\t' read -r shot size lang theme drive note skyat <&3; do
