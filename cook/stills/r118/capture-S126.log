@@ -1,0 +1,116 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 561
+WaitTime: 563
+Complete
+S126 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">en 
+S126 map: fix:39.2352:21.5499 done
+S126 map: touch «Where to?»
+S126 map: desc:Where_to? done
+S126 map: /tmp/tmp.16d0vAhvLf/classes.dex: 1 file pushed, 0 skipped. 68.9 MB/s (4768 bytes in 0.000s)
+S126 map: write true
+S126 map: write:Red_Sea_Mall done
+S126 map: enter done
+S126 map: wait:14 done
+S126 map: on screen: OpenFreeMap · © OpenMapTiles · © OpenStreetMap · Nominatim · OSRM" Red Sea Mall" 1" Red Sea Mall" طريق الملك عبدالعزيز, Ash Shati" 24 min" 24 km" Start here" Google, with traffic" Not here?  Search for “Red Sea Mall” in Google Maps" 
+S126 map: see done
+S126 map: where: Android's own search is here: true
+S126 map: where: «رد سي مول» near: 1
+S126 map: where:    name «طريق الملك عبدالعزيز،» premises «null» number «null» road «طريق الملك عبدالعزيز،» quarter «الشاطئ» town «جدة» at 21.628656799999998,39.1118495 line «طريق الملك عبدالعزيز،، الشاطئ، جدة 21146، السعودية»
+S126 map: where: «ردسي مول» near: 1
+S126 map: where:    name «طريق الملك عبدالعزيز،» premises «null» number «null» road «طريق الملك عبدالعزيز،» quarter «الشاطئ» town «جدة» at 21.628656799999998,39.1118495 line «طريق الملك عبدالعزيز،، الشاطئ، جدة 21146، السعودية»
+S126 map: where: «بقالة الصفا» near: 2
+S126 map: where:    name «Madain Al Fahd District 6774» premises «2935» number «null» road «null» quarter «حي مدائن الفهد» town «جدة» at 21.456189,39.252410999999995 line «Madain Al Fahd District 6774, 2935، حي مدائن الفهد، جدة 22347، السعودية»
+S126 map: where:    name «6632» premises «null» number «6632» road «ام القرى» quarter «حي الصفا» town «جدة» at 21.572325499999998,39.2187151 line «6632 ام القرى، حي الصفا, جدة 23453، السعودية»
+S126 map: where: «مدرسة شارع فلسطين» near: 1
+S126 map: where:    name «شارع فلسطين» premises «null» number «null» road «شارع فلسطين» quarter «null» town «جدة» at 21.5376377,39.2227459 line «شارع فلسطين، جدة السعودية»
+S126 map: where: «شارع البلوط» near: 0
+S126 map: where: «شارع البلوط» anywhere: 3
+S126 map: where:    name «ش. البلوط» premises «null» number «null» road «ش. البلوط» quarter «null» town «إربد» at 32.5442728,35.8738422 line «ش. البلوط، إربد، الأردن»
+S126 map: where:    name «شارع البَلُّوط» premises «null» number «null» road «شارع البَلُّوط» quarter «المرفأ» town «المرفأ» at 24.0633499,53.4183555 line «شارع البَلُّوط - المرفأ - المرفأ 10 - أبو ظبي - الإمارات العربية المتحدة»
+S126 map: where:    name «شارع البلوط» premises «null» number «null» road «شارع البلوط» quarter «التالة» town «مدينة الملك عبد الله الاقتصادية» at 22.4366255,39.1118239 line «شارع البلوط، التالة، مدينة الملك عبد الله الاقتصادية 23982، السعودية»
+S126 map: where: «حي الزعفران» near: 0
+S126 map: where: «حي الزعفران» anywhere: 3
+S126 map: where:    name «تل الزعفران» premises «null» number «null» road «null» quarter «تل الزعفران» town «الذيد» at 25.288116799999997,55.8526404 line «تل الزعفران - إمارة الشارقةّ - الإمارات العربية المتحدة»
+S126 map: where:    name «حي الزعفران» premises «null» number «null» road «null» quarter «null» town «سرت» at 31.199133999999997,16.5407299 line «حي الزعفران، سرت، ليبيا»
+S126 map: where:    name «حي الزعفران» premises «null» number «null» road «null» quarter «حي الزعفران» town «سكاكا» at 29.9872259,40.1752061 line «حي الزعفران، سكاكا 72312، السعودية»
+S126 map: where: «كوفي زعفران جدة» near: 1
+S126 map: where:    name «طريق الملك عبدالعزيز» premises «null» number «null» road «طريق الملك عبدالعزيز» quarter «الشاطئ» town «جدة» at 21.613893299999997,39.117947199999996 line «طريق الملك عبدالعزيز، الشاطئ، جدة 23514، السعودية»
+S126 map: where: «مغسلة الروضة» near: 1
+S126 map: where:    name «H598+WX8» premises «null» number «null» road «شارع الكيال، حي» quarter «الروضة» town «جدة» at 21.5697977,39.167454 line «H598+WX8, شارع الكيال، حي, الروضة، جدة 23434، السعودية»
+S126 map: where: «مكتبة طريق المدينة»: java.io.IOException: DEADLINE_EXCEEDED: deadline exceeded after 4.997034488s. [closed=[], open=[[buffered_nanos=4997234364, waiting_for_connection]]]
+S126 map: where: «مكتبة طريق المدينة» anywhere: 0
+S126 map: where: «مطعم حي الفيصلية» near: 0
+S126 map: where: «مطعم حي الفيصلية» anywhere: 1
+S126 map: where:    name «الفيصلية» premises «null» number «null» road «null» quarter «الفيصلية» town «الرياض» at 24.6369766,46.7728034 line «الفيصلية، الرياض السعودية»
+S126 map: where: «ستاربكس» near: 0
+S126 map: where: «ستاربكس» anywhere: 0
+S126 map: where: «كارفور» near: 0
+S126 map: where: «كارفور» anywhere: 1
+S126 map: where:    name «كارفور» premises «null» number «null» road «null» quarter «null» town «كارفور» at 18.5360476,-72.4003761 line «كارفور، هايتي»
+S126 map: where: «بنده» near: 0
+S126 map: where: «بنده» anywhere: 0
+S126 map: where: «الدانوب» near: 0
+S126 map: where: «الدانوب» anywhere: 0
+S126 map: where: «محطة ساسكو» near: 2
+S126 map: where:    name «9V9F+RH5» premises «null» number «null» road «null» quarter «الربيع» town «جدة» at 21.583533,39.232524000000005 line «9V9F+RH5، الربيع، جدة 23462، السعودية»
+S126 map: where:    name «V4XF+3VV» premises «null» number «null» road «null» quarter «الرياض» town «جدة» at 21.897741999999997,39.124663999999996 line «V4XF+3VV، الرياض، جدة 23872، السعودية»
+S126 map: where: «ملعب الجوهرة» near: 1
+S126 map: where:    name «طريق الأمير طلال بن منصور بن عبدالعزيز» premises «null» number «null» road «طريق الأمير طلال بن منصور بن عبدالعزيز» quarter «مطار الملك عبدالعزيز الدولي» town «جدة» at 21.7635443,39.1641378 line «طريق الأمير طلال بن منصور بن عبدالعزيز، مطار الملك عبدالعزيز الدولي، جدة 23737، السعودية»
+S126 map: where: «مدينة الملك عبدالله الرياضية» near: 1
+S126 map: where:    name «طريق الأمير طلال بن منصور بن عبدالعزيز» premises «null» number «null» road «طريق الأمير طلال بن منصور بن عبدالعزيز» quarter «مطار الملك عبدالعزيز الدولي» town «جدة» at 21.7635443,39.1641378 line «طريق الأمير طلال بن منصور بن عبدالعزيز، مطار الملك عبدالعزيز الدولي، جدة 23737، السعودية»
+S126 map: where: «الاندلس مول» near: 1
+S126 map: where:    name «حي» premises «null» number «null» road «طريق الأمير ماجد» quarter «الفيحاء» town «جدة» at 21.507107599999998,39.2178928 line «حي، طريق الأمير ماجد، الفيحاء، جدة 22245، السعودية»
+S126 map: where: «ستارز افنيو» near: 1
+S126 map: where:    name «طريق الملك عبدالعزيز» premises «null» number «null» road «طريق الملك عبدالعزيز» quarter «الزهراء» town «جدة» at 21.5727255,39.1285135 line «طريق الملك عبدالعزيز، الزهراء، جدة 23424، السعودية»
+S126 map: where: «فقيه اكواريوم» near: 1
+S126 map: where:    name «Next to, Al Kuranaysh Rd» premises «null» number «null» road «طريق الكورنيش الفرعي» quarter «الشاطئ» town «جدة» at 21.5722026,39.1096166 line «Next to, Al Kuranaysh Rd، طريق الكورنيش الفرعي، الشاطئ، جدة 23413، السعودية»
+S126 map: where: «نافورة الملك فهد» near: 1
+S126 map: where:    name «جدة» premises «null» number «null» road «null» quarter «الأندلس» town «جدة» at 21.5156556,39.1450512 line «الأندلس، جدة 23311، السعودية»
+S126 map: where: «عزيز مول» near: 1
+S126 map: where:    name «الأمير ماجد» premises «null» number «null» road «الأمير ماجد» quarter «الفيصلية» town «جدة» at 21.576846,39.196832 line «الأمير ماجد، الفيصلية، جدة 23447، السعودية»
+S126 map: where: «الطائف» near: 0
+S126 map: where: «الطائف» anywhere: 1
+S126 map: where:    name «الطائف» premises «null» number «null» road «null» quarter «null» town «الطائف» at 21.2840782,40.424819199999995 line «الطائف السعودية»
+S126 map: where: «برج المملكة» near: 0
+S126 map: where: «برج المملكة» anywhere: 1
+S126 map: where:    name «مركز المملكة» premises «مركز المملكة» number «null» road «null» quarter «العليا» town «الرياض» at 24.7111837,46.673401 line «مركز المملكة، العليا، الرياض 12214، السعودية»
+S126 map: where: «جامعة الملك سعود» near: 0
+S126 map: where: «جامعة الملك سعود» anywhere: 1
+S126 map: where:    name «جامعة الملك سعود» premises «null» number «null» road «null» quarter «جامعة الملك سعود» town «الرياض» at 24.7222078,46.6258804 line «جامعة الملك سعود، الرياض السعودية»
+S126 map: where: «منتزه الردف» near: 0
+S126 map: where: «منتزه الردف» anywhere: 1
+S126 map: where:    name «منتزه الردف» premises «null» number «null» road «ابو طالب» quarter «الردف» town «الطائف» at 21.2291806,40.4252563 line «منتزه الردف، ابو طالب, الردف، الطائف 26514، السعودية»
+S126 map: where: «دبي مول» near: 0
+S126 map: where: «دبي مول» anywhere: 1
+S126 map: where:    name «دبي» premises «null» number «null» road «null» quarter «برج خليفة» town «دبي» at 25.1972295,55.279747 line «برج خليفة - وسط مدينة دبي - دبي - الإمارات العربية المتحدة»
+S126 map: where:ar:رد_سي_مول/ردسي_مول/بقالة_الصفا/مدرسة_شارع_فلسطين/شارع_البلوط/حي_الزعفران/كوفي_زعفران_جدة/مغسلة_الروضة/مكتبة_طريق_المدينة/مطعم_حي_الفيصلية/ستاربكس/كارفور/بنده/الدانوب/محطة_ساسكو/ملعب_الجوهرة/مدينة_الملك_عبدالله_الرياضية/الاندلس_مول/ستارز_افنيو/فقيه_اكواريوم/نافورة_الملك_فهد/عزيز_مول/الطائف/برج_المملكة/جامعة_الملك_سعود/منتزه_الردف/دبي_مول done
+S126 map: where: Android's own search is here: true
+S126 map: where: «Red Sea Mall» near: 1
+S126 map: where:    name «طريق الملك عبدالعزيز،» premises «null» number «null» road «طريق الملك عبدالعزيز،» quarter «Ash Shati» town «Jeddah» at 21.628656799999998,39.1118495 line «طريق الملك عبدالعزيز،، Ash Shati, Jeddah 21146, Saudi Arabia»
+S126 map: where: «Safa Bakery» near: 0
+S126 map: where: «Safa Bakery» anywhere: 1
+S126 map: where:    name «Suite 135» premises «null» number «21586» road «Atlantic Boulevard» quarter «null» town «Sterling» at 39.018619,-77.4236976 line «21586 Atlantic Blvd Ste 135, Sterling, VA 20166, USA»
+S126 map: where: «Mall of Arabia» near: 1
+S126 map: where:    name «Al-Madinah Al-Munawarah Road» premises «null» number «null» road «Al-Madinah Al-Munawarah Road» quarter «An Nuzhah» town «Jeddah» at 21.632517,39.156161 line «Al-Madinah Al-Munawarah Rd, An Nuzhah, Jeddah 23532, Saudi Arabia»
+S126 map: where:en:Red_Sea_Mall/Safa_Bakery/Mall_of_Arabia done
+S126 map: location: last location=Location[gps 21.549900,39.235198 hAcc=5.0 et=+2m44s742ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S126 map: location: last location=null
+S126 map: location: 10174/com.example.duohome/7F887E66 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10174 com.example.duohome}]
+S126 map: location: last location=Location[fused 21.549900,39.235198 hAcc=5.0 et=+2m44s742ms alt=600.0 vAcc=0.4 vel=0.0 sAcc=0.5]
+S126 map: location: 10174/com.example.duohome/7F887E66 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10174 com.example.duohome}]
+S126 map: location: last location=Location[gps 21.549900,39.235198 hAcc=5.0 et=+2m44s742ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S126 map: location: 12-27 23:21:10.289: fused provider +registration 10174/com.example.duohome/5A59C775 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S126 map: location: 12-27 23:21:10.429: fused provider +registration 10174/com.example.duohome/C08804F9 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10174 com.example.duohome}]
+S126 Total frames rendered: 85
+S126 Janky frames: 83 (97.65%)
+S126 Janky frames (legacy): 23 (27.06%)
+S126 50th percentile: 200ms
+S126 90th percentile: 300ms
+S126 99th percentile: 950ms
+S126 50th gpu percentile: 4950ms
+S126 90th gpu percentile: 4950ms
+S126 99th gpu percentile: 4950ms
+S126 1280x720 en - drive=off: 209770 bytes
