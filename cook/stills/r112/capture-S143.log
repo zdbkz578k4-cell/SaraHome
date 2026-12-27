@@ -1,0 +1,43 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1052
+WaitTime: 1113
+Complete
+S143 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">en 
+S143 map: fix done
+S143 map: hold «Matches»
+S143 map: hold:Matches done
+S143 map: wait:3 done
+S143 map: touch «Choose your club»
+S143 map: desc:Choose_your_club done
+S143 map: wait:12 done
+S143 map: picture S143-1.png
+S143 map: snap done
+S143 map: touch «Premier League»
+S143 map: text:Premier_League done
+S143 map: wait:12 done
+S143 map: touch «Liverpool»
+S143 map: desc:Liverpool done
+S143 map: wait:4 done
+S143 map: on screen: OpenFreeMap · © OpenMapTiles · © OpenStreetMap" Where to?" Matches" Matches" Table" Your club" Saudi Pro League" Premier League" La Liga" AFC Champions Elite" Champions League" Serie A" Touch your club again to undo the choice" Arsenal" Man City" Brighton" Liverpool" Aston Villa" Leeds" Brentford" Chelsea" Hull" Newcastle" Spurs" Bournemouth" Nottm Forest" Everton" Sunderland" Coventry" Man Utd" Fulham" Ipswich" C Palace" 10:30" AM" 16°" Sunday 27 December" Cloudy · 21° / 11°" Touch to choose a YouTube video" YouTube" Full screen" Quran Radio — various recitations" Live radio, 24 hours" Live" 
+S143 map: see done
+S143 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m46s487ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S143 map: location: last location=null
+S143 map: location: 10192/com.example.duohome/7B27719E Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S143 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+2m46s487ms alt=600.0 vAcc=0.41458333 vel=0.0 sAcc=0.5]
+S143 map: location: 10192/com.example.duohome/7B27719E Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S143 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m46s487ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S143 map: location: 12-27 19:08:56.113: fused provider +registration 10192/com.example.duohome/D196DDFB -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S143 map: location: 12-27 19:08:56.253: fused provider +registration 10192/com.example.duohome/3F69DB89 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S143 Total frames rendered: 64
+S143 Janky frames: 63 (98.44%)
+S143 Janky frames (legacy): 47 (73.44%)
+S143 50th percentile: 121ms
+S143 90th percentile: 300ms
+S143 99th percentile: 900ms
+S143 50th gpu percentile: 4950ms
+S143 90th gpu percentile: 4950ms
+S143 99th gpu percentile: 4950ms
+S143 1280x720 en - drive=off: 213973 bytes
