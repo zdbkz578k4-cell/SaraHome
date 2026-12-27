@@ -4,6 +4,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 /**
@@ -281,7 +282,8 @@ final class NavGuide {
                 for (String to : bearing != null ? new String[]{way + bearing, way} : new String[]{way}) {
                     if (mine != asked) return;
                     try {
-                        r = Route.parse(Net.text(server + to, MAX_BYTES, "application/json"));
+                        // Five seconds to connect: a silent server is waited for once at each of its addresses.
+                        r = Route.parse(new String(Net.bytes(server + to, 5000, Net.READ_MS, MAX_BYTES), StandardCharsets.UTF_8));
                         break;
                     } catch (Exception e) {
                         Net.warn("route", e);
