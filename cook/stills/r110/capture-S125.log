@@ -2,30 +2,14 @@ Starting: Intent { cmp=com.example.duohome/.HomeActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.example.duohome/.HomeActivity
-TotalTime: 1068
-WaitTime: 1071
+TotalTime: 963
+WaitTime: 979
 Complete
 S125 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
-S125 not in front, relaunch 1
-Starting: Intent { cmp=com.example.duohome/.HomeActivity }
-Status: ok
-LaunchState: COLD
-Activity: com.example.duohome/.HomeActivity
-TotalTime: 655
-WaitTime: 663
-Complete
-S125 not in front, relaunch 2
-Starting: Intent { cmp=com.example.duohome/.HomeActivity }
-Status: ok
-LaunchState: COLD
-Activity: com.example.duohome/.HomeActivity
-TotalTime: 1042
-WaitTime: 1059
-Complete
 S125 map: fix:39.2352:21.5499 done
-S125 map: «إلى أين؟» not found
+S125 map: touch «إلى أين؟»
 S125 map: desc:إلى_أين؟ done
-S125 map: /tmp/tmp.7Hr97DqDP5/classes.dex: 1 file pushed, 0 skipped. 78.7 MB/s (4768 bytes in 0.000s)
+S125 map: /tmp/tmp.znjtC32erx/classes.dex: 1 file pushed, 0 skipped. 4.9 MB/s (4768 bytes in 0.001s)
 S125 map: no field to write in
 S125 map: write:مول done
 S125 map: enter done
@@ -47,12 +31,12 @@ S125 map: desc:السلام_مول done
 S125 map: wait:6 done
 S125 map: on screen: Sun, Dec 27" Gmail" Photos" YouTube" Phone" Messages" Chrome" Sara Home" Gmail" YouTube" 
 S125 map: see done
-S125 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m35s583ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S125 map: location: last location=Location[gps 21.549900,39.235198 hAcc=5.0 et=+1m56s472ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
 S125 map: location: last location=null
-S125 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+1m35s583ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
-S125 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m35s583ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
-S125 map: location: 12-27 18:24:13.936: fused provider +registration 10192/com.example.duohome/A651A2AB -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
-S125 map: location: 12-27 18:24:14.217: fused provider +registration 10192/com.example.duohome/23DD9F2A -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
-S125 map: location: 12-27 18:24:14.313: gps provider +registration 10192/com.example.duohome/A76B4D4E -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
-S125 map: location: 12-27 18:24:14.321: fused provider +registration 10192/com.example.duohome/A76B4D4E -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
-S125 1920x720 ar - drive=off: 871808 bytes
+S125 map: location: last location=Location[fused 21.549900,39.235198 hAcc=5.0 et=+1m56s472ms alt=600.0 vAcc=0.48548168 vel=0.0 sAcc=0.5]
+S125 map: location: last location=Location[gps 21.549900,39.235198 hAcc=5.0 et=+1m56s472ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S125 map: location: 12-27 18:36:02.146: gps provider +registration 10192/com.example.duohome/5AB26245 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S125 map: location: 12-27 18:36:02.171: gps provider +registration 10192/com.example.duohome/8A8329C3 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S125 map: location: 12-27 18:36:02.322: gps provider +registration 10192/com.example.duohome/17FDC28C -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S125 map: location: 12-27 18:36:20.353: gps provider +registration 10192/com.example.duohome/9F20700B -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S125 1920x720 ar - drive=off: 876643 bytes

@@ -2,42 +2,26 @@ Starting: Intent { cmp=com.example.duohome/.HomeActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.example.duohome/.HomeActivity
-TotalTime: 729
-WaitTime: 777
+TotalTime: 840
+WaitTime: 846
 Complete
 S121 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
-S121 not in front, relaunch 1
-Starting: Intent { cmp=com.example.duohome/.HomeActivity }
-Status: ok
-LaunchState: COLD
-Activity: com.example.duohome/.HomeActivity
-TotalTime: 365
-WaitTime: 368
-Complete
-S121 not in front, relaunch 2
-Starting: Intent { cmp=com.example.duohome/.HomeActivity }
-Status: ok
-LaunchState: COLD
-Activity: com.example.duohome/.HomeActivity
-TotalTime: 552
-WaitTime: 556
-Complete
 S121 map: fix:39.2352:21.5499 done
-S121 map: «إلى أين؟» not found
+S121 map: touch «إلى أين؟»
 S121 map: desc:إلى_أين؟ done
-S121 map: /tmp/tmp.Fa3vdsOvQ5/classes.dex: 1 file pushed, 0 skipped. 73.2 MB/s (4768 bytes in 0.000s)
+S121 map: /tmp/tmp.NmvUdAw1fh/classes.dex: 1 file pushed, 0 skipped. 67.2 MB/s (4768 bytes in 0.000s)
 S121 map: no field to write in
 S121 map: write:مول done
 S121 map: enter done
 S121 map: wait:9 done
-S121 map: on screen: Sun, Dec 27" Gmail" Photos" YouTube" Phone" Messages" Chrome" YouTube" Gmail" Sara Home" 
+S121 map: on screen: Sun, Dec 27" Gmail" Photos" YouTube" Phone" Messages" Chrome" YouTube" Sara Home" Gmail" 
 S121 map: see done
-S121 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m19s669ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S121 map: location: last location=Location[gps 21.549900,39.235198 hAcc=5.0 et=+1m39s652ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
 S121 map: location: last location=null
-S121 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+1m19s669ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
-S121 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m19s669ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
-S121 map: location: 12-27 18:23:54.590: fused provider +registration 10192/com.example.duohome/F5FA9454 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
-S121 map: location: 12-27 18:23:54.632: fused provider +registration 10192/com.example.duohome/F26F8218 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
-S121 map: location: 12-27 18:23:54.719: gps provider +registration 10192/com.example.duohome/A785AF69 -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
-S121 map: location: 12-27 18:23:54.723: fused provider +registration 10192/com.example.duohome/A785AF69 -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
-S121 1920x720 ar - drive=off: 748657 bytes
+S121 map: location: last location=Location[fused 21.549900,39.235198 hAcc=5.0 et=+1m39s652ms alt=600.0 vAcc=0.48333332 vel=0.0 sAcc=0.5]
+S121 map: location: last location=Location[gps 21.549900,39.235198 hAcc=5.0 et=+1m39s652ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S121 map: location: 12-27 18:39:48.075: fused provider +registration 10192/com.example.duohome/61C7CBE6 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S121 map: location: 12-27 18:39:48.179: fused provider +registration 10192/com.example.duohome/F950FF5E -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S121 map: location: 12-27 18:39:48.220: gps provider +registration 10192/com.example.duohome/A9F7E634 -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S121 map: location: 12-27 18:39:48.230: fused provider +registration 10192/com.example.duohome/A9F7E634 -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S121 1920x720 ar - drive=off: 748712 bytes
