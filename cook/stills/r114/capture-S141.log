@@ -1,0 +1,40 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 1173
+WaitTime: 1267
+Complete
+S141 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+S141 map: fix done
+S141 map: hold «المباريات»
+S141 map: hold:المباريات done
+S141 map: wait:3 done
+S141 map: touch «الترتيب»
+S141 map: desc:الترتيب done
+S141 map: wait:9 done
+S141 map: picture S141-1.png
+S141 map: snap done
+S141 map: touch «الدوري الإنجليزي»
+S141 map: text:الدوري_الإنجليزي done
+S141 map: wait:9 done
+S141 map: on screen: المباريات" المباريات" الترتيب" ناديك" دوري روشن" الدوري الإنجليزي" الدوري الإسباني" النخبة الآسيوية" أبطال أوروبا" الدوري الإيطالي" لعب" الفارق" نقاط" 1" آرسنال" 16" +14" 37" 2" مانشستر سيتي" 17" +12" 34" 3" برايتون" 17" +25" 33" 4" ليفربول" 17" +7" 30" 5" أستون فيلا" 17" +8" 28" 6" ليدز يونايتد" 17" +8" 27" 7" برينتفورد" 17" +12" 26" 8" تشيلسي" 17" +3" 26" 9" هال سيتي" 17" +6" 25" 10" نيوكاسل" 17" +3" 25" لعب" الفارق" نقاط" 11" توتنهام" 17" +1" 23" 12" بورنموث" 17" -1" 23" 13" نوتنغهام فورست" 17" -6" 18" 14" إيفرتون" 17" -7" 18" 15" سندرلاند" 17" -9" 17" 16" كوفنتري سيتي" 17" -19" 16" 17" مان
+S141 map: see done
+S141 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m26s651ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S141 map: location: last location=null
+S141 map: location: 10192/com.example.duohome/1D9AE6FA Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S141 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+2m26s651ms alt=600.0 vAcc=0.4375 vel=0.0 sAcc=0.5]
+S141 map: location: 10192/com.example.duohome/1D9AE6FA Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S141 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m26s651ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S141 map: location: 12-27 19:53:10.026: gps provider +registration 10192/com.example.duohome/3C2364A1 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S141 map: location: 12-27 19:53:10.357: gps provider +registration 10192/com.example.duohome/58A03578 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S141 Total frames rendered: 55
+S141 Janky frames: 55 (100.00%)
+S141 Janky frames (legacy): 35 (63.64%)
+S141 50th percentile: 97ms
+S141 90th percentile: 300ms
+S141 99th percentile: 1000ms
+S141 50th gpu percentile: 4950ms
+S141 90th gpu percentile: 4950ms
+S141 99th gpu percentile: 4950ms
+S141 1280x720 ar - drive=off: 159031 bytes
