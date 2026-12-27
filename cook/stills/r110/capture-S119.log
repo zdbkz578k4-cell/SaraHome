@@ -1,45 +1,44 @@
-Starting: Intent { cmp=com.example.duohome/.HomeActivity }
-Status: ok
-LaunchState: COLD
-Activity: com.example.duohome/.HomeActivity
-TotalTime: 1065
-WaitTime: 1070
-Complete
-S119 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">ar 
+adb: device offline
+S119 prefs after launch: 
 S119 not in front, relaunch 1
 Starting: Intent { cmp=com.example.duohome/.HomeActivity }
-Status: ok
-LaunchState: COLD
-Activity: com.example.duohome/.HomeActivity
-TotalTime: 663
-WaitTime: 671
-Complete
+Error type 3
+Error: Activity class {com.example.duohome/com.example.duohome.HomeActivity} does not exist.
 S119 not in front, relaunch 2
 Starting: Intent { cmp=com.example.duohome/.HomeActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.example.duohome/.HomeActivity
-TotalTime: 373
-WaitTime: 376
+TotalTime: 4639
+WaitTime: 4658
 Complete
 S119 map: fix done
 S119 map: tap:150:300 done
 S119 map: wait:14 done
-S119 map: «افتح في خرائط قوقل» not found
+S119 map: touch «افتح في خرائط قوقل»
 S119 map: text:افتح_في_خرائط_قوقل done
 S119 map: wait:8 done
-S119 map: LaunchState: COLD
+S119 map: LaunchState: HOT
 S119 map: Activity: com.example.duohome/.HomeActivity
 S119 map: home done
 S119 map: wait:3 done
-S119 map: on screen: Sun, Dec 27" Gmail" Photos" YouTube" Phone" Messages" Chrome" Sara Home" Gmail" YouTube" 
+S119 map: on screen: 6:37" م" 16°" رقم 98" 1 د · 950 م" ابدأ" إلغاء" افتح في خرائط قوقل" مع الزحام" المس لاختيار مقطع من يوتيوب" ملء الشاشة" إذاعة القرآن الكريم — تلاوات متنوعة" إذاعة مباشرة 24 ساعة" مباشر" OpenFreeMap · © OpenMapTiles · © OpenStreetMap · OSRM" 
 S119 map: see done
-S119 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m33s561ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S119 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m33s196ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
 S119 map: location: last location=null
-S119 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+1m33s561ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
-S119 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m33s561ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
-S119 map: location: 12-27 18:28:17.459: fused provider +registration 10192/com.example.duohome/2F8B574D -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
-S119 map: location: 12-27 18:28:17.472: fused provider +registration 10192/com.example.duohome/683ED13F -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
-S119 map: location: 12-27 18:28:17.506: gps provider +registration 10192/com.example.duohome/DA5B24A4 -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
-S119 map: location: 12-27 18:28:17.533: fused provider +registration 10192/com.example.duohome/DA5B24A4 -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
-S119 1920x720 ar - drive=off: 872398 bytes
+S119 map: location: 10192/com.example.duohome/803CBCED Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S119 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+1m33s196ms alt=600.0 vAcc=0.45833334 vel=0.0 sAcc=0.5]
+S119 map: location: 10192/com.example.duohome/803CBCED Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S119 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m33s196ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S119 map: location: 12-27 18:36:31.133: fused provider +registration 10192/com.example.duohome/1799F276 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S119 map: location: 12-27 18:36:31.149: gps provider +registration 10192/com.example.duohome/803CBCED -> Request[@+1s0ms HIGH_ACCURACY, minUpdateDistance=3.0, WorkSource{10192 com.example.duohome}]
+S119 Total frames rendered: 55
+S119 Janky frames: 55 (100.00%)
+S119 Janky frames (legacy): 47 (85.45%)
+S119 50th percentile: 1300ms
+S119 90th percentile: 3000ms
+S119 99th percentile: 4600ms
+S119 50th gpu percentile: 4950ms
+S119 90th gpu percentile: 4950ms
+S119 99th gpu percentile: 4950ms
+S119 1920x720 ar - drive=off: 1444859 bytes
