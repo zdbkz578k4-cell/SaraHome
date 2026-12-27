@@ -1,0 +1,32 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 743
+WaitTime: 746
+Complete
+S107 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">en 
+S107 map: wait:4 done
+S107 map: hold «Matches»
+S107 map: hold:Matches done
+S107 map: wait:5 done
+S107 map: on screen: OpenFreeMap · © OpenMapTiles · © OpenStreetMap" Where to?" Matches" Matches" Table" Choose your club" Yesterday" 27 December" 9 matches" Today" 28 December" 15 matches" Tomorrow" 29 December" 12 matches" Wednesday" 30 December" 1 match" Thursday" 31 December" 8 matches" Friday" 1 January" 9 matches" Saturday" 2 January" 6 matches" Sunday" 3 January" 4 matches" Monday" 4 January" No matches" Saudi Pro League" 3 matches" Al Diriyah" 1" –" 1" 45+2'" Al Shabab" Al Qadsiah" 2" –" 0" HT" Al Khaleej" Al Faisaly" 4:07 AM" Al Riyadh" La Liga" 2 matches" Rayo Vallecano" 0" –" 1" 67'" Atlético Madrid" Es
+S107 map: see done
+S107 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m48s617ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S107 map: location: last location=null
+S107 map: location: 10192/com.example.duohome/E73DD604 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S107 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+1m48s617ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+S107 map: location: 10192/com.example.duohome/E73DD604 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S107 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+1m48s617ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S107 map: location: 12-27 23:07:08.086: fused provider +registration 10192/com.example.duohome/5FA63105 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S107 map: location: 12-27 23:07:08.271: fused provider +registration 10192/com.example.duohome/4161CFCE -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S107 Total frames rendered: 22
+S107 Janky frames: 22 (100.00%)
+S107 Janky frames (legacy): 13 (59.09%)
+S107 50th percentile: 250ms
+S107 90th percentile: 550ms
+S107 99th percentile: 750ms
+S107 50th gpu percentile: 4950ms
+S107 90th gpu percentile: 4950ms
+S107 99th gpu percentile: 4950ms
+S107 1280x720 en - drive=off: 181486 bytes
