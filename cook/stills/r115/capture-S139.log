@@ -1,0 +1,30 @@
+Starting: Intent { cmp=com.example.duohome/.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.duohome/.HomeActivity
+TotalTime: 903
+WaitTime: 905
+Complete
+S139 prefs after launch: name="drive_mode">off name="tv_backdrop_id">- name="ui_language">en 
+S139 map: fix done
+S139 map: 12-28 01:22:53.729  5663  5663 I SaraHome: goal: Al Diriyah 2-1
+S139 map: picture S139-1.png
+S139 map: goal done
+S139 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m10s656ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S139 map: location: last location=null
+S139 map: location: 10192/com.example.duohome/21DE5112 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S139 map: location: last location=Location[fused 24.713598,46.675300 hAcc=5.0 et=+2m10s656ms alt=600.0 vAcc=0.45833334 vel=0.0 sAcc=0.5]
+S139 map: location: 10192/com.example.duohome/21DE5112 Request[@+1s0ms HIGH_ACCURACY, WorkSource{10192 com.example.duohome}]
+S139 map: location: last location=Location[gps 24.713598,46.675300 hAcc=5.0 et=+2m10s656ms alt=600.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+S139 map: location: 12-27 22:21:48.505: fused provider +registration 10192/com.example.duohome/BF0C3118 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S139 map: location: 12-27 22:21:48.642: fused provider +registration 10192/com.example.duohome/A42E09C1 -> Request[@0 BALANCED, duration=+30s0ms, WorkSource{10192 com.example.duohome}]
+S139 Total frames rendered: 18
+S139 Janky frames: 18 (100.00%)
+S139 Janky frames (legacy): 11 (61.11%)
+S139 50th percentile: 350ms
+S139 90th percentile: 800ms
+S139 99th percentile: 800ms
+S139 50th gpu percentile: 4950ms
+S139 90th gpu percentile: 4950ms
+S139 99th gpu percentile: 4950ms
+S139 1280x720 en - drive=off: 724605 bytes
