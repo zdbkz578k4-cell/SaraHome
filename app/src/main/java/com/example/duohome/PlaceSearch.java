@@ -141,24 +141,30 @@ final class PlaceSearch {
 
     private void answer(int mine, List<Place> got, String words, double lat, double lng, boolean live, Listener told) {
         if (mine != asked) return;
-        FutureTask<int[][]> ways = null;
-        int[][] known = null;
-        if (got != null && !got.isEmpty() && live) {
-            ways = new FutureTask<>(() -> ways(got, lat, lng));
-            new Thread(ways, "SaraWays").start();
-            known = wait("places' ways", ways, 5500);
-            far(got, known);
-            order(got, words, lat, lng);
+        if (got == null || got.isEmpty() || !live) {
+            main.post(() -> {
+                if (mine == asked) told.found(got);
+            });
+            return;
         }
+        // The list is not held back by a service that is silent: what it says later is written beside the places as they stand.
+        final boolean[] without = new boolean[1];
+        final FutureTask<int[][]> ways = new FutureTask<>(() -> ways(got, lat, lng));
+        new Thread(() -> {
+            ways.run();
+            final int[][] late = wait("places' ways", ways, 0);
+            main.post(() -> {
+                if (late == null || mine != asked || !without[0]) return;
+                far(got, late);
+                told.found(got);
+            });
+        }, "SaraWays").start();
+        final int[][] known = wait("places' ways", ways, 5500);
+        far(got, known);
+        order(got, words, lat, lng);
         main.post(() -> {
-            if (mine == asked) told.found(got);
-        });
-        if (ways == null || known != null) return;
-        // Not held back any longer by a service that is silent; what it says later is written beside the places as they stand.
-        final int[][] late = wait("places' ways", ways, 30_000);
-        main.post(() -> {
-            if (late == null || mine != asked) return;
-            far(got, late);
+            if (mine != asked) return;
+            without[0] = known == null;
             told.found(got);
         });
     }
