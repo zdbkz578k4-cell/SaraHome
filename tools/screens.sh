@@ -128,8 +128,24 @@ for face in b; do
   WAIT=1 shot "$face-settings-tab"
   adb shell input keyevent DPAD_CENTER
   WAIT=3 shot "$face-settings-quick"
+  # 4.17.1-tv: the settings open on the rail's «سريع»; OK goes into its rows (the files first), down to the memory
+  adb logcat -c
+  adb shell input keyevent DPAD_CENTER
+  sleep 0.6
+  adb shell input keyevent DPAD_DOWN
+  WAIT=1 shot "$face-settings-row"
   adb shell input keyevent DPAD_CENTER
   WAIT=3 shot "$face-settings-clean"
+  # back goes to the rail (not out of the settings); down through the other six sections
+  adb shell input keyevent BACK
+  WAIT=1 shot "$face-settings-rail"
+  for n in 2 3 4 5 6 7; do
+    adb shell input keyevent DPAD_DOWN
+    WAIT=1 shot "$face-settings-s$n"
+  done
+  echo "SETTINGS crash-check $(adb logcat -d | grep -c 'FATAL EXCEPTION')"
+  adb shell input keyevent BACK
+  sleep 1
   adb shell input keyevent BACK
 done
 set_pref tv_face b

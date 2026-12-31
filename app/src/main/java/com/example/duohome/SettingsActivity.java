@@ -7,7 +7,6 @@ import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.graphics.Color;
-import android.graphics.Insets;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
@@ -18,7 +17,6 @@ import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
-import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.widget.CompoundButton;
 import android.widget.FrameLayout;
@@ -75,37 +73,38 @@ public class SettingsActivity extends Activity {
         text = night ? 0xFFF3F5FA : 0xFF111114;
         subtext = isTv ? 0xFFA9B3C6 : (night ? 0xFF9C9CA3 : 0xFF6E6E76);
         divider = night ? 0x14FFFFFF : 0x14000000;
+        // 4.17.1-tv: the head on top, then the sections' rail at the start and the chosen section's rows beside it.
+        final LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setLayoutDirection(Lang.dir());
+        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF101830, background, 0xFF070A12}));
+        root.setPaddingRelative(dp(Ds.MARGIN), dp(Ds.S4), dp(Ds.MARGIN), dp(Ds.S4));
+        LinearLayout head = new LinearLayout(this);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title = label(Lang.t("الإعدادات"), 24, text, 700);
+        head.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView version = label(Lang.t("الإصدار") + " \u2066" + HomeActivity.VERSION_NAME + "\u2069", 13, subtext, 400);
+        head.addView(version, new LinearLayout.LayoutParams(-2, -2));
+        root.addView(head, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams bodyLp = new LinearLayout.LayoutParams(-1, 0, 1f);
+        bodyLp.topMargin = dp(Ds.S3);
+        root.addView(body, bodyLp);
+        rail = new LinearLayout(this);
+        rail.setOrientation(LinearLayout.VERTICAL);
+        body.addView(rail, new LinearLayout.LayoutParams(dp(232), -1));
         ScrollView scroll = new ScrollView(this);
         settingsScroll = scroll;
-        if (isTv) {
-            scroll.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF101830, background, 0xFF070A12}));
-        } else {
-            scroll.setBackgroundColor(background);
-        }
         scroll.setFillViewport(true);
+        scroll.setVerticalScrollBarEnabled(false);
+        LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(0, -1, 1f);
+        sLp.setMarginStart(dp(Ds.S4));
+        body.addView(scroll, sLp);
         content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
-        // TV: overscan-safe margins (about 5% across, 27dp down), as the TV design guidelines ask.
-        content.setPaddingRelative(dp(48), dp(27), dp(48), dp(27));
-        // A tablet or an open foldable: the settings in a column of a comfortable width in the middle.
-        int widthDp = getResources().getConfiguration().screenWidthDp;
-        FrameLayout.LayoutParams contentParams = new FrameLayout.LayoutParams(widthDp > 720 ? dp(680) : -1, -2,
-                Gravity.CENTER_HORIZONTAL);
-        scroll.addView(content, contentParams);
-        scroll.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
-            @Override
-            public WindowInsets onApplyWindowInsets(View view, WindowInsets insets) {
-                if (Build.VERSION.SDK_INT >= 30) {
-                    Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-                    view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-                } else {
-                    view.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
-                            insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
-                }
-                return insets;
-            }
-        });
-        setContentView(scroll);
+        scroll.addView(content, new FrameLayout.LayoutParams(-1, -2));
+        setContentView(root);
         Window window = getWindow();
         window.setStatusBarColor(background);
         window.setNavigationBarColor(background);
@@ -127,12 +126,23 @@ public class SettingsActivity extends Activity {
     }
 
     private ScrollView settingsScroll;
-    private View firstFocusableRow;
+    private LinearLayout rail;
 
     private void build() {
-        firstFocusableRow = null;
+        // a picker's change rebuilds the page: the focus comes back to the same row of the same section
+        int keepRow = -1;
+        View f = getCurrentFocus();
+        if (f != null && currentSection < sectionGroups.size() && f.getParent() == sectionGroups.get(currentSection)) {
+            keepRow = sectionGroups.get(currentSection).indexOfChild(f);
+        }
+        keepRowIndex = keepRow;
         content.removeAllViews();
+        rail.removeAllViews();
+        sectionItems.clear();
+        sectionGroups.clear();
+        sectionIcons.clear();
         buildTv();
+        finishSections();
     }
 
     private void bumpStamp() {
@@ -148,143 +158,106 @@ public class SettingsActivity extends Activity {
     }
 
     private void buildTv() {
-        // 4.13.1-tv: design B's head: the colour line, the title in white, the version below it.
-        View colours = new View(this);
-        colours.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{0xFF4285F4, 0xFFEA4335, 0xFFFBBC05, 0xFF34A853}));
-        LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(dp(96), dp(3));
-        cLp.setMarginStart(dp(14));
-        cLp.topMargin = dp(18);
-        content.addView(colours, cLp);
-        TextView title = label(Lang.t("إعدادات سارة هوم للتلفاز"), 28, text, 700);
-        title.setPadding(dp(12), dp(10), dp(12), 0);
-        content.addView(title, new LinearLayout.LayoutParams(-1, -2));
-        TextView version = label(Lang.t("الإصدار") + " \u2066" + HomeActivity.VERSION_NAME + "\u2069", 13, subtext, 500);
-        version.setPadding(dp(14), dp(4), dp(14), dp(6));
-        content.addView(version, new LinearLayout.LayoutParams(-1, -2));
+        // 4.17.1-tv: seven sections on a rail at the start, the chosen section's rows beside it (the owner's choice):
+        // each row a few presses away, where the single column needed about thirty.
 
-        // 0. سريع (4.15.0-tv): the quick menu's places, here where the remote reaches them without a MENU key
-        LinearLayout quick = group(Lang.t("سريع"));
-        row(quick, Lang.t("🧹 تنظيف الذاكرة"), memorySummary(), null, this::cleanMemory); // the click's view is the row
-        // 4.17.0-tv: the same name as the home's «المزيد» (it opens that sheet)
-        row(quick, Lang.t("🗂️ المزيد"), Lang.t("الذاكرة والتطبيقات الأخيرة"), null, v -> openOnHome("recent"));
+        // ---- سريع
+        LinearLayout quick = section(Lang.t("سريع"), StageB.Icon.QUICK);
         // 4.16.1-tv: files from a phone's browser (QR code and a four-digit code), to Download/SaraHome
-        row(quick, Lang.t("📥 استقبال الملفات"), Lang.t("من جوال على نفس الشبكة، بلا تطبيق"), null, v -> openOnHome("receive"));
-        row(quick, Lang.t("📶 الشبكة"), Lang.t("إعدادات الواي فاي في الجهاز"), null,
+        row(quick, Lang.t("استقبال الملفات"), Lang.t("من جوال على نفس الشبكة، بلا تطبيق"), null, v -> openOnHome("receive"));
+        row(quick, Lang.t("تنظيف الذاكرة"), memorySummary(), null, this::cleanMemory); // the click's view is the row
+        row(quick, Lang.t("الشبكة"), Lang.t("إعدادات الواي فاي في الجهاز"), null,
                 v -> openSystem(android.provider.Settings.ACTION_WIFI_SETTINGS));
-        row(quick, Lang.t("⚙️ إعدادات الجهاز"), Lang.t("إعدادات أندرويد"), null,
+        row(quick, Lang.t("إعدادات الجهاز"), Lang.t("إعدادات أندرويد"), null,
                 v -> openSystem(android.provider.Settings.ACTION_SETTINGS));
-        row(quick, Lang.t("🕌 تجربة تنبيه وقت الصلاة"), Lang.t("يعرض تنبيه الصلاة القادمة الآن"), null,
-                v -> openOnHome("prayer_test"));
 
-        // 1. المظهر والتصاميم (الترتيب أ/ب + خلفيات كريمية وسعودية + 5 مشغلات + 5 بطاقات مباريات)
-        LinearLayout look = group(Lang.t("المظهر والتصاميم"));
-        // 4.10.0-tv: the interface language (the title says it in both, so either reader finds it)
-        row(look, Lang.EN ? "Language · اللغة" : "اللغة · Language", Lang.EN ? "English" : "العربية", null, v -> pickLanguage());
-        // 4.17.0-tv: one home (designs A and B in one, the owner's choice): no «شكل الواجهة» row.
-        // 4.9.2: a background for the day and one for the night (the single «الخلفيات» row wrote a pref nothing read).
+        // ---- الشاشة الرئيسية
+        LinearLayout look = section(Lang.t("الشاشة الرئيسية"), StageB.Icon.HOME);
         // 4.10.1-tv: one gallery; the background chosen shows at once and stays.
         String wallName = TvBackdrops.byId(TvBackdrops.resolveThemeId(prefs, System.currentTimeMillis())).name();
         row(look, Lang.t("الخلفيات"), TvBackdrops.daily(prefs) ? Lang.t("خلفية اليوم: ") + wallName : wallName,
                 null, v -> pickTvBackdrop());
-        int cols = Math.max(5, Math.min(7, prefs.getInt(TvBackdrops.PREF_TV_COLUMNS, 7)));
-        String packName = "";
-        for (String[] pk : IconPacks.choices(this)) if (pk[0].equals(IconPacks.current(this))) packName = pk[1];
-        row(look, Lang.t("حزمة الأيقونات"), packName.isEmpty() ? Lang.t("أيقونات التطبيقات الأصلية") : packName, null, v -> pickIconPack());
-        // 4.8.1-tv: the columns count is for «التطبيقات» (the dock row is gone).
-        row(look, Lang.t("عدد تطبيقات الدوك"), cols + Lang.t(" في الدوك (5 / 6 / 7)"), null, v -> pickTvColumns());
-        // 4.13.0-tv: no day/night switch: the wallpaper chosen stays, and design B adapts to it light or dark.
-
-        // 2. التطبيقات والمباريات
-        LinearLayout apps = group(Lang.t("التطبيقات والمباريات"));
-        java.util.Set<String> pickedLeagues = Matches.leagues(prefs);
-        java.util.List<Matches.Team> pickedTeams = Matches.teams(prefs);
-        String matchSub = pickedLeagues.size() + Lang.t(" دوري · ") + pickedTeams.size() + Lang.t(" نادي مفضّل");
-        row(apps, getString(R.string.card_matches), matchSub, null, v -> pickTvMatchMenu());
-        int hiddenCount = tvHiddenKeys().size();
-        row(apps, getString(R.string.hidden_apps),
-                hiddenCount == 0 ? Lang.t("لا توجد تطبيقات مخفية") : hiddenCount + Lang.t(" تطبيق مخفي (اضغط لإظهاره)"),
-                null, v -> pickTvHiddenApps());
-        boolean isDefault = DefaultHome.isDefault(this);
-        row(apps, Lang.t("النسخ الاحتياطي والاستعادة (JSON)"), Lang.t("حفظ واستعادة كل إعداداتك"), null, v -> pickTvBackupMenu());
-        row(apps, getString(R.string.set_default_home), getString(isDefault ? R.string.default_on : R.string.default_off), null,
-                v -> DefaultHome.ask(this));
-
-        // 3. الصلاة والطقس والأخبار (نوافذ داكنة مخصصة للتلفاز بدون GPS)
-        LinearLayout today = group(Lang.t("الصلاة والطقس والأخبار"));
-        // 4.8.1-tv: the TV's own place first; the city below is the fallback (and the place when this is off).
-        toggle(today, Lang.t("موقع الجهاز للمواقيت والطقس"),
-                Places.hasFix(prefs) ? Lang.t("الآن: ") + Places.name(this, prefs) + Lang.t(" · بلا حاجة لاختيار مدينة")
-                        : Lang.t("يُحدَّد من شبكة التلفاز تلقائياً؛ وإلا تُستعمل المدينة المختارة تحته"),
-                TvLocation.enabled(prefs), true, (button, on) -> {
-                    // 4.17.0-tv: «تلقائي» is an answer to the first-run city question too
-                    prefs.edit().putBoolean(TvLocation.PREF_USE, on).putBoolean(TvHome.PREF_CITY_CHOSEN, true).apply();
-                    if (on) {
-                        if (!TvLocation.permitted(this)) {
-                            try {
-                                requestPermissions(new String[]{android.Manifest.permission.ACCESS_COARSE_LOCATION}, 1002);
-                            } catch (Exception e) {
-                                Net.warn("SaraLocation", "ask", e);
-                            }
-                        }
-                        TvLocation.refresh(this, prefs, true, this::bumpStamp);
-                    }
-                    bumpStamp();
-                });
-        row(today, Lang.t("المدينة الاحتياطية"), Places.city(prefs).name, null, v -> pickTvCity());
         // 4.12.1-tv: the smart dock and the calm screen.
-        toggle(today, Lang.t("الدوك الذكي"), Lang.t("«تابع» لآخر تطبيق، وترتيب التطبيقات حسب وقت اليوم ما لم ترتّبها بنفسك، ونقطة خضراء على التطبيق المحدَّث"),
+        toggle(look, Lang.t("الدوك الذكي"), Lang.t("«تابع» لآخر تطبيق، وترتيب التطبيقات حسب وقت اليوم ما لم ترتّبها بنفسك، ونقطة خضراء على التطبيق المحدَّث"),
                 SmartDock.on(prefs), true, (button, on) -> {
                     prefs.edit().putBoolean(SmartDock.PREF_ON, on).apply();
                     bumpStamp();
                 });
-        toggle(today, Lang.t("وضع الهدوء"), Lang.t("بعد ") + CalmMode.minutes(prefs) + Lang.t(" دقائق بلا استعمال: ساعة كبيرة والطقس والمباراة فوق الخلفية؛ أي زر يعيد الرئيسية"),
+        toggle(look, Lang.t("وضع الهدوء"), Lang.t("بعد ") + CalmMode.minutes(prefs) + Lang.t(" دقائق بلا استعمال: ساعة كبيرة والطقس والمباراة فوق الخلفية؛ أي زر يعيد الرئيسية"),
                 CalmMode.on(prefs), true, (button, on) -> {
                     prefs.edit().putBoolean(CalmMode.PREF_ON, on).apply();
                     bumpStamp();
                 });
-        // 4.8.1-tv: what a Roshn League match card opens.
-        toggle(today, Lang.t("مباريات روشن تفتح ثمانية"), Lang.t("الضغط على بطاقة مباراة من دوري روشن يفتح تطبيق ثمانية؛ أطفئه لتفتح صفحة التفاصيل"),
-                !"details".equals(prefs.getString(MatchApp.PREF, "thmanyah")), true, (button, on) -> {
-                    prefs.edit().putString(MatchApp.PREF, on ? "thmanyah" : "details").apply();
-                    bumpStamp();
-                });
-        toggle(today, getString(R.string.prayer_times), getString(R.string.prayer_toggle_summary),
+        int cols = Math.max(5, Math.min(7, prefs.getInt(TvBackdrops.PREF_TV_COLUMNS, 7)));
+        row(look, Lang.t("عدد تطبيقات الدوك"), cols + Lang.t(" في الدوك (5 / 6 / 7)"), null, v -> pickTvColumns());
+        String packName = "";
+        for (String[] pk : IconPacks.choices(this)) if (pk[0].equals(IconPacks.current(this))) packName = pk[1];
+        row(look, Lang.t("حزمة الأيقونات"), packName.isEmpty() ? Lang.t("أيقونات التطبيقات الأصلية") : packName, null, v -> pickIconPack());
+        int hiddenCount = tvHiddenKeys().size();
+        row(look, getString(R.string.hidden_apps),
+                hiddenCount == 0 ? Lang.t("لا توجد تطبيقات مخفية") : hiddenCount + Lang.t(" تطبيق مخفي (اضغط لإظهاره)"),
+                null, v -> pickTvHiddenApps());
+        // 4.10.0-tv: the interface language (the title says it in both, so either reader finds it)
+        row(look, Lang.EN ? "Language · اللغة" : "اللغة · Language", Lang.EN ? "English" : "العربية", null, v -> pickLanguage());
+
+        // ---- الصلاة
+        LinearLayout prayer = section(Lang.t("الصلاة"), StageB.Icon.MOSQUE);
+        // 4.17.1-tv: one row for the place: «تلقائي» (the TV's network) or a city; it was a switch and a city apart,
+        // so «الرياض» showed while the place was automatic.
+        row(prayer, Lang.t("الموقع"), placeSummary(), null, v -> pickTvLocation());
+        String method = prefs.getString("prayer_method", "auto");
+        String methodText = "auto".equals(method)
+                ? getString(R.string.method_auto_now, getString(methodName(Prayers.method(prefs))))
+                : getString(methodName(method));
+        row(prayer, getString(R.string.calc_method), methodText, null, v -> pickTvPrayerMethod());
+        toggle(prayer, getString(R.string.prayer_times), getString(R.string.prayer_toggle_summary),
                 prefs.getBoolean("prayer_on", true), true, (button, on) -> {
                     prefs.edit().putBoolean("prayer_on", on).apply();
                     bumpStamp();
                 });
         // ١٥ The bell, with the five prayers it tells of, rings once when the reminder is turned on.
         final android.widget.ImageView bell = new android.widget.ImageView(this);
-        bell.setImageDrawable(new Glyphs(Glyphs.BELL, 0xFFF0C66E, dp(22)));
+        bell.setImageDrawable(new Glyphs(Glyphs.BELL, Ds.ACCENT, dp(22)));
         final LinearLayout bellBox = new LinearLayout(this);
         bellBox.setGravity(Gravity.CENTER_VERTICAL);
         bellBox.addView(bell, new LinearLayout.LayoutParams(dp(24), dp(24)));
-        TextView five = label(Lang.t("5"), 14, 0xFFF0C66E, 700);
+        TextView five = label(Lang.t("5"), 14, Ds.ACCENT, 700);
         five.setPadding(dp(3), 0, dp(10), 0);
         bellBox.addView(five);
-        toggle(today, Lang.t("تنبيه دخول وقت الصلاة"), Lang.t("شريط زجاجي هادئ أعلى الشاشة لمدة 12 ثانية عند دخول كل صلاة من الخمس"),
+        toggle(prayer, Lang.t("تنبيه دخول وقت الصلاة"), Lang.t("شريط زجاجي هادئ أعلى الشاشة لمدة 12 ثانية عند دخول كل صلاة من الخمس"),
                 prefs.getBoolean(TvHome.PREF_PRAYER_BANNER, true), true, (button, on) -> {
                     prefs.edit().putBoolean(TvHome.PREF_PRAYER_BANNER, on).apply();
                     if (on) CarUi.ring(bell);
                     bellBox.setAlpha(on ? 1f : 0.45f);
                 }, bellBox);
         bellBox.setAlpha(prefs.getBoolean(TvHome.PREF_PRAYER_BANNER, true) ? 1f : 0.45f);
-        toggle(today, getString(R.string.weather), getString(R.string.weather_summary),
+        SaraTvFeatures.adhan(this, prayer, prefs);
+        row(prayer, Lang.t("تجربة التنبيه"), Lang.t("يعرض تنبيه الصلاة القادمة الآن"), null, v -> openOnHome("prayer_test"));
+
+        // ---- الطقس والأخبار
+        LinearLayout news = section(Lang.t("الطقس والأخبار"), StageB.Icon.CLOUD);
+        toggle(news, getString(R.string.weather), getString(R.string.weather_summary),
                 prefs.getBoolean("weather_on", true), true, (button, on) -> {
                     prefs.edit().putBoolean("weather_on", on).apply();
                     bumpStamp();
                 });
-        row(today, getString(R.string.news_sources), NewsSources.summary(prefs), null, v -> pickTvNewsSources());
-        String method = prefs.getString("prayer_method", "auto");
-        String methodText = "auto".equals(method)
-                ? getString(R.string.method_auto_now, getString(methodName(Prayers.method(prefs))))
-                : getString(methodName(method));
-        row(today, getString(R.string.calc_method), methodText, null, v -> pickTvPrayerMethod());
-        SaraTvFeatures.settings(this, today, prefs); // [agent-tv-features] hook
+        row(news, getString(R.string.news_sources), NewsSources.summary(prefs), null, v -> pickTvNewsSources());
 
-        // القرآن والصوت (TV edition: the car's drive mode, travel companion and rear screen are not part of it)
-        LinearLayout sound = group(Lang.t("القرآن والصوت"));
+        // ---- المباريات
+        LinearLayout sport = section(Lang.t("المباريات"), StageB.Icon.BALL);
+        java.util.Set<String> pickedLeagues = Matches.leagues(prefs);
+        java.util.List<Matches.Team> pickedTeams = Matches.teams(prefs);
+        String matchSub = pickedLeagues.size() + Lang.t(" دوري · ") + pickedTeams.size() + Lang.t(" نادي مفضّل");
+        row(sport, getString(R.string.card_matches), matchSub, null, v -> pickTvMatchMenu());
+        // 4.8.1-tv: what a Roshn League match card opens.
+        toggle(sport, Lang.t("مباريات روشن تفتح ثمانية"), Lang.t("الضغط على بطاقة مباراة من دوري روشن يفتح تطبيق ثمانية؛ أطفئه لتفتح صفحة التفاصيل"),
+                !"details".equals(prefs.getString(MatchApp.PREF, "thmanyah")), true, (button, on) -> {
+                    prefs.edit().putString(MatchApp.PREF, on ? "thmanyah" : "details").apply();
+                    bumpStamp();
+                });
+
+        // ---- القرآن والصوت (TV edition: the car's drive mode, travel companion and rear screen are not part of it)
+        LinearLayout sound = section(Lang.t("القرآن والصوت"), StageB.Icon.RADIO);
         long savedBytes = SurahDownloads.totalBytes(this);
         row(sound, Lang.t("السور المحفوظة على الجهاز"), savedBytes == 0 ? Lang.t("لا شيء محفوظ؛ احفظ السور من مكتبة القرآن (السهم بجانب السورة)")
                 : String.format(java.util.Locale.US, Lang.t("%.0f م.ب على الجهاز · اضغط لحذفها كلها"), savedBytes / 1048576.0), null,
@@ -296,20 +269,207 @@ public class SettingsActivity extends Activity {
         row(sound, Lang.t("فحص قدرات الصوت"), Lang.t("ما يتيحه الجهاز للأمر الصوتي القادم: التعرف على الكلام، ودون شبكة، والميكروفون، والصوت العربي"),
                 null, v -> showAudioCaps());
 
-        // 4. حول التطبيق
-        LinearLayout about = group(getString(R.string.about));
-        row(about, getString(R.string.app_name), getString(R.string.version_label, HomeActivity.VERSION_NAME), null, null);
-        row(about, Lang.t("فحص التحديثات المباشرة (GitHub Releases)"), Lang.t("التحقق من وجود إصدار أحدث لنسخة التلفاز على ") + TvUpdater.REPO,
-                null, v -> TvUpdater.checkNow(this, prefs));
+        // ---- النظام والتحديث
+        LinearLayout system = section(Lang.t("النظام والتحديث"), StageB.Icon.GEAR);
+        boolean isDefault = DefaultHome.isDefault(this);
+        row(system, getString(R.string.set_default_home), getString(isDefault ? R.string.default_on : R.string.default_off), null,
+                v -> DefaultHome.ask(this));
+        row(system, Lang.t("النسخ الاحتياطي والاستعادة"), Lang.t("حفظ واستعادة كل إعداداتك"), null, v -> pickTvBackupMenu());
+        SaraTvFeatures.updates(this, system, prefs);
+        row(system, Lang.t("البحث عن تحديث الآن"), Lang.t("يتحقق من إصدار أحدث لنسخة التلفاز"), null, v -> TvUpdater.checkNow(this, prefs));
+        row(system, getString(R.string.app_name), getString(R.string.version_label, HomeActivity.VERSION_NAME), null, null);
+    }
 
-        if (firstFocusableRow != null) {
-            final View first = firstFocusableRow;
-            content.post(() -> {
-                if (getCurrentFocus() == null) {
-                    first.requestFocus();
-                }
-            });
+    // ---------------------------------------------------------------- 4.17.1-tv: the sections' rail
+
+    private final java.util.List<LinearLayout> sectionItems = new java.util.ArrayList<>();
+    private final java.util.List<LinearLayout> sectionGroups = new java.util.ArrayList<>();
+    private final java.util.List<Integer> sectionIcons = new java.util.ArrayList<>();
+    private int currentSection;
+    private int keepRowIndex = -1;
+
+    /** A section: its place on the rail and its card of rows (shown while it is the chosen one). */
+    LinearLayout section(String title, int icon) {
+        final int index = sectionItems.size();
+        final LinearLayout item = new LinearLayout(this);
+        item.setId(View.generateViewId());
+        item.setOrientation(LinearLayout.HORIZONTAL);
+        item.setGravity(Gravity.CENTER_VERTICAL);
+        item.setPadding(dp(16), 0, dp(16), 0);
+        item.setFocusable(true);
+        item.setClickable(true);
+        android.widget.ImageView iv = new android.widget.ImageView(this);
+        item.addView(iv, new LinearLayout.LayoutParams(dp(Ds.ICON), dp(Ds.ICON)));
+        TextView name = label(title, 17, text, 400);
+        name.setSingleLine(true);
+        LinearLayout.LayoutParams nLp = new LinearLayout.LayoutParams(0, -2, 1f);
+        nLp.setMarginStart(dp(Ds.S2));
+        item.addView(name, nLp);
+        TextView count = label("", 14, subtext, 400);
+        item.addView(count, new LinearLayout.LayoutParams(-2, -2));
+        item.setOnFocusChangeListener((v, focused) -> {
+            if (focused) select(index);
+            else styleSection(index);
+        });
+        item.setOnClickListener(v -> {
+            View first = firstRow(sectionGroups.get(index));
+            if (first != null) first.requestFocus();
+        });
+        LinearLayout.LayoutParams iLp = new LinearLayout.LayoutParams(-1, dp(Ds.TARGET));
+        if (index > 0) iLp.topMargin = dp(Ds.S1);
+        rail.addView(item, iLp);
+        LinearLayout group = group(null);
+        group.setVisibility(View.GONE);
+        sectionItems.add(item);
+        sectionGroups.add(group);
+        sectionIcons.add(icon);
+        return group;
+    }
+
+    private void select(int index) {
+        currentSection = index;
+        for (int i = 0; i < sectionGroups.size(); i++) {
+            sectionGroups.get(i).setVisibility(i == index ? View.VISIBLE : View.GONE);
+            styleSection(i);
         }
+        if (settingsScroll != null) settingsScroll.scrollTo(0, 0);
+    }
+
+    /** Focused: the accent; chosen: a soft fill; otherwise only the words (rule 3: one accent). */
+    private void styleSection(int i) {
+        LinearLayout item = sectionItems.get(i);
+        boolean focused = item.isFocused();
+        boolean chosen = i == currentSection;
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(dp(Ds.R_PILL));
+        bg.setColor(focused ? Ds.ACCENT : chosen ? 0x1AFFFFFF : 0x00000000);
+        item.setBackground(bg);
+        int ink = focused ? Ds.ON_ACCENT : text;
+        ((android.widget.ImageView) item.getChildAt(0)).setImageDrawable(
+                new StageB.Icon(sectionIcons.get(i), ink, dp(Ds.ICON)));
+        TextView name = (TextView) item.getChildAt(1);
+        name.setTextColor(ink);
+        name.setTypeface(Fonts.of(focused || chosen ? Ds.BOLD : Ds.REGULAR));
+        ((TextView) item.getChildAt(2)).setTextColor(focused ? Ds.ON_ACCENT : subtext);
+    }
+
+    private static View firstRow(LinearLayout group) {
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View c = group.getChildAt(i);
+            if (c.isFocusable() && c.getVisibility() == View.VISIBLE) return c;
+        }
+        return null;
+    }
+
+    /** After a build: each section's count, the arrows between the rail and its rows, and the focus. */
+    private void finishSections() {
+        boolean rtl = Lang.dir() == View.LAYOUT_DIRECTION_RTL;
+        for (int i = 0; i < sectionItems.size(); i++) {
+            LinearLayout item = sectionItems.get(i);
+            LinearLayout group = sectionGroups.get(i);
+            java.util.List<View> rows = new java.util.ArrayList<>();
+            int count = 0;
+            for (int k = 0; k < group.getChildCount(); k++) {
+                View c = group.getChildAt(k);
+                if (!(c instanceof LinearLayout)) continue;
+                count++;
+                if (c.isFocusable()) {
+                    if (c.getId() == View.NO_ID) c.setId(View.generateViewId());
+                    rows.add(c);
+                }
+            }
+            ((TextView) item.getChildAt(2)).setText(String.valueOf(count));
+            if (rows.isEmpty()) continue;
+            // toward the rows from the rail; back to this section's place on the rail from any row
+            if (rtl) item.setNextFocusLeftId(rows.get(0).getId());
+            else item.setNextFocusRightId(rows.get(0).getId());
+            for (View r : rows) {
+                if (rtl) r.setNextFocusRightId(item.getId());
+                else r.setNextFocusLeftId(item.getId());
+            }
+            rows.get(0).setNextFocusUpId(rows.get(0).getId());
+            rows.get(rows.size() - 1).setNextFocusDownId(rows.get(rows.size() - 1).getId());
+        }
+        if (!sectionItems.isEmpty()) {
+            sectionItems.get(0).setNextFocusUpId(sectionItems.get(0).getId());
+            sectionItems.get(sectionItems.size() - 1).setNextFocusDownId(sectionItems.get(sectionItems.size() - 1).getId());
+        }
+        select(Math.max(0, Math.min(sectionItems.size() - 1, currentSection)));
+        if (sectionItems.isEmpty()) return;
+        View target = sectionItems.get(currentSection);
+        LinearLayout group = sectionGroups.get(currentSection);
+        if (keepRowIndex >= 0 && keepRowIndex < group.getChildCount() && group.getChildAt(keepRowIndex).isFocusable()) {
+            target = group.getChildAt(keepRowIndex);
+        }
+        keepRowIndex = -1;
+        final View focus = target;
+        rail.post(focus::requestFocus);
+    }
+
+    /** «رجوع» on a row goes back to the rail; on the rail it leaves the settings. */
+    @Override
+    public boolean dispatchKeyEvent(android.view.KeyEvent e) {
+        if (e.getKeyCode() == android.view.KeyEvent.KEYCODE_BACK) {
+            View f = getCurrentFocus();
+            if (f != null && !sectionItems.contains(f) && currentSection < sectionItems.size()) {
+                if (e.getAction() == android.view.KeyEvent.ACTION_UP) sectionItems.get(currentSection).requestFocus();
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(e);
+    }
+
+    private String placeSummary() {
+        if (!TvLocation.enabled(prefs)) return Lang.t("المدينة: ") + Places.city(prefs).name;
+        return Places.hasFix(prefs) ? Lang.t("تلقائي من شبكة التلفاز · الآن: ") + Places.name(this, prefs)
+                : Lang.t("تلقائي · لم يُعرف مكان التلفاز بعد، تُستعمل ") + Places.city(prefs).name;
+    }
+
+    /** «تلقائي» (the TV's own place) or one of the cities. */
+    private void pickTvLocation() {
+        final PrayerTimes.City[] cities = PrayerTimes.CITIES;
+        boolean auto = TvLocation.enabled(prefs);
+        String currentId = prefs.getString("prayer_city", "riyadh");
+        String[] names = new String[cities.length + 1];
+        names[0] = (auto ? "✓ " : "") + Lang.t("تلقائي — من شبكة التلفاز");
+        for (int i = 0; i < cities.length; i++) {
+            names[i + 1] = (!auto && cities[i].id.equals(currentId) ? "✓ " : "") + cities[i].name;
+        }
+        showTvMenuDialog(Lang.t("الموقع للمواقيت والطقس"), names, which -> {
+            if (which == 0) {
+                prefs.edit().putBoolean(TvLocation.PREF_USE, true).putBoolean(TvHome.PREF_CITY_CHOSEN, true).apply();
+                if (!TvLocation.permitted(this)) {
+                    try {
+                        requestPermissions(new String[]{android.Manifest.permission.ACCESS_COARSE_LOCATION}, 1002);
+                    } catch (Exception e) {
+                        Net.warn("SaraLocation", "ask", e);
+                    }
+                }
+                TvLocation.refresh(this, prefs, true, () -> {
+                    bumpStamp();
+                    build();
+                });
+                bumpStamp();
+                build();
+                return;
+            }
+            PrayerTimes.City c = cities[which - 1];
+            prefs.edit()
+                    .putBoolean(TvLocation.PREF_USE, false)
+                    .putString("prayer_city", c.id)
+                    .putBoolean(Places.PREF_PRAYER_GPS, false)
+                    .putBoolean(Places.PREF_WEATHER_GPS, false)
+                    .putString("loc_name", c.name)
+                    .putFloat("loc_lat", (float) c.lat)
+                    .putFloat("loc_lng", (float) c.lng)
+                    .putString("loc_country", "SA")
+                    .putBoolean(TvHome.PREF_CITY_CHOSEN, true)
+                    .remove("wx_time")
+                    .apply();
+            bumpStamp();
+            Toast.makeText(this, Lang.t("تم ضبط المدينة على: ") + c.name, Toast.LENGTH_SHORT).show();
+            build();
+        });
     }
 
     private java.util.Set<String> tvHiddenKeys() {
@@ -476,32 +636,6 @@ public class SettingsActivity extends Activity {
             IconPacks.choose(prefs, packs.get(which)[0]);
             bumpStamp();
             Toast.makeText(this, Lang.t("الأيقونات: ") + packs.get(which)[1], Toast.LENGTH_SHORT).show();
-            build();
-        });
-    }
-
-    private void pickTvCity() {
-        final PrayerTimes.City[] cities = PrayerTimes.CITIES;
-        String currentId = prefs.getString("prayer_city", "riyadh");
-        String[] names = new String[cities.length];
-        for (int i = 0; i < cities.length; i++) {
-            names[i] = (cities[i].id.equals(currentId) ? "✓ " : "") + cities[i].name;
-        }
-        showTvMenuDialog(Lang.t("مدينة مواقيت الصلاة والطقس"), names, which -> {
-            PrayerTimes.City c = cities[which];
-            prefs.edit()
-                    .putString("prayer_city", c.id)
-                    .putBoolean(Places.PREF_PRAYER_GPS, false)
-                    .putBoolean(Places.PREF_WEATHER_GPS, false)
-                    .putString("loc_name", c.name)
-                    .putFloat("loc_lat", (float) c.lat)
-                    .putFloat("loc_lng", (float) c.lng)
-                    .putString("loc_country", "SA")
-                    .putBoolean(TvHome.PREF_CITY_CHOSEN, true)
-                    .remove("wx_time")
-                    .apply();
-            bumpStamp();
-            Toast.makeText(this, Lang.t("تم ضبط المدينة على: ") + c.name, Toast.LENGTH_SHORT).show();
             build();
         });
     }
@@ -1257,8 +1391,7 @@ public class SettingsActivity extends Activity {
         group.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable shape = new GradientDrawable();
         shape.setColor(surface);
-        shape.setCornerRadius(dp(24));
-        shape.setStroke(Math.max(1, dp(1)), 0x14FFFFFF);
+        shape.setCornerRadius(dp(Ds.R_CARD));
         group.setBackground(shape);
         group.setClipToOutline(true);
         content.addView(group, new LinearLayout.LayoutParams(-1, -2));
@@ -1334,7 +1467,7 @@ public class SettingsActivity extends Activity {
         TextView sub = null;
         texts.addView(titleView);
         if (!TextUtils.isEmpty(summary)) {
-            final int subColor = end == null && click != null ? 0xFF8AB4F8 : subtext;
+            final int subColor = subtext;
             sub = label(summary, 13, subColor, 500);
             sub.setPadding(0, dp(2), 0, 0);
             texts.addView(sub);
@@ -1346,9 +1479,10 @@ public class SettingsActivity extends Activity {
         if (click != null) {
             final Drawable idleBg = new RippleDrawable(ColorStateList.valueOf(night ? 0x22FFFFFF : 0x14000000), null, null);
             final GradientDrawable focusedBg = new GradientDrawable();
-            // 4.13.1-tv: design B's focus: the row turns white, its words ink.
-            focusedBg.setColor(0xFFF3F5FA);
-            focusedBg.setCornerRadius(dp(16));
+            // 4.17.1-tv: the home's focus: a gold ring, the words stay white.
+            focusedBg.setColor(0x14FFFFFF);
+            focusedBg.setStroke(dp(2), Ds.ACCENT);
+            focusedBg.setCornerRadius(dp(Ds.R_CARD));
             final TextView subView = sub;
             final int subIdle = sub == null ? 0 : sub.getCurrentTextColor();
             row.setBackground(idleBg);
@@ -1357,8 +1491,7 @@ public class SettingsActivity extends Activity {
             row.setOnClickListener(click);
             row.setOnFocusChangeListener((v, focused) -> {
                 v.setBackground(focused ? focusedBg : idleBg);
-                titleView.setTextColor(focused ? 0xFF0C0F17 : text);
-                if (subView != null) subView.setTextColor(focused ? 0xFF3C4043 : subIdle);
+                if (subView != null) subView.setTextColor(focused ? text : subIdle);
                 if (focused && settingsScroll != null) {
                     settingsScroll.post(() -> {
                         int topY = ((View) v.getParent()).getTop() + v.getTop();
@@ -1367,9 +1500,6 @@ public class SettingsActivity extends Activity {
                     });
                 }
             });
-            if (firstFocusableRow == null) {
-                firstFocusableRow = row;
-            }
         }
         group.addView(row, new LinearLayout.LayoutParams(-1, -2));
         return row;
