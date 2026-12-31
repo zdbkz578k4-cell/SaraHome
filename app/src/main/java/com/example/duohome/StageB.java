@@ -98,6 +98,7 @@ final class StageB {
 
     // match face
     private final LinearLayout crests;
+    private final LinearLayout crestSide;
     private final ImageView homeCrest;
     private final ImageView awayCrest;
     private final FrameLayout homeCrestBox;
@@ -212,7 +213,14 @@ final class StageB {
         FrameLayout.LayoutParams cLp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END);
         cLp.topMargin = u(Ds.S4);
         cLp.setMarginEnd(u(Ds.S6));
-        matchFace.addView(crests, cLp);
+        // 4.17.0-tv: the crests and, under them, the page dots (under the buttons they overlapped «ذكّرني» on the
+        // emulator: the hero is 16 lower)
+        crestSide = new LinearLayout(home);
+        crestSide.setOrientation(LinearLayout.VERTICAL);
+        crestSide.setGravity(Gravity.CENTER_HORIZONTAL);
+        crestSide.setClipChildren(false);
+        crestSide.addView(crests, new LinearLayout.LayoutParams(-2, -2));
+        matchFace.addView(crestSide, cLp);
 
         LinearLayout info = new LinearLayout(home);
         info.setOrientation(LinearLayout.VERTICAL);
@@ -254,9 +262,9 @@ final class StageB {
 
         pageDots = new LinearLayout(home);
         pageDots.setOrientation(LinearLayout.HORIZONTAL);
-        FrameLayout.LayoutParams dLp = new FrameLayout.LayoutParams(-2, u(5), Gravity.TOP | Gravity.START);
-        dLp.topMargin = u(222);
-        matchFace.addView(pageDots, dLp);
+        LinearLayout.LayoutParams dLp = new LinearLayout.LayoutParams(-2, u(5));
+        dLp.topMargin = u(Ds.S3);
+        crestSide.addView(pageDots, dLp);
 
         // ---- player face
         playerFace = new FrameLayout(home);
@@ -723,7 +731,11 @@ final class StageB {
         }
         matchSub.setText(sub);
         boolean pre = !m.live && !m.finished() && m.time > now;
+        // 4.17.0-tv: the pages turn by themselves; a live match has no «ذكّرني», and the remote that was on it went to
+        // a card (the emulator's walk): it moves to «تفاصيل المباراة» beside it.
+        boolean hadFocus = remindBtn.isFocused();
         remindBtn.setVisibility(pre ? View.VISIBLE : View.GONE);
+        if (hadFocus && !pre) detailsBtn.requestFocus();
         styleRemind();
         if (!playerShown) {
             // On a light wallpaper the dark stays down to the buttons before it fades (white words stay on dark).
@@ -792,7 +804,7 @@ final class StageB {
         long now = System.currentTimeMillis();
         clock.setText(home.localDigits(ArabicText.timeFormat(home).format(new Date(now))));
         java.text.SimpleDateFormat df = new java.text.SimpleDateFormat(Lang.t("EEEE d MMMM"), Locale.getDefault());
-        df.setTimeZone(Prayers.zone(home.prefs));
+        // the device's zone, as the clock beside it (the prayers keep the place's)
         dateText.setText(home.localDigits(df.format(new Date(now))));
         refreshMemBadge();
         boolean cl = chipsLight();

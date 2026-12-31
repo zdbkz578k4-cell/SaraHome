@@ -89,7 +89,9 @@ for face in b; do
     set_pref tv_backdrop_id "$id"
     start_home
     WAIT=1 shot "$face-$id"
+    adb logcat -c
     walk "$face-$id-walk"
+    echo "FOCUS $face-$id $(adb logcat -d -s SaraFocus:I | grep -o 'DPAD.*' | tr '\n' ';')"
   done
 done
 set_pref tv_face b
@@ -108,9 +110,12 @@ adb shell input keyevent MEDIA_PAUSE
 for face in b; do
   set_pref tv_face "$face"
   start_home
-  for _ in 1 2 3 4 5; do adb shell input keyevent DPAD_UP; done
-  for _ in 1 2 3 4; do adb shell input keyevent DPAD_LEFT; done
+  adb logcat -c
+  for _ in 1 2 3 4 5; do adb shell input keyevent DPAD_UP; sleep 0.6; done
+  WAIT=1 shot "$face-more-up"
+  for _ in 1 2 3 4; do adb shell input keyevent DPAD_LEFT; sleep 0.6; done
   WAIT=1 shot "$face-more"
+  echo "FOCUS $(adb logcat -d -s SaraFocus:I | grep -o 'DPAD.*' | tr '\n' ';')"
   adb shell input keyevent DPAD_CENTER
   WAIT=2 shot "$face-more-sheet"
   adb shell input keyevent DPAD_UP

@@ -2588,6 +2588,9 @@ final class TvHome {
         }
         // 4.13.0-tv: design B (or A) places the remote: the top bar, the stage, the dock.
         View to = stage.dpad(cur, code, tiles);
+        // 4.17.0-tv: where each arrow went, for the emulator's run (one short line a key)
+        android.util.Log.i("SaraFocus", KeyEvent.keyCodeToString(code) + " " + focusName(cur) + " -> "
+                + (to == cur ? "page" : focusName(to)));
         if (to == cur) {
             playNavSound(code, true); // the hero turned a match page
         } else if (to != null && usable(to)) {
@@ -2597,6 +2600,14 @@ final class TvHome {
             bounceEdge(cur, code);
             playNavSound(code, false);
         }
+    }
+
+    private static String focusName(View v) {
+        if (v == null) return "none";
+        CharSequence d = v.getContentDescription();
+        if (d == null && v instanceof TextView) d = ((TextView) v).getText();
+        String t = d == null ? v.getClass().getSimpleName() : d.toString();
+        return t.length() > 24 ? t.substring(0, 24) : t;
     }
 
     void openPrayerNewsModal() {
