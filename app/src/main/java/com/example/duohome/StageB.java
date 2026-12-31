@@ -511,6 +511,8 @@ final class StageB {
         if (dir == 0) return null;
         for (int t = r + dir; t >= 0 && t < rows.size(); t += dir) {
             if (rows.get(t).isEmpty()) continue;
+            // 4.18.1-tv: a card is wider than a tile: down from it goes to the tile under its reading side, not its middle
+            if (r == 2 && t == 3) cx = underStart(cx, cur.getWidth(), rows.get(t).get(0).getWidth(), isRtl());
             View best = null;
             float bestD = Float.MAX_VALUE;
             for (View v : rows.get(t)) {
@@ -524,6 +526,12 @@ final class StageB {
             return best;
         }
         return null;
+    }
+
+    /** Pure: the middle of a tile {@code tile} wide that stands under the reading side of a card centred on {@code cx}. */
+    static float underStart(float cx, int card, int tile, boolean rtl) {
+        float in = Math.max(0, card - tile) / 2f;
+        return rtl ? cx + in : cx - in;
     }
 
     private static List<View> list(View... views) {

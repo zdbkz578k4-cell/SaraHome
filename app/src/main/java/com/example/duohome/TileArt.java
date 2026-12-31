@@ -243,6 +243,27 @@ final class TileArt {
         return out;
     }
 
+    /**
+     * 4.18.1-tv: the mark alone of an icon whose plain ground is dark, to stand on a coloured card with no black square
+     * round it; null for any other icon (a mark made for a light ground may not show on a deep one).
+     */
+    static Bitmap darkMark(Drawable icon) {
+        Bitmap whole = icon == null ? null : drawableToBitmap(icon, ICON_PX);
+        if (whole == null) return null;
+        int[] px = new int[ICON_PX * ICON_PX];
+        whole.getPixels(px, 0, ICON_PX, 0, 0, ICON_PX, ICON_PX);
+        int plain = Plain.plainGround(px, ICON_PX);
+        if (plain == 0 || !Plain.dark(plain)) return null;
+        int edge = ICON_PX / 10; // the icon's outer tenth is only its shape
+        for (int i = 0; i < px.length; i++) {
+            int x = i % ICON_PX, y = i / ICON_PX;
+            boolean out = x < edge || y < edge || x >= ICON_PX - edge || y >= ICON_PX - edge;
+            px[i] = out ? 0 : Plain.without(px[i], plain);
+        }
+        whole.setPixels(px, 0, ICON_PX, 0, 0, ICON_PX, ICON_PX);
+        return whole;
+    }
+
     private static final int ICON_PX = 192;
 
     /** The tile's ground: the colour, a little lighter above and darker below, with a line of light on its top edge. */
@@ -291,6 +312,11 @@ final class TileArt {
                 }
             }
             return first;
+        }
+
+        /** Pure: a ground so dark that the mark on it is a light one. */
+        static boolean dark(int c) {
+            return Math.max((c >> 16) & 0xFF, Math.max((c >> 8) & 0xFF, c & 0xFF)) < 64;
         }
 
         /** Pure: a pixel with the plain ground taken out of it: clear where it is the ground, whole where it is the mark. */

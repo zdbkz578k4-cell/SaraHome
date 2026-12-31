@@ -126,6 +126,8 @@ final class Scene {
         ((FrameLayout.LayoutParams) watchSub.getLayoutParams()).setMarginEnd(u(64)); // clear of the play button
         watchIcon = new ImageView(home);
         watchIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        watchIcon.setOutlineProvider(new Soft.Round(u(13)));
+        watchIcon.setClipToOutline(true);
         place(watchCard.body, watchIcon, 56, 56, Gravity.CENTER_VERTICAL | Gravity.END, 24, 0, 0);
         play = new ImageView(home);
         play.setScaleType(ImageView.ScaleType.CENTER);
@@ -616,8 +618,10 @@ final class Scene {
         Drawable icon = home.shownIcon(entry);
         // A copy of its own: the dock draws the same icon at another size.
         if (icon != null && icon.getConstantState() != null) icon = icon.getConstantState().newDrawable(home.getResources()).mutate();
-        watchIcon.setImageDrawable(icon);
         glow = colorOf(icon);
+        Bitmap mark = TileArt.darkMark(icon);
+        if (mark != null) watchIcon.setImageBitmap(mark);
+        else watchIcon.setImageDrawable(icon);
     }
 
     /** The picture's own colour: its coloured pixels' average (a blue-grey when it has none). */

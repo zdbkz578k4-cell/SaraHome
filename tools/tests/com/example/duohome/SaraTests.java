@@ -340,6 +340,13 @@ public final class SaraTests {
             check("ring room between " + n + " picture cards",
                     Ds.reach(widest, Scene.focusScale(widest), Scene.RING_GAP, Scene.RING) <= Scene.GAP);
         }
+        // down from a card: the tile under its reading side (the owner's TV, 1 January 2027, in pixels)
+        int[] tiles = {1711, 1461, 1211, 961, 711, 461, 211};
+        check("under the first card, the first tile", nearest(tiles, StageB.underStart(1479, 690, 226, true)) == 0);
+        check("under the match, the fourth", nearest(tiles, StageB.underStart(811, 590, 226, true)) == 3);
+        check("under the radio, the sixth", nearest(tiles, StageB.underStart(291, 392, 226, true)) == 5);
+        check("left to right it mirrors", StageB.underStart(441, 690, 226, false) == 209f);
+        check("a black ground is dark, a white one is not", TileArt.Plain.dark(0xFF0A0C12) && !TileArt.Plain.dark(0xFFFFFFFF));
         // the sky's light through the day: t = Fajr, sunrise, Dhuhr, Asr, Maghrib, Isha
         long min = 60_000L;
         check("before Fajr: night", TvBackdrops.light(t, t[0] - 1) == TvBackdrops.NIGHT);
@@ -361,6 +368,12 @@ public final class SaraTests {
         for (int i = 0; i < Drift.STEPS; i++) {
             check("one small step " + i, Math.abs(Drift.x(i + 1) - Drift.x(i)) + Math.abs(Drift.y(i + 1) - Drift.y(i)) == 1);
         }
+    }
+
+    private static int nearest(int[] middles, float x) {
+        int best = 0;
+        for (int i = 1; i < middles.length; i++) if (Math.abs(middles[i] - x) < Math.abs(middles[best] - x)) best = i;
+        return best;
     }
 
     private static void design417() {

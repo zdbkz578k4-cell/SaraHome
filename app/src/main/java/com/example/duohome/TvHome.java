@@ -392,6 +392,7 @@ final class TvHome {
         int code = e.getKeyCode();
         int action = e.getAction();
         int repeat = e.getRepeatCount();
+        if (action == KeyEvent.ACTION_DOWN) steered = true;
 
         // 1. App Move / Reorder Mode owns D-pad + OK + Back until committed or cancelled
         if (movingAppKey != null) {
@@ -928,6 +929,7 @@ final class TvHome {
         // 4.13.0-tv: the stage's matches (design B's pages or design A's rows); the old cards are gone.
         sportsShown = false;
         stage.matches(shown);
+        if (!steered && !calm.showing()) focusFirst(); // a near match may have become the first card
         wireFocus();
     }
 
@@ -1242,7 +1244,7 @@ final class TvHome {
             return;
         }
         View again = focusedKey == null ? null : view.findViewWithTag(focusedKey);
-        if (again != null) {
+        if (again != null && steered) {
             again.requestFocus();
         } else {
             focusFirst();
@@ -1270,6 +1272,11 @@ final class TvHome {
     private Object lastFocusedTag;
 
     private int focusRetries;
+    /**
+     * 4.18.1-tv: a key was pressed since the home was made. Until then the focus follows the first card: Android puts
+     * it on the first button it finds (the three dots) while the cards still wait for the apps and the matches.
+     */
+    private boolean steered;
 
     void focusFirst() {
         if (view.isInTouchMode()) {
@@ -1284,7 +1291,7 @@ final class TvHome {
             if (focusRetries++ < 5) {
                 view.post(() -> {
                     View now = view.findFocus();
-                    if (now == null || !isManagedFocusable(now)) {
+                    if (!steered || now == null || !isManagedFocusable(now)) {
                         focusFirst();
                     }
                 });
@@ -1314,7 +1321,7 @@ final class TvHome {
         body.addView(art, new FrameLayout.LayoutParams(-1, -1));
 
         tile.setContentDescription(entry.label);
-        if ("app:".equals(place) && SmartDock.on(home.prefs)) smartBadges(body, entry);
+        if ("app:".equals(place) && SmartDock.on(home.prefs)) smartBadge(tile, entry);
         // Car edition: the Quran keeps playing when an app opens (maps over the radio). An app that plays sound
         // of its own takes the audio focus, and the player stops by itself then.
         tile.setOnClickListener(v -> {
@@ -1362,7 +1369,7 @@ final class TvHome {
      * 4.18.0-tv: a word on an app installed or updated in the last three days (it was a green dot nobody could read).
      * «تابع» is the hero's now; in the dock that app only comes first.
      */
-    private void smartBadges(FrameLayout tile, HomeActivity.AppEntry entry) {
+    private void smartBadge(FrameLayout tile, HomeActivity.AppEntry entry) {
         long now = System.currentTimeMillis();
         if (!SmartDock.fresh(entry, now)) return;
         boolean isNew = false;
@@ -1371,12 +1378,8 @@ final class TvHome {
         } catch (android.content.pm.PackageManager.NameNotFoundException gone) {
             return;
         }
-        TextView chip = text(isNew ? Lang.t("جديد") : Lang.t("محدّث"), 10.5f, Color.WHITE, 700);
-        chip.setPadding(px(8), px(1), px(8), px(2));
-        chip.setBackground(glassBox(0xE60C0F17, 0x66FFFFFF, px(9)));
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.LEFT);
-        lp.setMargins(px(5), px(5), 0, 0);
-        tile.addView(chip, lp);
+        // 4.18.1-tv: beside the name under the tile (addGridTile writes it there): over the tile it covered the app's mark
+        tile.setContentDescription(entry.label + " · " + (isNew ? Lang.t("جديد") : Lang.t("محدّث")));
     }
 
     /** 4.18.0-tv: the rounded, clipped inside of a dock tile, its first child; the tile itself does not clip its ring. */
@@ -1579,9 +1582,8 @@ final class TvHome {
         long now = System.currentTimeMillis();
         handler.postDelayed(tick, 60000L - now % 60000L + 50L);
         View focused = view.findFocus();
-        if (focused == null || !isManagedFocusable(focused)) {
-            restoreFocus();
-        }
+        if (!steered) focusFirst();
+        else if (focused == null || !isManagedFocusable(focused)) restoreFocus();
         // Ask the user once on TV which city they are in for Prayer Times & Weather
         // 4.17.0-tv: not when the TV's own place is on and known (the owner's photo: the cities came after «تلقائي»);
         // with it on and no place yet, the network has 8 seconds to give one first.
