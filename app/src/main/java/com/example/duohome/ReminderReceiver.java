@@ -29,7 +29,6 @@ public class ReminderReceiver extends BroadcastReceiver {
     static final String ACTION_MATCH = "com.example.duohome.MATCH";
     static final String ACTION_WATCH = "com.example.duohome.MATCH_WATCH";
     static final String ACTION_WEATHER = "com.example.duohome.WEATHER_CHECK";
-    static final String ACTION_KHATMA = "com.example.duohome.KHATMA";
     private static final String MATCH_CHANNEL = "matches";
     private static final String PRAYER_CHANNEL = "prayers";
     private static final String TAG = "SaraReminders";

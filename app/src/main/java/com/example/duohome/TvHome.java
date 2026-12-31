@@ -45,7 +45,6 @@ final class TvHome {
     static final String PREF_CITY_CHOSEN = "tv_city_chosen";
     static final String PREF_APP_ORDER = "tv_app_order";
     static final String PREF_PRAYER_BANNER = "tv_prayer_banner";
-    static final String ON = "on";
 
     private int columns() {
         // The settings' «عدد أعمدة التطبيقات»; design B: seven banners in the glass dock by default.
@@ -181,7 +180,7 @@ final class TvHome {
         // and a window drawn a third larger would no longer fit the car's low screen.
         dialogScale = Math.max(0.7f, Math.min(3f, Math.min(widthDp / 960f, heightDp / 540f)));
         float density = home.getResources().getDisplayMetrics().density;
-        padX = Math.round(48f * scale * density);
+        padX = Math.round(Ds.MARGIN * scale * density);
         // 4.17.0-tv: the 8 grid (it was 22); the sides keep the TV's safe 48 (overscan), see Ds.MARGIN
         padY = Math.round(24f * scale * density);
         contentWidth = Math.round(widthDp * density) - 2 * padX;
@@ -2157,11 +2156,6 @@ final class TvHome {
         refreshUpdateStar();
     }
 
-    /** 4.11.1-tv: an Arabic name inside an English line, isolated so the line keeps its order. */
-    static String iso(String s) {
-        return Lang.EN ? "\u2068" + s + "\u2069" : s;
-    }
-
     /**
      * 4.9.0: the ۞ by the brand. A newer published version (TvUpdater.peek, or the daily job's download): red, pulsing,
      * reachable with the remote (RIGHT from the first top button), OK opens the update. Otherwise 4.7's ۞ in the
@@ -2514,11 +2508,6 @@ final class TvHome {
         return awayCol;
     }
 
-    /** White behind a crest, or a soft grey behind one drawn mostly in white so its shape still shows. */
-    int medallionFill(String teamId) {
-        return home.crestIsLight(teamId) ? 0xFFD9DFE8 : 0xFAFFFFFF;
-    }
-
     /** 4.8.1-tv: the short word under a top button. */
     private static String topWord(int glyph, String desc) {
         if (glyph == Glyphs.SUN) return Lang.t("النهار"); // 4.11.4-tv: the word says what the icon shows
@@ -2617,6 +2606,11 @@ final class TvHome {
         if (d == null && v instanceof TextView) d = ((TextView) v).getText();
         String t = d == null ? v.getClass().getSimpleName() : d.toString();
         return t.length() > 24 ? t.substring(0, 24) : t;
+    }
+
+    /** White behind a crest, or a soft grey behind one drawn mostly in white so its shape still shows. */
+    int medallionFill(String teamId) {
+        return home.crestIsLight(teamId) ? 0xFFD9DFE8 : 0xFAFFFFFF;
     }
 
     void openPrayerNewsModal() {

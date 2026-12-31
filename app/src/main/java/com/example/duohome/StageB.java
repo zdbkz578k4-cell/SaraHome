@@ -44,9 +44,6 @@ import java.util.Locale;
  * TvHome sets for this design (one unit is 1/960 of the screen's width).
  */
 final class StageB {
-    /** Design B is the TV home (4.13.0-tv). */
-    static final boolean ON = true;
-
     // Google's four colours, the player's light.
     static final int G_BLUE = 0xFF4285F4;
     static final int G_RED = 0xFFEA4335;
@@ -2024,9 +2021,8 @@ final class StageB {
     /** Small filled drawings for the stage (no emoji: a TV's emoji font differs from the mockup). */
     static final class Icon extends Drawable {
         static final int PLAY = 0, PAUSE = 1, NEXT = 2, PREV = 3, REPEAT = 4, LIST = 5, POWER = 6, BELL = 7,
-                MOSQUE = 8, BALL = 9, CHECK = 10, PIN = 11, APPS = 12, RADIO = 13, MORE = 14, MEMORY = 15,
-                RECENT = 16, TUNE = 17, SOURCES = 18, MOON = 19;
-        static final int COUNT = 20;
+                MOSQUE = 8, BALL = 9, CHECK = 10, PIN = 11, APPS = 12, RADIO = 13, QUICK = 14, MEMORY = 15,
+                HOME = 16, GEAR = 17, CLOUD = 18, MOON = 19;
 
         /** 4.17.0-tv: kept for the callers; the icons are drawn lines now, no font to load. */
         static void init(Context c) {
@@ -2215,8 +2211,14 @@ final class StageB {
                         arc(12, 12, r, -45, 90, u, true);
                     }
                     break;
-                case MORE:
-                    for (int i = 0; i < 3; i++) c.drawCircle((6 + i * 6) * u, 12 * u, 1.5f * u, dot);
+                case QUICK: // 4.17.1-tv: the settings' sections (a bolt, a house, a gear, a cloud)
+                    p.moveTo(13 * u, 3 * u);
+                    p.lineTo(5 * u, 14 * u);
+                    p.lineTo(11 * u, 14 * u);
+                    p.lineTo(10 * u, 21 * u);
+                    p.lineTo(18 * u, 10 * u);
+                    p.lineTo(12 * u, 10 * u);
+                    p.close();
                     break;
                 case MEMORY:
                     o.set(6 * u, 6 * u, 18 * u, 18 * u);
@@ -2234,29 +2236,35 @@ final class StageB {
                         p.lineTo(21 * u, k * u);
                     }
                     break;
-                case RECENT:
-                    p.addCircle(12 * u, 12 * u, 8.5f * u, Path.Direction.CW);
-                    p.moveTo(12 * u, 7.5f * u);
-                    p.lineTo(12 * u, 12 * u);
-                    p.lineTo(15 * u, 14 * u);
+                case HOME:
+                    p.moveTo(4 * u, 11 * u);
+                    p.lineTo(12 * u, 4 * u);
+                    p.lineTo(20 * u, 11 * u);
+                    p.moveTo(6 * u, 9.5f * u);
+                    p.lineTo(6 * u, 20 * u);
+                    p.lineTo(18 * u, 20 * u);
+                    p.lineTo(18 * u, 9.5f * u);
+                    p.moveTo(10 * u, 20 * u);
+                    p.lineTo(10 * u, 15 * u);
+                    p.lineTo(14 * u, 15 * u);
+                    p.lineTo(14 * u, 20 * u);
                     break;
-                case TUNE:
-                    p.moveTo(4 * u, 7 * u);
-                    p.lineTo(13 * u, 7 * u);
-                    p.moveTo(19 * u, 7 * u);
-                    p.lineTo(20 * u, 7 * u);
-                    p.addCircle(16 * u, 7 * u, 2.5f * u, Path.Direction.CW);
-                    p.moveTo(4 * u, 17 * u);
-                    p.lineTo(5 * u, 17 * u);
-                    p.moveTo(11 * u, 17 * u);
-                    p.lineTo(20 * u, 17 * u);
-                    p.addCircle(8 * u, 17 * u, 2.5f * u, Path.Direction.CW);
+                case GEAR:
+                    p.addCircle(12 * u, 12 * u, 3 * u, Path.Direction.CW);
+                    for (int k = 0; k < 8; k++) {
+                        double a = Math.PI * k / 4;
+                        float cx = (float) Math.cos(a), cy = (float) Math.sin(a);
+                        p.moveTo((12 + 6 * cx) * u, (12 + 6 * cy) * u);
+                        p.lineTo((12 + 8.5f * cx) * u, (12 + 8.5f * cy) * u);
+                    }
                     break;
-                case SOURCES:
-                    o.set(3 * u, 5 * u, 21 * u, 17 * u);
-                    p.addRoundRect(o, 2 * u, 2 * u, Path.Direction.CW);
-                    p.moveTo(8 * u, 20.5f * u);
-                    p.lineTo(16 * u, 20.5f * u);
+                case CLOUD:
+                    p.moveTo(7 * u, 18 * u);
+                    p.lineTo(17 * u, 18 * u);
+                    arc(17, 14, 4, 90, -180, u);
+                    arc(12, 11, 5, -10, -150, u);
+                    arc(7, 14, 4, 270, -180, u);
+                    p.close();
                     break;
                 case APPS:
                 default:

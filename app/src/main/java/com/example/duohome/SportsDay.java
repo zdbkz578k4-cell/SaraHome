@@ -370,26 +370,4 @@ final class SportsDay {
         return city == null ? "" : city;
     }
 
-    static String session(String abbr) {
-        String a = abbr == null ? "" : abbr.toLowerCase(Locale.ROOT);
-        if (Lang.EN) {
-            if (a.equals("fp1")) return "Practice 1";
-            if (a.equals("fp2")) return "Practice 2";
-            if (a.equals("fp3")) return "Practice 3";
-            if (a.contains("sprint") && a.contains("qual") || a.equals("sq") || a.equals("ss")) return "Sprint qualifying";
-            if (a.startsWith("qual")) return "Qualifying";
-            if (a.contains("sprint")) return "Sprint";
-            if (a.equals("race")) return "Race";
-            return abbr;
-        }
-        if (a.equals("fp1")) return "التجارب الحرة 1";
-        if (a.equals("fp2")) return "التجارب الحرة 2";
-        if (a.equals("fp3")) return "التجارب الحرة 3";
-        if (a.startsWith("qual")) return "التأهيل";
-        if (a.contains("sprint") && a.contains("qual") || a.equals("sq") || a.equals("ss")) return "تأهيل السباق السريع";
-        if (a.contains("sprint")) return "السباق السريع";
-        if (a.equals("race")) return "السباق";
-        return abbr;
-    }
-
 }

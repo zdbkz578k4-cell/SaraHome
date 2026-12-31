@@ -33,10 +33,6 @@ final class HijriEvents {
             this.hijriDay = hijriDay;
         }
 
-        /** Fasting is recommended on these, so they get an evening-before reminder that says so. */
-        boolean fasting() {
-            return kind == ASHURA || kind == ARAFAH || kind == WHITE_DAYS;
-        }
     }
 
     private HijriEvents() {

@@ -2,7 +2,6 @@ package com.example.duohome;
 
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
-import android.util.TypedValue;
 import android.widget.TextView;
 
 /**
@@ -119,13 +118,6 @@ final class Ds {
         TextView t = tv.text(value, type.size, color, type.weight);
         lineHeight(t, type);
         return t;
-    }
-
-    /** Puts {@code t} in {@code type}'s size, weight and line height. */
-    static void style(TvHome tv, TextView t, Type type) {
-        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, tv.textPx(type.size));
-        t.setTypeface(tv.home.font(type.weight));
-        lineHeight(t, type);
     }
 
     /**

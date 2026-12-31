@@ -1,7 +1,6 @@
 package com.example.duohome;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.graphics.Typeface;
 
 /**
@@ -11,16 +10,11 @@ import android.graphics.Typeface;
 final class Fonts {
     static final String PREF = "font_style";
     static final String NASKH = "naskh";
-    static final String SYSTEM = "system";
 
     private static Typeface naskh;
     private static Typeface naskhBold;
 
     private Fonts() {
-    }
-
-    static String style(SharedPreferences prefs) {
-        return NASKH;
     }
 
     /** Always loads bundled Arabic Naskh (Regular + Bold) across the entire launcher. */
@@ -52,11 +46,6 @@ final class Fonts {
 
     static boolean naskh() {
         return naskhBold != null || naskh != null;
-    }
-
-    static Typeface base() {
-        if (naskhBold != null) return naskhBold;
-        return naskh != null ? naskh : Typeface.DEFAULT;
     }
 
     /** Returns crisp bundled Naskh Bold across the launcher (or Naskh Regular for <= 400). */

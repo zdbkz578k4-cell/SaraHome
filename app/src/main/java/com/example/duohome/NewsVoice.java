@@ -94,10 +94,6 @@ final class NewsVoice {
         return ready && arabic;
     }
 
-    boolean speaking() {
-        return speaking;
-    }
-
     void read(List<String> lines, Listener l) {
         if (!available() || lines.isEmpty()) return;
         stopQuietly();

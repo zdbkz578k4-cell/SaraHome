@@ -1,6 +1,5 @@
 package com.example.duohome;
 
-import android.content.Context;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -102,8 +101,4 @@ final class RadioStations {
         return out;
     }
 
-    /** The bundled logo's drawable, or 0 when the station has none. */
-    static int logo(Context context, String id) {
-        return context.getResources().getIdentifier("radio_" + id, "drawable", context.getPackageName());
-    }
 }

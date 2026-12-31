@@ -51,21 +51,6 @@ final class Standings {
         return false;
     }
 
-    /** The table worth showing: the league of the first favourite club with one, else the first chosen league with one. */
-    static String league(SharedPreferences prefs) {
-        for (Matches.Team team : Matches.teams(prefs)) {
-            if (hasTable(team.league)) {
-                return team.league;
-            }
-        }
-        for (String league : Matches.leagues(prefs)) {
-            if (hasTable(league)) {
-                return league;
-            }
-        }
-        return "ksa.1";
-    }
-
     static List<Row> fetch(String league) throws Exception {
         return parse(Matches.get("https://site.api.espn.com/apis/v2/sports/soccer/" + league + "/standings"));
     }
