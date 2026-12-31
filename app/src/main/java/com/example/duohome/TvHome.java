@@ -2114,7 +2114,7 @@ final class TvHome {
                 am.getMemoryInfo(mi);
                 long availMb = mi.availMem / (1024L * 1024L);
                 long totalMb = mi.totalMem / (1024L * 1024L);
-                return Lang.t("الذاكرة المتاحة: ") + availMb + " / " + totalMb + " MB";
+                return Lang.t("الذاكرة المتاحة: ") + ArabicText.ltr(availMb + " / " + totalMb + " MB"); // 4.17.0-tv: in order (the emulator read «MB 3922 / 2464»)
             }
         } catch (Exception quiet) {
             Quiet.log("TvHome:2097", quiet);
