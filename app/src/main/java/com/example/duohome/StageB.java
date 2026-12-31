@@ -256,7 +256,7 @@ final class StageB {
 
         art = new ImageView(home);
         art.setScaleType(ImageView.ScaleType.FIT_XY);
-                FrameLayout.LayoutParams aLp = new FrameLayout.LayoutParams(u(192), u(192), Gravity.TOP | Gravity.END);
+        FrameLayout.LayoutParams aLp = new FrameLayout.LayoutParams(u(192), u(192), Gravity.TOP | Gravity.END);
         aLp.topMargin = u(Ds.S2);
         aLp.setMarginEnd(u(Ds.S4));
         playerFace.addView(art, aLp);
@@ -288,7 +288,8 @@ final class StageB {
         playerSub.setEllipsize(TextUtils.TruncateAt.END);
         pinfo.addView(playerSub, new LinearLayout.LayoutParams(-1, -2));
         wave = new WaveBar();
-        LinearLayout.LayoutParams wLp = new LinearLayout.LayoutParams(-1, u(Ds.S3));
+        // 4.17.0-tv: 16 (it was 26): with the text 12% larger the face filled its 248 to the unit
+        LinearLayout.LayoutParams wLp = new LinearLayout.LayoutParams(-1, u(Ds.S2));
         wLp.topMargin = u(Ds.S1);
         pinfo.addView(wave, wLp);
         timesRow = new LinearLayout(home);

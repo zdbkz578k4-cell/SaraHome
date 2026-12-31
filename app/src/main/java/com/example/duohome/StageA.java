@@ -150,10 +150,8 @@ final class StageA {
         prayerCity.setSingleLine(true);
         pHead.addView(prayerCity, new LinearLayout.LayoutParams(-2, -2));
         p.addView(pHead, new LinearLayout.LayoutParams(-1, -2));
-        TextView nextLabel = Ds.text(tv, Lang.t("الصلاة القادمة"), Ds.Type.CAPTION, SOFT);
-        LinearLayout.LayoutParams nlLp = new LinearLayout.LayoutParams(-1, -2);
-        nlLp.topMargin = u(4);
-        p.addView(nextLabel, nlLp);
+        // 4.17.0-tv: no «الصلاة القادمة» line: the countdown beside the name says it, and with the text 12% larger
+        // (Fonts.grow) the card's contents were about 13 units taller than the card (rule 1 and the old 4.14.1 cut).
         LinearLayout nextRow = new LinearLayout(home);
         nextRow.setGravity(Gravity.BOTTOM);
         nextName = Ds.text(tv, "", Ds.Type.HEADLINE, TEXT);
@@ -238,7 +236,8 @@ final class StageA {
         LinearLayout.LayoutParams tbLp = (LinearLayout.LayoutParams) topBar.getLayoutParams();
         if (tbLp != null) {
             // 4.14.1-tv: tall enough for the clock and the date under it (the owner's photo: the date was cut in half).
-            tbLp.height = u(56);
+            // 4.17.0-tv: 64: the clock (24) and the date (14), 12% larger on screen, need about 64.
+            tbLp.height = u(64);
             topBar.setLayoutParams(tbLp);
         }
 
@@ -283,7 +282,7 @@ final class StageA {
         heroRow.addView(root, new LinearLayout.LayoutParams(-1, -1));
         LinearLayout.LayoutParams hLp = (LinearLayout.LayoutParams) heroRow.getLayoutParams();
         if (hLp != null) {
-            hLp.height = u(304);
+            hLp.height = u(296); // 64 + 8 + 296: the same place as before for the dock
             hLp.topMargin = u(Ds.S1);
             heroRow.setLayoutParams(hLp);
         }

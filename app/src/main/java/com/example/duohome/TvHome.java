@@ -1287,7 +1287,8 @@ final class TvHome {
         final float scaleTo = grown; // 4.8.2: the 4.7 sizes again (4.8.0 capped every TV focus at 1.08)
         target.setOnFocusChangeListener((v, focused) -> {
             boolean showFocus = focused && !v.isInTouchMode();
-            M.animateFocus(v, showFocus ? scaleTo : 1f, showFocus ? 10f : 0f);
+            // 4.17.0-tv: no shadow under the tile in focus (rule 6); the ring and the size show it
+            M.animateFocus(v, showFocus ? scaleTo : 1f, 0f);
             boolean isMovingTile = movingAppKey != null && ("app:" + movingAppKey).equals(v.getTag());
             if (!isMovingTile) {
                 Soft.ring(v, shownRing, showFocus); // 4.15.0-tv: fades with the size
@@ -1681,7 +1682,7 @@ final class TvHome {
             final Drawable cardRing = fRing;
             card.setOnFocusChangeListener((v, focused) -> {
                 Soft.ring(v, cardRing, focused);
-                M.animateFocus(v, focused ? 1.06f : 1f, focused ? 8f : 0f);
+                M.animateFocus(v, focused ? 1.06f : 1f, 0f); // 4.17.0-tv: no shadow
             });
             TvFocus.menuIsLongPress(card);
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams(GridLayout.spec(i / 3), GridLayout.spec(i % 3));
@@ -1879,7 +1880,7 @@ final class TvHome {
             final Drawable cardRing = fRing;
             card.setOnFocusChangeListener((v, focused) -> {
                 Soft.ring(v, cardRing, focused);
-                M.animateFocus(v, focused ? 1.06f : 1f, focused ? 8f : 0f);
+                M.animateFocus(v, focused ? 1.06f : 1f, 0f); // 4.17.0-tv: no shadow
             });
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams(GridLayout.spec(i / 3), GridLayout.spec(i % 3));
             lp.width = dpx(176);
