@@ -217,7 +217,8 @@ public class SettingsActivity extends Activity {
                 Places.hasFix(prefs) ? Lang.t("الآن: ") + Places.name(this, prefs) + Lang.t(" · بلا حاجة لاختيار مدينة")
                         : Lang.t("يُحدَّد من شبكة التلفاز تلقائياً؛ وإلا تُستعمل المدينة المختارة تحته"),
                 TvLocation.enabled(prefs), true, (button, on) -> {
-                    prefs.edit().putBoolean(TvLocation.PREF_USE, on).apply();
+                    // 4.17.0-tv: «تلقائي» is an answer to the first-run city question too
+                    prefs.edit().putBoolean(TvLocation.PREF_USE, on).putBoolean(TvHome.PREF_CITY_CHOSEN, true).apply();
                     if (on) {
                         if (!TvLocation.permitted(this)) {
                             try {

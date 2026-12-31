@@ -1462,16 +1462,25 @@ final class TvHome {
             restoreFocus();
         }
         // Ask the user once on TV which city they are in for Prayer Times & Weather
+        // 4.17.0-tv: not when the TV's own place is on and known (the owner's photo: the cities came after «تلقائي»);
+        // with it on and no place yet, the network has 8 seconds to give one first.
         if (!cityPromptScheduled && !home.prefs.getBoolean(PREF_CITY_CHOSEN, false)) {
             cityPromptScheduled = true;
-            handler.postDelayed(() -> {
-                if (!home.isFinishing() && !home.isDestroyed()
-                        && !home.prefs.getBoolean(PREF_CITY_CHOSEN, false)
-                        && (home.tvDialog == null || !home.tvDialog.isShowing())) {
-                    openCityPicker(true);
-                }
-            }, 900L);
+            handler.postDelayed(() -> askCityUnlessAutomatic(true), 900L);
         }
+    }
+
+    private void askCityUnlessAutomatic(boolean mayWait) {
+        if (home.isFinishing() || home.isDestroyed() || home.prefs.getBoolean(PREF_CITY_CHOSEN, false)) return;
+        if (TvLocation.hasFix(home.prefs)) {
+            home.prefs.edit().putBoolean(PREF_CITY_CHOSEN, true).apply();
+            return;
+        }
+        if (mayWait && TvLocation.enabled(home.prefs)) {
+            handler.postDelayed(() -> askCityUnlessAutomatic(false), 8000L);
+            return;
+        }
+        if (home.tvDialog == null || !home.tvDialog.isShowing()) openCityPicker(true);
     }
 
     void pause() {
