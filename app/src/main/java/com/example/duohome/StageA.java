@@ -269,11 +269,13 @@ final class StageA {
         wvLp.topMargin = u(4);
         words.addView(b.wave, wvLp);
         LinearLayout.LayoutParams wdLp = new LinearLayout.LayoutParams(0, -2, 1f);
-        wdLp.setMarginStart(u(Ds.S2));
-        wdLp.setMarginEnd(u(Ds.S2));
+        wdLp.setMarginStart(u(Ds.S1));
+        wdLp.setMarginEnd(u(Ds.S1));
         bar.addView(words, wdLp);
-        Ds.style(tv, b.libraryBtn, Ds.Type.BODY);
-        bar.addView(b.libraryBtn, new LinearLayout.LayoutParams(-2, u(Ds.TARGET)));
+        // 4.17.0-tv: the shelf as an icon alone (48, the remote's target): with the larger buttons a word here left
+        // the station's name about 44 units; this way it has about 126.
+        b.libraryBtn.setPadding(u(12), 0, u(12), 0);
+        bar.addView(b.libraryBtn, new LinearLayout.LayoutParams(u(Ds.TARGET), u(Ds.TARGET)));
 
         heroRow.removeAllViews();
         heroRow.setGravity(Gravity.TOP);
@@ -584,10 +586,8 @@ final class StageA {
             temp.setCompoundDrawablesRelative(sky, null, null, null);
             temp.setCompoundDrawablePadding(u(Ds.S1));
             weatherRow.addView(temp, chipLp(false));
-            if (!Double.isNaN(w.max) && !Double.isNaN(w.min)) {
-                weatherRow.addView(chip("↑" + ArabicText.deg((int) Math.round(w.max)) + "  ↓"
-                        + ArabicText.deg((int) Math.round(w.min)), Ds.Type.CAPTION, false), chipLp(true));
-            }
+            // 4.17.0-tv: no high/low chip: in the larger caption five chips no longer fit the card (the full day is
+            // one OK away, on the prayer and weather page)
             if (w.rainToday >= 0) weatherRow.addView(chip(Lang.t("مطر ") + ArabicText.pct(w.rainToday), Ds.Type.CAPTION, false), chipLp(true));
             if (w.wind >= 0) weatherRow.addView(chip(Lang.t("رياح ") + home.localDigits((int) Math.round(w.wind)), Ds.Type.CAPTION, false), chipLp(true));
             if (w.humidity >= 0) weatherRow.addView(chip(Lang.t("رطوبة ") + ArabicText.pct(w.humidity), Ds.Type.CAPTION, false), chipLp(true));
@@ -633,7 +633,8 @@ final class StageA {
         b.wave.setVisibility(active ? View.VISIBLE : View.GONE);
         // The bar is narrow: the station's short name («ماهر المعيقلي»), the shelf's short word.
         if (!surah) b.playerTitle.setText(StageB.stationShortName(q.currentTitle()));
-        b.libraryBtn.setText(Lang.t("المكتبة"));
+        b.libraryBtn.setText("");
+        b.libraryBtn.setContentDescription(Lang.t("المكتبة"));
         b.eq.setVisibility(active ? View.VISIBLE : View.GONE);
         applyTone();
     }
