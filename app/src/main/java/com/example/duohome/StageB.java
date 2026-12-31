@@ -56,8 +56,10 @@ final class StageB {
     private static final int GOLD = 0xFFE8C47A;
 
     /** The hero's height and the chips' (units); the chips sit 8 under the hero. */
-    static final float HERO_H = 248f;
-    static final float CHIPS_H = 64f;
+    // 4.17.0-tv: one home (A and B in one): the hero 16 lower, the three cards 24 taller (the five prayers, the day's
+    // weather); the dock 8 nearer, so it keeps its place.
+    static final float HERO_H = 232f;
+    static final float CHIPS_H = 88f;
     static final float STAGE_H = HERO_H + 8f + CHIPS_H;
     /** The coloured backdrop of the hero, from the top of the screen (units). */
     private static final float BACKDROP_H = 330f;
@@ -86,6 +88,7 @@ final class StageB {
     // top bar
     TextView brand;
     TextView clock;
+    TextView dateText;
     /** 4.15.0-tv: the free memory beside the clock; OK cleans (the owner's remote has no MENU key). */
     TextView memBadge;
     private boolean badgeLight;
@@ -132,9 +135,16 @@ final class StageB {
     private final ImageView[] chipIcons = new ImageView[3];
     private final TextView[] chipTitles = new TextView[3];
     private final TextView[] chipSubs = new TextView[3];
+    /** 4.17.0-tv: the text at the end of each card's first line (the countdown, the day's high and low, the score). */
+    private final TextView[] chipTrails = new TextView[3];
+    /** 4.17.0-tv: the five prayers' times in the prayer card (from design A). */
+    private final TextView[] prayerCells = new TextView[5];
+    private LinearLayout prayerStrip;
     private final Runnable[] chipActions = new Runnable[3];
 
     private boolean playerShown;
+    /** The pill's words before the times (4.17.0-tv). */
+    private String pillWords = "";
     private boolean running;
     /** How light the wallpaper is under each part (measured; see {@link WallTone}). */
     private WallTone tone;
@@ -236,16 +246,16 @@ final class StageB {
             btns.addView(b, bLp);
         }
         LinearLayout.LayoutParams bsLp = new LinearLayout.LayoutParams(-2, -2);
-        bsLp.topMargin = u(Ds.S3);
+        bsLp.topMargin = u(Ds.S2);
         info.addView(btns, bsLp);
         FrameLayout.LayoutParams iLp = new FrameLayout.LayoutParams(u(560), -2, Gravity.TOP | Gravity.START);
-        iLp.topMargin = u(Ds.S4);
+        iLp.topMargin = u(Ds.S3);
         matchFace.addView(info, iLp);
 
         pageDots = new LinearLayout(home);
         pageDots.setOrientation(LinearLayout.HORIZONTAL);
         FrameLayout.LayoutParams dLp = new FrameLayout.LayoutParams(-2, u(5), Gravity.TOP | Gravity.START);
-        dLp.topMargin = u(232);
+        dLp.topMargin = u(222);
         matchFace.addView(pageDots, dLp);
 
         // ---- player face
@@ -318,7 +328,7 @@ final class StageB {
         ppLp.setMargins(u(Ds.S1), 0, u(Ds.S1), 0);
         ctl.addView(playBtn, ppLp);
         ctl.addView(prevBtn, new LinearLayout.LayoutParams(u(Ds.TARGET), u(Ds.TARGET)));
-        repeatBtn = toolPill(Icon.REPEAT, Lang.t("تكرار السورة"), v -> {
+        repeatBtn = toolPill(Icon.REPEAT, Lang.t("تكرار"), v -> {
             tv.quran.setRepeatSurah(!tv.quran.repeatSurah());
             Toast.makeText(home, tv.quran.repeatSurah() ? Lang.t("تتكرر السورة حتى تغيّرها") : Lang.t("أُلغي تكرار السورة"),
                     Toast.LENGTH_SHORT).show();
@@ -326,7 +336,9 @@ final class StageB {
         libraryBtn = toolPill(Icon.LIST, Lang.t("السور والقرّاء"), v -> tv.library.open(
                 tv.quran.mode() == QuranTvPlayer.MODE_SURAH ? QuranLibrary.TAB_SURAHS
                         : tv.quran.mode() == QuranTvPlayer.MODE_FM ? QuranLibrary.TAB_FM : QuranLibrary.TAB_QURAN));
-        sleepBtn = toolPill(Icon.POWER, Lang.t("مؤقت الإيقاف"), v -> tv.openSleepTimer());
+        sleepBtn = toolPill(Icon.POWER, Lang.t("المؤقت"), v -> tv.openSleepTimer());
+        repeatBtn.setContentDescription(Lang.t("تكرار السورة"));
+        sleepBtn.setContentDescription(Lang.t("مؤقت الإيقاف"));
         for (TextView t : new TextView[]{repeatBtn, libraryBtn, sleepBtn}) {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, u(Ds.TARGET));
             lp.setMarginStart(u(Ds.S2));
@@ -351,26 +363,54 @@ final class StageB {
             chip.setFocusable(true);
             chip.setClickable(true);
             chip.setLongClickable(i == 2);
+            // 4.17.0-tv: a card: the icon, the title and its end on one line; under them the details (or the prayers)
             LinearLayout in = new LinearLayout(home);
-            in.setOrientation(LinearLayout.HORIZONTAL);
+            in.setOrientation(LinearLayout.VERTICAL);
             in.setGravity(Gravity.CENTER_VERTICAL);
-            in.setPadding(u(Ds.S2), 0, u(Ds.S2), 0);
+            in.setPadding(u(Ds.S2), u(Ds.S1), u(Ds.S2), u(Ds.S1));
+            LinearLayout head = new LinearLayout(home);
+            head.setOrientation(LinearLayout.HORIZONTAL);
+            head.setGravity(Gravity.CENTER_VERTICAL);
             ImageView icon = new ImageView(home);
             icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            in.addView(icon, new LinearLayout.LayoutParams(u(Ds.ICON), u(Ds.ICON)));
-            LinearLayout words = new LinearLayout(home);
-            words.setOrientation(LinearLayout.VERTICAL);
+            head.addView(icon, new LinearLayout.LayoutParams(u(Ds.ICON), u(Ds.ICON)));
             TextView title = Ds.text(tv, "", Ds.Type.BODY, Ds.TEXT);
+            title.setTypeface(home.font(Ds.BOLD));
             title.setSingleLine(true);
             title.setEllipsize(TextUtils.TruncateAt.END);
+            LinearLayout.LayoutParams tiLp = new LinearLayout.LayoutParams(0, -2, 1f);
+            tiLp.setMarginStart(u(Ds.S1));
+            head.addView(title, tiLp);
+            TextView trail = Ds.text(tv, "", Ds.Type.CAPTION, Ds.TEXT2);
+            trail.setSingleLine(true);
+            LinearLayout.LayoutParams trLp2 = new LinearLayout.LayoutParams(-2, -2);
+            trLp2.setMarginStart(u(Ds.S1));
+            head.addView(trail, trLp2);
+            in.addView(head, new LinearLayout.LayoutParams(-1, -2));
             TextView sub = Ds.text(tv, "", Ds.Type.CAPTION, Ds.TEXT2);
             sub.setSingleLine(true);
             sub.setEllipsize(TextUtils.TruncateAt.END);
-            words.addView(title, new LinearLayout.LayoutParams(-1, -2));
-            words.addView(sub, new LinearLayout.LayoutParams(-1, -2));
-            LinearLayout.LayoutParams wdLp = new LinearLayout.LayoutParams(0, -2, 1f);
-            wdLp.setMarginStart(u(Ds.S2));
-            in.addView(words, wdLp);
+            LinearLayout.LayoutParams sbLp = new LinearLayout.LayoutParams(-1, -2);
+            sbLp.topMargin = u(Ds.S1);
+            in.addView(sub, sbLp);
+            if (i == 0) {
+                prayerStrip = new LinearLayout(home);
+                prayerStrip.setOrientation(LinearLayout.HORIZONTAL);
+                for (int c = 0; c < 5; c++) {
+                    TextView cell = Ds.text(tv, "", Ds.Type.CAPTION, Ds.TEXT);
+                    cell.setSingleLine(true);
+                    cell.setGravity(Gravity.CENTER);
+                    cell.setIncludeFontPadding(false);
+                    LinearLayout.LayoutParams ceLp = new LinearLayout.LayoutParams(0, -1, 1f);
+                    if (c > 0) ceLp.setMarginStart(u(4));
+                    prayerStrip.addView(cell, ceLp);
+                    prayerCells[c] = cell;
+                }
+                LinearLayout.LayoutParams psLp = new LinearLayout.LayoutParams(-1, u(Ds.S3));
+                psLp.topMargin = u(Ds.S1);
+                in.addView(prayerStrip, psLp);
+                sub.setVisibility(View.GONE);
+            }
             chip.addView(in, new FrameLayout.LayoutParams(-1, -1));
             // 4.17.0-tv: the chips are content: solid cards (the owner's rule 6 keeps glass to the floating layer).
             chip.setBackground(Ds.card(tv, false, Ds.R_CARD));
@@ -386,6 +426,7 @@ final class StageB {
             chipIcons[i] = icon;
             chipTitles[i] = title;
             chipSubs[i] = sub;
+            chipTrails[i] = trail;
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1f);
             if (i > 0) lp.setMarginStart(u(Ds.S2));
             chips.addView(chip, lp);
@@ -398,22 +439,6 @@ final class StageB {
         LinearLayout.LayoutParams chLp = new LinearLayout.LayoutParams(-1, u(CHIPS_H));
         chLp.topMargin = u(8);
         root.addView(chips, chLp);
-        a = StageA.chosen(home.prefs) ? new StageA(this, tv) : null;
-    }
-
-    /** 4.14.0-tv: design A's arrangement of these same parts, when chosen in Settings; null in design B. */
-    final StageA a;
-
-    List<Matches.Match> matchList() {
-        return matches;
-    }
-
-    WallTone tone() {
-        return tone;
-    }
-
-    void stylePlayIconPublic() {
-        stylePlayIcon();
     }
 
     // ---------------------------------------------------------------- placing
@@ -435,6 +460,10 @@ final class StageB {
             // 4.14.2-tv: without the font's extra padding the time fits the 40-unit bar; with it the tail of «ص»
             // was cut at the bottom and read as a stray comma (the emulator's shot of 4.14.1).
             clock.setIncludeFontPadding(false);
+            // 4.17.0-tv: the day beside the clock (from design A's top bar)
+            dateText = Ds.text(tv, "", Ds.Type.CAPTION, Ds.TEXT2);
+            dateText.setSingleLine(true);
+            dateText.setIncludeFontPadding(false);
             memBadge = Ds.text(tv, "", Ds.Type.CAPTION, Color.WHITE);
             memBadge.setId(View.generateViewId());
             memBadge.setSingleLine(true);
@@ -473,11 +502,6 @@ final class StageB {
                 navPills.add(pill);
             }
         }
-        if (a != null) {
-            tone = WallTone.of(home, tv.theme);
-            a.layout(topBar, heroRow);
-            return;
-        }
         TvHome.detach(brand);
         topBar.addView(brand, new LinearLayout.LayoutParams(-2, -2));
         topBar.addView(new View(home), new LinearLayout.LayoutParams(0, 1, 1f));
@@ -490,6 +514,10 @@ final class StageB {
         topBar.addView(memBadge, mbLp);
         TvHome.detach(clock);
         topBar.addView(clock, new LinearLayout.LayoutParams(-2, -2));
+        TvHome.detach(dateText);
+        LinearLayout.LayoutParams dtLp = new LinearLayout.LayoutParams(-2, -2);
+        dtLp.setMarginStart(u(Ds.S1));
+        topBar.addView(dateText, dtLp);
         LinearLayout.LayoutParams tbLp = (LinearLayout.LayoutParams) topBar.getLayoutParams();
         if (tbLp != null) {
             tbLp.height = u(Ds.TARGET);
@@ -519,7 +547,6 @@ final class StageB {
 
     /** The remote's places in the stage and the top bar (TvHome's D-pad router keeps to these and the dock). */
     boolean owns(View v) {
-        if (a != null) return a.owns(v);
         if (v == null) return false;
         if (navPills.contains(v) || v == memBadge) return true;
         for (View c : chipViews) if (c == v) return true;
@@ -528,7 +555,6 @@ final class StageB {
     }
 
     View firstHeroControl() {
-        if (a != null) return a.firstHeroControl();
         return playerShown ? playBtn : firstUsable(remindBtn, detailsBtn, allBtn);
     }
 
@@ -540,7 +566,6 @@ final class StageB {
      * arrow turns the match page. Null: nothing there (TvHome bounces).
      */
     View dpad(View cur, int code, List<View> tiles) {
-        if (a != null) return a.dpad(cur, code, tiles);
         List<List<View>> rows = new ArrayList<>();
         rows.add(usable(new ArrayList<View>(navPills), tv.luxuryUpdateStar, memBadge));
         rows.add(playerShown
@@ -644,7 +669,6 @@ final class StageB {
         showMatch(false);
         chooseFace();
         info();
-        if (a != null) a.matches();
     }
 
     private Matches.Match currentMatch() {
@@ -767,66 +791,92 @@ final class StageB {
         if (clock == null) return;
         long now = System.currentTimeMillis();
         clock.setText(home.localDigits(ArabicText.timeFormat(home).format(new Date(now))));
+        java.text.SimpleDateFormat df = new java.text.SimpleDateFormat(Lang.t("EEEE d MMMM"), Locale.getDefault());
+        df.setTimeZone(Prayers.zone(home.prefs));
+        dateText.setText(home.localDigits(df.format(new Date(now))));
         refreshMemBadge();
-        if (a != null) {
-            a.info();
-            announceReminders(now);
-            return;
-        }
         boolean cl = chipsLight();
         // 4.17.0-tv: the icons take the words' colour (rule 2)
         int chipInk = Ds.text(cl);
-        // chip 1: the next prayer
+        int accent = Ds.accent(cl);
+        // card 1: the next prayer, its countdown, and the five (4.17.0-tv: design A's strip in design B's card)
+        long[] times = Prayers.timesFor(home.prefs, now);
         long[] next = Prayers.next(home.prefs, now);
         int idx = (int) Math.max(0, Math.min(Prayers.NAMES.length - 1, next[0]));
         chipIcons[0].setImageDrawable(new Icon(Icon.MOSQUE, chipInk, u(Ds.ICON)));
         chipTitles[0].setText(home.getString(Prayers.NAMES[idx]) + " " + home.localDigits(Prayers.timeText(home, home.prefs, next[1])));
+        chipTrails[0].setText(Lang.t("بعد ") + home.localDigits(home.shortCountdown(Math.max(60_000L, next[1] - now))));
+        chipTrails[0].setTextColor(accent);
         boolean pausesQuran = playerShown && SaraAdhan.enabled(home.prefs) && home.prefs.getBoolean(SaraAdhan.PREF_PAUSE_AUDIO, true);
         chipSubs[0].setText(home.localDigits(Prayers.countdown(home, next[1] - now))
                 + (pausesQuran ? Lang.t(" · يتوقف القرآن عند الأذان") : Lang.t(" · المواقيت كاملة")));
+        int[] five = {PrayerTimes.FAJR, 2, 3, 4, 5};
+        for (int k = 0; k < 5; k++) {
+            int pi = five[k];
+            TextView cell = prayerCells[k];
+            if (pi >= times.length) {
+                cell.setVisibility(View.GONE);
+                continue;
+            }
+            cell.setVisibility(View.VISIBLE);
+            boolean coming = pi == idx && next[1] == times[pi];
+            boolean past = times[pi] < now && !coming;
+            cell.setText(home.localDigits(Prayers.timeText(home, home.prefs, times[pi]).replaceAll("\\s*[^0-9:٠-٩]+$", "")));
+            cell.setContentDescription(home.getString(Prayers.NAMES[pi]) + " " + cell.getText());
+            cell.setTypeface(home.font(coming ? Ds.BOLD : Ds.REGULAR));
+            cell.setTextColor(coming ? Ds.ON_ACCENT : past ? Ds.text2(cl) : Ds.text(cl));
+            cell.setBackground(round(coming ? accent : (cl ? 0x0F000000 : 0x14FFFFFF), 0, u(Ds.S1)));
+        }
         chipActions[0] = tv::openPrayerNewsModal;
-        // chip 2: the weather
+        // card 2: the weather now, the day's high and low, the rain, wind and humidity
         Weather.Now w = Weather.cached(home.prefs);
         String city = Places.hereName(home, home.prefs);
         if (w != null) {
             chipIcons[1].setImageDrawable(new Weather.Icon(Weather.iconType(w.code, w.day), chipInk, u(Ds.ICON)));
-            chipTitles[1].setText(city + " " + ArabicText.deg((int) Math.round(w.temp)));
+            chipTitles[1].setText(ArabicText.deg((int) Math.round(w.temp)) + " " + city);
+            chipTrails[1].setText(!Double.isNaN(w.max) && !Double.isNaN(w.min)
+                    ? "\u2066↑" + ArabicText.deg((int) Math.round(w.max)) + " ↓" + ArabicText.deg((int) Math.round(w.min)) + "\u2069" : "");
             StringBuilder sb = new StringBuilder();
             if (w.rainToday >= 0) sb.append(Lang.t("مطر ")).append(ArabicText.pct(w.rainToday));
-            if (w.wind >= 0) sb.append(sb.length() > 0 ? " · " : "").append(Lang.t("رياح ")).append(home.localDigits((int) Math.round(w.wind)));
+            if (w.wind >= 0) sb.append(sb.length() > 0 ? " · " : "").append(Lang.t("رياح ")).append(home.localDigits((int) Math.round(w.wind)))
+                    .append(Lang.t(" كم/س"));
             if (w.humidity >= 0) sb.append(sb.length() > 0 ? " · " : "").append(Lang.t("رطوبة ")).append(ArabicText.pct(w.humidity));
             chipSubs[1].setText(sb.length() > 0 ? sb.toString() : Weather.skyText(w.code));
         } else {
             chipIcons[1].setImageDrawable(new Icon(Icon.PIN, chipInk, u(Ds.ICON)));
             chipTitles[1].setText(city);
+            chipTrails[1].setText("");
             chipSubs[1].setText(Lang.t("جارٍ تحديث الطقس…"));
         }
         chipActions[1] = tv::openPrayerNewsModal;
-        // chip 3: the radio when the hero shows a match; the match when the hero is the player
+        // card 3: the radio when the hero shows a match; the match when the hero is the player
         Matches.Match m = currentMatch();
+        chipTrails[2].setTextColor(Ds.text(cl));
         if (playerShown && m != null) {
             chipIcons[2].setImageDrawable(new Icon(Icon.BALL, chipInk, u(Ds.ICON)));
             String t = m.live ? home.localDigits(m.homeScore) + " - " + home.localDigits(m.awayScore)
                     : home.localDigits(ArabicText.timeFormat(home).format(new Date(m.time)));
-            chipTitles[2].setText(Matches.arabic(m.home) + " × " + Matches.arabic(m.away) + " " + t);
+            chipTitles[2].setText(Matches.arabic(m.home) + " × " + Matches.arabic(m.away));
+            chipTrails[2].setText("\u2068" + t + "\u2069");
             chipSubs[2].setText((m.live ? home.matchClock(m.clock) : home.localDigits(Prayers.countdown(home, Math.max(60000L, m.time - now))))
                     + Lang.t(" · تفاصيل المباراة"));
             chipActions[2] = () -> home.openMatch(m);
         } else if (playerShown) {
-            // 4.17.0-tv: no «التطبيقات الأخيرة» chip (the dock shows the apps; the list waits in «المزيد»)
+            // 4.17.0-tv: no «التطبيقات الأخيرة» card (the dock shows the apps; the list waits in «المزيد»)
             chipActions[2] = null;
         } else {
             chipIcons[2].setImageDrawable(new Icon(Icon.RADIO, chipInk, u(Ds.ICON)));
             chipTitles[2].setText(tv.quran.currentTitle());
+            chipTrails[2].setText("");
             chipSubs[2].setText((tv.quran.mode() == QuranTvPlayer.MODE_SURAH ? tv.quran.currentReciter().name : Lang.t("مباشر"))
-                    + Lang.t(" · السور والإذاعات"));
+                    + Lang.t(" · اضغط للتشغيل"));
             chipActions[2] = () -> {
                 if (tv.quran.isPaused()) tv.quran.resume(); else tv.quran.playCurrent();
             };
         }
         chipViews[2].setVisibility(chipActions[2] == null ? View.GONE : View.VISIBLE);
         for (int i = 0; i < 3; i++) {
-            chipViews[i].setContentDescription(chipTitles[i].getText() + "، " + chipSubs[i].getText());
+            chipViews[i].setContentDescription(chipTitles[i].getText() + " " + chipTrails[i].getText() + "، " + chipSubs[i].getText());
         }
         announceReminders(now);
     }
@@ -848,7 +898,6 @@ final class StageB {
     /** The Quran player changed (TvHome's listener). */
     void player() {
         playerB();
-        if (a != null) a.player();
     }
 
     private void playerB() {
@@ -862,9 +911,10 @@ final class StageB {
         int state = q.state();
         boolean surah = q.mode() == QuranTvPlayer.MODE_SURAH;
         boolean playing = state == QuranTvPlayer.STATE_PLAYING;
-        nowPill.setText(state == QuranTvPlayer.STATE_BUFFERING ? Lang.t("جارٍ التحميل…")
+        pillWords = state == QuranTvPlayer.STATE_BUFFERING ? Lang.t("جارٍ التحميل…")
                 : playing ? (surah ? Lang.t("يعمل الآن · القرآن الكريم") : Lang.t("يعمل الآن · بث مباشر"))
-                : Lang.t("متوقف مؤقتًا · القرآن الكريم"));
+                : Lang.t("متوقف مؤقتًا · القرآن الكريم");
+        nowPill.setText(pillWords);
         eq.setRunning(playing);
         playerTitle.setText(q.currentTitle());
         art.setImageDrawable(surah ? new CoverArt(QuranTvPlayer.SURAHS[Math.max(0, Math.min(113, q.surahNumber() - 1))],
@@ -875,10 +925,13 @@ final class StageB {
         playBtn.setContentDescription(playing ? Lang.t("إيقاف مؤقت") : Lang.t("تشغيل"));
         repeatBtn.setVisibility(surah ? View.VISIBLE : View.GONE);
         styleTool(repeatBtn, repeatBtn.isFocused() && !repeatBtn.isInTouchMode(), surah && q.repeatSurah());
-        libraryBtn.setText(surah ? Lang.t("السور والقرّاء") : Lang.t("القرآن والإذاعات"));
+        // 4.17.0-tv: short words, so the row keeps to its 600 with the text 12% larger (it was 698 with a surah)
+        libraryBtn.setText(Lang.t("المكتبة"));
+        libraryBtn.setContentDescription(surah ? Lang.t("السور والقرّاء") : Lang.t("القرآن والإذاعات"));
         styleSleep();
         wave.setLive(!surah);
-        timesRow.setVisibility(View.VISIBLE);
+        // 4.17.0-tv: the times sit in the pill above the title (the hero is 16 lower; the row would not fit)
+        timesRow.setVisibility(View.GONE);
         if (surah) ayahs.want(q.currentReciter().timingRead, q.surahNumber());
         updateProgress();
         if (playing && running) {
@@ -898,6 +951,7 @@ final class StageB {
             wave.setProgress(1f);
             elapsed.setText(Lang.t("● مباشر"));
             remain.setText(q.currentSubtitle());
+            nowPill.setText(pillWords);
             playerSub.setText(q.mode() == QuranTvPlayer.MODE_FM ? q.fmPlace() : Lang.t("القرآن الكريم · بث على مدار الساعة"));
             return;
         }
@@ -906,6 +960,8 @@ final class StageB {
         wave.setProgress(dur > 0 ? Math.min(1f, pos / (float) dur) : 0f);
         elapsed.setText(home.localDigits(clockOf(pos)));
         remain.setText(dur > 0 ? Lang.t("متبقٍ ") + home.localDigits(clockOf(Math.max(0, dur - pos))) : "");
+        nowPill.setText(dur > 0 ? pillWords + " · \u2066" + home.localDigits(clockOf(pos)) + " / " + home.localDigits(clockOf(dur)) + "\u2069"
+                : pillWords);
         int n = AYAHS[Math.max(0, Math.min(113, q.surahNumber() - 1))];
         int ayah = ayahs.ayahAt(q.currentReciter().timingRead, q.surahNumber(), pos);
         String sub = q.currentReciter().name + " · " + (ayah > 0
@@ -916,7 +972,7 @@ final class StageB {
 
     private void styleSleep() {
         String word = tv.sleepWord();
-        sleepBtn.setText(word == null ? Lang.t("مؤقت الإيقاف") : word);
+        sleepBtn.setText(word == null ? Lang.t("المؤقت") : word);
         styleTool(sleepBtn, sleepBtn.isFocused() && !sleepBtn.isInTouchMode(), word != null);
     }
 
@@ -972,11 +1028,6 @@ final class StageB {
     // ---------------------------------------------------------------- life
 
     void resume() {
-        if ((a != null) != StageA.chosen(home.prefs)) {
-            // The face was changed in Settings: the home is built again in the chosen one.
-            tv.view.post(home::recreate);
-            return;
-        }
         running = true;
         tv.view.removeCallbacks(pageTurn);
         tv.view.postDelayed(pageTurn, PAGE_MS);
@@ -995,14 +1046,13 @@ final class StageB {
         tone = WallTone.of(home, tv.theme);
         applyTone();
         info();
-        if (a != null) a.theme();
     }
 
     // ---------------------------------------------------------------- light or dark wallpaper
 
     /** The top bar and the player's words are dark on a light wallpaper; a match keeps its dark backdrop. */
     private boolean topLight() {
-        return a == null && playerShown && tone != null && tone.heroLight();
+        return playerShown && tone != null && tone.heroLight();
     }
 
     private boolean chipsLight() {
@@ -1032,6 +1082,7 @@ final class StageB {
         if (tone == null || brand == null) return;
         boolean top = topLight();
         clock.setTextColor(ink(top));
+        dateText.setTextColor(Ds.text2(top));
         styleMemBadge(top);
         if (playerShown) brandGradient();
         else {
@@ -1063,6 +1114,7 @@ final class StageB {
             styleChip(chipViews[i], chipViews[i].isFocused() && !chipViews[i].isInTouchMode());
             chipTitles[i].setTextColor(Ds.text(cl));
             chipSubs[i].setTextColor(Ds.text2(cl));
+            if (i > 0) chipTrails[i].setTextColor(i == 2 ? Ds.text(cl) : Ds.text2(cl));
         }
     }
 
@@ -1128,7 +1180,8 @@ final class StageB {
     private void stylePlayIcon() {
         int state = tv.quran.state();
         boolean pause = state == QuranTvPlayer.STATE_PLAYING || state == QuranTvPlayer.STATE_BUFFERING;
-        playIcon.setImageDrawable(new Icon(pause ? Icon.PAUSE : Icon.PLAY, topLight() ? Color.WHITE : Ds.ON_ACCENT, u(Ds.ICON)));
+        // 4.17.0-tv: a heavier line (2 on the 24 grid) for the one primary control, read from the sofa
+        playIcon.setImageDrawable(new Icon(pause ? Icon.PAUSE : Icon.PLAY, topLight() ? Color.WHITE : Ds.ON_ACCENT, u(Ds.ICON)).heavy());
     }
 
     private void startMotion() {
@@ -1978,6 +2031,14 @@ final class StageB {
          * 4.17.0-tv: one set of line icons on a 24-unit grid, a 1.5 line with round ends and joins, in the colour of
          * the words beside them (the owner's rule 2). They were Material Symbols' filled glyphs.
          */
+        private float weight = 1f;
+
+        /** A line of 2 on the 24 grid in place of 1.5 (the play button). */
+        Icon heavy() {
+            weight = 2f / Ds.ICON_LINE;
+            return this;
+        }
+
         Icon(int type, int color, int sizePx) {
             this.type = type;
             this.size = sizePx;
@@ -2008,7 +2069,7 @@ final class StageB {
             Rect b = getBounds();
             float s = Math.min(b.width(), b.height());
             float u = s / 24f;
-            line.setStrokeWidth(lineWidth(s));
+            line.setStrokeWidth(lineWidth(s) * weight);
             c.save();
             c.translate(b.left + (b.width() - s) / 2f, b.top + (b.height() - s) / 2f);
             p.reset();

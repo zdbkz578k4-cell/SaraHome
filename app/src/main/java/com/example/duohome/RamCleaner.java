@@ -88,7 +88,8 @@ final class RamCleaner {
      */
     static boolean low(long availMb, long totalMb) {
         if (availMb <= 0) return false;
-        return availMb < 768 || (totalMb > 0 && availMb * 4 < totalMb);
+        // 4.17.0-tv: under 400 MB or a sixth (a 2 GB TV often has 700 free; at 768 the badge never left)
+        return availMb < 400 || (totalMb > 0 && availMb * 6 < totalMb);
     }
 
     /** Pure: a size in GB with one decimal («3.8 GB»), or MB under one GB. */

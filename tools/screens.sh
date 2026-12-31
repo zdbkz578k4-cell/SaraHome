@@ -82,8 +82,8 @@ walk() { # prefix
   adb shell input keyevent DPAD_UP;    shot "$1-4-up"
 }
 
-# Designs B and A (Settings → شكل الواجهة), each on a dark and a light wallpaper, with a short walk on each.
-for face in b a; do
+# 4.17.0-tv: one home (A and B in one), on a dark and a light wallpaper, with a short walk on each.
+for face in b; do
   set_pref tv_face "$face"
   for id in b_google_night b_morning; do
     set_pref tv_backdrop_id "$id"
@@ -105,7 +105,7 @@ adb shell input keyevent MEDIA_PAUSE
 # memory is low, so the emulator's top bar has none) and the settings' «سريع», reached the way the owner's remote
 # does (no MENU key): up to the top bar (extra presses bounce at the top), left to «المزيد», OK opens the sheet, OK on
 # its first button cleans; back, then right to «الإعدادات», OK opens the settings, OK on «سريع»'s first row cleans.
-for face in b a; do
+for face in b; do
   set_pref tv_face "$face"
   start_home
   for _ in 1 2 3 4 5; do adb shell input keyevent DPAD_UP; done
@@ -198,7 +198,6 @@ perf_run() { # face
   adb shell input keyevent MEDIA_PAUSE
 }
 perf_run b
-perf_run a
 set_pref tv_face b
 
 # Crashes or errors from the app during the run.

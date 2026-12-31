@@ -166,7 +166,8 @@ public class SettingsActivity extends Activity {
         // 0. سريع (4.15.0-tv): the quick menu's places, here where the remote reaches them without a MENU key
         LinearLayout quick = group(Lang.t("سريع"));
         row(quick, Lang.t("🧹 تنظيف الذاكرة"), memorySummary(), null, this::cleanMemory); // the click's view is the row
-        row(quick, Lang.t("🗂️ التطبيقات الأخيرة"), Lang.t("ارجع إلى ما كنت تشاهده"), null, v -> openOnHome("recent"));
+        // 4.17.0-tv: the same name as the home's «المزيد» (it opens that sheet)
+        row(quick, Lang.t("🗂️ المزيد"), Lang.t("الذاكرة والتطبيقات الأخيرة"), null, v -> openOnHome("recent"));
         // 4.16.1-tv: files from a phone's browser (QR code and a four-digit code), to Download/SaraHome
         row(quick, Lang.t("📥 استقبال الملفات"), Lang.t("من جوال على نفس الشبكة، بلا تطبيق"), null, v -> openOnHome("receive"));
         row(quick, Lang.t("📶 الشبكة"), Lang.t("إعدادات الواي فاي في الجهاز"), null,
@@ -180,9 +181,7 @@ public class SettingsActivity extends Activity {
         LinearLayout look = group(Lang.t("المظهر والتصاميم"));
         // 4.10.0-tv: the interface language (the title says it in both, so either reader finds it)
         row(look, Lang.EN ? "Language · اللغة" : "اللغة · Language", Lang.EN ? "English" : "العربية", null, v -> pickLanguage());
-        // 4.14.0-tv: design A «وضوح هادئ» beside design B, with all of B's parts.
-        row(look, Lang.t("شكل الواجهة"), StageA.chosen(prefs) ? Lang.t("أ · وضوح هادئ (بطاقات المباريات والصلاة)")
-                : Lang.t("ب · البطاقة الكبيرة (افتراضي)"), null, v -> pickTvFace());
+        // 4.17.0-tv: one home (designs A and B in one, the owner's choice): no «شكل الواجهة» row.
         // 4.9.2: a background for the day and one for the night (the single «الخلفيات» row wrote a pref nothing read).
         // 4.10.1-tv: one gallery; the background chosen shows at once and stays.
         String wallName = TvBackdrops.byId(TvBackdrops.resolveThemeId(prefs, System.currentTimeMillis())).name();
@@ -402,16 +401,6 @@ public class SettingsActivity extends Activity {
         }
         Toast.makeText(this, Lang.t("تمت استعادة الإعدادات بنجاح ✓"), Toast.LENGTH_SHORT).show();
         build();
-    }
-
-    private void pickTvFace() {
-        String[] items = {Lang.t("ب · البطاقة الكبيرة (افتراضي)"), Lang.t("أ · وضوح هادئ (بطاقات المباريات والصلاة)")};
-        showTvMenuDialog(Lang.t("شكل الواجهة"), items, which -> {
-            prefs.edit().putString(StageA.PREF, which == 1 ? "a" : "b").apply();
-            bumpStamp();
-            Toast.makeText(this, Lang.t("ستظهر الواجهة الجديدة عند الرجوع إلى الشاشة الرئيسية"), Toast.LENGTH_SHORT).show();
-            build();
-        });
     }
 
     private void pickTvColumns() {

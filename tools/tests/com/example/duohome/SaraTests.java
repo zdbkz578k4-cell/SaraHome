@@ -315,8 +315,9 @@ public final class SaraTests {
         check("inner never under 4", Ds.inner(8f, 16f) == 4f);
         // rule 1: the memory badge only when the memory is low
         check("2.3 of 3.8 GB is not low", !RamCleaner.low(2355, 3892));
-        check("700 MB is low", RamCleaner.low(700, 3892));
-        check("under a quarter is low", RamCleaner.low(1500, 8192));
+        check("700 of 2 GB is not low", !RamCleaner.low(700, 1946));
+        check("350 MB is low", RamCleaner.low(350, 1946));
+        check("under a sixth is low", RamCleaner.low(1300, 8192));
         check("unknown is not low", !RamCleaner.low(0, 0));
         check("badge has no emoji", !RamCleaner.badge(2471).contains("\uD83E\uDDF9"));
     }

@@ -298,7 +298,7 @@ final class TvHome {
         appsTray.addView(grid, new FrameLayout.LayoutParams(-1, -2));
 
         LinearLayout.LayoutParams trayParams = new LinearLayout.LayoutParams(-1, -2);
-        trayParams.topMargin = M.px(Ds.S3);
+        trayParams.topMargin = M.px(Ds.S2); // 4.17.0-tv: 16 (the cards are 24 taller, the hero 16 lower)
         column.addView(appsTray, trayParams);
         // The glass draws the wallpaper that is under it: draw again when the dock moves.
         scroll.getViewTreeObserver().addOnScrollChangedListener(appsTray::invalidate);

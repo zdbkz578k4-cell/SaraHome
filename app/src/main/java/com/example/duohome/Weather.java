@@ -450,6 +450,7 @@ final class Weather {
         private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path path = new Path();
+        private final Path puff = new Path();
         private final RectF oval = new RectF();
 
         Icon(int type, int color, int sizePx) {
@@ -476,9 +477,12 @@ final class Weather {
                     sun(c, 12 * u, 12 * u, u);
                     break;
                 case MOON: {
-                    Path moon = new Path();
+                    // 4.17.0-tv: the two paths are kept and reset (no new objects at each draw)
+                    Path moon = path;
+                    moon.reset();
                     moon.addCircle(12 * u, 12 * u, 7.5f * u, Path.Direction.CW);
-                    Path bite = new Path();
+                    Path bite = puff;
+                    bite.reset();
                     bite.addCircle(16 * u, 9 * u, 6.5f * u, Path.Direction.CW);
                     moon.op(bite, Path.Op.DIFFERENCE);
                     c.drawPath(moon, stroke);
@@ -537,7 +541,7 @@ final class Weather {
             path.reset();
             oval.set(cx - 8 * u, cy - 2 * u, cx + 8 * u, cy + 5 * u);
             path.addRoundRect(oval, 3.5f * u, 3.5f * u, Path.Direction.CW);
-            Path puff = new Path();
+            puff.reset();
             puff.addCircle(cx - 3 * u, cy - 1.5f * u, 4 * u, Path.Direction.CW);
             path.op(puff, Path.Op.UNION);
             puff.reset();
