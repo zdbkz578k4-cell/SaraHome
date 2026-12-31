@@ -365,6 +365,7 @@ final class Lang {
                 "يتحقق من إصدار أحدث لنسخة التلفاز", "Looks for a newer TV version",
                 "المدينة: ", "City: ",
                 "تلقائي من شبكة التلفاز · الآن: ", "Automatic from the TV's network · now: ",
+                "تلقائي من شبكة التلفاز · المكان معروف", "Automatic from the TV's network · the place is known",
                 "تلقائي · لم يُعرف مكان التلفاز بعد، تُستعمل ", "Automatic · the TV's place is not known yet, using ",
                 "تلقائي — من شبكة التلفاز", "Automatic — from the TV's network",
                 "الموقع للمواقيت والطقس", "Location for prayer times and weather",

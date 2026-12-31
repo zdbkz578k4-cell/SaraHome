@@ -98,6 +98,9 @@ public class SettingsActivity extends Activity {
         settingsScroll = scroll;
         scroll.setFillViewport(true);
         scroll.setVerticalScrollBarEnabled(false);
+        // a long section (الصلاة، النظام) fades at its edge: there is more below
+        scroll.setVerticalFadingEdgeEnabled(true);
+        scroll.setFadingEdgeLength(dp(56));
         LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(0, -1, 1f);
         sLp.setMarginStart(dp(Ds.S4));
         body.addView(scroll, sLp);
@@ -421,7 +424,10 @@ public class SettingsActivity extends Activity {
 
     private String placeSummary() {
         if (!TvLocation.enabled(prefs)) return Lang.t("المدينة: ") + Places.city(prefs).name;
-        return Places.hasFix(prefs) ? Lang.t("تلقائي من شبكة التلفاز · الآن: ") + Places.name(this, prefs)
+        // far from every city of the list (a TV abroad, the emulator) the place has no name: say it is known
+        String here = Places.name(this, prefs);
+        if (Places.hasFix(prefs) && here.equals(Lang.t("موقع الجهاز"))) return Lang.t("تلقائي من شبكة التلفاز · المكان معروف");
+        return Places.hasFix(prefs) ? Lang.t("تلقائي من شبكة التلفاز · الآن: ") + here
                 : Lang.t("تلقائي · لم يُعرف مكان التلفاز بعد، تُستعمل ") + Places.city(prefs).name;
     }
 

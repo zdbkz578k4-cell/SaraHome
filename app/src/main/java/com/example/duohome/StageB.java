@@ -2250,13 +2250,16 @@ final class StageB {
                     p.lineTo(14 * u, 20 * u);
                     break;
                 case GEAR:
-                    p.addCircle(12 * u, 12 * u, 3 * u, Path.Direction.CW);
-                    for (int k = 0; k < 8; k++) {
-                        double a = Math.PI * k / 4;
-                        float cx = (float) Math.cos(a), cy = (float) Math.sin(a);
-                        p.moveTo((12 + 6 * cx) * u, (12 + 6 * cy) * u);
-                        p.lineTo((12 + 8.5f * cx) * u, (12 + 8.5f * cy) * u);
+                    // eight square teeth on a ring (it read as a sun with lines), a hole in the middle
+                    for (int k = 0; k < 32; k++) {
+                        double a = Math.PI * (k - 1.5) / 16;
+                        float r = (k % 4 == 1 || k % 4 == 2) ? 9.5f : 7f;
+                        float px = (float) (12 + r * Math.cos(a)), py = (float) (12 + r * Math.sin(a));
+                        if (k == 0) p.moveTo(px * u, py * u);
+                        else p.lineTo(px * u, py * u);
                     }
+                    p.close();
+                    p.addCircle(12 * u, 12 * u, 3 * u, Path.Direction.CW);
                     break;
                 case CLOUD:
                     p.moveTo(7 * u, 18 * u);
