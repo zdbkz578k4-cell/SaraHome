@@ -107,6 +107,7 @@ final class TvHome {
     private int lastFocusedId = View.NO_ID;
     private long lastSideMove;
     private boolean cityPromptScheduled;
+    private boolean homeAskScheduled;
     private final Runnable hidePrayerBanner = () -> {
         if (prayerBanner != null && prayerBanner.getVisibility() == View.VISIBLE) {
             prayerBanner.animate().alpha(0f).translationY(-px(24)).setDuration(350L)
@@ -1463,6 +1464,12 @@ final class TvHome {
         // Ask the user once on TV which city they are in for Prayer Times & Weather
         // 4.17.0-tv: not when the TV's own place is on and known (the owner's photo: the cities came after «تلقائي»);
         // with it on and no place yet, the network has 8 seconds to give one first.
+        if (!homeAskScheduled) {
+            homeAskScheduled = true;
+            handler.postDelayed(() -> {
+                if (!home.isFinishing() && !home.isDestroyed()) DefaultHome.askAfterInstall(home, home.prefs);
+            }, 600L);
+        }
         if (!cityPromptScheduled && !home.prefs.getBoolean(PREF_CITY_CHOSEN, false)) {
             cityPromptScheduled = true;
             handler.postDelayed(() -> askCityUnlessAutomatic(true), 900L);
