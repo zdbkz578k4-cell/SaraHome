@@ -19,16 +19,16 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * TileArt — 16:9 TV app tile unification engine with disk caching (cache/tiles/).
+ * TileArt — the dock's tiles, one family, with disk caching (cache/tiles/).
  *
- * - Preserves native high-resolution Android TV 16:9 banners untouched (unless overridden by a custom icon).
- * - For sideloaded/mobile apps without a TV banner, extracts the dominant vibrant brand color from the app icon,
- *   renders a crisp 320x180 16:9 gradient tile with glass rim highlight + centered icon + label, and caches it on disk.
+ * 4.18.0-tv: every app stands on its own colour. An icon with a plain ground gives that ground to the whole tile and
+ * only its mark is drawn on it; another icon is drawn whole on a deep shade of its colour. An app with no icon worth
+ * drawing shows its TV banner, and one with neither its first letter.
  */
 final class TileArt {
     private static final int TILE_W = 320;
     private static final int TILE_H = 180;
-    private static final int CACHE_VERSION = 9; // 9: banners fitted 16:9, Arabic monogram when an app has no art
+    private static final int CACHE_VERSION = 11; // 11: the app's own colour; 10: larger icons; 9: banners fitted 16:9, Arabic monogram when an app has no art
     private static final int TILE_BYTES = TILE_W * TILE_H * 4;
 
     /** Measured in bytes (an eighth of the app's memory, at most 48 MB), not in a fixed number of tiles. */
@@ -89,7 +89,7 @@ final class TileArt {
             }
         }
 
-        Drawable src = packIcon != null ? packIcon : entry.banner != null ? entry.banner : fallbackIcon != null ? fallbackIcon : entry.icon;
+        Drawable src = packIcon != null ? packIcon : source(fallbackIcon != null ? fallbackIcon : entry.icon, entry.banner);
         Bitmap rendered = buildUnifiedTile(src, entry.label, lightTheme);
         MEM.put(cacheKey, rendered);
         saveAsync(file, rendered);
@@ -111,7 +111,7 @@ final class TileArt {
         for (int i = 0; i < entries.size() && i < room; i++) {
             HomeActivity.AppEntry entry = entries.get(i);
             if (entry == null) continue;
-            Drawable art = entry.banner != null ? entry.banner : entry.icon;
+            Drawable art = source(entry.icon, entry.banner);
             try {
                 if (CustomIcons.file(ctx, entry.key).exists() || CustomIcons.file(ctx, entry.pkg).exists()) continue;
                 String cacheKey = cacheKey(entry, lightTheme);
@@ -192,57 +192,133 @@ final class TileArt {
         });
     }
 
+    /** The icon, unless it is missing or too small to be drawn large; then the TV banner. */
+    private static Drawable source(Drawable icon, Drawable banner) {
+        boolean drawn = icon != null && (icon.getIntrinsicWidth() < 0 || icon.getIntrinsicWidth() >= 72);
+        return drawn || banner == null ? icon : banner;
+    }
+
     private static Bitmap buildUnifiedTile(Drawable icon, String label, boolean lightTheme) {
         Bitmap out = Bitmap.createBitmap(TILE_W, TILE_H, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(out);
 
-        // Clean, unified neutral Liquid Glass tile surface (zero distracting per-app muddy color washes)
-        int cTop = lightTheme ? 0xFFFBF7EE : 0xFF162036;
-        int cBot = lightTheme ? 0xFFF0E6D4 : 0xFF0D1424;
-
-        Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        bgPaint.setShader(new LinearGradient(0, 0, 0, TILE_H, cTop, cBot, Shader.TileMode.CLAMP));
-        canvas.drawRect(0, 0, TILE_W, TILE_H, bgPaint);
-
-        // Subtle top glass sheen
-        Paint sheen = new Paint(Paint.ANTI_ALIAS_FLAG);
-        sheen.setShader(new LinearGradient(0, 0, 0, TILE_H * 0.48f,
-                lightTheme ? 0x45FFFFFF : 0x1AFFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
-        canvas.drawRect(0, 0, TILE_W, TILE_H * 0.48f, sheen);
-
-        // Delicate top hairline rim
-        Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
-        rim.setColor(lightTheme ? 0x70FFFFFF : 0x26FFFFFF);
-        canvas.drawRect(0, 0, TILE_W, 2, rim);
-
         // tv-audit: an app's own 16:9 leanback banner fills the tile (kept whole, letterboxed), as Android TV shows it.
         if (isBanner(icon)) {
+            ground(canvas, 0xFF1A2233);
             drawBanner(canvas, icon);
             return out;
         }
         // tv-audit: an app with no usable icon gets an Arabic-friendly monogram, never an English placeholder.
         if (icon == null || icon.getIntrinsicWidth() == 0 || icon.getIntrinsicHeight() == 0) {
+            ground(canvas, 0xFF1A2233);
             drawMonogram(canvas, label, lightTheme);
             return out;
         }
 
-        // Crisp, clean centered app icon with rounded corners
-        Bitmap iconBmp = drawableToBitmap(icon, 144);
-        if (iconBmp != null) {
-            int iconSize = 114;
-            int left = (TILE_W - iconSize) / 2;
-            int top = (TILE_H - iconSize) / 2;
-            RectF dst = new RectF(left, top, left + iconSize, top + iconSize);
-            canvas.save();
-            android.graphics.Path clip = new android.graphics.Path();
-            clip.addRoundRect(dst, 24f, 24f, android.graphics.Path.Direction.CW);
-            canvas.clipPath(clip);
-            Paint imgPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-            canvas.drawBitmap(iconBmp, null, dst, imgPaint);
-            canvas.restore();
+        Bitmap iconBmp = drawableToBitmap(icon, ICON_PX);
+        if (iconBmp == null) {
+            ground(canvas, 0xFF1A2233);
+            return out;
         }
+        int[] px = new int[ICON_PX * ICON_PX];
+        iconBmp.getPixels(px, 0, ICON_PX, 0, 0, ICON_PX, ICON_PX);
+        int plain = Plain.plainGround(px, ICON_PX);
+        ground(canvas, plain != 0 ? plain : tileColor(px));
+        if (plain != 0) {
+            // The icon's own ground is the tile's: taken away here, so the mark stands on it with no square round it.
+            for (int i = 0; i < px.length; i++) px[i] = Plain.without(px[i], plain);
+            iconBmp.setPixels(px, 0, ICON_PX, 0, 0, ICON_PX, ICON_PX);
+        }
+        int size = plain != 0 ? 158 : 116;
+        RectF dst = new RectF((TILE_W - size) / 2f, (TILE_H - size) / 2f, (TILE_W + size) / 2f, (TILE_H + size) / 2f);
+        canvas.save();
+        android.graphics.Path clip = new android.graphics.Path();
+        // A plain ground: the icon's outer tenth is only its shape, and is cut away.
+        float in = plain != 0 ? size * 0.10f : 0f;
+        clip.addRoundRect(dst.left + in, dst.top + in, dst.right - in, dst.bottom - in, 26f, 26f, android.graphics.Path.Direction.CW);
+        canvas.clipPath(clip);
+        canvas.drawBitmap(iconBmp, null, dst, new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG));
+        canvas.restore();
 
         return out;
+    }
+
+    private static final int ICON_PX = 192;
+
+    /** The tile's ground: the colour, a little lighter above and darker below, with a line of light on its top edge. */
+    private static void ground(Canvas canvas, int color) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setShader(new LinearGradient(0, 0, 0, TILE_H, Plain.toward(color, 0xFFFFFFFF, 0.09f), Plain.toward(color, 0xFF000000, 0.14f),
+                Shader.TileMode.CLAMP));
+        canvas.drawRect(0, 0, TILE_W, TILE_H, p);
+        p.setShader(null);
+        p.setColor(0x45FFFFFF);
+        canvas.drawRect(0, 0, TILE_W, 2, p);
+    }
+
+    /** The colours alone, apart from the cache above, so the build's tests can reach them. */
+    static final class Plain {
+        /** Pure: {@code c} moved towards {@code to} by a share, opaque. */
+        static int toward(int c, int to, float share) {
+            int out = 0xFF;
+            for (int s = 16; s >= 0; s -= 8) {
+                int a = (c >> s) & 0xFF, b = (to >> s) & 0xFF;
+                out = (out << 8) | Math.round(a + (b - a) * share);
+            }
+            return out;
+        }
+
+        /** Pure: the largest difference between two colours in red, green or blue. */
+        static int apart(int a, int b) {
+            int most = 0;
+            for (int s = 16; s >= 0; s -= 8) most = Math.max(most, Math.abs(((a >> s) & 0xFF) - ((b >> s) & 0xFF)));
+            return most;
+        }
+
+        /**
+         * Pure: the colour of an icon's plain ground, or 0 when it has none: the middles of its four sides, an eighth of
+         * the way in (inside a round icon too), opaque and alike.
+         */
+        static int plainGround(int[] px, int n) {
+            int near = n / 8, far = n - 1 - near;
+            int first = 0;
+            for (int k = -2; k <= 2; k++) {
+                int at = n / 2 + k * n / 24;
+                for (int c : new int[]{px[near * n + at], px[far * n + at], px[at * n + near], px[at * n + far]}) {
+                    if ((c >>> 24) < 250) return 0;
+                    if (first == 0) first = c;
+                    else if (apart(first, c) > 22) return 0;
+                }
+            }
+            return first;
+        }
+
+        /** Pure: a pixel with the plain ground taken out of it: clear where it is the ground, whole where it is the mark. */
+        static int without(int pixel, int ground) {
+            float keep = Math.max(0f, Math.min(1f, (apart(pixel, ground) - 14) / 34f));
+            return (pixel & 0x00FFFFFF) | (Math.round((pixel >>> 24) * keep) << 24);
+        }
+    }
+
+    /** A deep shade of an icon's own colour (its coloured pixels' average), or the night's blue when it has none. */
+    private static int tileColor(int[] px) {
+        long r = 0, g = 0, b = 0, n = 0;
+        float[] hsv = new float[3];
+        for (int i = 0; i < px.length; i += 7) {
+            int c = px[i];
+            if ((c >>> 24) < 128) continue;
+            android.graphics.Color.colorToHSV(c, hsv);
+            if (hsv[1] < 0.35f || hsv[2] < 0.35f) continue;
+            r += (c >> 16) & 0xFF;
+            g += (c >> 8) & 0xFF;
+            b += c & 0xFF;
+            n++;
+        }
+        if (n < px.length / 7 / 20) return 0xFF1A2233;
+        android.graphics.Color.colorToHSV(0xFF000000 | (int) (r / n) << 16 | (int) (g / n) << 8 | (int) (b / n), hsv);
+        hsv[1] = Math.min(hsv[1], 0.75f);
+        hsv[2] = Math.min(hsv[2], 0.42f);
+        return android.graphics.Color.HSVToColor(hsv);
     }
 
     /** Wider than tall by a third or more: a TV banner (320x180 and its densities), not a square icon. */

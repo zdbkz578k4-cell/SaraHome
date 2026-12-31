@@ -10,10 +10,10 @@ import java.util.List;
 /**
  * 4.12.1-tv: «الدوك الذكي».
  * <ul>
- *   <li>«تابع»: the app opened last comes first in the dock for six hours.</li>
+ *   <li>«تابع»: the app opened last comes first in the dock for six hours, and leads the hero when no match is near (HeroPick).</li>
  *   <li>The apps opened most at this time of day (morning, afternoon, evening, night) come next — only when the
  *       owner has not set an order by hand («نقل التطبيق»), which always wins.</li>
- *   <li>A green dot on an app installed or updated in the last three days.</li>
+ *   <li>«جديد» or «محدّث» on an app installed or updated in the last three days.</li>
  * </ul>
  * Everything stays on the TV: a count per app and time of day in the preferences, nothing is sent anywhere.
  */
@@ -67,6 +67,27 @@ final class SmartDock {
         int bar = recent.indexOf('|');
         String first = bar < 0 ? recent : recent.substring(0, bar);
         return first.isEmpty() ? null : first;
+    }
+
+    /** When the last app was opened from Sara Home (0: never). */
+    static long lastAt(SharedPreferences prefs) {
+        return prefs.getLong(PREF_LAST_AT, 0L);
+    }
+
+    /** 4.18.0-tv: the app opened most at this time of day, or null when none was opened in it yet. */
+    static HomeActivity.AppEntry favourite(SharedPreferences prefs, List<HomeActivity.AppEntry> apps, long now) {
+        HashMap<String, int[]> usage = load(prefs);
+        int p = part(now);
+        HomeActivity.AppEntry best = null;
+        int most = 0;
+        for (HomeActivity.AppEntry e : apps) {
+            int n = count(usage, e, p);
+            if (n > most) {
+                most = n;
+                best = e;
+            }
+        }
+        return best;
     }
 
     /** Installed or updated in the last three days (the stamp is the app's file time). */

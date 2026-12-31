@@ -10,8 +10,8 @@ import android.widget.TextView;
  *   <li>Spacing on an 8-unit grid: {@link #S1} 8, {@link #S2} 16, {@link #S3} 24, {@link #S4} 32, {@link #S6} 48;
  *       one screen margin ({@link #MARGIN}).</li>
  *   <li>Four text styles, one font, two weights (400 and 700), line height 1.2–1.5.</li>
- *   <li>Semantic colours: surface, primary text, secondary text, border, one accent (gold) kept to the primary
- *       action, the active state and the key figure. Google's four colours stay as the owner's identity (the brand,
+ *   <li>Semantic colours: surface, primary text, secondary text, border, one accent (gold) kept to the
+ *       one thing under the remote (4.18.0-tv: nothing at rest is filled or ringed in gold). Google's four colours stay as the owner's identity (the brand,
  *       the wave, the cover's ring); they are not tokens here.</li>
  *   <li>Content cards are solid; glass is for the floating layer only (top bar, controls, dock, sheets).</li>
  * </ul>
@@ -57,7 +57,7 @@ final class Ds {
     // ---- colours, dark (the default: words on a dark place) and light
     static final int SURFACE = 0xF2171A21, SURFACE_LIGHT = 0xF5FFFFFF;
     static final int TEXT = 0xFFF2F3F5, TEXT_LIGHT = 0xFF15171C;
-    static final int TEXT2 = 0xFFA7ACB8, TEXT2_LIGHT = 0xFF555A66;
+    static final int TEXT2 = 0xFFC9CEDA, TEXT2_LIGHT = 0xFF434853;
     static final int BORDER = 0xFF2B303B, BORDER_LIGHT = 0xFFDDE0E6;
     static final int ACCENT = 0xFFE8C47A, ACCENT_LIGHT = 0xFF8A5B14;
     /** Words on the accent. */
@@ -141,12 +141,26 @@ final class Ds {
         return d;
     }
 
-    /** A solid card under the remote: the same surface, ringed in the accent (2 units), no glow. */
-    static GradientDrawable cardFocused(TvHome tv, boolean light, float radius) {
+    // ---- the remote's ring: outside the thing it marks, with a gap, so it reads over any picture (4.18.0-tv; the
+    // idea is from Afnon, MIT, github.com/egyjs/afnon-android-tv-launcher)
+    static final float RING = 3f, RING_GAP = 3f;
+    /** Between two tiles of the dock (4.18.0-tv: 12; it was 8, inside a glass tray). */
+    static final float TILE_GAP = 12f;
+    /** A narrower gap than the cards', so the ring of one tile stays clear of the next. */
+    static final float RING_TILE = 2.5f, RING_TILE_GAP = 2f;
+
+    /** Pure: half of what a thing {@code width} wide takes past its own side when it grows to {@code scale} in a ring. */
+    static float reach(float width, float scale, float gap, float ring) {
+        return width * (scale - 1f) / 2f + (gap + ring) * scale;
+    }
+
+    /** The ring for a foreground ({@link Soft#ring}); the view must not clip to its own outline, nor its parents. */
+    static android.graphics.drawable.Drawable ring(TvHome tv, int color, float radiusPx) {
+        int out = tv.px(RING_GAP + RING);
         GradientDrawable d = new GradientDrawable();
-        d.setColor(surface(light));
-        d.setStroke(Math.max(2, tv.px(2)), accent(light));
-        d.setCornerRadius(tv.px(radius));
-        return d;
+        d.setColor(android.graphics.Color.TRANSPARENT);
+        d.setCornerRadius(radiusPx + out);
+        d.setStroke(Math.max(2, tv.px(RING)), color);
+        return new android.graphics.drawable.InsetDrawable(d, -out);
     }
 }

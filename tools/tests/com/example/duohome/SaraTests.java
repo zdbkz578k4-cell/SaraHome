@@ -38,6 +38,8 @@ public final class SaraTests {
         digits();
         fileDrop();
         design417();
+        heroPick();
+        ideas418();
         System.out.println("SaraTests: " + passed + " passed, " + failures.size() + " failed");
         for (String f : failures) System.out.println("  FAIL " + f);
         System.exit(failures.isEmpty() ? 0 : 1);
@@ -207,10 +209,6 @@ public final class SaraTests {
         check("spring starts at 0 and rests at 1", Soft.springAt(0f) == 0f && Soft.springAt(1f) == 1f
                 && Math.abs(Soft.springAt(0.99f) - 1f) < 0.002f);
         check("corners round from 14 to 24", Math.abs(14f * Soft.MORPH - 24f) < 0.001f);
-        check("the light starts and ends off the tile (left to right)", Soft.sweepAt(0f, false) <= -0.6f + 1e-4f
-                && Soft.sweepAt(1f, false) >= 1f);
-        check("the light starts and ends off the tile (right to left)", Soft.sweepAt(0f, true) >= 1f - 1e-4f
-                && Soft.sweepAt(1f, true) + 0.6f <= 1e-4f);
     }
 
     private static void dailyWallpaper() {
@@ -282,6 +280,89 @@ public final class SaraTests {
     }
 
     /** 4.17.0-tv: the owner's six rules, as numbers. */
+    /** 4.18.0-tv: what leads the hero. */
+    private static void heroPick() {
+        long now = noonOf(2026, 12, 7), h = 3600_000L;
+        check("a match 23 hours away does not lead", !HeroPick.leads(false, now + 23 * h, now));
+        check("two hours before, it leads", HeroPick.leads(false, now + 2 * h, now));
+        check("a minute earlier it does not", !HeroPick.leads(false, now + 2 * h + 60_000L, now));
+        check("just played, it leads", HeroPick.leads(false, now - 3 * h, now));
+        check("long played, it does not", !HeroPick.leads(false, now - 4 * h, now));
+        check("live always leads", HeroPick.leads(true, now - 4 * h, now));
+        int w = HeroPick.WATCH, m = HeroPick.MATCH, r = HeroPick.RADIO;
+        check("a near match comes first", java.util.Arrays.equals(HeroPick.cards(true, true, true), new int[]{m, w, r}));
+        check("a far one second", java.util.Arrays.equals(HeroPick.cards(true, false, true), new int[]{w, m, r}));
+        check("no app: the match and the radio", java.util.Arrays.equals(HeroPick.cards(true, false, false), new int[]{m, r}));
+        check("no match: the app and the radio", java.util.Arrays.equals(HeroPick.cards(false, false, true), new int[]{w, r}));
+        check("nothing: the radio", java.util.Arrays.equals(HeroPick.cards(false, false, false), new int[]{r}));
+    }
+
+    /** 4.18.0-tv: what was being watched, the prayer card's states, the ring's room and the home's small loop. */
+    private static void ideas418() {
+        long now = noonOf(2026, 12, 7), h = 3600_000L;
+        check("started yesterday shows", WatchNext.shows(WatchNext.CONTINUE, now - 24 * h, now));
+        check("the next episode shows", WatchNext.shows(WatchNext.NEXT, now, now));
+        check("a new release does not", !WatchNext.shows(2, now, now));
+        check("the watchlist does not", !WatchNext.shows(3, now, now));
+        check("eight days old does not", !WatchNext.shows(WatchNext.CONTINUE, now - 8 * 24 * h, now));
+        check("half way", WatchNext.progress(30, 60) == 0.5f);
+        check("no length, no bar", WatchNext.progress(30, 0) < 0);
+        check("at the end, no bar", WatchNext.progress(60, 60) < 0);
+        check("a game's units are not time", !WatchNext.timed(12) && WatchNext.timed(3));
+
+        long[] t = {now - 7 * h, now - 5 * h, now, now + 3 * h, now + 6 * h, now + 7 * h};
+        check("before Fajr it is Isha", PrayerDay.current(t, t[0] - 1) == PrayerTimes.ISHA);
+        check("at Fajr", PrayerDay.current(t, t[0]) == PrayerTimes.FAJR);
+        check("after sunrise none", PrayerDay.current(t, t[1]) == -1);
+        check("at Dhuhr", PrayerDay.current(t, t[2]) == PrayerTimes.DHUHR);
+        check("just before Maghrib it is Asr", PrayerDay.current(t, t[4] - 1) == PrayerTimes.ASR);
+        check("late, Isha", PrayerDay.current(t, t[5] + 3 * h) == PrayerTimes.ISHA);
+        check("7 December 2026 is not a Friday", !PrayerDay.friday(now, RIYADH));
+        check("1 January 2027 is a Friday", PrayerDay.friday(noonOf(2027, 1, 1), RIYADH));
+        check("Friday's Dhuhr has its name", PrayerDay.special(PrayerTimes.DHUHR, true, false) != null);
+        check("Friday's Asr has not", PrayerDay.special(PrayerTimes.ASR, true, false) == null);
+        check("Ramadan's Maghrib has its name", PrayerDay.special(PrayerTimes.MAGHRIB, false, true) != null);
+        check("Fajr is never called suhoor", PrayerDay.special(PrayerTimes.FAJR, false, true) == null);
+
+        // the ring of a focused tile (five to seven in the dock) ends before the next one, 12 units away
+        for (int cols = 5; cols <= 7; cols++) {
+            float wide = (864f - Ds.TILE_GAP * (cols - 1)) / cols;
+            check("ring room with " + cols + " tiles",
+                    Ds.reach(wide, TvBackdrops.Metrics.SCALE_TILE, Ds.RING_TILE_GAP, Ds.RING_TILE) <= Ds.TILE_GAP);
+        }
+        check("ring room between the cards", Ds.reach((864f - 2 * Ds.S2) / 3f, 1.035f, Ds.RING_GAP, Ds.RING) <= Ds.S2);
+        // the picture cards: they fill the row, and the ring of the widest ends before the next one
+        for (int n = 1; n <= 3; n++) {
+            float sum = Scene.GAP * (n - 1);
+            for (float one : Scene.widths(n, 864f)) sum += one;
+            check(n + " cards fill the row", Math.abs(sum - 864f) < 0.01f);
+            float widest = Scene.widths(n, 864f)[0];
+            check("ring room between " + n + " picture cards",
+                    Ds.reach(widest, Scene.focusScale(widest), Scene.RING_GAP, Scene.RING) <= Scene.GAP);
+        }
+        // the sky's light through the day: t = Fajr, sunrise, Dhuhr, Asr, Maghrib, Isha
+        long min = 60_000L;
+        check("before Fajr: night", TvBackdrops.light(t, t[0] - 1) == TvBackdrops.NIGHT);
+        check("at Fajr: the warm light", TvBackdrops.light(t, t[0]) == TvBackdrops.DUSK);
+        check("half an hour after sunrise: day", TvBackdrops.light(t, t[1] + 30 * min) == TvBackdrops.DAY);
+        check("an hour before Maghrib: the warm light", TvBackdrops.light(t, t[4] - 60 * min) == TvBackdrops.DUSK);
+        check("just before that: day", TvBackdrops.light(t, t[4] - 61 * min) == TvBackdrops.DAY);
+        check("at Isha: night", TvBackdrops.light(t, t[5]) == TvBackdrops.NIGHT);
+        int[] soft = Soft.fade(0xC0123456);
+        check("a shade starts whole and ends clear", soft[0] == 0xC0123456 && soft[soft.length - 1] == 0x00123456);
+        // a tile takes its icon's plain ground
+        int[] icon = new int[48 * 48];
+        java.util.Arrays.fill(icon, 0xFFEE2233);
+        check("a plain ground is found", TileArt.Plain.plainGround(icon, 48) == 0xFFEE2233);
+        check("and taken out", TileArt.Plain.without(0xFFEE2233, 0xFFEE2233) >>> 24 == 0);
+        check("the mark stays", TileArt.Plain.without(0xFFFFFFFF, 0xFFEE2233) == 0xFFFFFFFF);
+        icon[6 * 48 + 24] = 0xFF2244EE;
+        check("a two-coloured edge is not plain", TileArt.Plain.plainGround(icon, 48) == 0);
+        for (int i = 0; i < Drift.STEPS; i++) {
+            check("one small step " + i, Math.abs(Drift.x(i + 1) - Drift.x(i)) + Math.abs(Drift.y(i + 1) - Drift.y(i)) == 1);
+        }
+    }
+
     private static void design417() {
         // rule 3 / 6: WCAG AA (4.5:1) for every word colour on its surface, and the words on the accent
         check("text on surface >= 4.5", Ds.contrast(Ds.TEXT, Ds.SURFACE | 0xFF000000) >= 4.5);

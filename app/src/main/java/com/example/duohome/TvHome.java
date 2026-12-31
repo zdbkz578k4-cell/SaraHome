@@ -123,6 +123,7 @@ final class TvHome {
             refreshInfo();
             calm.minute();
             if (stage != null) stage.minute();
+            drift(System.currentTimeMillis());
             if (smartDockStale()) appsChanged(); // 4.12.1-tv: a new part of the day, or «تابع» expired
             home.refreshDeviceLocation(false); // 4.12.1-tv: the place every ten minutes (throttled in TvLocation)
             home.refreshWeather(false);
@@ -203,7 +204,9 @@ final class TvHome {
         column = new LinearLayout(home);
         column.setOrientation(LinearLayout.VERTICAL);
         column.setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE);
-        column.setPaddingRelative(padX, padY, padX, padY);
+        // 4.18.0-tv: 16 above (it was 24) and 8 over the dock (it was 16): the dock ends 34 above the screen's edge, room
+        // for the line under it (on the owner's TV it ended 18 above, by the screenshot of 1 January 2027)
+        column.setPaddingRelative(padX, M.px(Ds.S2), padX, padY);
         column.setClipChildren(false);
         column.setClipToPadding(false);
         scroll.addView(column, new FrameLayout.LayoutParams(-1, -2));
@@ -287,8 +290,8 @@ final class TvHome {
         appsTray = new FrameLayout(home);
         appsTray.setClipChildren(false);
         appsTray.setClipToPadding(false);
-        // 4.17.0-tv: no shadow under the dock (rule 6); 16 inside it, so its corner (32) and the tiles' (16) are concentric
-        appsTray.setPadding(M.px(Ds.S2), M.px(Ds.S1), M.px(Ds.S2), M.px(Ds.S1));
+        // 4.18.0-tv: no tray: the tiles stand in the picture itself, from one margin of the screen to the other
+        appsTray.setPadding(0, M.px(Ds.S1), 0, M.px(4));
 
         grid = new GridLayout(home);
         grid.setColumnCount(columns());
@@ -298,13 +301,8 @@ final class TvHome {
         appsTray.addView(grid, new FrameLayout.LayoutParams(-1, -2));
 
         LinearLayout.LayoutParams trayParams = new LinearLayout.LayoutParams(-1, -2);
-        trayParams.topMargin = M.px(Ds.S2); // 4.17.0-tv: 16 (the cards are 24 taller, the hero 16 lower)
+        trayParams.topMargin = M.px(Ds.S1); // 4.18.0-tv: 8, as between the hero and the cards
         column.addView(appsTray, trayParams);
-        // The glass draws the wallpaper that is under it: draw again when the dock moves.
-        scroll.getViewTreeObserver().addOnScrollChangedListener(appsTray::invalidate);
-        appsTray.addOnLayoutChangeListener((tv, l, t, r, b, ol, ot, or, ob) -> {
-            if (t != ot || l != ol) tv.invalidate();
-        });
 
         // 4.12.1-tv: the widgets row («حديث اليوم» · «البودكاست») is removed.
 
@@ -327,6 +325,18 @@ final class TvHome {
         FrameLayout.LayoutParams pbLp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         pbLp.topMargin = M.px(14);
         view.addView(prayerBanner, pbLp);
+
+        // 4.18.0-tv: what OK does on the thing under the remote, in the margin under the dock (from Afnon's hints, MIT)
+        hint = text("", 12f, Color.WHITE, 400);
+        hint.setSingleLine(true);
+        hint.setIncludeFontPadding(false);
+        hint.setFocusable(false);
+        hint.setVisibility(View.GONE);
+        hint.setTextDirection(Lang.EN ? View.TEXT_DIRECTION_LTR : View.TEXT_DIRECTION_RTL); // it begins with «OK»
+        FrameLayout.LayoutParams hiLp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        hiLp.bottomMargin = M.px(Ds.S1);
+        view.addView(hint, hiLp);
+        view.getViewTreeObserver().addOnGlobalFocusChangeListener((was, now) -> refreshHint());
 
         quran.setListener(() -> {
             playerChanged();
@@ -515,12 +525,102 @@ final class TvHome {
         return null;
     }
 
+    /** 4.18.0-tv: the app of a package, if it is one the home shows (null: gone or hidden). */
+    HomeActivity.AppEntry appOf(String pkg) {
+        for (HomeActivity.AppEntry e : home.tvApps()) if (e.pkg.equals(pkg)) return e;
+        return null;
+    }
+
     private boolean isRtl() {
         return column.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL
                 || home.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
     }
 
     void wireFocus() {
+    }
+
+    private TextView hint;
+    private boolean hintQueued;
+
+    /** The line under the dock, once after everything that changed in this turn of the main thread. */
+    void refreshHint() {
+        if (hint == null || hintQueued) return;
+        hintQueued = true;
+        view.post(() -> {
+            hintQueued = false;
+            showHint();
+        });
+    }
+
+    private void showHint() {
+        View at = view.isInTouchMode() || movingAppKey != null ? null : view.findFocus();
+        String[] says = at == null || stage == null ? null : hintFor(at);
+        if (says == null || !hintFits()) {
+            hint.setVisibility(View.GONE);
+            return;
+        }
+        android.text.SpannableStringBuilder line = new android.text.SpannableStringBuilder();
+        hintKey(line, "OK", says[0]);
+        if (says[1] != null) {
+            line.append("   ·   ");
+            hintKey(line, Lang.t("OK مطوّلًا"), says[1]);
+        }
+        boolean light = stage.dockLight();
+        hint.setTextColor(Ds.text(light));
+        if (light) hint.setShadowLayer(0, 0, 0, 0);
+        else hint.setShadowLayer(px(3), 0, px(1), (Math.round(0x66 + 0x80 * stage.dockVeil()) << 24));
+        hint.setText(line);
+        hint.setVisibility(View.VISIBLE);
+    }
+
+    private static void hintKey(android.text.SpannableStringBuilder line, String key, String does) {
+        int from = line.length();
+        line.append(key);
+        line.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), from, line.length(),
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        line.append(' ').append(does);
+    }
+
+    /** Only in a free margin: five or six larger tiles, or a scrolled home, bring the dock down to it. */
+    private boolean hintFits() {
+        if (view.getHeight() == 0 || appsTray.getHeight() == 0) return false;
+        int[] tray = new int[2], all = new int[2];
+        appsTray.getLocationInWindow(tray);
+        view.getLocationInWindow(all);
+        int dockEnds = tray[1] - all[1] + appsTray.getHeight();
+        int lineTall = hint.getPaint().getFontMetricsInt(null);
+        return view.getHeight() - dockEnds >= lineTall + M.px(Ds.S1) + M.px(2);
+    }
+
+    /** {what OK does, what holding it does or null}, or null when there is nothing to say. */
+    private String[] hintFor(View at) {
+        Object tag = at.getTag();
+        if (tag instanceof String) {
+            String t = (String) tag;
+            if (t.startsWith("app:")) {
+                HomeActivity.AppEntry e = entryForKey(t.substring(4));
+                if (e == null) return null;
+                return new String[]{Lang.t("يفتح ") + "\u2068" + e.label + "\u2069",
+                        e.system ? Lang.t("النقل والإخفاء") : Lang.t("النقل والحذف والإخفاء")};
+            }
+            if (t.startsWith("folder:")) return new String[]{Lang.t("يفتح المجلد"), null};
+            if (t.equals("drawer:all")) return new String[]{Lang.t("يعرض كل التطبيقات"), null};
+        }
+        if (at == luxuryUpdateStar) return new String[]{Lang.t("يعرض التحديث"), null};
+        return stage.hint(at);
+    }
+
+    /**
+     * 4.18.0-tv: the home stays still for hours, so everything on it moves a few pixels each minute and no line
+     * burns into the panel (the idea is from Cosy Home; the code is our own). Together, so nothing leaves its line.
+     */
+    private void drift(long now) {
+        float x = M.px(Drift.x(now / 60000L)), y = M.px(Drift.y(now / 60000L));
+        if (column.getTranslationX() == x && column.getTranslationY() == y) return;
+        column.setTranslationX(x);
+        column.setTranslationY(y);
+        hint.setTranslationX(x);
+        hint.setTranslationY(y);
     }
 
     private void scrollMatchIntoView(View card) {
@@ -745,18 +845,14 @@ final class TvHome {
         applyBackdropTheme(false);
     }
 
-    /** {@code slowly}: the day's wallpaper changing at Fajr fades in over two seconds (4.16.0-tv). */
+    /** {@code slowly}: a wallpaper that changes by itself (each day, or with the day's light) fades in over two seconds (4.16.0-tv). */
     private void applyBackdropTheme(boolean slowly) {
         Drawable wall = TvBackdrops.createDrawable(home, theme, false);
         if (slowly) Soft.background(view, wall, Soft.WALLPAPER_MS);
         else view.setBackground(wall);
 
-        // 4.12.1-tv: transparent liquid glass (the wallpaper under the dock, blurred and bent at the rim).
-        // 4.13.0-tv: the stage measures the new wallpaper first; the dock's glass and names follow what is under it.
+        // 4.13.0-tv: the stage measures the new wallpaper first; the dock's names follow what is under them.
         if (stage != null) stage.theme();
-        appsTray.setBackground(stage != null
-                ? SaraLiquidGlass.dock(home, theme, appsTray, view, M.px(Ds.R_DOCK), stage.dockLight())
-                : SaraLiquidGlass.dock(home, theme, appsTray, view, M.px(26)));
         matchesEmpty.setTextColor(theme.textSecondary);
 
         playerChanged();
@@ -812,14 +908,11 @@ final class TvHome {
     }
 
     int tileWidth() {
-        int gap = M.px(Ds.S1); // 4.17.0-tv: the 8 grid (it was 11)
-        int innerWidth = contentWidth - M.px(2 * Ds.S2);
-        return (innerWidth - gap * (columns() - 1)) / columns();
+        return (contentWidth - M.px(Ds.TILE_GAP) * (columns() - 1)) / columns();
     }
 
     int tileHeight() {
-        // Exact TV 16:9 tile proportions across full-width dock
-        return Math.min(tileWidth() * 9 / 16, M.px(106));
+        return Math.min(Math.round(tileWidth() * 0.58f), M.px(106));
     }
 
     // ---------------------------------------------------------------- Live & Upcoming Matches Row
@@ -1080,7 +1173,7 @@ final class TvHome {
         grid.setColumnCount(cols);
         tiles.clear();
         tileEntries.clear();
-        int gap = M.px(Ds.S1); // 4.17.0-tv: the 8 grid (it was 11)
+        int gap = M.px(Ds.TILE_GAP);
         int index = 0;
         List<HomeActivity.AppEntry> allApps = deduplicate(home.tvApps());
         java.util.HashMap<String, HomeActivity.AppEntry> byKey = new java.util.HashMap<>();
@@ -1132,6 +1225,17 @@ final class TvHome {
         View allAppsTile = allAppsDrawerTile(visibleApps);
         addGridTile(allAppsTile, index++, cols, gap);
 
+        // 4.18.0-tv: the hero's app: the one to continue, or this time of day's; none with the smart dock off
+        if (stage != null) {
+            HomeActivity.AppEntry lead = null;
+            if (SmartDock.on(home.prefs)) {
+                if (dockContinueKey != null) lead = byKey.get(dockContinueKey);
+                if (lead == null) lead = SmartDock.favourite(home.prefs, allApps, System.currentTimeMillis());
+            }
+            stage.app(lead, lead != null && dockContinueKey != null
+                    && (dockContinueKey.equals(lead.key) || dockContinueKey.equals(lead.pkg)));
+        }
+
         wireFocus();
 
         if (view.isInTouchMode()) {
@@ -1171,7 +1275,9 @@ final class TvHome {
         if (view.isInTouchMode()) {
             return;
         }
-        final View target = !tiles.isEmpty() ? tiles.get(0) : (!matchCards.isEmpty() ? matchCards.get(0) : null);
+        // 4.18.0-tv: the remote starts on the card that matters now, as in the approved design
+        final View card = stage == null ? null : stage.firstHeroControl();
+        final View target = usable(card) ? card : !tiles.isEmpty() ? tiles.get(0) : (!matchCards.isEmpty() ? matchCards.get(0) : null);
         if (target == null) return;
         if (!target.isAttachedToWindow()) {
             // Wait for the view to be attached, but only a few frames: never spin on the main thread.
@@ -1192,24 +1298,23 @@ final class TvHome {
     }
 
     View tile(final HomeActivity.AppEntry entry, String place) {
-        FrameLayout tile = new FrameLayout(home);
+        FrameLayout tile = new Soft.Press(home);
         tile.setId(View.generateViewId());
         tile.setTag(place + entry.key);
         tile.setFocusable(true);
         tile.setClickable(true);
         tile.setLongClickable(true);
         final float radius = px(Ds.R_CARD);
-        tile.setOutlineProvider(new Soft.Round(radius)); // 4.16.0-tv: a radius the focus can round further
-        tile.setClipToOutline(true);
-        tile.setBackground(glassBox(theme.glassBg, theme.glassBorder, px(Ds.R_CARD)));
+        final FrameLayout body = tileBody(tile, radius);
+        body.setElevation(px(6)); // a soft shadow lifts it from the picture
 
         ImageView art = new ImageView(home);
         art.setImageDrawable(TileArt.tileFor(home, entry, entry.icon, theme.light));
         art.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        tile.addView(art, new FrameLayout.LayoutParams(-1, -1));
+        body.addView(art, new FrameLayout.LayoutParams(-1, -1));
 
         tile.setContentDescription(entry.label);
-        if ("app:".equals(place) && SmartDock.on(home.prefs)) smartBadges(tile, entry);
+        if ("app:".equals(place) && SmartDock.on(home.prefs)) smartBadges(body, entry);
         // Car edition: the Quran keeps playing when an app opens (maps over the radio). An app that plays sound
         // of its own takes the audio focus, and the player stops by itself then.
         tile.setOnClickListener(v -> {
@@ -1253,37 +1358,54 @@ final class TvHome {
         return !sameGo || SmartDock.part(now) != dockPart;
     }
 
-    /** 4.12.1-tv: «تابع» on the app opened last, a green dot on an app installed or updated in the last three days. */
+    /**
+     * 4.18.0-tv: a word on an app installed or updated in the last three days (it was a green dot nobody could read).
+     * «تابع» is the hero's now; in the dock that app only comes first.
+     */
     private void smartBadges(FrameLayout tile, HomeActivity.AppEntry entry) {
-        boolean go = dockContinueKey != null && (dockContinueKey.equals(entry.key) || dockContinueKey.equals(entry.pkg));
-        if (go) {
-            TextView chip = text(Lang.t("تابع"), 10.5f, Color.WHITE, 700);
-            chip.setPadding(px(8), px(1), px(8), px(2));
-            chip.setBackground(glassBox(0xE6865D45, 0x66FFFFFF, px(9)));
-            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT);
-            lp.setMargins(0, px(5), px(5), 0);
-            tile.addView(chip, lp);
-            tile.setContentDescription(Lang.t("تابع") + ": " + entry.label);
+        long now = System.currentTimeMillis();
+        if (!SmartDock.fresh(entry, now)) return;
+        boolean isNew = false;
+        try {
+            isNew = now - home.getPackageManager().getPackageInfo(entry.pkg, 0).firstInstallTime < SmartDock.FRESH_MS;
+        } catch (android.content.pm.PackageManager.NameNotFoundException gone) {
+            return;
         }
-        if (SmartDock.fresh(entry, System.currentTimeMillis())) {
-            View dot = new View(home);
-            GradientDrawable g = new GradientDrawable();
-            g.setShape(GradientDrawable.OVAL);
-            g.setColor(0xFF2ECC71);
-            g.setStroke(Math.max(1, px(1.5f)), Color.WHITE);
-            dot.setBackground(g);
-            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(px(10), px(10), Gravity.TOP | Gravity.LEFT);
-            lp.setMargins(px(7), px(7), 0, 0);
-            tile.addView(dot, lp);
-        }
+        TextView chip = text(isNew ? Lang.t("جديد") : Lang.t("محدّث"), 10.5f, Color.WHITE, 700);
+        chip.setPadding(px(8), px(1), px(8), px(2));
+        chip.setBackground(glassBox(0xE60C0F17, 0x66FFFFFF, px(9)));
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.LEFT);
+        lp.setMargins(px(5), px(5), 0, 0);
+        tile.addView(chip, lp);
+    }
+
+    /** 4.18.0-tv: the rounded, clipped inside of a dock tile, its first child; the tile itself does not clip its ring. */
+    private FrameLayout tileBody(FrameLayout tile, float radius) {
+        FrameLayout body = new FrameLayout(home);
+        body.setOutlineProvider(new Soft.Round(radius)); // 4.16.0-tv: a radius the focus can round further
+        body.setClipToOutline(true);
+        tile.setClipChildren(false);
+        tile.addView(body, new FrameLayout.LayoutParams(-1, -1));
+        return body;
+    }
+
+    /** The two tiles that are not an app («كل التطبيقات» and a folder): a clear pane, lighter at its top. */
+    private GradientDrawable pane() {
+        GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x3DFFFFFF, 0x1FFFFFFF});
+        d.setCornerRadius(px(Ds.R_CARD));
+        d.setStroke(M.hairline(), 0x33FFFFFF);
+        return d;
     }
 
     private void focusGrow(final View target, final float grown, final int cornerRadiusPx, final boolean isGridTile) {
         final GradientDrawable ring = new GradientDrawable();
         ring.setColor(Color.TRANSPARENT);
-        ring.setCornerRadius(cornerRadiusPx);
-        ring.setStroke(M.focusStroke(), ed() ? 0xFF070705 : (theme.light ? 0xFFB8862B : 0xFFFFD884));
-        final Drawable shownRing = ring;
+        // 4.18.0-tv: outside the tile, with a gap; the tile's body alone is clipped, so nothing cuts the ring.
+        final int ringOut = M.px(Ds.RING_TILE_GAP + Ds.RING_TILE);
+        ring.setCornerRadius(cornerRadiusPx + ringOut);
+        ring.setStroke(Math.max(2, M.px(Ds.RING_TILE)), ed() ? 0xFF070705 : Ds.accent(theme.light));
+        final Drawable shownRing = new android.graphics.drawable.InsetDrawable(ring, -ringOut);
+        final View body = ((ViewGroup) target).getChildAt(0);
         final float scaleTo = grown; // 4.8.2: the 4.7 sizes again (4.8.0 capped every TV focus at 1.08)
         target.setOnFocusChangeListener((v, focused) -> {
             boolean showFocus = focused && !v.isInTouchMode();
@@ -1292,9 +1414,8 @@ final class TvHome {
             boolean isMovingTile = movingAppKey != null && ("app:" + movingAppKey).equals(v.getTag());
             if (!isMovingTile) {
                 Soft.ring(v, shownRing, showFocus); // 4.15.0-tv: fades with the size
-                // 4.16.0-tv: the corners round further with the size, and a light crosses the tile once.
-                Soft.morph(v, ring, showFocus);
-                if (showFocus) Soft.sweep(v);
+                // 4.16.0-tv: the corners round further with the size, and nothing else moves: the remote passes here all day.
+                Soft.morph(body, ring, ringOut, showFocus);
             }
             if (focused) {
                 lastFocusedId = v.getId();
@@ -1363,7 +1484,7 @@ final class TvHome {
         String resolvedBg = TvBackdrops.resolveThemeId(home.prefs, now);
         if (!resolvedBg.equals(theme.id)) {
             theme = TvBackdrops.byId(resolvedBg);
-            applyBackdropTheme(TvBackdrops.daily(home.prefs));
+            applyBackdropTheme(TvBackdrops.moves(home.prefs));
             refreshMatches();
             appsChanged();
         }
@@ -1586,16 +1707,15 @@ final class TvHome {
     }
 
     private View folderTile(final Folders.Folder folder, final List<HomeActivity.AppEntry> members) {
-        FrameLayout tile = new FrameLayout(home);
+        FrameLayout tile = new Soft.Press(home);
         tile.setId(View.generateViewId());
         tile.setTag("folder:" + folder.id);
         tile.setFocusable(true);
         tile.setClickable(true);
         tile.setLongClickable(true);
         final float radius = px(Ds.R_CARD);
-        tile.setOutlineProvider(new Soft.Round(radius)); // 4.16.0-tv: a radius the focus can round further
-        tile.setClipToOutline(true);
-        tile.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme, theme.glassBgStrong, theme.activePrayerBorder, radius));
+        final FrameLayout body = tileBody(tile, radius);
+        body.setBackground(pane());
 
         LinearLayout row = new LinearLayout(home);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -1635,7 +1755,7 @@ final class TvHome {
         meta.addView(sub);
         row.addView(meta, new LinearLayout.LayoutParams(0, -2, 1f));
 
-        tile.addView(row, new FrameLayout.LayoutParams(-1, -1));
+        body.addView(row, new FrameLayout.LayoutParams(-1, -1));
         tile.setContentDescription(folder.name);
         tile.setOnClickListener(v -> openFolderModal(folder, members));
         focusGrow(tile, TvBackdrops.Metrics.SCALE_TILE, M.px(TvBackdrops.Metrics.R_CARD), true);
@@ -1835,13 +1955,22 @@ final class TvHome {
         final View cleanBtn = buttons.dialogButton(Glyphs.SPARK, Lang.t("تنظيف الذاكرة"), true, true, null);
         cleanBtn.setOnClickListener(v -> cleanMemory(ramLabel));
         actions.addView(cleanBtn, new LinearLayout.LayoutParams(-2, dpx(48)));
-        final View prayerBtn = buttons.dialogButton(Glyphs.CALENDAR, Lang.t("الصلاة والطقس"), false, true, v -> {
+        final View prayerBtn = buttons.dialogButton(Glyphs.MOON, Lang.t("الصلاة والطقس"), false, true, v -> {
             if (holder[0] != null) holder[0].dismiss();
             openPrayerNewsModal();
         });
         LinearLayout.LayoutParams pbLp = new LinearLayout.LayoutParams(-2, dpx(48));
         pbLp.setMarginStart(dpx(16));
         actions.addView(prayerBtn, pbLp);
+        if (stage != null && stage.anyMatch()) { // 4.18.0-tv: the home shows one match; the others are here
+            final View matchesBtn = buttons.dialogButton(Glyphs.CALENDAR, Lang.t("كل المباريات"), false, true, v -> {
+                if (holder[0] != null) holder[0].dismiss();
+                stage.openAllMatches();
+            });
+            LinearLayout.LayoutParams maLp = new LinearLayout.LayoutParams(-2, dpx(48));
+            maLp.setMarginStart(dpx(16));
+            actions.addView(matchesBtn, maLp);
+        }
         LinearLayout.LayoutParams actLp = new LinearLayout.LayoutParams(-2, -2);
         actLp.topMargin = dpx(16);
         box.addView(actions, actLp);
@@ -2189,7 +2318,7 @@ final class TvHome {
             }
         } else {
             stopStarPulse();
-            luxuryUpdateStar.setTextColor(theme.textPrimary);
+            luxuryUpdateStar.setTextColor(Ds.accent(stage != null && stage.topLight())); // one mark with the name beside it
             luxuryUpdateStar.setContentDescription(null);
             luxuryUpdateStar.setVisibility(ed() ? View.GONE : View.VISIBLE);
             if (luxuryUpdateStar.isFocused()) restoreFocus();
@@ -2376,20 +2505,18 @@ final class TvHome {
     }
 
     private View allAppsDrawerTile(final List<HomeActivity.AppEntry> allApps) {
-        FrameLayout tile = new FrameLayout(home);
+        FrameLayout tile = new Soft.Press(home);
         tile.setId(View.generateViewId());
         tile.setTag("drawer:all");
         tile.setFocusable(true);
         tile.setClickable(true);
         final float radius = px(Ds.R_CARD);
-        tile.setOutlineProvider(new Soft.Round(radius)); // 4.16.0-tv: a radius the focus can round further
-        tile.setClipToOutline(true);
-        tile.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme,
-                theme.light ? 0xD8EFE4D2 : 0x99162238, theme.activePrayerBorder, radius));
+        final FrameLayout body = tileBody(tile, radius);
+        body.setBackground(pane());
         ImageView iv = new ImageView(home);
         // 4.17.0-tv: the home's line icon, in the words' colour (rule 2)
-        iv.setImageDrawable(new StageB.Icon(StageB.Icon.APPS, theme.textPrimary, px(40)));
-        tile.addView(iv, new FrameLayout.LayoutParams(px(40), px(40), Gravity.CENTER));
+        iv.setImageDrawable(new StageB.Icon(StageB.Icon.APPS, Ds.text(stage != null && stage.dockLight()), px(29)));
+        body.addView(iv, new FrameLayout.LayoutParams(px(29), px(29), Gravity.CENTER));
         tile.setContentDescription(Lang.t("كل التطبيقات"));
         tile.setOnClickListener(v -> openAllAppsModal(allApps));
         focusGrow(tile, TvBackdrops.Metrics.SCALE_TILE, M.px(TvBackdrops.Metrics.R_CARD), true);

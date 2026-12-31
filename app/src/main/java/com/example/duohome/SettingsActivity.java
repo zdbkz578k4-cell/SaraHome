@@ -178,14 +178,26 @@ public class SettingsActivity extends Activity {
         LinearLayout look = section(Lang.t("الشاشة الرئيسية"), StageB.Icon.HOME);
         // 4.10.1-tv: one gallery; the background chosen shows at once and stays.
         String wallName = TvBackdrops.byId(TvBackdrops.resolveThemeId(prefs, System.currentTimeMillis())).name();
-        row(look, Lang.t("الخلفيات"), TvBackdrops.daily(prefs) ? Lang.t("خلفية اليوم: ") + wallName : wallName,
+        row(look, Lang.t("الخلفيات"), TvBackdrops.scene(prefs) ? Lang.t("سماء سارة: تتبدل مع اليوم")
+                        : TvBackdrops.daily(prefs) ? Lang.t("خلفية اليوم: ") + wallName : wallName,
                 null, v -> pickTvBackdrop());
         // 4.12.1-tv: the smart dock and the calm screen.
-        toggle(look, Lang.t("الدوك الذكي"), Lang.t("«تابع» لآخر تطبيق، وترتيب التطبيقات حسب وقت اليوم ما لم ترتّبها بنفسك، ونقطة خضراء على التطبيق المحدَّث"),
+        toggle(look, Lang.t("الدوك الذكي"), Lang.t("«تابع» لآخر تطبيق، وترتيب التطبيقات حسب وقت اليوم ما لم ترتّبها بنفسك، وكلمة «جديد» أو «محدّث» على التطبيق ثلاثة أيام"),
                 SmartDock.on(prefs), true, (button, on) -> {
                     prefs.edit().putBoolean(SmartDock.PREF_ON, on).apply();
                     bumpStamp();
                 });
+        // 4.18.0-tv: what the owner was watching, on the hero (Android asks before it can be read)
+        if (WatchNext.available(this)) {
+            toggle(look, Lang.t("تابع المشاهدة"), Lang.t("يعرض في الرئيسية ما توقفت عنده في التطبيقات التي تشاركه مع التلفاز؛ يُقرأ على الجهاز ولا يُرسل"),
+                    WatchNext.on(prefs) && WatchNext.permitted(this), true, (button, on) -> {
+                        prefs.edit().putBoolean(WatchNext.PREF_ON, on).apply();
+                        if (on && !WatchNext.permitted(this)) {
+                            requestPermissions(new String[]{WatchNext.PERMISSION}, WatchNext.REQUEST);
+                        }
+                        bumpStamp();
+                    });
+        }
         toggle(look, Lang.t("وضع الهدوء"), Lang.t("بعد ") + CalmMode.minutes(prefs) + Lang.t(" دقائق بلا استعمال: ساعة كبيرة والطقس والمباراة فوق الخلفية؛ أي زر يعيد الرئيسية"),
                 CalmMode.on(prefs), true, (button, on) -> {
                     prefs.edit().putBoolean(CalmMode.PREF_ON, on).apply();
@@ -420,6 +432,18 @@ public class SettingsActivity extends Activity {
             }
         }
         return super.dispatchKeyEvent(e);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != WatchNext.REQUEST) return;
+        if (grantResults.length > 0) prefs.edit().putBoolean(WatchNext.PREF_ASKED, true).apply();
+        if (!WatchNext.permitted(this) && !shouldShowRequestPermissionRationale(WatchNext.PERMISSION) && grantResults.length > 0) {
+            // Refused twice: Android asks no more; its own page for Sara Home is the only place left.
+            android.widget.Toast.makeText(this, Lang.t("فعّل الإذن من: الأذونات في معلومات التطبيق"), android.widget.Toast.LENGTH_LONG).show();
+        }
+        build(); // the switch shows what was really allowed
     }
 
     private String placeSummary() {
@@ -1219,9 +1243,13 @@ public class SettingsActivity extends Activity {
         LinearLayout row = null;
         View initialFocus = null;
         final boolean dailyOn = TvBackdrops.daily(prefs);
+        final boolean sceneOn = TvBackdrops.scene(prefs);
+        final long nowMs = System.currentTimeMillis();
         // 4.16.0-tv: «خلفية اليوم» first: the library in turn, a new one each day at Fajr.
-        for (int i = 0; i <= TvBackdrops.THEMES.length; i++) {
-            final boolean dailyCard = i == 0;
+        // 4.18.0-tv: before it «سماء سارة», whose light follows the day.
+        for (int i = 0; i < TvBackdrops.THEMES.length + 2; i++) {
+            final boolean sceneCard = i == 0;
+            final boolean dailyCard = i == 1;
             if (i % 3 == 0) {
                 row = new LinearLayout(this);
                 row.setOrientation(LinearLayout.HORIZONTAL);
@@ -1230,8 +1258,10 @@ public class SettingsActivity extends Activity {
                 rLp.bottomMargin = dp(12);
                 grid.addView(row, rLp);
             }
-            final TvBackdrops.Theme t = dailyCard ? TvBackdrops.byId(currentId) : TvBackdrops.THEMES[i - 1];
-            final boolean chosen = dailyCard ? dailyOn : !dailyOn && t.id.equals(currentId);
+            final TvBackdrops.Theme t = sceneCard ? TvBackdrops.byId(TvBackdrops.sceneId(prefs, nowMs))
+                    : dailyCard ? TvBackdrops.byId(TvBackdrops.dailyId(prefs, nowMs)) : TvBackdrops.THEMES[i - 2];
+            final boolean chosen = sceneCard ? sceneOn : dailyCard ? dailyOn
+                    : !dailyOn && !sceneOn && t.id.equals(currentId);
             LinearLayout card = new LinearLayout(this);
             card.setOrientation(LinearLayout.VERTICAL);
             card.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -1261,7 +1291,8 @@ public class SettingsActivity extends Activity {
             });
             card.addView(preview, new LinearLayout.LayoutParams(-1, dp(88)));
 
-            final TextView name = label((chosen ? "✓ " : "") + (dailyCard ? Lang.t("🗓️ خلفية اليوم") : t.name()), 13,
+            final TextView name = label((chosen ? "✓ " : "") + (sceneCard ? Lang.t("سماء سارة (مع اليوم)")
+                    : dailyCard ? Lang.t("خلفية اليوم") : t.name()), 13,
                     chosen ? 0xFFFFD27A : 0xFFF5F7FF, 600);
             name.setGravity(Gravity.CENTER);
             name.setPadding(0, dp(8), 0, 0);
@@ -1274,11 +1305,13 @@ public class SettingsActivity extends Activity {
                 name.setTextColor(focused ? 0xFFFFF0C2 : (chosen ? 0xFFFFD27A : 0xFFF5F7FF));
             });
             card.setOnClickListener(v -> {
-                if (dailyCard) TvBackdrops.pickDaily(prefs);
+                if (sceneCard) TvBackdrops.pickScene(prefs);
+                else if (dailyCard) TvBackdrops.pickDaily(prefs);
                 else TvBackdrops.pick(prefs, t);
                 bumpStamp();
                 dialog.dismiss();
-                Toast.makeText(this, dailyCard ? Lang.t("خلفية جديدة كل يوم عند الفجر")
+                Toast.makeText(this, sceneCard ? Lang.t("نهار وغروب وليل بحسب مواقيت مدينتك")
+                        : dailyCard ? Lang.t("خلفية جديدة كل يوم عند الفجر")
                         : Lang.t("الخلفية: ") + t.name(), Toast.LENGTH_SHORT).show();
                 build();
             });

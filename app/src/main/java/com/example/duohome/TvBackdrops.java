@@ -42,17 +42,59 @@ final class TvBackdrops {
      */
     static String resolveThemeId(android.content.SharedPreferences prefs, long nowMs) {
         String id = prefs.getString(PREF_TV_BG, DEFAULT_ID);
-        if (DAILY_ID.equals(id)) {
-            long fajr;
-            try {
-                fajr = Prayers.timesFor(prefs, nowMs)[PrayerTimes.FAJR];
-            } catch (Exception e) {
-                Quiet.log("TvBackdrops:fajr", e);
-                fajr = 0L;
-            }
-            return THEMES[dailyIndex(dailyDay(nowMs, fajr, Prayers.zone(prefs)), THEMES.length)].id;
-        }
+        if (DAILY_ID.equals(id)) return dailyId(prefs, nowMs);
+        if (SCENE_ID.equals(id)) return sceneId(prefs, nowMs);
         return byId(id).id;
+    }
+
+    /** Today's wallpaper of the library, whether or not «خلفية اليوم» is the choice. */
+    static String dailyId(android.content.SharedPreferences prefs, long nowMs) {
+        long[] times = prayers(prefs, nowMs);
+        long fajr = times == null ? 0L : times[PrayerTimes.FAJR];
+        return THEMES[dailyIndex(dailyDay(nowMs, fajr, Prayers.zone(prefs)), THEMES.length)].id;
+    }
+
+    private static long[] prayers(android.content.SharedPreferences prefs, long nowMs) {
+        try {
+            return Prayers.timesFor(prefs, nowMs);
+        } catch (Exception e) {
+            Quiet.log("TvBackdrops:times", e);
+            return null;
+        }
+    }
+
+    // ---------------------------------------------------------------- 4.18.0-tv: the sky that follows the day
+
+    /** The choice «سماء سارة»: one place in three lights (night, dusk, day), by the prayer times of the owner's city. */
+    static final String SCENE_ID = "sara_sky";
+    static final int NIGHT = 0, DUSK = 1, DAY = 2;
+    /** The warm light: from Fajr until this long after sunrise, and from this long before Maghrib until Isha. */
+    static final long AFTER_SUNRISE_MS = 30 * 60_000L, BEFORE_MAGHRIB_MS = 60 * 60_000L;
+
+    /** Pure: the light of a moment, from that day's {@code times} (PrayerTimes' order). */
+    static int light(long[] times, long now) {
+        if (now < times[PrayerTimes.FAJR] || now >= times[PrayerTimes.ISHA]) return NIGHT;
+        return now >= times[PrayerTimes.SUNRISE] + AFTER_SUNRISE_MS && now < times[PrayerTimes.MAGHRIB] - BEFORE_MAGHRIB_MS
+                ? DAY : DUSK;
+    }
+
+    static String sceneId(android.content.SharedPreferences prefs, long nowMs) {
+        long[] times = prayers(prefs, nowMs);
+        return SCENES[times == null || times.length <= PrayerTimes.ISHA ? NIGHT : light(times, nowMs)].id;
+    }
+
+    static boolean scene(android.content.SharedPreferences prefs) {
+        return SCENE_ID.equals(prefs.getString(PREF_TV_BG, DEFAULT_ID));
+    }
+
+    static void pickScene(android.content.SharedPreferences prefs) {
+        prefs.edit().putString(PREF_DAY_NIGHT_MODE, "manual").putString(PREF_TV_BG, SCENE_ID).apply();
+        invalidateGlassCache();
+    }
+
+    /** The wallpaper changes by itself (each day, or with the light): it fades in slowly. */
+    static boolean moves(android.content.SharedPreferences prefs) {
+        return daily(prefs) || scene(prefs);
     }
 
     /** 4.16.0-tv: «خلفية اليوم»: a different wallpaper of the library each day, changing at Fajr. */
@@ -99,8 +141,8 @@ final class TvBackdrops {
     static final int STYLE_SARA_IDENTITY = 40; // glows only, drawn by the shared sky/glow pass
     /** 4.7.0-car: warm editorial minimalism. Alabaster canvas, one smoky taupe glow in the top-right corner. */
     static final int STYLE_WARM_EDITORIAL = 6;
-    /** 4.13.0-tv: design B's default wallpaper, «ليل قوقل» (the four colours' light wave behind the dock). */
-    static final String DEFAULT_ID = "b_google_night";
+    /** 4.18.0-tv: the default is the sky that follows the day (it was «ليل قوقل», which stays in the library). */
+    static final String DEFAULT_ID = SCENE_ID;
 
     static boolean isEditorial(Theme t) {
         return t != null && t.style == STYLE_WARM_EDITORIAL;
@@ -115,7 +157,7 @@ final class TvBackdrops {
 
         static final float STROKE_HAIRLINE = 1f;
         static final float STROKE_FOCUS = 2.5f;
-        static final float SCALE_TILE = 1.055f;
+        static final float SCALE_TILE = 1.05f; // 4.18.0-tv: the ring stands outside the tile, 12 between two (it was 1.055)
 
         private final float unitPx;
 
@@ -197,6 +239,13 @@ final class TvBackdrops {
         final int matchCardBg;
         final int matchCardBorder;
         final int liveRed;
+        /** 4.18.0-tv: the soft shade behind the clock and behind the top icons of a sky picture (0: a plain wallpaper). */
+        int clockShade, iconShade;
+
+        /** A sky of «سماء سارة»: made for white words, whatever its measured light. */
+        boolean sky() {
+            return clockShade != 0;
+        }
 
         Theme(String id, String arabicName, String assetPath, int style, boolean light,
               int[] skyColors, int glowPrimary, int glowSecondary, int accentRibbon,
@@ -267,9 +316,26 @@ final class TvBackdrops {
         );
     }
 
+    /**
+     * 4.18.0-tv: «سماء سارة»: the pictures were made for this home with an image model (Nano Banana, 1 January 2027);
+     * the empty sky is where the clock stands. In the order of {@link #NIGHT}, {@link #DUSK}, {@link #DAY}.
+     */
+    static final Theme[] SCENES = {
+            sky("sara_night", "سماء سارة: الليل", new int[]{0xFF0A1024, 0xFF101A34, 0xFF0E1526, 0xFF0A0910}, 0x66050919, 0),
+            sky("sara_dusk", "سماء سارة: الغروب", new int[]{0xFF2A2350, 0xFF6A3F5C, 0xFF3A2230, 0xFF0A0910}, 0x551A163A, 0),
+            sky("sara_day", "سماء سارة: النهار", new int[]{0xFF2F78B0, 0xFF7FB2CF, 0xFF6A5A48, 0xFF0A0910}, 0x800A2C4C, 0xB3123A5C)
+    };
+
+    private static Theme sky(String id, String arabicName, int[] sky, int clockShade, int iconShade) {
+        Theme t = wave(id, arabicName, "tv_bg/" + id + ".jpg", sky, Ds.ACCENT);
+        t.clockShade = clockShade;
+        t.iconShade = iconShade;
+        return t;
+    }
+
     /** 4.13.0-tv: design B's wallpapers (the old photos, patterns and drawn themes were removed). */
     static final Theme[] THEMES = {
-            wave(DEFAULT_ID, "ليل قوقل (أساسي)", "tv_bg/b_google_night.jpg",
+            wave("b_google_night", "ليل قوقل", "tv_bg/b_google_night.jpg",
                     new int[]{0xFF0E121E, 0xFF0C0F18, 0xFF0A0C14, 0xFF090B12}, 0xFF8AB4F8),
             wave("b_deep_blue", "العمق الأزرق", "tv_bg/b_deep_blue.jpg",
                     new int[]{0xFF0A1228, 0xFF09101F, 0xFF070B17, 0xFF060914}, 0xFF8AB4F8),
@@ -317,6 +383,9 @@ final class TvBackdrops {
             for (Theme t : THEMES) {
                 if (t.id.equals(id)) return t;
             }
+            for (Theme t : SCENES) {
+                if (t.id.equals(id)) return t;
+            }
         }
         return THEMES[0];
     }
@@ -354,6 +423,10 @@ final class TvBackdrops {
         if (context != null && t.assetPath != null) {
             Bitmap bmp = decodeAsset(context, t.assetPath, thumbnail ? 4 : 1);
             if (bmp != null) {
+                if (t.sky() && !thumbnail) {
+                    return new SkyDrawable(bmp, t, context.getResources().getConfiguration().getLayoutDirection()
+                            == View.LAYOUT_DIRECTION_RTL);
+                }
                 return new PhotoBackdropDrawable(bmp, thumbnail, t.light);
             }
         }
@@ -508,7 +581,7 @@ final class TvBackdrops {
         bmp.setPixels(pix, 0, w, 0, 0, w, h);
     }
 
-    private static Bitmap decodeAsset(Context context, String path, int sampleSize) {
+    static Bitmap decodeAsset(Context context, String path, int sampleSize) {
         try (InputStream in = context.getAssets().open(path)) {
             BitmapFactory.Options opts = new BitmapFactory.Options();
             opts.inSampleSize = Math.max(1, sampleSize);
@@ -573,6 +646,73 @@ final class TvBackdrops {
         public void setColorFilter(ColorFilter colorFilter) { paint.setColorFilter(colorFilter); }
         @Override
         public int getOpacity() { return PixelFormat.OPAQUE; }
+    }
+
+    /**
+     * 4.18.0-tv: a sky picture with its three shades: rising from the bottom under the dock's names, behind the clock at
+     * the reading side, and (by day) behind the top icons at the other side.
+     */
+    private static final class SkyDrawable extends Drawable {
+        private final Bitmap bmp;
+        private final Theme theme;
+        private final boolean rtl;
+        private final Paint picture = new Paint(Paint.FILTER_BITMAP_FLAG);
+        private final Paint shade = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Rect src = new Rect();
+        private Shader ground, clock, icons;
+        private int alpha = 255;
+
+        SkyDrawable(Bitmap bmp, Theme theme, boolean rtl) {
+            this.bmp = bmp;
+            this.theme = theme;
+            this.rtl = rtl;
+        }
+
+        @Override
+        protected void onBoundsChange(Rect b) {
+            int w = b.width(), h = b.height();
+            if (w <= 0 || h <= 0) return;
+            float scale = Math.max(w / (float) bmp.getWidth(), h / (float) bmp.getHeight());
+            int cw = Math.min(bmp.getWidth(), Math.round(w / scale)), ch = Math.min(bmp.getHeight(), Math.round(h / scale));
+            int sx = (bmp.getWidth() - cw) / 2, sy = (bmp.getHeight() - ch) / 2;
+            src.set(sx, sy, sx + cw, sy + ch);
+            ground = new LinearGradient(0, h, 0, h * 0.46f, Soft.fade(0xE60A0910), null, Shader.TileMode.CLAMP);
+            clock = spot(theme.clockShade, rtl ? w : 0, h * 0.24f, w * 0.547f, h * 0.593f);
+            icons = theme.iconShade == 0 ? null : spot(theme.iconShade, rtl ? 0 : w, 0, w * 0.396f, h * 0.278f);
+        }
+
+        /** An oval light of {@code color} fading to nothing. */
+        private static Shader spot(int color, float cx, float cy, float rx, float ry) {
+            RadialGradient g = new RadialGradient(0, 0, 1f, Soft.fade(color), null, Shader.TileMode.CLAMP);
+            android.graphics.Matrix m = new android.graphics.Matrix();
+            m.setScale(rx, ry);
+            m.postTranslate(cx, cy);
+            g.setLocalMatrix(m);
+            return g;
+        }
+
+        @Override
+        public void draw(Canvas canvas) {
+            Rect b = getBounds();
+            if (b.isEmpty() || bmp.isRecycled()) return;
+            canvas.drawBitmap(bmp, src, b, picture);
+            for (Shader s : new Shader[]{ground, clock, icons}) {
+                if (s == null) continue;
+                shade.setShader(s);
+                canvas.drawRect(b, shade);
+            }
+        }
+
+        @Override
+        public void setAlpha(int a) {
+            alpha = a;
+            picture.setAlpha(a);
+            shade.setAlpha(a);
+        }
+
+        @Override public int getAlpha() { return alpha; }
+        @Override public void setColorFilter(ColorFilter cf) { picture.setColorFilter(cf); }
+        @Override public int getOpacity() { return PixelFormat.OPAQUE; }
     }
 
     /** Renders 6 genuinely distinct 4K scenic compositions based on theme.style. */

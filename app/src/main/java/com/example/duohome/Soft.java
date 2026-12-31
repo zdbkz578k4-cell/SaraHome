@@ -285,6 +285,39 @@ final class Soft {
                 .setDuration(growMs(v.getContext(), in)).setInterpolator(growCurve(in)).start();
     }
 
+    /** A press on the remote is felt: the inside gives a little under OK. */
+    static final float PRESSED = 0.97f;
+    static final long PRESS_MS = 120L;
+
+    /**
+     * 4.18.0-tv: a thing the remote presses. Its first child (its clipped inside) shrinks while OK is down; the view
+     * itself keeps the size its focus gave it, so the two motions never fight. (The press and its measure are after
+     * Emil Kowalski's design notes, MIT, github.com/emilkowalski/skills; the code is our own.)
+     */
+    static class Press extends android.widget.FrameLayout {
+        Press(Context c) {
+            super(c);
+        }
+
+        @Override public void setPressed(boolean pressed) {
+            boolean was = isPressed();
+            super.setPressed(pressed);
+            if (was == pressed || getChildCount() == 0 || still(getContext())) return;
+            float to = pressed ? PRESSED : 1f;
+            getChildAt(0).animate().scaleX(to).scaleY(to).setDuration(PRESS_MS).setInterpolator(ease()).start();
+        }
+    }
+
+    /** Pure: a colour fading to nothing along a soft curve, for a gradient with no visible edge where it ends. */
+    static int[] fade(int color) {
+        int[] out = new int[8];
+        for (int i = 0; i < out.length; i++) {
+            float t = i / (float) (out.length - 1);
+            out[i] = (color & 0x00FFFFFF) | (Math.round((color >>> 24) * (1f - t * t * (3f - 2f * t))) << 24);
+        }
+        return out;
+    }
+
     /** A rounded outline whose radius can move (the tile's clip follows {@link #morph}). */
     static final class Round extends android.view.ViewOutlineProvider {
         /** The radius at rest (the tile's own), and the one drawn now. */
@@ -308,9 +341,10 @@ final class Soft {
 
     /**
      * 4.16.0-tv: a focused tile's corners grow rounder with its size, its ring with them, so the focus shows in the
-     * shape too and not only in colour. The view's outline must be a {@link Round}.
+     * shape too and not only in colour. The view's outline must be a {@link Round}; the ring stands {@code ringOut}
+     * pixels outside it.
      */
-    static void morph(final View v, final android.graphics.drawable.GradientDrawable ring, boolean in) {
+    static void morph(final View v, final android.graphics.drawable.GradientDrawable ring, final float ringOut, boolean in) {
         if (!(v.getOutlineProvider() instanceof Round)) return;
         final Round round = (Round) v.getOutlineProvider();
         final float rest = round.rest; // back to the tile's own corners, whatever the ring was made with
@@ -320,7 +354,7 @@ final class Soft {
         long ms = growMs(v.getContext(), in);
         if (ms == 0L || !v.isAttachedToWindow()) {
             round.radius = to;
-            if (ring != null) ring.setCornerRadius(to);
+            if (ring != null) ring.setCornerRadius(to + ringOut);
             v.invalidateOutline();
             return;
         }
@@ -329,72 +363,11 @@ final class Soft {
         a.setInterpolator(ease()); // corners do not bounce: only the size springs
         a.addUpdateListener(an -> {
             round.radius = (Float) an.getAnimatedValue();
-            if (ring != null) ring.setCornerRadius(round.radius);
+            if (ring != null) ring.setCornerRadius(round.radius + ringOut);
             v.invalidateOutline();
         });
         MORPHS.put(v, a);
         a.start();
-    }
-
-    /** 4.16.0-tv: the light's crossing, once, when a tile takes the focus (tvOS 26's glass). */
-    static final long SWEEP_MS = 420L;
-
-    /**
-     * A band of light crossing the view once from the start side, drawn in its overlay (over its content, inside
-     * its rounded clip) and removed at the end. Nothing is drawn while the tile rests.
-     */
-    static void sweep(final View v) {
-        if (still(v.getContext()) || !v.isAttachedToWindow() || v.getWidth() == 0) return;
-        final Sweep band = new Sweep(v.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL);
-        band.setBounds(0, 0, v.getWidth(), v.getHeight());
-        v.getOverlay().add(band);
-        ValueAnimator a = ValueAnimator.ofFloat(0f, 1f);
-        a.setDuration(SWEEP_MS);
-        a.setInterpolator(ease());
-        a.addUpdateListener(an -> band.set((float) an.getAnimatedValue()));
-        a.addListener(new android.animation.AnimatorListenerAdapter() {
-            @Override public void onAnimationEnd(android.animation.Animator an) {
-                v.getOverlay().remove(band);
-            }
-        });
-        a.start();
-    }
-
-    /** Pure: the band's left edge, as a share of the width, at {@code p} (it starts and ends off the view). */
-    static float sweepAt(float p, boolean fromRight) {
-        float x = -0.6f + 1.8f * p; // from -0.6 (the band, 0.6 wide, wholly before the view) to 1.2 (wholly past)
-        return fromRight ? 1f - 0.6f - x : x;
-    }
-
-    private static final class Sweep extends Drawable {
-        private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-        private final boolean fromRight;
-        private float p;
-
-        Sweep(boolean fromRight) {
-            this.fromRight = fromRight;
-        }
-
-        void set(float p) {
-            this.p = p;
-            invalidateSelf();
-        }
-
-        @Override public void draw(android.graphics.Canvas c) {
-            android.graphics.Rect b = getBounds();
-            float w = b.width();
-            float x0 = b.left + sweepAt(p, fromRight) * w;
-            float band = 0.6f * w;
-            float fade = 1f - Math.max(0f, (p - 0.75f) / 0.25f); // the last quarter fades, so it never pops away
-            int peak = Math.round(0x50 * fade) << 24 | 0xFFFFFF;
-            paint.setShader(new android.graphics.LinearGradient(x0, b.top, x0 + band, b.top + b.height() * 0.35f,
-                    new int[]{0x00FFFFFF, peak, 0x00FFFFFF}, null, android.graphics.Shader.TileMode.CLAMP));
-            c.drawRect(b, paint);
-        }
-
-        @Override public void setAlpha(int a) { }
-        @Override public void setColorFilter(android.graphics.ColorFilter f) { }
-        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
     }
 
     /**

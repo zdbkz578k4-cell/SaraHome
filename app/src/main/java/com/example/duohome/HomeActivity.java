@@ -164,6 +164,15 @@ public class HomeActivity extends Activity {
             }
             e.apply();
         }
+        if (!prefs.getBoolean("sara_sky_v4180", false)) {
+            // 4.18.0-tv: the redesigned home opens with its own sky once; a picture of the owner's phone is kept, and
+            // every other wallpaper stays in the settings.
+            SharedPreferences.Editor e = prefs.edit().putBoolean("sara_sky_v4180", true);
+            if (!TvBackdrops.CUSTOM_BG_ID.equals(prefs.getString(TvBackdrops.PREF_TV_BG, ""))) {
+                e.putString(TvBackdrops.PREF_TV_BG, TvBackdrops.SCENE_ID);
+            }
+            e.apply();
+        }
         reloadAppsAsync();
         // 4.16.0-tv: the first picture first. What the first frame does not need (the permission question, the
         // weather, matches and news fetches, the alarms) starts once it is drawn, not before it.
@@ -291,6 +300,11 @@ public class HomeActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == WatchNext.REQUEST) {
+            // An empty answer means the question was cut off, not answered.
+            if (grantResults.length > 0 && tv != null && tv.stage != null) tv.stage.watchAnswered();
+            return;
+        }
         if (requestCode != 1001) return;
         refreshDeviceLocation(true);
         try {

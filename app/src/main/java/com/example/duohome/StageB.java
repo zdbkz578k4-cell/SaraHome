@@ -35,10 +35,10 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * 4.13.0-tv «التصميم ب» (the owner's choice): a large hero card across the screen, three glass chips under it and
- * the glass dock. The hero shows the featured match (a page for each match, with «ذكّرني قبل المباراة»), and turns
- * into the Quran player while a surah or a station plays: the cover in the four colours, a glowing wave for the
- * progress and a light wave across the screen. The top bar is the brand, three words and a large clock.
+ * The home's stage: the top bar (the brand, and three icons) and under it one of two faces. At rest it is
+ * {@link Scene}: the clock in the sky and three picture cards. While a surah or a station plays it is the Quran player
+ * (4.13.0-tv): the cover in the four colours, a glowing wave for the progress, a light wave across the screen, and the
+ * cards of the prayers, the weather and the match under it.
  * <p>
  * Every size is in the units of the 960×540 mockup (docs/mockups-4.12.1/18–20): {@link TvHome#px} with the scale
  * TvHome sets for this design (one unit is 1/960 of the screen's width).
@@ -60,7 +60,6 @@ final class StageB {
     static final float STAGE_H = HERO_H + 8f + CHIPS_H;
     /** The coloured backdrop of the hero, from the top of the screen (units). */
     private static final float BACKDROP_H = 330f;
-    private static final long PAGE_MS = 10000L;
     /** The verses of each surah (6236 in all). */
     static final int[] AYAHS = {
             7, 286, 200, 176, 120, 165, 206, 75, 129, 109, 123, 111, 43, 52, 99, 128, 111, 110, 98, 135,
@@ -74,9 +73,12 @@ final class StageB {
     private final TvHome tv;
     private final HomeActivity home;
 
+    /** 4.18.0-tv: the home at rest (the clock and the three picture cards); the player's face takes its place. */
+    final Scene scene;
+    private final FrameLayout stage;
+    /** The player's face and the three cards under it. */
     final LinearLayout root;
     private final FrameLayout hero;
-    private final FrameLayout matchFace;
     private final FrameLayout playerFace;
     private final View backdrop;
     private final FlowWave flow;
@@ -92,23 +94,6 @@ final class StageB {
     final List<TextView> navPills = new ArrayList<>();
     /** 4.14.2-tv: the top bar's buttons on one piece of Liquid Glass, with the lens under the remote. */
     LiquidTabBar navBar;
-
-    // match face
-    private final LinearLayout crests;
-    private final LinearLayout crestSide;
-    private final ImageView homeCrest;
-    private final ImageView awayCrest;
-    private final FrameLayout homeCrestBox;
-    private final FrameLayout awayCrestBox;
-    private final TextView matchLeague;
-    private final TextView matchTitle;
-    private final TextView matchSub;
-    private final TextView remindBtn;
-    private final TextView detailsBtn;
-    private final TextView allBtn;
-    private final LinearLayout pageDots;
-    private List<Matches.Match> matches = new ArrayList<>();
-    private int page;
 
     // player face
     private final ImageView art;
@@ -148,20 +133,7 @@ final class StageB {
     private WallTone tone;
     private LinearLayout pillRow;
     private final AyahClock ayahs = new AyahClock();
-    /** Matches already announced by the in-app banner (their reminder). */
-    private final java.util.HashSet<String> announced = new java.util.HashSet<>();
 
-    private final Runnable pageTurn = new Runnable() {
-        @Override public void run() {
-            View f = tv.view.findFocus();
-            boolean inHero = f != null && isAncestor(matchFace, f);
-            if (!playerShown && !inHero && matches.size() > 1) {
-                page = (page + 1) % matches.size();
-                showMatch(true);
-            }
-            tv.view.postDelayed(this, PAGE_MS);
-        }
-    };
     /** While a surah plays: the clock under the wave and the ayah, twice a second. */
     private final Runnable playTick = new Runnable() {
         @Override public void run() {
@@ -189,84 +161,9 @@ final class StageB {
         backdrop = new View(home);
         flow = new FlowWave();
 
-        // ---- match face
-        matchFace = new FrameLayout(home);
-        matchFace.setClipChildren(false);
-        hero.addView(matchFace, new FrameLayout.LayoutParams(-1, -1));
-
-        crests = new LinearLayout(home);
-        crests.setOrientation(LinearLayout.HORIZONTAL);
-        crests.setGravity(Gravity.CENTER_VERTICAL);
-        homeCrestBox = crestBox();
-        homeCrest = (ImageView) homeCrestBox.getChildAt(0);
-        awayCrestBox = crestBox();
-        awayCrest = (ImageView) awayCrestBox.getChildAt(0);
-        crests.addView(homeCrestBox, new LinearLayout.LayoutParams(u(96), u(96)));
-        TextView times = Ds.text(tv, "×", Ds.Type.HEADLINE, Ds.TEXT);
-        LinearLayout.LayoutParams xLp = new LinearLayout.LayoutParams(-2, -2);
-        xLp.setMargins(u(Ds.S3), 0, u(Ds.S3), 0);
-        crests.addView(times, xLp);
-        crests.addView(awayCrestBox, new LinearLayout.LayoutParams(u(96), u(96)));
-        FrameLayout.LayoutParams cLp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END);
-        cLp.topMargin = u(Ds.S4);
-        cLp.setMarginEnd(u(Ds.S6));
-        // 4.17.0-tv: the crests and, under them, the page dots (under the buttons they overlapped «ذكّرني» on the
-        // emulator: the hero is 16 lower)
-        crestSide = new LinearLayout(home);
-        crestSide.setOrientation(LinearLayout.VERTICAL);
-        crestSide.setGravity(Gravity.CENTER_HORIZONTAL);
-        crestSide.setClipChildren(false);
-        crestSide.addView(crests, new LinearLayout.LayoutParams(-2, -2));
-        matchFace.addView(crestSide, cLp);
-
-        LinearLayout info = new LinearLayout(home);
-        info.setOrientation(LinearLayout.VERTICAL);
-        info.setClipChildren(false);
-        info.setClipToPadding(false);
-        matchLeague = Ds.text(tv, "", Ds.Type.CAPTION, Ds.TEXT2);
-        info.addView(matchLeague, new LinearLayout.LayoutParams(-1, -2));
-        matchTitle = Ds.text(tv, "", Ds.Type.TITLE, Color.WHITE);
-        matchTitle.setSingleLine(true);
-        matchTitle.setEllipsize(TextUtils.TruncateAt.END);
-        LinearLayout.LayoutParams tLp = new LinearLayout.LayoutParams(-1, -2);
-        tLp.topMargin = u(Ds.S1);
-        info.addView(matchTitle, tLp);
-        matchSub = Ds.text(tv, "", Ds.Type.BODY, Ds.TEXT2);
-        matchSub.setSingleLine(true);
-        info.addView(matchSub, new LinearLayout.LayoutParams(-1, -2));
-        LinearLayout btns = new LinearLayout(home);
-        btns.setOrientation(LinearLayout.HORIZONTAL);
-        btns.setClipChildren(false);
-        btns.setClipToPadding(false);
-        remindBtn = heroButton(Lang.t("ذكّرني قبل المباراة"), v -> toggleReminder());
-        detailsBtn = heroButton(Lang.t("تفاصيل المباراة"), v -> {
-            Matches.Match m = currentMatch();
-            if (m != null) home.openMatch(m);
-        });
-        allBtn = heroButton(Lang.t("كل المباريات"), v -> openAllMatches());
-        styleHero(detailsBtn, false); // the primary action, now that it is known
-        for (TextView b : new TextView[]{remindBtn, detailsBtn, allBtn}) {
-            LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(-2, -2);
-            bLp.setMarginEnd(u(Ds.S2));
-            btns.addView(b, bLp);
-        }
-        LinearLayout.LayoutParams bsLp = new LinearLayout.LayoutParams(-2, -2);
-        bsLp.topMargin = u(Ds.S2);
-        info.addView(btns, bsLp);
-        FrameLayout.LayoutParams iLp = new FrameLayout.LayoutParams(u(560), -2, Gravity.TOP | Gravity.START);
-        iLp.topMargin = u(Ds.S3);
-        matchFace.addView(info, iLp);
-
-        pageDots = new LinearLayout(home);
-        pageDots.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams dLp = new LinearLayout.LayoutParams(-2, u(5));
-        dLp.topMargin = u(Ds.S3);
-        crestSide.addView(pageDots, dLp);
-
         // ---- player face
         playerFace = new FrameLayout(home);
         playerFace.setClipChildren(false);
-        playerFace.setVisibility(View.GONE);
         hero.addView(playerFace, new FrameLayout.LayoutParams(-1, -1));
 
         art = new ImageView(home);
@@ -403,7 +300,7 @@ final class StageB {
                 prayerStrip.setOrientation(LinearLayout.HORIZONTAL);
                 for (int c = 0; c < 5; c++) {
                     TextView cell = Ds.text(tv, "", Ds.Type.CAPTION, Ds.TEXT);
-                    cell.setSingleLine(true);
+                    cell.setMaxLines(2); // 4.18.0-tv: the name over its time
                     cell.setGravity(Gravity.CENTER);
                     cell.setIncludeFontPadding(false);
                     LinearLayout.LayoutParams ceLp = new LinearLayout.LayoutParams(0, -1, 1f);
@@ -411,8 +308,8 @@ final class StageB {
                     prayerStrip.addView(cell, ceLp);
                     prayerCells[c] = cell;
                 }
-                LinearLayout.LayoutParams psLp = new LinearLayout.LayoutParams(-1, u(Ds.S3));
-                psLp.topMargin = u(Ds.S1);
+                LinearLayout.LayoutParams psLp = new LinearLayout.LayoutParams(-1, u(40));
+                psLp.topMargin = u(4);
                 in.addView(prayerStrip, psLp);
                 sub.setVisibility(View.GONE);
             }
@@ -444,6 +341,14 @@ final class StageB {
         LinearLayout.LayoutParams chLp = new LinearLayout.LayoutParams(-1, u(CHIPS_H));
         chLp.topMargin = u(8);
         root.addView(chips, chLp);
+
+        scene = new Scene(this, tv);
+        root.setVisibility(View.GONE);
+        stage = new FrameLayout(home);
+        stage.setClipChildren(false);
+        stage.setClipToPadding(false);
+        stage.addView(root, new FrameLayout.LayoutParams(-1, -1));
+        stage.addView(scene.root, new FrameLayout.LayoutParams(-1, -1));
     }
 
     // ---------------------------------------------------------------- placing
@@ -459,7 +364,7 @@ final class StageB {
             topBar.addView(tv.luxuryUpdateStar, starLp);
         }
         if (brand == null) {
-            brand = Ds.text(tv, Lang.t("سارة هوم"), Ds.Type.HEADLINE, GOLD);
+            brand = tv.text(Lang.t("سارة هوم"), 18f, GOLD, Ds.BOLD);
             clock = Ds.text(tv, "", Ds.Type.HEADLINE, Color.WHITE);
             clock.setSingleLine(true);
             // 4.14.2-tv: without the font's extra padding the time fits the 40-unit bar; with it the tail of «ص»
@@ -486,13 +391,16 @@ final class StageB {
             });
             // 4.13.1-tv: «التطبيقات» left the top bar: it opened the same list as the dock's «كل التطبيقات» tile.
             // 4.17.0-tv: «المزيد» holds what left the home (the memory, the recent apps) under the owner's rule 1.
+            // 4.18.0-tv: icons alone in the sky; the line under the dock says the word of the one under the remote.
             String[] words = {Lang.t("المصادر"), Lang.t("الإعدادات"), Lang.t("المزيد")};
+            int[] icons = {Icon.INPUT, Icon.GEAR, Icon.MORE};
             for (int i = 0; i < words.length; i++) {
                 final int k = i;
-                TextView pill = Ds.text(tv, words[i], Ds.Type.BODY, Color.WHITE);
+                TextView pill = Ds.text(tv, "", Ds.Type.BODY, Color.WHITE);
+                pill.setTag(icons[i]);
+                pill.setContentDescription(words[i]);
                 pill.setId(View.generateViewId());
                 pill.setGravity(Gravity.CENTER);
-                pill.setPadding(u(Ds.S2), u(4), u(Ds.S2), u(4));
                 pill.setFocusable(true);
                 pill.setClickable(true);
                 pill.setOnFocusChangeListener((v, f) -> {
@@ -511,8 +419,6 @@ final class StageB {
         topBar.addView(brand, new LinearLayout.LayoutParams(-2, -2));
         topBar.addView(new View(home), new LinearLayout.LayoutParams(0, 1, 1f));
         topBar.setClipChildren(false);
-        topBar.addView(navBar(Ds.S2, 4, 4), new LinearLayout.LayoutParams(-2, -2));
-        topBar.addView(new View(home), new LinearLayout.LayoutParams(0, 1, 1f));
         TvHome.detach(memBadge);
         LinearLayout.LayoutParams mbLp = new LinearLayout.LayoutParams(-2, -2);
         mbLp.setMarginEnd(u(Ds.S2));
@@ -523,6 +429,10 @@ final class StageB {
         LinearLayout.LayoutParams dtLp = new LinearLayout.LayoutParams(-2, -2);
         dtLp.setMarginStart(u(Ds.S1));
         topBar.addView(dateText, dtLp);
+        LinearLayout.LayoutParams nvLp = new LinearLayout.LayoutParams(-2, -2);
+        nvLp.setMarginStart(u(Ds.S2));
+        nvLp.setMarginEnd(-u(12)); // the last icon itself stands on the margin, not the space round it
+        topBar.addView(navBar(10, 8, 2), nvLp);
         LinearLayout.LayoutParams tbLp = (LinearLayout.LayoutParams) topBar.getLayoutParams();
         if (tbLp != null) {
             tbLp.height = u(Ds.TARGET);
@@ -531,8 +441,8 @@ final class StageB {
 
         heroRow.removeAllViews();
         heroRow.setGravity(Gravity.TOP);
-        TvHome.detach(root);
-        heroRow.addView(root, new LinearLayout.LayoutParams(-1, -1));
+        TvHome.detach(stage);
+        heroRow.addView(stage, new LinearLayout.LayoutParams(-1, -1));
         LinearLayout.LayoutParams hLp = (LinearLayout.LayoutParams) heroRow.getLayoutParams();
         if (hLp != null) {
             hLp.height = u(STAGE_H);
@@ -555,28 +465,27 @@ final class StageB {
         if (v == null) return false;
         if (navPills.contains(v) || v == memBadge) return true;
         for (View c : chipViews) if (c == v) return true;
-        return v == remindBtn || v == detailsBtn || v == allBtn || v == nextBtn || v == playBtn || v == prevBtn
-                || v == repeatBtn || v == libraryBtn || v == sleepBtn;
+        return v == nextBtn || v == playBtn || v == prevBtn
+                || v == repeatBtn || v == libraryBtn || v == sleepBtn || scene.owns(v);
     }
 
+    /** Where the remote starts and returns to: the player's button, or the first card of the home at rest. */
     View firstHeroControl() {
-        return playerShown ? playBtn : firstUsable(remindBtn, detailsBtn, allBtn);
+        return playerShown ? playBtn : scene.first();
     }
 
     // ---------------------------------------------------------------- the remote
 
     /**
      * Where an arrow goes from {@code cur}: rows top to bottom (the top bar, the hero's buttons, the chips, the dock),
-     * left and right to the nearest on that side, up and down to the nearest across. Past the hero's last button the
-     * arrow turns the match page. Null: nothing there (TvHome bounces).
+     * left and right to the nearest on that side, up and down to the nearest across. At rest the clock's lines take the
+     * place of the buttons. Null: nothing there (TvHome bounces).
      */
     View dpad(View cur, int code, List<View> tiles) {
         List<List<View>> rows = new ArrayList<>();
         rows.add(usable(new ArrayList<View>(navPills), tv.luxuryUpdateStar, memBadge));
-        rows.add(playerShown
-                ? usable(list(nextBtn, playBtn, prevBtn, repeatBtn, libraryBtn, sleepBtn))
-                : usable(list(remindBtn, detailsBtn, allBtn)));
-        rows.add(usable(list(chipViews[0], chipViews[1], chipViews[2])));
+        rows.add(usable(playerShown ? list(nextBtn, playBtn, prevBtn, repeatBtn, libraryBtn, sleepBtn) : list(scene.day())));
+        rows.add(usable(playerShown ? list(chipViews[0], chipViews[1], chipViews[2]) : scene.cards()));
         rows.add(usable(new ArrayList<View>(tiles)));
         int r = -1;
         for (int i = 0; i < rows.size(); i++) if (rows.get(i).contains(cur)) r = i;
@@ -594,17 +503,6 @@ final class StageB {
                         bestD = Math.abs(d);
                         best = v;
                     }
-                }
-            }
-            if (best == null && r == 1 && !playerShown && matches.size() > 1) {
-                // Past the last button: the next match to the reading direction's end, the previous back.
-                boolean rtl = tv.view.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
-                int step = (left == rtl) ? 1 : -1;
-                int to = page + step;
-                if (to >= 0 && to < matches.size()) {
-                    page = to;
-                    showMatch(true);
-                    return cur;
                 }
             }
             return best;
@@ -645,11 +543,6 @@ final class StageB {
         return v != null && v.isShown() && v.isFocusable() && v.isEnabled() && v.getAlpha() > 0.5f;
     }
 
-    private static View firstUsable(View... views) {
-        for (View v : views) if (usable(v)) return v;
-        return null;
-    }
-
     private static float centerX(View v) {
         int[] at = new int[2];
         v.getLocationOnScreen(at);
@@ -665,134 +558,18 @@ final class StageB {
 
     // ---------------------------------------------------------------- data
 
-    /** The matches of the hero (today's and the next ones, live first), from TvHome.refreshMatches. */
+    /** Today's matches and the next ones, live first, from TvHome.refreshMatches. */
     void matches(List<Matches.Match> shown) {
-        String keep = currentMatch() == null ? null : currentMatch().id;
-        matches = new ArrayList<>(shown);
-        page = 0;
-        for (int i = 0; i < matches.size(); i++) if (matches.get(i).id.equals(keep)) page = i;
-        showMatch(false);
-        chooseFace();
+        scene.matches(shown);
         info();
     }
 
-    private Matches.Match currentMatch() {
-        return matches.isEmpty() ? null : matches.get(Math.max(0, Math.min(matches.size() - 1, page)));
-    }
-
-    private void showMatch(boolean animate) {
-        final Matches.Match m = currentMatch();
-        if (m == null) return;
-        Runnable fill = () -> fillMatch(m);
-        if (animate && !SaraTvMotion.reduceMotion(home)) {
-            matchFace.animate().cancel();
-            matchFace.animate().alpha(0f).setDuration(140L).withEndAction(() -> {
-                fill.run();
-                matchFace.animate().alpha(1f).setDuration(220L).start();
-            }).start();
-        } else {
-            fill.run();
-        }
-        styleDots();
-    }
-
-    private void fillMatch(Matches.Match m) {
-        long now = System.currentTimeMillis();
-        String homeName = Matches.arabic(m.home);
-        String awayName = Matches.arabic(m.away);
-        int homeCol = tv.teamColor(m.homeId, m.home);
-        int awayCol = TvHome.resolveAwayColor(homeCol, tv.teamColor(m.awayId, m.away));
-        homeCrest.setImageDrawable(home.crestFor(m.homeId, homeName, u(64), homeCol));
-        awayCrest.setImageDrawable(home.crestFor(m.awayId, awayName, u(64), awayCol));
-        ((GradientDrawable) homeCrestBox.getBackground()).setColor(tv.medallionFill(m.homeId));
-        ((GradientDrawable) awayCrestBox.getBackground()).setColor(tv.medallionFill(m.awayId));
-        String league = Matches.leagueShort(m.league);
-        if (m.live) {
-            String live = Lang.t("● مباشر");
-            android.text.SpannableString sp = new android.text.SpannableString(live + " · " + league);
-            sp.setSpan(new android.text.style.ForegroundColorSpan(0xFFFF4D5E), 0, live.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            matchLeague.setText(sp);
-        } else {
-            matchLeague.setText(league + " · " + home.matchDay(m.time, now));
-        }
-        matchTitle.setText(homeName + " × " + awayName);
-        String channel = Matches.channel(m.league);
-        StringBuilder sub = new StringBuilder();
-        if (m.live || m.hasScore()) {
-            sub.append(home.localDigits(m.homeScore)).append(" - ").append(home.localDigits(m.awayScore));
-            sub.append(" · ").append(m.live ? home.matchClock(m.clock) : Lang.t("انتهت"));
-        } else {
-            sub.append(home.localDigits(ArabicText.timeFormat(home).format(new Date(m.time))));
-            if (!channel.isEmpty()) sub.append(" · ").append(channel);
-            if (m.time > now) sub.append(" · ").append(home.localDigits(Prayers.countdown(home, m.time - now)));
-        }
-        matchSub.setText(sub);
-        boolean pre = !m.live && !m.finished() && m.time > now;
-        // 4.17.0-tv: the pages turn by themselves; a live match has no «ذكّرني», and the remote that was on it went to
-        // a card (the emulator's walk): it moves to «تفاصيل المباراة» beside it.
-        boolean hadFocus = remindBtn.isFocused();
-        remindBtn.setVisibility(pre ? View.VISIBLE : View.GONE);
-        if (hadFocus && !pre) detailsBtn.requestFocus();
-        styleRemind();
-        if (!playerShown) {
-            // On a light wallpaper the dark stays down to the buttons before it fades (white words stay on dark).
-            backdrop.setBackground(new MatchBackdrop(homeCol, awayCol, isRtl(), tone != null && tone.heroLight() ? 0.80f : 0.55f));
-            flow.setVisibility(View.GONE);
-        }
-    }
-
-    private void styleRemind() {
-        Matches.Match m = currentMatch();
-        boolean on = m != null && Matches.reminded(home.prefs, m.id);
-        remindBtn.setText(on ? Lang.t("سيذكّرك قبل ") + home.localDigits(Matches.alertMinutes(home.prefs)) + Lang.t(" د")
-                : Lang.t("ذكّرني قبل المباراة"));
-        Drawable bell = new Icon(on ? Icon.CHECK : Icon.BELL, remindBtn.isFocused() ? INK : Color.WHITE, u(Ds.ICON));
-        remindBtn.setCompoundDrawablesRelative(bell, null, null, null);
-        remindBtn.setCompoundDrawablePadding(u(Ds.S1));
-    }
-
-    private void toggleReminder() {
-        Matches.Match m = currentMatch();
-        if (m == null) return;
-        boolean on = Matches.toggleReminder(home.prefs, m);
-        try {
-            ReminderReceiver.scheduleMatch(home);
-        } catch (Exception quiet) {
-            Quiet.log("StageB:707", quiet);
-        }
-        styleRemind();
-        Toast.makeText(home, on ? Lang.t("سيذكّرك قبل المباراة بـ ") + home.localDigits(Matches.alertMinutes(home.prefs)) + Lang.t(" دقيقة")
-                : Lang.t("أُلغي التذكير"), Toast.LENGTH_SHORT).show();
-    }
-
     void openAllMatches() {
-        if (matches.isEmpty()) return;
-        final List<Matches.Match> all = new ArrayList<>(matches);
-        String[] items = new String[all.size()];
-        long now = System.currentTimeMillis();
-        for (int i = 0; i < all.size(); i++) {
-            Matches.Match m = all.get(i);
-            String when = m.live ? Lang.t("مباشر") : home.matchDay(m.time, now) + " "
-                    + home.localDigits(ArabicText.timeFormat(home).format(new Date(m.time)));
-            items[i] = Matches.arabic(m.home) + " × " + Matches.arabic(m.away) + "  ·  " + when;
-        }
-        tv.showTvListDialog(Lang.t("كل المباريات"), items, page, home.getString(R.string.cancel), null, which -> {
-            page = which;
-            showMatch(false);
-            home.openMatch(all.get(which));
-        });
+        scene.openAllMatches();
     }
 
-    private void styleDots() {
-        pageDots.removeAllViews();
-        if (matches.size() < 2) return;
-        for (int i = 0; i < matches.size() && i < 8; i++) {
-            View d = new View(home);
-            d.setBackground(round(i == page ? Color.WHITE : 0x4DFFFFFF, Color.TRANSPARENT, u(3)));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(u(22), u(5));
-            if (i > 0) lp.setMarginStart(u(6));
-            pageDots.addView(d, lp);
-        }
+    boolean anyMatch() {
+        return scene.anyMatch();
     }
 
     /** The clock, the next prayer and the weather (each minute, and when the weather or the place changes). */
@@ -804,22 +581,27 @@ final class StageB {
         // the device's zone, as the clock beside it (the prayers keep the place's)
         dateText.setText(home.localDigits(df.format(new Date(now))));
         refreshMemBadge();
+        scene.info();
+        if (!playerShown) { // the cards under the player are not on the screen
+            tv.refreshHint();
+            return;
+        }
         boolean cl = chipsLight();
         // 4.17.0-tv: the icons take the words' colour (rule 2)
         int chipInk = Ds.text(cl);
-        int accent = Ds.accent(cl);
         // card 1: the next prayer, its countdown, and the five (4.17.0-tv: design A's strip in design B's card)
         long[] times = Prayers.timesFor(home.prefs, now);
         long[] next = Prayers.next(home.prefs, now);
         int idx = (int) Math.max(0, Math.min(Prayers.NAMES.length - 1, next[0]));
         chipIcons[0].setImageDrawable(new Icon(Icon.MOSQUE, chipInk, u(Ds.ICON)));
-        chipTitles[0].setText(home.getString(Prayers.NAMES[idx]) + " " + home.localDigits(Prayers.timeText(home, home.prefs, next[1])));
+        chipTitles[0].setText(prayerName(idx, next[1]) + " " + home.localDigits(Prayers.timeText(home, home.prefs, next[1])));
         chipTrails[0].setText(Lang.t("بعد ") + home.localDigits(home.shortCountdown(Math.max(60_000L, next[1] - now))));
-        chipTrails[0].setTextColor(accent);
-        boolean pausesQuran = playerShown && SaraAdhan.enabled(home.prefs) && home.prefs.getBoolean(SaraAdhan.PREF_PAUSE_AUDIO, true);
+        chipTrails[0].setTextColor(chipInk);
+        boolean pausesQuran = SaraAdhan.enabled(home.prefs) && home.prefs.getBoolean(SaraAdhan.PREF_PAUSE_AUDIO, true);
         chipSubs[0].setText(home.localDigits(Prayers.countdown(home, next[1] - now))
                 + (pausesQuran ? Lang.t(" · يتوقف القرآن عند الأذان") : Lang.t(" · المواقيت كاملة")));
         int[] five = {PrayerTimes.FAJR, 2, 3, 4, 5};
+        int current = PrayerDay.current(times, now);
         for (int k = 0; k < 5; k++) {
             int pi = five[k];
             TextView cell = prayerCells[k];
@@ -828,13 +610,25 @@ final class StageB {
                 continue;
             }
             cell.setVisibility(View.VISIBLE);
-            boolean coming = pi == idx && next[1] == times[pi];
-            boolean past = times[pi] < now && !coming;
-            cell.setText(home.localDigits(Prayers.timeText(home, home.prefs, times[pi]).replaceAll("\\s*[^0-9:٠-٩]+$", "")));
-            cell.setContentDescription(home.getString(Prayers.NAMES[pi]) + " " + cell.getText());
-            cell.setTypeface(home.font(coming ? Ds.BOLD : Ds.REGULAR));
-            cell.setTextColor(coming ? Ds.ON_ACCENT : past ? Ds.text2(cl) : Ds.text(cl));
-            cell.setBackground(round(coming ? accent : (cl ? 0x0F000000 : 0x14FFFFFF), 0, u(Ds.S1)));
+            // 4.18.0-tv: three states: the prayer whose time it is (filled), the next (outlined), the past (dimmer).
+            // After Isha the next Fajr is tomorrow's, and its cell shows tomorrow's time, as the card's title does.
+            boolean coming = pi == idx;
+            boolean isNow = pi == current;
+            long when = coming ? next[1] : times[pi];
+            boolean past = when < now && !isNow;
+            String name = prayerName(pi, when);
+            String at = home.localDigits(Prayers.timeText(home, home.prefs, when).replaceAll("\\s*[^0-9:٠-٩]+$", ""));
+            android.text.SpannableString named = new android.text.SpannableString(name + "\n" + at);
+            named.setSpan(new android.text.style.RelativeSizeSpan(0.8f), 0, name.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            cell.setText(named);
+            cell.setContentDescription(name + " " + at + (isNow ? Lang.t("، الآن") : ""));
+            cell.setTypeface(home.font(coming || isNow ? Ds.BOLD : Ds.REGULAR));
+            cell.setTextColor(isNow ? Ds.text(!cl) : past ? Ds.text2(cl) : Ds.text(cl));
+            GradientDrawable plate = new GradientDrawable();
+            plate.setCornerRadius(u(Ds.S1));
+            plate.setColor(isNow ? Ds.text(cl) : Color.TRANSPARENT); // the words' colour, not gold: gold is the remote's
+            if (coming) plate.setStroke(Math.max(2, u(1.5f)), Ds.text2(cl));
+            cell.setBackground(plate);
         }
         chipActions[0] = tv::openPrayerNewsModal;
         // card 2: the weather now, the day's high and low, the rain, wind and humidity
@@ -858,10 +652,10 @@ final class StageB {
             chipSubs[1].setText(Lang.t("جارٍ تحديث الطقس…"));
         }
         chipActions[1] = tv::openPrayerNewsModal;
-        // card 3: the radio when the hero shows a match; the match when the hero is the player
-        Matches.Match m = currentMatch();
+        // card 3: the match, while there is one
+        Matches.Match m = scene.match();
         chipTrails[2].setTextColor(Ds.text(cl));
-        if (playerShown && m != null) {
+        if (m != null) {
             chipIcons[2].setImageDrawable(new Icon(Icon.BALL, chipInk, u(Ds.ICON)));
             String t = m.live ? home.localDigits(m.homeScore) + " - " + home.localDigits(m.awayScore)
                     : home.localDigits(ArabicText.timeFormat(home).format(new Date(m.time)));
@@ -870,36 +664,41 @@ final class StageB {
             chipSubs[2].setText((m.live ? home.matchClock(m.clock) : home.localDigits(Prayers.countdown(home, Math.max(60000L, m.time - now))))
                     + Lang.t(" · تفاصيل المباراة"));
             chipActions[2] = () -> home.openMatch(m);
-        } else if (playerShown) {
+        } else {
             // 4.17.0-tv: no «التطبيقات الأخيرة» card (the dock shows the apps; the list waits in «المزيد»)
             chipActions[2] = null;
-        } else {
-            chipIcons[2].setImageDrawable(new Icon(Icon.RADIO, chipInk, u(Ds.ICON)));
-            chipTitles[2].setText(tv.quran.currentTitle());
-            chipTrails[2].setText("");
-            chipSubs[2].setText((tv.quran.mode() == QuranTvPlayer.MODE_SURAH ? tv.quran.currentReciter().name : Lang.t("مباشر"))
-                    + Lang.t(" · اضغط للتشغيل"));
-            chipActions[2] = () -> {
-                if (tv.quran.isPaused()) tv.quran.resume(); else tv.quran.playCurrent();
-            };
         }
         chipViews[2].setVisibility(chipActions[2] == null ? View.GONE : View.VISIBLE);
         for (int i = 0; i < 3; i++) {
             chipViews[i].setContentDescription(chipTitles[i].getText() + " " + chipTrails[i].getText() + "، " + chipSubs[i].getText());
         }
-        announceReminders(now);
+        tv.refreshHint();
     }
 
-    /** The in-app banner for a match the owner asked about, once, when its reminder time comes. */
-    private void announceReminders(long now) {
-        if (matches.isEmpty()) return;
-        long ahead = Matches.alertMinutes(home.prefs) * 60000L;
-        for (Matches.Match m : matches) {
-            if (m.time > now && m.time - now <= ahead && Matches.reminded(home.prefs, m.id) && announced.add(m.id)) {
-                tv.showBanner(Icon.BELL, Matches.arabic(m.home) + " × " + Matches.arabic(m.away) + "  ·  "
-                        + home.localDigits(Prayers.countdown(home, m.time - now)));
-            }
-        }
+    /** 4.18.0-tv: {what OK does here, what holding it does or null}, for the line under the dock (TvHome). */
+    String[] hint(View v) {
+        boolean paused = !tv.quran.isPlayingOrBuffering();
+        String ok = null, hold = null;
+        if (scene.owns(v)) return scene.hint(v);
+        if (v == playBtn) ok = paused ? Lang.t("يشغّل") : Lang.t("يوقف مؤقتًا");
+        else if (v == nextBtn) ok = Lang.t("ينتقل إلى التالي");
+        else if (v == prevBtn) ok = Lang.t("يعود إلى السابق");
+        else if (v == repeatBtn) ok = tv.quran.repeatSurah() ? Lang.t("يلغي تكرار السورة") : Lang.t("يكرر السورة");
+        else if (v == libraryBtn) ok = Lang.t("يفتح المكتبة");
+        else if (v == sleepBtn) ok = Lang.t("يضبط مؤقت الإيقاف");
+        else if (v == chipViews[0] || v == chipViews[1]) ok = Lang.t("يعرض الصلاة والطقس");
+        else if (v == chipViews[2]) {
+            ok = Lang.t("يعرض تفاصيل المباراة");
+            hold = Lang.t("يفتح المكتبة");
+        } else if (v == memBadge) ok = Lang.t("ينظّف الذاكرة");
+        else if (v instanceof TextView && navPills.contains(v)) ok = Lang.t("يفتح ") + v.getContentDescription();
+        return ok == null ? null : new String[]{ok, hold};
+    }
+
+    /** The prayer's name on its own day: «الجمعة» for a Friday's Dhuhr, «الإفطار» for a Maghrib in Ramadan. */
+    String prayerName(int prayer, long when) {
+        String special = PrayerDay.special(prayer, PrayerDay.friday(when, Prayers.zone(home.prefs)), HijriEvents.isRamadan(when));
+        return special != null ? special : home.getString(Prayers.NAMES[prayer]);
     }
 
     // ---------------------------------------------------------------- the player
@@ -988,23 +787,35 @@ final class StageB {
     /** The minute: the sleep timer's minutes left. */
     void minute() {
         if (playerShown) styleSleep();
+        scene.refreshWatch(); // an app may publish its place a little after it is left
     }
 
+    /** The player while something plays or waits paused; otherwise the home at rest. */
     private void chooseFace() {
         QuranTvPlayer q = tv.quran;
-        boolean active = q.isPlayingOrBuffering() || q.isPaused();
-        boolean show = active || matches.isEmpty();
-        if (show == playerShown && (playerFace.getVisibility() == View.VISIBLE) == show) return;
+        boolean want = q.isPlayingOrBuffering() || q.isPaused();
+        if (want == playerShown) return;
         View focused = tv.view.findFocus();
-        boolean focusInHero = focused != null && isAncestor(hero, focused);
-        playerShown = show;
-        crossFade(show ? playerFace : matchFace, show ? matchFace : playerFace);
-        if (show) flow.setVisibility(View.VISIBLE);
+        View in = want ? root : scene.root, out = want ? scene.root : root;
+        boolean moves = focused != null && isAncestor(out, focused);
+        playerShown = want;
+        crossFade(in, out);
         applyTone();
-        if (focusInHero) {
+        if (moves) tv.view.post(() -> {
             View to = firstHeroControl();
-            if (to != null) tv.view.post(to::requestFocus);
-        }
+            if (to != null) to.requestFocus();
+        });
+    }
+
+    /** TvHome's dock was built: the app opened last or most at this time of day (null: none). */
+    void app(HomeActivity.AppEntry entry, boolean continues) {
+        scene.app(entry, continues);
+        tv.refreshHint();
+    }
+
+    /** Android's question was answered (HomeActivity). */
+    void watchAnswered() {
+        scene.watchAnswered();
     }
 
     private void crossFade(View in, View out) {
@@ -1016,10 +827,12 @@ final class StageB {
         }
         out.animate().cancel();
         in.animate().cancel();
-        in.setAlpha(0f);
-        in.setVisibility(View.VISIBLE);
-        in.animate().alpha(1f).setDuration(260L).start();
-        out.animate().alpha(0f).setDuration(200L).withEndAction(() -> {
+        if (in.getVisibility() != View.VISIBLE) { // turned back half way, it goes on from where it is
+            in.setAlpha(0f);
+            in.setVisibility(View.VISIBLE);
+        }
+        in.animate().alpha(1f).setDuration(Soft.WINDOW_IN_MS).setInterpolator(Soft.ease()).withEndAction(null).start();
+        out.animate().alpha(0f).setDuration(Soft.WINDOW_OUT_MS).setInterpolator(Soft.ease()).withEndAction(() -> {
             out.setVisibility(View.GONE);
             out.setAlpha(1f);
         }).start();
@@ -1038,14 +851,13 @@ final class StageB {
 
     void resume() {
         running = true;
-        tv.view.removeCallbacks(pageTurn);
-        tv.view.postDelayed(pageTurn, PAGE_MS);
         player();
+        scene.retryPicture();
+        scene.refreshWatch();
     }
 
     void pause() {
         running = false;
-        tv.view.removeCallbacks(pageTurn);
         tv.view.removeCallbacks(playTick);
         stopMotion();
     }
@@ -1054,28 +866,29 @@ final class StageB {
     void theme() {
         tone = WallTone.of(home, tv.theme);
         applyTone();
+        tv.refreshUpdateStar(); // the star takes the brand's colour
         info();
     }
 
     // ---------------------------------------------------------------- light or dark wallpaper
 
-    /** The top bar and the player's words are dark on a light wallpaper; a match keeps its dark backdrop. */
-    private boolean topLight() {
-        return playerShown && tone != null && tone.heroLight();
+    /** The words of the top bar, the clock and the player are dark on a light wallpaper; «سماء سارة» takes white. */
+    boolean topLight() {
+        return tone != null && !tv.theme.sky() && tone.heroLight();
     }
 
     private boolean chipsLight() {
-        return tone != null && tone.chipsLight();
+        return tone != null && !tv.theme.sky() && tone.chipsLight();
     }
 
     /** The dock's names: dark on a light wallpaper (TvHome asks). */
     boolean dockLight() {
-        return tone != null && tone.dockLight();
+        return tone != null && !tv.theme.sky() && tone.dockLight();
     }
 
     /** A veil to strengthen white words on a mid-grey dock band, 0..1 (TvHome's names get a shadow). */
     float dockVeil() {
-        return tone == null ? 0f : WallTone.veil(tone.dock);
+        return tone == null || tv.theme.sky() ? 0f : WallTone.veil(tone.dock);
     }
 
     private static int ink(boolean light) {
@@ -1086,20 +899,24 @@ final class StageB {
         return (ink(light) & 0x00FFFFFF) | (alpha << 24);
     }
 
-    /** Gives every part the colours of its place: the top bar, the player, the chips (the match face stays dark). */
+    /** Gives every part the colours of its place: the top bar, the clock, the player, the chips. */
     private void applyTone() {
         if (tone == null || brand == null) return;
         boolean top = topLight();
         clock.setTextColor(ink(top));
         dateText.setTextColor(Ds.text2(top));
+        // At rest the time stands large in the sky: the small one is the player's.
+        clock.setVisibility(playerShown ? View.VISIBLE : View.GONE);
+        dateText.setVisibility(playerShown ? View.VISIBLE : View.GONE);
+        scene.tone();
         styleMemBadge(top);
         if (playerShown) brandGradient();
         else {
             brand.getPaint().setShader(null);
-            brand.setTextColor(GOLD);
+            brand.setTextColor(Ds.accent(top));
             brand.invalidate();
         }
-        if (navBar != null) navBar.setTone(top, top ? 0x8CFFFFFF : 0x4D000000);
+        if (navBar != null) navBar.setTone(top, Color.TRANSPARENT);
         for (TextView p : navPills) styleTab(p);
         nowPill.setTextColor(Ds.text(top));
         pillRow.setBackground(round(top ? 0x99FFFFFF : 0x14FFFFFF, top ? 0x1F000000 : 0x2EFFFFFF, u(Ds.S1)));
@@ -1116,8 +933,12 @@ final class StageB {
         }
         wave.setLight(top);
         flow.setLight(top);
-        if (playerShown) backdrop.setBackground(new PlayerBackdrop(isRtl(), tone.hero));
-        else if (currentMatch() != null) fillMatch(currentMatch());
+        backdrop.setVisibility(playerShown ? View.VISIBLE : View.GONE);
+        flow.setVisibility(playerShown ? View.VISIBLE : View.GONE);
+        if (playerShown) {
+            // The day's sky is light under the player too: its veil is the strongest dark one, for the white words.
+            backdrop.setBackground(new PlayerBackdrop(isRtl(), top ? tone.hero : Math.min(tone.hero, WallTone.LIGHT_ABOVE)));
+        }
         boolean cl = chipsLight();
         for (int i = 0; i < 3; i++) {
             styleChip(chipViews[i], chipViews[i].isFocused() && !chipViews[i].isInTouchMode());
@@ -1127,10 +948,11 @@ final class StageB {
         }
     }
 
-    /** 4.17.0-tv: a chip is a solid card; under the remote its border is the accent (no glow, no glass). */
+    /** 4.17.0-tv: a chip is a solid card; under the remote it stands in a ring of the accent, a gap between (4.18.0). */
     private void styleChip(View v, boolean focused) {
         boolean cl = chipsLight();
-        Soft.background(v, focused ? Ds.cardFocused(tv, cl, Ds.R_CARD) : Ds.card(tv, cl, Ds.R_CARD), focused);
+        Soft.background(v, Ds.card(tv, cl, Ds.R_CARD), focused);
+        Soft.ring(v, focused ? Ds.ring(tv, Ds.accent(cl), u(Ds.R_CARD)) : null, focused);
     }
 
     private void styleNav(TextView pill, boolean focused) {
@@ -1159,7 +981,8 @@ final class StageB {
     void styleTab(TextView pill) {
         pill.setBackground(null);
         pill.setForeground(null);
-        pill.setTextColor(navBar != null && navBar.light() ? INK : Color.WHITE);
+        pill.setCompoundDrawablesRelative(new Icon((Integer) pill.getTag(), ink(navBar != null && navBar.light()),
+                u(Ds.ICON)), null, null, null);
     }
 
     /** The badge's words: the free memory now (each minute with the clock, and after a clean). */
@@ -1238,12 +1061,12 @@ final class StageB {
         Soft.grow(v, to, u(6));
     }
 
-    /** A flat pill or button: glass at rest, white with dark words under the remote (the mockups' focus). */
+    /** A flat pill or button: glass at rest, the accent under the remote. */
     void styleFlat(TextView t, boolean focused, int restFill, int restRim, int radius, boolean light) {
         GradientDrawable d = new GradientDrawable();
         d.setCornerRadius(radius);
         if (focused) {
-            d.setColor(light ? INK : Color.WHITE);
+            d.setColor(Ds.accent(light)); // 4.18.0-tv: the one gold thing on the screen is under the remote
             Soft.textColor(t, light ? Color.WHITE : INK, true);
         } else {
             d.setColor(restFill);
@@ -1253,63 +1076,11 @@ final class StageB {
         Soft.background(t, d, focused);
         grow(t, focused ? 1.06f : 1f);
         if (focused) {
-            GradientDrawable halo = new GradientDrawable();
-            halo.setColor(Color.TRANSPARENT);
-            halo.setCornerRadius(radius + u(4));
-            halo.setStroke(u(4), light ? 0x590C0F17 : 0x59FFFFFF);
-            // outside the button, as the mockup's «box-shadow: 0 0 0 4px» (the parents do not clip)
-            Soft.ring(t, new android.graphics.drawable.InsetDrawable(halo, -u(4)), true);
+            // 4.18.0-tv: the button is filled with the accent, so its ring is the words' colour, a gap between them
+            Soft.ring(t, Ds.ring(tv, Ds.text(light), radius), true);
         } else {
             Soft.ring(t, null, false);
         }
-    }
-
-    private FrameLayout crestBox() {
-        FrameLayout box = new FrameLayout(home);
-        GradientDrawable circle = new GradientDrawable();
-        circle.setShape(GradientDrawable.OVAL);
-        circle.setColor(Color.WHITE);
-        box.setBackground(circle);
-        box.setPadding(u(Ds.S2), u(Ds.S2), u(Ds.S2), u(Ds.S2));
-        ImageView crest = new ImageView(home);
-        crest.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        box.addView(crest, new FrameLayout.LayoutParams(-1, -1));
-        return box;
-    }
-
-    private TextView heroButton(String word, View.OnClickListener click) {
-        final TextView b = Ds.text(tv, word, Ds.Type.BODY, Color.WHITE);
-        b.setTypeface(home.font(Ds.BOLD));
-        b.setId(View.generateViewId());
-        b.setGravity(Gravity.CENTER);
-        b.setSingleLine(true);
-        b.setPadding(u(Ds.S3), u(12), u(Ds.S3), u(12));
-        b.setFocusable(true);
-        b.setClickable(true);
-        // The match face keeps its dark backdrop on any wallpaper: its buttons are the dark-place ones.
-        styleHero(b, false);
-        b.setOnFocusChangeListener((v, f) -> {
-            styleHero(b, f && !v.isInTouchMode());
-            if (b == remindBtn) styleRemind();
-        });
-        b.setOnClickListener(click);
-        return b;
-    }
-
-    /**
-     * 4.17.0-tv: the match face's one primary action («تفاصيل المباراة») is the solid accent at rest (rule 1 and 3);
-     * the other two are glass outlines. Under the remote, any of them is white.
-     */
-    private void styleHero(TextView b, boolean focused) {
-        if (b == detailsBtn && !focused) {
-            GradientDrawable d = round(Ds.ACCENT, Color.TRANSPARENT, u(Ds.R_PILL));
-            Soft.background(b, d, false);
-            Soft.textColor(b, Ds.ON_ACCENT, false);
-            Soft.ring(b, null, false);
-            grow(b, 1f);
-            return;
-        }
-        styleFlat(b, focused, 0x1FFFFFFF, 0x33FFFFFF, u(Ds.R_PILL), false);
     }
 
     private FrameLayout roundButton(int icon, String desc, View.OnClickListener click) {
@@ -1335,7 +1106,7 @@ final class StageB {
         bg.setShape(GradientDrawable.OVAL);
         int fg;
         if (focused) {
-            bg.setColor(light ? INK : Color.WHITE);
+            bg.setColor(Ds.accent(light));
             fg = light ? Color.WHITE : INK;
         } else {
             bg.setColor(light ? 0x1A000000 : 0x1AFFFFFF);
@@ -1389,21 +1160,22 @@ final class StageB {
     private void styleTool(TextView t, boolean focused, boolean on) {
         boolean light = topLight();
         // 4.17.0-tv: a feature that is on shows the one accent (rule 3), as the play button and the remote's ring.
-        int blue = Ds.accent(light);
+        // 4.18.0-tv: in the words' colour, not gold: gold is the remote's.
+        int mark = ink(light);
         GradientDrawable d = new GradientDrawable();
         d.setCornerRadius(u(Ds.R_PILL));
         if (focused) {
-            d.setColor(light ? INK : Color.WHITE);
+            d.setColor(Ds.accent(light));
         } else {
-            d.setColor(on ? (blue & 0x00FFFFFF) | 0x33000000 : (light ? 0x66FFFFFF : Color.TRANSPARENT));
-            d.setStroke(Math.max(1, u(1.5f)), on ? (blue & 0x00FFFFFF) | 0xCC000000 : (light ? 0x33000000 : 0x38FFFFFF));
+            d.setColor(on ? (mark & 0x00FFFFFF) | 0x33000000 : (light ? 0x66FFFFFF : Color.TRANSPARENT));
+            d.setStroke(Math.max(1, u(1.5f)), on ? (mark & 0x00FFFFFF) | 0xCC000000 : (light ? 0x33000000 : 0x38FFFFFF));
         }
         Soft.background(t, d, focused);
         int words = focused ? (light ? Color.WHITE : INK) : ink(light, 0xF2);
         Soft.textColor(t, words, focused);
         Object tag = t.getTag();
         if (tag instanceof Integer) {
-            Drawable ic = new Icon((Integer) tag, focused ? words : (on ? blue : words), u(Ds.ICON));
+            Drawable ic = new Icon((Integer) tag, focused ? words : (on ? mark : words), u(Ds.ICON));
             Soft.startIcon(t, ic, focused);
             t.setCompoundDrawablePadding(u(Ds.S1));
         }
@@ -1411,63 +1183,6 @@ final class StageB {
     }
 
     // ================================================================ drawings
-
-    /** The hero behind a match: the two clubs' colours split on the diagonal, dark where the words are, fading down. */
-    private final class MatchBackdrop extends Drawable {
-        private final int homeCol;
-        private final int awayCol;
-        private final boolean rtl;
-        private final float fadeFrom;
-        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-
-        MatchBackdrop(int homeCol, int awayCol, boolean rtl, float fadeFrom) {
-            this.homeCol = homeCol;
-            this.awayCol = awayCol;
-            this.rtl = rtl;
-            this.fadeFrom = fadeFrom;
-        }
-
-        @Override public void draw(Canvas c) {
-            Rect b = getBounds();
-            int w = b.width();
-            int h = b.height();
-            if (w <= 0 || h <= 0) return;
-            int save = c.saveLayer(b.left, b.top, b.right, b.bottom, null);
-            // The away club's colour where the crests are (the end side), the home club's toward the words.
-            int startCol = rtl ? awayCol : homeCol;
-            int endCol = rtl ? homeCol : awayCol;
-            paint.setShader(new LinearGradient(0, 0, w, h * 1.4f,
-                    new int[]{darken(startCol), darken(startCol), 0xFFE8E8E8, darken(endCol), darken(endCol)},
-                    new float[]{0f, 0.48f, 0.485f, 0.49f, 1f}, Shader.TileMode.CLAMP));
-            c.drawRect(b, paint);
-            // Dark where the words sit (the start side: the right in Arabic).
-            float ax = rtl ? w : 0;
-            float bx = rtl ? 0 : w;
-            paint.setShader(new LinearGradient(ax, 0, bx, 0,
-                    new int[]{0xD90B1230, 0xD90B1230, 0x000B1230},
-                    new float[]{0f, 0.25f, 0.70f}, Shader.TileMode.CLAMP));
-            c.drawRect(b, paint);
-            // Fades into the wallpaper toward the chips.
-            paint.setShader(new LinearGradient(0, 0, 0, h, new int[]{0xFF000000, 0xFF000000, 0x00000000},
-                    new float[]{0f, fadeFrom, 1f}, Shader.TileMode.CLAMP));
-            paint.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_IN));
-            c.drawRect(b, paint);
-            paint.setXfermode(null);
-            paint.setShader(null);
-            c.restoreToCount(save);
-        }
-
-        private int darken(int col) {
-            float[] hsv = new float[3];
-            Color.colorToHSV(col, hsv);
-            hsv[2] = Math.min(hsv[2], 0.72f);
-            return Color.HSVToColor(hsv);
-        }
-
-        @Override public void setAlpha(int a) { paint.setAlpha(a); }
-        @Override public void setColorFilter(ColorFilter cf) { paint.setColorFilter(cf); }
-        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
-    }
 
     /**
      * The hero behind the player, fading down into the wallpaper: on a dark wallpaper a navy veil (stronger on a
@@ -1549,9 +1264,9 @@ final class StageB {
                 c.drawRoundRect(ring, rad + u(4), rad + u(4), paint);
                 paint.setShader(null);
             }
-            // 4.17.0-tv: the primary action in the one solid accent (rules 1, 3 and 6).
+            // 4.18.0-tv: solid in the words' colour at rest, the accent only under the remote.
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(Ds.accent(light));
+            paint.setColor(focused ? Ds.accent(light) : ink(light));
             c.drawRoundRect(r, rad, rad, paint);
         }
 
@@ -2022,7 +1737,7 @@ final class StageB {
     static final class Icon extends Drawable {
         static final int PLAY = 0, PAUSE = 1, NEXT = 2, PREV = 3, REPEAT = 4, LIST = 5, POWER = 6, BELL = 7,
                 MOSQUE = 8, BALL = 9, CHECK = 10, PIN = 11, APPS = 12, RADIO = 13, QUICK = 14, MEMORY = 15,
-                HOME = 16, GEAR = 17, CLOUD = 18, MOON = 19;
+                HOME = 16, GEAR = 17, CLOUD = 18, MOON = 19, INPUT = 20, MORE = 21;
 
         /** 4.17.0-tv: kept for the callers; the icons are drawn lines now, no font to load. */
         static void init(Context c) {
@@ -2268,6 +1983,15 @@ final class StageB {
                     arc(12, 11, 5, -10, -150, u);
                     arc(7, 14, 4, 270, -180, u);
                     p.close();
+                    break;
+                case INPUT: // the TV and its foot
+                    o.set(3.5f * u, 5 * u, 20.5f * u, 16.5f * u);
+                    p.addRoundRect(o, 1.5f * u, 1.5f * u, Path.Direction.CW);
+                    p.moveTo(8.5f * u, 20 * u);
+                    p.lineTo(15.5f * u, 20 * u);
+                    break;
+                case MORE:
+                    for (int i = 0; i < 3; i++) c.drawCircle((5 + i * 7) * u, 12 * u, 1.6f * u, dot);
                     break;
                 case APPS:
                 default:

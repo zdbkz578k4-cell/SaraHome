@@ -173,14 +173,17 @@ final class LiquidTabBar extends LinearLayout {
         float rad = h / 2f;
         if (shaderH != (int) h || shaderLight != light) shaders((int) h);
         // the shared glass: one capsule for the group, a light rim brighter on its upper edge
-        r.set(0, 0, w, h);
-        fill.setShader(null);
-        fill.setColor(restFill);
-        c.drawRoundRect(r, rad, rad, fill);
-        r.inset(hair / 2f, hair / 2f);
-        rim.setStrokeWidth(hair);
-        rim.setShader(rimShader);
-        c.drawRoundRect(r, rad - hair / 2f, rad - hair / 2f, rim);
+        // (4.18.0-tv: none of it with no fill, when the icons stand alone in the sky; the lens stays)
+        if (restFill != 0) {
+            r.set(0, 0, w, h);
+            fill.setShader(null);
+            fill.setColor(restFill);
+            c.drawRoundRect(r, rad, rad, fill);
+            r.inset(hair / 2f, hair / 2f);
+            rim.setStrokeWidth(hair);
+            rim.setShader(rimShader);
+            c.drawRoundRect(r, rad - hair / 2f, rad - hair / 2f, rim);
+        }
         // the lens: clear glass taller than the bar, a bright rim and a shine along its top
         if (alpha > 0.01f && lensR > lensL) {
             int a = Math.round(255 * alpha);
@@ -192,9 +195,9 @@ final class LiquidTabBar extends LinearLayout {
             lensFill.setShader(lensShader);
             lensFill.setAlpha(a);
             c.drawRoundRect(r, lr, lr, lensFill);
-            lensRim.setStrokeWidth(hair * 1.5f);
-            lensRim.setColor(light ? 0x660C0F17 : 0xE6FFFFFF);
-            lensRim.setAlpha(Math.round((light ? 0x66 : 0xE6) * alpha));
+            lensRim.setStrokeWidth(hair * 2f);
+            lensRim.setColor(Ds.accent(light)); // 4.18.0-tv: gold marks the focus here too
+            lensRim.setAlpha(a);
             c.drawRoundRect(r, lr, lr, lensRim);
             // the shine: a thin bright arc just inside the upper rim
             in.set(r);
