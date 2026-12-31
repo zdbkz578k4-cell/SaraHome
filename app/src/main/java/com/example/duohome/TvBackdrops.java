@@ -110,7 +110,7 @@ final class TvBackdrops {
 
     static final class Metrics {
 
-        static final float R_CARD = 14f;
+        static final float R_CARD = Ds.R_CARD; // 4.17.0-tv: 16, concentric inside the dock's 32
         static final float R_PILL = 12f;
 
         static final float STROKE_HAIRLINE = 1f;

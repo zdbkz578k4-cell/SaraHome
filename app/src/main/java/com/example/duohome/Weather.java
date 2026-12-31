@@ -458,7 +458,9 @@ final class Weather {
             stroke.setColor(color);
             stroke.setStyle(Paint.Style.STROKE);
             stroke.setStrokeCap(Paint.Cap.ROUND);
-            stroke.setStrokeWidth(Math.max(1.5f, sizePx * 0.075f));
+            // 4.17.0-tv: the home's line icons: 1.5 on the 24 grid, round ends and joins
+            stroke.setStrokeWidth(StageB.Icon.lineWidth(sizePx));
+            stroke.setStrokeJoin(Paint.Join.ROUND);
             fill.setColor(color);
         }
 
@@ -479,7 +481,7 @@ final class Weather {
                     Path bite = new Path();
                     bite.addCircle(16 * u, 9 * u, 6.5f * u, Path.Direction.CW);
                     moon.op(bite, Path.Op.DIFFERENCE);
-                    c.drawPath(moon, fill);
+                    c.drawPath(moon, stroke);
                     break;
                 }
                 case PARTLY:
@@ -522,7 +524,7 @@ final class Weather {
         }
 
         private void sun(Canvas c, float cx, float cy, float u) {
-            c.drawCircle(cx, cy, 4 * u, fill);
+            c.drawCircle(cx, cy, 4 * u, stroke);
             for (int i = 0; i < 8; i++) {
                 double a = Math.PI / 4 * i;
                 c.drawLine((float) (cx + Math.cos(a) * 6.5 * u), (float) (cy + Math.sin(a) * 6.5 * u),
@@ -531,12 +533,17 @@ final class Weather {
         }
 
         private void cloud(Canvas c, float cx, float cy, float u) {
+            // 4.17.0-tv: one outline (the three shapes joined), drawn as a line like the home's other icons
             path.reset();
             oval.set(cx - 8 * u, cy - 2 * u, cx + 8 * u, cy + 5 * u);
             path.addRoundRect(oval, 3.5f * u, 3.5f * u, Path.Direction.CW);
-            path.addCircle(cx - 3 * u, cy - 1.5f * u, 4 * u, Path.Direction.CW);
-            path.addCircle(cx + 2.5f * u, cy - 3 * u, 5 * u, Path.Direction.CW);
-            c.drawPath(path, fill);
+            Path puff = new Path();
+            puff.addCircle(cx - 3 * u, cy - 1.5f * u, 4 * u, Path.Direction.CW);
+            path.op(puff, Path.Op.UNION);
+            puff.reset();
+            puff.addCircle(cx + 2.5f * u, cy - 3 * u, 5 * u, Path.Direction.CW);
+            path.op(puff, Path.Op.UNION);
+            c.drawPath(path, stroke);
         }
 
         @Override

@@ -101,17 +101,24 @@ adb shell input keyevent MEDIA_PLAY
 WAIT=12 shot b-quran-play-night
 adb shell input keyevent MEDIA_PAUSE
 
-# 4.15.1-tv: the memory badge beside the clock and the settings' «سريع», reached the way the owner's remote does
-# (no MENU key): up to the top bar (extra presses bounce at the top), left to the badge, OK cleans; then right to
-# «الإعدادات», OK opens the settings, OK on «سريع»'s first row cleans there.
+# 4.17.0-tv: «المزيد» (the memory and its clean, the recent apps; the badge beside the clock shows only when the
+# memory is low, so the emulator's top bar has none) and the settings' «سريع», reached the way the owner's remote
+# does (no MENU key): up to the top bar (extra presses bounce at the top), left to «المزيد», OK opens the sheet, OK on
+# its first button cleans; back, then right to «الإعدادات», OK opens the settings, OK on «سريع»'s first row cleans.
 for face in b a; do
   set_pref tv_face "$face"
   start_home
   for _ in 1 2 3 4 5; do adb shell input keyevent DPAD_UP; done
   for _ in 1 2 3 4; do adb shell input keyevent DPAD_LEFT; done
-  WAIT=1 shot "$face-mem-badge"
+  WAIT=1 shot "$face-more"
   adb shell input keyevent DPAD_CENTER
-  WAIT=3 shot "$face-mem-badge-clean"
+  WAIT=2 shot "$face-more-sheet"
+  adb shell input keyevent DPAD_UP
+  adb shell input keyevent DPAD_UP
+  adb shell input keyevent DPAD_CENTER
+  WAIT=3 shot "$face-more-clean"
+  adb shell input keyevent BACK
+  sleep 1
   adb shell input keyevent DPAD_RIGHT
   WAIT=1 shot "$face-settings-tab"
   adb shell input keyevent DPAD_CENTER

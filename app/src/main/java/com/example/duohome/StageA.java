@@ -50,7 +50,9 @@ final class StageA {
     private static final int GOLD_DARK = 0xFF8A5B14;
     private static final int TEXT = 0xFFF3F5FA;
     private static final int SOFT = 0xB3E3E8F2;
-    private static final int CARD = 0xB80E1530;
+    /** 4.17.0-tv: the cards' corner, and the parts inside them (concentric: 24 less the 16 between). */
+    private static final float CARD_R = 24f;
+    private static final float INNER = 8f;
     private static final int MAX_ROWS = 3;
 
     static boolean chosen(android.content.SharedPreferences prefs) {
@@ -98,11 +100,11 @@ final class StageA {
         matchCard = mCard;
         LinearLayout mHead = new LinearLayout(home);
         mHead.setGravity(Gravity.CENTER_VERTICAL);
-        mHead.addView(tv.text(Lang.t("المباريات"), 16f, GOLD, 700), new LinearLayout.LayoutParams(0, -2, 1f));
+        mHead.addView(Ds.text(tv, Lang.t("المباريات"), Ds.Type.HEADLINE, TEXT), new LinearLayout.LayoutParams(0, -2, 1f));
         allPill = pill(Lang.t("كل المباريات"));
         allPill.setOnClickListener(v -> b.openAllMatches());
-        mHead.addView(allPill, new LinearLayout.LayoutParams(-2, u(28)));
-        mCard.addView(mHead, new LinearLayout.LayoutParams(-1, u(30)));
+        mHead.addView(allPill, new LinearLayout.LayoutParams(-2, u(Ds.TARGET)));
+        mCard.addView(mHead, new LinearLayout.LayoutParams(-1, u(Ds.TARGET)));
         rowsBox = new LinearLayout(home);
         rowsBox.setOrientation(LinearLayout.VERTICAL);
         rowsBox.setClipChildren(false);
@@ -110,7 +112,7 @@ final class StageA {
         LinearLayout.LayoutParams rbLp = new LinearLayout.LayoutParams(-1, 0, 1f);
         rbLp.topMargin = u(8);
         mCard.addView(rowsBox, rbLp);
-        empty = tv.text(Lang.t("لا مباريات قريبة لأنديتك ودورياتك — اخترها من الإعدادات"), 14f, SOFT, 500);
+        empty = Ds.text(tv, Lang.t("لا مباريات قريبة لأنديتك ودورياتك — اخترها من الإعدادات"), Ds.Type.BODY, SOFT);
         empty.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams eLp = new LinearLayout.LayoutParams(-1, 0, 1f);
         mCard.addView(empty, eLp);
@@ -123,7 +125,7 @@ final class StageA {
         col.setClipChildren(false);
         col.setClipToPadding(false);
         LinearLayout.LayoutParams colLp = new LinearLayout.LayoutParams(0, -1, 0.47f);
-        colLp.setMarginStart(u(14));
+        colLp.setMarginStart(u(Ds.S2));
         root.addView(col, colLp);
 
         prayerCard = new FrameLayout(home);
@@ -140,42 +142,43 @@ final class StageA {
         prayerCard.setOnClickListener(v -> tv.openPrayerNewsModal());
         LinearLayout p = new LinearLayout(home);
         p.setOrientation(LinearLayout.VERTICAL);
-        p.setPadding(u(16), u(12), u(16), u(12));
+        p.setPadding(u(Ds.S2), u(Ds.S2), u(Ds.S2), u(Ds.S2));
         LinearLayout pHead = new LinearLayout(home);
         pHead.setGravity(Gravity.CENTER_VERTICAL);
-        pHead.addView(tv.text(Lang.t("الصلاة والطقس"), 16f, GOLD, 700), new LinearLayout.LayoutParams(0, -2, 1f));
-        prayerCity = tv.text("", 12f, SOFT, 500);
+        pHead.addView(Ds.text(tv, Lang.t("الصلاة والطقس"), Ds.Type.HEADLINE, TEXT), new LinearLayout.LayoutParams(0, -2, 1f));
+        prayerCity = Ds.text(tv, "", Ds.Type.CAPTION, SOFT);
         prayerCity.setSingleLine(true);
         pHead.addView(prayerCity, new LinearLayout.LayoutParams(-2, -2));
         p.addView(pHead, new LinearLayout.LayoutParams(-1, -2));
-        TextView nextLabel = tv.text(Lang.t("الصلاة القادمة"), 12.5f, GOLD, 700);
+        TextView nextLabel = Ds.text(tv, Lang.t("الصلاة القادمة"), Ds.Type.CAPTION, SOFT);
         LinearLayout.LayoutParams nlLp = new LinearLayout.LayoutParams(-1, -2);
         nlLp.topMargin = u(4);
         p.addView(nextLabel, nlLp);
         LinearLayout nextRow = new LinearLayout(home);
         nextRow.setGravity(Gravity.BOTTOM);
-        nextName = tv.text("", 26f, TEXT, 700);
+        nextName = Ds.text(tv, "", Ds.Type.HEADLINE, TEXT);
         nextName.setSingleLine(true);
         nextName.setIncludeFontPadding(false);
         nextRow.addView(nextName, new LinearLayout.LayoutParams(0, -2, 1f));
-        nextLeft = tv.text("", 13.5f, GOLD, 700);
+        // the key figure: the one accent (rule 3)
+        nextLeft = Ds.text(tv, "", Ds.Type.BODY, GOLD);
         nextLeft.setSingleLine(true);
         nextRow.addView(nextLeft, new LinearLayout.LayoutParams(-2, -2));
         LinearLayout.LayoutParams nrLp = new LinearLayout.LayoutParams(-1, -2);
-        nrLp.topMargin = u(2);
+        nrLp.topMargin = 0;
         p.addView(nextRow, nrLp);
         strip = new LinearLayout(home);
         strip.setOrientation(LinearLayout.HORIZONTAL);
         // 4.14.2-tv: the strip, the weather row and their gaps a little shorter: the card's contents were about 18
         // units taller than the card, and the weather row was cut in half (the emulator's shot of 4.14.1).
-        LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(-1, u(42));
-        sLp.topMargin = u(7);
+        LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(-1, u(Ds.TARGET));
+        sLp.topMargin = u(Ds.S1);
         p.addView(strip, sLp);
         weatherRow = new LinearLayout(home);
         weatherRow.setOrientation(LinearLayout.HORIZONTAL);
         weatherRow.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams wLp = new LinearLayout.LayoutParams(-1, u(30));
-        wLp.topMargin = u(7);
+        LinearLayout.LayoutParams wLp = new LinearLayout.LayoutParams(-1, u(Ds.S4));
+        wLp.topMargin = u(Ds.S1);
         p.addView(weatherRow, wLp);
         prayerCard.addView(p, new FrameLayout.LayoutParams(-1, -1));
         col.addView(prayerCard, new LinearLayout.LayoutParams(-1, 0, 1f));
@@ -185,9 +188,9 @@ final class StageA {
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setClipChildren(false);
         bar.setClipToPadding(false);
-        bar.setPadding(u(12), 0, u(12), 0);
+        bar.setPadding(u(Ds.S2), 0, u(Ds.S2), 0);
         bar.setBackground(cardGlass(false));
-        LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(-1, u(66));
+        LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(-1, u(72));
         barLp.topMargin = u(8);
         col.addView(bar, barLp);
     }
@@ -205,38 +208,37 @@ final class StageA {
             topBar.addView(tv.luxuryUpdateStar, starLp);
         }
         TvHome.detach(b.brand);
-        b.brand.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, u(19));
+        Ds.style(tv, b.brand, Ds.Type.HEADLINE);
         topBar.addView(b.brand, new LinearLayout.LayoutParams(-2, -2));
         topBar.addView(new View(home), new LinearLayout.LayoutParams(0, 1, 1f));
         topBar.setClipChildren(false);
-        topBar.addView(b.navBar(16, 6, 4), new LinearLayout.LayoutParams(-2, -2));
+        topBar.addView(b.navBar(Ds.S2, 4, 4), new LinearLayout.LayoutParams(-2, -2));
         topBar.addView(new View(home), new LinearLayout.LayoutParams(0, 1, 1f));
         LinearLayout when = new LinearLayout(home);
         when.setOrientation(LinearLayout.VERTICAL);
         when.setGravity(Gravity.END);
         TvHome.detach(b.clock);
         b.clock.setIncludeFontPadding(false);
-        b.clock.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, u(25));
+        Ds.style(tv, b.clock, Ds.Type.HEADLINE);
         when.addView(b.clock, new LinearLayout.LayoutParams(-2, -2));
         if (date == null) {
-            date = tv.text("", 11.5f, SOFT, 500);
+            date = Ds.text(tv, "", Ds.Type.CAPTION, SOFT);
             date.setSingleLine(true);
             date.setIncludeFontPadding(false);
         }
         TvHome.detach(date);
         LinearLayout.LayoutParams dLp = new LinearLayout.LayoutParams(-2, -2);
-        dLp.topMargin = u(2);
         when.addView(date, dLp);
         // 4.15.0-tv: the free memory beside the clock (OK cleans)
         TvHome.detach(b.memBadge);
         LinearLayout.LayoutParams mbLp = new LinearLayout.LayoutParams(-2, -2);
-        mbLp.setMarginEnd(u(14));
+        mbLp.setMarginEnd(u(Ds.S2));
         topBar.addView(b.memBadge, mbLp);
         topBar.addView(when, new LinearLayout.LayoutParams(-2, -2));
         LinearLayout.LayoutParams tbLp = (LinearLayout.LayoutParams) topBar.getLayoutParams();
         if (tbLp != null) {
             // 4.14.1-tv: tall enough for the clock and the date under it (the owner's photo: the date was cut in half).
-            tbLp.height = u(62);
+            tbLp.height = u(56);
             topBar.setLayoutParams(tbLp);
         }
 
@@ -245,32 +247,33 @@ final class StageA {
         for (View v : new View[]{b.nextBtn, b.playBtn, b.prevBtn, b.playerTitle, b.playerSub, b.wave, b.libraryBtn, b.eq}) {
             TvHome.detach(v);
         }
-        bar.addView(b.nextBtn, new LinearLayout.LayoutParams(u(34), u(34)));
-        LinearLayout.LayoutParams ppLp = new LinearLayout.LayoutParams(u(52), u(44));
-        ppLp.setMargins(u(6), 0, u(6), 0);
+        bar.addView(b.nextBtn, new LinearLayout.LayoutParams(u(Ds.TARGET), u(Ds.TARGET)));
+        LinearLayout.LayoutParams ppLp = new LinearLayout.LayoutParams(u(64), u(Ds.TARGET));
+        ppLp.setMargins(u(Ds.S1), 0, u(Ds.S1), 0);
         bar.addView(b.playBtn, ppLp);
-        bar.addView(b.prevBtn, new LinearLayout.LayoutParams(u(34), u(34)));
+        bar.addView(b.prevBtn, new LinearLayout.LayoutParams(u(Ds.TARGET), u(Ds.TARGET)));
         LinearLayout words = new LinearLayout(home);
         words.setOrientation(LinearLayout.VERTICAL);
         LinearLayout titleRow = new LinearLayout(home);
         titleRow.setGravity(Gravity.CENTER_VERTICAL);
-        b.playerTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, u(15.5f));
+        Ds.style(tv, b.playerTitle, Ds.Type.BODY);
+        b.playerTitle.setTypeface(home.font(Ds.BOLD));
         titleRow.addView(b.playerTitle, new LinearLayout.LayoutParams(0, -2, 1f));
-        LinearLayout.LayoutParams eqLp = new LinearLayout.LayoutParams(u(16), u(10));
-        eqLp.setMarginStart(u(6));
+        LinearLayout.LayoutParams eqLp = new LinearLayout.LayoutParams(u(16), u(12));
+        eqLp.setMarginStart(u(Ds.S1));
         titleRow.addView(b.eq, eqLp);
         words.addView(titleRow, new LinearLayout.LayoutParams(-1, -2));
-        b.playerSub.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, u(11.5f));
+        Ds.style(tv, b.playerSub, Ds.Type.CAPTION);
         words.addView(b.playerSub, new LinearLayout.LayoutParams(-1, -2));
         LinearLayout.LayoutParams wvLp = new LinearLayout.LayoutParams(-1, u(16));
-        wvLp.topMargin = u(2);
+        wvLp.topMargin = u(4);
         words.addView(b.wave, wvLp);
         LinearLayout.LayoutParams wdLp = new LinearLayout.LayoutParams(0, -2, 1f);
-        wdLp.setMarginStart(u(10));
-        wdLp.setMarginEnd(u(8));
+        wdLp.setMarginStart(u(Ds.S2));
+        wdLp.setMarginEnd(u(Ds.S2));
         bar.addView(words, wdLp);
-        b.libraryBtn.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, u(12f));
-        bar.addView(b.libraryBtn, new LinearLayout.LayoutParams(-2, u(32)));
+        Ds.style(tv, b.libraryBtn, Ds.Type.BODY);
+        bar.addView(b.libraryBtn, new LinearLayout.LayoutParams(-2, u(Ds.TARGET)));
 
         heroRow.removeAllViews();
         heroRow.setGravity(Gravity.TOP);
@@ -278,8 +281,8 @@ final class StageA {
         heroRow.addView(root, new LinearLayout.LayoutParams(-1, -1));
         LinearLayout.LayoutParams hLp = (LinearLayout.LayoutParams) heroRow.getLayoutParams();
         if (hLp != null) {
-            hLp.height = u(StageB.STAGE_H - 26f);
-            hLp.topMargin = u(4);
+            hLp.height = u(304);
+            hLp.topMargin = u(Ds.S1);
             heroRow.setLayoutParams(hLp);
         }
         fillMatches();
@@ -384,7 +387,7 @@ final class StageA {
             final Matches.Match m = list.get(i);
             FrameLayout row = matchRow(m);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, 0, 1f);
-            if (i > 0) lp.topMargin = u(8);
+            if (i > 0) lp.topMargin = u(Ds.S1);
             rowsBox.addView(row, lp);
             rows.add(row);
             rowMatches.add(m);
@@ -422,21 +425,22 @@ final class StageA {
         LinearLayout in = new LinearLayout(home);
         in.setOrientation(LinearLayout.HORIZONTAL);
         in.setGravity(Gravity.CENTER_VERTICAL);
-        in.setPadding(u(14), 0, u(14), 0);
-        in.addView(medallion(m.homeId, homeName, homeCol), new LinearLayout.LayoutParams(u(38), u(38)));
+        in.setPadding(u(Ds.S2), 0, u(Ds.S2), 0);
+        in.addView(medallion(m.homeId, homeName, homeCol), new LinearLayout.LayoutParams(u(40), u(40)));
         final TextView hName = name(homeName, Gravity.START);
         LinearLayout.LayoutParams hnLp = new LinearLayout.LayoutParams(0, -2, 1f);
-        hnLp.setMarginStart(u(10));
+        hnLp.setMarginStart(u(Ds.S1));
         in.addView(hName, hnLp);
 
         LinearLayout mid = new LinearLayout(home);
         mid.setOrientation(LinearLayout.VERTICAL);
         mid.setGravity(Gravity.CENTER_HORIZONTAL);
         long now = System.currentTimeMillis();
-        final TextView when = tv.text("", 16f, TEXT, 700);
+        final TextView when = Ds.text(tv, "", Ds.Type.BODY, TEXT);
+        when.setTypeface(home.font(Ds.BOLD));
         when.setSingleLine(true);
         when.setGravity(Gravity.CENTER);
-        final TextView sub = tv.text("", 11f, SOFT, 500);
+        final TextView sub = Ds.text(tv, "", Ds.Type.CAPTION, SOFT);
         sub.setSingleLine(true);
         sub.setGravity(Gravity.CENTER);
         if (m.live || m.hasScore()) {
@@ -453,15 +457,15 @@ final class StageA {
         }
         mid.addView(when, new LinearLayout.LayoutParams(-2, -2));
         mid.addView(sub, new LinearLayout.LayoutParams(-2, -2));
-        LinearLayout.LayoutParams midLp = new LinearLayout.LayoutParams(u(150), -2);
-        midLp.setMargins(u(6), 0, u(6), 0);
+        LinearLayout.LayoutParams midLp = new LinearLayout.LayoutParams(u(152), -2);
+        midLp.setMargins(u(Ds.S1), 0, u(Ds.S1), 0);
         in.addView(mid, midLp);
 
         final TextView aName = name(awayName, Gravity.END);
         LinearLayout.LayoutParams anLp = new LinearLayout.LayoutParams(0, -2, 1f);
-        anLp.setMarginEnd(u(10));
+        anLp.setMarginEnd(u(Ds.S1));
         in.addView(aName, anLp);
-        in.addView(medallion(m.awayId, awayName, awayCol), new LinearLayout.LayoutParams(u(38), u(38)));
+        in.addView(medallion(m.awayId, awayName, awayCol), new LinearLayout.LayoutParams(u(40), u(40)));
         row.addView(in, new FrameLayout.LayoutParams(-1, -1));
 
         final int startCol = homeCol;
@@ -475,7 +479,7 @@ final class StageA {
             Soft.textColor(when, words, f);
             if (!m.live) Soft.textColor(sub, f ? 0xB30C0F17 : SOFT, f);
             boolean asked = Matches.reminded(home.prefs, m.id);
-            when.setCompoundDrawablesRelative(asked ? new StageB.Icon(StageB.Icon.CHECK, f ? StageB.INK : GOLD, u(14)) : null,
+            when.setCompoundDrawablesRelative(asked ? new StageB.Icon(StageB.Icon.CHECK, words, u(Ds.ICON)) : null,
                     null, null, null);
             when.setCompoundDrawablePadding(u(4));
             b.grow(row, f ? 1.025f : 1f);
@@ -502,7 +506,8 @@ final class StageA {
     }
 
     private TextView name(String s, int gravity) {
-        TextView t = tv.text(s, 16f, TEXT, 700);
+        TextView t = Ds.text(tv, s, Ds.Type.BODY, TEXT);
+        t.setTypeface(home.font(Ds.BOLD));
         t.setSingleLine(true);
         t.setEllipsize(TextUtils.TruncateAt.END);
         t.setGravity(gravity | Gravity.CENTER_VERTICAL);
@@ -515,10 +520,10 @@ final class StageA {
         circle.setShape(GradientDrawable.OVAL);
         circle.setColor(tv.medallionFill(teamId));
         box.setBackground(circle);
-        box.setPadding(u(6), u(6), u(6), u(6));
+        box.setPadding(u(Ds.S1), u(Ds.S1), u(Ds.S1), u(Ds.S1));
         ImageView crest = new ImageView(home);
         crest.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        crest.setImageDrawable(home.crestFor(teamId, name, u(26), color));
+        crest.setImageDrawable(home.crestFor(teamId, name, u(24), color));
         box.addView(crest, new FrameLayout.LayoutParams(-1, -1));
         return box;
     }
@@ -552,57 +557,61 @@ final class StageA {
             LinearLayout cell = new LinearLayout(home);
             cell.setOrientation(LinearLayout.VERTICAL);
             cell.setGravity(Gravity.CENTER);
-            cell.setBackground(coming ? round(GOLD, 0, u(10)) : new LiquidCard(u(10), 0x29FFFFFF, 0x0AFFFFFF, false, u(1)));
-            TextView n = tv.text(home.getString(Prayers.NAMES[i]), 11.5f, coming ? StageB.INK : (past ? 0x80E3E8F2 : SOFT), 600);
+            // 4.17.0-tv: solid cells inside the solid card; the coming prayer is the active state, in the accent.
+            cell.setBackground(coming ? round(GOLD, 0, u(INNER)) : round(0x14FFFFFF, 0, u(INNER)));
+            TextView n = Ds.text(tv, home.getString(Prayers.NAMES[i]), Ds.Type.CAPTION, coming ? Ds.ON_ACCENT : (past ? 0x80E3E8F2 : SOFT));
             n.setSingleLine(true);
             n.setIncludeFontPadding(false);
-            TextView t = tv.text(home.localDigits(Prayers.timeText(home, home.prefs, times[i]).replaceAll("\\s*[^0-9:٠-٩]+$", "")),
-                    13.5f, coming ? StageB.INK : (past ? 0x80F3F5FA : TEXT), 700);
+            TextView t = Ds.text(tv, home.localDigits(Prayers.timeText(home, home.prefs, times[i]).replaceAll("\\s*[^0-9:٠-٩]+$", "")),
+                    Ds.Type.BODY, coming ? Ds.ON_ACCENT : (past ? 0x80F3F5FA : TEXT));
+            t.setTypeface(home.font(Ds.BOLD));
             t.setSingleLine(true);
             t.setIncludeFontPadding(false);
             cell.addView(n, new LinearLayout.LayoutParams(-2, -2));
             LinearLayout.LayoutParams tLp = new LinearLayout.LayoutParams(-2, -2);
-            tLp.topMargin = u(3);
+            tLp.topMargin = 0;
             cell.addView(t, tLp);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1f);
-            if (k > 0) lp.setMarginStart(u(6));
+            if (k > 0) lp.setMarginStart(u(Ds.S1));
             strip.addView(cell, lp);
         }
 
         weatherRow.removeAllViews();
         if (w != null) {
-            TextView temp = chip(ArabicText.deg((int) Math.round(w.temp)), 16f, true);
-            Drawable sky = new Weather.Icon(Weather.iconType(w.code, w.day), TEXT, u(18));
-            sky.setBounds(0, 0, u(18), u(18)); // a compound drawable draws nothing without bounds (the photo: a dot)
+            TextView temp = chip(ArabicText.deg((int) Math.round(w.temp)), Ds.Type.BODY, true);
+            Drawable sky = new Weather.Icon(Weather.iconType(w.code, w.day), TEXT, u(Ds.ICON));
+            sky.setBounds(0, 0, u(Ds.ICON), u(Ds.ICON)); // a compound drawable draws nothing without bounds (the photo: a dot)
             temp.setCompoundDrawablesRelative(sky, null, null, null);
-            temp.setCompoundDrawablePadding(u(6));
+            temp.setCompoundDrawablePadding(u(Ds.S1));
             weatherRow.addView(temp, chipLp(false));
             if (!Double.isNaN(w.max) && !Double.isNaN(w.min)) {
                 weatherRow.addView(chip("↑" + ArabicText.deg((int) Math.round(w.max)) + "  ↓"
-                        + ArabicText.deg((int) Math.round(w.min)), 11.5f, false), chipLp(true));
+                        + ArabicText.deg((int) Math.round(w.min)), Ds.Type.CAPTION, false), chipLp(true));
             }
-            if (w.rainToday >= 0) weatherRow.addView(chip(Lang.t("مطر ") + ArabicText.pct(w.rainToday), 11.5f, false), chipLp(true));
-            if (w.wind >= 0) weatherRow.addView(chip(Lang.t("رياح ") + home.localDigits((int) Math.round(w.wind)), 11.5f, false), chipLp(true));
-            if (w.humidity >= 0) weatherRow.addView(chip(Lang.t("رطوبة ") + ArabicText.pct(w.humidity), 11.5f, false), chipLp(true));
+            if (w.rainToday >= 0) weatherRow.addView(chip(Lang.t("مطر ") + ArabicText.pct(w.rainToday), Ds.Type.CAPTION, false), chipLp(true));
+            if (w.wind >= 0) weatherRow.addView(chip(Lang.t("رياح ") + home.localDigits((int) Math.round(w.wind)), Ds.Type.CAPTION, false), chipLp(true));
+            if (w.humidity >= 0) weatherRow.addView(chip(Lang.t("رطوبة ") + ArabicText.pct(w.humidity), Ds.Type.CAPTION, false), chipLp(true));
         } else {
-            weatherRow.addView(chip(Lang.t("جارٍ تحديث الطقس…"), 11.5f, false), chipLp(false));
+            weatherRow.addView(chip(Lang.t("جارٍ تحديث الطقس…"), Ds.Type.CAPTION, false), chipLp(false));
         }
         prayerCard.setContentDescription(Lang.t("الصلاة والطقس") + "، " + nextName.getText() + "، " + nextLeft.getText());
         applyTone();
     }
 
-    private TextView chip(String s, float size, boolean strong) {
-        TextView c = tv.text(s, size, strong ? TEXT : SOFT, strong ? 700 : 500);
+    private TextView chip(String s, Ds.Type type, boolean strong) {
+        TextView c = Ds.text(tv, s, type, strong ? TEXT : SOFT);
+        if (strong) c.setTypeface(home.font(Ds.BOLD));
         c.setSingleLine(true);
         c.setGravity(Gravity.CENTER);
-        c.setPadding(u(strong ? 10 : 8), 0, u(strong ? 10 : 8), 0);
-        c.setBackground(new LiquidCard(u(10), strong ? 0x38FFFFFF : 0x29FFFFFF, strong ? 0x14FFFFFF : 0x0AFFFFFF, false, u(1)));
+        c.setPadding(u(Ds.S1), 0, u(Ds.S1), 0);
+        // 4.17.0-tv: solid, inside the solid card (no glass on content)
+        c.setBackground(round(strong ? 0x24FFFFFF : 0x14FFFFFF, 0, u(INNER)));
         return c;
     }
 
     private LinearLayout.LayoutParams chipLp(boolean gap) {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -1);
-        if (gap) lp.setMarginStart(u(6));
+        if (gap) lp.setMarginStart(u(Ds.S1));
         return lp;
     }
 
@@ -658,7 +667,7 @@ final class StageA {
 
     /** A word in the top bar (or «كل المباريات»): dark glass with a hairline at rest, white with ink under the remote. */
     void styleNav(TextView pill, boolean focused) {
-        b.styleFlat(pill, focused, 0x990E1530, 0x33FFFFFF, u(16), false);
+        b.styleFlat(pill, focused, 0x990E1530, 0x33FFFFFF, u(Ds.R_PILL), false);
     }
 
     // ---------------------------------------------------------------- pieces
@@ -682,35 +691,34 @@ final class StageA {
     private LinearLayout card() {
         LinearLayout c = new LinearLayout(home);
         c.setOrientation(LinearLayout.VERTICAL);
-        c.setPadding(u(14), u(12), u(14), u(14));
+        c.setPadding(u(Ds.S2), u(Ds.S2), u(Ds.S2), u(Ds.S2));
         c.setClipChildren(false);
         c.setClipToPadding(false);
         c.setBackground(cardGlass(false));
         return c;
     }
 
-    /** Dark glass; more solid on a light wallpaper, so the white words keep their contrast. */
+    /** A card's face: solid dark (4.17.0-tv; it was glass). */
     private android.graphics.drawable.Drawable cardGlass(boolean focused) {
-        WallTone tone = b.tone();
-        boolean light = tone != null && tone.heroLight();
-        // 4.14.2-tv: Liquid Glass (the owner's request): clearer at the top so the wallpaper shows through, a light
-        // rim on the upper edge; denser on a light wallpaper, so the white words keep their contrast.
-        return new LiquidCard(u(22), light ? 0xD9172040 : 0x94172040, light ? 0xE60E1530 : CARD, focused, u(1));
+        // 4.17.0-tv: the cards are content: solid (rule 6 keeps glass to the floating layer; the owner chose this over
+        // 4.14.2's glass cards). Dark on every wallpaper, so the white words keep their contrast; the accent rings
+        // the one under the remote, no glow.
+        return focused ? Ds.cardFocused(tv, false, CARD_R) : Ds.card(tv, false, CARD_R);
     }
 
     private TextView pill(String word) {
-        final TextView p = tv.text(word, 12f, Color.WHITE, 700);
+        final TextView p = Ds.text(tv, word, Ds.Type.BODY, Color.WHITE);
         p.setId(View.generateViewId());
         p.setGravity(Gravity.CENTER);
         p.setSingleLine(true);
-        p.setPadding(u(12), 0, u(12), 0);
+        p.setPadding(u(Ds.S2), 0, u(Ds.S2), 0);
         p.setFocusable(true);
         p.setClickable(true);
         p.setOnFocusChangeListener((v, f) -> styleNav(p, f && !v.isInTouchMode()));
         return p;
     }
 
-    /** A match row's glass: a soft fill and hairline, the two clubs' colours on its edges; white under the remote. */
+    /** A match row: a solid fill and hairline, the two clubs' colours on its edges; white under the remote. */
     private final class RowGlass extends Drawable {
         private final boolean focused;
         private final int startCol;
@@ -718,19 +726,15 @@ final class StageA {
         private final boolean rtl;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF r = new RectF();
-        /** 4.14.3-tv (performance): the rounded clip and the gradients are made once per size. */
+        /** 4.14.3-tv (performance): the rounded clip is made once per size. */
         private final android.graphics.Path clip = new android.graphics.Path();
-        private android.graphics.Shader fillShader, rimShader;
+        private boolean sized;
 
         @Override protected void onBoundsChange(Rect bd) {
-            float rad = u(16);
+            float rad = u(INNER);
             clip.reset();
             clip.addRoundRect(new RectF(bd), rad, rad, android.graphics.Path.Direction.CW);
-            fillShader = new android.graphics.LinearGradient(0, bd.top, 0, bd.bottom, 0x2EFFFFFF, 0x0AFFFFFF,
-                    android.graphics.Shader.TileMode.CLAMP);
-            rimShader = new android.graphics.LinearGradient(0, bd.top, 0, bd.bottom,
-                    new int[]{0x73FFFFFF, 0x14FFFFFF, 0x1FFFFFFF}, new float[]{0f, 0.5f, 1f},
-                    android.graphics.Shader.TileMode.CLAMP);
+            sized = true;
         }
 
         RowGlass(boolean focused, int startCol, int endCol, boolean rtl) {
@@ -743,20 +747,15 @@ final class StageA {
         @Override public void draw(Canvas c) {
             Rect bd = getBounds();
             if (bd.width() <= 0) return;
-            float rad = u(16);
+            float rad = u(INNER);
             r.set(bd);
-            if (fillShader == null) onBoundsChange(bd);
+            if (!sized) onBoundsChange(bd);
             int save = c.save();
             c.clipPath(clip);
             paint.setStyle(Paint.Style.FILL);
-            if (focused) {
-                paint.setShader(null);
-                paint.setColor(Color.WHITE);
-            } else { // 4.14.2-tv: a small piece of glass, lighter at the top
-                paint.setShader(fillShader);
-            }
+            // 4.17.0-tv: a solid row inside the solid card (no glass, no gradient); white under the remote
+            paint.setColor(focused ? Color.WHITE : 0x14FFFFFF);
             c.drawRect(r, paint);
-            paint.setShader(null);
             float edge = u(5);
             paint.setColor(rtl ? endCol : startCol);
             c.drawRect(bd.left, bd.top, bd.left + edge, bd.bottom, paint);
@@ -766,10 +765,9 @@ final class StageA {
             if (!focused) {
                 paint.setStyle(Paint.Style.STROKE);
                 paint.setStrokeWidth(Math.max(1, u(1)));
-                paint.setShader(rimShader);
+                paint.setColor(0x1FFFFFFF);
                 r.inset(0.5f, 0.5f);
                 c.drawRoundRect(r, rad, rad, paint);
-                paint.setShader(null);
             }
         }
 

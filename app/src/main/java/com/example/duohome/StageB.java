@@ -1,6 +1,5 @@
 package com.example.duohome;
 
-import android.graphics.BlurMaskFilter;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
@@ -14,10 +13,8 @@ import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.SweepGradient;
 import android.content.Context;
-import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
-import android.os.Build;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -57,8 +54,6 @@ final class StageB {
     static final int G_GREEN = 0xFF34A853;
     static final int INK = 0xFF0C0F17;
     private static final int GOLD = 0xFFE8C47A;
-    /** The brand's gold on a light wallpaper (the light gold would wash out). */
-    private static final int GOLD_DARK = 0xFF8A5B14;
 
     /** The hero's height and the chips' (units); the chips sit 8 under the hero. */
     static final float HERO_H = 248f;
@@ -198,31 +193,30 @@ final class StageB {
         homeCrest = (ImageView) homeCrestBox.getChildAt(0);
         awayCrestBox = crestBox();
         awayCrest = (ImageView) awayCrestBox.getChildAt(0);
-        crests.addView(homeCrestBox, new LinearLayout.LayoutParams(u(92), u(92)));
-        TextView times = tv.text("×", 26f, 0xE6FFFFFF, 700);
+        crests.addView(homeCrestBox, new LinearLayout.LayoutParams(u(96), u(96)));
+        TextView times = Ds.text(tv, "×", Ds.Type.HEADLINE, Ds.TEXT);
         LinearLayout.LayoutParams xLp = new LinearLayout.LayoutParams(-2, -2);
-        xLp.setMargins(u(26), 0, u(26), 0);
+        xLp.setMargins(u(Ds.S3), 0, u(Ds.S3), 0);
         crests.addView(times, xLp);
-        crests.addView(awayCrestBox, new LinearLayout.LayoutParams(u(92), u(92)));
+        crests.addView(awayCrestBox, new LinearLayout.LayoutParams(u(96), u(96)));
         FrameLayout.LayoutParams cLp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END);
-        cLp.topMargin = u(33);
-        cLp.setMarginEnd(u(42));
+        cLp.topMargin = u(Ds.S4);
+        cLp.setMarginEnd(u(Ds.S6));
         matchFace.addView(crests, cLp);
 
         LinearLayout info = new LinearLayout(home);
         info.setOrientation(LinearLayout.VERTICAL);
         info.setClipChildren(false);
         info.setClipToPadding(false);
-        matchLeague = tv.text("", 13f, GOLD, 700);
+        matchLeague = Ds.text(tv, "", Ds.Type.CAPTION, Ds.TEXT2);
         info.addView(matchLeague, new LinearLayout.LayoutParams(-1, -2));
-        matchTitle = tv.text("", 36f, Color.WHITE, 700);
+        matchTitle = Ds.text(tv, "", Ds.Type.TITLE, Color.WHITE);
         matchTitle.setSingleLine(true);
         matchTitle.setEllipsize(TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams tLp = new LinearLayout.LayoutParams(-1, -2);
-        tLp.topMargin = u(4);
-        tLp.bottomMargin = u(4);
+        tLp.topMargin = u(Ds.S1);
         info.addView(matchTitle, tLp);
-        matchSub = tv.text("", 15f, 0xCCF3EFE6, 400);
+        matchSub = Ds.text(tv, "", Ds.Type.BODY, Ds.TEXT2);
         matchSub.setSingleLine(true);
         info.addView(matchSub, new LinearLayout.LayoutParams(-1, -2));
         LinearLayout btns = new LinearLayout(home);
@@ -235,22 +229,23 @@ final class StageB {
             if (m != null) home.openMatch(m);
         });
         allBtn = heroButton(Lang.t("كل المباريات"), v -> openAllMatches());
+        styleHero(detailsBtn, false); // the primary action, now that it is known
         for (TextView b : new TextView[]{remindBtn, detailsBtn, allBtn}) {
             LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(-2, -2);
-            bLp.setMarginEnd(u(10));
+            bLp.setMarginEnd(u(Ds.S2));
             btns.addView(b, bLp);
         }
         LinearLayout.LayoutParams bsLp = new LinearLayout.LayoutParams(-2, -2);
-        bsLp.topMargin = u(16);
+        bsLp.topMargin = u(Ds.S3);
         info.addView(btns, bsLp);
         FrameLayout.LayoutParams iLp = new FrameLayout.LayoutParams(u(560), -2, Gravity.TOP | Gravity.START);
-        iLp.topMargin = u(34);
+        iLp.topMargin = u(Ds.S4);
         matchFace.addView(info, iLp);
 
         pageDots = new LinearLayout(home);
         pageDots.setOrientation(LinearLayout.HORIZONTAL);
         FrameLayout.LayoutParams dLp = new FrameLayout.LayoutParams(-2, u(5), Gravity.TOP | Gravity.START);
-        dLp.topMargin = u(234);
+        dLp.topMargin = u(232);
         matchFace.addView(pageDots, dLp);
 
         // ---- player face
@@ -261,10 +256,9 @@ final class StageB {
 
         art = new ImageView(home);
         art.setScaleType(ImageView.ScaleType.FIT_XY);
-        art.setElevation(u(14));
-        FrameLayout.LayoutParams aLp = new FrameLayout.LayoutParams(u(190), u(190), Gravity.TOP | Gravity.END);
-        aLp.topMargin = u(14);
-        aLp.setMarginEnd(u(32));
+                FrameLayout.LayoutParams aLp = new FrameLayout.LayoutParams(u(192), u(192), Gravity.TOP | Gravity.END);
+        aLp.topMargin = u(Ds.S2);
+        aLp.setMarginEnd(u(Ds.S4));
         playerFace.addView(art, aLp);
 
         LinearLayout pinfo = new LinearLayout(home);
@@ -274,38 +268,38 @@ final class StageB {
         pillRow = new LinearLayout(home);
         pillRow.setOrientation(LinearLayout.HORIZONTAL);
         pillRow.setGravity(Gravity.CENTER_VERTICAL);
-        pillRow.setPadding(u(11), u(4), u(11), u(4));
-        pillRow.setBackground(round(0x14FFFFFF, 0x2EFFFFFF, u(10)));
+        pillRow.setPadding(u(Ds.S1), u(4), u(Ds.S1), u(4));
+        pillRow.setBackground(round(0x14FFFFFF, 0x2EFFFFFF, u(Ds.S1)));
         eq = new EqBars();
-        pillRow.addView(eq, new LinearLayout.LayoutParams(u(18), u(11)));
-        nowPill = tv.text("", 12.5f, 0xFFEEF1F7, 700);
+        pillRow.addView(eq, new LinearLayout.LayoutParams(u(16), u(12)));
+        nowPill = Ds.text(tv, "", Ds.Type.CAPTION, Ds.TEXT);
         LinearLayout.LayoutParams npLp = new LinearLayout.LayoutParams(-2, -2);
-        npLp.setMarginStart(u(7));
+        npLp.setMarginStart(u(Ds.S1));
         pillRow.addView(nowPill, npLp);
         pinfo.addView(pillRow, new LinearLayout.LayoutParams(-2, -2));
-        playerTitle = tv.text("", 32f, Color.WHITE, 700);
+        playerTitle = Ds.text(tv, "", Ds.Type.TITLE, Color.WHITE);
         playerTitle.setSingleLine(true);
         playerTitle.setEllipsize(TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams ptLp = new LinearLayout.LayoutParams(-1, -2);
-        ptLp.topMargin = u(6);
+        ptLp.topMargin = u(Ds.S1);
         pinfo.addView(playerTitle, ptLp);
-        playerSub = tv.text("", 15f, 0xC7EEF1F7, 400);
+        playerSub = Ds.text(tv, "", Ds.Type.BODY, Ds.TEXT2);
         playerSub.setSingleLine(true);
         playerSub.setEllipsize(TextUtils.TruncateAt.END);
         pinfo.addView(playerSub, new LinearLayout.LayoutParams(-1, -2));
         wave = new WaveBar();
-        LinearLayout.LayoutParams wLp = new LinearLayout.LayoutParams(-1, u(26));
-        wLp.topMargin = u(8);
+        LinearLayout.LayoutParams wLp = new LinearLayout.LayoutParams(-1, u(Ds.S3));
+        wLp.topMargin = u(Ds.S1);
         pinfo.addView(wave, wLp);
         timesRow = new LinearLayout(home);
         timesRow.setOrientation(LinearLayout.HORIZONTAL);
-        elapsed = tv.text("", 12.5f, 0xBFEEF1F7, 400);
-        remain = tv.text("", 12.5f, 0xBFEEF1F7, 400);
+        elapsed = Ds.text(tv, "", Ds.Type.CAPTION, Ds.TEXT2);
+        remain = Ds.text(tv, "", Ds.Type.CAPTION, Ds.TEXT2);
         timesRow.addView(elapsed, new LinearLayout.LayoutParams(0, -2, 1f));
         remain.setGravity(Gravity.END);
         timesRow.addView(remain, new LinearLayout.LayoutParams(-2, -2));
         LinearLayout.LayoutParams trLp = new LinearLayout.LayoutParams(-1, -2);
-        trLp.topMargin = u(2);
+        trLp.topMargin = 0;
         pinfo.addView(timesRow, trLp);
 
         LinearLayout ctl = new LinearLayout(home);
@@ -318,11 +312,11 @@ final class StageB {
         playIcon = new ImageView(home);
         playBtn = playButton();
         prevBtn = roundButton(Icon.PREV, Lang.t("السابق"), v -> tv.quran.skip(false));
-        ctl.addView(nextBtn, new LinearLayout.LayoutParams(u(44), u(44)));
-        LinearLayout.LayoutParams ppLp = new LinearLayout.LayoutParams(u(86), u(52));
-        ppLp.setMargins(u(10), 0, u(10), 0);
+        ctl.addView(nextBtn, new LinearLayout.LayoutParams(u(Ds.TARGET), u(Ds.TARGET)));
+        LinearLayout.LayoutParams ppLp = new LinearLayout.LayoutParams(u(96), u(56));
+        ppLp.setMargins(u(Ds.S1), 0, u(Ds.S1), 0);
         ctl.addView(playBtn, ppLp);
-        ctl.addView(prevBtn, new LinearLayout.LayoutParams(u(44), u(44)));
+        ctl.addView(prevBtn, new LinearLayout.LayoutParams(u(Ds.TARGET), u(Ds.TARGET)));
         repeatBtn = toolPill(Icon.REPEAT, Lang.t("تكرار السورة"), v -> {
             tv.quran.setRepeatSurah(!tv.quran.repeatSurah());
             Toast.makeText(home, tv.quran.repeatSurah() ? Lang.t("تتكرر السورة حتى تغيّرها") : Lang.t("أُلغي تكرار السورة"),
@@ -333,15 +327,15 @@ final class StageB {
                         : tv.quran.mode() == QuranTvPlayer.MODE_FM ? QuranLibrary.TAB_FM : QuranLibrary.TAB_QURAN));
         sleepBtn = toolPill(Icon.POWER, Lang.t("مؤقت الإيقاف"), v -> tv.openSleepTimer());
         for (TextView t : new TextView[]{repeatBtn, libraryBtn, sleepBtn}) {
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, u(38));
-            lp.setMarginStart(u(10));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, u(Ds.TARGET));
+            lp.setMarginStart(u(Ds.S2));
             ctl.addView(t, lp);
         }
         LinearLayout.LayoutParams ctlLp = new LinearLayout.LayoutParams(-2, -2);
-        ctlLp.topMargin = u(6);
+        ctlLp.topMargin = u(Ds.S1);
         pinfo.addView(ctl, ctlLp);
         FrameLayout.LayoutParams piLp = new FrameLayout.LayoutParams(u(600), -2, Gravity.TOP | Gravity.START);
-        piLp.topMargin = u(4);
+        piLp.topMargin = 0;
         playerFace.addView(pinfo, piLp);
 
         // ---- chips
@@ -359,28 +353,29 @@ final class StageB {
             LinearLayout in = new LinearLayout(home);
             in.setOrientation(LinearLayout.HORIZONTAL);
             in.setGravity(Gravity.CENTER_VERTICAL);
-            in.setPadding(u(14), 0, u(14), 0);
+            in.setPadding(u(Ds.S2), 0, u(Ds.S2), 0);
             ImageView icon = new ImageView(home);
             icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            in.addView(icon, new LinearLayout.LayoutParams(u(24), u(24)));
+            in.addView(icon, new LinearLayout.LayoutParams(u(Ds.ICON), u(Ds.ICON)));
             LinearLayout words = new LinearLayout(home);
             words.setOrientation(LinearLayout.VERTICAL);
-            TextView title = tv.text("", 14f, Color.WHITE, 700);
+            TextView title = Ds.text(tv, "", Ds.Type.BODY, Ds.TEXT);
             title.setSingleLine(true);
             title.setEllipsize(TextUtils.TruncateAt.END);
-            TextView sub = tv.text("", 11.5f, 0xA6FFFFFF, 400);
+            TextView sub = Ds.text(tv, "", Ds.Type.CAPTION, Ds.TEXT2);
             sub.setSingleLine(true);
             sub.setEllipsize(TextUtils.TruncateAt.END);
             words.addView(title, new LinearLayout.LayoutParams(-1, -2));
             words.addView(sub, new LinearLayout.LayoutParams(-1, -2));
             LinearLayout.LayoutParams wdLp = new LinearLayout.LayoutParams(0, -2, 1f);
-            wdLp.setMarginStart(u(10));
+            wdLp.setMarginStart(u(Ds.S2));
             in.addView(words, wdLp);
             chip.addView(in, new FrameLayout.LayoutParams(-1, -1));
-            chip.setBackground(new ChipGlass(false, false, 0f));
+            // 4.17.0-tv: the chips are content: solid cards (the owner's rule 6 keeps glass to the floating layer).
+            chip.setBackground(Ds.card(tv, false, Ds.R_CARD));
             chip.setOnFocusChangeListener((v, f) -> {
                 boolean show = f && !v.isInTouchMode();
-                Soft.background(v, new ChipGlass(show, chipsLight(), tone == null ? 0f : WallTone.veil(tone.chips)), show);
+                styleChip(v, show);
                 grow(v, show ? 1.035f : 1f);
             });
             chip.setOnClickListener(v -> {
@@ -391,7 +386,7 @@ final class StageB {
             chipTitles[i] = title;
             chipSubs[i] = sub;
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1f);
-            if (i > 0) lp.setMarginStart(u(12));
+            if (i > 0) lp.setMarginStart(u(Ds.S2));
             chips.addView(chip, lp);
         }
         // The radio chip's long press (or MENU) opens the library.
@@ -433,33 +428,36 @@ final class StageB {
             topBar.addView(tv.luxuryUpdateStar, starLp);
         }
         if (brand == null) {
-            brand = tv.text(Lang.t("سارة هوم"), 17f, GOLD, 700);
-            clock = tv.text("", 30f, Color.WHITE, 700);
+            brand = Ds.text(tv, Lang.t("سارة هوم"), Ds.Type.HEADLINE, GOLD);
+            clock = Ds.text(tv, "", Ds.Type.HEADLINE, Color.WHITE);
             clock.setSingleLine(true);
             // 4.14.2-tv: without the font's extra padding the time fits the 40-unit bar; with it the tail of «ص»
             // was cut at the bottom and read as a stray comma (the emulator's shot of 4.14.1).
             clock.setIncludeFontPadding(false);
-            memBadge = tv.text("", 12f, Color.WHITE, 700);
+            memBadge = Ds.text(tv, "", Ds.Type.CAPTION, Color.WHITE);
             memBadge.setId(View.generateViewId());
             memBadge.setSingleLine(true);
             memBadge.setGravity(Gravity.CENTER);
             memBadge.setIncludeFontPadding(false);
-            memBadge.setPadding(u(11), u(6), u(11), u(6));
+            memBadge.setPadding(u(Ds.S2), u(Ds.S1), u(Ds.S2), u(Ds.S1));
+            memBadge.setCompoundDrawablePadding(u(Ds.S1));
+            memBadge.setVisibility(View.GONE);
             memBadge.setFocusable(true);
             memBadge.setClickable(true);
             memBadge.setOnFocusChangeListener((v, f) -> styleMemBadge(badgeLight));
             memBadge.setOnClickListener(v -> {
-                memBadge.setText(Lang.t("🧹 جارٍ التنظيف…"));
+                memBadge.setText(Lang.t("جارٍ التنظيف…"));
                 tv.cleanMemory(null, this::refreshMemBadge);
             });
             // 4.13.1-tv: «التطبيقات» left the top bar: it opened the same list as the dock's «كل التطبيقات» tile.
-            String[] words = {Lang.t("المصادر"), Lang.t("الإعدادات")};
+            // 4.17.0-tv: «المزيد» holds what left the home (the memory, the recent apps) under the owner's rule 1.
+            String[] words = {Lang.t("المصادر"), Lang.t("الإعدادات"), Lang.t("المزيد")};
             for (int i = 0; i < words.length; i++) {
                 final int k = i;
-                TextView pill = tv.text(words[i], 12.5f, Color.WHITE, 700);
+                TextView pill = Ds.text(tv, words[i], Ds.Type.BODY, Color.WHITE);
                 pill.setId(View.generateViewId());
                 pill.setGravity(Gravity.CENTER);
-                pill.setPadding(u(12), u(6), u(12), u(6));
+                pill.setPadding(u(Ds.S2), u(4), u(Ds.S2), u(4));
                 pill.setFocusable(true);
                 pill.setClickable(true);
                 pill.setOnFocusChangeListener((v, f) -> {
@@ -468,7 +466,8 @@ final class StageB {
                 });
                 pill.setOnClickListener(v -> {
                     if (k == 0) tv.openSourcesDialog();
-                    else home.startActivity(new android.content.Intent(home, SettingsActivity.class));
+                    else if (k == 1) home.startActivity(new android.content.Intent(home, SettingsActivity.class));
+                    else tv.openMoreSheet();
                 });
                 navPills.add(pill);
             }
@@ -482,17 +481,17 @@ final class StageB {
         topBar.addView(brand, new LinearLayout.LayoutParams(-2, -2));
         topBar.addView(new View(home), new LinearLayout.LayoutParams(0, 1, 1f));
         topBar.setClipChildren(false);
-        topBar.addView(navBar(12, 5, 4), new LinearLayout.LayoutParams(-2, -2));
+        topBar.addView(navBar(Ds.S2, 4, 4), new LinearLayout.LayoutParams(-2, -2));
         topBar.addView(new View(home), new LinearLayout.LayoutParams(0, 1, 1f));
         TvHome.detach(memBadge);
         LinearLayout.LayoutParams mbLp = new LinearLayout.LayoutParams(-2, -2);
-        mbLp.setMarginEnd(u(12));
+        mbLp.setMarginEnd(u(Ds.S2));
         topBar.addView(memBadge, mbLp);
         TvHome.detach(clock);
         topBar.addView(clock, new LinearLayout.LayoutParams(-2, -2));
         LinearLayout.LayoutParams tbLp = (LinearLayout.LayoutParams) topBar.getLayoutParams();
         if (tbLp != null) {
-            tbLp.height = u(40);
+            tbLp.height = u(Ds.TARGET);
             topBar.setLayoutParams(tbLp);
         }
 
@@ -713,9 +712,9 @@ final class StageB {
         boolean on = m != null && Matches.reminded(home.prefs, m.id);
         remindBtn.setText(on ? Lang.t("سيذكّرك قبل ") + home.localDigits(Matches.alertMinutes(home.prefs)) + Lang.t(" د")
                 : Lang.t("ذكّرني قبل المباراة"));
-        Drawable bell = new Icon(on ? Icon.CHECK : Icon.BELL, remindBtn.isFocused() ? INK : Color.WHITE, u(16));
+        Drawable bell = new Icon(on ? Icon.CHECK : Icon.BELL, remindBtn.isFocused() ? INK : Color.WHITE, u(Ds.ICON));
         remindBtn.setCompoundDrawablesRelative(bell, null, null, null);
-        remindBtn.setCompoundDrawablePadding(u(7));
+        remindBtn.setCompoundDrawablePadding(u(Ds.S1));
     }
 
     private void toggleReminder() {
@@ -774,12 +773,12 @@ final class StageB {
             return;
         }
         boolean cl = chipsLight();
-        int chipInk = ink(cl);
-        int chipGold = cl ? GOLD_DARK : GOLD;
+        // 4.17.0-tv: the icons take the words' colour (rule 2)
+        int chipInk = Ds.text(cl);
         // chip 1: the next prayer
         long[] next = Prayers.next(home.prefs, now);
         int idx = (int) Math.max(0, Math.min(Prayers.NAMES.length - 1, next[0]));
-        chipIcons[0].setImageDrawable(new Icon(Icon.MOSQUE, chipGold, u(24)));
+        chipIcons[0].setImageDrawable(new Icon(Icon.MOSQUE, chipInk, u(Ds.ICON)));
         chipTitles[0].setText(home.getString(Prayers.NAMES[idx]) + " " + home.localDigits(Prayers.timeText(home, home.prefs, next[1])));
         boolean pausesQuran = playerShown && SaraAdhan.enabled(home.prefs) && home.prefs.getBoolean(SaraAdhan.PREF_PAUSE_AUDIO, true);
         chipSubs[0].setText(home.localDigits(Prayers.countdown(home, next[1] - now))
@@ -789,7 +788,7 @@ final class StageB {
         Weather.Now w = Weather.cached(home.prefs);
         String city = Places.hereName(home, home.prefs);
         if (w != null) {
-            chipIcons[1].setImageDrawable(new Weather.Icon(Weather.iconType(w.code, w.day), chipInk, u(24)));
+            chipIcons[1].setImageDrawable(new Weather.Icon(Weather.iconType(w.code, w.day), chipInk, u(Ds.ICON)));
             chipTitles[1].setText(city + " " + ArabicText.deg((int) Math.round(w.temp)));
             StringBuilder sb = new StringBuilder();
             if (w.rainToday >= 0) sb.append(Lang.t("مطر ")).append(ArabicText.pct(w.rainToday));
@@ -797,7 +796,7 @@ final class StageB {
             if (w.humidity >= 0) sb.append(sb.length() > 0 ? " · " : "").append(Lang.t("رطوبة ")).append(ArabicText.pct(w.humidity));
             chipSubs[1].setText(sb.length() > 0 ? sb.toString() : Weather.skyText(w.code));
         } else {
-            chipIcons[1].setImageDrawable(new Icon(Icon.PIN, chipInk, u(24)));
+            chipIcons[1].setImageDrawable(new Icon(Icon.PIN, chipInk, u(Ds.ICON)));
             chipTitles[1].setText(city);
             chipSubs[1].setText(Lang.t("جارٍ تحديث الطقس…"));
         }
@@ -805,7 +804,7 @@ final class StageB {
         // chip 3: the radio when the hero shows a match; the match when the hero is the player
         Matches.Match m = currentMatch();
         if (playerShown && m != null) {
-            chipIcons[2].setImageDrawable(new Icon(Icon.BALL, chipInk, u(24)));
+            chipIcons[2].setImageDrawable(new Icon(Icon.BALL, chipInk, u(Ds.ICON)));
             String t = m.live ? home.localDigits(m.homeScore) + " - " + home.localDigits(m.awayScore)
                     : home.localDigits(ArabicText.timeFormat(home).format(new Date(m.time)));
             chipTitles[2].setText(Matches.arabic(m.home) + " × " + Matches.arabic(m.away) + " " + t);
@@ -813,12 +812,10 @@ final class StageB {
                     + Lang.t(" · تفاصيل المباراة"));
             chipActions[2] = () -> home.openMatch(m);
         } else if (playerShown) {
-            chipIcons[2].setImageDrawable(new Icon(Icon.APPS, chipInk, u(24)));
-            chipTitles[2].setText(Lang.t("التطبيقات الأخيرة"));
-            chipSubs[2].setText(Lang.t("ارجع إلى ما كنت تشاهده"));
-            chipActions[2] = tv::openRecentAppsDialog;
+            // 4.17.0-tv: no «التطبيقات الأخيرة» chip (the dock shows the apps; the list waits in «المزيد»)
+            chipActions[2] = null;
         } else {
-            chipIcons[2].setImageDrawable(new Icon(Icon.RADIO, chipGold, u(24)));
+            chipIcons[2].setImageDrawable(new Icon(Icon.RADIO, chipInk, u(Ds.ICON)));
             chipTitles[2].setText(tv.quran.currentTitle());
             chipSubs[2].setText((tv.quran.mode() == QuranTvPlayer.MODE_SURAH ? tv.quran.currentReciter().name : Lang.t("مباشر"))
                     + Lang.t(" · السور والإذاعات"));
@@ -826,6 +823,7 @@ final class StageB {
                 if (tv.quran.isPaused()) tv.quran.resume(); else tv.quran.playCurrent();
             };
         }
+        chipViews[2].setVisibility(chipActions[2] == null ? View.GONE : View.VISIBLE);
         for (int i = 0; i < 3; i++) {
             chipViews[i].setContentDescription(chipTitles[i].getText() + "، " + chipSubs[i].getText());
         }
@@ -838,7 +836,7 @@ final class StageB {
         long ahead = Matches.alertMinutes(home.prefs) * 60000L;
         for (Matches.Match m : matches) {
             if (m.time > now && m.time - now <= ahead && Matches.reminded(home.prefs, m.id) && announced.add(m.id)) {
-                tv.showBanner("🔔  " + Matches.arabic(m.home) + " × " + Matches.arabic(m.away) + "  ·  "
+                tv.showBanner(Icon.BELL, Matches.arabic(m.home) + " × " + Matches.arabic(m.away) + "  ·  "
                         + home.localDigits(Prayers.countdown(home, m.time - now)));
             }
         }
@@ -1042,12 +1040,12 @@ final class StageB {
         }
         if (navBar != null) navBar.setTone(top, top ? 0x8CFFFFFF : 0x4D000000);
         for (TextView p : navPills) styleTab(p);
-        nowPill.setTextColor(ink(top, 0xF2));
-        pillRow.setBackground(round(top ? 0x99FFFFFF : 0x14FFFFFF, top ? 0x1F000000 : 0x2EFFFFFF, u(10)));
-        playerTitle.setTextColor(ink(top));
-        playerSub.setTextColor(ink(top, 0xC7));
-        elapsed.setTextColor(ink(top, 0xBF));
-        remain.setTextColor(ink(top, 0xBF));
+        nowPill.setTextColor(Ds.text(top));
+        pillRow.setBackground(round(top ? 0x99FFFFFF : 0x14FFFFFF, top ? 0x1F000000 : 0x2EFFFFFF, u(Ds.S1)));
+        playerTitle.setTextColor(Ds.text(top));
+        playerSub.setTextColor(Ds.text2(top));
+        elapsed.setTextColor(Ds.text2(top));
+        remain.setTextColor(Ds.text2(top));
         for (FrameLayout b : new FrameLayout[]{nextBtn, prevBtn}) styleRound(b, b.isFocused() && !b.isInTouchMode());
         playBtn.setBackground(new PlayFace(playBtn.isFocused() && !playBtn.isInTouchMode(), top));
         stylePlayIcon();
@@ -1061,10 +1059,16 @@ final class StageB {
         else if (currentMatch() != null) fillMatch(currentMatch());
         boolean cl = chipsLight();
         for (int i = 0; i < 3; i++) {
-            chipViews[i].setBackground(new ChipGlass(chipViews[i].isFocused() && !chipViews[i].isInTouchMode(), cl, WallTone.veil(tone.chips)));
-            chipTitles[i].setTextColor(ink(cl));
-            chipSubs[i].setTextColor(ink(cl, 0xA6));
+            styleChip(chipViews[i], chipViews[i].isFocused() && !chipViews[i].isInTouchMode());
+            chipTitles[i].setTextColor(Ds.text(cl));
+            chipSubs[i].setTextColor(Ds.text2(cl));
         }
+    }
+
+    /** 4.17.0-tv: a chip is a solid card; under the remote its border is the accent (no glow, no glass). */
+    private void styleChip(View v, boolean focused) {
+        boolean cl = chipsLight();
+        Soft.background(v, focused ? Ds.cardFocused(tv, cl, Ds.R_CARD) : Ds.card(tv, cl, Ds.R_CARD), focused);
     }
 
     private void styleNav(TextView pill, boolean focused) {
@@ -1102,6 +1106,9 @@ final class StageB {
         try {
             long[] m = RamCleaner.memoryMb(home);
             memBadge.setText(home.localDigits(RamCleaner.badge(m[0])));
+            // 4.17.0-tv: only when the memory is low (or the remote is on it); otherwise it waits in «المزيد».
+            boolean show = RamCleaner.low(m[0], m[1]) || memBadge.isFocused();
+            memBadge.setVisibility(show ? View.VISIBLE : View.GONE);
         } catch (Exception quiet) {
             Quiet.log("StageB:memBadge", quiet);
         }
@@ -1112,13 +1119,15 @@ final class StageB {
         if (memBadge == null) return;
         badgeLight = light;
         boolean f = memBadge.isFocused() && !memBadge.isInTouchMode();
-        styleFlat(memBadge, f, light ? 0x66FFFFFF : 0x24FFFFFF, light ? 0x33000000 : 0x47FFFFFF, u(14), light);
+        styleFlat(memBadge, f, light ? 0x66FFFFFF : 0x24FFFFFF, light ? 0x33000000 : 0x47FFFFFF, u(Ds.R_PILL), light);
+        memBadge.setCompoundDrawablesRelative(new Icon(Icon.MEMORY, f ? (light ? Color.WHITE : INK) : ink(light), u(Ds.ICON)),
+                null, null, null);
     }
 
     private void stylePlayIcon() {
         int state = tv.quran.state();
         boolean pause = state == QuranTvPlayer.STATE_PLAYING || state == QuranTvPlayer.STATE_BUFFERING;
-        playIcon.setImageDrawable(new Icon(pause ? Icon.PAUSE : Icon.PLAY, topLight() ? Color.WHITE : INK, u(26)));
+        playIcon.setImageDrawable(new Icon(pause ? Icon.PAUSE : Icon.PLAY, topLight() ? Color.WHITE : Ds.ON_ACCENT, u(Ds.ICON)));
     }
 
     private void startMotion() {
@@ -1198,8 +1207,7 @@ final class StageB {
         circle.setShape(GradientDrawable.OVAL);
         circle.setColor(Color.WHITE);
         box.setBackground(circle);
-        box.setElevation(u(10));
-        box.setPadding(u(14), u(14), u(14), u(14));
+        box.setPadding(u(Ds.S2), u(Ds.S2), u(Ds.S2), u(Ds.S2));
         ImageView crest = new ImageView(home);
         crest.setScaleType(ImageView.ScaleType.FIT_CENTER);
         box.addView(crest, new FrameLayout.LayoutParams(-1, -1));
@@ -1207,21 +1215,38 @@ final class StageB {
     }
 
     private TextView heroButton(String word, View.OnClickListener click) {
-        final TextView b = tv.text(word, 14f, Color.WHITE, 700);
+        final TextView b = Ds.text(tv, word, Ds.Type.BODY, Color.WHITE);
+        b.setTypeface(home.font(Ds.BOLD));
         b.setId(View.generateViewId());
         b.setGravity(Gravity.CENTER);
         b.setSingleLine(true);
-        b.setPadding(u(20), u(9), u(20), u(9));
+        b.setPadding(u(Ds.S3), u(12), u(Ds.S3), u(12));
         b.setFocusable(true);
         b.setClickable(true);
         // The match face keeps its dark backdrop on any wallpaper: its buttons are the dark-place ones.
-        styleFlat(b, false, 0x1FFFFFFF, 0x33FFFFFF, u(12), false);
+        styleHero(b, false);
         b.setOnFocusChangeListener((v, f) -> {
-            styleFlat(b, f && !v.isInTouchMode(), 0x1FFFFFFF, 0x33FFFFFF, u(12), false);
+            styleHero(b, f && !v.isInTouchMode());
             if (b == remindBtn) styleRemind();
         });
         b.setOnClickListener(click);
         return b;
+    }
+
+    /**
+     * 4.17.0-tv: the match face's one primary action («تفاصيل المباراة») is the solid accent at rest (rule 1 and 3);
+     * the other two are glass outlines. Under the remote, any of them is white.
+     */
+    private void styleHero(TextView b, boolean focused) {
+        if (b == detailsBtn && !focused) {
+            GradientDrawable d = round(Ds.ACCENT, Color.TRANSPARENT, u(Ds.R_PILL));
+            Soft.background(b, d, false);
+            Soft.textColor(b, Ds.ON_ACCENT, false);
+            Soft.ring(b, null, false);
+            grow(b, 1f);
+            return;
+        }
+        styleFlat(b, focused, 0x1FFFFFFF, 0x33FFFFFF, u(Ds.R_PILL), false);
     }
 
     private FrameLayout roundButton(int icon, String desc, View.OnClickListener click) {
@@ -1254,7 +1279,7 @@ final class StageB {
             fg = ink(light);
         }
         Soft.background(b, bg, focused);
-        Soft.image((ImageView) b.getChildAt(0), new Icon((Integer) b.getTag(), fg, u(18)), focused);
+        Soft.image((ImageView) b.getChildAt(0), new Icon((Integer) b.getTag(), fg, u(Ds.ICON)), focused);
         grow(b, focused ? 1.1f : 1f);
     }
 
@@ -1282,12 +1307,12 @@ final class StageB {
     }
 
     private TextView toolPill(int icon, String word, View.OnClickListener click) {
-        final TextView t = tv.text(word, 13f, 0xFFEEF1F7, 700);
+        final TextView t = Ds.text(tv, word, Ds.Type.BODY, Ds.TEXT);
         t.setId(View.generateViewId());
         t.setTag(icon);
         t.setGravity(Gravity.CENTER);
         t.setSingleLine(true);
-        t.setPadding(u(13), 0, u(13), 0);
+        t.setPadding(u(Ds.S2), 0, u(Ds.S2), 0);
         t.setFocusable(true);
         t.setClickable(true);
         styleTool(t, false, false);
@@ -1300,9 +1325,10 @@ final class StageB {
     /** A tool pill: an outline at rest, filled blue when its feature is on, white under the remote. */
     private void styleTool(TextView t, boolean focused, boolean on) {
         boolean light = topLight();
-        int blue = light ? 0xFF1A73E8 : 0xFF8AB4F8; // Google's blue for a light and a dark place
+        // 4.17.0-tv: a feature that is on shows the one accent (rule 3), as the play button and the remote's ring.
+        int blue = Ds.accent(light);
         GradientDrawable d = new GradientDrawable();
-        d.setCornerRadius(u(19));
+        d.setCornerRadius(u(Ds.R_PILL));
         if (focused) {
             d.setColor(light ? INK : Color.WHITE);
         } else {
@@ -1314,9 +1340,9 @@ final class StageB {
         Soft.textColor(t, words, focused);
         Object tag = t.getTag();
         if (tag instanceof Integer) {
-            Drawable ic = new Icon((Integer) tag, focused ? words : (on ? blue : words), u(15));
+            Drawable ic = new Icon((Integer) tag, focused ? words : (on ? blue : words), u(Ds.ICON));
             Soft.startIcon(t, ic, focused);
-            t.setCompoundDrawablePadding(u(6));
+            t.setCompoundDrawablePadding(u(Ds.S1));
         }
         grow(t, focused ? 1.06f : 1f);
     }
@@ -1430,67 +1456,7 @@ final class StageB {
         @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 
-    /** A chip's glass: a soft white gradient, a hairline rim and a light top edge; brighter under the remote. */
-    private final class ChipGlass extends Drawable {
-        private final boolean focused;
-        private final boolean light;
-        private final float veil;
-        private LiquidCard glass;
-        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final RectF r = new RectF();
-
-        /** {@code light}: frosted white glass with dark words; else clear glass, darker under on a mid-grey place. */
-        ChipGlass(boolean focused, boolean light, float veil) {
-            this.focused = focused;
-            this.light = light;
-            this.veil = veil;
-        }
-
-        @Override public void draw(Canvas c) {
-            Rect b = getBounds();
-            if (b.width() <= 0) return;
-            float rad = u(18);
-            r.set(b);
-            paint.setStyle(Paint.Style.FILL);
-            if (!light) {
-                // 4.14.2-tv: Liquid Glass (the owner's request), as A's cards and the top bar
-                if (veil > 0f) {
-                    paint.setShader(null);
-                    paint.setColor(Math.round(0x80 * veil) << 24 | 0x0C0F17);
-                    c.drawRoundRect(r, rad, rad, paint);
-                }
-                if (glass == null) { // made once (4.14.3-tv, performance), not on every draw
-                    glass = new LiquidCard(rad, focused ? 0x47FFFFFF : 0x29FFFFFF,
-                            focused ? 0x1AFFFFFF : 0x08FFFFFF, focused, u(1));
-                }
-                if (!glass.getBounds().equals(b)) glass.setBounds(b);
-                glass.draw(c);
-                return;
-            }
-            paint.setShader(new LinearGradient(0, b.top, 0, b.bottom,
-                    focused ? 0xFFFFFFFF : 0xD9FFFFFF, focused ? 0xF2FFFFFF : 0xB3FFFFFF, Shader.TileMode.CLAMP));
-            c.drawRoundRect(r, rad, rad, paint);
-            paint.setShader(null);
-            paint.setStyle(Paint.Style.STROKE);
-            float sw = focused ? Math.max(2, u(2)) : Math.max(1, u(1));
-            paint.setStrokeWidth(sw);
-            paint.setColor(focused ? INK : 0x1F000000);
-            r.inset(sw / 2f, sw / 2f);
-            c.drawRoundRect(r, rad, rad, paint);
-            if (!focused) {
-                // the light top edge (inset 0 1px 0 rgba(255,255,255,.2))
-                paint.setColor(0xB3FFFFFF);
-                paint.setStrokeWidth(Math.max(1, u(1)));
-                c.drawLine(b.left + rad, b.top + sw, b.right - rad, b.top + sw, paint);
-            }
-        }
-
-        @Override public void setAlpha(int a) { paint.setAlpha(a); }
-        @Override public void setColorFilter(ColorFilter cf) { paint.setColorFilter(cf); }
-        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
-    }
-
-    /** The play button: white; under the remote a ring in the four colours and their glow. */
+    /** The play button: the accent; under the remote a ring in the four colours (no glow since 4.17.0-tv). */
     private final class PlayFace extends Drawable {
         private final boolean focused;
         private final boolean light;
@@ -1506,18 +1472,10 @@ final class StageB {
         @Override public void draw(Canvas c) {
             Rect b = getBounds();
             if (b.width() <= 0) return;
-            float rad = u(20);
+            float rad = b.height() / 2f;
             r.set(b);
             if (focused) {
-                // the glow (box-shadow 0 0 22px blue, 0 0 34px red)
-                paint.setStyle(Paint.Style.FILL);
-                paint.setShader(null);
-                if (Build.VERSION.SDK_INT >= 28) {
-                    paint.setMaskFilter(new BlurMaskFilter(u(14), BlurMaskFilter.Blur.OUTER));
-                    paint.setColor(0x8C4285F4);
-                    c.drawRoundRect(r, rad, rad, paint);
-                    paint.setMaskFilter(null);
-                }
+                // 4.17.0-tv: no glow (rule 6: no shadows); the ring keeps Google's four colours (the owner's identity).
                 paint.setStyle(Paint.Style.STROKE);
                 float sw = u(3);
                 paint.setStrokeWidth(sw);
@@ -1528,8 +1486,9 @@ final class StageB {
                 c.drawRoundRect(ring, rad + u(4), rad + u(4), paint);
                 paint.setShader(null);
             }
+            // 4.17.0-tv: the primary action in the one solid accent (rules 1, 3 and 6).
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(light ? INK : Color.WHITE);
+            paint.setColor(Ds.accent(light));
             c.drawRoundRect(r, rad, rad, paint);
         }
 
@@ -1999,184 +1958,250 @@ final class StageB {
     /** Small filled drawings for the stage (no emoji: a TV's emoji font differs from the mockup). */
     static final class Icon extends Drawable {
         static final int PLAY = 0, PAUSE = 1, NEXT = 2, PREV = 3, REPEAT = 4, LIST = 5, POWER = 6, BELL = 7,
-                MOSQUE = 8, BALL = 9, CHECK = 10, PIN = 11, APPS = 12, RADIO = 13;
-        /** Google's Material Symbols (Rounded, filled, weight 500; Apache 2.0), subset to these glyphs (5 KB):
-         *  assets/fonts/symbols.ttf. Indexed by type; CHECK is the "reminder on" bell. Hand-drawn shapes stay
-         *  as the fallback if the font cannot load. */
-        private static final char[] GLYPH = {'\ue037', '\ue034', '\ue044', '\ue045', '\ue040', '\ue030', '\uf159',
-                '\ue7f5', '\ueab2', '\uea2f', '\ue7f7', '\uf1db', '\ue5c3', '\ue03e'};
-        private static Typeface symbols;
-        private static boolean symbolsTried;
+                MOSQUE = 8, BALL = 9, CHECK = 10, PIN = 11, APPS = 12, RADIO = 13, MORE = 14, MEMORY = 15,
+                RECENT = 16, TUNE = 17, SOURCES = 18, MOON = 19;
+        static final int COUNT = 20;
 
+        /** 4.17.0-tv: kept for the callers; the icons are drawn lines now, no font to load. */
         static void init(Context c) {
-            if (symbolsTried) return;
-            symbolsTried = true;
-            try {
-                symbols = Typeface.createFromAsset(c.getAssets(), "fonts/symbols.ttf");
-            } catch (Exception e) {
-                symbols = null;
-            }
         }
 
         private final int type;
         private final int size;
-        private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path p = new Path();
+        private final RectF o = new RectF();
 
+        /**
+         * 4.17.0-tv: one set of line icons on a 24-unit grid, a 1.5 line with round ends and joins, in the colour of
+         * the words beside them (the owner's rule 2). They were Material Symbols' filled glyphs.
+         */
         Icon(int type, int color, int sizePx) {
             this.type = type;
             this.size = sizePx;
-            fill.setColor(color);
             line.setColor(color);
             line.setStyle(Paint.Style.STROKE);
             line.setStrokeCap(Paint.Cap.ROUND);
             line.setStrokeJoin(Paint.Join.ROUND);
-            line.setStrokeWidth(Math.max(1.5f, sizePx * 0.09f));
+            dot.setColor(color);
             setBounds(0, 0, sizePx, sizePx);
+        }
+
+        /** Pure: the line's width for an icon {@code sizePx} across (1.5 on the 24 grid, never under 1 pixel). */
+        static float lineWidth(float sizePx) {
+            return Math.max(1f, sizePx * Ds.ICON_LINE / Ds.ICON);
+        }
+
+        /** An arc joined to the line before it; {@code alone}: a separate stroke (the radio's waves). */
+        private void arc(float cx, float cy, float r, float from, float sweep, float u, boolean alone) {
+            o.set((cx - r) * u, (cy - r) * u, (cx + r) * u, (cy + r) * u);
+            p.arcTo(o, from, sweep, alone);
+        }
+
+        private void arc(float cx, float cy, float r, float from, float sweep, float u) {
+            arc(cx, cy, r, from, sweep, u, false);
         }
 
         @Override public void draw(Canvas c) {
             Rect b = getBounds();
             float s = Math.min(b.width(), b.height());
-            if (symbols != null && type >= 0 && type < GLYPH.length) {
-                fill.setTypeface(symbols);
-                fill.setTextSize(s);
-                fill.setTextAlign(Paint.Align.CENTER);
-                // Material Symbols draw in a 960-unit square whose centre sits half an em above the baseline.
-                c.drawText(String.valueOf(GLYPH[type]), b.exactCenterX(), b.exactCenterY() + s / 2f, fill);
-                return;
-            }
-
             float u = s / 24f;
+            line.setStrokeWidth(lineWidth(s));
             c.save();
             c.translate(b.left + (b.width() - s) / 2f, b.top + (b.height() - s) / 2f);
             p.reset();
             switch (type) {
                 case PLAY:
-                case RADIO: // fallback for the radio glyph: the play triangle
-                    p.moveTo(7 * u, 4.5f * u);
-                    p.lineTo(19.5f * u, 12 * u);
-                    p.lineTo(7 * u, 19.5f * u);
+                    p.moveTo(8 * u, 5.5f * u);
+                    p.lineTo(18.5f * u, 12 * u);
+                    p.lineTo(8 * u, 18.5f * u);
                     p.close();
-                    c.drawPath(p, fill);
                     break;
                 case PAUSE:
-                    c.drawRoundRect(new RectF(5.5f * u, 4 * u, 10 * u, 20 * u), u, u, fill);
-                    c.drawRoundRect(new RectF(14 * u, 4 * u, 18.5f * u, 20 * u), u, u, fill);
+                    p.moveTo(8.5f * u, 5.5f * u);
+                    p.lineTo(8.5f * u, 18.5f * u);
+                    p.moveTo(15.5f * u, 5.5f * u);
+                    p.lineTo(15.5f * u, 18.5f * u);
                     break;
                 case NEXT:
                 case PREV: {
-                    boolean next = type == NEXT;
-                    float d = next ? 1 : -1;
-                    float o = next ? 0 : 24 * u;
-                    p.moveTo(o + d * 4 * u, 6 * u);
-                    p.lineTo(o + d * 12 * u, 12 * u);
-                    p.lineTo(o + d * 4 * u, 18 * u);
+                    // drawn for NEXT, mirrored for PREV
+                    if (type == PREV) {
+                        c.scale(-1, 1, 12 * u, 12 * u);
+                    }
+                    p.moveTo(6 * u, 6.5f * u);
+                    p.lineTo(14 * u, 12 * u);
+                    p.lineTo(6 * u, 17.5f * u);
                     p.close();
-                    p.moveTo(o + d * 11 * u, 6 * u);
-                    p.lineTo(o + d * 19 * u, 12 * u);
-                    p.lineTo(o + d * 11 * u, 18 * u);
-                    p.close();
-                    c.drawPath(p, fill);
-                    float bx = o + d * 19.5f * u;
-                    c.drawRect(Math.min(bx, bx + d * 2 * u), 6 * u, Math.max(bx, bx + d * 2 * u), 18 * u, fill);
+                    p.moveTo(17.5f * u, 6 * u);
+                    p.lineTo(17.5f * u, 18 * u);
                     break;
                 }
-                case REPEAT: {
-                    RectF r = new RectF(4 * u, 6 * u, 20 * u, 18 * u);
-                    c.drawArc(r, 200, 250, false, line);
-                    p.moveTo(14.5f * u, 2.8f * u);
-                    p.lineTo(18.2f * u, 6.2f * u);
-                    p.lineTo(14 * u, 9 * u);
-                    c.drawPath(p, line);
+                case REPEAT:
+                    p.moveTo(17 * u, 3.5f * u);
+                    p.lineTo(19.5f * u, 6 * u);
+                    p.lineTo(17 * u, 8.5f * u);
+                    p.moveTo(4.5f * u, 11.5f * u);
+                    arc(8.5f, 10, 4, 180, 90, u);
+                    p.lineTo(19.5f * u, 6 * u);
+                    p.moveTo(7 * u, 20.5f * u);
+                    p.lineTo(4.5f * u, 18 * u);
+                    p.lineTo(7 * u, 15.5f * u);
+                    p.moveTo(19.5f * u, 12.5f * u);
+                    arc(15.5f, 14, 4, 0, 90, u);
+                    p.lineTo(4.5f * u, 18 * u);
                     break;
-                }
                 case LIST:
                     for (int i = 0; i < 3; i++) {
                         float y = (7 + i * 5) * u;
-                        c.drawCircle(5 * u, y, 1.3f * u, fill);
-                        c.drawLine(9 * u, y, 20 * u, y, line);
+                        p.moveTo(9 * u, y);
+                        p.lineTo(20 * u, y);
+                        c.drawCircle(4.75f * u, y, 1f * u, dot);
                     }
                     break;
                 case POWER:
-                    c.drawArc(new RectF(5 * u, 5.5f * u, 19 * u, 19.5f * u), -60, 300, false, line);
-                    c.drawLine(12 * u, 3.5f * u, 12 * u, 11 * u, line);
+                    arc(12, 13, 7.5f, -60, 300, u, true);
+                    p.moveTo(12 * u, 3.5f * u);
+                    p.lineTo(12 * u, 11 * u);
                     break;
-                case BELL:
-                    p.moveTo(6 * u, 17 * u);
-                    p.lineTo(6 * u, 11 * u);
-                    p.cubicTo(6 * u, 7 * u, 8.5f * u, 4.5f * u, 12 * u, 4.5f * u);
-                    p.cubicTo(15.5f * u, 4.5f * u, 18 * u, 7 * u, 18 * u, 11 * u);
-                    p.lineTo(18 * u, 17 * u);
-                    p.lineTo(20 * u, 18.5f * u);
-                    p.lineTo(4 * u, 18.5f * u);
-                    p.close();
-                    c.drawPath(p, fill);
-                    c.drawCircle(12 * u, 20.5f * u, 1.8f * u, fill);
-                    break;
-                case MOSQUE:
-                    // a dome on a hall and a minaret
-                    p.moveTo(4 * u, 21 * u);
-                    p.lineTo(4 * u, 13 * u);
-                    p.cubicTo(4 * u, 9 * u, 8 * u, 7.5f * u, 10.5f * u, 5 * u);
-                    p.cubicTo(13 * u, 7.5f * u, 17 * u, 9 * u, 17 * u, 13 * u);
-                    p.lineTo(17 * u, 21 * u);
-                    p.close();
-                    c.drawPath(p, fill);
-                    c.drawRect(18.5f * u, 8 * u, 21 * u, 21 * u, fill);
-                    c.drawCircle(19.75f * u, 6.5f * u, 1.3f * u, fill);
-                    c.drawCircle(10.5f * u, 3.2f * u, 1f * u, fill);
-                    break;
-                case BALL: {
-                    c.drawCircle(12 * u, 12 * u, 9 * u, line);
-                    p.moveTo(12 * u, 8.2f * u);
-                    p.lineTo(15.6f * u, 10.8f * u);
-                    p.lineTo(14.2f * u, 15 * u);
-                    p.lineTo(9.8f * u, 15 * u);
-                    p.lineTo(8.4f * u, 10.8f * u);
-                    p.close();
-                    c.drawPath(p, fill);
-                    c.drawLine(12 * u, 8.2f * u, 12 * u, 3.2f * u, line);
-                    c.drawLine(15.6f * u, 10.8f * u, 20.5f * u, 9.4f * u, line);
-                    c.drawLine(8.4f * u, 10.8f * u, 3.5f * u, 9.4f * u, line);
-                    c.drawLine(14.2f * u, 15 * u, 17.2f * u, 19.2f * u, line);
-                    c.drawLine(9.8f * u, 15 * u, 6.8f * u, 19.2f * u, line);
+                case MOON: {
+                    // the crescent: one circle less another
+                    Path a = new Path();
+                    a.addCircle(11 * u, 13 * u, 8 * u, Path.Direction.CW);
+                    Path cut = new Path();
+                    cut.addCircle(16.5f * u, 7.5f * u, 7 * u, Path.Direction.CW);
+                    a.op(cut, Path.Op.DIFFERENCE);
+                    p.set(a);
                     break;
                 }
+                case BELL:
                 case CHECK:
-                    p.moveTo(5 * u, 12.5f * u);
-                    p.lineTo(10 * u, 17.5f * u);
-                    p.lineTo(19.5f * u, 7 * u);
-                    c.drawPath(p, line);
+                    p.moveTo(6 * u, 17 * u);
+                    p.lineTo(6 * u, 11 * u);
+                    arc(12, 11, 6, 180, 180, u);
+                    p.lineTo(18 * u, 17 * u);
+                    p.lineTo(19.5f * u, 18.5f * u);
+                    p.lineTo(4.5f * u, 18.5f * u);
+                    p.lineTo(6 * u, 17 * u);
+                    p.moveTo(10 * u, 21 * u);
+                    p.lineTo(14 * u, 21 * u);
+                    if (type == CHECK) {
+                        // the reminder is on: a tick inside the bell
+                        p.moveTo(9.5f * u, 12.5f * u);
+                        p.lineTo(11.5f * u, 14.5f * u);
+                        p.lineTo(15 * u, 10.5f * u);
+                    }
+                    break;
+                case MOSQUE:
+                    p.moveTo(3 * u, 20.5f * u);
+                    p.lineTo(21 * u, 20.5f * u);
+                    p.moveTo(5 * u, 20.5f * u);
+                    p.lineTo(5 * u, 13 * u);
+                    arc(12, 13, 7, 180, 180, u);
+                    p.lineTo(19 * u, 20.5f * u);
+                    p.moveTo(12 * u, 3 * u);
+                    p.lineTo(12 * u, 6 * u);
+                    p.moveTo(10 * u, 20.5f * u);
+                    p.lineTo(10 * u, 17 * u);
+                    arc(12, 17, 2, 180, 180, u);
+                    p.lineTo(14 * u, 20.5f * u);
+                    break;
+                case BALL:
+                    p.addCircle(12 * u, 12 * u, 8.5f * u, Path.Direction.CW);
+                    p.moveTo(12 * u, 8.5f * u);
+                    p.lineTo(15.3f * u, 10.9f * u);
+                    p.lineTo(14 * u, 14.8f * u);
+                    p.lineTo(10 * u, 14.8f * u);
+                    p.lineTo(8.7f * u, 10.9f * u);
+                    p.close();
+                    p.moveTo(12 * u, 8.5f * u);
+                    p.lineTo(12 * u, 3.5f * u);
+                    p.moveTo(15.3f * u, 10.9f * u);
+                    p.lineTo(20 * u, 9.4f * u);
+                    p.moveTo(14 * u, 14.8f * u);
+                    p.lineTo(16.9f * u, 18.8f * u);
+                    p.moveTo(10 * u, 14.8f * u);
+                    p.lineTo(7.1f * u, 18.8f * u);
+                    p.moveTo(8.7f * u, 10.9f * u);
+                    p.lineTo(4 * u, 9.4f * u);
                     break;
                 case PIN:
-                    p.moveTo(12 * u, 21.5f * u);
-                    p.cubicTo(7 * u, 15.5f * u, 5 * u, 12.5f * u, 5 * u, 9.5f * u);
-                    p.cubicTo(5 * u, 5.5f * u, 8 * u, 3 * u, 12 * u, 3 * u);
-                    p.cubicTo(16 * u, 3 * u, 19 * u, 5.5f * u, 19 * u, 9.5f * u);
-                    p.cubicTo(19 * u, 12.5f * u, 17 * u, 15.5f * u, 12 * u, 21.5f * u);
+                    p.moveTo(12 * u, 21 * u);
+                    p.cubicTo(12 * u, 21 * u, 18.5f * u, 15 * u, 18.5f * u, 10 * u);
+                    arc(12, 10, 6.5f, 0, -180, u);
+                    p.cubicTo(5.5f * u, 15 * u, 12 * u, 21 * u, 12 * u, 21 * u);
                     p.close();
-                    c.drawPath(p, line);
-                    c.drawCircle(12 * u, 9.5f * u, 2.4f * u, fill);
+                    p.addCircle(12 * u, 10 * u, 2.5f * u, Path.Direction.CW);
+                    break;
+                case RADIO:
+                    p.addCircle(12 * u, 12 * u, 2 * u, Path.Direction.CW);
+                    for (float r : new float[]{5f, 9f}) {
+                        arc(12, 12, r, 135, 90, u, true);
+                        arc(12, 12, r, -45, 90, u, true);
+                    }
+                    break;
+                case MORE:
+                    for (int i = 0; i < 3; i++) c.drawCircle((6 + i * 6) * u, 12 * u, 1.5f * u, dot);
+                    break;
+                case MEMORY:
+                    o.set(6 * u, 6 * u, 18 * u, 18 * u);
+                    p.addRoundRect(o, 2 * u, 2 * u, Path.Direction.CW);
+                    o.set(9.5f * u, 9.5f * u, 14.5f * u, 14.5f * u);
+                    p.addRect(o, Path.Direction.CW);
+                    for (float k : new float[]{9.5f, 14.5f}) {
+                        p.moveTo(k * u, 3 * u);
+                        p.lineTo(k * u, 6 * u);
+                        p.moveTo(k * u, 18 * u);
+                        p.lineTo(k * u, 21 * u);
+                        p.moveTo(3 * u, k * u);
+                        p.lineTo(6 * u, k * u);
+                        p.moveTo(18 * u, k * u);
+                        p.lineTo(21 * u, k * u);
+                    }
+                    break;
+                case RECENT:
+                    p.addCircle(12 * u, 12 * u, 8.5f * u, Path.Direction.CW);
+                    p.moveTo(12 * u, 7.5f * u);
+                    p.lineTo(12 * u, 12 * u);
+                    p.lineTo(15 * u, 14 * u);
+                    break;
+                case TUNE:
+                    p.moveTo(4 * u, 7 * u);
+                    p.lineTo(13 * u, 7 * u);
+                    p.moveTo(19 * u, 7 * u);
+                    p.lineTo(20 * u, 7 * u);
+                    p.addCircle(16 * u, 7 * u, 2.5f * u, Path.Direction.CW);
+                    p.moveTo(4 * u, 17 * u);
+                    p.lineTo(5 * u, 17 * u);
+                    p.moveTo(11 * u, 17 * u);
+                    p.lineTo(20 * u, 17 * u);
+                    p.addCircle(8 * u, 17 * u, 2.5f * u, Path.Direction.CW);
+                    break;
+                case SOURCES:
+                    o.set(3 * u, 5 * u, 21 * u, 17 * u);
+                    p.addRoundRect(o, 2 * u, 2 * u, Path.Direction.CW);
+                    p.moveTo(8 * u, 20.5f * u);
+                    p.lineTo(16 * u, 20.5f * u);
                     break;
                 case APPS:
                 default:
                     for (int i = 0; i < 2; i++) {
                         for (int j = 0; j < 2; j++) {
-                            c.drawRoundRect(new RectF((4 + i * 9) * u, (4 + j * 9) * u, (11 + i * 9) * u, (11 + j * 9) * u),
-                                    2 * u, 2 * u, line);
+                            o.set((4 + i * 10) * u, (4 + j * 10) * u, (10 + i * 10) * u, (10 + j * 10) * u);
+                            p.addRoundRect(o, 1.5f * u, 1.5f * u, Path.Direction.CW);
                         }
                     }
                     break;
             }
+            c.drawPath(p, line);
             c.restore();
         }
 
         @Override public int getIntrinsicWidth() { return size; }
         @Override public int getIntrinsicHeight() { return size; }
-        @Override public void setAlpha(int a) { fill.setAlpha(a); line.setAlpha(a); }
-        @Override public void setColorFilter(ColorFilter cf) { fill.setColorFilter(cf); line.setColorFilter(cf); }
+        @Override public void setAlpha(int a) { line.setAlpha(a); dot.setAlpha(a); }
+        @Override public void setColorFilter(ColorFilter cf) { line.setColorFilter(cf); dot.setColorFilter(cf); }
         @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 

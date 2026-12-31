@@ -182,7 +182,8 @@ final class TvHome {
         dialogScale = Math.max(0.7f, Math.min(3f, Math.min(widthDp / 960f, heightDp / 540f)));
         float density = home.getResources().getDisplayMetrics().density;
         padX = Math.round(48f * scale * density);
-        padY = Math.round(22f * scale * density);
+        // 4.17.0-tv: the 8 grid (it was 22); the sides keep the TV's safe 48 (overscan), see Ds.MARGIN
+        padY = Math.round(24f * scale * density);
         contentWidth = Math.round(widthDp * density) - 2 * padX;
 
         view = new FrameLayout(home);
@@ -286,8 +287,8 @@ final class TvHome {
         appsTray = new FrameLayout(home);
         appsTray.setClipChildren(false);
         appsTray.setClipToPadding(false);
-        appsTray.setElevation(M.px(8));
-        appsTray.setPadding(M.px(14), M.px(10), M.px(14), M.px(8));
+        // 4.17.0-tv: no shadow under the dock (rule 6); 16 inside it, so its corner (32) and the tiles' (16) are concentric
+        appsTray.setPadding(M.px(Ds.S2), M.px(Ds.S1), M.px(Ds.S2), M.px(Ds.S1));
 
         grid = new GridLayout(home);
         grid.setColumnCount(columns());
@@ -297,7 +298,7 @@ final class TvHome {
         appsTray.addView(grid, new FrameLayout.LayoutParams(-1, -2));
 
         LinearLayout.LayoutParams trayParams = new LinearLayout.LayoutParams(-1, -2);
-        trayParams.topMargin = M.px(22);
+        trayParams.topMargin = M.px(Ds.S3);
         column.addView(appsTray, trayParams);
         // The glass draws the wallpaper that is under it: draw again when the dock moves.
         scroll.getViewTreeObserver().addOnScrollChangedListener(appsTray::invalidate);
@@ -314,7 +315,6 @@ final class TvHome {
         prayerBanner.setPadding(M.px(22), M.px(10), M.px(22), M.px(10));
         prayerBanner.setFocusable(false);
         prayerBanner.setClickable(false);
-        prayerBanner.setElevation(M.px(18));
         prayerBanner.setVisibility(View.GONE);
         GradientDrawable pbBg = new GradientDrawable();
         pbBg.setColor(0xF20D1424);
@@ -755,7 +755,7 @@ final class TvHome {
         // 4.13.0-tv: the stage measures the new wallpaper first; the dock's glass and names follow what is under it.
         if (stage != null) stage.theme();
         appsTray.setBackground(stage != null
-                ? SaraLiquidGlass.dock(home, theme, appsTray, view, M.px(24), stage.dockLight())
+                ? SaraLiquidGlass.dock(home, theme, appsTray, view, M.px(Ds.R_DOCK), stage.dockLight())
                 : SaraLiquidGlass.dock(home, theme, appsTray, view, M.px(26)));
         matchesEmpty.setTextColor(theme.textSecondary);
 
@@ -802,13 +802,18 @@ final class TvHome {
 
     TextView text(String value, float sizeDp, int color, int weight) {
         TextView view = home.label(value, 14, color, weight);
-        view.setTextSize(TypedValue.COMPLEX_UNIT_PX, Fonts.size(sizeDp) * scale * home.getResources().getDisplayMetrics().scaledDensity);
+        view.setTextSize(TypedValue.COMPLEX_UNIT_PX, textPx(sizeDp));
         return view;
     }
 
+    /** A text size in pixels, as {@link #text} sets it (the owner's text size, the screen's scale). */
+    float textPx(float sizeDp) {
+        return Fonts.size(sizeDp) * scale * home.getResources().getDisplayMetrics().scaledDensity;
+    }
+
     int tileWidth() {
-        int gap = M.px(11); // 4.13.0-tv: design B's dock gap
-        int innerWidth = contentWidth - M.px(28);
+        int gap = M.px(Ds.S1); // 4.17.0-tv: the 8 grid (it was 11)
+        int innerWidth = contentWidth - M.px(2 * Ds.S2);
         return (innerWidth - gap * (columns() - 1)) / columns();
     }
 
@@ -1075,7 +1080,7 @@ final class TvHome {
         grid.setColumnCount(cols);
         tiles.clear();
         tileEntries.clear();
-        int gap = M.px(11); // 4.13.0-tv: design B's dock gap
+        int gap = M.px(Ds.S1); // 4.17.0-tv: the 8 grid (it was 11)
         int index = 0;
         List<HomeActivity.AppEntry> allApps = deduplicate(home.tvApps());
         java.util.HashMap<String, HomeActivity.AppEntry> byKey = new java.util.HashMap<>();
@@ -1193,10 +1198,10 @@ final class TvHome {
         tile.setFocusable(true);
         tile.setClickable(true);
         tile.setLongClickable(true);
-        final float radius = px(14);
+        final float radius = px(Ds.R_CARD);
         tile.setOutlineProvider(new Soft.Round(radius)); // 4.16.0-tv: a radius the focus can round further
         tile.setClipToOutline(true);
-        tile.setBackground(glassBox(theme.glassBg, theme.glassBorder, px(14)));
+        tile.setBackground(glassBox(theme.glassBg, theme.glassBorder, px(Ds.R_CARD)));
 
         ImageView art = new ImageView(home);
         art.setImageDrawable(TileArt.tileFor(home, entry, entry.icon, theme.light));
@@ -1370,10 +1375,21 @@ final class TvHome {
 
     void showPrayerBanner(String prayerName, String cityName) {
         String loc = (cityName == null || cityName.isEmpty()) ? "" : "  ·  " + cityName;
-        showBanner(Lang.t("🕌  حان الآن وقت صلاة ") + prayerName + loc);
+        showBanner(StageB.Icon.MOSQUE, Lang.t("حان الآن وقت صلاة ") + prayerName + loc);
     }
 
     /** The floating banner at the top for twelve seconds (the prayer's time; 4.13.0-tv a match reminded of). */
+    /** 4.17.0-tv: the banner with a line icon in the words' colour before them (no emoji; the owner's rule 2). */
+    void showBanner(int icon, String words) {
+        if (prayerBannerText != null) {
+            int sz = px(Ds.ICON);
+            prayerBannerText.setCompoundDrawablesRelative(new StageB.Icon(icon, prayerBannerText.getCurrentTextColor(), sz),
+                    null, null, null);
+            prayerBannerText.setCompoundDrawablePadding(px(Ds.S1));
+        }
+        showBanner(words);
+    }
+
     void showBanner(String words) {
         if (prayerBanner == null || prayerBannerText == null) return;
         prayerBannerText.setText(words);
@@ -1560,7 +1576,7 @@ final class TvHome {
         tile.setFocusable(true);
         tile.setClickable(true);
         tile.setLongClickable(true);
-        final float radius = px(14);
+        final float radius = px(Ds.R_CARD);
         tile.setOutlineProvider(new Soft.Round(radius)); // 4.16.0-tv: a radius the focus can round further
         tile.setClipToOutline(true);
         tile.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme, theme.glassBgStrong, theme.activePrayerBorder, radius));
@@ -1771,6 +1787,14 @@ final class TvHome {
 
     // ================================================================ S2: Now Playing Bar, Recent Apps + RAM Cleaner & Remote Actions
 
+    /**
+     * 4.17.0-tv: «المزيد»: what left the home under the owner's rule 1 (the memory and its clean, the recent apps)
+     * and the prayer and weather page, on one sheet of the floating layer.
+     */
+    void openMoreSheet() {
+        openRecentAppsDialog();
+    }
+
     void openRecentAppsDialog() {
         LinearLayout box = new LinearLayout(home);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -1781,7 +1805,7 @@ final class TvHome {
         LinearLayout headRow = new LinearLayout(home);
         headRow.setOrientation(LinearLayout.HORIZONTAL);
         headRow.setGravity(Gravity.CENTER_VERTICAL);
-        TextView head = dtext(Lang.t("🗂️ التطبيقات الأخيرة"), 19f, theme.gold, 700);
+        TextView head = dtext(Lang.t("المزيد"), 19f, theme.gold, 700);
         headRow.addView(head, new LinearLayout.LayoutParams(0, -2, 1f));
 
         final TextView ramLabel = dtext(ramStatusText(), 13f, theme.textSecondary, 600);
@@ -1789,12 +1813,27 @@ final class TvHome {
         box.addView(headRow);
 
         // 4.15.0-tv: «تنظيف الذاكرة» ends the background apps; the line beside the title shows the measured result
+        final AlertDialog[] holder = new AlertDialog[1];
+        LinearLayout actions = new LinearLayout(home);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
         final View cleanBtn = buttons.dialogButton(Glyphs.SPARK, Lang.t("تنظيف الذاكرة"), true, true, null);
         cleanBtn.setOnClickListener(v -> cleanMemory(ramLabel));
-        LinearLayout.LayoutParams cleanLp = new LinearLayout.LayoutParams(-2, dpx(40));
-        cleanLp.topMargin = dpx(10);
-        cleanLp.bottomMargin = dpx(12);
-        box.addView(cleanBtn, cleanLp);
+        actions.addView(cleanBtn, new LinearLayout.LayoutParams(-2, dpx(48)));
+        final View prayerBtn = buttons.dialogButton(Glyphs.CALENDAR, Lang.t("الصلاة والطقس"), false, true, v -> {
+            if (holder[0] != null) holder[0].dismiss();
+            openPrayerNewsModal();
+        });
+        LinearLayout.LayoutParams pbLp = new LinearLayout.LayoutParams(-2, dpx(48));
+        pbLp.setMarginStart(dpx(16));
+        actions.addView(prayerBtn, pbLp);
+        LinearLayout.LayoutParams actLp = new LinearLayout.LayoutParams(-2, -2);
+        actLp.topMargin = dpx(16);
+        box.addView(actions, actLp);
+        TextView recentHead = dtext(Lang.t("التطبيقات الأخيرة"), 13f, theme.textSecondary, 400);
+        LinearLayout.LayoutParams rhLp = new LinearLayout.LayoutParams(-1, -2);
+        rhLp.topMargin = dpx(24);
+        rhLp.bottomMargin = dpx(8);
+        box.addView(recentHead, rhLp);
 
         // Build recent apps list (fallback to the first 6 apps if no launch history yet)
         List<HomeActivity.AppEntry> all = deduplicate(home.tvApps());
@@ -1815,8 +1854,7 @@ final class TvHome {
 
         GridLayout rg = new GridLayout(home);
         rg.setColumnCount(3);
-        int gap = dpx(10);
-        final AlertDialog[] holder = new AlertDialog[1];
+        int gap = dpx(8);
         for (int i = 0; i < recents.size(); i++) {
             final HomeActivity.AppEntry e = recents.get(i);
             FrameLayout card = new FrameLayout(home);
@@ -2332,14 +2370,15 @@ final class TvHome {
         tile.setTag("drawer:all");
         tile.setFocusable(true);
         tile.setClickable(true);
-        final float radius = px(14);
+        final float radius = px(Ds.R_CARD);
         tile.setOutlineProvider(new Soft.Round(radius)); // 4.16.0-tv: a radius the focus can round further
         tile.setClipToOutline(true);
         tile.setBackground(TvBackdrops.createLiquidGlassDrawable(home, theme,
                 theme.light ? 0xD8EFE4D2 : 0x99162238, theme.activePrayerBorder, radius));
         ImageView iv = new ImageView(home);
-        iv.setImageDrawable(new Glyphs(Glyphs.APPS, theme.gold, px(34)));
-        tile.addView(iv, new FrameLayout.LayoutParams(px(36), px(36), Gravity.CENTER));
+        // 4.17.0-tv: the home's line icon, in the words' colour (rule 2)
+        iv.setImageDrawable(new StageB.Icon(StageB.Icon.APPS, theme.textPrimary, px(40)));
+        tile.addView(iv, new FrameLayout.LayoutParams(px(40), px(40), Gravity.CENTER));
         tile.setContentDescription(Lang.t("كل التطبيقات"));
         tile.setOnClickListener(v -> openAllAppsModal(allApps));
         focusGrow(tile, TvBackdrops.Metrics.SCALE_TILE, M.px(TvBackdrops.Metrics.R_CARD), true);

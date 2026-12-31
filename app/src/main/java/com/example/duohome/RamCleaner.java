@@ -77,9 +77,18 @@ final class RamCleaner {
         return Lang.t("🧹 الذاكرة نظيفة أصلًا — ") + state;
     }
 
-    /** Pure: the top bar's badge, «🧹 2.4 GB متاحة» (MB under one GB). */
+    /** Pure: the top bar's badge, «2.4 GB متاحة» (MB under one GB); 4.17.0-tv: a line icon beside it, no emoji. */
     static String badge(long availMb) {
-        return "🧹 " + gb(availMb) + " " + Lang.t("متاحة");
+        return gb(availMb) + " " + Lang.t("متاحة");
+    }
+
+    /**
+     * Pure: 4.17.0-tv: is the memory low enough for the home to show the badge (the owner's rule 1: what does not
+     * serve the task waits in «المزيد»)? Under a quarter of the whole, or under 768 MB.
+     */
+    static boolean low(long availMb, long totalMb) {
+        if (availMb <= 0) return false;
+        return availMb < 768 || (totalMb > 0 && availMb * 4 < totalMb);
     }
 
     /** Pure: a size in GB with one decimal («3.8 GB»), or MB under one GB. */

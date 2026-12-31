@@ -37,6 +37,7 @@ public final class SaraTests {
         dailyWallpaper();
         digits();
         fileDrop();
+        design417();
         System.out.println("SaraTests: " + passed + " passed, " + failures.size() + " failed");
         for (String f : failures) System.out.println("  FAIL " + f);
         System.exit(failures.isEmpty() ? 0 : 1);
@@ -278,6 +279,46 @@ public final class SaraTests {
             if (p.length() != 4 || !p.matches("[0-9]{4}") || p.chars().distinct().count() == 1) pins = false;
         }
         check("security codes: four digits 0-9, never all alike", pins);
+    }
+
+    /** 4.17.0-tv: the owner's six rules, as numbers. */
+    private static void design417() {
+        // rule 3 / 6: WCAG AA (4.5:1) for every word colour on its surface, and the words on the accent
+        check("text on surface >= 4.5", Ds.contrast(Ds.TEXT, Ds.SURFACE | 0xFF000000) >= 4.5);
+        check("text2 on surface >= 4.5", Ds.contrast(Ds.TEXT2, Ds.SURFACE | 0xFF000000) >= 4.5);
+        check("light text on light surface >= 4.5", Ds.contrast(Ds.TEXT_LIGHT, Ds.SURFACE_LIGHT | 0xFF000000) >= 4.5);
+        check("light text2 on light surface >= 4.5", Ds.contrast(Ds.TEXT2_LIGHT, Ds.SURFACE_LIGHT | 0xFF000000) >= 4.5);
+        check("ink on the accent >= 4.5", Ds.contrast(Ds.ON_ACCENT, Ds.ACCENT) >= 4.5);
+        check("white on the light accent >= 4.5", Ds.contrast(0xFFFFFFFF, Ds.ACCENT_LIGHT) >= 4.5);
+        check("text2 on the lightest glass >= 4.5", Ds.contrast(Ds.TEXT2, 0xFF3A3D44) >= 4.5);
+        // rule 4: the spacing tokens and the margin on the 8 grid
+        for (float t : new float[]{Ds.S1, Ds.S2, Ds.S3, Ds.S4, Ds.S6, Ds.MARGIN, Ds.TARGET, Ds.R_CARD, Ds.R_DOCK, Ds.R_PILL}) {
+            check("on the 8 grid: " + t, t % 8f == 0f);
+        }
+        check("4 is the half step", Ds.onGrid(4f) && !Ds.onGrid(5f) && !Ds.onGrid(11f));
+        // rule 2: targets and the icon line
+        check("remote target >= 44", Ds.TARGET >= 44f);
+        check("icon line 1.5 at 24", Math.abs(StageB.Icon.lineWidth(24f) - 1.5f) < 1e-6);
+        check("icon line 3 at 48", Math.abs(StageB.Icon.lineWidth(48f) - 3f) < 1e-6);
+        check("icon line never under 1 px", StageB.Icon.lineWidth(8f) == 1f);
+        // rule 5: four styles, each step plainly larger, two weights, line height 1.2-1.5
+        Ds.Type[] ts = Ds.Type.values();
+        check("four styles", ts.length == 4);
+        for (int i = 1; i < ts.length; i++) check("step " + ts[i], ts[i - 1].size / ts[i].size >= 1.14f);
+        for (Ds.Type t : ts) {
+            check("line height " + t, t.lineHeight >= 1.2f && t.lineHeight <= 1.5f);
+            check("weight " + t, t.weight == Ds.REGULAR || t.weight == Ds.BOLD);
+        }
+        check("500 reads regular, 600 bold", Ds.weight(500) == Ds.REGULAR && Ds.weight(600) == Ds.BOLD);
+        // rule 6: concentric corners
+        check("dock 32 holds tiles 16 with 16 between", Ds.inner(Ds.R_DOCK, Ds.S2) == Ds.R_CARD);
+        check("inner never under 4", Ds.inner(8f, 16f) == 4f);
+        // rule 1: the memory badge only when the memory is low
+        check("2.3 of 3.8 GB is not low", !RamCleaner.low(2355, 3892));
+        check("700 MB is low", RamCleaner.low(700, 3892));
+        check("under a quarter is low", RamCleaner.low(1500, 8192));
+        check("unknown is not low", !RamCleaner.low(0, 0));
+        check("badge has no emoji", !RamCleaner.badge(2471).contains("\uD83E\uDDF9"));
     }
 
     private static void check(String what, boolean ok) {
